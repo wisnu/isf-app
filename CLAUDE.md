@@ -528,3 +528,19 @@ const bff = await agent("Tambah endpoint /api/muzakki", { agentType: 'nuwis-bff-
 - No raw `fetch()` — always use `shared/api/client.ts`
 - No Options API, no Vuex, no Axios
 - No inline `style="..."` — Tailwind classes only
+
+---
+
+## Agent skills
+
+### Issue tracker
+
+Issues live in GitHub Issues on `wisnu/isf-app` (via `gh` CLI). See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Default five canonical labels (needs-triage, needs-info, ready-for-agent, ready-for-human, wontfix). See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: root `GLOSSARY.md` + `docs/adr/`. See `docs/agents/domain.md`.
