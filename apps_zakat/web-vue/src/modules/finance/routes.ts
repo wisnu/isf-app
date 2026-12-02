@@ -160,6 +160,12 @@ export const financeRoutes: RouteRecordRaw[] = [
     component: () => import('./views/inquiry/receivable/ReceivableInquiryView.vue'),
     meta: { title: 'Piutang Karyawan / Non Karyawan', menu_key: 'finance.inquiry.receivable' as MenuKey, domain: 'finance' },
   },
+  {
+    path: '/finance/receivable/external-debtors',
+    name: 'finance-receivable-external-debtors',
+    component: () => import('./views/inquiry/receivable/ExternalDebtorListView.vue'),
+    meta: { title: 'Daftar Debitur Non Karyawan', menu_key: 'finance.receivable.external_debtors' as MenuKey, domain: 'finance' },
+  },
 
   // ── Transaction ───────────────────────────────────────────────────────────
   {
@@ -281,6 +287,12 @@ export const financeRoutes: RouteRecordRaw[] = [
     name: 'finance-transactions-receivable-create',
     component: () => import('./views/transaction/receivable/ReceivableCreateView.vue'),
     meta: { title: 'Input Piutang', menu_key: 'finance.transactions.receivable' as MenuKey, domain: 'finance' },
+  },
+  {
+    path: '/finance/transactions/receivable/:id/edit',
+    name: 'finance-transactions-receivable-edit',
+    component: () => import('./views/transaction/receivable/ReceivableCreateView.vue'),
+    meta: { title: 'Edit Piutang', menu_key: 'finance.transactions.receivable' as MenuKey, domain: 'finance' },
   },
 
   // ── Upload ────────────────────────────────────────────────────────────────

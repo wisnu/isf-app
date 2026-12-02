@@ -869,7 +869,9 @@ async def create_general_transaction(
 
 receivable_router = APIRouter(prefix='/api/finance/transaction/receivable', tags=['receivable'])
 
-_MENU = 'finance.transactions.receivable'
+_RECEIVABLE_MENU = 'finance.transactions.receivable'
+_RECEIVABLE_EXTERNAL_DEBTORS_MENU = 'finance.receivable.external_debtors'
+_RECEIVABLE_BASE = '/api/transaction/receivable'
 
 
 def _session(request: Request) -> dict:
@@ -881,22 +883,53 @@ def _session(request: Request) -> dict:
     return {'user_id': user_id, 'branch': branch}
 
 
-@receivable_router.get('/')
+def _resolve_receivable_branch(request: Request, branch_code: str | None = None) -> str:
+    """Enforce single-branch restriction for non-'all' users, otherwise allow optional filter."""
+    if request.session.get('branch_access', 'single') == 'all':
+        return (branch_code or '').strip()
+    return request.session.get('primary_branch') or ''
+
+
+async def _forward_receivable_write(
+    request: Request,
+    method: str,
+    path: str,
+    params: dict | None = None,
+) -> JSONResponse:
+    """Inject session inputer_id and branch_code into body and forward write to api-python."""
+    s = _session(request)
+    body = await request.json()
+    body['inputer_id'] = s['user_id']
+    body['branch_code'] = (
+        s['branch']
+        or body.get('branch_code')
+        or request.session.get('primary_branch')
+        or '001'
+    )
+    url = f"{settings.api_python_base_url}{path}"
+    async with httpx.AsyncClient(timeout=30.0) as client:
+        resp = await client.request(method, url, json=body, params=params)
+    return JSONResponse(status_code=resp.status_code, content=resp.json())
+
+
+@receivable_router.get('')
+@receivable_router.get('/', include_in_schema=False)
 async def list_receivable(
     request: Request,
-    _: str = Depends(require_menu(_MENU)),
+    _: str = Depends(require_menu(_RECEIVABLE_MENU)),
     page: int = Query(default=1, ge=1),
-    limit: int = Query(default=25, ge=1, le=100),
+    limit: int = Query(default=25, ge=1, le=200),
     transaction_type: str | None = Query(default=None),
     debtor_type: str | None = Query(default=None),
     date_from: str | None = Query(default=None),
     date_to: str | None = Query(default=None),
+    branch_code: str | None = Query(default=None),
 ):
     """List piutang dengan filter dan pagination."""
-    s = _session(request)
     params: dict = {'page': page, 'limit': limit}
-    if s['branch']:
-        params['branch_code'] = s['branch']
+    resolved_branch = _resolve_receivable_branch(request, branch_code)
+    if resolved_branch:
+        params['branch_code'] = resolved_branch
     if transaction_type:
         params['transaction_type'] = transaction_type
     if debtor_type:
@@ -906,80 +939,122 @@ async def list_receivable(
     if date_to:
         params['date_to'] = date_to
 
-    downstream = await get_api_python('/api/transaction/receivable/', params=params)
+    downstream = await get_api_python(_RECEIVABLE_BASE, params=params)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
-@receivable_router.post('/')
+@receivable_router.post('')
+@receivable_router.post('/', include_in_schema=False)
 async def create_receivable(
     request: Request,
-    _: str = Depends(require_menu(_MENU)),
+    _: str = Depends(require_menu(_RECEIVABLE_MENU)),
 ):
     """Create piutang (pinjam/bayar) via otorisasi save-and-submit."""
-    s = _session(request)
-    body = await request.json()
-    # Inject session data
-    body['inputer_id'] = s['user_id']
-    body['branch_code'] = s['branch'] or '001'
-
-    url = f"{settings.api_python_base_url}/api/transaction/receivable/"
-    async with httpx.AsyncClient(timeout=30.0) as client:
-        resp = await client.post(url, json=body)
-    return JSONResponse(status_code=resp.status_code, content=resp.json())
+    return await _forward_receivable_write(request, 'POST', _RECEIVABLE_BASE)
 
 
-@receivable_router.put('/{transaction_no}')
-async def update_receivable(
-    request: Request,
-    transaction_no: str,
-    _: str = Depends(require_menu(_MENU)),
-):
-    """Update piutang (cancel old + create new via otorisasi)."""
-    s = _session(request)
-    body = await request.json()
-    # Inject session data
-    body['inputer_id'] = s['user_id']
-    body['branch_code'] = s['branch'] or '001'
-
-    url = f"{settings.api_python_base_url}/api/transaction/receivable/{transaction_no}"
-    async with httpx.AsyncClient(timeout=30.0) as client:
-        resp = await client.put(url, json=body)
-    return JSONResponse(status_code=resp.status_code, content=resp.json())
-
-
-@receivable_router.get('/debtor/')
+@receivable_router.get('/debtors')
+@receivable_router.get('/debtor/', include_in_schema=False)
 async def lookup_debtor(
     request: Request,
-    _: str = Depends(require_menu(_MENU)),
+    _: str = Depends(require_menu(_RECEIVABLE_MENU)),
     q: str | None = Query(default=None),
     limit: int = Query(default=50, ge=1, le=200),
+    branch_code: str | None = Query(default=None),
 ):
     """Lookup debtor (karyawan + eksternal) untuk form selection."""
-    s = _session(request)
     params: dict = {'limit': limit}
-    if s['branch']:
-        params['branch_code'] = s['branch']
+    resolved_branch = _resolve_receivable_branch(request, branch_code)
+    if resolved_branch:
+        params['branch_code'] = resolved_branch
     if q:
         params['q'] = q
 
-    downstream = await get_api_python('/api/transaction/receivable/debtor/', params=params)
+    downstream = await get_api_python(f'{_RECEIVABLE_BASE}/debtors', params=params)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
-@receivable_router.get('/debtor-external/')
+@receivable_router.get('/external-debtors')
+@receivable_router.get('/debtor-external/', include_in_schema=False)
 async def list_debtor_external(
     request: Request,
-    _: str = Depends(require_menu(_MENU)),
+    _: str = Depends(require_menu(_RECEIVABLE_EXTERNAL_DEBTORS_MENU)),
     q: str | None = Query(default=None),
-    limit: int = Query(default=50, ge=1, le=200),
+    page: int = Query(default=1, ge=1),
+    limit: int = Query(default=25, ge=1, le=200),
+    branch_code: str | None = Query(default=None),
 ):
-    """List debtor eksternal."""
-    s = _session(request)
-    params: dict = {'limit': limit}
-    if s['branch']:
-        params['branch_code'] = s['branch']
+    """List debtor eksternal dengan pagination."""
+    params: dict = {'page': page, 'limit': limit}
+    resolved_branch = _resolve_receivable_branch(request, branch_code)
+    if resolved_branch:
+        params['branch_code'] = resolved_branch
     if q:
         params['q'] = q
 
-    downstream = await get_api_python('/api/transaction/receivable/debtor-external/', params=params)
+    downstream = await get_api_python(f'{_RECEIVABLE_BASE}/external-debtors', params=params)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
+
+
+@receivable_router.get('/cash-accounts')
+async def lookup_cash_accounts(
+    request: Request,
+    _: str = Depends(require_menu(_RECEIVABLE_MENU)),
+    q: str | None = Query(default=None),
+    branch_code: str | None = Query(default=None),
+):
+    """Lookup rekening kas/bank aktif untuk transaksi piutang."""
+    params: dict = {}
+    resolved_branch = _resolve_receivable_branch(request, branch_code)
+    if resolved_branch:
+        params['branch_code'] = resolved_branch
+    if q:
+        params['q'] = q
+
+    downstream = await get_api_python(f'{_RECEIVABLE_BASE}/cash-accounts', params=params)
+    return JSONResponse(status_code=downstream.status_code, content=downstream.json())
+
+
+@receivable_router.get('/gl-accounts')
+async def lookup_gl_accounts(
+    _: str = Depends(require_menu(_RECEIVABLE_MENU)),
+    q: str | None = Query(default=None),
+):
+    """Lookup rekening GL detail untuk transaksi piutang."""
+    params: dict = {}
+    if q:
+        params['q'] = q
+
+    downstream = await get_api_python(f'{_RECEIVABLE_BASE}/gl-accounts', params=params)
+    return JSONResponse(status_code=downstream.status_code, content=downstream.json())
+
+
+@receivable_router.get('/{transaction_id}')
+async def get_receivable(
+    request: Request,
+    transaction_id: int,
+    _: str = Depends(require_menu(_RECEIVABLE_MENU)),
+):
+    """Get detail transaksi piutang berdasarkan transaction_id."""
+    params: dict = {}
+    resolved_branch = _resolve_receivable_branch(request)
+    if resolved_branch:
+        params['branch_code'] = resolved_branch
+    downstream = await get_api_python(f'{_RECEIVABLE_BASE}/{transaction_id}', params=params)
+    return JSONResponse(status_code=downstream.status_code, content=downstream.json())
+
+
+@receivable_router.put('/{transaction_id}')
+async def update_receivable(
+    request: Request,
+    transaction_id: int,
+    _: str = Depends(require_menu(_RECEIVABLE_MENU)),
+):
+    """Update piutang (cancel old + create new via otorisasi)."""
+    params: dict = {}
+    resolved_branch = _resolve_receivable_branch(request)
+    if resolved_branch:
+        params['branch_code'] = resolved_branch
+    return await _forward_receivable_write(
+        request, 'PUT', f'{_RECEIVABLE_BASE}/{transaction_id}', params=params or None
+    )

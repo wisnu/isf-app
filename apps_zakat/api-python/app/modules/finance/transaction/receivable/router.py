@@ -1,31 +1,115 @@
 """FastAPI router for Piutang (Pinjam/Bayar) endpoints."""
 from __future__ import annotations
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, HTTPException, Query
 
 from app.shared.db import get_pool
 from app.shared.response import ok
 from . import service as receivable_service
-from .schema import ReceivableCreate
+from .schema import ReceivableCreate, ReceivableUpdate, _ReceivablePayloadBase
 
 
-router = APIRouter(prefix="/transaction/receivable", tags=["receivable"])
+router = APIRouter(prefix='/transaction/receivable', tags=['receivable'])
+
+
+def _pagination(page: int, limit: int, total: int) -> dict:
+    return {
+        'page': page,
+        'limit': limit,
+        'total': total,
+        'total_pages': -(-total // limit) if total else 0,
+    }
+
+
+async def _submit_receivable(
+    payload: _ReceivablePayloadBase,
+    original_transaction_id: int | None = None,
+    enforce_branch: str = '',
+) -> dict:
+    from app.modules.finance.monitoring.authorization import service as otorisasi_svc
+
+    user_id = (payload.inputer_id or '').strip() or 'SYSTEM'
+    branch_code = (payload.branch_code or '').strip() or '001'
+
+    async with get_pool().acquire() as db:
+        if original_transaction_id is not None:
+            existing = await receivable_service.get_receivable_detail(db, original_transaction_id)
+            if not existing:
+                raise HTTPException(status_code=404, detail='Transaksi piutang tidak ditemukan')
+            if enforce_branch and (existing.get('branch_code') or '').strip() != enforce_branch:
+                raise HTTPException(status_code=403, detail='Akses cabang tidak diizinkan untuk transaksi ini')
+            if (existing.get('auth_status') or '') == 'C':
+                raise HTTPException(status_code=400, detail='Transaksi piutang sudah dibatalkan')
+
+        try:
+            debtor = await receivable_service.get_debtor_by_id(
+                db, payload.debtor_id, payload.debtor_type or ''
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        if not debtor:
+            raise HTTPException(status_code=404, detail=f'Debtor {payload.debtor_id} tidak ditemukan')
+
+        if payload.transaction_type == 'B':
+            ar_exists = await receivable_service.has_ar_account(
+                db,
+                debtor_type=debtor['debtor_type'],
+                debtor_id=int(debtor['debtor_id']),
+                debtor_code=debtor['debtor_code'],
+                branch_code=branch_code,
+            )
+            if not ar_exists:
+                raise HTTPException(
+                    status_code=400,
+                    detail='Rekening piutang belum dibuat. Buat transaksi Pinjam (EAR) terlebih dahulu.',
+                )
+
+    data = payload.model_dump(exclude={'inputer_id', 'branch_code'})
+    data['debtor_id'] = int(debtor['debtor_id'])
+    data['debtor_code'] = debtor['debtor_code']
+    data['debtor_name'] = debtor['debtor_name']
+    data['debtor_type'] = debtor['debtor_type']
+    data['fund_entity'] = 4
+    data['amount'] = float(payload.amount)
+    data['items'] = [{'amount': float(payload.amount)}]
+    if original_transaction_id is not None:
+        data['original_transaction_id'] = original_transaction_id
+
+    try:
+        result = await otorisasi_svc.save_and_submit(
+            entity_type='piutang',
+            module='finance.transactions.receivable',
+            payload=data,
+            user_id=user_id,
+            branch_code=branch_code,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    if result.get('transaction_id'):
+        async with get_pool().acquire() as db:
+            tx_no = await receivable_service.get_transaction_no(db, int(result['transaction_id']))
+        if tx_no:
+            result['transaction_no'] = tx_no
+
+    return result
 
 
 # ============================================================================
-# LIST & DETAIL
+# LIST & LOOKUPS (static routes BEFORE /{transaction_id})
 # ============================================================================
 
 
-@router.get("")
+@router.get('')
+@router.get('/', include_in_schema=False)
 async def list_receivable(
-    page: int = 1,
-    limit: int = 25,
-    transaction_type: str = "",
-    debtor_type: str = "",
-    date_from: str = "",
-    date_to: str = "",
-    branch_code: str = "",
+    page: int = Query(default=1, ge=1),
+    limit: int = Query(default=25, ge=1, le=200),
+    transaction_type: str = '',
+    debtor_type: str = '',
+    date_from: str = '',
+    date_to: str = '',
+    branch_code: str = '',
 ):
     """List Piutang transactions (Pinjam/Bayar) with optional filters."""
     async with get_pool().acquire() as db:
@@ -40,89 +124,118 @@ async def list_receivable(
             date_to=date_to,
         )
 
-    return ok({
-        "rows": rows,
-        "pagination": {
-            "page": page,
-            "limit": limit,
-            "total": total,
-            "total_pages": -(-total // limit) if total else 0,
-        },
-    })
+    return ok({'rows': rows, 'pagination': _pagination(page, limit, total)})
 
 
-@router.get("/debtor/lookup")
+@router.get('/debtors')
+@router.get('/debtor/', include_in_schema=False)
+@router.get('/debtor/lookup', include_in_schema=False)
 async def lookup_debtors(
-    q: str = "",
-    limit: int = 50,
-    branch_code: str = "",
+    q: str = '',
+    search: str = '',
+    limit: int = Query(default=50, ge=1, le=200),
+    branch_code: str = '',
 ):
     """Lookup debtors by name/code (from DEBTOR_ALL view)."""
     async with get_pool().acquire() as db:
         rows = await receivable_service.lookup_debtors(
             db,
             branch_code=branch_code,
-            search=q,
+            search=search or q,
             limit=limit,
         )
-    return ok({"rows": rows})
+    return ok({'rows': rows})
 
 
-@router.get("/debtor-external/list")
+@router.get('/external-debtors')
+@router.get('/debtor-external/', include_in_schema=False)
 async def list_external_debtors(
-    limit: int = 100,
-    branch_code: str = "",
+    page: int = Query(default=1, ge=1),
+    limit: int = Query(default=25, ge=1, le=200),
+    q: str = '',
+    search: str = '',
+    branch_code: str = '',
 ):
-    """List all external debtors."""
+    """List external debtors with pagination."""
     async with get_pool().acquire() as db:
-        rows = await receivable_service.list_external_debtors(
+        rows, total = await receivable_service.list_external_debtors(
             db,
             branch_code=branch_code,
+            search=search or q,
+            page=page,
             limit=limit,
         )
-    return ok({"rows": rows})
+    return ok({'rows': rows, 'pagination': _pagination(page, limit, total)})
 
 
-@router.get("/{transaction_id}")
+@router.get('/cash-accounts')
+async def lookup_cash_accounts(
+    search: str = '',
+    q: str = '',
+    branch_code: str = '',
+):
+    """Lookup active cash/bank accounts."""
+    async with get_pool().acquire() as db:
+        rows = await receivable_service.lookup_cash_accounts(
+            db,
+            branch_code=branch_code,
+            search=search or q,
+        )
+    return ok({'rows': rows})
+
+
+@router.get('/gl-accounts')
+async def lookup_gl_accounts(
+    search: str = '',
+    q: str = '',
+):
+    """Lookup detail GL accounts from transaction.account."""
+    async with get_pool().acquire() as db:
+        rows = await receivable_service.lookup_gl_accounts(
+            db,
+            search=search or q,
+        )
+    return ok({'rows': rows})
+
+
+# ============================================================================
+# DETAIL & WRITE via Otorisasi
+# ============================================================================
+
+
+@router.get('/{transaction_id}')
 async def get_receivable(
     transaction_id: int,
+    branch_code: str = '',
 ):
     """Get Receivable detail by transaction ID."""
     async with get_pool().acquire() as db:
         row = await receivable_service.get_receivable_detail(db, transaction_id)
     if not row:
-        raise HTTPException(status_code=404, detail="Data tidak ditemukan")
+        raise HTTPException(status_code=404, detail='Data tidak ditemukan')
+    if branch_code and (row.get('branch_code') or '').strip() != branch_code.strip():
+        raise HTTPException(status_code=403, detail='Akses cabang tidak diizinkan untuk transaksi ini')
     return ok(row)
 
 
-# ============================================================================
-# CREATE via Otorisasi
-# ============================================================================
-
-
-@router.post("")
-async def create_receivable(
-    payload: ReceivableCreate,
-    request: Request,
-):
+@router.post('')
+@router.post('/', include_in_schema=False)
+async def create_receivable(payload: ReceivableCreate):
     """Create new Receivable (Pinjam/Bayar) via otorisasi save-and-submit."""
-    from app.modules.finance.monitoring.authorization import service as otorisasi_svc
+    result = await _submit_receivable(payload)
+    return ok(result)
 
-    session = request.state.session
-    user_id = session["user_id"]
-    branch_code = session.get("primary_branch", "")
 
-    if payload.channel_type == 'C' and not payload.cash_account_no:
-        raise HTTPException(status_code=400, detail="Cash account required for channel type C")
-    if payload.channel_type == 'G' and not payload.gl_account_code:
-        raise HTTPException(status_code=400, detail="GL account required for channel type G")
-
-    result = await otorisasi_svc.save_and_submit(
-        entity_type='piutang',
-        module='keuangan.piutang.pinjam-bayar',
-        payload=payload.model_dump(),
-        user_id=user_id,
-        branch_code=branch_code,
+@router.put('/{transaction_id}')
+async def update_receivable(
+    transaction_id: int,
+    payload: ReceivableUpdate,
+    branch_code: str = '',
+):
+    """Update Receivable (cancel existing + create replacement via otorisasi)."""
+    result = await _submit_receivable(
+        payload,
+        original_transaction_id=transaction_id,
+        enforce_branch=branch_code.strip(),
     )
-
     return ok(result)
