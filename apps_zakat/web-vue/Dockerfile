@@ -9,7 +9,7 @@ ENV VITE_BFF_PORT=$VITE_BFF_PORT
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
-RUN npm run build
+RUN npx vite build
 
 FROM nginx:alpine
 COPY nginx.conf /etc/nginx/conf.d/default.conf
