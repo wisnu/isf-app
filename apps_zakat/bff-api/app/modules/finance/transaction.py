@@ -3,6 +3,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import JSONResponse
 from app.services.auth import require_menu
+from app.services.session_ctx import session_json
 from app.services.proxy import get_api_python
 from app.shared.config import settings
 import httpx
@@ -95,7 +96,7 @@ async def create_fund_collection(
     _: str = Depends(require_menu(_MENU)),
 ):
     s = _session(request)
-    body = await request.json()
+    body = await session_json(request)
     params = {'user_id': s['user_id'], 'branch_code': s['branch'] or '001'}
     url = f"{settings.api_python_base_url}/api/finance/transaction/fund-collection/"
     async with httpx.AsyncClient(timeout=30.0) as client:
@@ -196,7 +197,7 @@ async def create_fund_distribution(
     _: str = Depends(require_menu(_MENU)),
 ):
     s = _session(request)
-    body = await request.json()
+    body = await session_json(request)
     params = {'user_id': s['user_id'], 'branch_code': s['branch'] or '001'}
     url = f"{settings.api_python_base_url}/api/finance/transaction/fund-distribution/"
     async with httpx.AsyncClient(timeout=30.0) as client:
@@ -316,9 +317,7 @@ async def create_amil_income(
     _: str = Depends(require_menu(_MENU)),
 ):
     s = _session(request)
-    body = await request.json()
-    body['inputer_id'] = s['user_id']
-    body['branch_code'] = s['branch'] or '001'
+    body = await session_json(request, identity=('inputer_id',), force_branch=True)
 
     url = f"{settings.api_python_base_url}{_BASE}/save-and-submit"
     async with httpx.AsyncClient(timeout=30.0) as client:
@@ -474,9 +473,7 @@ async def create_amil_expense(
 ):
     """Create & submit pengeluaran amil via otorisasi save-and-submit."""
     s = _session(request)
-    body = await request.json()
-    body['inputer_id'] = s['user_id']
-    body['branch_code'] = s['branch'] or '001'
+    body = await session_json(request, identity=('inputer_id',), force_branch=True)
 
     url = f"{settings.api_python_base_url}{_BASE}/save-and-submit"
     async with httpx.AsyncClient(timeout=30.0) as client:
@@ -584,7 +581,7 @@ async def create_cash_advance(
     _: str = Depends(require_menu(_MENU)),
 ):
     s = _session(request)
-    body = await request.json()
+    body = await session_json(request)
     params = {'user_id': s['user_id'], 'branch_code': s['branch'] or '001'}
     url = f"{settings.api_python_base_url}/api/finance/transaction/cash-advance"
     async with httpx.AsyncClient(timeout=30.0) as client:
@@ -648,7 +645,7 @@ async def create_pengembalian(
     _: str = Depends(require_menu(_MENU)),
 ):
     s = _session(request)
-    body = await request.json()
+    body = await session_json(request)
     params = {'user_id': s['user_id'], 'branch_code': s['branch'] or '001'}
     url = f"{settings.api_python_base_url}/api/finance/transaction/cash-advance-settlement"
     async with httpx.AsyncClient(timeout=30.0) as client:
@@ -720,7 +717,7 @@ async def create_transfer(
     _: str = Depends(require_menu(_MENU)),
 ):
     s = _session(request)
-    body = await request.json()
+    body = await session_json(request)
     url = f"{settings.api_python_base_url}/api/transaction/inter-account-transfer"
     async with httpx.AsyncClient(timeout=30.0) as client:
         resp = await client.post(url, json=body, params={
@@ -858,9 +855,7 @@ async def create_general_transaction(
     _: str = Depends(require_menu(_MENU)),
 ):
     s = _session(request)
-    body = await request.json()
-    body['inputer_id'] = s['user_id']
-    body['branch_code'] = s['branch'] or '001'
+    body = await session_json(request, identity=('inputer_id',), force_branch=True)
 
     url = f"{settings.api_python_base_url}/api/transaction/general"
     async with httpx.AsyncClient(timeout=30.0) as client:
@@ -897,15 +892,9 @@ async def _forward_receivable_write(
     params: dict | None = None,
 ) -> JSONResponse:
     """Inject session inputer_id and branch_code into body and forward write to api-python."""
-    s = _session(request)
-    body = await request.json()
-    body['inputer_id'] = s['user_id']
-    body['branch_code'] = (
-        s['branch']
-        or body.get('branch_code')
-        or request.session.get('primary_branch')
-        or '001'
-    )
+    # Identitas & branch dari session: single-access dikunci ke primary_branch
+    # (branch lain → 403 BRANCH_DENIED); all-access boleh memilih branch.
+    body = await session_json(request, identity=('inputer_id',), force_branch=True)
     url = f"{settings.api_python_base_url}{path}"
     async with httpx.AsyncClient(timeout=30.0) as client:
         resp = await client.request(method, url, json=body, params=params)

@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, File, Query, Request, UploadFile
 from fastapi.responses import JSONResponse
 
 from app.services.auth import require_menu
+from app.services.session_ctx import session_json
 from app.services.proxy import (
     get_api_python,
     post_api_python,
@@ -123,7 +124,7 @@ async def create_parameter_item(
     _: str = Depends(require_menu(_MENU_PARAM)),
 ):
     """Buat BudgetItem baru."""
-    body = await request.json()
+    body = await session_json(request)
     downstream = await post_api_python("/api/budget/parameter/items", json_body=body)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
@@ -135,7 +136,7 @@ async def update_parameter_item(
     _: str = Depends(require_menu(_MENU_PARAM)),
 ):
     """Update BudgetItem."""
-    body = await request.json()
+    body = await session_json(request)
     downstream = await post_api_python(f"/api/budget/parameter/items/{item_id}", json_body=body, method="PUT")
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
@@ -253,11 +254,7 @@ async def create_budget(
 ):
     """Buat anggaran baru. Menggunakan otorisasi save-and-submit (TRANS038)."""
     s = _session(request)
-    body = await request.json()
-    # Inject session info
-    body["inputer_id"] = s["user_id"]
-    if s["branch"]:
-        body["branch_code"] = s["branch"]
+    body = await session_json(request, identity=("inputer_id",), force_branch=True)
 
     # Submit via otorisasi save-and-submit
     params = {"user_id": s["user_id"], "branch_code": s["branch"] or "001"}
@@ -287,11 +284,13 @@ async def update_budget(
 ):
     """Edit anggaran. Menggunakan otorisasi save-and-submit (TRANS037)."""
     s = _session(request)
-    body = await request.json()
-    # Inject session info
-    body["inputer_id"] = s["user_id"]
-    if s["branch"]:
-        body["branch_code"] = s["branch"]
+    # Update: branch hanya dipaksa untuk single-access (perilaku lama); all-access
+    # tidak memindahkan branch kecuali dikirim eksplisit.
+    body = await session_json(
+        request,
+        identity=("inputer_id",),
+        force_branch=request.session.get("branch_access") != "all",
+    )
 
     # Submit via otorisasi save-and-submit (update existing submission)
     params = {"user_id": s["user_id"]}
@@ -336,15 +335,17 @@ async def delete_budget(
 @router.post("/revise")
 async def revise_batch(
     request: Request,
-    _: str = Depends(require_menu(_MENU_REVISI)),
+    _: str = Depends(require_menu(_MENU_REVISI, action="edit")),
 ):
     """Revisi amount batch. Langsung ke api-python (tidak via otorisasi)."""
     s = _session(request)
-    body = await request.json()
-    # Inject session info
-    body["inputer_id"] = s["user_id"]
-    if s["branch"]:
-        body["branch_code"] = s["branch"]
+    # Update: branch hanya dipaksa untuk single-access (perilaku lama); all-access
+    # tidak memindahkan branch kecuali dikirim eksplisit.
+    body = await session_json(
+        request,
+        identity=("inputer_id",),
+        force_branch=request.session.get("branch_access") != "all",
+    )
 
     downstream = await post_api_python(
         "/api/budget/revise",

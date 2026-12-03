@@ -115,6 +115,9 @@ async def login(payload: LoginPayload, request: Request):
             content=err("IDENTITY_UNAVAILABLE", "Identity service tidak tersedia"),
         )
 
+    # Buang state session lama (anti session-fixation, tidak mewarisi
+    # branch_access/roles dari user sebelumnya di browser yang sama).
+    request.session.clear()
     request.session["user_id"] = result.user_id
     request.session["active_tenant_id"] = default["id"]
     request.session["roles"] = [r["role_id"] for r in profile["roles"]]
@@ -205,9 +208,10 @@ async def refresh_profile(request: Request):
 
     request.session["roles"] = [r["role_id"] for r in profile["roles"]]
     request.session["branches"] = [b["branch_code"] for b in profile["branches"]]
-    request.session["primary_branch"] = next(
+    request.session["primary_branch"] = profile.get("primary_branch") or next(
         (b["branch_code"] for b in profile["branches"] if b.get("is_primary")), None
     )
+    request.session["branch_access"] = profile.get("branch_access", "single")
 
     await audit.log(
         "profile_refreshed",

@@ -1,9 +1,15 @@
 from __future__ import annotations
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse
 
-from app.services.auth import current_user_id_or_401
+from app.services.auth import current_user_id_or_401, require_any_menu
+
+# Menu key dashboard (lihat web-vue shared/constants/menu-keys.ts + routes.ts).
+# Widget finance/* dipakai DashboardView (overview) dan DashboardFinanceView.
+_OVERVIEW = require_any_menu("dashboard.overview", action="view")
+_FINANCE = require_any_menu("dashboard.overview", "dashboard.finance", action="view")
+_DISTRIBUTION = require_any_menu("dashboard.distribution", action="view")
 from app.services.proxy import get_report_api
 from app.shared.response import err
 
@@ -20,7 +26,7 @@ def _period_params(month: int | None, year: int | None) -> dict:
 
 
 @router.get("/summary")
-async def summary(request: Request):
+async def summary(request: Request, _gate: str = Depends(_OVERVIEW)):
     _, error_response = await current_user_id_or_401(request)
     if error_response is not None:
         return error_response
@@ -38,7 +44,7 @@ async def summary(request: Request):
 
 
 @router.get("/finance")
-async def finance(request: Request, month: int = None, year: int = None):
+async def finance(request: Request, month: int = None, year: int = None, _gate: str = Depends(_FINANCE)):
     _, error_response = await current_user_id_or_401(request)
     if error_response is not None:
         return error_response
@@ -54,7 +60,7 @@ async def finance(request: Request, month: int = None, year: int = None):
 
 
 @router.get("/fund-distribution")
-async def fund_distribution(request: Request, month: int = None, year: int = None):
+async def fund_distribution(request: Request, month: int = None, year: int = None, _gate: str = Depends(_DISTRIBUTION)):
     _, error_response = await current_user_id_or_401(request)
     if error_response is not None:
         return error_response
@@ -72,7 +78,7 @@ async def fund_distribution(request: Request, month: int = None, year: int = Non
 # ── Per-chart endpoints (FE fetches each widget independently) ───────────────
 
 @router.get("/finance/kpis")
-async def finance_kpis(request: Request, month: int = None, year: int = None):
+async def finance_kpis(request: Request, month: int = None, year: int = None, _gate: str = Depends(_FINANCE)):
     _, error_response = await current_user_id_or_401(request)
     if error_response is not None:
         return error_response
@@ -83,7 +89,7 @@ async def finance_kpis(request: Request, month: int = None, year: int = None):
 
 
 @router.get("/finance/trend")
-async def finance_trend(request: Request, month: int = None, year: int = None):
+async def finance_trend(request: Request, month: int = None, year: int = None, _gate: str = Depends(_FINANCE)):
     _, error_response = await current_user_id_or_401(request)
     if error_response is not None:
         return error_response
@@ -94,7 +100,7 @@ async def finance_trend(request: Request, month: int = None, year: int = None):
 
 
 @router.get("/finance/asnaf")
-async def finance_asnaf(request: Request, month: int = None, year: int = None):
+async def finance_asnaf(request: Request, month: int = None, year: int = None, _gate: str = Depends(_FINANCE)):
     _, error_response = await current_user_id_or_401(request)
     if error_response is not None:
         return error_response
@@ -105,7 +111,7 @@ async def finance_asnaf(request: Request, month: int = None, year: int = None):
 
 
 @router.get("/finance/anggaran")
-async def finance_anggaran(request: Request, year: int = None):
+async def finance_anggaran(request: Request, year: int = None, _gate: str = Depends(_FINANCE)):
     _, error_response = await current_user_id_or_401(request)
     if error_response is not None:
         return error_response
@@ -117,7 +123,7 @@ async def finance_anggaran(request: Request, year: int = None):
 
 
 @router.get("/finance/rekening")
-async def finance_rekening(request: Request):
+async def finance_rekening(request: Request, _gate: str = Depends(_FINANCE)):
     _, error_response = await current_user_id_or_401(request)
     if error_response is not None:
         return error_response
@@ -126,7 +132,7 @@ async def finance_rekening(request: Request):
 
 
 @router.get("/fund-distribution/kpis")
-async def fund_distribution_kpis(request: Request, month: int = None, year: int = None):
+async def fund_distribution_kpis(request: Request, month: int = None, year: int = None, _gate: str = Depends(_DISTRIBUTION)):
     _, error_response = await current_user_id_or_401(request)
     if error_response is not None:
         return error_response
@@ -137,7 +143,7 @@ async def fund_distribution_kpis(request: Request, month: int = None, year: int 
 
 
 @router.get("/fund-distribution/anggaran")
-async def fund_distribution_anggaran(request: Request, year: int = None):
+async def fund_distribution_anggaran(request: Request, year: int = None, _gate: str = Depends(_DISTRIBUTION)):
     _, error_response = await current_user_id_or_401(request)
     if error_response is not None:
         return error_response
@@ -149,7 +155,7 @@ async def fund_distribution_anggaran(request: Request, year: int = None):
 
 
 @router.get("/fund-distribution/memo")
-async def fund_distribution_memo(request: Request):
+async def fund_distribution_memo(request: Request, _gate: str = Depends(_DISTRIBUTION)):
     _, error_response = await current_user_id_or_401(request)
     if error_response is not None:
         return error_response
@@ -158,7 +164,7 @@ async def fund_distribution_memo(request: Request):
 
 
 @router.get("/finance/budget")
-async def finance_budget(request: Request, year: int = None):
+async def finance_budget(request: Request, year: int = None, _gate: str = Depends(_FINANCE)):
     _, error_response = await current_user_id_or_401(request)
     if error_response is not None:
         return error_response

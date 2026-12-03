@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import JSONResponse
 
 from app.services.auth import current_user_id_or_401, require_menu
+from app.services.session_ctx import session_json
 from app.services.proxy import get_api_python, post_api_python
 
 _CORP_MENU = 'fundraising.donor.corporate'
@@ -126,10 +127,7 @@ async def create_corporate(
     _, err_resp = await current_user_id_or_401(request)
     if err_resp:
         return err_resp
-    branch = _resolve_branch(request)
-    body = await request.json()
-    if branch is not None:
-        body['branch_code'] = branch
+    body = await session_json(request, force_branch=True)
     downstream = await post_api_python('/api/fundraising/donors/corporate', json_body=body)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
@@ -143,7 +141,7 @@ async def update_corporate(
     _, err_resp = await current_user_id_or_401(request)
     if err_resp:
         return err_resp
-    body = await request.json()
+    body = await session_json(request)
     downstream = await post_api_python(
         f'/api/fundraising/donors/corporate/{donor_id}',
         json_body=body,
@@ -161,7 +159,7 @@ async def toggle_corporate_status(
     _, err_resp = await current_user_id_or_401(request)
     if err_resp:
         return err_resp
-    body = await request.json()
+    body = await session_json(request)
     downstream = await post_api_python(
         f'/api/fundraising/donors/corporate/{donor_id}/status',
         json_body=body,
@@ -217,10 +215,7 @@ async def create_individual(
     _, err_resp = await current_user_id_or_401(request)
     if err_resp:
         return err_resp
-    branch = _resolve_branch(request)
-    body = await request.json()
-    if branch is not None:
-        body['branch_code'] = branch
+    body = await session_json(request, force_branch=True)
     downstream = await post_api_python('/api/fundraising/donors/individual', json_body=body)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
@@ -234,7 +229,7 @@ async def update_individual(
     _, err_resp = await current_user_id_or_401(request)
     if err_resp:
         return err_resp
-    body = await request.json()
+    body = await session_json(request)
     downstream = await post_api_python(
         f'/api/fundraising/donors/individual/{donor_id}',
         json_body=body,
@@ -252,7 +247,7 @@ async def toggle_individual_status(
     _, err_resp = await current_user_id_or_401(request)
     if err_resp:
         return err_resp
-    body = await request.json()
+    body = await session_json(request)
     downstream = await post_api_python(
         f'/api/fundraising/donors/individual/{donor_id}/status',
         json_body=body,

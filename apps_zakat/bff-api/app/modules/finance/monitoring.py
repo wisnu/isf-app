@@ -4,7 +4,7 @@ import httpx
 from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import JSONResponse
 
-from app.services.auth import AppHTTPError, require_menu
+from app.services.auth import AppHTTPError, has_menu, require_menu
 from app.services.proxy import get_api_python
 from app.shared.config import settings
 from app.shared.response import err, ok
@@ -19,6 +19,7 @@ _ENTITY_MENU: dict[str, str] = {
     'kas':                 'finance.cash',
     'bank':                'finance.bank',
     'transaksi_umum':      'finance.transactions.general',
+    'budget_owner':        'finance.parameter.budget_owner',
 }
 _MENU_MONITORING = 'finance.monitoring.authorization'
 
@@ -32,17 +33,60 @@ def _session(request: Request) -> dict:
     }
 
 
-async def _check_dynamic_menu(request: Request, entity_type: str) -> None:
-    """Resolve entity_type → menu_key, then run require_menu check inline."""
+# payload.action (dipakai submission master data: bank/budget_owner/…) → aksi menu.
+_PAYLOAD_ACTION: dict[str, str] = {
+    'create': 'tambah',
+    'add':    'tambah',
+    'edit':   'edit',
+    'update': 'edit',
+    'delete': 'hapus',
+}
+
+
+def _submission_action(body: dict, default: str = 'tambah') -> str:
+    """Aksi menu yang dibutuhkan untuk submission, dari `payload.action` jika ada."""
+    payload = body.get('payload') if isinstance(body, dict) else None
+    act = payload.get('action') if isinstance(payload, dict) else None
+    if not act:
+        return default
+    # Aksi tak dikenal → 'edit' (fail-closed, bukan 'view').
+    return _PAYLOAD_ACTION.get(str(act).lower(), 'edit')
+
+
+async def _check_dynamic_menu(request: Request, entity_type: str, action: str) -> None:
+    """Resolve entity_type → menu_key, lalu cek `action`. entity_type tak dikenal → 403."""
     menu_key = _ENTITY_MENU.get(entity_type)
     if not menu_key:
+        # Pastikan 401 untuk yang belum login, lalu 403 (tidak ada fallback menu).
+        await _require_login(request)
         raise AppHTTPError(
-            status_code=422,
-            content=err('VALIDATION_ERROR', f"entity_type tidak dikenal: '{entity_type}'"),
+            status_code=403,
+            content=err('MENU_FORBIDDEN', f"entity_type tidak diizinkan: '{entity_type}'"),
         )
-    # require_menu returns an async callable — call it directly
-    checker = require_menu(menu_key)
-    await checker(request)
+    await require_menu(menu_key, action=action)(request)
+
+
+async def _require_login(request: Request) -> None:
+    if not request.session.get('user_id'):
+        raise AppHTTPError(status_code=401, content=err('UNAUTHORIZED', 'Not authenticated'))
+
+
+async def _precheck_any(request: Request, action: str, *, include_monitoring: bool = False) -> None:
+    """Gate SEBELUM memanggil downstream untuk route yang menu-nya baru diketahui
+    setelah fetch detail: user wajib punya `action` di minimal satu menu entity
+    (atau menu monitoring bila `include_monitoring`). Cek presisi per entity
+    tetap dilakukan setelah fetch."""
+    await _require_login(request)
+    keys = list(dict.fromkeys(_ENTITY_MENU.values()))
+    if include_monitoring:
+        keys.append(_MENU_MONITORING)
+    for key in keys:
+        if await has_menu(request, key, action):
+            return
+    raise AppHTTPError(
+        status_code=403,
+        content=err('MENU_FORBIDDEN', 'Menu otorisasi tidak diizinkan'),
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -90,7 +134,7 @@ async def list_pending(
 async def approve_submission(
     submission_id: int,
     request: Request,
-    _: str = Depends(require_menu(_MENU_MONITORING)),
+    _: str = Depends(require_menu(_MENU_MONITORING, action='edit')),
 ):
     s = _session(request)
     body = await request.json() if await _has_body(request) else {}
@@ -105,7 +149,7 @@ async def approve_submission(
 async def reject_submission(
     submission_id: int,
     request: Request,
-    _: str = Depends(require_menu(_MENU_MONITORING)),
+    _: str = Depends(require_menu(_MENU_MONITORING, action='edit')),
 ):
     s = _session(request)
     body = await request.json() if await _has_body(request) else {}
@@ -119,7 +163,7 @@ async def reject_submission(
 @router.post('/bulk/approve')
 async def bulk_approve(
     request: Request,
-    _: str = Depends(require_menu(_MENU_MONITORING)),
+    _: str = Depends(require_menu(_MENU_MONITORING, action='edit')),
 ):
     s = _session(request)
     body = await request.json()
@@ -133,7 +177,7 @@ async def bulk_approve(
 @router.post('/bulk/reject')
 async def bulk_reject(
     request: Request,
-    _: str = Depends(require_menu(_MENU_MONITORING)),
+    _: str = Depends(require_menu(_MENU_MONITORING, action='edit')),
 ):
     s = _session(request)
     body = await request.json()
@@ -165,8 +209,8 @@ async def list_entity_config(
 async def create_submission(request: Request):
     """Create submission. Menu check is dynamic based on entity_type in body."""
     body = await request.json()
-    entity_type = body.get('entity_type', '')
-    await _check_dynamic_menu(request, entity_type)
+    entity_type = body.get('entity_type', '') if isinstance(body, dict) else ''
+    await _check_dynamic_menu(request, entity_type, _submission_action(body))
     s = _session(request)
     params = {'user_id': s['user_id'], 'branch_code': s['branch'] or '001'}
     url = f"{settings.api_python_base_url}/api/finance/monitoring/authorization/submission/"
@@ -199,10 +243,9 @@ async def my_submissions(
 ):
     """List own submissions. Menu check is dynamic based on entity_type query param."""
     if entity_type:
-        await _check_dynamic_menu(request, entity_type)
+        await _check_dynamic_menu(request, entity_type, 'view')
     else:
-        checker = require_menu(_MENU_MONITORING)
-        await checker(request)
+        await require_menu(_MENU_MONITORING, action='view')(request)
     s = _session(request)
     params: dict = {
         'submitted_by': s['user_id'],
@@ -232,8 +275,10 @@ async def my_submissions(
 async def get_submission(submission_id: int, request: Request):
     """Get submission detail.
     Accessible by otorisator (monitoring menu) OR inputer (entity's own menu).
-    Fetch first, then check — entity_type is needed to resolve inputer's menu key.
+    Pre-check (otorisator ATAU punya view di salah satu menu entity) SEBELUM fetch;
+    cek presisi per entity_type setelah fetch.
     """
+    await _precheck_any(request, 'view', include_monitoring=True)
     downstream = await get_api_python(f'/api/finance/monitoring/authorization/submission/{submission_id}')
     if downstream.status_code != 200:
         return JSONResponse(status_code=downstream.status_code, content=downstream.json())
@@ -242,14 +287,14 @@ async def get_submission(submission_id: int, request: Request):
 
     # Allow if user has monitoring menu (otorisator)
     try:
-        await require_menu(_MENU_MONITORING)(request)
+        await require_menu(_MENU_MONITORING, action='view')(request)
         return JSONResponse(status_code=downstream.status_code, content=downstream.json())
     except AppHTTPError:
         pass
 
     # Fallback: allow if user has entity's own menu (inputer editing their draft)
     try:
-        await _check_dynamic_menu(request, entity_type)
+        await _check_dynamic_menu(request, entity_type, 'view')
         return JSONResponse(status_code=downstream.status_code, content=downstream.json())
     except AppHTTPError:
         return JSONResponse(
@@ -263,13 +308,14 @@ async def update_submission(
     submission_id: int,
     request: Request,
 ):
-    """Update submission. Fetch detail first to resolve entity_type, then check menu."""
+    """Update submission. Pre-check aksi (menu entity mana pun) SEBELUM fetch detail; cek presisi per entity_type setelahnya."""
+    await _precheck_any(request, 'edit')
     detail = await get_api_python(f'/api/finance/monitoring/authorization/submission/{submission_id}')
     if detail.status_code != 200:
         return JSONResponse(status_code=detail.status_code, content=detail.json())
     detail_data = detail.json()
     entity_type = (detail_data.get('data') or {}).get('entity_type', '')
-    await _check_dynamic_menu(request, entity_type)
+    await _check_dynamic_menu(request, entity_type, 'edit')
     s = _session(request)
     body = await request.json()
     params = {'user_id': s['user_id']}
@@ -284,13 +330,14 @@ async def delete_submission(
     submission_id: int,
     request: Request,
 ):
-    """Delete submission. Fetch detail first to resolve entity_type, then check menu."""
+    """Delete submission. Pre-check aksi (menu entity mana pun) SEBELUM fetch detail; cek presisi per entity_type setelahnya."""
+    await _precheck_any(request, 'hapus')
     detail = await get_api_python(f'/api/finance/monitoring/authorization/submission/{submission_id}')
     if detail.status_code != 200:
         return JSONResponse(status_code=detail.status_code, content=detail.json())
     detail_data = detail.json()
     entity_type = (detail_data.get('data') or {}).get('entity_type', '')
-    await _check_dynamic_menu(request, entity_type)
+    await _check_dynamic_menu(request, entity_type, 'hapus')
     s = _session(request)
     params = {'user_id': s['user_id']}
     url = f"{settings.api_python_base_url}/api/finance/monitoring/authorization/submission/{submission_id}"
@@ -304,13 +351,14 @@ async def submit_submission(
     submission_id: int,
     request: Request,
 ):
-    """Mark draft as PENDING. Fetch detail first to resolve entity_type, then check menu."""
+    """Mark draft as PENDING. Pre-check aksi (menu entity mana pun) SEBELUM fetch detail; cek presisi per entity_type setelahnya."""
+    await _precheck_any(request, 'tambah')
     detail = await get_api_python(f'/api/finance/monitoring/authorization/submission/{submission_id}')
     if detail.status_code != 200:
         return JSONResponse(status_code=detail.status_code, content=detail.json())
     detail_data = detail.json()
     entity_type = (detail_data.get('data') or {}).get('entity_type', '')
-    await _check_dynamic_menu(request, entity_type)
+    await _check_dynamic_menu(request, entity_type, 'tambah')
     s = _session(request)
     body = await request.json() if await _has_body(request) else {}
     params = {'user_id': s['user_id']}
@@ -328,9 +376,9 @@ async def submit_submission(
 async def save_and_submit(request: Request):
     """Simpan submission baru + cek limit + dispatch atau PENDING."""
     body = await request.json()
-    entity_type = body.get('entity_type', '')
-    menu_key = _ENTITY_MENU.get(entity_type, _MENU_MONITORING)
-    await require_menu(menu_key)(request)
+    entity_type = body.get('entity_type', '') if isinstance(body, dict) else ''
+    # entity_type tak dikenal → 403 (tidak ada fallback ke menu monitoring).
+    await _check_dynamic_menu(request, entity_type, _submission_action(body))
     s = _session(request)
     params = {'user_id': s['user_id'], 'branch_code': s['branch'] or '001'}
     url = f"{settings.api_python_base_url}/api/finance/monitoring/authorization/save-and-submit/"
@@ -342,11 +390,12 @@ async def save_and_submit(request: Request):
 @router.put('/save-and-submit/{submission_id}')
 async def update_and_submit(submission_id: int, request: Request):
     """Update submission REJECTED + cek limit + dispatch atau PENDING."""
+    await _precheck_any(request, 'edit')
     detail = await get_api_python(f'/api/finance/monitoring/authorization/submission/{submission_id}')
     if detail.status_code != 200:
         return JSONResponse(status_code=detail.status_code, content=detail.json())
     entity_type = (detail.json().get('data') or {}).get('entity_type', '')
-    await _check_dynamic_menu(request, entity_type)
+    await _check_dynamic_menu(request, entity_type, 'edit')
     s = _session(request)
     body = await request.json()
     url = f"{settings.api_python_base_url}/api/finance/monitoring/authorization/save-and-submit/{submission_id}"
@@ -361,8 +410,8 @@ async def get_user_limit(
     entity_type: str = Query(...),
 ):
     """Return limit user untuk entity_type."""
-    menu_key = _ENTITY_MENU.get(entity_type, _MENU_MONITORING)
-    await require_menu(menu_key)(request)
+    # entity_type tak dikenal → 403 (tidak ada fallback ke menu monitoring).
+    await _check_dynamic_menu(request, entity_type, 'view')
     s = _session(request)
     downstream = await get_api_python(
         '/api/finance/monitoring/authorization/user-limit/',

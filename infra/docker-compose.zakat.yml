@@ -32,7 +32,7 @@ services:
       DATABASE_URL: ${DATABASE_URL_ZAKAT:-postgresql://transaction:CHANGE_ME@host.containers.internal:5432/mziss_laz}
       ISF_AUTH_DATABASE_URL: ${ISF_AUTH_DATABASE_URL_ZAKAT:-postgresql://postgres:CHANGE_ME@host.containers.internal:5432/isf_auth_zakat}
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     volumes:
       - ../apps_zakat/api-python:/app
     healthcheck:
@@ -61,7 +61,7 @@ services:
       # DWH read (report): schema dwh.* — same server/DB for now, separate env so DWH can move out later
       DWH_DATABASE_URL: ${DWH_DATABASE_URL_ZAKAT:-postgresql://transaction:CHANGE_ME@host.containers.internal:5432/mziss_laz}
     ports:
-      - "8010:8000"
+      - "127.0.0.1:8010:8000"
     volumes:
       - ../apps_zakat/report-api:/app
     healthcheck:

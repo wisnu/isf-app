@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import JSONResponse, StreamingResponse
 
 from app.services.auth import current_user_id_or_401, require_menu
+from app.services.session_ctx import session_json
 from app.services.proxy import (
     get_api_python, post_api_python, stream_api_python,
 )
@@ -121,17 +122,14 @@ async def delete_donation_confirm(
 async def post_journal_donation_confirm(
     request: Request,
     transaction_id: int,
-    _: str = Depends(require_menu(_MENU)),
+    _: str = Depends(require_menu(_MENU, action='edit')),
 ):
     _, err_resp = await current_user_id_or_401(request)
     if err_resp:
         return err_resp
 
     # Body can be empty or contain journal config
-    try:
-        body = await request.json()
-    except Exception:
-        body = {}
+    body = await session_json(request) if await request.body() else {}
 
     downstream = await post_api_python(
         f'/api/fundraising/donation-confirm/{transaction_id}/post-journal',
@@ -186,7 +184,7 @@ async def update_donor_donation_confirm(
     if err_resp:
         return err_resp
 
-    body = await request.json()
+    body = await session_json(request)
 
     downstream = await post_api_python(
         f'/api/fundraising/donation-confirm/{transaction_item_id}/donor',
