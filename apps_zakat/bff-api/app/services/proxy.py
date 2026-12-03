@@ -13,7 +13,7 @@ async def get_report_api(path: str, params: dict | None = None) -> httpx.Respons
     """GET ke report-api (dashboard + report). Timeout sedikit lebih longgar
     karena query agregasi/reporting lebih berat dari CRUD."""
     url = f"{settings.report_api_base_url}{path}"
-    async with httpx.AsyncClient(timeout=15.0) as client:
+    async with httpx.AsyncClient(timeout=30.0) as client:
         return await client.get(url, params=params)
 
 

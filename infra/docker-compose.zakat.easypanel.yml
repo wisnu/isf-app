@@ -1,0 +1,32 @@
+networks:
+  easypanel:
+    external: true
+
+services:
+  api-python:
+    ports: !override
+      - "127.0.0.1:8000:8000"
+
+  report-api:
+    ports: !override
+      - "127.0.0.1:8010:8000"
+
+  bff-api:
+    ports: !override
+      - "127.0.0.1:7000:7000"
+    networks:
+      - default
+      - easypanel
+    environment:
+      CORS_ORIGIN: https://isf-zakat.ekyqmp.easypanel.host,http://localhost:5173
+      FRONTEND_BASE_URL: https://isf-zakat.ekyqmp.easypanel.host
+      GOOGLE_OAUTH_REDIRECT_URL: https://isf-zakat.ekyqmp.easypanel.host/api/auth/google/callback
+
+  web-vue:
+    ports: !override
+      - "127.0.0.1:5173:5173"
+    networks:
+      - default
+      - easypanel
+    environment:
+      VITE_API_BASE_URL: https://isf-zakat.ekyqmp.easypanel.host

@@ -135,7 +135,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         secret_key=cfg.session_secret,
         session_cookie="isf_session",
         same_site="lax",
-        https_only=False,
+        https_only=getattr(cfg, "app_env", "development") == "production",
     )
     app.add_middleware(
         CORSMiddleware,
