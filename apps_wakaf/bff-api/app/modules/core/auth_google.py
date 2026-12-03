@@ -20,6 +20,21 @@ def _user_agent(request: Request) -> str | None:
     return request.headers.get("user-agent")
 
 
+def _safe_post_login_redirect(value: str | None) -> str:
+    """Hanya izinkan path relatif same-origin (cegah open redirect).
+
+    Valid: diawali satu "/" (bukan "//" atau "/\\"), tanpa backslash / karakter
+    kontrol. Selain itu → "/".
+    """
+    if not isinstance(value, str) or not value.startswith("/"):
+        return "/"
+    if value.startswith("//") or value.startswith("/\\"):
+        return "/"
+    if "\\" in value or any(ord(c) < 0x20 or ord(c) == 0x7F for c in value):
+        return "/"
+    return value
+
+
 def _redirect_with_error(frontend_base: str, code: str) -> RedirectResponse:
     return RedirectResponse(f"{frontend_base}/login?sso_error={code}", status_code=302)
 
@@ -38,7 +53,7 @@ async def google_start(request: Request, redirect: str = "/"):
 
     request.session["google_state"] = state
     request.session["google_pkce_verifier"] = verifier
-    request.session["google_post_login_redirect"] = redirect
+    request.session["google_post_login_redirect"] = _safe_post_login_redirect(redirect)
 
     url = provider.authorization_url(state, challenge)
     return RedirectResponse(url, status_code=302)
@@ -59,7 +74,9 @@ async def google_callback(
 
     expected_state = request.session.pop("google_state", None)
     verifier = request.session.pop("google_pkce_verifier", None)
-    post_login = request.session.pop("google_post_login_redirect", "/")
+    post_login = _safe_post_login_redirect(
+        request.session.pop("google_post_login_redirect", "/")
+    )
 
     if error:
         await audit.log(
@@ -142,11 +159,16 @@ async def google_callback(
         )
         return _redirect_with_error(frontend_base, "identity_unavailable")
 
+    # Buang sisa session lama (cegah session fixation / sisa data user lain)
+    request.session.clear()
     request.session["user_id"] = user_id
     request.session["roles"] = [r["id_peran"] for r in profile["roles"]]
     request.session["branches"] = [b["kode_cabang"] for b in profile["branches"]]
-    primary = next((b["kode_cabang"] for b in profile["branches"] if b.get("is_primary")), None)
+    primary = profile.get("primary_branch") or next(
+        (b["kode_cabang"] for b in profile["branches"] if b.get("is_primary")), None
+    )
     request.session["primary_branch"] = primary
+    request.session["branch_access"] = profile.get("branch_access", "single")
 
     if memberships:
         default = next((t for t in memberships if t.get("is_default")), memberships[0])

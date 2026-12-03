@@ -106,13 +106,34 @@ async def current_user_id_or_401(request: Request) -> tuple[str | None, JSONResp
     return user_id, None
 
 
-def require_menu(menu_key: str):
+_METHOD_ACTION = {
+    "GET": "view",
+    "HEAD": "view",
+    "OPTIONS": "view",
+    "POST": "tambah",
+    "PUT": "edit",
+    "PATCH": "edit",
+    "DELETE": "hapus",
+}
+
+
+def _action_for_method(method: str) -> str:
+    # Method tak dikenal → aksi paling ketat yang tidak mungkin dimiliki secara implisit.
+    return _METHOD_ACTION.get(method.upper(), "hapus")
+
+
+def require_menu(menu_key: str, action: str | None = None):
     """FastAPI dependency factory.
+
+    `action` = aksi role_menu yang wajib dimiliki (view/tambah/edit/hapus).
+    Default (None) diturunkan dari HTTP method: GET→view, POST→tambah,
+    PUT/PATCH→edit, DELETE→hapus. POST read-only (search/export/preview) harus
+    memberi `action="view"` eksplisit.
 
     Returns dependency yang:
       - 401 kalau user tidak login (delegate ke current_user_id_or_401)
-      - 403 MENU_FORBIDDEN kalau menu_key tidak ada di cache/DB menus for session roles
-        (audit_log: menu_denied)
+      - 403 MENU_FORBIDDEN kalau menu_key + action tidak ada di cache/DB menus
+        for session roles (audit_log: menu_denied)
       - else return user_id
     """
     async def _check(request: Request):
@@ -125,13 +146,18 @@ def require_menu(menu_key: str):
         roles = request.session.get("roles") or []
         db: AuthDB = request.app.state.auth_db
         menus = await get_menus_for_roles(roles, db)
-        if not any(m["menu_key"] == menu_key and "view" in m.get("actions", []) for m in menus):
+        required = action or _action_for_method(request.method)
+        if not any(m["menu_key"] == menu_key and required in m.get("actions", []) for m in menus):
             audit = getattr(request.app.state, "audit", None)
             if audit is not None:
                 await audit.log(
                     "menu_denied",
                     user_id=user_id,
-                    payload={"menu_key": menu_key, "endpoint": str(request.url.path)},
+                    payload={
+                        "menu_key": menu_key,
+                        "action": required,
+                        "endpoint": str(request.url.path),
+                    },
                 )
             raise AppHTTPError(
                 status_code=403,

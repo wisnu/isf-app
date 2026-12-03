@@ -47,7 +47,7 @@ async def accounts(
     params = _build_passthrough_params(search, type, is_detail, max_level)
     params["page"] = page
     params["page_size"] = page_size
-    downstream = await get_api_python("/api/coa/accounts", params=params)
+    downstream = await get_api_python("/api/finance/master/coa/accounts", params=params)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -66,7 +66,7 @@ async def accounts_xlsx(
 
     params = _build_passthrough_params(search, type, is_detail, max_level)
     downstream = await get_api_python(
-        "/api/coa/accounts.xlsx", params=params or None
+        "/api/finance/master/coa/accounts.xlsx", params=params or None
     )
     if downstream.status_code != 200:
         try:
@@ -106,7 +106,7 @@ async def list_owners(
     params: dict = {"page": page, "limit": limit}
     if q:
         params["q"] = q
-    downstream = await get_api_python("/api/parameter/pemilik-anggaran", params=params)
+    downstream = await get_api_python("/api/finance/master/parameter/pemilik-anggaran", params=params)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -122,7 +122,7 @@ async def lookup_owners(
     params: dict = {}
     if q:
         params["q"] = q
-    downstream = await get_api_python("/api/parameter/pemilik-anggaran/lookup", params=params)
+    downstream = await get_api_python("/api/finance/master/parameter/pemilik-anggaran/lookup", params=params)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -135,7 +135,7 @@ async def get_owner(
     _, err = await current_user_id_or_401(request)
     if err:
         return err
-    downstream = await get_api_python(f"/api/parameter/pemilik-anggaran/{ownerid}")
+    downstream = await get_api_python(f"/api/finance/master/parameter/pemilik-anggaran/{ownerid}")
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -148,7 +148,7 @@ async def create_owner(
     user_id, err = await current_user_id_or_401(request)
     if err:
         return err
-    downstream = await post_api_python("/api/parameter/pemilik-anggaran", json_body=payload)
+    downstream = await post_api_python("/api/finance/master/parameter/pemilik-anggaran", json_body=payload)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -163,7 +163,7 @@ async def update_owner(
     if err:
         return err
     downstream = await post_api_python(
-        f"/api/parameter/pemilik-anggaran/{ownerid}", json_body=payload, method="PUT"
+        f"/api/finance/master/parameter/pemilik-anggaran/{ownerid}", json_body=payload, method="PUT"
     )
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
@@ -178,6 +178,6 @@ async def delete_owner(
     if err:
         return err
     downstream = await post_api_python(
-        f"/api/parameter/pemilik-anggaran/{ownerid}", json_body={}, method="DELETE"
+        f"/api/finance/master/parameter/pemilik-anggaran/{ownerid}", json_body={}, method="DELETE"
     )
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
