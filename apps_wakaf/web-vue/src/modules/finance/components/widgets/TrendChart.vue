@@ -82,8 +82,8 @@ const options = computed(() => ({
     },
     tooltip: {
       callbacks: {
-        label: (ctx: { dataset: { label?: string }; parsed: { y: number } }) =>
-          `${ctx.dataset.label}: ${formatIdr(ctx.parsed.y)}`,
+        label: (ctx: { dataset: { label?: string }; parsed: { y: number | null } }) =>
+          `${ctx.dataset.label}: ${formatIdr(ctx.parsed.y ?? 0)}`,
       },
     },
   },

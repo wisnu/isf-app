@@ -157,7 +157,6 @@ function openPicker() {
   if (props.disabled) return
   const el = picker.value
   if (!el) return
-  // @ts-expect-error showPicker belum di semua lib dom
   if (typeof el.showPicker === 'function') el.showPicker()
   else el.click()
 }

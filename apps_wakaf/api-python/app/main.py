@@ -34,10 +34,10 @@ async def ready() -> dict:
     return ok({"status": "ready", "db": db_ok})
 
 
-# Finance routers carry full /api/finance/... prefix
-app.include_router(coa_router)
-app.include_router(parameter_router)
+# Finance routers carry /finance/master/... prefix; mounted under /api (same as zakat)
+app.include_router(coa_router, prefix="/api")
+app.include_router(parameter_router, prefix="/api")
 
 # Administration
-app.include_router(admin_router)
+app.include_router(admin_router, prefix="/api")
 app.include_router(identity_router, prefix="/api")

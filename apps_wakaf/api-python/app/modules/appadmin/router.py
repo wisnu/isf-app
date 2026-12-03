@@ -3,9 +3,6 @@ import io
 from fastapi import APIRouter
 from fastapi.responses import JSONResponse, StreamingResponse
 
-from app.modules.appadmin.branch import router as branch_router
-from app.modules.appadmin.role import router as role_router
-from app.modules.appadmin.user import router as user_router
 from app.modules.appadmin.schema import RoleMenuPermissionUpdateRequest
 from app.modules.appadmin.service import (
     ValidationError,
@@ -16,9 +13,8 @@ from app.modules.appadmin.service import (
 from app.shared.response import err, ok
 
 router = APIRouter(prefix="/appadmin", tags=["appadmin"])
-router.include_router(branch_router.router)
-router.include_router(user_router.router)
-router.include_router(role_router.router)
+# NOTE: sub-router branch/user/role belum diport ke portal wakaf (modulnya hanya
+# ada di apps_zakat) — import-nya membuat app gagal start, jadi dilepas dulu.
 
 
 # ── Action-level permission endpoints ────────────────────────────────────────
