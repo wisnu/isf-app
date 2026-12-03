@@ -431,8 +431,11 @@ async def approve_batch(batch_id: int, authorized_user: str, branch_code: str,
             raise LookupError(f'Batch {batch_id} tidak ditemukan')
         if batch_row['authstatus'] == 'A':
             raise ValueError('Batch sudah pernah diotorisasi')
-        if batch_row['authstatus'] == 'Q':
-            raise ValueError('Batch sedang dalam proses otorisasi')
+        # Satu-satunya pemanggil (approve_batch_background) dijadwalkan SETELAH router
+        # mengklaim batch secara atomik P/F → 'Q'; jadi 'Q' di sini adalah klaim milik
+        # kita sendiri dan wajib diterima (dulu ditolak → batch selalu berakhir 'F').
+        if batch_row['authstatus'] != 'Q':
+            raise ValueError('Batch belum diklaim untuk diproses (authstatus harus Q)')
 
         items = await conn.fetch(
             """SELECT * FROM transaction.batchuploaditem
