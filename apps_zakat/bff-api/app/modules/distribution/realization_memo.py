@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import JSONResponse
 
 from app.services.auth import current_user_id_or_401, require_menu
+from app.services.session_ctx import session_json
 from app.services.proxy import get_api_python, post_api_python
 
 regular_router = APIRouter(
@@ -89,10 +90,7 @@ def _make_routes(router: APIRouter, api_prefix: str, menu_key: str) -> None:
         user_id, err_resp = await current_user_id_or_401(request)
         if err_resp:
             return err_resp
-        body = await request.json()
-        branch = _resolve_branch(request)
-        if branch is not None:
-            body['branch_code'] = branch
+        body = await session_json(request, force_branch=True)
         downstream = await post_api_python(f'/api/{api_prefix}', json_body=body)
         return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
@@ -105,7 +103,7 @@ def _make_routes(router: APIRouter, api_prefix: str, menu_key: str) -> None:
         _, err_resp = await current_user_id_or_401(request)
         if err_resp:
             return err_resp
-        body = await request.json()
+        body = await session_json(request)
         downstream = await post_api_python(
             f'/api/{api_prefix}/{memo_id}',
             json_body=body,

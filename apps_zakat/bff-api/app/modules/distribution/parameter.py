@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import JSONResponse
 
 from app.services.auth import current_user_id_or_401, require_menu
+from app.services.session_ctx import session_json
 from app.services.proxy import get_api_python, post_api_python
 
 # ── Jenis Program (ProductGroup) ──────────────────────────────────────────────
@@ -67,7 +68,7 @@ async def create_program_type(
     _, err_resp = await current_user_id_or_401(request)
     if err_resp:
         return err_resp
-    body = await request.json()
+    body = await session_json(request)
     downstream = await post_api_python('/api/distribution/parameter/program-type', json_body=body)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
@@ -81,7 +82,7 @@ async def update_program_type(
     _, err_resp = await current_user_id_or_401(request)
     if err_resp:
         return err_resp
-    body = await request.json()
+    body = await session_json(request)
     downstream = await post_api_python(
         f'/api/distribution/parameter/program-type/{program_type_id}',
         json_body=body,
@@ -156,7 +157,7 @@ async def create_program(
     _, err_resp = await current_user_id_or_401(request)
     if err_resp:
         return err_resp
-    body = await request.json()
+    body = await session_json(request)
     downstream = await post_api_python('/api/distribution/parameter/program', json_body=body)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
@@ -170,7 +171,7 @@ async def update_program(
     _, err_resp = await current_user_id_or_401(request)
     if err_resp:
         return err_resp
-    body = await request.json()
+    body = await session_json(request)
     downstream = await post_api_python(
         f'/api/distribution/parameter/program/{program_id}',
         json_body=body,
@@ -245,7 +246,7 @@ async def create_work_sector(
     _, err_resp = await current_user_id_or_401(request)
     if err_resp:
         return err_resp
-    body = await request.json()
+    body = await session_json(request)
     downstream = await post_api_python('/api/distribution/parameter/work-sector', json_body=body)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
@@ -259,7 +260,7 @@ async def update_work_sector(
     _, err_resp = await current_user_id_or_401(request)
     if err_resp:
         return err_resp
-    body = await request.json()
+    body = await session_json(request)
     downstream = await post_api_python(
         f'/api/distribution/parameter/work-sector/{work_sector_id}',
         json_body=body,
@@ -334,7 +335,7 @@ async def create_cost_item(
     _, err_resp = await current_user_id_or_401(request)
     if err_resp:
         return err_resp
-    body = await request.json()
+    body = await session_json(request)
     downstream = await post_api_python('/api/distribution/parameter/cost-item', json_body=body)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
@@ -348,7 +349,7 @@ async def update_cost_item(
     _, err_resp = await current_user_id_or_401(request)
     if err_resp:
         return err_resp
-    body = await request.json()
+    body = await session_json(request)
     downstream = await post_api_python(
         f'/api/distribution/parameter/cost-item/{cost_item_id}',
         json_body=body,

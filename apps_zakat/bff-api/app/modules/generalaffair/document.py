@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import JSONResponse
 
 from app.services.auth import current_user_id_or_401, require_menu
+from app.services.session_ctx import session_json
 from app.services.proxy import get_api_python, post_api_python, get_report_api, stream_report_api
 from app.shared.response import err
 
@@ -64,7 +65,7 @@ async def create_document_type(
     _, err_resp = await current_user_id_or_401(request)
     if err_resp:
         return err_resp
-    body = await request.json()
+    body = await session_json(request)
     downstream = await post_api_python("/generalaffair/document-types", json_body=body)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
@@ -78,7 +79,7 @@ async def update_document_type(
     _, err_resp = await current_user_id_or_401(request)
     if err_resp:
         return err_resp
-    body = await request.json()
+    body = await session_json(request)
     downstream = await post_api_python(
         f"/generalaffair/document-types/{type_id}",
         json_body=body,
@@ -174,7 +175,7 @@ async def create_incoming_document(
     branch_code, err_branch = _resolve_branch(request, None)
     if err_branch:
         return err_branch
-    body = await request.json()
+    body = await session_json(request)
     body["user_input"] = user_id
     body["branch_code"] = branch_code
     downstream = await post_api_python("/generalaffair/document/incoming", json_body=body)
@@ -190,7 +191,7 @@ async def update_incoming_document(
     user_id, err_resp = await current_user_id_or_401(request)
     if err_resp:
         return err_resp
-    body = await request.json()
+    body = await session_json(request)
     body["user_input"] = user_id
     downstream = await post_api_python(
         f"/generalaffair/document/incoming/{doc_id}",
@@ -258,7 +259,7 @@ async def create_outgoing_document(
     branch_code, err_branch = _resolve_branch(request, None)
     if err_branch:
         return err_branch
-    body = await request.json()
+    body = await session_json(request)
     body["user_input"] = user_id
     body["branch_code"] = branch_code
     downstream = await post_api_python("/generalaffair/document/outgoing", json_body=body)
@@ -274,7 +275,7 @@ async def update_outgoing_document(
     user_id, err_resp = await current_user_id_or_401(request)
     if err_resp:
         return err_resp
-    body = await request.json()
+    body = await session_json(request)
     body["user_input"] = user_id
     downstream = await post_api_python(
         f"/generalaffair/document/outgoing/{doc_id}",

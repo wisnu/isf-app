@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import JSONResponse
 
 from app.services.auth import current_user_id_or_401, require_menu
+from app.services.session_ctx import session_json
 from app.services.proxy import get_api_python, post_api_python
 
 router = APIRouter(
@@ -115,11 +116,7 @@ async def create_realization_return(
     _, err_resp = await current_user_id_or_401(request)
     if err_resp:
         return err_resp
-    body = await request.json()
-    branch = _resolve_branch(request)
-    if branch is not None:
-        body['branch_code'] = branch
-    body['user_input'] = request.session.get('username', '')
+    body = await session_json(request, identity=('user_input',), force_branch=True)
     downstream = await post_api_python('/api/distribution/realization-return', json_body=body)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
@@ -133,7 +130,7 @@ async def update_realization_return(
     _, err_resp = await current_user_id_or_401(request)
     if err_resp:
         return err_resp
-    body = await request.json()
+    body = await session_json(request)
     downstream = await post_api_python(
         f'/api/distribution/realization-return/{return_id}',
         json_body=body,

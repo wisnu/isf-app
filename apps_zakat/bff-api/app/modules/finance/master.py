@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import JSONResponse
 from fastapi.responses import JSONResponse, Response
 from app.services.auth import current_user_id_or_401, require_menu
+from app.services.session_ctx import session_json
 from app.services.proxy import get_api_python
 from app.services.proxy import get_api_python, post_api_python
 
@@ -247,7 +248,7 @@ async def create_account(
     if error_response is not None:
         return error_response
 
-    body = await request.json()
+    body = await session_json(request, force_branch=True)
     downstream = await post_api_python("/api/petty-cash/accounts", json_body=body)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
@@ -262,7 +263,7 @@ async def update_account(
     if error_response is not None:
         return error_response
 
-    body = await request.json()
+    body = await session_json(request)
     downstream = await post_api_python(
         f"/api/petty-cash/accounts/{account_no}",
         json_body=body,

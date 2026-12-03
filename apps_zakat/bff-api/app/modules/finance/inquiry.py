@@ -108,7 +108,7 @@ async def get_detail(
 async def do_delete(
     request: Request,
     transaction_id: int,
-    _: str = Depends(require_menu(_MENU)),
+    _: str = Depends(require_menu(_MENU, action='hapus')),
 ):
     inj = _inject(request)
     downstream = await post_api_python(
@@ -126,7 +126,7 @@ async def do_delete(
 async def do_repost(
     request: Request,
     transaction_id: int,
-    _: str = Depends(require_menu(_MENU)),
+    _: str = Depends(require_menu(_MENU, action='edit')),
 ):
     inj = _inject(request)
     downstream = await post_api_python(

@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel
 
-from app.services.auth import require_menu
+from app.services.auth import invalidate_menu_cache, require_menu
 from app.services.proxy import get_api_python, post_api_python, stream_api_python
 
 router = APIRouter(prefix="/api/appadmin", tags=["appadmin"])
@@ -82,6 +82,9 @@ async def put_role_menu_permission(
     downstream = await post_api_python(
         "/api/appadmin/role-menu-permission", json_body=body, method="PUT"
     )
+    if downstream.status_code < 400:
+        # Izin berubah → buang cache menu (TTL 5 menit) agar gate langsung ikut.
+        invalidate_menu_cache()
 
     audit = getattr(request.app.state, "audit", None)
     if audit is not None and downstream.status_code == 200:

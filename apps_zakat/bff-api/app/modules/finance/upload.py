@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, File, Query, Request, UploadFile
 from fastapi.responses import JSONResponse
 from fastapi.responses import JSONResponse, Response
 from app.services.auth import require_menu
+from app.services.session_ctx import session_json
 from app.services.proxy import get_api_python, post_multipart_api_python
 from app.shared.config import settings
 from app.shared.response import err
@@ -25,7 +26,7 @@ def _branch_for_session(request: Request) -> str:
 @upload_collection_router.post('/upload/fund-collection/parse')
 async def parse(
     request: Request,
-    _: str = Depends(require_menu(_UPLOAD_MENU)),
+    _: str = Depends(require_menu(_UPLOAD_MENU, action='view')),  # preview, tanpa simpan
     file: UploadFile = File(...),
 ):
     branch_code = _branch_for_session(request)
@@ -109,7 +110,7 @@ async def batch_detail(
 async def approve(
     request: Request,
     batch_id: int,
-    _: str = Depends(require_menu(_APPROVE_MENU)),
+    _: str = Depends(require_menu(_APPROVE_MENU, action='edit')),
 ):
     user_id = request.session.get('user_id', '')
     branch_code = _branch_for_session(request)
@@ -138,7 +139,7 @@ def _branch_for_session(request: Request) -> str:
 @hc_zis_router.post('/upload/hc-zis/parse')
 async def parse_hc_zis(
     request: Request,
-    _: str = Depends(require_menu(_MENU_UPLOAD)),
+    _: str = Depends(require_menu(_MENU_UPLOAD, action='view')),  # preview, tanpa simpan
     file: UploadFile = File(...),
     tanggal_transaksi: str = Query(...),
 ):
@@ -146,7 +147,8 @@ async def parse_hc_zis(
     branch_code = _branch_for_session(request)
     data = await file.read()
     downstream = await post_multipart_api_python(
-        f'/api/finance/upload/hc-zis/parse?tanggal_transaksi={tanggal_transaksi}&branch_code={branch_code}',
+        '/api/finance/upload/hc-zis/parse',
+        params={'tanggal_transaksi': tanggal_transaksi, 'branch_code': branch_code},
         data={},
         file_content=data,
         filename=file.filename or 'upload.xlsx',
@@ -163,7 +165,7 @@ async def submit_hc_zis(
     """Submit parsed HC ZIS data: simpan batch + rows ke database."""
     user_id = request.session.get('user_id', '')
     branch_code = _branch_for_session(request)
-    body = await request.json()
+    body = await session_json(request)
 
     url = f"{settings.api_python_base_url}/api/finance/upload/hc-zis/submit"
     async with httpx.AsyncClient(timeout=30.0) as client:
@@ -225,7 +227,7 @@ async def update_hc_zis_batch_date(
     """Update tanggal_transaksi untuk batch HC ZIS (hanya status DRAFT/REJECTED)."""
     user_id = request.session.get('user_id', '')
     branch_code = _branch_for_session(request)
-    body = await request.json()
+    body = await session_json(request)
 
     url = f"{settings.api_python_base_url}/api/finance/upload/hc-zis/batches/{batch_id}/date"
     async with httpx.AsyncClient(timeout=30.0) as client:
@@ -287,7 +289,7 @@ async def zmb_template(
 @zis_multi_bank_router.post('/parse')
 async def zmb_parse(
     request: Request,
-    _: str = Depends(require_menu(_ZMB_UPLOAD_MENU)),
+    _: str = Depends(require_menu(_ZMB_UPLOAD_MENU, action="view")),
     file: UploadFile = File(...),
 ):
     data = await file.read()

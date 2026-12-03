@@ -35,7 +35,7 @@ services:
       DATABASE_URL: ${DATABASE_URL_WAKAF:-postgresql://transaction:CHANGE_ME@host.containers.internal:5432/mziss_wakaf}
       ISF_AUTH_DATABASE_URL: ${ISF_AUTH_DATABASE_URL_WAKAF:-postgresql://postgres:CHANGE_ME@host.containers.internal:5432/isf_auth_wakaf}
     ports:
-      - "8001:8000"
+      - "127.0.0.1:8001:8000"
     volumes:
       - ../apps_wakaf/api-python:/app
     healthcheck:
@@ -64,7 +64,7 @@ services:
       # DWH read (report): schema dwh.* di mziss_wakaf (di-rename dari datamart 2026-06-01) — same server for now
       DWH_DATABASE_URL: ${DWH_DATABASE_URL_WAKAF:-postgresql://transaction:CHANGE_ME@host.containers.internal:5432/mziss_wakaf}
     ports:
-      - "8011:8000"
+      - "127.0.0.1:8011:8000"
     volumes:
       - ../apps_wakaf/report-api:/app
     healthcheck:
