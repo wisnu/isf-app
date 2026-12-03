@@ -1,4 +1,6 @@
-from contextlib import asynccontextmanager
+import asyncio
+import logging
+from contextlib import asynccontextmanager, suppress
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import HTTPException
@@ -35,7 +37,11 @@ from app.modules.finance.inquiry.receivable.router import router as receivable_i
 
 # ── Finance — Monitoring ──────────────────────────────────────────────────────
 from app.modules.finance.monitoring.authorization.router import router as authorization_router
-from app.modules.finance.monitoring.authorization.service import _register_defaults
+from app.modules.finance.monitoring.authorization.service import (
+    _register_defaults,
+    run_sweeper_forever,
+    sweep_stale_processing,
+)
 
 # ── Distribution ─────────────────────────────────────────────────────────────
 from app.modules.distribution.mustahiq.router import router as mustahiq_router
@@ -77,7 +83,20 @@ async def lifespan(app: FastAPI):
     app.state.db_pool = pool
     app.state.isf_auth_pool = isf_auth_pool
     _register_defaults()
+    # Sweeper otorisasi: reset PROCESSING yang macet (mis. server restart saat
+    # BackgroundTask berjalan) — sekali saat startup, lalu periodik ringan.
+    sweeper_task = None
+    if pool is not None:
+        try:
+            await sweep_stale_processing()
+        except Exception:  # noqa: BLE001 — jangan gagalkan startup
+            logging.getLogger(__name__).exception('otorisasi sweeper startup gagal')
+        sweeper_task = asyncio.create_task(run_sweeper_forever())
     yield
+    if sweeper_task is not None:
+        sweeper_task.cancel()
+        with suppress(asyncio.CancelledError):
+            await sweeper_task
     await close_pool()
 
 

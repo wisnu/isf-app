@@ -104,12 +104,12 @@ async def approve_endpoint(batch_id: int, req: ApproveRequest, background_tasks:
     batch = await txrepo.get_batch_header(batch_id)
     if not batch:
         return JSONResponse(status_code=404, content=err('NOT_FOUND', f'Batch {batch_id} tidak ditemukan'))
-    status = batch['authstatus'] or 'P'
-    if status == 'A':
-        return JSONResponse(status_code=409, content=err('ALREADY_APPROVED', 'Batch sudah pernah diotorisasi'))
-    if status == 'Q':
+    if not await txrepo.claim_batch_processing(batch_id):
+        # Klaim atomik gagal → batch sudah 'A' atau sedang 'Q' (approve lain menang).
+        current = await txrepo.get_batch_header(batch_id)
+        if current and current['authstatus'] == 'A':
+            return JSONResponse(status_code=409, content=err('ALREADY_APPROVED', 'Batch sudah pernah diotorisasi'))
         return JSONResponse(status_code=409, content=err('ALREADY_PROCESSING', 'Batch sedang dalam proses otorisasi'))
-    await txrepo.set_batch_processing(batch_id)
     background_tasks.add_task(
         approve_batch_background,
         batch_id, req.authorized_user, req.branch_code, req.inputer,

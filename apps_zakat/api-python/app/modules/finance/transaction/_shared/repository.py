@@ -129,12 +129,20 @@ async def get_batch_header(batch_id: int) -> dict | None:
     )
 
 
-async def set_batch_processing(batch_id: int) -> None:
-    """Set authstatus='Q' (processing/queued) sebelum background task dimulai."""
-    await execute(
-        "UPDATE transaction.batchupload SET authstatus = 'Q' WHERE batchid = $1",
+async def claim_batch_processing(batch_id: int) -> bool:
+    """Klaim atomik authstatus P/NULL/F → 'Q' (processing) sebelum background task.
+
+    Satu statement UPDATE bersyarat + RETURNING, jadi dua approve bersamaan hanya
+    satu yang mendapat baris. 'F' (gagal) boleh diulang: item yang sudah 'A' dilewati
+    oleh approve_batch. Returns False jika batch sudah 'A'/'Q' (atau tidak ada).
+    """
+    row = await fetch_one(
+        """UPDATE transaction.batchupload SET authstatus = 'Q'
+           WHERE batchid = $1 AND COALESCE(authstatus, 'P') IN ('P', 'F')
+           RETURNING batchid""",
         batch_id,
     )
+    return row is not None
 
 
 async def set_batch_failed(batch_id: int) -> None:

@@ -1,5 +1,7 @@
 from __future__ import annotations
 import json
+from contextlib import asynccontextmanager
+from typing import Any, AsyncIterator
 from app.shared.db import fetch_all, fetch_one, get_pool
 
 
@@ -211,3 +213,195 @@ async def get_user_limit(user_id: str, transaction_code: str) -> float:
     if not row or not row['nilai_limit']:
         return 0.0
     return float(row['nilai_limit'])
+
+
+# ── Transactional state transitions (anti double-approve) ────────────────────
+# Semua transisi status yang memicu dispatcher memakai UPDATE bersyarat
+# (WHERE status = <expected>) + RETURNING, dan keputusan approve/reject dijalankan
+# di dalam satu transaksi dengan SELECT ... FOR UPDATE. Dua request bersamaan untuk
+# submission yang sama akan ter-serialisasi; yang kedua melihat status baru dan ditolak.
+
+
+@asynccontextmanager
+async def transaction() -> AsyncIterator[Any]:
+    """Acquire connection + buka transaksi. Yield conn."""
+    async with get_pool().acquire() as conn:
+        async with conn.transaction():
+            yield conn
+
+
+async def lock_submission(conn: Any, submission_id: int) -> dict | None:
+    """SELECT ... FOR UPDATE pada baris submission (dalam transaksi caller)."""
+    row = await conn.fetchrow(
+        """SELECT s.*, ec.level_required
+           FROM otorisasi.submission s
+           LEFT JOIN otorisasi.entity_config ec ON ec.entity_type = s.entity_type
+           WHERE s.id = $1
+           FOR UPDATE OF s""",
+        submission_id,
+    )
+    if row is None:
+        return None
+    r = dict(row)
+    if isinstance(r.get('payload'), str):
+        r['payload'] = json.loads(r['payload'])
+    return r
+
+
+async def insert_approval_log_tx(
+    conn: Any, submission_id: int, level: int, authorizer_id: str,
+    status: str, notes: str | None,
+) -> int:
+    row = await conn.fetchrow(
+        """INSERT INTO otorisasi.approval_log
+           (submission_id, level, authorizer_id, status, notes)
+           VALUES ($1, $2, $3, $4, $5) RETURNING id""",
+        submission_id, level, authorizer_id, status, notes,
+    )
+    if row is None:
+        raise RuntimeError("INSERT into otorisasi.approval_log returned no row")
+    return int(row['id'])
+
+
+async def transition_status(
+    conn: Any, submission_id: int, from_status: str, to_status: str,
+    *, clear_dispatch_error: bool = False,
+) -> bool:
+    """UPDATE status bersyarat. True jika baris benar-benar berpindah status."""
+    row = await conn.fetchrow(
+        """UPDATE otorisasi.submission
+           SET status = $3, updated_at = NOW(),
+               dispatch_error = CASE WHEN $4 THEN NULL ELSE dispatch_error END
+           WHERE id = $1 AND status = $2
+           RETURNING id""",
+        submission_id, from_status, to_status, clear_dispatch_error,
+    )
+    return row is not None
+
+
+async def advance_level_tx(conn: Any, submission_id: int, current_level: int) -> bool:
+    """Naik level hanya jika masih PENDING di level yang sama."""
+    row = await conn.fetchrow(
+        """UPDATE otorisasi.submission
+           SET level_current = $2 + 1, updated_at = NOW()
+           WHERE id = $1 AND status = 'PENDING' AND level_current = $2
+           RETURNING id""",
+        submission_id, current_level,
+    )
+    return row is not None
+
+
+async def authorize_tx(conn: Any, submission_id: int, from_status: str) -> bool:
+    """Set AUTHORIZED (tanpa dispatcher) secara bersyarat."""
+    row = await conn.fetchrow(
+        """UPDATE otorisasi.submission
+           SET status = 'AUTHORIZED', updated_at = NOW()
+           WHERE id = $1 AND status = $2
+           RETURNING id""",
+        submission_id, from_status,
+    )
+    return row is not None
+
+
+async def claim_status(submission_id: int, from_status: str, to_status: str) -> bool:
+    """Versi non-transaksional transition_status (satu statement atomik)."""
+    async with get_pool().acquire() as conn:
+        return await transition_status(conn, submission_id, from_status, to_status)
+
+
+async def update_payload_if_status(
+    submission_id: int, payload: dict, expected_status: str, submitted_by: str,
+) -> bool:
+    """Update payload → DRAFT hanya jika status & pemilik masih sesuai."""
+    async with get_pool().acquire() as conn:
+        row = await conn.fetchrow(
+            """UPDATE otorisasi.submission
+               SET payload = CAST($1 AS jsonb), status = 'DRAFT', updated_at = NOW()
+               WHERE id = $2 AND status = $3 AND submitted_by = $4
+               RETURNING id""",
+            json.dumps(payload), submission_id, expected_status, submitted_by,
+        )
+        return row is not None
+
+
+async def finalize_authorized(submission_id: int, result_entity_id: int | None) -> bool:
+    """Dispatcher sukses → AUTHORIZED. Diterima dari PROCESSING maupun PENDING
+    (PENDING bila sweeper sudah mereset saat dispatcher masih berjalan), agar hasil
+    posting yang sudah terjadi tidak membuka approve ulang."""
+    async with get_pool().acquire() as conn:
+        row = await conn.fetchrow(
+            """UPDATE otorisasi.submission
+               SET status = 'AUTHORIZED',
+                   result_entity_id = COALESCE($2, result_entity_id),
+                   dispatch_error = NULL, updated_at = NOW()
+               WHERE id = $1 AND status IN ('PROCESSING', 'PENDING')
+               RETURNING id""",
+            submission_id, result_entity_id,
+        )
+        return row is not None
+
+
+async def mark_dispatched_unfinalized(
+    submission_id: int, result_entity_id: int | None, error_msg: str,
+) -> None:
+    """Dispatcher sukses tapi finalisasi gagal: tetap PROCESSING (tidak dibuka
+    untuk approve ulang), simpan result_entity_id + penanda di dispatch_error
+    agar sweeper menyelesaikannya menjadi AUTHORIZED."""
+    async with get_pool().acquire() as conn:
+        await conn.execute(
+            """UPDATE otorisasi.submission
+               SET result_entity_id = COALESCE($2, result_entity_id),
+                   dispatch_error = $3, updated_at = NOW()
+               WHERE id = $1 AND status = 'PROCESSING'""",
+            submission_id, result_entity_id, error_msg[:500],
+        )
+
+
+async def revert_processing(
+    submission_id: int, to_status: str, error_msg: str | None,
+) -> bool:
+    """Dispatcher gagal → kembalikan PROCESSING ke to_status (PENDING/DRAFT)."""
+    async with get_pool().acquire() as conn:
+        row = await conn.fetchrow(
+            """UPDATE otorisasi.submission
+               SET status = $2, dispatch_error = $3, updated_at = NOW()
+               WHERE id = $1 AND status = 'PROCESSING'
+               RETURNING id""",
+            submission_id, to_status, error_msg,
+        )
+        return row is not None
+
+
+async def sweep_stale_processing(
+    older_than_minutes: int, dispatched_marker: str, reset_error: str,
+) -> dict:
+    """Bereskan submission PROCESSING yang macet lebih dari N menit.
+
+    - Sudah terbukti didispatch (result_entity_id terisi atau dispatch_error berawalan
+      marker) → AUTHORIZED (jangan buka approve ulang → cegah posting ganda).
+    - Selain itu → PENDING + dispatch_error.
+    """
+    async with get_pool().acquire() as conn:
+        async with conn.transaction():
+            finalized = await conn.fetch(
+                """UPDATE otorisasi.submission
+                   SET status = 'AUTHORIZED', dispatch_error = NULL, updated_at = NOW()
+                   WHERE status = 'PROCESSING'
+                     AND updated_at < NOW() - make_interval(mins => $1)
+                     AND (result_entity_id IS NOT NULL
+                          OR dispatch_error LIKE $2 || '%')
+                   RETURNING id""",
+                older_than_minutes, dispatched_marker,
+            )
+            reset = await conn.fetch(
+                """UPDATE otorisasi.submission
+                   SET status = 'PENDING', dispatch_error = $2, updated_at = NOW()
+                   WHERE status = 'PROCESSING'
+                     AND updated_at < NOW() - make_interval(mins => $1)
+                   RETURNING id""",
+                older_than_minutes, reset_error,
+            )
+    return {
+        'finalized': [int(r['id']) for r in finalized],
+        'reset': [int(r['id']) for r in reset],
+    }
