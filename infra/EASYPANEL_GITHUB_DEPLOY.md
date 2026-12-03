@@ -40,16 +40,19 @@ sudo rm -f /etc/easypanel/traefik/config/isf-zakat.yaml
 
 ---
 
-## Langkah 2 — Buat Service Docker Compose dari GitHub di EasyPanel UI
+## Langkah 2 — Buat Service Compose dari GitHub di EasyPanel UI
 
 1. Buka EasyPanel UI (`https://ops.nuwislab.my.id`).
 2. Buat atau buka Project `isf-app`.
-3. Klik **+ Service → Docker Compose**, beri nama misalnya `zakat`.
-4. Pada tab **Source**, pilih **Git Repository**:
-   - **Repository:** `wisnu/isf-app`
+3. Klik **+ Service → Compose** (`Compose BETA`), beri nama misalnya `zakat`.
+4. Pada panel **Source**, pilih tab **Git** lalu isi:
+   - **Repository URL:** `git@github.com:wisnu/isf-app.git` *(pakai format SSH untuk repo private)*
    - **Branch:** `main`
-   - **Compose File:** `infra/docker-compose.zakat.prod.yml`
-5. Pada tab **Environment**, sesuaikan variabel bila perlu (terutama jika memakai domain custom atau DB terpisah):
+   - **Build Path:** `/` *(wajib `/` agar `build.context: ../apps_zakat/...` di dalam compose bisa membaca folder `apps_zakat/` dari root repo)*
+   - **Docker Compose File:** `infra/docker-compose.zakat.prod.yml`
+5. Klik **Save**.
+6. Jika repo bersifat **private**, klik **Generate SSH Key** di bawah tombol Save, salin public key yang muncul, lalu tambahkan ke GitHub (**Repo `wisnu/isf-app` → Settings → Deploy keys → Add deploy key**, biarkan *Read-only* tanpa centang *Allow write access*).
+7. Pada panel **Environment**, sesuaikan variabel bila perlu (terutama jika memakai domain custom atau DB terpisah):
 
 ```env
 DATABASE_URL_ZAKAT=postgresql://transaction:<PASSWORD_DB>@host.containers.internal:5432/mziss_laz
