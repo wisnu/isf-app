@@ -1,0 +1,52 @@
+{
+ "enterprise.loginsession": {
+  "pk": [
+   "login_id"
+  ],
+  "n_only_target": 1,
+  "n_only_source": 0,
+  "n_changed": 0,
+  "only_target_sample": [
+   "1"
+  ],
+  "changed_sample": []
+ },
+ "enterprise.userapp": {
+  "pk": [
+   "id_user"
+  ],
+  "n_only_target": 0,
+  "n_only_source": 0,
+  "n_changed": 4,
+  "only_target_sample": [],
+  "changed_sample": [
+   "ARIS",
+   "RAIS",
+   "REKA",
+   "ADM"
+  ]
+ },
+ "transaction.account": {
+  "pk": [
+   "account_code"
+  ],
+  "n_only_target": 0,
+  "n_only_source": 0,
+  "n_changed": 2,
+  "only_target_sample": [],
+  "changed_sample": [
+   "410104",
+   "410103"
+  ]
+ },
+ "transaction.budgetowner": {
+  "pk": [
+   "ownerid"
+  ],
+  "n_only_target": 0,
+  "n_only_source": 0,
+  "n_changed": 0,
+  "only_target_sample": [],
+  "changed_sample": []
+ }
+}

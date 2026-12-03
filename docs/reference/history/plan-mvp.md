@@ -2,9 +2,9 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Deliver the Fase 1 MVP defined in `docs/prd.md` §11 — dummy login, dashboard skeleton with 2 widgets, and tenant switcher — runnable end-to-end via `docker compose up`.
+**Goal:** Deliver the Fase 1 MVP defined in `prd.md` v0.3 §11 (superseded — see `docs/reference/prd/PRD_Portal_ZISWAF_v1.0.md` §11 for the current DoD) — dummy login, dashboard skeleton with 2 widgets, and tenant switcher — runnable end-to-end via `docker compose up`.
 
-**Architecture:** Three services per `docs/architecture.md`: Vue + Vite SPA (`web-vue`) → FastAPI BFF (`bff-api`) → FastAPI backend (`api-python`). Dummy auth via in-memory user list + cookie session at the BFF. No database in this fase; dashboard data is hardcoded in `api-python`. All three services run in **development mode** (hot reload) inside docker-compose with bind-mounted source.
+**Architecture:** Three services per `docs/reference/architecture/architecture.md`: Vue + Vite SPA (`web-vue`) → FastAPI BFF (`bff-api`) → FastAPI backend (`api-python`). Dummy auth via in-memory user list + cookie session at the BFF. No database in this fase; dashboard data is hardcoded in `api-python`. All three services run in **development mode** (hot reload) inside docker-compose with bind-mounted source.
 
 **Tech Stack:**
 - Frontend: Vue 3 + Vite + TypeScript, Vue Router 4, Pinia, vanilla CSS.

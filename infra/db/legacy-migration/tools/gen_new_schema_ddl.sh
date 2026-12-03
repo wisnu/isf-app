@@ -5,9 +5,11 @@
 # Pemakaian:
 #   PGPASSWORD=CHANGE_ME tools/gen_new_schema_ddl.sh [REF_DB] [OUT_DIR] [REF_AUTH_DB]
 #   default REF_DB=mziss_laz  OUT_DIR=<dir skrip>/../zakat  REF_AUTH_DB=isf_auth_zakat
+#   wakaf : tools/gen_new_schema_ddl.sh mziss_wakaf wakaf isf_auth_wakaf
 #
 # Output:
-#   OUT_DIR/02_schema_otorisasi.sql, 03_schema_dwh.sql   (business DB)
+#   OUT_DIR/02_schema_otorisasi.sql  (hanya bila REF_DB punya schema otorisasi — wakaf tidak)
+#   OUT_DIR/03_schema_dwh.sql                              (business DB)
 #   OUT_DIR/auth/11_schema_isf_auth.sql                    (auth DB, schema)
 #   OUT_DIR/auth/12_reference_data.sql                     (auth DB: tenants, menu, role_menu_permission)
 #
@@ -42,6 +44,9 @@ dump() { # $1=schema $2=outfile $3=title [$4=db]
   echo "wrote $2 ($(grep -c '^CREATE' "$2") CREATE statements)"
 }
 
+has_schema() { [[ "$(psql -X -At -d "$REF_DB" -c "SELECT 1 FROM pg_namespace WHERE nspname='$1'")" == 1 ]]; }
+
+has_schema otorisasi && \
 dump otorisasi "$OUT_DIR/02_schema_otorisasi.sql" "Schema otorisasi (maker-checker) — tabel, sequence, index, constraint"
 dump dwh       "$OUT_DIR/03_schema_dwh.sql"       "Schema dwh (datamart + view laporan) — tabel, sequence, view, index, constraint"
 

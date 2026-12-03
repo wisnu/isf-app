@@ -1,7 +1,9 @@
 # Legacy DB → isf-app migration
 
 Membawa DB produksi aplikasi legacy (DAF, PostgreSQL 12) ke struktur yang dibutuhkan isf-app.
-Analisis, diff, dan checklist go-live: [`docs/todos/2026-11-18-001-legacy-db-migration-zakat/`](../../../docs/todos/2026-11-18-001-legacy-db-migration-zakat/README.md).
+Analisis, diff, dan checklist go-live:
+[zakat](../../../docs/todos/2026-11-18-001-legacy-db-migration-zakat/README.md) ·
+[wakaf](../../../docs/todos/2026-11-18-002-legacy-db-migration-wakaf/README.md).
 
 ```
 legacy-migration/
@@ -9,27 +11,38 @@ legacy-migration/
 │   ├── compare_schema.py      diff katalog 2 DB (schema/tabel/kolom/constraint/index/view/function/trigger)
 │   ├── data_diff.py           diff isi tabel kecil per primary key (cari config isf-app vs data prod)
 │   ├── gen_new_schema_ddl.sh  regenerate 02/03 + auth/11/12 dari DB referensi isf-app (PG12-compatible)
-│   └── provision_auth_users.py  enterprise.userapp → isf_auth.users/credentials/tenant_memberships
-└── zakat/
-    ├── 00_preflight.sql       guard read-only (DB benar? sudah pernah dimigrasi?)
-    ├── 01_legacy_tables.sql   kolom/default/index tambahan di tabel legacy + backfill data
-    ├── 02_schema_otorisasi.sql  GENERATED
-    ├── 03_schema_dwh.sql        GENERATED (14 tabel + 29 view laporan)
-    ├── 04_reference_data.sql  entity_config, dim_fund_type, dim_branch
-    ├── 05_postcheck.sql       assert hasil (gagal → seluruh migrasi rollback)
-    ├── 90_grants_optional.sql GRANT ke role aplikasi (jalankan terpisah bila perlu)
-    ├── 99_rollback.sql        batalkan migrasi
-    ├── run_migration.sh       runner business DB: 00–05 dalam SATU transaksi
-    ├── run_auth_migration.sh  runner auth DB: init | sync-users
-    └── auth/
-        ├── 10_preflight.sql         guard (auth DB kosong & bukan business DB)
-        ├── 11_schema_isf_auth.sql   GENERATED
-        ├── 12_reference_data.sql    GENERATED — tenants, menu (105), role_menu_permission (377)
-        ├── 13_postcheck.sql         assert (user aktif punya password + tenant, akun demo tidak aktif)
-        └── 99_rollback.sql
+│   ├── provision_auth_users.py  enterprise.userapp → isf_auth.users/credentials/tenant_memberships
+│   └── run_auth_migration.sh  runner auth generik (dipanggil wrapper <portal>/run_auth_migration.sh)
+├── zakat/
+│   ├── 00_preflight.sql       guard read-only (DB benar? sudah pernah dimigrasi?)
+│   ├── 01_legacy_tables.sql   kolom/default/index tambahan di tabel legacy + backfill data
+│   ├── 02_schema_otorisasi.sql  GENERATED
+│   ├── 03_schema_dwh.sql        GENERATED (14 tabel + 29 view laporan)
+│   ├── 04_reference_data.sql  entity_config, dim_fund_type, dim_branch
+│   ├── 05_postcheck.sql       assert hasil (gagal → seluruh migrasi rollback)
+│   ├── 90_grants_optional.sql GRANT ke role aplikasi (jalankan terpisah bila perlu)
+│   ├── 99_rollback.sql        batalkan migrasi
+│   ├── run_migration.sh       runner business DB: 00–05 dalam SATU transaksi
+│   ├── run_auth_migration.sh  wrapper auth DB: init | sync-users
+│   └── auth/
+│       ├── 10_preflight.sql         guard (auth DB kosong & bukan business DB)
+│       ├── 11_schema_isf_auth.sql   GENERATED
+│       ├── 12_reference_data.sql    GENERATED — tenants, menu (105), role_menu_permission (377)
+│       ├── 13_postcheck.sql         assert (user aktif punya password + tenant, akun demo tidak aktif)
+│       └── 99_rollback.sql
+└── wakaf/                     struktur sama, lebih kecil: tanpa otorisasi (02) & data referensi (04)
+    ├── 00_preflight.sql  01_legacy_tables.sql (3 kolom budgetowner)  03_schema_dwh.sql (13 tabel + 4 view)
+    ├── 05_postcheck.sql  90_grants_optional.sql  99_rollback.sql  run_migration.sh  run_auth_migration.sh
+    └── auth/  10–13, 99   (12: menu 18, role_menu_permission 109)
 ```
 
+Kedua portal saling menjaga: skrip zakat menolak DB wakaf dan sebaliknya (pembeda COA:
+akun 410103 di wakaf = "PENERIMAAN OPERASIONAL WAKAF …"), termasuk runner auth.
+
 ## Menjalankan
+
+Contoh di bawah untuk zakat; untuk wakaf ganti `zakat/` → `wakaf/` dan nama DB
+(`mziss_wakaf_origin`, auth DB `isf_auth_wakaf_*`).
 
 ```bash
 # 1. Restore backup produksi (sebagai role aplikasi, tanpa owner/ACL asli)
@@ -87,6 +100,7 @@ Server berbeda: `--source-port` / `--target-port`.
 ## Bila struktur isf-app berubah
 
 1. Tambahkan migrasi bernomor seperti biasa di `infra/db/migrations/`.
-2. Perubahan di schema `otorisasi`/`dwh` → `tools/gen_new_schema_ddl.sh` (regenerate 02/03).
+2. Perubahan di schema `otorisasi`/`dwh`/`isf_auth` → `tools/gen_new_schema_ddl.sh`
+   (zakat: tanpa argumen; wakaf: `tools/gen_new_schema_ddl.sh mziss_wakaf wakaf isf_auth_wakaf`).
 3. Perubahan di tabel legacy → tambahkan ke `01_legacy_tables.sql` (aditif, `IF NOT EXISTS`).
 4. Perbarui angka ekspektasi di `05_postcheck.sql`, lalu ulangi dry-run + `compare_schema.py`.

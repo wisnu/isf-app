@@ -1,0 +1,3911 @@
+{
+ "source": "mziss_wakaf_origin",
+ "target": "mziss_wakaf",
+ "extensions": {
+  "only_target": [],
+  "only_source": []
+ },
+ "schemas": {
+  "only_target": [
+   "dwh"
+  ],
+  "only_source": []
+ },
+ "sequences": {
+  "only_target": [
+   "dwh.anggaran_realisasi_id_seq",
+   "dwh.asnaf_monthly_id_seq",
+   "dwh.dim_cabang_cabang_key_seq",
+   "dwh.dim_donatur_donorkey_seq",
+   "dwh.dist_monthly_id_seq",
+   "dwh.donatur_monthly_id_seq",
+   "dwh.etl_log_id_seq",
+   "dwh.fact_penerimaan_monthly_id_seq",
+   "dwh.fund_monthly_id_seq",
+   "dwh.memo_realisasi_id_seq",
+   "dwh.otorisasi_summary_id_seq",
+   "dwh.saldo_rekening_id_seq"
+  ],
+  "only_source": []
+ },
+ "types": {
+  "only_target": [],
+  "only_source": []
+ },
+ "tables": {
+  "only_target": [
+   "dwh.anggaran_realisasi",
+   "dwh.asnaf_monthly",
+   "dwh.dim_cabang",
+   "dwh.dim_donatur",
+   "dwh.dist_monthly",
+   "dwh.donatur_monthly",
+   "dwh.etl_log",
+   "dwh.etl_watermark",
+   "dwh.fact_penerimaan_monthly",
+   "dwh.fund_monthly",
+   "dwh.memo_realisasi",
+   "dwh.otorisasi_summary",
+   "dwh.saldo_rekening"
+  ],
+  "only_source": []
+ },
+ "columns": {
+  "only_target": [
+   {
+    "table": "transaction.budgetowner",
+    "column": "terminalubah",
+    "pos": 10,
+    "type": "character varying(30)",
+    "notnull": false,
+    "default": null,
+    "identity": null
+   },
+   {
+    "table": "transaction.budgetowner",
+    "column": "tglubah",
+    "pos": 8,
+    "type": "timestamp without time zone",
+    "notnull": false,
+    "default": "CURRENT_TIMESTAMP",
+    "identity": null
+   },
+   {
+    "table": "transaction.budgetowner",
+    "column": "userpengubah",
+    "pos": 9,
+    "type": "character varying(30)",
+    "notnull": false,
+    "default": null,
+    "identity": null
+   }
+  ],
+  "only_source": [],
+  "changed": []
+ },
+ "constraints": {
+  "only_target": [
+   {
+    "name": "dwh.anggaran_realisasi.anggaran_realisasi_pkey",
+    "table": "dwh.anggaran_realisasi",
+    "type": "p",
+    "def": "PRIMARY KEY (id)"
+   },
+   {
+    "name": "dwh.asnaf_monthly.asnaf_monthly_pkey",
+    "table": "dwh.asnaf_monthly",
+    "type": "p",
+    "def": "PRIMARY KEY (id)"
+   },
+   {
+    "name": "dwh.asnaf_monthly.asnaf_monthly_realization_month_check",
+    "table": "dwh.asnaf_monthly",
+    "type": "c",
+    "def": "CHECK (((realization_month >= 1) AND (realization_month <= 12)))"
+   },
+   {
+    "name": "dwh.dim_cabang.dim_cabang_kode_cabang_key",
+    "table": "dwh.dim_cabang",
+    "type": "u",
+    "def": "UNIQUE (kode_cabang)"
+   },
+   {
+    "name": "dwh.dim_cabang.dim_cabang_pkey",
+    "table": "dwh.dim_cabang",
+    "type": "p",
+    "def": "PRIMARY KEY (cabang_key)"
+   },
+   {
+    "name": "dwh.dim_donatur.dim_donatur_pkey",
+    "table": "dwh.dim_donatur",
+    "type": "p",
+    "def": "PRIMARY KEY (donorkey)"
+   },
+   {
+    "name": "dwh.dim_donatur.uq_dim_donatur_donorid",
+    "table": "dwh.dim_donatur",
+    "type": "u",
+    "def": "UNIQUE (donorid)"
+   },
+   {
+    "name": "dwh.dist_monthly.dist_monthly_dist_month_check",
+    "table": "dwh.dist_monthly",
+    "type": "c",
+    "def": "CHECK (((dist_month >= 1) AND (dist_month <= 12)))"
+   },
+   {
+    "name": "dwh.dist_monthly.dist_monthly_pkey",
+    "table": "dwh.dist_monthly",
+    "type": "p",
+    "def": "PRIMARY KEY (id)"
+   },
+   {
+    "name": "dwh.donatur_monthly.donatur_monthly_fund_month_check",
+    "table": "dwh.donatur_monthly",
+    "type": "c",
+    "def": "CHECK (((fund_month >= 1) AND (fund_month <= 12)))"
+   },
+   {
+    "name": "dwh.donatur_monthly.donatur_monthly_pkey",
+    "table": "dwh.donatur_monthly",
+    "type": "p",
+    "def": "PRIMARY KEY (id)"
+   },
+   {
+    "name": "dwh.etl_log.chk_etl_log_status",
+    "table": "dwh.etl_log",
+    "type": "c",
+    "def": "CHECK (((status)::text = ANY ((ARRAY['SUCCESS'::character varying, 'FAILED'::character varying, 'PARTIAL'::character varying])::text[])))"
+   },
+   {
+    "name": "dwh.etl_log.etl_log_pkey",
+    "table": "dwh.etl_log",
+    "type": "p",
+    "def": "PRIMARY KEY (id)"
+   },
+   {
+    "name": "dwh.etl_watermark.etl_watermark_pkey",
+    "table": "dwh.etl_watermark",
+    "type": "p",
+    "def": "PRIMARY KEY (table_name)"
+   },
+   {
+    "name": "dwh.fact_penerimaan_monthly.fact_penerimaan_monthly_donorkey_fkey",
+    "table": "dwh.fact_penerimaan_monthly",
+    "type": "f",
+    "def": "FOREIGN KEY (donorkey) REFERENCES dwh.dim_donatur(donorkey)"
+   },
+   {
+    "name": "dwh.fact_penerimaan_monthly.fact_penerimaan_monthly_fund_month_check",
+    "table": "dwh.fact_penerimaan_monthly",
+    "type": "c",
+    "def": "CHECK (((fund_month >= 1) AND (fund_month <= 12)))"
+   },
+   {
+    "name": "dwh.fact_penerimaan_monthly.fact_penerimaan_monthly_pkey",
+    "table": "dwh.fact_penerimaan_monthly",
+    "type": "p",
+    "def": "PRIMARY KEY (id)"
+   },
+   {
+    "name": "dwh.fund_monthly.fund_monthly_fund_month_check",
+    "table": "dwh.fund_monthly",
+    "type": "c",
+    "def": "CHECK (((fund_month >= 1) AND (fund_month <= 12)))"
+   },
+   {
+    "name": "dwh.fund_monthly.fund_monthly_pkey",
+    "table": "dwh.fund_monthly",
+    "type": "p",
+    "def": "PRIMARY KEY (id)"
+   },
+   {
+    "name": "dwh.memo_realisasi.memo_realisasi_pkey",
+    "table": "dwh.memo_realisasi",
+    "type": "p",
+    "def": "PRIMARY KEY (id)"
+   },
+   {
+    "name": "dwh.memo_realisasi.uq_memo_realisasi_id",
+    "table": "dwh.memo_realisasi",
+    "type": "u",
+    "def": "UNIQUE (realmemoid)"
+   },
+   {
+    "name": "dwh.otorisasi_summary.otorisasi_summary_pkey",
+    "table": "dwh.otorisasi_summary",
+    "type": "p",
+    "def": "PRIMARY KEY (id)"
+   },
+   {
+    "name": "dwh.saldo_rekening.saldo_rekening_pkey",
+    "table": "dwh.saldo_rekening",
+    "type": "p",
+    "def": "PRIMARY KEY (id)"
+   },
+   {
+    "name": "dwh.saldo_rekening.uq_saldo_rekening_accountno",
+    "table": "dwh.saldo_rekening",
+    "type": "u",
+    "def": "UNIQUE (accountno)"
+   }
+  ],
+  "only_source": [],
+  "changed": []
+ },
+ "indexes": {
+  "only_target": [
+   {
+    "name": "dwh.ix_anggaran_realisasi_cabang",
+    "table": "dwh.anggaran_realisasi",
+    "def": "CREATE INDEX ix_anggaran_realisasi_cabang ON dwh.anggaran_realisasi USING btree (cabang_key, budget_year)"
+   },
+   {
+    "name": "dwh.ix_asnaf_monthly_cabang",
+    "table": "dwh.asnaf_monthly",
+    "def": "CREATE INDEX ix_asnaf_monthly_cabang ON dwh.asnaf_monthly USING btree (cabang_key, realization_year, realization_month)"
+   },
+   {
+    "name": "dwh.ix_dist_monthly_cabang",
+    "table": "dwh.dist_monthly",
+    "def": "CREATE INDEX ix_dist_monthly_cabang ON dwh.dist_monthly USING btree (cabang_key, dist_year, dist_month)"
+   },
+   {
+    "name": "dwh.ix_donatur_monthly_cabang",
+    "table": "dwh.donatur_monthly",
+    "def": "CREATE INDEX ix_donatur_monthly_cabang ON dwh.donatur_monthly USING btree (cabang_key, fund_year, fund_month)"
+   },
+   {
+    "name": "dwh.ix_etl_log_run_at",
+    "table": "dwh.etl_log",
+    "def": "CREATE INDEX ix_etl_log_run_at ON dwh.etl_log USING btree (run_at DESC)"
+   },
+   {
+    "name": "dwh.ix_etl_log_table",
+    "table": "dwh.etl_log",
+    "def": "CREATE INDEX ix_etl_log_table ON dwh.etl_log USING btree (table_name, run_at DESC)"
+   },
+   {
+    "name": "dwh.ix_fact_penerimaan_donorkey",
+    "table": "dwh.fact_penerimaan_monthly",
+    "def": "CREATE INDEX ix_fact_penerimaan_donorkey ON dwh.fact_penerimaan_monthly USING btree (donorkey)"
+   },
+   {
+    "name": "dwh.ix_fact_penerimaan_monthly_cabang",
+    "table": "dwh.fact_penerimaan_monthly",
+    "def": "CREATE INDEX ix_fact_penerimaan_monthly_cabang ON dwh.fact_penerimaan_monthly USING btree (cabang_key, fund_year, fund_month)"
+   },
+   {
+    "name": "dwh.ix_fund_monthly_cabang",
+    "table": "dwh.fund_monthly",
+    "def": "CREATE INDEX ix_fund_monthly_cabang ON dwh.fund_monthly USING btree (cabang_key, fund_year, fund_month)"
+   },
+   {
+    "name": "dwh.uix_anggaran_realisasi",
+    "table": "dwh.anggaran_realisasi",
+    "def": "CREATE UNIQUE INDEX uix_anggaran_realisasi ON dwh.anggaran_realisasi USING btree (budget_year, ownerid, COALESCE(cabang_key, 0))"
+   },
+   {
+    "name": "dwh.uix_asnaf_monthly",
+    "table": "dwh.asnaf_monthly",
+    "def": "CREATE UNIQUE INDEX uix_asnaf_monthly ON dwh.asnaf_monthly USING btree (realization_year, realization_month, ashnaf_code, COALESCE(cabang_key, 0))"
+   },
+   {
+    "name": "dwh.uix_dist_monthly",
+    "table": "dwh.dist_monthly",
+    "def": "CREATE UNIQUE INDEX uix_dist_monthly ON dwh.dist_monthly USING btree (dist_year, dist_month, accountno, productname, COALESCE(cabang_key, 0))"
+   },
+   {
+    "name": "dwh.uix_donatur_monthly",
+    "table": "dwh.donatur_monthly",
+    "def": "CREATE UNIQUE INDEX uix_donatur_monthly ON dwh.donatur_monthly USING btree (fund_year, fund_month, COALESCE(cabang_key, 0))"
+   },
+   {
+    "name": "dwh.uix_fact_penerimaan_monthly",
+    "table": "dwh.fact_penerimaan_monthly",
+    "def": "CREATE UNIQUE INDEX uix_fact_penerimaan_monthly ON dwh.fact_penerimaan_monthly USING btree (fund_year, fund_month, donorkey, channel_accountno, productname, COALESCE(cabang_key, 0))"
+   },
+   {
+    "name": "dwh.uix_fund_monthly",
+    "table": "dwh.fund_monthly",
+    "def": "CREATE UNIQUE INDEX uix_fund_monthly ON dwh.fund_monthly USING btree (fund_year, fund_month, accountno, COALESCE(cabang_key, 0))"
+   }
+  ],
+  "only_source": [],
+  "changed": []
+ },
+ "triggers": {
+  "only_target": [],
+  "only_source": [],
+  "changed": []
+ },
+ "views": {
+  "only_target": [
+   "dwh.v_cash_mutation",
+   "dwh.v_cash_summary_src",
+   "dwh.v_general_transaction",
+   "dwh.v_journal_daily"
+  ],
+  "only_source": [],
+  "changed": []
+ },
+ "functions": {
+  "only_target": [],
+  "only_source": [],
+  "changed": []
+ },
+ "row_estimates": {
+  "accounting.account": {
+   "source": 376,
+   "target": 376
+  },
+  "accounting.accountdetail": {
+   "source": 0,
+   "target": 0
+  },
+  "accounting.accountgroup": {
+   "source": 0,
+   "target": 0
+  },
+  "accounting.accounthierarchy": {
+   "source": 1702,
+   "target": 1702
+  },
+  "accounting.accountingday": {
+   "source": 1461,
+   "target": 1461
+  },
+  "accounting.accountingperiode": {
+   "source": 48,
+   "target": 48
+  },
+  "accounting.accountingyear": {
+   "source": 4,
+   "target": 4
+  },
+  "accounting.accountinstance": {
+   "source": 2976,
+   "target": 2976
+  },
+  "accounting.accountinterface": {
+   "source": 0,
+   "target": 0
+  },
+  "accounting.accountinterfacemember": {
+   "source": 0,
+   "target": 0
+  },
+  "accounting.accountmanager": {
+   "source": 0,
+   "target": 0
+  },
+  "accounting.accsubsystem": {
+   "source": 1,
+   "target": 1
+  },
+  "accounting.blobregistration": {
+   "source": 0,
+   "target": 0
+  },
+  "accounting.branchlocation_old": {
+   "source": 17,
+   "target": 17
+  },
+  "accounting.cashflowgroup": {
+   "source": 24,
+   "target": 24
+  },
+  "accounting.cashflowmember": {
+   "source": 121,
+   "target": 121
+  },
+  "accounting.cpalpamapping": {
+   "source": 0,
+   "target": 0
+  },
+  "accounting.currency": {
+   "source": 16,
+   "target": 16
+  },
+  "accounting.currency_pkpu": {
+   "source": 15,
+   "target": 15
+  },
+  "accounting.custom_idgen": {
+   "source": 35,
+   "target": 35
+  },
+  "accounting.dailybalance": {
+   "source": 0,
+   "target": 0
+  },
+  "accounting.dailyprojectbalance": {
+   "source": 0,
+   "target": 0
+  },
+  "accounting.enum_int": {
+   "source": 0,
+   "target": 0
+  },
+  "accounting.enum_varchar": {
+   "source": 64,
+   "target": 64
+  },
+  "accounting.fact_daily_balance": {
+   "source": 0,
+   "target": 0
+  },
+  "accounting.hi_permil": {
+   "source": 0,
+   "target": 0
+  },
+  "accounting.hipermildistribution": {
+   "source": 0,
+   "target": 0
+  },
+  "accounting.id_gen": {
+   "source": 5,
+   "target": 5
+  },
+  "accounting.intrnewtransaction": {
+   "source": 0,
+   "target": 0
+  },
+  "accounting.intrpicktransaction": {
+   "source": 0,
+   "target": 0
+  },
+  "accounting.jenisrak": {
+   "source": 2,
+   "target": 2
+  },
+  "accounting.journal": {
+   "source": 6,
+   "target": 6
+  },
+  "accounting.journalblock": {
+   "source": 10,
+   "target": 10
+  },
+  "accounting.journalcode": {
+   "source": 2,
+   "target": 2
+  },
+  "accounting.journaldeletion": {
+   "source": 0,
+   "target": 0
+  },
+  "accounting.journalitem": {
+   "source": 33,
+   "target": 33
+  },
+  "accounting.kurshistory": {
+   "source": 0,
+   "target": 0
+  },
+  "accounting.mapaccount": {
+   "source": 0,
+   "target": 142
+  },
+  "accounting.masterkurs": {
+   "source": 5,
+   "target": 5
+  },
+  "accounting.parameter": {
+   "source": 16,
+   "target": 16
+  },
+  "accounting.parameterglobaltes": {
+   "source": 0,
+   "target": 78
+  },
+  "accounting.periodebalance": {
+   "source": 0,
+   "target": 0
+  },
+  "accounting.periodeprojectbalance": {
+   "source": 0,
+   "target": 0
+  },
+  "accounting.project": {
+   "source": 22,
+   "target": 22
+  },
+  "accounting.rakcabang": {
+   "source": 0,
+   "target": 0
+  },
+  "accounting.rakpusat": {
+   "source": 0,
+   "target": 0
+  },
+  "accounting.registerkurs": {
+   "source": 0,
+   "target": 0
+  },
+  "accounting.revaluationhistory": {
+   "source": 0,
+   "target": 0
+  },
+  "accounting.rpvaccount": {
+   "source": 2,
+   "target": 2
+  },
+  "accounting.rpvaccountdetail": {
+   "source": 240,
+   "target": 240
+  },
+  "accounting.sim_logrun": {
+   "source": 0,
+   "target": 0
+  },
+  "accounting.snapshot_accountinstance": {
+   "source": 0,
+   "target": 2976
+  },
+  "accounting.subsysteminteraction": {
+   "source": 1,
+   "target": 1
+  },
+  "accounting.tempcandidatejournal": {
+   "source": 0,
+   "target": 0
+  },
+  "accounting.temptable": {
+   "source": 0,
+   "target": 616
+  },
+  "accounting.temptable_20111108": {
+   "source": 242,
+   "target": 242
+  },
+  "accounting.temptable_2012": {
+   "source": 0,
+   "target": 620
+  },
+  "accounting.temptable_RAK": {
+   "source": 0,
+   "target": 72
+  },
+  "accounting.temptable_ori": {
+   "source": 213,
+   "target": 213
+  },
+  "accounting.temptable_rpv": {
+   "source": 0,
+   "target": 0
+  },
+  "accounting.temptabledata": {
+   "source": 0,
+   "target": 0
+  },
+  "accounting.temptablenew": {
+   "source": 697,
+   "target": 697
+  },
+  "accounting.transaksirak": {
+   "source": 0,
+   "target": 0
+  },
+  "accounting.userapp_old": {
+   "source": 367,
+   "target": 367
+  },
+  "accounting.usergroup": {
+   "source": 3,
+   "target": 3
+  },
+  "accounting.usergroupapp": {
+   "source": 0,
+   "target": 0
+  },
+  "accounting.vendor": {
+   "source": 0,
+   "target": 0
+  },
+  "dashboard.auth_group": {
+   "source": 0,
+   "target": 0
+  },
+  "dashboard.auth_group_permissions": {
+   "source": 0,
+   "target": 0
+  },
+  "dashboard.auth_permission": {
+   "source": 0,
+   "target": 0
+  },
+  "dashboard.auth_user": {
+   "source": 0,
+   "target": 0
+  },
+  "dashboard.auth_user_groups": {
+   "source": 0,
+   "target": 0
+  },
+  "dashboard.auth_user_user_permissions": {
+   "source": 0,
+   "target": 0
+  },
+  "dashboard.django_admin_log": {
+   "source": 0,
+   "target": 0
+  },
+  "dashboard.django_content_type": {
+   "source": 0,
+   "target": 0
+  },
+  "dashboard.django_migrations": {
+   "source": 11,
+   "target": 11
+  },
+  "enterprise.aplikasi": {
+   "source": 6,
+   "target": 6
+  },
+  "enterprise.appsubsystem": {
+   "source": 4,
+   "target": 4
+  },
+  "enterprise.areacabang": {
+   "source": 0,
+   "target": 0
+  },
+  "enterprise.backuppass": {
+   "source": 0,
+   "target": 740
+  },
+  "enterprise.bpparallelstep": {
+   "source": 0,
+   "target": 0
+  },
+  "enterprise.bpparallelstepdetail": {
+   "source": 0,
+   "target": 0
+  },
+  "enterprise.bpparallelstepinstance": {
+   "source": 0,
+   "target": 0
+  },
+  "enterprise.bpprocess": {
+   "source": 0,
+   "target": 0
+  },
+  "enterprise.bpscenario": {
+   "source": 0,
+   "target": 0
+  },
+  "enterprise.bpscenarioinstance": {
+   "source": 0,
+   "target": 0
+  },
+  "enterprise.bpscript": {
+   "source": 0,
+   "target": 0
+  },
+  "enterprise.bpstep": {
+   "source": 0,
+   "target": 0
+  },
+  "enterprise.bpstepinstance": {
+   "source": 0,
+   "target": 0
+  },
+  "enterprise.cabang": {
+   "source": 2,
+   "target": 2
+  },
+  "enterprise.cabangbmi": {
+   "source": 27,
+   "target": 27
+  },
+  "enterprise.custom_idgen": {
+   "source": 2,
+   "target": 2
+  },
+  "enterprise.daemons": {
+   "source": 0,
+   "target": 0
+  },
+  "enterprise.departemen": {
+   "source": 9,
+   "target": 9
+  },
+  "enterprise.employee": {
+   "source": 672,
+   "target": 672
+  },
+  "enterprise.enum_int": {
+   "source": 10,
+   "target": 10
+  },
+  "enterprise.enum_varchar": {
+   "source": 55,
+   "target": 55
+  },
+  "enterprise.executablefungsi": {
+   "source": 70,
+   "target": 70
+  },
+  "enterprise.fungsi": {
+   "source": 72,
+   "target": 72
+  },
+  "enterprise.gajiemployee": {
+   "source": 0,
+   "target": 0
+  },
+  "enterprise.gammu": {
+   "source": 0,
+   "target": 0
+  },
+  "enterprise.glinterface": {
+   "source": 0,
+   "target": 0
+  },
+  "enterprise.historikehadiran": {
+   "source": 0,
+   "target": 0
+  },
+  "enterprise.id_gen": {
+   "source": 11,
+   "target": 11
+  },
+  "enterprise.inbox": {
+   "source": 97648,
+   "target": 97648
+  },
+  "enterprise.inboxdeletedsms": {
+   "source": 110,
+   "target": 110
+  },
+  "enterprise.inboxparameter": {
+   "source": 0,
+   "target": 0
+  },
+  "enterprise.jabatan": {
+   "source": 11,
+   "target": 11
+  },
+  "enterprise.kantor": {
+   "source": 1,
+   "target": 1
+  },
+  "enterprise.kemampuanbahasaemployee": {
+   "source": 0,
+   "target": 0
+  },
+  "enterprise.keterampilanemployee": {
+   "source": 0,
+   "target": 0
+  },
+  "enterprise.limitoperasi": {
+   "source": 0,
+   "target": 0
+  },
+  "enterprise.limittransaksi": {
+   "source": 77,
+   "target": 77
+  },
+  "enterprise.listaplikasiperan": {
+   "source": 27,
+   "target": 27
+  },
+  "enterprise.listaplikasiuser": {
+   "source": 0,
+   "target": 0
+  },
+  "enterprise.listcabangdiizinkan": {
+   "source": 78,
+   "target": 78
+  },
+  "enterprise.listfungsiaplikasiperan": {
+   "source": 156,
+   "target": 156
+  },
+  "enterprise.listfungsiaplikasiuser": {
+   "source": 0,
+   "target": 0
+  },
+  "enterprise.listperanuser": {
+   "source": 189,
+   "target": 189
+  },
+  "enterprise.listperanuser_bck": {
+   "source": 0,
+   "target": 0
+  },
+  "enterprise.listterminaldiizinkan": {
+   "source": 0,
+   "target": 0
+  },
+  "enterprise.loginsession": {
+   "source": 0,
+   "target": 1
+  },
+  "enterprise.lokasi": {
+   "source": 0,
+   "target": 0
+  },
+  "enterprise.menu": {
+   "source": 3005,
+   "target": 3005
+  },
+  "enterprise.menuhierarchy": {
+   "source": 7224,
+   "target": 7224
+  },
+  "enterprise.otordata": {
+   "source": 57626,
+   "target": 57626
+  },
+  "enterprise.otorentri": {
+   "source": 566,
+   "target": 566
+  },
+  "enterprise.otorentrihistori": {
+   "source": 158647,
+   "target": 158647
+  },
+  "enterprise.otorparameter": {
+   "source": 101,
+   "target": 101
+  },
+  "enterprise.otpkey": {
+   "source": 2,
+   "target": 2
+  },
+  "enterprise.outbox": {
+   "source": 0,
+   "target": 0
+  },
+  "enterprise.outbox_bak": {
+   "source": 0,
+   "target": 0
+  },
+  "enterprise.outbox_multipart": {
+   "source": 0,
+   "target": 0
+  },
+  "enterprise.outboxdeleted": {
+   "source": 61,
+   "target": 61
+  },
+  "enterprise.parameterglobal": {
+   "source": 5,
+   "target": 5
+  },
+  "enterprise.pbk": {
+   "source": 0,
+   "target": 0
+  },
+  "enterprise.pbk_groups": {
+   "source": 0,
+   "target": 0
+  },
+  "enterprise.pendidikanemployee": {
+   "source": 0,
+   "target": 0
+  },
+  "enterprise.pengalamanemployee": {
+   "source": 0,
+   "target": 0
+  },
+  "enterprise.peran": {
+   "source": 15,
+   "target": 15
+  },
+  "enterprise.phones": {
+   "source": 5,
+   "target": 5
+  },
+  "enterprise.publication": {
+   "source": 0,
+   "target": 0
+  },
+  "enterprise.rekeningemployee": {
+   "source": 0,
+   "target": 0
+  },
+  "enterprise.rolemenulist": {
+   "source": 4763,
+   "target": 4763
+  },
+  "enterprise.sentitems": {
+   "source": 0,
+   "target": 0
+  },
+  "enterprise.subscribeitem": {
+   "source": 0,
+   "target": 0
+  },
+  "enterprise.teller": {
+   "source": 0,
+   "target": 0
+  },
+  "enterprise.terminal": {
+   "source": 0,
+   "target": 0
+  },
+  "enterprise.userapp": {
+   "source": 77,
+   "target": 77
+  },
+  "enterprise.useraudit": {
+   "source": 412938,
+   "target": 412921
+  },
+  "enterprise.usermenulist": {
+   "source": 8,
+   "target": 8
+  },
+  "enterprise.usertbl": {
+   "source": 2,
+   "target": 2
+  },
+  "fund.bankaccountlist": {
+   "source": 0,
+   "target": 0
+  },
+  "fund.batchuploadphone": {
+   "source": 2,
+   "target": 2
+  },
+  "fund.batchuploadphoneitem": {
+   "source": 7040,
+   "target": 7040
+  },
+  "fund.bsz": {
+   "source": 4,
+   "target": 4
+  },
+  "fund.bszdetail": {
+   "source": 28,
+   "target": 28
+  },
+  "fund.bsztransaction": {
+   "source": 26,
+   "target": 26
+  },
+  "fund.colltarget": {
+   "source": 16,
+   "target": 16
+  },
+  "fund.colltargetperiod": {
+   "source": 1,
+   "target": 1
+  },
+  "fund.corporatedonor": {
+   "source": 1,
+   "target": 1
+  },
+  "fund.custom_idgen": {
+   "source": 12,
+   "target": 12
+  },
+  "fund.donor": {
+   "source": 66583,
+   "target": 66583
+  },
+  "fund.donorbankaccount": {
+   "source": 0,
+   "target": 0
+  },
+  "fund.donorcommitment": {
+   "source": 24660,
+   "target": 24660
+  },
+  "fund.donorcommitmenthistory": {
+   "source": 179886,
+   "target": 179886
+  },
+  "fund.donorfieldhistory": {
+   "source": 158665,
+   "target": 158665
+  },
+  "fund.donorlevel": {
+   "source": 0,
+   "target": 0
+  },
+  "fund.donortotalfund": {
+   "source": 0,
+   "target": 0
+  },
+  "fund.emailbody": {
+   "source": 55,
+   "target": 55
+  },
+  "fund.enum_int": {
+   "source": 27,
+   "target": 27
+  },
+  "fund.enum_varchar": {
+   "source": 163,
+   "target": 163
+  },
+  "fund.fieldofwork": {
+   "source": 11,
+   "target": 11
+  },
+  "fund.id_gen": {
+   "source": 53,
+   "target": 53
+  },
+  "fund.individualdonor": {
+   "source": 66582,
+   "target": 66582
+  },
+  "fund.marketer": {
+   "source": 0,
+   "target": 0
+  },
+  "fund.marketertarget": {
+   "source": 0,
+   "target": 0
+  },
+  "fund.negara": {
+   "source": 10,
+   "target": 10
+  },
+  "fund.parameter": {
+   "source": 16,
+   "target": 16
+  },
+  "fund.parameterglobal": {
+   "source": 4,
+   "target": 4
+  },
+  "fund.propinsi": {
+   "source": 33,
+   "target": 33
+  },
+  "fund.senderemail": {
+   "source": 1,
+   "target": 1
+  },
+  "fund.smslog": {
+   "source": 437419,
+   "target": 437419
+  },
+  "fund.smslogdeleted": {
+   "source": 58,
+   "target": 58
+  },
+  "fund.tmp_area": {
+   "source": 0,
+   "target": 4409
+  },
+  "fund.tmp_donor_deleted": {
+   "source": 0,
+   "target": 1049
+  },
+  "fund.workarea": {
+   "source": 13,
+   "target": 13
+  },
+  "fund.workbusinessarea": {
+   "source": 3,
+   "target": 3
+  },
+  "fund.workposition": {
+   "source": 0,
+   "target": 0
+  },
+  "fund.workunit": {
+   "source": 4,
+   "target": 4
+  },
+  "fund.zakahobject": {
+   "source": 7,
+   "target": 7
+  },
+  "migration.bankaccount_convert": {
+   "source": 2,
+   "target": 2
+  },
+  "migration.cabang_reset_candidate": {
+   "source": 0,
+   "target": 0
+  },
+  "migration.coaconv_account_wakaf_old": {
+   "source": 0,
+   "target": 590
+  },
+  "migration.coaconv_accounthierarchy_wakaf_old": {
+   "source": 0,
+   "target": 2821
+  },
+  "migration.coaconv_accountinstance_wakaf_old": {
+   "source": 0,
+   "target": 930
+  },
+  "migration.coaconv_assetwakaf": {
+   "source": 156,
+   "target": 156
+  },
+  "migration.coaconv_balancesumitemmember_bck": {
+   "source": 0,
+   "target": 299
+  },
+  "migration.coaconv_banklaz": {
+   "source": 32,
+   "target": 32
+  },
+  "migration.coaconv_bankremove": {
+   "source": 9,
+   "target": 9
+  },
+  "migration.coaconv_cashaccount_remove": {
+   "source": 0,
+   "target": 0
+  },
+  "migration.coaconv_cashaccount_wakaf": {
+   "source": 0,
+   "target": 0
+  },
+  "migration.coaconv_cashflowmember_bck": {
+   "source": 0,
+   "target": 307
+  },
+  "migration.coaconv_dailybalance_wakaf_old": {
+   "source": 0,
+   "target": 14577
+  },
+  "migration.coaconv_depreciableasset_wakaf": {
+   "source": 0,
+   "target": 156
+  },
+  "migration.coaconv_financialaccount_remove": {
+   "source": 0,
+   "target": 0
+  },
+  "migration.coaconv_financialaccount_wakaf": {
+   "source": 0,
+   "target": 0
+  },
+  "migration.coaconv_fixedasset_wakaf": {
+   "source": 0,
+   "target": 156
+  },
+  "migration.coaconv_glinterface_tran_bck": {
+   "source": 0,
+   "target": 1928
+  },
+  "migration.coaconv_glinterfacemember_perso_bck": {
+   "source": 0,
+   "target": 171
+  },
+  "migration.coaconv_globalglinterface_bck": {
+   "source": 0,
+   "target": 0
+  },
+  "migration.coaconv_journal_laz_bck": {
+   "source": 0,
+   "target": 72697
+  },
+  "migration.coaconv_journal_laz_candidate": {
+   "source": 0,
+   "target": 72697
+  },
+  "migration.coaconv_journal_remove_suspect": {
+   "source": 0,
+   "target": 1319
+  },
+  "migration.coaconv_journal_wakaf_bck": {
+   "source": 0,
+   "target": 208220
+  },
+  "migration.coaconv_journalitem_laz_bck": {
+   "source": 0,
+   "target": 146608
+  },
+  "migration.coaconv_journalitem_remove_bck": {
+   "source": 0,
+   "target": 140
+  },
+  "migration.coaconv_journalitem_wakaf_bck": {
+   "source": 0,
+   "target": 417777
+  },
+  "migration.coaconv_journalitem_wakaf_old": {
+   "source": 0,
+   "target": 18270
+  },
+  "migration.coaconv_product_bck": {
+   "source": 0,
+   "target": 107
+  },
+  "migration.coaconv_product_deleted": {
+   "source": 0,
+   "target": 0
+  },
+  "migration.coaconv_productaccount_bck": {
+   "source": 0,
+   "target": 179
+  },
+  "migration.coaconv_transaction_laz_bck": {
+   "source": 0,
+   "target": 72706
+  },
+  "migration.coaconv_transaction_laz_candidate": {
+   "source": 0,
+   "target": 314263
+  },
+  "migration.coaconv_transaction_remove_bck": {
+   "source": 0,
+   "target": 1320
+  },
+  "migration.coaconv_transaction_remove_suspect": {
+   "source": 0,
+   "target": 1389
+  },
+  "migration.coaconv_transaction_wakaf_bck": {
+   "source": 0,
+   "target": 715899
+  },
+  "migration.coaconv_transactionitem_laz_bck": {
+   "source": 0,
+   "target": 388582
+  },
+  "migration.coaconv_transactionitem_remove_bck": {
+   "source": 0,
+   "target": 2640
+  },
+  "migration.coaconv_transactionitem_wakaf_bck": {
+   "source": 0,
+   "target": 1441356
+  },
+  "migration.coaconv_transactionitem_wakaf_old": {
+   "source": 0,
+   "target": 30178
+  },
+  "migration.denomkhasanah": {
+   "source": 0,
+   "target": 0
+  },
+  "migration.enum_varchar": {
+   "source": 4,
+   "target": 4
+  },
+  "migration.errorbatch": {
+   "source": 0,
+   "target": 0
+  },
+  "migration.errorcode": {
+   "source": 0,
+   "target": 0
+  },
+  "migration.financialaccount_migbalance": {
+   "source": 0,
+   "target": 0
+  },
+  "migration.kasteller": {
+   "source": 0,
+   "target": 0
+  },
+  "migration.khasanah": {
+   "source": 0,
+   "target": 0
+  },
+  "migration.konversi_kode_produk": {
+   "source": 0,
+   "target": 0
+  },
+  "migration.konversi_nomor_rekening": {
+   "source": 0,
+   "target": 0
+  },
+  "migration.list_glinterface": {
+   "source": 0,
+   "target": 0
+  },
+  "migration.parameterglobal": {
+   "source": 0,
+   "target": 0
+  },
+  "migration.produkdeposito": {
+   "source": 0,
+   "target": 0
+  },
+  "migration.produkrencana": {
+   "source": 0,
+   "target": 0
+  },
+  "migration.produktabungan": {
+   "source": 0,
+   "target": 0
+  },
+  "migration.reset_accounttransactionitem": {
+   "source": 0,
+   "target": 0
+  },
+  "migration.reset_transaction": {
+   "source": 0,
+   "target": 0
+  },
+  "migration.reset_transactionitem": {
+   "source": 0,
+   "target": 0
+  },
+  "migration.script_collection": {
+   "source": 9,
+   "target": 9
+  },
+  "migration.templatemigration": {
+   "source": 0,
+   "target": 0
+  },
+  "migration.tmp_accountofficer": {
+   "source": 0,
+   "target": 0
+  },
+  "migration.tmp_bankcash": {
+   "source": 0,
+   "target": 0
+  },
+  "migration.tmp_coa": {
+   "source": 0,
+   "target": 432
+  },
+  "migration.tmp_denominasi_khasanah": {
+   "source": 0,
+   "target": 0
+  },
+  "migration.tmp_deposito": {
+   "source": 0,
+   "target": 0
+  },
+  "migration.tmp_donorinactivated": {
+   "source": 35710,
+   "target": 35710
+  },
+  "migration.tmp_glinterface": {
+   "source": 0,
+   "target": 0
+  },
+  "migration.tmp_histtransaksi_candidate": {
+   "source": 0,
+   "target": 0
+  },
+  "migration.tmp_histtransaksi_tabgir": {
+   "source": 0,
+   "target": 0
+  },
+  "migration.tmp_histtransaksi_tabgir_bus": {
+   "source": 0,
+   "target": 0
+  },
+  "migration.tmp_journal_candidate": {
+   "source": 0,
+   "target": 0
+  },
+  "migration.tmp_journalitem_history": {
+   "source": 0,
+   "target": 0
+  },
+  "migration.tmp_kasteller": {
+   "source": 0,
+   "target": 0
+  },
+  "migration.tmp_khasanah": {
+   "source": 0,
+   "target": 0
+  },
+  "migration.tmp_list_rek_disposisi_baghas": {
+   "source": 0,
+   "target": 0
+  },
+  "migration.tmp_mappingcoa": {
+   "source": 0,
+   "target": 1178
+  },
+  "migration.tmp_mig_trans": {
+   "source": 0,
+   "target": 0
+  },
+  "migration.tmp_nasabahindividu": {
+   "source": 0,
+   "target": 0
+  },
+  "migration.tmp_neracasaldo": {
+   "source": 0,
+   "target": 58
+  },
+  "migration.tmp_neracasaldo_mapcoa": {
+   "source": 0,
+   "target": 0
+  },
+  "migration.tmp_neracasaldo_nonmapping": {
+   "source": 178,
+   "target": 178
+  },
+  "migration.tmp_rekeningliabilitas_update": {
+   "source": 0,
+   "target": 0
+  },
+  "migration.tmp_rekeningperantara": {
+   "source": 0,
+   "target": 0
+  },
+  "migration.tmp_repair_saldo": {
+   "source": 0,
+   "target": 0
+  },
+  "migration.tmp_saldo_awal_rekening": {
+   "source": 0,
+   "target": 0
+  },
+  "migration.tmp_tabgir": {
+   "source": 0,
+   "target": 0
+  },
+  "migration.tmp_tabrencanarutin": {
+   "source": 0,
+   "target": 0
+  },
+  "migration.tmp_tranjournal_candidate": {
+   "source": 0,
+   "target": 0
+  },
+  "migration.tmp_update_nama_rekening": {
+   "source": 0,
+   "target": 0
+  },
+  "migration.tmp_userapp": {
+   "source": 0,
+   "target": 0
+  },
+  "migration.tmp_usertraining": {
+   "source": 0,
+   "target": 0
+  },
+  "migration.uploadbatch": {
+   "source": 0,
+   "target": 0
+  },
+  "personalia.achievement": {
+   "source": 3,
+   "target": 3
+  },
+  "personalia.assettransaction": {
+   "source": 5633,
+   "target": 5633
+  },
+  "personalia.assettransactionitem": {
+   "source": 5632,
+   "target": 5632
+  },
+  "personalia.attendance": {
+   "source": 5060,
+   "target": 5060
+  },
+  "personalia.attendancesymbols": {
+   "source": 49,
+   "target": 49
+  },
+  "personalia.blobregistration": {
+   "source": 0,
+   "target": 0
+  },
+  "personalia.branch": {
+   "source": 0,
+   "target": 0
+  },
+  "personalia.branchlocation": {
+   "source": 0,
+   "target": 0
+  },
+  "personalia.careerhistory": {
+   "source": 49,
+   "target": 49
+  },
+  "personalia.contracthistory": {
+   "source": 4,
+   "target": 4
+  },
+  "personalia.custom_idgen": {
+   "source": 133,
+   "target": 133
+  },
+  "personalia.depreciableasset": {
+   "source": 0,
+   "target": 0
+  },
+  "personalia.depreciationprocesslog": {
+   "source": 33,
+   "target": 33
+  },
+  "personalia.disposisi": {
+   "source": 3,
+   "target": 3
+  },
+  "personalia.dokumen": {
+   "source": 25389,
+   "target": 25389
+  },
+  "personalia.dokumenkeluar": {
+   "source": 14260,
+   "target": 14260
+  },
+  "personalia.dokumenmasuk": {
+   "source": 11129,
+   "target": 11129
+  },
+  "personalia.education": {
+   "source": 0,
+   "target": 0
+  },
+  "personalia.employee": {
+   "source": 44,
+   "target": 44
+  },
+  "personalia.employeeactivehistory": {
+   "source": 19,
+   "target": 19
+  },
+  "personalia.employeedevelopmentprogram": {
+   "source": 3,
+   "target": 3
+  },
+  "personalia.employeetraining": {
+   "source": 109,
+   "target": 109
+  },
+  "personalia.enum_int": {
+   "source": 40,
+   "target": 40
+  },
+  "personalia.enum_varchar": {
+   "source": 95,
+   "target": 95
+  },
+  "personalia.externalcontact": {
+   "source": 4,
+   "target": 4
+  },
+  "personalia.externalorganization": {
+   "source": 6,
+   "target": 6
+  },
+  "personalia.family": {
+   "source": 4,
+   "target": 4
+  },
+  "personalia.fixedasset": {
+   "source": 19,
+   "target": 19
+  },
+  "personalia.fixedassettype": {
+   "source": 26,
+   "target": 26
+  },
+  "personalia.formaleducation": {
+   "source": 3,
+   "target": 3
+  },
+  "personalia.glinterfacecontainer": {
+   "source": 21,
+   "target": 21
+  },
+  "personalia.glinterfacemember": {
+   "source": 189,
+   "target": 189
+  },
+  "personalia.healthplafond": {
+   "source": 3,
+   "target": 3
+  },
+  "personalia.healthreimbursement": {
+   "source": 9,
+   "target": 9
+  },
+  "personalia.id_gen": {
+   "source": 21,
+   "target": 21
+  },
+  "personalia.individu": {
+   "source": 50,
+   "target": 50
+  },
+  "personalia.innormalinvtransactitem": {
+   "source": 0,
+   "target": 0
+  },
+  "personalia.inventory": {
+   "source": 77,
+   "target": 77
+  },
+  "personalia.inventorystock": {
+   "source": 147,
+   "target": 147
+  },
+  "personalia.inventorytransaction": {
+   "source": 51,
+   "target": 51
+  },
+  "personalia.inventorytransactionitem": {
+   "source": 195,
+   "target": 195
+  },
+  "personalia.inventoryunit": {
+   "source": 36,
+   "target": 36
+  },
+  "personalia.invreceivetransaction": {
+   "source": 0,
+   "target": 0
+  },
+  "personalia.islamorganization": {
+   "source": 0,
+   "target": 0
+  },
+  "personalia.islamorgcontactperson": {
+   "source": 0,
+   "target": 0
+  },
+  "personalia.jenisdokumen": {
+   "source": 13,
+   "target": 13
+  },
+  "personalia.journalist": {
+   "source": 0,
+   "target": 0
+  },
+  "personalia.logincorporate": {
+   "source": 2,
+   "target": 2
+  },
+  "personalia.newsagency": {
+   "source": 0,
+   "target": 0
+  },
+  "personalia.nonformaleducation": {
+   "source": 0,
+   "target": 0
+  },
+  "personalia.normalinventory": {
+   "source": 0,
+   "target": 0
+  },
+  "personalia.normalinvreceive": {
+   "source": 0,
+   "target": 0
+  },
+  "personalia.normalinvretur": {
+   "source": 0,
+   "target": 0
+  },
+  "personalia.normalinvtransactitem": {
+   "source": 20,
+   "target": 20
+  },
+  "personalia.offwork": {
+   "source": 26,
+   "target": 26
+  },
+  "personalia.offworkmaternity": {
+   "source": 0,
+   "target": 0
+  },
+  "personalia.offworkpermit": {
+   "source": 2,
+   "target": 2
+  },
+  "personalia.offworkplafond": {
+   "source": 30,
+   "target": 30
+  },
+  "personalia.offworkregular": {
+   "source": 24,
+   "target": 24
+  },
+  "personalia.organizationexperience": {
+   "source": 0,
+   "target": 0
+  },
+  "personalia.outnormalinvtransactitem": {
+   "source": 1,
+   "target": 1
+  },
+  "personalia.parameterglobal": {
+   "source": 11,
+   "target": 11
+  },
+  "personalia.parameterjournal": {
+   "source": 0,
+   "target": 0
+  },
+  "personalia.parameterjournalitem": {
+   "source": 0,
+   "target": 0
+  },
+  "personalia.performanceappraisal": {
+   "source": 0,
+   "target": 0
+  },
+  "personalia.performanceitem": {
+   "source": 238,
+   "target": 238
+  },
+  "personalia.performanceparameter": {
+   "source": 44,
+   "target": 44
+  },
+  "personalia.performanceworkunitparameter": {
+   "source": 464,
+   "target": 464
+  },
+  "personalia.position": {
+   "source": 2,
+   "target": 2
+  },
+  "personalia.rankhistory": {
+   "source": 53,
+   "target": 53
+  },
+  "personalia.regionarea": {
+   "source": 4,
+   "target": 4
+  },
+  "personalia.regionrepresentation": {
+   "source": 2,
+   "target": 2
+  },
+  "personalia.reimbursementrealization": {
+   "source": 1,
+   "target": 1
+  },
+  "personalia.salaryhistory": {
+   "source": 96,
+   "target": 96
+  },
+  "personalia.salaryitemhistory": {
+   "source": 1151,
+   "target": 1151
+  },
+  "personalia.salaryitemparameter": {
+   "source": 12,
+   "target": 12
+  },
+  "personalia.salaryitemparametergroup": {
+   "source": 2,
+   "target": 2
+  },
+  "personalia.salaryitemscheme": {
+   "source": 12,
+   "target": 12
+  },
+  "personalia.salaryscheme": {
+   "source": 1,
+   "target": 1
+  },
+  "personalia.sessionblob": {
+   "source": 0,
+   "target": 0
+  },
+  "personalia.targetachievement": {
+   "source": 8,
+   "target": 8
+  },
+  "personalia.training": {
+   "source": 104,
+   "target": 104
+  },
+  "personalia.trainingseminar": {
+   "source": 0,
+   "target": 0
+  },
+  "personalia.transaction": {
+   "source": 5684,
+   "target": 5684
+  },
+  "personalia.transactionitem": {
+   "source": 5827,
+   "target": 5827
+  },
+  "personalia.workexperience": {
+   "source": 0,
+   "target": 0
+  },
+  "personalia.workunit": {
+   "source": 27,
+   "target": 27
+  },
+  "personalia.workunitposition": {
+   "source": 9,
+   "target": 9
+  },
+  "program.account": {
+   "source": 0,
+   "target": 0
+  },
+  "program.accounttransactionitem": {
+   "source": 0,
+   "target": 0
+  },
+  "program.activityappraisal": {
+   "source": 0,
+   "target": 0
+  },
+  "program.activityappraisalitem": {
+   "source": 0,
+   "target": 0
+  },
+  "program.activityappraisalitemtemplate": {
+   "source": 29,
+   "target": 29
+  },
+  "program.agenda": {
+   "source": 0,
+   "target": 0
+  },
+  "program.agendaitem": {
+   "source": 0,
+   "target": 0
+  },
+  "program.agendaitemtemplate": {
+   "source": 0,
+   "target": 0
+  },
+  "program.agendatemplate": {
+   "source": 0,
+   "target": 0
+  },
+  "program.appraisal": {
+   "source": 2,
+   "target": 2
+  },
+  "program.appraisalitem": {
+   "source": 35,
+   "target": 35
+  },
+  "program.appraisalitemgroup": {
+   "source": 2,
+   "target": 2
+  },
+  "program.appraisalitemtemplate": {
+   "source": 135,
+   "target": 135
+  },
+  "program.appraisaltemplate": {
+   "source": 16,
+   "target": 16
+  },
+  "program.aqhpropose": {
+   "source": 25,
+   "target": 25
+  },
+  "program.assetcategory": {
+   "source": 0,
+   "target": 0
+  },
+  "program.balancepartition": {
+   "source": 6,
+   "target": 6
+  },
+  "program.bank": {
+   "source": 1,
+   "target": 1
+  },
+  "program.bankaccountlist": {
+   "source": 1,
+   "target": 1
+  },
+  "program.blobregistration": {
+   "source": 0,
+   "target": 0
+  },
+  "program.branch": {
+   "source": 58,
+   "target": 58
+  },
+  "program.branchbankpic": {
+   "source": 53,
+   "target": 53
+  },
+  "program.branchlocation": {
+   "source": 0,
+   "target": 0
+  },
+  "program.cashadvancereturninfo": {
+   "source": 0,
+   "target": 0
+  },
+  "program.claimitem": {
+   "source": 0,
+   "target": 0
+  },
+  "program.claimtransactiondetailqurban": {
+   "source": 0,
+   "target": 0
+  },
+  "program.claimtransactionqurban": {
+   "source": 0,
+   "target": 0
+  },
+  "program.companion": {
+   "source": 1,
+   "target": 1
+  },
+  "program.companioncontract": {
+   "source": 0,
+   "target": 0
+  },
+  "program.companionliabilityaccount": {
+   "source": 0,
+   "target": 0
+  },
+  "program.companionpersonalkum3": {
+   "source": 0,
+   "target": 0
+  },
+  "program.companionproduct": {
+   "source": 1,
+   "target": 1
+  },
+  "program.companionvisit": {
+   "source": 0,
+   "target": 0
+  },
+  "program.companionvisititem": {
+   "source": 0,
+   "target": 0
+  },
+  "program.companionvisititemtemplate": {
+   "source": 9,
+   "target": 9
+  },
+  "program.corporatedonor": {
+   "source": 0,
+   "target": 0
+  },
+  "program.costitem": {
+   "source": 81,
+   "target": 81
+  },
+  "program.currency": {
+   "source": 1,
+   "target": 1
+  },
+  "program.custom_idgen": {
+   "source": 642,
+   "target": 642
+  },
+  "program.customer": {
+   "source": 8028,
+   "target": 8028
+  },
+  "program.customercorporate": {
+   "source": 3681,
+   "target": 3681
+  },
+  "program.customerorphan": {
+   "source": 1,
+   "target": 1
+  },
+  "program.customerpersonal": {
+   "source": 4334,
+   "target": 4334
+  },
+  "program.daerahdistribusi": {
+   "source": 0,
+   "target": 0
+  },
+  "program.detailklaimtransaksiproject": {
+   "source": 4,
+   "target": 4
+  },
+  "program.disease": {
+   "source": 0,
+   "target": 0
+  },
+  "program.diseasediagnosed": {
+   "source": 0,
+   "target": 0
+  },
+  "program.donor": {
+   "source": 64,
+   "target": 64
+  },
+  "program.donorbankaccount": {
+   "source": 0,
+   "target": 0
+  },
+  "program.donorliabilityaccount": {
+   "source": 0,
+   "target": 0
+  },
+  "program.donormember": {
+   "source": 0,
+   "target": 0
+  },
+  "program.donorpersonal": {
+   "source": 64,
+   "target": 64
+  },
+  "program.donorproduct": {
+   "source": 64,
+   "target": 64
+  },
+  "program.employee": {
+   "source": 0,
+   "target": 0
+  },
+  "program.enum_int": {
+   "source": 80,
+   "target": 80
+  },
+  "program.enum_varchar": {
+   "source": 190,
+   "target": 190
+  },
+  "program.event": {
+   "source": 0,
+   "target": 0
+  },
+  "program.eventattendance": {
+   "source": 0,
+   "target": 0
+  },
+  "program.eventksm": {
+   "source": 0,
+   "target": 0
+  },
+  "program.eventplan": {
+   "source": 0,
+   "target": 0
+  },
+  "program.eventplanattendance": {
+   "source": 0,
+   "target": 0
+  },
+  "program.eventplanksm": {
+   "source": 0,
+   "target": 0
+  },
+  "program.externaldebtor": {
+   "source": 0,
+   "target": 0
+  },
+  "program.financialaccount": {
+   "source": 0,
+   "target": 0
+  },
+  "program.financingaccount": {
+   "source": 3,
+   "target": 3
+  },
+  "program.financingtransactionitem": {
+   "source": 5,
+   "target": 5
+  },
+  "program.glinterface": {
+   "source": 0,
+   "target": 0
+  },
+  "program.glinterfacecontainer": {
+   "source": 0,
+   "target": 0
+  },
+  "program.glinterfacemember": {
+   "source": 0,
+   "target": 0
+  },
+  "program.healthliabilitytransactionitem": {
+   "source": 0,
+   "target": 0
+  },
+  "program.historyofchanges": {
+   "source": 0,
+   "target": 0
+  },
+  "program.id_gen": {
+   "source": 42,
+   "target": 42
+  },
+  "program.inbox": {
+   "source": 0,
+   "target": 0
+  },
+  "program.inboxhistory": {
+   "source": 0,
+   "target": 0
+  },
+  "program.inboxtransaction": {
+   "source": 0,
+   "target": 0
+  },
+  "program.individualdonor": {
+   "source": 0,
+   "target": 0
+  },
+  "program.itemuploadedstatement": {
+   "source": 0,
+   "target": 0
+  },
+  "program.kjks": {
+   "source": 0,
+   "target": 0
+  },
+  "program.klaimtransaksiproject": {
+   "source": 2,
+   "target": 2
+  },
+  "program.konversiperolehanqurban": {
+   "source": 0,
+   "target": 0
+  },
+  "program.liabilityaccount": {
+   "source": 1,
+   "target": 1
+  },
+  "program.liabilitytransactionitem": {
+   "source": 0,
+   "target": 0
+  },
+  "program.linkedprograms": {
+   "source": 0,
+   "target": 0
+  },
+  "program.mapreconcile": {
+   "source": 0,
+   "target": 0
+  },
+  "program.marginitem": {
+   "source": 0,
+   "target": 0
+  },
+  "program.marketingqurban": {
+   "source": 26,
+   "target": 26
+  },
+  "program.masjidkum3": {
+   "source": 75,
+   "target": 75
+  },
+  "program.masterjenisdonasiqurban": {
+   "source": 4,
+   "target": 4
+  },
+  "program.mpz": {
+   "source": 0,
+   "target": 0
+  },
+  "program.mpzzisallocation": {
+   "source": 0,
+   "target": 0
+  },
+  "program.mustahiq": {
+   "source": 8015,
+   "target": 8015
+  },
+  "program.mustahiqadditionalinfo": {
+   "source": 12748,
+   "target": 12748
+  },
+  "program.mustahiqappraisal": {
+   "source": 0,
+   "target": 0
+  },
+  "program.mustahiqaqh": {
+   "source": 24,
+   "target": 24
+  },
+  "program.mustahiqbankaccount": {
+   "source": 1,
+   "target": 1
+  },
+  "program.mustahiqcandidate": {
+   "source": 1,
+   "target": 1
+  },
+  "program.mustahiqcorporate": {
+   "source": 3681,
+   "target": 3681
+  },
+  "program.mustahiqgroup": {
+   "source": 94,
+   "target": 94
+  },
+  "program.mustahiqgroupdetail": {
+   "source": 0,
+   "target": 0
+  },
+  "program.mustahiqkum3": {
+   "source": 0,
+   "target": 0
+  },
+  "program.mustahiqliabilityaccount": {
+   "source": 1,
+   "target": 1
+  },
+  "program.mustahiqpersonal": {
+   "source": 4334,
+   "target": 4334
+  },
+  "program.mustahiqproduct": {
+   "source": 13894,
+   "target": 13894
+  },
+  "program.mustahiqproductgroup": {
+   "source": 93,
+   "target": 93
+  },
+  "program.mustahiqproject": {
+   "source": 0,
+   "target": 0
+  },
+  "program.mustahiqqurban": {
+   "source": 0,
+   "target": 0
+  },
+  "program.negara": {
+   "source": 1,
+   "target": 1
+  },
+  "program.orphanbalancepartition": {
+   "source": 6,
+   "target": 6
+  },
+  "program.orphanbeasiswa": {
+   "source": 0,
+   "target": 0
+  },
+  "program.orphandebtlist": {
+   "source": 0,
+   "target": 0
+  },
+  "program.orphankafala": {
+   "source": 1,
+   "target": 1
+  },
+  "program.orphankafalaliability": {
+   "source": 1,
+   "target": 1
+  },
+  "program.orphanksm": {
+   "source": 0,
+   "target": 0
+  },
+  "program.orphansiblings": {
+   "source": 0,
+   "target": 0
+  },
+  "program.orphantertiarylist": {
+   "source": 0,
+   "target": 0
+  },
+  "program.parameterglobal": {
+   "source": 6,
+   "target": 6
+  },
+  "program.parameterinbox": {
+   "source": 0,
+   "target": 0
+  },
+  "program.parameterjournal": {
+   "source": 0,
+   "target": 0
+  },
+  "program.parameterjournalitem": {
+   "source": 0,
+   "target": 0
+  },
+  "program.partner": {
+   "source": 20,
+   "target": 20
+  },
+  "program.pequrban": {
+   "source": 64,
+   "target": 64
+  },
+  "program.perolehanqurban": {
+   "source": 0,
+   "target": 0
+  },
+  "program.picdistribusi": {
+   "source": 0,
+   "target": 0
+  },
+  "program.product": {
+   "source": 79,
+   "target": 79
+  },
+  "program.productaccount": {
+   "source": 12,
+   "target": 12
+  },
+  "program.productdetail": {
+   "source": 0,
+   "target": 0
+  },
+  "program.productgroup": {
+   "source": 5,
+   "target": 5
+  },
+  "program.producthierarchy": {
+   "source": 0,
+   "target": 0
+  },
+  "program.producttarget": {
+   "source": 0,
+   "target": 0
+  },
+  "program.producttargetcomponent": {
+   "source": 0,
+   "target": 0
+  },
+  "program.producttargethistory": {
+   "source": 0,
+   "target": 0
+  },
+  "program.producttransactionitem": {
+   "source": 5,
+   "target": 5
+  },
+  "program.program": {
+   "source": 83,
+   "target": 83
+  },
+  "program.programaqh": {
+   "source": 11,
+   "target": 11
+  },
+  "program.programksm": {
+   "source": 1,
+   "target": 1
+  },
+  "program.programqurban": {
+   "source": 1,
+   "target": 1
+  },
+  "program.project": {
+   "source": 4,
+   "target": 4
+  },
+  "program.projectaccount": {
+   "source": 0,
+   "target": 0
+  },
+  "program.propinsi": {
+   "source": 33,
+   "target": 33
+  },
+  "program.proposal": {
+   "source": 11377,
+   "target": 11377
+  },
+  "program.realisasidistribusi": {
+   "source": 0,
+   "target": 0
+  },
+  "program.realisasidistribusihewan": {
+   "source": 0,
+   "target": 0
+  },
+  "program.realization": {
+   "source": 6929,
+   "target": 6929
+  },
+  "program.realizationbudget": {
+   "source": 11966,
+   "target": 11966
+  },
+  "program.realizationcost": {
+   "source": 1079,
+   "target": 1079
+  },
+  "program.realizationdetail": {
+   "source": 22781,
+   "target": 22781
+  },
+  "program.realizationmemo": {
+   "source": 4719,
+   "target": 4719
+  },
+  "program.realizationmemodetail": {
+   "source": 15745,
+   "target": 15745
+  },
+  "program.realizationpartner": {
+   "source": 9,
+   "target": 9
+  },
+  "program.realizationphoto": {
+   "source": 52,
+   "target": 52
+  },
+  "program.realizationreturn": {
+   "source": 663,
+   "target": 663
+  },
+  "program.realizationreturndetail": {
+   "source": 2074,
+   "target": 2074
+  },
+  "program.realizationtransactionitem": {
+   "source": 17909,
+   "target": 17909
+  },
+  "program.reconcileprocess": {
+   "source": 0,
+   "target": 0
+  },
+  "program.reconciletransaction": {
+   "source": 14,
+   "target": 14
+  },
+  "program.reconciletransactionqurban": {
+   "source": 0,
+   "target": 0
+  },
+  "program.region": {
+   "source": 0,
+   "target": 0
+  },
+  "program.rekeningpenghimpunanqurban": {
+   "source": 1,
+   "target": 1
+  },
+  "program.rencanadistribusi": {
+   "source": 0,
+   "target": 0
+  },
+  "program.rencanadistribusihewan": {
+   "source": 0,
+   "target": 0
+  },
+  "program.requestdistribusi": {
+   "source": 0,
+   "target": 0
+  },
+  "program.reversetransaction": {
+   "source": 0,
+   "target": 0
+  },
+  "program.sessionblob": {
+   "source": 0,
+   "target": 0
+  },
+  "program.statusreceivablereport": {
+   "source": 47,
+   "target": 47
+  },
+  "program.statusrecrepdetail": {
+   "source": 70,
+   "target": 70
+  },
+  "program.tmp_budget": {
+   "source": 0,
+   "target": 0
+  },
+  "program.tmp_migmustahiqproduct": {
+   "source": 0,
+   "target": 2978
+  },
+  "program.tmp_migrasikodepos": {
+   "source": 0,
+   "target": 0
+  },
+  "program.transaction": {
+   "source": 8868,
+   "target": 8868
+  },
+  "program.transactionaccount": {
+   "source": 16,
+   "target": 16
+  },
+  "program.transactionitem": {
+   "source": 17909,
+   "target": 17909
+  },
+  "program.transactiontype": {
+   "source": 0,
+   "target": 0
+  },
+  "program.uploadedstatement": {
+   "source": 0,
+   "target": 0
+  },
+  "program.visit": {
+   "source": 1,
+   "target": 1
+  },
+  "program.visititem": {
+   "source": 3,
+   "target": 3
+  },
+  "program.visitperson": {
+   "source": 2,
+   "target": 2
+  },
+  "program.volunteer": {
+   "source": 0,
+   "target": 0
+  },
+  "program.volunteertransaction": {
+   "source": 0,
+   "target": 0
+  },
+  "program.vproduct": {
+   "source": 0,
+   "target": 0
+  },
+  "program.worksector": {
+   "source": 18,
+   "target": 18
+  },
+  "public.accountdetail": {
+   "source": 0,
+   "target": 0
+  },
+  "public.accountgroup": {
+   "source": 0,
+   "target": 0
+  },
+  "public.accountinterface": {
+   "source": 0,
+   "target": 0
+  },
+  "public.accountinterfacemember": {
+   "source": 0,
+   "target": 0
+  },
+  "public.accountmanager": {
+   "source": 0,
+   "target": 0
+  },
+  "public.accsubsystem": {
+   "source": 0,
+   "target": 0
+  },
+  "public.appsubsystem": {
+   "source": 0,
+   "target": 0
+  },
+  "public.blobregistration": {
+   "source": 0,
+   "target": 0
+  },
+  "public.branchlocation_old": {
+   "source": 0,
+   "target": 0
+  },
+  "public.cpalpamapping": {
+   "source": 0,
+   "target": 0
+  },
+  "public.currency_pkpu": {
+   "source": 0,
+   "target": 0
+  },
+  "public.custom_idgen": {
+   "source": 0,
+   "target": 0
+  },
+  "public.daemons": {
+   "source": 0,
+   "target": 0
+  },
+  "public.mustahiqadditionalinfo": {
+   "source": 0,
+   "target": 0
+  },
+  "public.tmp_migrasikodepos": {
+   "source": 0,
+   "target": 76613
+  },
+  "school.academicvalue": {
+   "source": 0,
+   "target": 0
+  },
+  "school.academicvalueitem": {
+   "source": 0,
+   "target": 0
+  },
+  "school.academicvalueitemtemplate": {
+   "source": 0,
+   "target": 0
+  },
+  "school.academicvaluetemplate": {
+   "source": 0,
+   "target": 0
+  },
+  "school.achievement": {
+   "source": 0,
+   "target": 0
+  },
+  "school.achievementactivities": {
+   "source": 0,
+   "target": 0
+  },
+  "school.activityappraisal": {
+   "source": 0,
+   "target": 0
+  },
+  "school.activityappraisalitem": {
+   "source": 0,
+   "target": 0
+  },
+  "school.activityappraisalitemtemplate": {
+   "source": 0,
+   "target": 0
+  },
+  "school.activityschool": {
+   "source": 0,
+   "target": 0
+  },
+  "school.agenda": {
+   "source": 0,
+   "target": 0
+  },
+  "school.agendaitem": {
+   "source": 0,
+   "target": 0
+  },
+  "school.agendaitemtemplate": {
+   "source": 0,
+   "target": 0
+  },
+  "school.agendatemplate": {
+   "source": 0,
+   "target": 0
+  },
+  "school.appraisal": {
+   "source": 0,
+   "target": 0
+  },
+  "school.appraisalitem": {
+   "source": 0,
+   "target": 0
+  },
+  "school.appraisalitemgroup": {
+   "source": 0,
+   "target": 0
+  },
+  "school.appraisalitemtemplate": {
+   "source": 0,
+   "target": 0
+  },
+  "school.appraisaltemplate": {
+   "source": 0,
+   "target": 0
+  },
+  "school.attendance": {
+   "source": 0,
+   "target": 0
+  },
+  "school.careerhistory": {
+   "source": 0,
+   "target": 0
+  },
+  "school.classhistory": {
+   "source": 0,
+   "target": 0
+  },
+  "school.club": {
+   "source": 0,
+   "target": 0
+  },
+  "school.companion": {
+   "source": 0,
+   "target": 0
+  },
+  "school.companioncontract": {
+   "source": 0,
+   "target": 0
+  },
+  "school.companionproduct": {
+   "source": 0,
+   "target": 0
+  },
+  "school.companionvisit": {
+   "source": 0,
+   "target": 0
+  },
+  "school.companionvisititem": {
+   "source": 0,
+   "target": 0
+  },
+  "school.companionvisititemtemplate": {
+   "source": 0,
+   "target": 0
+  },
+  "school.contracthistory": {
+   "source": 0,
+   "target": 0
+  },
+  "school.custom_idgen": {
+   "source": 26,
+   "target": 26
+  },
+  "school.customer": {
+   "source": 1,
+   "target": 1
+  },
+  "school.customercorporate": {
+   "source": 0,
+   "target": 0
+  },
+  "school.customerpersonal": {
+   "source": 1,
+   "target": 1
+  },
+  "school.education": {
+   "source": 0,
+   "target": 0
+  },
+  "school.employee": {
+   "source": 0,
+   "target": 0
+  },
+  "school.employeedevelopmentprogram": {
+   "source": 0,
+   "target": 0
+  },
+  "school.employeetraining": {
+   "source": 0,
+   "target": 0
+  },
+  "school.enum_int": {
+   "source": 79,
+   "target": 79
+  },
+  "school.enum_varchar": {
+   "source": 208,
+   "target": 208
+  },
+  "school.equipment": {
+   "source": 0,
+   "target": 0
+  },
+  "school.family": {
+   "source": 0,
+   "target": 0
+  },
+  "school.formaleducation": {
+   "source": 0,
+   "target": 0
+  },
+  "school.healthplafond": {
+   "source": 1,
+   "target": 1
+  },
+  "school.healthreimbursement": {
+   "source": 48,
+   "target": 48
+  },
+  "school.id_gen": {
+   "source": 20,
+   "target": 20
+  },
+  "school.individu": {
+   "source": 0,
+   "target": 0
+  },
+  "school.infrastructure": {
+   "source": 1,
+   "target": 1
+  },
+  "school.logincorporate": {
+   "source": 1,
+   "target": 1
+  },
+  "school.mustahiq": {
+   "source": 1,
+   "target": 1
+  },
+  "school.mustahiqpersonal": {
+   "source": 1,
+   "target": 1
+  },
+  "school.mustahiqproduct": {
+   "source": 1,
+   "target": 1
+  },
+  "school.negara": {
+   "source": 1,
+   "target": 1
+  },
+  "school.nonformaleducation": {
+   "source": 0,
+   "target": 0
+  },
+  "school.officialreport": {
+   "source": 0,
+   "target": 0
+  },
+  "school.officialreportofdamage": {
+   "source": 0,
+   "target": 0
+  },
+  "school.officialreportofreplacement": {
+   "source": 0,
+   "target": 0
+  },
+  "school.offwork": {
+   "source": 0,
+   "target": 0
+  },
+  "school.offworkmaternity": {
+   "source": 0,
+   "target": 0
+  },
+  "school.offworkpermit": {
+   "source": 0,
+   "target": 0
+  },
+  "school.offworkplafond": {
+   "source": 0,
+   "target": 0
+  },
+  "school.offworkregular": {
+   "source": 0,
+   "target": 0
+  },
+  "school.organizationexperience": {
+   "source": 0,
+   "target": 0
+  },
+  "school.paemployee": {
+   "source": 0,
+   "target": 0
+  },
+  "school.parameterglobal": {
+   "source": 9,
+   "target": 9
+  },
+  "school.paschool": {
+   "source": 0,
+   "target": 0
+  },
+  "school.performanceappraisal": {
+   "source": 0,
+   "target": 0
+  },
+  "school.performanceitem": {
+   "source": 0,
+   "target": 0
+  },
+  "school.performanceparameter": {
+   "source": 136,
+   "target": 136
+  },
+  "school.position": {
+   "source": 14,
+   "target": 14
+  },
+  "school.pptemplate": {
+   "source": 3,
+   "target": 3
+  },
+  "school.pptemplateitem": {
+   "source": 138,
+   "target": 138
+  },
+  "school.product": {
+   "source": 2,
+   "target": 2
+  },
+  "school.productgroup": {
+   "source": 0,
+   "target": 0
+  },
+  "school.program": {
+   "source": 2,
+   "target": 2
+  },
+  "school.propinsi": {
+   "source": 33,
+   "target": 33
+  },
+  "school.rankhistory": {
+   "source": 0,
+   "target": 0
+  },
+  "school.reimbursementrealization": {
+   "source": 0,
+   "target": 0
+  },
+  "school.salaryhistory": {
+   "source": 0,
+   "target": 0
+  },
+  "school.salaryitemhistory": {
+   "source": 0,
+   "target": 0
+  },
+  "school.salaryitemparameter": {
+   "source": 7,
+   "target": 7
+  },
+  "school.salaryitemparametergroup": {
+   "source": 1,
+   "target": 1
+  },
+  "school.salaryitemscheme": {
+   "source": 0,
+   "target": 0
+  },
+  "school.salaryscheme": {
+   "source": 0,
+   "target": 0
+  },
+  "school.schoolyear": {
+   "source": 1,
+   "target": 1
+  },
+  "school.sessionblob": {
+   "source": 0,
+   "target": 0
+  },
+  "school.sourcefound": {
+   "source": 1,
+   "target": 1
+  },
+  "school.stockopname": {
+   "source": 0,
+   "target": 0
+  },
+  "school.stockopnameequipment": {
+   "source": 0,
+   "target": 0
+  },
+  "school.stockopnametools": {
+   "source": 0,
+   "target": 0
+  },
+  "school.student": {
+   "source": 1,
+   "target": 1
+  },
+  "school.studentclass": {
+   "source": 0,
+   "target": 0
+  },
+  "school.studenthealth": {
+   "source": 0,
+   "target": 0
+  },
+  "school.subject": {
+   "source": 0,
+   "target": 0
+  },
+  "school.targetachievement": {
+   "source": 0,
+   "target": 0
+  },
+  "school.toollist": {
+   "source": 0,
+   "target": 0
+  },
+  "school.tools": {
+   "source": 0,
+   "target": 0
+  },
+  "school.training": {
+   "source": 0,
+   "target": 0
+  },
+  "school.trainingseminar": {
+   "source": 0,
+   "target": 0
+  },
+  "school.workexperience": {
+   "source": 0,
+   "target": 0
+  },
+  "school.workunit": {
+   "source": 4,
+   "target": 4
+  },
+  "school.workunitposition": {
+   "source": 11,
+   "target": 11
+  },
+  "transaction.account": {
+   "source": 94,
+   "target": 94
+  },
+  "transaction.accountdetail": {
+   "source": 0,
+   "target": 0
+  },
+  "transaction.accountgroup": {
+   "source": 0,
+   "target": 0
+  },
+  "transaction.accounthierarchy": {
+   "source": 302,
+   "target": 302
+  },
+  "transaction.accountingday": {
+   "source": 5844,
+   "target": 5844
+  },
+  "transaction.accountingperiode": {
+   "source": 192,
+   "target": 192
+  },
+  "transaction.accountingyear": {
+   "source": 16,
+   "target": 16
+  },
+  "transaction.accountinstance": {
+   "source": 128,
+   "target": 128
+  },
+  "transaction.accountinterface": {
+   "source": 0,
+   "target": 0
+  },
+  "transaction.accountinterfacemember": {
+   "source": 0,
+   "target": 0
+  },
+  "transaction.accountmanager": {
+   "source": 0,
+   "target": 0
+  },
+  "transaction.accountreceivable": {
+   "source": 72,
+   "target": 72
+  },
+  "transaction.accounttransactionitem": {
+   "source": 1840464,
+   "target": 1840464
+  },
+  "transaction.accreceivabletransactitem": {
+   "source": 0,
+   "target": 0
+  },
+  "transaction.accsubsystem": {
+   "source": 3,
+   "target": 3
+  },
+  "transaction.amortizedcost": {
+   "source": 0,
+   "target": 0
+  },
+  "transaction.assetcategory": {
+   "source": 9,
+   "target": 9
+  },
+  "transaction.balancesumgroup": {
+   "source": 4,
+   "target": 4
+  },
+  "transaction.balancesumitem": {
+   "source": 17,
+   "target": 17
+  },
+  "transaction.balancesumitemmember": {
+   "source": 26,
+   "target": 26
+  },
+  "transaction.balancesumitemtrancode": {
+   "source": 0,
+   "target": 0
+  },
+  "transaction.bank": {
+   "source": 2,
+   "target": 2
+  },
+  "transaction.bankaccountlist": {
+   "source": 2545,
+   "target": 2545
+  },
+  "transaction.batchupload": {
+   "source": 1925,
+   "target": 1925
+  },
+  "transaction.batchuploaditem": {
+   "source": 332303,
+   "target": 332303
+  },
+  "transaction.blobregistration": {
+   "source": 0,
+   "target": 0
+  },
+  "transaction.bpscenario": {
+   "source": 2,
+   "target": 2
+  },
+  "transaction.bpscenariostep": {
+   "source": 3,
+   "target": 3
+  },
+  "transaction.bpscript": {
+   "source": 3,
+   "target": 3
+  },
+  "transaction.branchlocation_old": {
+   "source": 0,
+   "target": 0
+  },
+  "transaction.branchparameter": {
+   "source": 1,
+   "target": 1
+  },
+  "transaction.bsz": {
+   "source": 4,
+   "target": 4
+  },
+  "transaction.bszdetail": {
+   "source": 28,
+   "target": 28
+  },
+  "transaction.bsztransaction": {
+   "source": 5,
+   "target": 5
+  },
+  "transaction.budget": {
+   "source": 1130,
+   "target": 1130
+  },
+  "transaction.budgetitem": {
+   "source": 2288,
+   "target": 2288
+  },
+  "transaction.budgetitemhierarchy": {
+   "source": 3432,
+   "target": 3432
+  },
+  "transaction.budgetowner": {
+   "source": 20,
+   "target": 20
+  },
+  "transaction.budgetownerhierarchy": {
+   "source": 33,
+   "target": 33
+  },
+  "transaction.budgetperiod": {
+   "source": 195,
+   "target": 195
+  },
+  "transaction.budgetrevision": {
+   "source": 0,
+   "target": 0
+  },
+  "transaction.budgettransaction": {
+   "source": 28843,
+   "target": 28843
+  },
+  "transaction.cashaccount": {
+   "source": 2,
+   "target": 2
+  },
+  "transaction.cashadvancememoinfo": {
+   "source": 5,
+   "target": 5
+  },
+  "transaction.cashadvanceprograminfo": {
+   "source": 57,
+   "target": 57
+  },
+  "transaction.cashadvancereturninfo": {
+   "source": 709,
+   "target": 709
+  },
+  "transaction.cashflowgroup": {
+   "source": 17,
+   "target": 17
+  },
+  "transaction.cashflowmember": {
+   "source": 307,
+   "target": 307
+  },
+  "transaction.coa_convertion": {
+   "source": 13,
+   "target": 13
+  },
+  "transaction.corporatedonor": {
+   "source": 1,
+   "target": 1
+  },
+  "transaction.costpaidinadvance": {
+   "source": 3,
+   "target": 3
+  },
+  "transaction.cpalpamapping": {
+   "source": 0,
+   "target": 0
+  },
+  "transaction.currency": {
+   "source": 1,
+   "target": 1
+  },
+  "transaction.currency_pkpu": {
+   "source": 15,
+   "target": 15
+  },
+  "transaction.custom_idgen": {
+   "source": 1259,
+   "target": 1259
+  },
+  "transaction.cutoff_dba_2017": {
+   "source": 0,
+   "target": 236
+  },
+  "transaction.cutoff_dba_2021": {
+   "source": 0,
+   "target": 269
+  },
+  "transaction.cutoff_dba_detail_2017": {
+   "source": 0,
+   "target": 236
+  },
+  "transaction.cutoff_dba_detail_2021": {
+   "source": 0,
+   "target": 269
+  },
+  "transaction.cutoff_trxitem_sum_2017": {
+   "source": 0,
+   "target": 562
+  },
+  "transaction.daemons": {
+   "source": 0,
+   "target": 0
+  },
+  "transaction.dailybalance": {
+   "source": 3144,
+   "target": 3144
+  },
+  "transaction.dailybalancecash": {
+   "source": 0,
+   "target": 0
+  },
+  "transaction.dailyprojectbalance": {
+   "source": 0,
+   "target": 0
+  },
+  "transaction.depreciableasset": {
+   "source": 0,
+   "target": 0
+  },
+  "transaction.dinarcertificate": {
+   "source": 1,
+   "target": 1
+  },
+  "transaction.dinarholder": {
+   "source": 1,
+   "target": 1
+  },
+  "transaction.distributiontransferinfo": {
+   "source": 9,
+   "target": 9
+  },
+  "transaction.distributiontransferinfotemp": {
+   "source": 0,
+   "target": 0
+  },
+  "transaction.donorbankaccount": {
+   "source": 2545,
+   "target": 2545
+  },
+  "transaction.donorcommitment": {
+   "source": 5,
+   "target": 5
+  },
+  "transaction.donortotalfund": {
+   "source": 134690,
+   "target": 134690
+  },
+  "transaction.enum_int": {
+   "source": 22,
+   "target": 22
+  },
+  "transaction.enum_varchar": {
+   "source": 166,
+   "target": 166
+  },
+  "transaction.externaldebtor": {
+   "source": 15,
+   "target": 15
+  },
+  "transaction.externaltransaction": {
+   "source": 16017,
+   "target": 16017
+  },
+  "transaction.fact_daily_balance": {
+   "source": 0,
+   "target": 0
+  },
+  "transaction.fieldofwork": {
+   "source": 7,
+   "target": 7
+  },
+  "transaction.financialaccount": {
+   "source": 253,
+   "target": 253
+  },
+  "transaction.fixedasset": {
+   "source": 0,
+   "target": 0
+  },
+  "transaction.fixedassettransactinfo": {
+   "source": 2,
+   "target": 2
+  },
+  "transaction.fixedassettransactitem": {
+   "source": 0,
+   "target": 0
+  },
+  "transaction.funddailybalance": {
+   "source": 640,
+   "target": 640
+  },
+  "transaction.fundproject": {
+   "source": 5,
+   "target": 5
+  },
+  "transaction.fundprojectaccount": {
+   "source": 3,
+   "target": 3
+  },
+  "transaction.fundprojectsponsor": {
+   "source": 22,
+   "target": 22
+  },
+  "transaction.gammu": {
+   "source": 0,
+   "target": 0
+  },
+  "transaction.generalclass": {
+   "source": 0,
+   "target": 0
+  },
+  "transaction.generatejournal_candidate": {
+   "source": 5,
+   "target": 5
+  },
+  "transaction.glinterface": {
+   "source": 1928,
+   "target": 1928
+  },
+  "transaction.glinterfacecontainer": {
+   "source": 15,
+   "target": 15
+  },
+  "transaction.glinterfaceidentifier": {
+   "source": 115,
+   "target": 115
+  },
+  "transaction.glinterfacemember": {
+   "source": 77,
+   "target": 77
+  },
+  "transaction.glintftemplate": {
+   "source": 16,
+   "target": 16
+  },
+  "transaction.glintftemplatedetail": {
+   "source": 1840,
+   "target": 1840
+  },
+  "transaction.globalglinterface": {
+   "source": 7,
+   "target": 7
+  },
+  "transaction.hi_permil": {
+   "source": 0,
+   "target": 0
+  },
+  "transaction.hipermildistribution": {
+   "source": 0,
+   "target": 0
+  },
+  "transaction.historyofchanges": {
+   "source": 0,
+   "target": 0
+  },
+  "transaction.humancapitalbatch": {
+   "source": 155,
+   "target": 155
+  },
+  "transaction.humancapitalbatchitem": {
+   "source": 736631,
+   "target": 736631
+  },
+  "transaction.humancapitalpassedreport": {
+   "source": 297465,
+   "target": 297465
+  },
+  "transaction.id_gen": {
+   "source": 53,
+   "target": 53
+  },
+  "transaction.inbox": {
+   "source": 36042,
+   "target": 36042
+  },
+  "transaction.inboxhistory": {
+   "source": 3320,
+   "target": 3320
+  },
+  "transaction.inboxtransaction": {
+   "source": 36042,
+   "target": 36042
+  },
+  "transaction.individualdonor": {
+   "source": 4,
+   "target": 4
+  },
+  "transaction.intrnewtransaction": {
+   "source": 0,
+   "target": 0
+  },
+  "transaction.intrpicktransaction": {
+   "source": 0,
+   "target": 0
+  },
+  "transaction.inventory": {
+   "source": 0,
+   "target": 0
+  },
+  "transaction.inventorycategory": {
+   "source": 0,
+   "target": 0
+  },
+  "transaction.investee": {
+   "source": 12,
+   "target": 12
+  },
+  "transaction.investment": {
+   "source": 0,
+   "target": 0
+  },
+  "transaction.investmentcategory": {
+   "source": 3,
+   "target": 3
+  },
+  "transaction.investmentmanager": {
+   "source": 1,
+   "target": 1
+  },
+  "transaction.invoice": {
+   "source": 18,
+   "target": 18
+  },
+  "transaction.invoicefa": {
+   "source": 6,
+   "target": 6
+  },
+  "transaction.invoiceproduct": {
+   "source": 12,
+   "target": 12
+  },
+  "transaction.invoiceproductdefaultdata": {
+   "source": 1,
+   "target": 1
+  },
+  "transaction.jenis_dana": {
+   "source": 9,
+   "target": 9
+  },
+  "transaction.jenisrak": {
+   "source": 2,
+   "target": 2
+  },
+  "transaction.journal": {
+   "source": 15033,
+   "target": 15033
+  },
+  "transaction.journal_bck": {
+   "source": 0,
+   "target": 374
+  },
+  "transaction.journal_bck20150821": {
+   "source": 0,
+   "target": 278
+  },
+  "transaction.journal_cashflow": {
+   "source": 190668,
+   "target": 190668
+  },
+  "transaction.journal_cashflow_candidate": {
+   "source": 59836,
+   "target": 59836
+  },
+  "transaction.journalblock": {
+   "source": 1074222,
+   "target": 1074222
+  },
+  "transaction.journalcode": {
+   "source": 2,
+   "target": 2
+  },
+  "transaction.journaldeletion": {
+   "source": 0,
+   "target": 0
+  },
+  "transaction.journalitem": {
+   "source": 29037,
+   "target": 29037
+  },
+  "transaction.journalitem_bck": {
+   "source": 0,
+   "target": 0
+  },
+  "transaction.journalitem_cashflow": {
+   "source": 1,
+   "target": 1
+  },
+  "transaction.kota_kabupaten": {
+   "source": 88,
+   "target": 88
+  },
+  "transaction.kurshistory": {
+   "source": 5,
+   "target": 5
+  },
+  "transaction.mapaccount": {
+   "source": 0,
+   "target": 142
+  },
+  "transaction.mapping_gldetail_2014": {
+   "source": 55,
+   "target": 55
+  },
+  "transaction.mapping_glint_asset": {
+   "source": 4,
+   "target": 4
+  },
+  "transaction.mapping_glinttemplate_2014": {
+   "source": 11,
+   "target": 11
+  },
+  "transaction.mappingcoa": {
+   "source": 589,
+   "target": 589
+  },
+  "transaction.mapreconcile": {
+   "source": 0,
+   "target": 0
+  },
+  "transaction.mapreconcileaccount": {
+   "source": 0,
+   "target": 0
+  },
+  "transaction.masterkurs": {
+   "source": 5,
+   "target": 5
+  },
+  "transaction.mustahiq": {
+   "source": 0,
+   "target": 0
+  },
+  "transaction.mustahiqbankaccount": {
+   "source": 2,
+   "target": 2
+  },
+  "transaction.mustahiqcorporate": {
+   "source": 0,
+   "target": 0
+  },
+  "transaction.mustahiqpersonal": {
+   "source": 0,
+   "target": 0
+  },
+  "transaction.negara": {
+   "source": 10,
+   "target": 10
+  },
+  "transaction.parameter": {
+   "source": 16,
+   "target": 16
+  },
+  "transaction.parameterglobal": {
+   "source": 105,
+   "target": 105
+  },
+  "transaction.parameterglobaltes": {
+   "source": 0,
+   "target": 78
+  },
+  "transaction.parameterinbox": {
+   "source": 33,
+   "target": 33
+  },
+  "transaction.parameterjournal": {
+   "source": 45,
+   "target": 45
+  },
+  "transaction.parameterjournalitem": {
+   "source": 115,
+   "target": 115
+  },
+  "transaction.periodebalance": {
+   "source": 0,
+   "target": 0
+  },
+  "transaction.periodeprojectbalance": {
+   "source": 0,
+   "target": 0
+  },
+  "transaction.product": {
+   "source": 98,
+   "target": 98
+  },
+  "transaction.productaccount": {
+   "source": 162,
+   "target": 162
+  },
+  "transaction.producthierarchy": {
+   "source": 332,
+   "target": 332
+  },
+  "transaction.project": {
+   "source": 0,
+   "target": 0
+  },
+  "transaction.projectsponsordisbursement": {
+   "source": 9,
+   "target": 9
+  },
+  "transaction.propinsi": {
+   "source": 33,
+   "target": 33
+  },
+  "transaction.prospectivedonor": {
+   "source": 0,
+   "target": 0
+  },
+  "transaction.rakcabang": {
+   "source": 0,
+   "target": 0
+  },
+  "transaction.rakpusat": {
+   "source": 0,
+   "target": 0
+  },
+  "transaction.reconcileaccountbalance": {
+   "source": 7289,
+   "target": 7289
+  },
+  "transaction.reconciletransaction": {
+   "source": 345,
+   "target": 345
+  },
+  "transaction.reconciletransactionbck": {
+   "source": 0,
+   "target": 7698
+  },
+  "transaction.registerkurs": {
+   "source": 0,
+   "target": 0
+  },
+  "transaction.rekeningbmm": {
+   "source": 97,
+   "target": 97
+  },
+  "transaction.revaluationhistory": {
+   "source": 0,
+   "target": 0
+  },
+  "transaction.reversetransaction": {
+   "source": 0,
+   "target": 0
+  },
+  "transaction.rpvaccount": {
+   "source": 2,
+   "target": 2
+  },
+  "transaction.rpvaccountdetail": {
+   "source": 240,
+   "target": 240
+  },
+  "transaction.salestransaction": {
+   "source": 0,
+   "target": 0
+  },
+  "transaction.script_collection": {
+   "source": 2,
+   "target": 2
+  },
+  "transaction.sessionblob": {
+   "source": 0,
+   "target": 0
+  },
+  "transaction.sim_logrun": {
+   "source": 0,
+   "target": 0
+  },
+  "transaction.snapshot_accountinstance": {
+   "source": 0,
+   "target": 128
+  },
+  "transaction.sponsor": {
+   "source": 65,
+   "target": 65
+  },
+  "transaction.sponsortransaction": {
+   "source": 88,
+   "target": 88
+  },
+  "transaction.subsysteminteraction": {
+   "source": 1,
+   "target": 1
+  },
+  "transaction.tempcandidatejournal": {
+   "source": 0,
+   "target": 0
+  },
+  "transaction.temptable": {
+   "source": 0,
+   "target": 145
+  },
+  "transaction.temptable_ori": {
+   "source": 213,
+   "target": 213
+  },
+  "transaction.temptabledata": {
+   "source": 0,
+   "target": 0
+  },
+  "transaction.temptablenew": {
+   "source": 697,
+   "target": 697
+  },
+  "transaction.tmp_accounttransactionitem_bck": {
+   "source": 0,
+   "target": 3532
+  },
+  "transaction.tmp_acctranitem_repair_zakat2": {
+   "source": 0,
+   "target": 3004
+  },
+  "transaction.tmp_deletedaccount": {
+   "source": 24,
+   "target": 24
+  },
+  "transaction.tmp_gen_productaccount": {
+   "source": 0,
+   "target": 0
+  },
+  "transaction.tmp_hctransactiongroup": {
+   "source": 3653,
+   "target": 3653
+  },
+  "transaction.tmp_journalitem_bck": {
+   "source": 0,
+   "target": 3531
+  },
+  "transaction.tmp_mapping_repair_zakat": {
+   "source": 1,
+   "target": 1
+  },
+  "transaction.tmp_mappingproduct1": {
+   "source": 47,
+   "target": 47
+  },
+  "transaction.tmp_mappingtran_accountcode": {
+   "source": 3532,
+   "target": 3532
+  },
+  "transaction.tmp_mappingtran_accountcode2": {
+   "source": 3002,
+   "target": 3002
+  },
+  "transaction.tmp_newprogramname": {
+   "source": 0,
+   "target": 0
+  },
+  "transaction.tmp_program": {
+   "source": 0,
+   "target": 0
+  },
+  "transaction.tmp_repair_journalamil": {
+   "source": 0,
+   "target": 99
+  },
+  "transaction.tmp_repair_phpinfaq": {
+   "source": 0,
+   "target": 2758
+  },
+  "transaction.tmp_repair_porsiamilinfaq": {
+   "source": 0,
+   "target": 110
+  },
+  "transaction.tmp_tranitem_repair_zakat2": {
+   "source": 0,
+   "target": 3004
+  },
+  "transaction.tmp_tranitem_repair_zakat_bck1": {
+   "source": 0,
+   "target": 60540
+  },
+  "transaction.tmp_transactiongroup": {
+   "source": 55,
+   "target": 55
+  },
+  "transaction.tmp_transactionitem_bck": {
+   "source": 0,
+   "target": 3532
+  },
+  "transaction.transaction": {
+   "source": 13139,
+   "target": 13139
+  },
+  "transaction.transactionbatch": {
+   "source": 100757,
+   "target": 100757
+  },
+  "transaction.transactionitem": {
+   "source": 41088,
+   "target": 41088
+  },
+  "transaction.transactionitem_inject": {
+   "source": 0,
+   "target": 0
+  },
+  "transaction.transactiontype": {
+   "source": 32,
+   "target": 32
+  },
+  "transaction.transaksirak": {
+   "source": 0,
+   "target": 0
+  },
+  "transaction.transhistoryofchanges": {
+   "source": 212987,
+   "target": 212987
+  },
+  "transaction.transitemglinterface": {
+   "source": 114,
+   "target": 114
+  },
+  "transaction.transrecongenlog": {
+   "source": 218744,
+   "target": 218744
+  },
+  "transaction.userapp_": {
+   "source": 0,
+   "target": 0
+  },
+  "transaction.userapp_old": {
+   "source": 0,
+   "target": 367
+  },
+  "transaction.usergroup": {
+   "source": 0,
+   "target": 0
+  },
+  "transaction.usergroup_": {
+   "source": 0,
+   "target": 0
+  },
+  "transaction.usergroupapp": {
+   "source": 0,
+   "target": 0
+  },
+  "transaction.usergroupapp_": {
+   "source": 0,
+   "target": 0
+  },
+  "transaction.vendor": {
+   "source": 0,
+   "target": 0
+  },
+  "transaction.volunteer": {
+   "source": 0,
+   "target": 0
+  },
+  "transaction.volunteertransaction": {
+   "source": 0,
+   "target": 0
+  },
+  "transaction.wakafcertificate": {
+   "source": 1,
+   "target": 1
+  },
+  "transaction.workarea": {
+   "source": 4,
+   "target": 4
+  },
+  "transaction.workunit": {
+   "source": 4,
+   "target": 4
+  }
+ }
+}

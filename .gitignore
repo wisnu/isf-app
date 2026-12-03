@@ -31,3 +31,6 @@ docs/legacy-apps/
 
 # Backup DB produksi (pg_dump) — data sensitif, jangan di-commit
 /db/
+# CSV password sementara dari run_auth_migration.sh (default ./out/) — jangan pernah di-commit
+infra/db/legacy-migration/**/out/
+initial-passwords-*.csv

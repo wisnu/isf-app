@@ -1,6 +1,6 @@
 # Runbook — Local Deployment
 
-> Cara membawa stack `isf-app` (Portal Zakat & Portal Wakaf, split deployment per PRD v0.3) sampai jalan di laptop pengembang. Lihat [`docs/prd.md`](./prd.md) untuk konteks fitur, [`docs/architecture.md`](./architecture.md) untuk arsitektur, [`docs/plan-split-deployment.md`](./plan-split-deployment.md) untuk strategi split.
+> Cara membawa stack `isf-app` (Portal Zakat & Portal Wakaf, split deployment) sampai jalan di laptop pengembang. Lihat [`PRD_Portal_ZISWAF_v1.0.md`](../prd/PRD_Portal_ZISWAF_v1.0.md) untuk konteks fitur, [`architecture.md`](../architecture/architecture.md) untuk arsitektur, [`plan-split-deployment.md`](../history/plan-split-deployment.md) untuk strategi split.
 
 ## Daftar isi
 

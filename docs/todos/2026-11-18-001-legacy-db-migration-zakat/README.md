@@ -151,7 +151,7 @@ cabang, `tipe_akses_cabang`) **dan** `isf_auth.users` + `user_credentials` +
 
 ### 5.6 Berikutnya
 
-- [ ] Portal **Wakaf**: backup `db/mziss_wakaf_2026-11-17_21.00.backup` sudah tersedia — ulangi alur yang sama (`compare_schema.py` → `data_diff.py` → `gen_new_schema_ddl.sh` dengan `mziss_wakaf`). Config balancesum wakaf berbeda (lihat memory *BalanceSum config per-portal*).
+- [x] Portal **Wakaf** → [`2026-11-18-002-legacy-db-migration-wakaf`](../2026-11-18-002-legacy-db-migration-wakaf/README.md) (skrip `infra/db/legacy-migration/wakaf/`).
 - [ ] Seluruh perubahan schema isf-app ke depan sebaiknya ditulis sebagai migrasi bernomor di repo, lalu `05_postcheck.sql` diperbarui — supaya diff berikutnya tetap nol.
 
 ## 6. Migrasi auth DB (`isf_auth_zakat`)

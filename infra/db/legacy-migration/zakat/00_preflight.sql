@@ -37,6 +37,11 @@ BEGIN
   IF NOT EXISTS (SELECT 1 FROM transaction.transactiontype WHERE transactioncode = 'SD001') THEN
     RAISE EXCEPTION 'PREFLIGHT: transactiontype SD001 tidak ada — bukan DB zakat?';
   END IF;
+  -- SD001 juga ada di wakaf; pembeda = COA (wakaf: 410103 "PENERIMAAN OPERASIONAL WAKAF ...")
+  IF EXISTS (SELECT 1 FROM transaction.account
+             WHERE account_code = '410103' AND account_name ILIKE '%WAKAF%') THEN
+    RAISE EXCEPTION 'PREFLIGHT: ini DB wakaf (akun 410103 wakaf) — pakai skrip wakaf/';
+  END IF;
 
   -- 5) Kolom yang dirujuk view dwh (harus ada di legacy)
   IF NOT EXISTS (SELECT 1 FROM information_schema.columns
