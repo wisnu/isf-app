@@ -326,6 +326,24 @@ export const financeRoutes: RouteRecordRaw[] = [
     component: () => import('./views/upload/zis-routine/UploadZisRoutineListView.vue'),
     meta: { title: 'Daftar Upload ZIS Rutin', menu_key: 'finance.upload.zis_routine_list' as MenuKey, domain: 'finance' },
   },
+  {
+    path: '/finance/upload/zis-multi-bank',
+    name: 'finance-upload-zis-multi-bank',
+    component: () => import('./views/upload/zis-multi-bank/UploadZisMultiBankView.vue'),
+    meta: { title: 'Upload ZIS Multi Bank', menu_key: 'finance.upload.zis_multi_bank' as MenuKey, domain: 'finance' },
+  },
+  {
+    path: '/finance/upload/zis-multi-bank/list',
+    name: 'finance-upload-zis-multi-bank-list',
+    component: () => import('./views/upload/zis-multi-bank/UploadZisMultiBankListView.vue'),
+    meta: { title: 'Daftar Upload ZIS Multi Bank', menu_key: 'finance.upload.zis_multi_bank_list' as MenuKey, domain: 'finance' },
+  },
+  {
+    path: '/finance/upload/zis-multi-bank/:id',
+    name: 'finance-upload-zis-multi-bank-detail',
+    component: () => import('./views/upload/zis-multi-bank/UploadZisMultiBankDetailView.vue'),
+    meta: { title: 'Detail Batch Upload ZIS Multi Bank', menu_key: 'finance.upload.zis_multi_bank_list' as MenuKey, domain: 'finance' },
+  },
 
   // ── Reports ───────────────────────────────────────────────────────────────
   {

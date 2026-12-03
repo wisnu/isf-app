@@ -88,8 +88,10 @@ export const financeMenu: DomainConfig = {
       items: [
         { label: 'Upload Penghimpunan', to: '/finance/upload/collection',      menu_key: 'finance.upload.collection' },
         { label: 'Otorisasi Upload',    to: '/finance/upload/collection/list', menu_key: 'finance.upload.collection.approve' },
-        { label: 'Upload ZIS Rutin',    to: '/finance/upload/zis-routine',     menu_key: 'finance.upload.zis_routine' },
-        { label: 'Daftar Upload ZIS',   to: '/finance/upload/zis-routine/list', menu_key: 'finance.upload.zis_routine_list' },
+        { label: 'Upload ZIS Rutin',             to: '/finance/upload/zis-routine',       menu_key: 'finance.upload.zis_routine' },
+        { label: 'Daftar Upload ZIS',            to: '/finance/upload/zis-routine/list',  menu_key: 'finance.upload.zis_routine_list' },
+        { label: 'Upload ZIS Multi Bank',        to: '/finance/upload/zis-multi-bank',    menu_key: 'finance.upload.zis_multi_bank' },
+        { label: 'Daftar Upload ZIS Multi Bank', to: '/finance/upload/zis-multi-bank/list', menu_key: 'finance.upload.zis_multi_bank_list' },
       ],
     },
     {

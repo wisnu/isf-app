@@ -29,7 +29,7 @@ from app.modules.finance.transaction import (
 )
 
 # ── Finance — Upload ──────────────────────────────────────────────────────────
-from app.modules.finance.upload import upload_collection_router, hc_zis_router
+from app.modules.finance.upload import upload_collection_router, hc_zis_router, zis_multi_bank_router
 
 # ── Finance — Inquiry ─────────────────────────────────────────────────────────
 from app.modules.finance.inquiry import router as transaction_history_router, ca_router as ca_inquiry_router, ar_router as ar_inquiry_router
@@ -184,6 +184,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(receivable_router)
     app.include_router(upload_collection_router)
     app.include_router(hc_zis_router)
+    app.include_router(zis_multi_bank_router)
     app.include_router(transaction_history_router)
     app.include_router(ca_inquiry_router)
     app.include_router(ar_inquiry_router)

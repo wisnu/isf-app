@@ -48,6 +48,8 @@ const entityTypes = [
   { label: 'Penghimpunan', value: 'penghimpunan' },
   { label: 'Penyaluran', value: 'penyaluran' },
   { label: 'Upload', value: 'upload_penghimpunan' },
+  { label: 'Upload ZIS Multi Bank', value: 'zis_multi_bank_upload' },
+  { label: 'Hapus ZIS Multi Bank', value: 'zis_multi_bank_delete' },
   { label: 'COA', value: 'coa' },
   { label: 'Kas', value: 'kas' },
   { label: 'Bank', value: 'bank' },
@@ -70,9 +72,12 @@ function parsePayload(payload: unknown): Record<string, any> {
 }
 
 function rowTotal(row: SubmissionRow & { _parsed?: Record<string, any> }): string {
-  const items: any[] = (row._parsed ?? parsePayload(row.payload)).items ?? []
+  const p = row._parsed ?? parsePayload(row.payload)
+  const items: any[] = p.items ?? []
   const total = items.reduce((s, i) => s + (i.amount ?? 0), 0)
-  return total > 0 ? fmt(total) : '—'
+  if (total > 0) return fmt(total)
+  if (typeof p.total_amount === 'number' && p.total_amount > 0) return fmt(p.total_amount)
+  return '—'
 }
 
 function summaryFor(row: SubmissionRow & { _parsed?: Record<string, any> }): SummaryItem[] {
@@ -101,6 +106,22 @@ function summaryFor(row: SubmissionRow & { _parsed?: Record<string, any> }): Sum
           ? { label: 'Baris', value: String(p.total_rows ?? p.rows?.length) }
           : null,
         p.total_amount != null ? { label: 'Total', value: fmt(p.total_amount) } : null,
+      )
+      break
+    case 'zis_multi_bank_upload':
+      items.push(
+        p.filename ? { label: 'File', value: p.filename } : null,
+        p.description ? { label: 'Ket', value: p.description } : null,
+        (p.total_rows ?? p.rows?.length) != null
+          ? { label: 'Baris', value: String(p.total_rows ?? p.rows?.length) }
+          : null,
+      )
+      break
+    case 'zis_multi_bank_delete':
+      items.push(
+        { label: 'Aksi', value: 'HAPUS BATCH', isAction: true },
+        p.batch_id != null ? { label: 'Batch', value: `#${p.batch_id}` } : null,
+        p.filename ? { label: 'File', value: p.filename } : null,
       )
       break
     case 'coa':

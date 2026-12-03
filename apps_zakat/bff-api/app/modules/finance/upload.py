@@ -254,3 +254,125 @@ async def delete_hc_zis_batch(
             params={'user_id': user_id, 'branch_code': branch_code}
         )
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
+
+
+# ── Upload ZIS Multi Bank (fFundCollectionUploadMulti) ────────────────────────
+
+zis_multi_bank_router = APIRouter(
+    prefix='/api/finance/upload/zis-multi-bank',
+    tags=['upload-zis-multi-bank'],
+)
+
+_ZMB_UPLOAD_MENU = 'finance.upload.zis_multi_bank'
+_ZMB_LIST_MENU = 'finance.upload.zis_multi_bank_list'
+
+
+@zis_multi_bank_router.get('/template')
+async def zmb_template(
+    request: Request,
+    _: str = Depends(require_menu(_ZMB_UPLOAD_MENU)),
+):
+    downstream = await get_api_python('/api/finance/upload/zis-multi-bank/template')
+    if downstream.status_code != 200:
+        return JSONResponse(status_code=downstream.status_code, content=downstream.json())
+    return Response(
+        content=downstream.content,
+        media_type=_XLSX_MIME,
+        headers={
+            'Content-Disposition': 'attachment; filename="template-upload-zis-multi-bank.xlsx"'
+        },
+    )
+
+
+@zis_multi_bank_router.post('/parse')
+async def zmb_parse(
+    request: Request,
+    _: str = Depends(require_menu(_ZMB_UPLOAD_MENU)),
+    file: UploadFile = File(...),
+):
+    data = await file.read()
+    downstream = await post_multipart_api_python(
+        '/api/finance/upload/zis-multi-bank/parse',
+        data={},
+        file_content=data,
+        filename=file.filename or 'upload.xlsx',
+        content_type=file.content_type or 'application/octet-stream',
+    )
+    return JSONResponse(status_code=downstream.status_code, content=downstream.json())
+
+
+@zis_multi_bank_router.post('/submit')
+async def zmb_submit(
+    request: Request,
+    _: str = Depends(require_menu(_ZMB_UPLOAD_MENU)),
+):
+    user_id = request.session.get('user_id', '')
+    branch_code = _branch_for_session(request)
+    body = await request.json()
+
+    url = f"{settings.api_python_base_url}/api/finance/upload/zis-multi-bank/submit"
+    async with httpx.AsyncClient(timeout=30.0) as client:
+        downstream = await client.post(
+            url,
+            json=body,
+            params={'user_id': user_id, 'branch_code': branch_code},
+        )
+    return JSONResponse(status_code=downstream.status_code, content=downstream.json())
+
+
+@zis_multi_bank_router.get('/batches')
+async def zmb_list_batches(
+    request: Request,
+    _: str = Depends(require_menu(_ZMB_LIST_MENU)),
+    page: int = Query(default=1, ge=1),
+    limit: int = Query(default=25, ge=1, le=100),
+    begin: str | None = Query(default=None),
+    end: str | None = Query(default=None),
+    search: str = Query(default=''),
+):
+    branch_code = _branch_for_session(request)
+    params: dict = {
+        'page': page,
+        'limit': limit,
+        'branch_code': branch_code,
+    }
+    if begin:
+        params['begin'] = begin
+    if end:
+        params['end'] = end
+    if search:
+        params['search'] = search
+    downstream = await get_api_python(
+        '/api/finance/upload/zis-multi-bank/batches',
+        params=params,
+    )
+    return JSONResponse(status_code=downstream.status_code, content=downstream.json())
+
+
+@zis_multi_bank_router.get('/batches/{batch_id}')
+async def zmb_get_batch_detail(
+    request: Request,
+    batch_id: int,
+    _: str = Depends(require_menu(_ZMB_LIST_MENU)),
+):
+    downstream = await get_api_python(
+        f'/api/finance/upload/zis-multi-bank/batches/{batch_id}'
+    )
+    return JSONResponse(status_code=downstream.status_code, content=downstream.json())
+
+
+@zis_multi_bank_router.delete('/batches/{batch_id}')
+async def zmb_delete_batch(
+    request: Request,
+    batch_id: int,
+    _: str = Depends(require_menu(_ZMB_LIST_MENU)),
+):
+    user_id = request.session.get('user_id', '')
+    branch_code = _branch_for_session(request)
+    url = f"{settings.api_python_base_url}/api/finance/upload/zis-multi-bank/batches/{batch_id}"
+    async with httpx.AsyncClient(timeout=30.0) as client:
+        downstream = await client.delete(
+            url,
+            params={'user_id': user_id, 'branch_code': branch_code},
+        )
+    return JSONResponse(status_code=downstream.status_code, content=downstream.json())

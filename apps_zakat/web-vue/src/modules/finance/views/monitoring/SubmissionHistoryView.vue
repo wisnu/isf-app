@@ -38,6 +38,8 @@ const entityTypes = [
   { label: 'Penghimpunan', value: 'penghimpunan' },
   { label: 'Penyaluran', value: 'penyaluran' },
   { label: 'Upload', value: 'upload_penghimpunan' },
+  { label: 'Upload ZIS Multi Bank', value: 'zis_multi_bank_upload' },
+  { label: 'Hapus ZIS Multi Bank', value: 'zis_multi_bank_delete' },
   { label: 'COA', value: 'coa' },
   { label: 'Kas', value: 'kas' },
   { label: 'Bank', value: 'bank' },
@@ -121,6 +123,10 @@ function summaryText(row: SubmissionRow): string {
       return p.account_name ?? p.name ?? p.code ?? '—'
     case 'upload_penghimpunan':
       return p.filename ?? `${p.total_rows ?? 0} baris`
+    case 'zis_multi_bank_upload':
+      return p.description ?? p.filename ?? `${p.total_rows ?? 0} baris`
+    case 'zis_multi_bank_delete':
+      return `Hapus Batch #${p.batch_id ?? '—'}${p.filename ? ` (${p.filename})` : ''}`
     default:
       return '—'
   }

@@ -25,6 +25,10 @@ def _register_defaults() -> None:
     register_dispatcher('hc_zis_upload', hc_zis_commit.create_from_payload)
     register_dispatcher('hc_zis_delete', hc_zis_commit.delete_from_payload)
     register_dispatcher('hc_zis_update_date', hc_zis_commit.update_date_from_payload)
+    # ZIS Multi Bank dispatchers
+    from app.modules.finance.upload.zis_multi_bank import commit as zis_multi_bank_commit
+    register_dispatcher('zis_multi_bank_upload', zis_multi_bank_commit.create_from_payload)
+    register_dispatcher('zis_multi_bank_delete', zis_multi_bank_commit.delete_from_payload)
     # Uang Muka dispatcher
     from app.modules.finance.transaction.cash_advance import service as cash_advance_service
     register_dispatcher('uang_muka', cash_advance_service.create_from_payload)
@@ -166,12 +170,13 @@ async def bulk_reject(ids: list[int], authorizer_id: str, notes: str) -> list[di
 
 
 ENTITY_TRANSACTION_CODE: dict[str, str] = {
-    'penghimpunan':        'SD001',
-    'penyaluran':          'DD001',
-    'upload_penghimpunan': 'SDULBA',
-    'uang_muka':           'KK',
-    'piutang':             'EAR',
-    'amil_income':         'CI',
+    'penghimpunan':          'SD001',
+    'penyaluran':            'DD001',
+    'upload_penghimpunan':   'SDULBA',
+    'zis_multi_bank_upload': 'SDMULTI',
+    'uang_muka':             'KK',
+    'piutang':               'EAR',
+    'amil_income':           'CI',
 }
 
 

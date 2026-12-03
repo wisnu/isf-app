@@ -168,6 +168,31 @@ const sections = computed<Section[]>(() => {
     }]
   }
 
+  if (et === 'zis_multi_bank_upload') {
+    return [{
+      title: 'Info Upload ZIS Multi Bank',
+      fields: [
+        { label: 'File',         value: v(p.value.filename) },
+        { label: 'Keterangan',   value: v(p.value.description), wide: true },
+        { label: 'Total Baris',  value: v(p.value.total_rows ?? p.value.rows?.length) },
+        { label: 'Total Jumlah', value: p.value.total_amount != null ? fmtRp(p.value.total_amount) : '—' },
+      ].filter(f => f.value !== '—'),
+    }]
+  }
+
+  if (et === 'zis_multi_bank_delete') {
+    return [{
+      title: 'Detail Hapus Batch Upload ZIS Multi Bank',
+      fields: [
+        { label: 'Batch ID',     value: p.value.batch_id != null ? `#${p.value.batch_id}` : '—' },
+        { label: 'File',         value: v(p.value.filename) },
+        { label: 'Keterangan',   value: v(p.value.description), wide: true },
+        { label: 'Total Baris',  value: v(p.value.total_rows) },
+        { label: 'Total Jumlah', value: p.value.total_amount != null ? fmtRp(p.value.total_amount) : '—' },
+      ].filter(f => f.value !== '—'),
+    }]
+  }
+
   if (et === 'coa') {
     return [{
       title: 'Detail Akun',
