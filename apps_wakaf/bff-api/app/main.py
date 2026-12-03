@@ -14,6 +14,7 @@ from app.modules.finance.dashboard import router as dashboard_router
 from app.modules.finance.reports import router as report_router
 from app.modules.appadmin.admin import router as admin_router
 
+from app.services.audit import AuditWriter
 from app.services.auth import register_exception_handlers
 from app.services.auth_db import AuthDB
 from app.services.auth_providers.google import GoogleOAuthProvider
@@ -38,6 +39,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if not await db.has_users():
             await seed_defaults(db)
         app.state.auth_db = db
+        app.state.audit = AuditWriter()
         app.state.settings = cfg
         app.state.password_provider = PasswordProvider(db)
         app.state.google_provider = GoogleOAuthProvider(db, cfg)
