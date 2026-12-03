@@ -28,11 +28,14 @@ const auth = useAuthStore()
 const router = useRouter()
 const route = useRoute()
 
-const demoAccounts = [
-  { user: 'RAIS', pass: 'test1234', scope: 'Keuangan (ACC/KEU)' },
-  { user: 'HADI', pass: 'test1234', scope: 'Penyaluran (DIST/SPVDIST)' },
-  { user: 'ADM', pass: 'test1234', scope: 'Semua role' },
-]
+const isDev = import.meta.env.DEV
+const demoAccounts = isDev
+  ? [
+      { user: 'RAIS', pass: 'test1234', scope: 'Keuangan (ACC/KEU)' },
+      { user: 'HADI', pass: 'test1234', scope: 'Penyaluran (DIST/SPVDIST)' },
+      { user: 'ADM', pass: 'test1234', scope: 'Semua role' },
+    ]
+  : []
 
 const ssoErrorMessages: Record<string, string> = {
   invalid_state: 'Sesi SSO tidak valid. Silakan coba lagi.',
@@ -155,7 +158,7 @@ function loginWithGoogle() {
             Google SSO belum dikonfigurasi.
           </p>
 
-          <div class="border border-border rounded-md">
+          <div v-if="isDev" class="border border-border rounded-md">
             <button
               type="button"
               class="w-full flex items-center gap-2 px-3 py-2 text-sm text-muted hover:text-foreground"

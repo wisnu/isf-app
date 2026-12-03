@@ -28,6 +28,18 @@ from app.shared.response import ok
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     cfg = settings or default_settings
+    is_prod = getattr(cfg, "app_env", "development") == "production"
+    weak_secrets = {
+        "",
+        "dev-secret-change-me",
+        "dev-secret-zakat-change-me",
+        "dev-secret-wakaf-change-me",
+        "CHANGE_ME",
+    }
+    if is_prod and (cfg.session_secret in weak_secrets or len(cfg.session_secret) < 16):
+        raise RuntimeError(
+            "SESSION_SECRET tidak aman untuk production — set secret acak minimal 16 karakter"
+        )
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -36,7 +48,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             raise RuntimeError("ISF_AUTH_DATABASE_URL belum di-set")
         db = AuthDB()
         await db.migrate_usernames_to_uppercase()
-        if not await db.has_users():
+        if not is_prod and not await db.has_users():
             await seed_defaults(db)
         app.state.auth_db = db
         app.state.audit = AuditWriter()
@@ -62,7 +74,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         secret_key=cfg.session_secret,
         session_cookie="isf_session",
         same_site="lax",
-        https_only=False,
+        https_only=is_prod,
     )
     app.add_middleware(
         CORSMiddleware,

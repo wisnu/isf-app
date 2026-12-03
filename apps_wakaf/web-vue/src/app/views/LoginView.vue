@@ -28,11 +28,14 @@ const auth = useAuthStore()
 const router = useRouter()
 const route = useRoute()
 
-const demoAccounts = [
-  { user: 'ADMIN', pass: 'admin123', scope: '2 perusahaan' },
-  { user: 'FINANCE.A', pass: 'finance123', scope: 'Perusahaan A saja' },
-  { user: 'FINANCE.B', pass: 'finance123', scope: 'Perusahaan B saja' },
-]
+const isDev = import.meta.env.DEV
+const demoAccounts = isDev
+  ? [
+      { user: 'ADMIN', pass: 'admin123', scope: '2 perusahaan' },
+      { user: 'FINANCE.A', pass: 'finance123', scope: 'Perusahaan A saja' },
+      { user: 'FINANCE.B', pass: 'finance123', scope: 'Perusahaan B saja' },
+    ]
+  : []
 
 function onUsernameInput(event: Event) {
   const target = event.target as HTMLInputElement
@@ -185,7 +188,7 @@ function loginWithGoogle() {
             Google SSO belum dikonfigurasi.
           </p>
 
-          <div class="border border-border rounded-md">
+          <div v-if="isDev" class="border border-border rounded-md">
             <button
               type="button"
               class="w-full flex items-center gap-2 px-3 py-2 text-sm text-muted hover:text-foreground"
