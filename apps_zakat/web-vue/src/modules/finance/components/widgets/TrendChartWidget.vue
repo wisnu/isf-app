@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { AlertTriangle, Loader2 } from 'lucide-vue-next'
+import { AlertTriangle, BarChart3, Loader2 } from 'lucide-vue-next'
 import { computed } from 'vue'
 import { Line } from 'vue-chartjs'
 
@@ -21,7 +21,11 @@ const props = withDefaults(
   { loading: false, error: false },
 )
 
-const hasData = computed(() => props.labels.length > 0)
+const hasAnyValue = computed(
+  () =>
+    props.labels.length > 0 &&
+    (props.collection.some((v) => v > 0) || props.distribution.some((v) => v > 0)),
+)
 
 function formatIdr(n: number): string {
   return new Intl.NumberFormat('id-ID', {
@@ -123,8 +127,14 @@ const options = computed(() => ({
           <span v-if="errorMessage" class="text-xs text-muted">{{ errorMessage }}</span>
         </div>
       </div>
-      <div class="h-64 flex items-center justify-center" v-else-if="!hasData">
-        <div class="text-muted text-sm italic">Tidak ada data periode ini.</div>
+      <div class="h-64 flex items-center justify-center" v-else-if="!hasAnyValue">
+        <div class="flex flex-col items-center gap-1.5 text-center max-w-md px-4">
+          <BarChart3 class="w-6 h-6 text-muted/70 mb-1" />
+          <p class="text-sm font-medium text-foreground">Belum ada data tren untuk periode ini</p>
+          <p class="text-xs text-muted">
+            Tidak ada transaksi penerimaan maupun penyaluran tercatat dalam 6 bulan terakhir pada periode yang dipilih. Silakan pilih bulan atau tahun lain.
+          </p>
+        </div>
       </div>
       <div v-else class="h-64">
         <Line :data="chartData" :options="options" />

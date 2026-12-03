@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { AlertTriangle, Loader2 } from 'lucide-vue-next'
+import { AlertTriangle, Inbox, Loader2 } from 'lucide-vue-next'
 import { computed } from 'vue'
 import { Doughnut } from 'vue-chartjs'
 
@@ -107,9 +107,13 @@ const options = computed(() => ({
       </div>
       <div
         v-else-if="items.length === 0"
-        class="h-72 flex items-center justify-center text-sm text-muted italic"
+        class="h-72 flex flex-col items-center justify-center gap-1.5 text-center px-4"
       >
-        Tidak ada data periode ini.
+        <Inbox class="w-6 h-6 text-muted/70 mb-1" />
+        <p class="text-sm font-medium text-foreground">Belum ada data distribusi asnaf</p>
+        <p class="text-xs text-muted max-w-xs">
+          Tidak ada penyaluran zakat tercatat pada periode yang dipilih. Coba pilih bulan atau tahun lain.
+        </p>
       </div>
       <div v-else class="h-72">
         <Doughnut :data="chartData" :options="options" />

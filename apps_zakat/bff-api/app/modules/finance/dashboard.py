@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import httpx
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
 
@@ -19,6 +20,34 @@ def _period_params(month: int | None, year: int | None) -> dict:
     return params
 
 
+async def _proxy_report(path: str, params: dict | None = None) -> JSONResponse:
+    """Proxy request ke report-api dengan error handling aman jika non-JSON/timeout."""
+    try:
+        downstream = await get_report_api(path, params=params)
+    except httpx.TimeoutException:
+        return JSONResponse(
+            status_code=504,
+            content=err(
+                "UPSTREAM_TIMEOUT",
+                "Permintaan data dashboard melebihi batas waktu, silakan coba lagi",
+            ),
+        )
+    except httpx.HTTPError:
+        return JSONResponse(
+            status_code=502,
+            content=err("UPSTREAM_ERROR", "Layanan dashboard tidak dapat dihubungi"),
+        )
+
+    try:
+        body = downstream.json()
+    except ValueError:
+        return JSONResponse(
+            status_code=downstream.status_code,
+            content=err("UPSTREAM_ERROR", "Layanan dashboard tidak merespons dengan benar"),
+        )
+    return JSONResponse(status_code=downstream.status_code, content=body)
+
+
 @router.get("/summary")
 async def summary(request: Request):
     _, error_response = await current_user_id_or_401(request)
@@ -31,10 +60,9 @@ async def summary(request: Request):
             status_code=403, content=err("NO_TENANT", "No active tenant for this session")
         )
 
-    downstream = await get_report_api(
+    return await _proxy_report(
         "/api/finance/dashboard/summary", params={"tenant_id": active_tenant}
     )
-    return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
 @router.get("/finance")
@@ -43,14 +71,9 @@ async def finance(request: Request, month: int = None, year: int = None):
     if error_response is not None:
         return error_response
 
-    params = {}
-    if month is not None:
-        params["month"] = month
-    if year is not None:
-        params["year"] = year
-
-    downstream = await get_report_api("/api/finance/dashboard/finance", params=params)
-    return JSONResponse(status_code=downstream.status_code, content=downstream.json())
+    return await _proxy_report(
+        "/api/finance/dashboard/finance", params=_period_params(month, year)
+    )
 
 
 @router.get("/fund-distribution")
@@ -59,14 +82,9 @@ async def fund_distribution(request: Request, month: int = None, year: int = Non
     if error_response is not None:
         return error_response
 
-    params = {}
-    if month is not None:
-        params["month"] = month
-    if year is not None:
-        params["year"] = year
-
-    downstream = await get_report_api("/api/finance/dashboard/fund-distribution", params=params)
-    return JSONResponse(status_code=downstream.status_code, content=downstream.json())
+    return await _proxy_report(
+        "/api/finance/dashboard/fund-distribution", params=_period_params(month, year)
+    )
 
 
 # ── Per-chart endpoints (FE fetches each widget independently) ───────────────
@@ -76,10 +94,9 @@ async def finance_kpis(request: Request, month: int = None, year: int = None):
     _, error_response = await current_user_id_or_401(request)
     if error_response is not None:
         return error_response
-    downstream = await get_report_api(
+    return await _proxy_report(
         "/api/finance/dashboard/finance/kpis", params=_period_params(month, year)
     )
-    return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
 @router.get("/finance/trend")
@@ -87,10 +104,9 @@ async def finance_trend(request: Request, month: int = None, year: int = None):
     _, error_response = await current_user_id_or_401(request)
     if error_response is not None:
         return error_response
-    downstream = await get_report_api(
+    return await _proxy_report(
         "/api/finance/dashboard/finance/trend", params=_period_params(month, year)
     )
-    return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
 @router.get("/finance/asnaf")
@@ -98,10 +114,9 @@ async def finance_asnaf(request: Request, month: int = None, year: int = None):
     _, error_response = await current_user_id_or_401(request)
     if error_response is not None:
         return error_response
-    downstream = await get_report_api(
+    return await _proxy_report(
         "/api/finance/dashboard/finance/asnaf", params=_period_params(month, year)
     )
-    return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
 @router.get("/finance/anggaran")
@@ -112,8 +127,7 @@ async def finance_anggaran(request: Request, year: int = None):
     params: dict = {}
     if year is not None:
         params["year"] = year
-    downstream = await get_report_api("/api/finance/dashboard/finance/anggaran", params=params)
-    return JSONResponse(status_code=downstream.status_code, content=downstream.json())
+    return await _proxy_report("/api/finance/dashboard/finance/anggaran", params=params)
 
 
 @router.get("/finance/rekening")
@@ -121,8 +135,7 @@ async def finance_rekening(request: Request):
     _, error_response = await current_user_id_or_401(request)
     if error_response is not None:
         return error_response
-    downstream = await get_report_api("/api/finance/dashboard/finance/rekening")
-    return JSONResponse(status_code=downstream.status_code, content=downstream.json())
+    return await _proxy_report("/api/finance/dashboard/finance/rekening")
 
 
 @router.get("/fund-distribution/kpis")
@@ -130,10 +143,9 @@ async def fund_distribution_kpis(request: Request, month: int = None, year: int 
     _, error_response = await current_user_id_or_401(request)
     if error_response is not None:
         return error_response
-    downstream = await get_report_api(
+    return await _proxy_report(
         "/api/finance/dashboard/fund-distribution/kpis", params=_period_params(month, year)
     )
-    return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
 @router.get("/fund-distribution/anggaran")
@@ -144,8 +156,9 @@ async def fund_distribution_anggaran(request: Request, year: int = None):
     params: dict = {}
     if year is not None:
         params["year"] = year
-    downstream = await get_report_api("/api/finance/dashboard/fund-distribution/anggaran", params=params)
-    return JSONResponse(status_code=downstream.status_code, content=downstream.json())
+    return await _proxy_report(
+        "/api/finance/dashboard/fund-distribution/anggaran", params=params
+    )
 
 
 @router.get("/fund-distribution/memo")
@@ -153,8 +166,7 @@ async def fund_distribution_memo(request: Request):
     _, error_response = await current_user_id_or_401(request)
     if error_response is not None:
         return error_response
-    downstream = await get_report_api("/api/finance/dashboard/fund-distribution/memo")
-    return JSONResponse(status_code=downstream.status_code, content=downstream.json())
+    return await _proxy_report("/api/finance/dashboard/fund-distribution/memo")
 
 
 @router.get("/finance/budget")
@@ -165,7 +177,4 @@ async def finance_budget(request: Request, year: int = None):
     params = {}
     if year is not None:
         params["year"] = year
-    downstream = await get_report_api(
-        "/api/finance/dashboard/finance/budget", params=params
-    )
-    return JSONResponse(status_code=downstream.status_code, content=downstream.json())
+    return await _proxy_report("/api/finance/dashboard/finance/budget", params=params)

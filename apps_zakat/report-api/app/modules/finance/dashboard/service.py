@@ -50,28 +50,54 @@ _CASHTYPE_LABEL: dict[str, str] = {
 
 # ── Real-DB query functions ───────────────────────────────────────────────────
 
-async def _sum_fund(month: int, year: int) -> float:
-    row = await fetch_one(
+async def _sum_fund_range(months: list[tuple[int, int]]) -> dict[tuple[int, int], float]:
+    """Agregasi penerimaan untuk rentang bulan sekaligus (hindari N+1 query ke view)."""
+    if not months:
+        return {}
+    keys = [y * 12 + m for m, y in months]
+    rows = await fetch_all(
         """
-        SELECT COALESCE(SUM(fund_amount), 0) AS total
+        SELECT
+            CAST(fund_year AS INTEGER)  AS y,
+            CAST(fund_month AS INTEGER) AS m,
+            COALESCE(SUM(fund_amount), 0) AS total
         FROM dashboard.v_fund_monthyear_bycash
-        WHERE fund_month = $1 AND fund_year = $2
+        WHERE (CAST(fund_year AS INTEGER) * 12 + CAST(fund_month AS INTEGER)) BETWEEN $1 AND $2
+        GROUP BY 1, 2
         """,
-        month, year,
+        min(keys), max(keys),
     )
-    return float(row["total"]) if row else 0.0
+    return {(int(r["m"]), int(r["y"])): float(r["total"] or 0) for r in rows}
+
+
+async def _sum_dist_range(months: list[tuple[int, int]]) -> dict[tuple[int, int], float]:
+    """Agregasi penyaluran untuk rentang bulan sekaligus (hindari N+1 query ke view)."""
+    if not months:
+        return {}
+    keys = [y * 12 + m for m, y in months]
+    rows = await fetch_all(
+        """
+        SELECT
+            CAST(dist_year AS INTEGER)  AS y,
+            CAST(dist_month AS INTEGER) AS m,
+            COALESCE(SUM(dist_amount), 0) AS total
+        FROM dashboard.v_dist_monthyear_byproduct
+        WHERE (CAST(dist_year AS INTEGER) * 12 + CAST(dist_month AS INTEGER)) BETWEEN $1 AND $2
+        GROUP BY 1, 2
+        """,
+        min(keys), max(keys),
+    )
+    return {(int(r["m"]), int(r["y"])): float(r["total"] or 0) for r in rows}
+
+
+async def _sum_fund(month: int, year: int) -> float:
+    totals = await _sum_fund_range([(month, year)])
+    return totals.get((month, year), 0.0)
 
 
 async def _sum_dist(month: int, year: int) -> float:
-    row = await fetch_one(
-        """
-        SELECT COALESCE(SUM(dist_amount), 0) AS total
-        FROM dashboard.v_dist_monthyear_byproduct
-        WHERE dist_month = $1 AND dist_year = $2
-        """,
-        month, year,
-    )
-    return float(row["total"]) if row else 0.0
+    totals = await _sum_dist_range([(month, year)])
+    return totals.get((month, year), 0.0)
 
 
 async def _balance_total() -> float:
@@ -104,16 +130,21 @@ async def _kpi_card(current: float, prev: float, fmt: str = "currency") -> KpiCa
     return KpiCardData(total=current, delta_pct=delta, format=fmt)
 
 
-async def _trend_point(m: int, y: int) -> TrendPoint:
-    fund, dist = await asyncio.gather(_sum_fund(m, y), _sum_dist(m, y))
-    return TrendPoint(label=f"{y}-{m:02d}", collection=fund, distribution=dist)
-
-
 async def _trend_6month(month: int, year: int) -> list[TrendPoint]:
-    # Run all months concurrently — sequential awaits exceeded the BFF's 10s
-    # read timeout (12 queries × ~1.6s). Pool max_size=10 absorbs the fan-out.
+    # Batch 6 bulan dalam 2 query range tunggal (bukan 12 query terpisah).
     months = _last_6_months(month, year)
-    return list(await asyncio.gather(*(_trend_point(m, y) for m, y in months)))
+    fund_map, dist_map = await asyncio.gather(
+        _sum_fund_range(months),
+        _sum_dist_range(months),
+    )
+    return [
+        TrendPoint(
+            label=f"{y}-{m:02d}",
+            collection=fund_map.get((m, y), 0.0),
+            distribution=dist_map.get((m, y), 0.0),
+        )
+        for m, y in months
+    ]
 
 
 async def _asnaf_dist(month: int, year: int) -> list[AsnafItem2]:
@@ -287,16 +318,17 @@ async def get_finance_kpis(month: int, year: int) -> dict | None:
     if not await ping():
         return None
     prev_m, prev_y = _prev_month(month, year)
-    # Run the independent aggregates concurrently — sequential awaits pushed this
-    # past the BFF's 10s read timeout under parallel widget load (pool contention).
-    cur_fund, prev_fund, cur_dist, prev_dist, balance, otorisasi = await asyncio.gather(
-        _sum_fund(month, year),
-        _sum_fund(prev_m, prev_y),
-        _sum_dist(month, year),
-        _sum_dist(prev_m, prev_y),
+    pair = [(prev_m, prev_y), (month, year)]
+    fund_map, dist_map, balance, otorisasi = await asyncio.gather(
+        _sum_fund_range(pair),
+        _sum_dist_range(pair),
         _balance_total(),
         _authorization_pending(),
     )
+    cur_fund = fund_map.get((month, year), 0.0)
+    prev_fund = fund_map.get((prev_m, prev_y), 0.0)
+    cur_dist = dist_map.get((month, year), 0.0)
+    prev_dist = dist_map.get((prev_m, prev_y), 0.0)
     return {
         "period": f"{year}-{month:02d}",
         "kpis": {
@@ -336,12 +368,13 @@ async def get_fund_distribution_kpis(month: int, year: int) -> dict | None:
     if not await ping():
         return None
     prev_m, prev_y = _prev_month(month, year)
-    cur_dist, prev_dist, mustahiq, otorisasi = await asyncio.gather(
-        _sum_dist(month, year),
-        _sum_dist(prev_m, prev_y),
+    dist_map, mustahiq, otorisasi = await asyncio.gather(
+        _sum_dist_range([(prev_m, prev_y), (month, year)]),
         _mustahiq_count(month, year),
         _authorization_pending(),
     )
+    cur_dist = dist_map.get((month, year), 0.0)
+    prev_dist = dist_map.get((prev_m, prev_y), 0.0)
     return {
         "period": f"{year}-{month:02d}",
         "kpis": {

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { onMounted, shallowRef, watch } from 'vue'
+import { Info } from 'lucide-vue-next'
+import { computed, onMounted, shallowRef, watch } from 'vue'
 import PeriodFilter from '@/shared/components/PeriodFilter.vue'
 import BudgetProgress from '@/modules/finance/components/widgets/BudgetProgressWidget.vue'
 import KpiCard from '@/modules/finance/components/widgets/KpiCardWidget.vue'
@@ -79,6 +80,15 @@ const accountQ = useFetch<RekeningBundle>(() =>
   api.get<RekeningBundle>('/api/finance/dashboard/finance/account'),
 )
 
+const isPeriodEmpty = computed(
+  () =>
+    !kpisQ.loading.value &&
+    !kpisQ.error.value &&
+    !!kpisQ.data.value &&
+    (kpisQ.data.value.kpis.collection.total ?? 0) === 0 &&
+    (kpisQ.data.value.kpis.distribution.total ?? 0) === 0,
+)
+
 function loadAll() {
   // Parallel — kegagalan di satu chart tidak blok chart lain
   void kpisQ.load()
@@ -108,12 +118,25 @@ watch([bulan, tahun], loadAll)
       <PeriodFilter v-model:bulan="bulan" v-model:tahun="tahun" />
     </div>
 
+    <!-- Info Banner saat periode dipilih belum memiliki transaksi -->
+    <div
+      v-if="isPeriodEmpty"
+      class="flex items-start gap-2.5 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-xs text-blue-800"
+    >
+      <Info class="w-4 h-4 mt-0.5 shrink-0 text-blue-600" />
+      <span>
+        Belum ada transaksi penerimaan maupun penyaluran pada periode
+        <strong>{{ kpisQ.data.value?.period ?? `${tahun}-${String(bulan).padStart(2, '0')}` }}</strong>.
+        Silakan pilih bulan atau tahun lain di kanan atas untuk melihat data historis.
+      </span>
+    </div>
+
     <!-- Row 1: 4 KPI cards. Loading/error per group (1 fetch untuk 4 card) -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       <KpiCard
         label="Penerimaan"
         :amount="kpisQ.data.value?.kpis.collection.total ?? 0"
-        :delta-pct="kpisQ.data.value?.kpis.collection.delta_pct ?? 0"
+        :delta-pct="kpisQ.data.value?.kpis.collection.delta_pct ?? null"
         :loading="kpisQ.loading.value"
         :error="!!kpisQ.error.value"
         :error-message="kpisQ.error.value ?? undefined"
@@ -121,7 +144,7 @@ watch([bulan, tahun], loadAll)
       <KpiCard
         label="Penyaluran"
         :amount="kpisQ.data.value?.kpis.distribution.total ?? 0"
-        :delta-pct="kpisQ.data.value?.kpis.distribution.delta_pct ?? 0"
+        :delta-pct="kpisQ.data.value?.kpis.distribution.delta_pct ?? null"
         :loading="kpisQ.loading.value"
         :error="!!kpisQ.error.value"
         :error-message="kpisQ.error.value ?? undefined"
@@ -129,7 +152,8 @@ watch([bulan, tahun], loadAll)
       <KpiCard
         label="Saldo Kas/Bank"
         :amount="kpisQ.data.value?.kpis.balance.total ?? 0"
-        :delta-pct="0"
+        :show-delta="false"
+        subtitle="Total saldo rekening aktif"
         :loading="kpisQ.loading.value"
         :error="!!kpisQ.error.value"
         :error-message="kpisQ.error.value ?? undefined"
@@ -137,7 +161,8 @@ watch([bulan, tahun], loadAll)
       <KpiCard
         label="Pending Otorisasi"
         :amount="kpisQ.data.value?.kpis.authorization_pending.total ?? 0"
-        :delta-pct="0"
+        :show-delta="false"
+        subtitle="Menunggu persetujuan"
         format="count"
         :loading="kpisQ.loading.value"
         :error="!!kpisQ.error.value"

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { AlertTriangle, Loader2 } from 'lucide-vue-next'
+import { AlertTriangle, Inbox, Loader2 } from 'lucide-vue-next'
 import Card from '@/shared/components/Card.vue'
 import CardContent from '@/shared/components/CardContent.vue'
 import CardHeader from '@/shared/components/CardHeader.vue'
@@ -53,8 +53,12 @@ function displayPct(pct: number): string {
         <span class="font-medium">Gagal memuat budget</span>
         <span v-if="errorMessage" class="text-xs text-muted">{{ errorMessage }}</span>
       </div>
-      <div v-else-if="items.length === 0" class="text-sm text-muted text-center py-8 italic">
-        Tidak ada data budget periode ini.
+      <div v-else-if="items.length === 0" class="flex flex-col items-center justify-center gap-1.5 text-center py-8 px-4">
+        <Inbox class="w-6 h-6 text-muted/70 mb-1" />
+        <p class="text-sm font-medium text-foreground">Belum ada data realisasi anggaran</p>
+        <p class="text-xs text-muted max-w-xs">
+          Tidak ada data anggaran tercatat pada tahun yang dipilih.
+        </p>
       </div>
       <div v-else class="space-y-3">
         <div v-for="item in items" :key="item.owner_id">

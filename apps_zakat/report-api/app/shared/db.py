@@ -35,7 +35,7 @@ async def init_pool() -> asyncpg.Pool | None:
         dsn,
         min_size=1,
         max_size=10,
-        command_timeout=15,
+        command_timeout=30,
         server_settings=_READ_ONLY,
     )
     return _pool
