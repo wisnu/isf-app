@@ -10,7 +10,7 @@ Panduan ini men-deploy `isf-app` ke **EasyPanel** langsung dari repository GitHu
 - `apps_zakat/report-api/Dockerfile` — FastAPI (`uvicorn` port `8000`, tanpa `--reload`)
 - `apps_zakat/bff-api/Dockerfile` — FastAPI BFF (`uvicorn` port `7000`, tanpa `--reload`)
 - `apps_zakat/web-vue/Dockerfile` + `nginx.conf` — Multi-stage `npm run build` → `nginx:alpine` port `80` (SPA fallback)
-- `infra/docker-compose.zakat.prod.yml` — Compose stack untuk EasyPanel (**tanpa** bind-mount folder lokal & **tanpa** publish port host, sehingga tidak bentrok dengan dev stack).
+- `docker-compose.zakat.prod.yml` (di root repo) — Compose stack untuk EasyPanel (**tanpa** bind-mount folder lokal & **tanpa** publish port host, dan sejajar dengan `.env` buatan EasyPanel).
 
 ---
 
@@ -48,8 +48,8 @@ sudo rm -f /etc/easypanel/traefik/config/isf-zakat.yaml
 4. Pada panel **Source**, pilih tab **Git** lalu isi:
    - **Repository URL:** `git@github.com:wisnu/isf-app.git` *(pakai format SSH untuk repo private)*
    - **Branch:** `main`
-   - **Build Path:** `/` *(wajib `/` agar `build.context: ../apps_zakat/...` di dalam compose bisa membaca folder `apps_zakat/` dari root repo)*
-   - **Docker Compose File:** `infra/docker-compose.zakat.prod.yml`
+   - **Build Path:** `/`
+   - **Docker Compose File:** `docker-compose.zakat.prod.yml` *(di root repo agar sejajar dengan `.env` buatan EasyPanel; biarkan toggle **Create .env file** tetap **ON**)*
 5. Klik **Save**.
 6. Jika repo bersifat **private**, klik **Generate SSH Key** di bawah tombol Save, salin public key yang muncul, lalu tambahkan ke GitHub (**Repo `wisnu/isf-app` → Settings → Deploy keys → Add deploy key**, biarkan *Read-only* tanpa centang *Allow write access*).
 7. Pada panel **Environment**, sesuaikan variabel bila perlu (terutama jika memakai domain custom atau DB terpisah):
