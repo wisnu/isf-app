@@ -326,6 +326,8 @@ ENTITY_AMOUNT_EXTRACTOR: dict[str, Callable[[dict], float | None]] = {
     'amil_income':  _sum_items_amount,
     'uang_muka':    _top_level_amount,
     'piutang':      _top_level_amount,
+    # Upload ZIS Multi Bank: hitung ulang dari rows[*].amount (jangan percaya total_amount)
+    'zis_multi_bank_upload': lambda p: _sum_items_amount({'items': p.get('rows')}),
 }
 
 
