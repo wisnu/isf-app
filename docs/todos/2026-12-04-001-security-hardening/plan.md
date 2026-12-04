@@ -186,7 +186,7 @@ Scope: `apps_zakat/api-python/app/modules/finance/monitoring/authorization/`, `.
       — `a542d21` (`setup_logging()`, format key=value + `request_id`, level `LOG_LEVEL`;
       audit belum)
 
-## Fase 6 — Hardening rendah · S10, S11, S13
+## Fase 6 — Hardening rendah · S10, S11, S13 — `ec40fa6` (branch `fix/fase6-hardening`)
 
 - [x] **S11** `docs_url=None, redoc_url=None, openapi_url=None` bila `APP_ENV=production` (BFF, api-python, report-api).
       Helper `docs_kwargs(app_env)` di tiap `app/main.py`; `app.openapi()` tetap bisa dipanggil (test parity aman).
