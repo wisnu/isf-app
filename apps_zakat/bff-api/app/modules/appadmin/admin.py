@@ -75,6 +75,16 @@ async def put_role_menu_permission(
     request: Request,
     user_id: str = Depends(require_menu("appadmin.role_menu")),
 ):
+    target_role = _norm(payload.role_id)
+    if not _actor_is_admin(request) and (
+        target_role in _actor_roles(request) or target_role == ADMIN_ROLE
+    ):
+        await _audit_blocked(request, user_id, "own_or_admin_role_menu", target_role)
+        return _forbidden(
+            "FORBIDDEN_OWN_ROLE",
+            "Tidak boleh mengubah izin menu role milik sendiri atau role "
+            f"{ADMIN_ROLE}; hubungi administrator ({ADMIN_ROLE}).",
+        )
     body = {
         "role_id": payload.role_id,
         "permissions": [p.model_dump() for p in payload.permissions],
@@ -245,6 +255,118 @@ async def activate_branch(
 # ============================================================================
 
 
+# ============================================================================
+# GUARD ESKALASI HAK (M1)
+# ============================================================================
+
+# Role administrator tertinggi. Hanya actor ber-role ini yang boleh memberi/mencabut
+# role ini, atau mengubah / mereset password user yang memilikinya.
+ADMIN_ROLE = "ADM"
+
+
+def _norm(value: object) -> str:
+    return str(value or "").strip().upper()
+
+
+def _actor_roles(request: Request) -> set[str]:
+    return {_norm(r) for r in (request.session.get("roles") or []) if _norm(r)}
+
+
+def _actor_is_admin(request: Request) -> bool:
+    return ADMIN_ROLE in _actor_roles(request)
+
+
+def _is_self(request: Request, target_user_id: str) -> bool:
+    """True bila target = user session (user_id atau identity_key, upper/trim)."""
+    target = _norm(target_user_id)
+    mine = {_norm(request.session.get("user_id")), _norm(request.session.get("identity_key"))}
+    mine.discard("")
+    return target in mine
+
+
+def _forbidden(code: str, message: str) -> JSONResponse:
+    return JSONResponse(status_code=403, content=err(code, message))
+
+
+async def _audit_blocked(request: Request, user_id: str, reason: str, target: str) -> None:
+    audit = getattr(request.app.state, "audit", None)
+    if audit is None:
+        return
+    try:
+        await audit.log(
+            "admin_escalation_blocked",
+            user_id=user_id,
+            payload={"reason": reason, "target": _norm(target), "endpoint": str(request.url.path)},
+        )
+    except Exception:
+        pass
+
+
+async def _audit_admin(request: Request, event: str, user_id: str, payload: dict) -> None:
+    """Audit aksi admin sukses. Payload HANYA metadata (jangan password / hash)."""
+    audit = getattr(request.app.state, "audit", None)
+    if audit is None:
+        return
+    try:
+        await audit.log(event, user_id=user_id, payload=payload)
+    except Exception:
+        pass
+
+
+async def _fetch_target_roles(target_user_id: str) -> set[str] | None:
+    """Role user target dari api-python. None = user tidak ada (404). Error lain
+    → AppAdminLookupError (fail-closed)."""
+    downstream = await get_api_python(f"/api/appadmin/users/{_norm(target_user_id)}")
+    if downstream.status_code == 404:
+        return None
+    if downstream.status_code >= 400:
+        raise _LookupError()
+    data = (downstream.json() or {}).get("data") or {}
+    return {_norm(r.get("role_id")) for r in (data.get("roles") or []) if isinstance(r, dict)}
+
+
+class _LookupError(Exception):
+    pass
+
+
+async def _guard_target(
+    request: Request,
+    actor_id: str,
+    target_user_id: str,
+    *,
+    block_self: bool = True,
+) -> tuple[JSONResponse | None, set[str] | None]:
+    """Cek target boleh diubah actor. Return (error_response, target_roles).
+
+    - block_self: tolak ubah diri sendiri lewat endpoint admin.
+    - target ber-role ADM hanya boleh diubah actor ber-role ADM.
+    """
+    if block_self and _is_self(request, target_user_id):
+        await _audit_blocked(request, actor_id, "self_change", target_user_id)
+        return _forbidden(
+            "FORBIDDEN_SELF_CHANGE",
+            "Tidak boleh mengubah akun sendiri lewat menu admin. "
+            "Ganti password sendiri lewat menu Ubah Password.",
+        ), None
+    if _actor_is_admin(request):
+        # ADM boleh mengubah siapa pun (selain diri sendiri) — tak perlu lookup role target.
+        return None, None
+    try:
+        roles = await _fetch_target_roles(target_user_id)
+    except _LookupError:
+        return JSONResponse(
+            status_code=502,
+            content=err("UPSTREAM_ERROR", "Gagal memverifikasi role user target"),
+        ), None
+    if roles and ADMIN_ROLE in roles:
+        await _audit_blocked(request, actor_id, "target_is_admin", target_user_id)
+        return _forbidden(
+            "FORBIDDEN_ADMIN_TARGET",
+            f"Hanya role {ADMIN_ROLE} yang boleh mengubah user ber-role {ADMIN_ROLE}.",
+        ), roles
+    return None, roles
+
+
 async def _revoke_sessions(request: Request, target_user_id: str) -> int | None:
     """Naikkan session_version user target → semua session aktifnya 401 (S2d)."""
     db = request.app.state.auth_db
@@ -322,6 +444,12 @@ async def create_user(
     request: Request,
     user_id: str = Depends(require_menu("appadmin.users.create")),
 ):
+    if ADMIN_ROLE in {_norm(r) for r in payload.roles} and not _actor_is_admin(request):
+        await _audit_blocked(request, user_id, "grant_admin_role", payload.user_id)
+        return _forbidden(
+            "FORBIDDEN_ADMIN_ROLE",
+            f"Hanya role {ADMIN_ROLE} yang boleh memberi role {ADMIN_ROLE}.",
+        )
     if len(payload.password) < MIN_PASSWORD_LENGTH:
         return JSONResponse(
             status_code=400,
@@ -339,6 +467,17 @@ async def create_user(
         "created_by": user_id,
     }
     downstream = await post_api_python("/api/appadmin/users", json_body=body)
+    if downstream.status_code < 400:
+        await _audit_admin(
+            request, "user_created", user_id,
+            {
+                "target_user_id": body["user_id"],
+                "roles": sorted({_norm(r) for r in payload.roles}),
+                "branches": sorted(payload.branches),
+                "primary_branch": payload.primary_branch,
+                "branch_access": payload.branch_access,
+            },
+        )
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -359,10 +498,23 @@ async def update_user(
     request: Request,
     user_id: str = Depends(require_menu("appadmin.users.edit")),
 ):
+    denied, _ = await _guard_target(request, user_id, target_user_id)
+    if denied is not None:
+        return denied
     body = {**payload.model_dump(), "updated_by": user_id}
-    return await _proxy_and_revoke(
+    resp = await _proxy_and_revoke(
         request, target_user_id, f"/api/appadmin/users/{target_user_id.upper()}", body, "PUT"
     )
+    if resp.status_code < 400:
+        await _audit_admin(
+            request, "user_updated", user_id,
+            {
+                "target_user_id": _norm(target_user_id),
+                "primary_branch": payload.primary_branch,
+                "branch_access": payload.branch_access,
+            },
+        )
+    return resp
 
 
 @router.patch("/users/{target_user_id}/status")
@@ -372,6 +524,9 @@ async def update_user_status(
     request: Request,
     user_id: str = Depends(require_menu("appadmin.users.edit")),
 ):
+    denied, _ = await _guard_target(request, user_id, target_user_id)
+    if denied is not None:
+        return denied
     body = {**payload.model_dump(), "updated_by": user_id}
     return await _proxy_and_revoke(
         request, target_user_id, f"/api/appadmin/users/{target_user_id.upper()}/status", body, "PATCH"
@@ -385,6 +540,9 @@ async def reset_user_password(
     request: Request,
     user_id: str = Depends(require_menu("appadmin.users.edit")),
 ):
+    denied, _ = await _guard_target(request, user_id, target_user_id)
+    if denied is not None:
+        return denied
     if len(payload.new_password) < MIN_PASSWORD_LENGTH:
         return JSONResponse(
             status_code=400,
@@ -392,9 +550,14 @@ async def reset_user_password(
         )
     password_hash = bcrypt.hashpw(payload.new_password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
     body = {"password_hash": password_hash}
-    return await _proxy_and_revoke(
+    resp = await _proxy_and_revoke(
         request, target_user_id, f"/api/appadmin/users/{target_user_id.upper()}/password", body, "PUT"
     )
+    if resp.status_code < 400:
+        await _audit_admin(
+            request, "user_password_reset", user_id, {"target_user_id": _norm(target_user_id)}
+        )
+    return resp
 
 
 @router.post("/users/{target_user_id}/force-logout")
@@ -403,6 +566,9 @@ async def force_logout_user(
     request: Request,
     user_id: str = Depends(require_menu("appadmin.users.edit", action="edit")),
 ):
+    denied, _ = await _guard_target(request, user_id, target_user_id, block_self=False)
+    if denied is not None:
+        return denied
     """Cabut semua session aktif user target (naikkan session_version)."""
     version = await _revoke_sessions(request, target_user_id)
     if version is None:
@@ -426,10 +592,27 @@ async def update_user_roles(
     request: Request,
     user_id: str = Depends(require_menu("appadmin.users.edit")),
 ):
+    denied, current_roles = await _guard_target(request, user_id, target_user_id)
+    if denied is not None:
+        return denied
+    requested = {_norm(r) for r in payload.roles}
+    changed = requested ^ (current_roles or set())
+    if ADMIN_ROLE in changed and not _actor_is_admin(request):
+        await _audit_blocked(request, user_id, "grant_or_revoke_admin_role", target_user_id)
+        return _forbidden(
+            "FORBIDDEN_ADMIN_ROLE",
+            f"Hanya role {ADMIN_ROLE} yang boleh memberi atau mencabut role {ADMIN_ROLE}.",
+        )
     body = {**payload.model_dump(), "updated_by": user_id}
-    return await _proxy_and_revoke(
+    resp = await _proxy_and_revoke(
         request, target_user_id, f"/api/appadmin/users/{target_user_id.upper()}/roles", body, "PUT"
     )
+    if resp.status_code < 400:
+        await _audit_admin(
+            request, "user_roles_updated", user_id,
+            {"target_user_id": _norm(target_user_id), "roles": sorted(requested)},
+        )
+    return resp
 
 
 @router.put("/users/{target_user_id}/branches")
@@ -439,10 +622,19 @@ async def update_user_branches(
     request: Request,
     user_id: str = Depends(require_menu("appadmin.users.edit")),
 ):
+    denied, _ = await _guard_target(request, user_id, target_user_id)
+    if denied is not None:
+        return denied
     body = {**payload.model_dump(), "updated_by": user_id}
-    return await _proxy_and_revoke(
+    resp = await _proxy_and_revoke(
         request, target_user_id, f"/api/appadmin/users/{target_user_id.upper()}/branches", body, "PUT"
     )
+    if resp.status_code < 400:
+        await _audit_admin(
+            request, "user_branches_updated", user_id,
+            {"target_user_id": _norm(target_user_id), "branches": sorted(payload.branches)},
+        )
+    return resp
 
 
 class UserLimitsIn(BaseModel):
@@ -466,6 +658,9 @@ async def update_user_limits(
     request: Request,
     user_id: str = Depends(require_menu("appadmin.users.edit")),
 ):
+    denied, _ = await _guard_target(request, user_id, target_user_id)
+    if denied is not None:
+        return denied
     body = {**payload.model_dump(), "updated_by": user_id}
     downstream = await post_api_python(
         f"/api/appadmin/users/{target_user_id.upper()}/limits", json_body=body, method="PUT"
