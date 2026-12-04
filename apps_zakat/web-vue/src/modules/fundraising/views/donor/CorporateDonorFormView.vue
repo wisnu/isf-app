@@ -7,6 +7,8 @@ import Button from '@/shared/components/Button.vue'
 import DateField from '@/shared/components/DateField.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
 import SearchSelect from '@/shared/components/SearchSelect.vue'
+import Input from '@/shared/components/Input.vue'
+import Select from '@/shared/components/Select.vue'
 import { api, ApiError } from '@/shared/api/client'
 import { useToast } from '@/shared/composables/useToast'
 
@@ -229,24 +231,24 @@ onMounted(() => { loadLookups(); loadData() })
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div class="md:col-span-2">
             <label class="text-xs font-medium text-muted-foreground mb-1 block">Nama Perusahaan <span class="text-red-500">*</span></label>
-            <input v-model="form.donor_name" type="text" placeholder="Nama perusahaan (uppercase)"
-              class="w-full h-8 px-3 text-sm border border-border rounded bg-background focus:outline-none focus:ring-1 focus:ring-ring uppercase" />
+            <Input size="sm" class="w-full uppercase" v-model="form.donor_name" type="text" placeholder="Nama perusahaan (uppercase)"
+              />
           </div>
           <div>
             <label class="text-xs font-medium text-muted-foreground mb-1 block">Tipe Korporat</label>
-            <select v-model="form.corporation" class="w-full h-8 px-2 text-sm border border-border rounded bg-background focus:outline-none focus:ring-1 focus:ring-ring">
+            <Select size="sm" class="w-full" v-model="form.corporation">
               <option v-for="opt in CORPORATION_OPTIONS" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
-            </select>
+            </Select>
           </div>
           <div>
             <label class="text-xs font-medium text-muted-foreground mb-1 block">Jenis Bidang Usaha</label>
-            <select v-model="form.economic_sector" class="w-full h-8 px-2 text-sm border border-border rounded bg-background focus:outline-none focus:ring-1 focus:ring-ring">
+            <Select size="sm" class="w-full" v-model="form.economic_sector">
               <option v-for="opt in SECTOR_OPTIONS" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
-            </select>
+            </Select>
           </div>
           <div>
             <label class="text-xs font-medium text-muted-foreground mb-1 block">SIUPP</label>
-            <input v-model="form.siupp" type="text" class="w-full h-8 px-3 text-sm border border-border rounded bg-background focus:outline-none focus:ring-1 focus:ring-ring uppercase" />
+            <Input size="sm" class="w-full uppercase" v-model="form.siupp" type="text" />
           </div>
           <div>
             <label class="text-xs font-medium text-muted-foreground mb-1 block">Tanggal Bergabung</label>
@@ -254,18 +256,18 @@ onMounted(() => { loadLookups(); loadData() })
           </div>
           <div>
             <label class="text-xs font-medium text-muted-foreground mb-1 block">NPWP</label>
-            <input v-model="form.npwp" type="text" maxlength="20" placeholder="15 digit" class="w-full h-8 px-3 text-sm border border-border rounded bg-background focus:outline-none focus:ring-1 focus:ring-ring uppercase" />
+            <Input size="sm" class="w-full uppercase" v-model="form.npwp" type="text" maxlength="20" placeholder="15 digit" />
           </div>
           <div>
             <label class="text-xs font-medium text-muted-foreground mb-1 block">NPWZ</label>
-            <input v-model="form.npwz" type="text" maxlength="30" class="w-full h-8 px-3 text-sm border border-border rounded bg-background focus:outline-none focus:ring-1 focus:ring-ring uppercase" />
+            <Input size="sm" class="w-full uppercase" v-model="form.npwz" type="text" maxlength="30" />
           </div>
           <div>
             <label class="text-xs font-medium text-muted-foreground mb-1 block">Status</label>
-            <select v-model="form.status" class="w-full h-8 px-2 text-sm border border-border rounded bg-background focus:outline-none focus:ring-1 focus:ring-ring">
+            <Select size="sm" class="w-full" v-model="form.status">
               <option value="A">Aktif</option>
               <option value="N">NonAktif</option>
-            </select>
+            </Select>
           </div>
           <div>
             <label class="text-xs font-medium text-muted-foreground mb-1 block">ZIS Account Manager</label>
@@ -288,31 +290,31 @@ onMounted(() => { loadLookups(); loadData() })
           </div>
           <div>
             <label class="text-xs font-medium text-muted-foreground mb-1 block">Kota</label>
-            <input v-model="form.address_city" type="text" class="w-full h-8 px-3 text-sm border border-border rounded bg-background focus:outline-none focus:ring-1 focus:ring-ring uppercase" />
+            <Input size="sm" class="w-full uppercase" v-model="form.address_city" type="text" />
           </div>
           <div>
             <label class="text-xs font-medium text-muted-foreground mb-1 block">Kode Pos</label>
-            <input v-model="form.address_postal_code" type="text" maxlength="10" class="w-full h-8 px-3 text-sm border border-border rounded bg-background focus:outline-none focus:ring-1 focus:ring-ring" />
+            <Input size="sm" class="w-full" v-model="form.address_postal_code" type="text" maxlength="10" />
           </div>
           <div>
             <label class="text-xs font-medium text-muted-foreground mb-1 block">Kecamatan</label>
-            <input v-model="form.address_kecamatan" type="text" class="w-full h-8 px-3 text-sm border border-border rounded bg-background focus:outline-none focus:ring-1 focus:ring-ring uppercase" />
+            <Input size="sm" class="w-full uppercase" v-model="form.address_kecamatan" type="text" />
           </div>
           <div>
             <label class="text-xs font-medium text-muted-foreground mb-1 block">Kelurahan</label>
-            <input v-model="form.address_kelurahan" type="text" class="w-full h-8 px-3 text-sm border border-border rounded bg-background focus:outline-none focus:ring-1 focus:ring-ring uppercase" />
+            <Input size="sm" class="w-full uppercase" v-model="form.address_kelurahan" type="text" />
           </div>
           <div class="md:col-span-2">
             <label class="text-xs font-medium text-muted-foreground mb-1 block">Alamat Jalan</label>
-            <input v-model="form.address_street" type="text" class="w-full h-8 px-3 text-sm border border-border rounded bg-background focus:outline-none focus:ring-1 focus:ring-ring uppercase" />
+            <Input size="sm" class="w-full uppercase" v-model="form.address_street" type="text" />
           </div>
           <div>
             <label class="text-xs font-medium text-muted-foreground mb-1 block">Telepon</label>
-            <input v-model="form.phone_number" type="text" maxlength="20" class="w-full h-8 px-3 text-sm border border-border rounded bg-background focus:outline-none focus:ring-1 focus:ring-ring" />
+            <Input size="sm" class="w-full" v-model="form.phone_number" type="text" maxlength="20" />
           </div>
           <div>
             <label class="text-xs font-medium text-muted-foreground mb-1 block">Fax</label>
-            <input v-model="form.fax" type="text" maxlength="20" class="w-full h-8 px-3 text-sm border border-border rounded bg-background focus:outline-none focus:ring-1 focus:ring-ring" />
+            <Input size="sm" class="w-full" v-model="form.fax" type="text" maxlength="20" />
           </div>
         </div>
       </div>
@@ -323,19 +325,19 @@ onMounted(() => { loadLookups(); loadData() })
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div class="md:col-span-2">
             <label class="text-xs font-medium text-muted-foreground mb-1 block">Nama CP</label>
-            <input v-model="form.cp_name" type="text" class="w-full h-8 px-3 text-sm border border-border rounded bg-background focus:outline-none focus:ring-1 focus:ring-ring uppercase" />
+            <Input size="sm" class="w-full uppercase" v-model="form.cp_name" type="text" />
           </div>
           <div>
             <label class="text-xs font-medium text-muted-foreground mb-1 block">Telepon CP</label>
-            <input v-model="form.cp_phone" type="text" maxlength="30" class="w-full h-8 px-3 text-sm border border-border rounded bg-background focus:outline-none focus:ring-1 focus:ring-ring" />
+            <Input size="sm" class="w-full" v-model="form.cp_phone" type="text" maxlength="30" />
           </div>
           <div>
             <label class="text-xs font-medium text-muted-foreground mb-1 block">HP CP</label>
-            <input v-model="form.cp_mobile" type="text" maxlength="30" class="w-full h-8 px-3 text-sm border border-border rounded bg-background focus:outline-none focus:ring-1 focus:ring-ring" />
+            <Input size="sm" class="w-full" v-model="form.cp_mobile" type="text" maxlength="30" />
           </div>
           <div>
             <label class="text-xs font-medium text-muted-foreground mb-1 block">Email CP</label>
-            <input v-model="form.cp_email" type="email" maxlength="200" class="w-full h-8 px-3 text-sm border border-border rounded bg-background focus:outline-none focus:ring-1 focus:ring-ring" />
+            <Input size="sm" class="w-full" v-model="form.cp_email" type="email" maxlength="200" />
           </div>
         </div>
       </div>
@@ -350,12 +352,12 @@ onMounted(() => { loadLookups(); loadData() })
         </div>
         <div v-if="form.bank_accounts.length === 0" class="text-xs text-muted-foreground italic py-2">Belum ada rekening bank.</div>
         <div v-for="(acc, i) in form.bank_accounts" :key="i" class="grid grid-cols-12 gap-2 items-center">
-          <input v-model="acc.bank_account_no" type="text" placeholder="No Rekening"
-            class="col-span-3 h-8 px-3 text-xs border border-border rounded bg-background focus:outline-none focus:ring-1 focus:ring-ring" />
-          <input v-model="acc.bank_account_name" type="text" placeholder="Atas Nama"
-            class="col-span-4 h-8 px-3 text-xs border border-border rounded bg-background focus:outline-none focus:ring-1 focus:ring-ring" />
-          <input v-model="acc.bank_code" type="text" placeholder="Kode Bank"
-            class="col-span-4 h-8 px-3 text-xs border border-border rounded bg-background focus:outline-none focus:ring-1 focus:ring-ring" />
+          <Input size="sm" class="col-span-3" v-model="acc.bank_account_no" type="text" placeholder="No Rekening"
+            />
+          <Input size="sm" class="col-span-4" v-model="acc.bank_account_name" type="text" placeholder="Atas Nama"
+            />
+          <Input size="sm" class="col-span-4" v-model="acc.bank_code" type="text" placeholder="Kode Bank"
+            />
           <button aria-label="Hapus baris" class="col-span-1 p-1.5 rounded hover:bg-red-50 dark:hover:bg-red-500/15 text-muted-foreground hover:text-red-600 dark:hover:text-red-400" @click="removeBankAccount(i)">
             <X aria-hidden="true" class="w-3.5 h-3.5" />
           </button>
@@ -372,10 +374,10 @@ onMounted(() => { loadLookups(); loadData() })
         </div>
         <div v-if="form.commitments.length === 0" class="text-xs text-muted-foreground italic py-2">Belum ada komitmen donasi.</div>
         <div v-for="(c, i) in form.commitments" :key="i" class="grid grid-cols-12 gap-2 items-center">
-          <input v-model="c.account_no" type="text" placeholder="No Rekening Kas/Bank"
-            class="col-span-5 h-8 px-3 text-xs border border-border rounded bg-background focus:outline-none focus:ring-1 focus:ring-ring" />
-          <input v-model.number="c.commitment_amount" type="number" placeholder="Nominal"
-            class="col-span-6 h-8 px-3 text-xs border border-border rounded bg-background focus:outline-none focus:ring-1 focus:ring-ring" />
+          <Input size="sm" class="col-span-5" v-model="c.account_no" type="text" placeholder="No Rekening Kas/Bank"
+            />
+          <Input size="sm" class="col-span-6" v-model.number="c.commitment_amount" type="number" placeholder="Nominal"
+            />
           <button aria-label="Hapus baris" class="col-span-1 p-1.5 rounded hover:bg-red-50 dark:hover:bg-red-500/15 text-muted-foreground hover:text-red-600 dark:hover:text-red-400" @click="removeCommitment(i)">
             <X aria-hidden="true" class="w-3.5 h-3.5" />
           </button>

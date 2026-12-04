@@ -182,7 +182,7 @@ function onPick(e: Event) {
       maxlength="10"
       :disabled="disabled"
       :class="[
-        'h-9 w-36 rounded-lg border bg-surface pl-2 pr-8 text-sm focus:outline-none focus:ring-1',
+        'h-9 w-36 grow rounded-lg border bg-surface pl-2 pr-8 text-sm focus:outline-none focus:ring-1',
         'disabled:cursor-not-allowed disabled:opacity-50',
         hasError
           ? 'border-red-400 focus:ring-red-400'

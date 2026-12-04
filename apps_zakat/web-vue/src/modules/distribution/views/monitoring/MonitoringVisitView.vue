@@ -12,6 +12,7 @@ import DateField from '@/shared/components/DateField.vue'
 import Modal from '@/shared/components/Modal.vue'
 import SearchSelect from '@/shared/components/SearchSelect.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
+import Input from '@/shared/components/Input.vue'
 import { api, ApiError } from '@/shared/api/client'
 import { useToast } from '@/shared/composables/useToast'
 import { dmy, toIsoDate } from '@/shared/utils/date'
@@ -655,13 +656,12 @@ function onMustahiqChange(mustahiqId: number | null) {
               <!-- Alamat -->
               <div class="flex flex-col gap-1">
                 <label class="text-sm font-medium text-foreground">Alamat <span class="text-red-500">*</span></label>
-                <textarea
+                <textarea class="w-full rounded-md border border-border-strong bg-surface px-3 py-2 text-sm text-foreground placeholder:text-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   v-model="form.visit_address"
                   :disabled="formMode === 'view'"
                   maxlength="200"
                   rows="2"
-                  class="rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs
-                         focus:outline-none focus:ring-1 focus:ring-ring disabled:opacity-50"
+                 
                   placeholder="Masukkan alamat..."
                 />
                 <span class="text-2xs text-muted-foreground">{{ form.visit_address.length }}/200</span>
@@ -670,13 +670,12 @@ function onMustahiqChange(mustahiqId: number | null) {
               <!-- Tempat Pertemuan -->
               <div class="flex flex-col gap-1">
                 <label class="text-sm font-medium text-foreground">Tempat Pertemuan <span class="text-red-500">*</span></label>
-                <textarea
+                <textarea class="w-full rounded-md border border-border-strong bg-surface px-3 py-2 text-sm text-foreground placeholder:text-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   v-model="form.visit_location"
                   :disabled="formMode === 'view'"
                   maxlength="200"
                   rows="2"
-                  class="rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs
-                         focus:outline-none focus:ring-1 focus:ring-ring disabled:opacity-50"
+                 
                   placeholder="Masukkan tempat pertemuan..."
                 />
                 <span class="text-2xs text-muted-foreground">{{ form.visit_location.length }}/200</span>
@@ -723,24 +722,22 @@ function onMustahiqChange(mustahiqId: number | null) {
                       </tr>
                       <tr v-for="(person, idx) in form.persons_amil" :key="idx">
                         <td class="px-3 py-2">
-                          <input
+                          <Input class="w-full"
                             v-model="person.name"
                             :disabled="formMode === 'view'"
                             type="text"
                             maxlength="100"
-                            class="w-full border border-border rounded px-2 py-1 text-xs
-                                   focus:outline-none focus:ring-1 focus:ring-ring disabled:opacity-50"
+                           
                             placeholder="Nama..."
                           />
                         </td>
                         <td class="px-3 py-2">
-                          <input
+                          <Input class="w-full"
                             v-model="person.unit_field"
                             :disabled="formMode === 'view'"
                             type="text"
                             maxlength="100"
-                            class="w-full border border-border rounded px-2 py-1 text-xs
-                                   focus:outline-none focus:ring-1 focus:ring-ring disabled:opacity-50"
+                           
                             placeholder="Unit..."
                           />
                         </td>
@@ -788,24 +785,22 @@ function onMustahiqChange(mustahiqId: number | null) {
                       </tr>
                       <tr v-for="(person, idx) in form.persons_mustahiq" :key="idx">
                         <td class="px-3 py-2">
-                          <input
+                          <Input class="w-full"
                             v-model="person.name"
                             :disabled="formMode === 'view'"
                             type="text"
                             maxlength="100"
-                            class="w-full border border-border rounded px-2 py-1 text-xs
-                                   focus:outline-none focus:ring-1 focus:ring-ring disabled:opacity-50"
+                           
                             placeholder="Nama..."
                           />
                         </td>
                         <td class="px-3 py-2">
-                          <input
+                          <Input class="w-full"
                             v-model="person.unit_field"
                             :disabled="formMode === 'view'"
                             type="text"
                             maxlength="100"
-                            class="w-full border border-border rounded px-2 py-1 text-xs
-                                   focus:outline-none focus:ring-1 focus:ring-ring disabled:opacity-50"
+                           
                             placeholder="Unit..."
                           />
                         </td>
@@ -843,13 +838,12 @@ function onMustahiqChange(mustahiqId: number | null) {
                 Belum ada tujuan
               </div>
               <div v-for="(purpose, idx) in form.purposes" :key="idx" class="flex gap-2">
-                <textarea
+                <textarea class="w-full rounded-md border border-border-strong bg-surface px-3 py-2 text-sm text-foreground placeholder:text-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   v-model="form.purposes[idx]"
                   :disabled="formMode === 'view'"
                   maxlength="200"
                   rows="2"
-                  class="flex-1 rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs
-                         focus:outline-none focus:ring-1 focus:ring-ring disabled:opacity-50"
+                 
                   placeholder="Masukkan tujuan kunjungan..."
                 />
                 <button aria-label="Hapus baris"
@@ -881,13 +875,12 @@ function onMustahiqChange(mustahiqId: number | null) {
                 Belum ada hasil
               </div>
               <div v-for="(result, idx) in form.results" :key="idx" class="flex gap-2">
-                <textarea
+                <textarea class="w-full rounded-md border border-border-strong bg-surface px-3 py-2 text-sm text-foreground placeholder:text-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   v-model="form.results[idx]"
                   :disabled="formMode === 'view'"
                   maxlength="200"
                   rows="2"
-                  class="flex-1 rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs
-                         focus:outline-none focus:ring-1 focus:ring-ring disabled:opacity-50"
+                 
                   placeholder="Masukkan hasil kunjungan..."
                 />
                 <button aria-label="Hapus baris"
@@ -919,13 +912,12 @@ function onMustahiqChange(mustahiqId: number | null) {
                 Belum ada tindak lanjut
               </div>
               <div v-for="(followup, idx) in form.followups" :key="idx" class="flex gap-2">
-                <textarea
+                <textarea class="w-full rounded-md border border-border-strong bg-surface px-3 py-2 text-sm text-foreground placeholder:text-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   v-model="form.followups[idx]"
                   :disabled="formMode === 'view'"
                   maxlength="200"
                   rows="2"
-                  class="flex-1 rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs
-                         focus:outline-none focus:ring-1 focus:ring-ring disabled:opacity-50"
+                 
                   placeholder="Masukkan tindak lanjut..."
                 />
                 <button aria-label="Hapus baris"

@@ -6,6 +6,7 @@ import Button from '@/shared/components/Button.vue'
 import Modal from '@/shared/components/Modal.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
+import Input from '@/shared/components/Input.vue'
 import { api, ApiError } from '@/shared/api/client'
 import { useToast } from '@/shared/composables/useToast'
 
@@ -170,11 +171,11 @@ onMounted(() => { loadData() })
       <div class="px-4 py-2.5 border-b border-border flex items-center gap-3">
         <div class="relative flex-1 max-w-xs">
           <Search class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
-          <input
+          <Input size="sm" class="w-full pl-8"
             v-model="searchInput"
             type="text"
             placeholder="Cari kode / nama..."
-            class="w-full h-8 pl-8 pr-8 text-xs border border-border rounded bg-background focus:outline-none focus:ring-1 focus:ring-ring"
+           
           />
           <button aria-label="Hapus pencarian" v-if="searchInput" class="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground" @click="searchInput = ''">
             <X aria-hidden="true" class="w-3 h-3" />
@@ -240,11 +241,11 @@ onMounted(() => { loadData() })
         <div v-if="modalError" class="rounded border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/15 px-3 py-2 text-xs text-red-700 dark:text-red-300">{{ modalError }}</div>
         <div>
           <label class="block text-xs font-medium mb-1">Kode <span class="text-red-500">*</span></label>
-          <input v-model="form.code" type="text" maxlength="10" class="w-full h-8 px-3 text-sm border border-border rounded bg-background focus:outline-none focus:ring-1 focus:ring-ring uppercase" />
+          <Input size="sm" class="w-full uppercase" v-model="form.code" type="text" maxlength="10" />
         </div>
         <div>
           <label class="block text-xs font-medium mb-1">Nama Bidang Pekerjaan <span class="text-red-500">*</span></label>
-          <input v-model="form.name" type="text" maxlength="100" class="w-full h-8 px-3 text-sm border border-border rounded bg-background focus:outline-none focus:ring-1 focus:ring-ring uppercase" />
+          <Input size="sm" class="w-full uppercase" v-model="form.name" type="text" maxlength="100" />
         </div>
       </div>
       <template #footer>

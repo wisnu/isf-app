@@ -7,6 +7,8 @@ import Modal from '@/shared/components/Modal.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
 import SearchSelect from '@/shared/components/SearchSelect.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
+import Input from '@/shared/components/Input.vue'
+import Select from '@/shared/components/Select.vue'
 import { api, ApiError } from '@/shared/api/client'
 import { useToast } from '@/shared/composables/useToast'
 
@@ -256,11 +258,11 @@ onMounted(() => {
       <div class="px-4 py-2.5 border-b border-border flex items-center gap-3">
         <div class="relative flex-1 max-w-xs">
           <Search class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
-          <input
+          <Input size="sm" class="w-full pl-8"
             v-model="searchInput"
             type="text"
             placeholder="Cari kode / nama program..."
-            class="w-full h-8 pl-8 pr-8 text-xs border border-border rounded bg-background focus:outline-none focus:ring-1 focus:ring-ring"
+           
           />
           <button aria-label="Hapus pencarian" v-if="searchInput" class="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground" @click="searchInput = ''">
             <X aria-hidden="true" class="w-3 h-3" />
@@ -347,19 +349,19 @@ onMounted(() => {
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-medium mb-1">Kode Program <span class="text-red-500">*</span></label>
-            <input v-model="form.code" type="text" maxlength="20" class="w-full h-8 px-3 text-sm border border-border rounded bg-background focus:outline-none focus:ring-1 focus:ring-ring uppercase" />
+            <Input size="sm" class="w-full uppercase" v-model="form.code" type="text" maxlength="20" />
           </div>
           <div>
             <label class="block text-xs font-medium mb-1">Status</label>
-            <select v-model="form.status" class="w-full h-8 px-3 text-sm border border-border rounded bg-background focus:outline-none focus:ring-1 focus:ring-ring">
+            <Select size="sm" class="w-full" v-model="form.status">
               <option value="A">Aktif</option>
               <option value="N">Non Aktif</option>
-            </select>
+            </Select>
           </div>
         </div>
         <div>
           <label class="block text-xs font-medium mb-1">Nama Program <span class="text-red-500">*</span></label>
-          <input v-model="form.name" type="text" maxlength="100" class="w-full h-8 px-3 text-sm border border-border rounded bg-background focus:outline-none focus:ring-1 focus:ring-ring" />
+          <Input size="sm" class="w-full" v-model="form.name" type="text" maxlength="100" />
         </div>
         <div>
           <label class="block text-xs font-medium mb-1">Grup Program (Jenis Program) <span class="text-red-500">*</span></label>
@@ -372,20 +374,20 @@ onMounted(() => {
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-medium mb-1">Bentuk Program <span class="text-red-500">*</span></label>
-            <select v-model="form.program_type" class="w-full h-8 px-3 text-sm border border-border rounded bg-background focus:outline-none focus:ring-1 focus:ring-ring">
+            <Select size="sm" class="w-full" v-model="form.program_type">
               <option v-for="opt in PROGRAM_TYPE_OPTIONS" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
-            </select>
+            </Select>
           </div>
           <div>
             <label class="block text-xs font-medium mb-1">Jenis Dana <span class="text-red-500">*</span></label>
-            <select v-model="form.fund_category" class="w-full h-8 px-3 text-sm border border-border rounded bg-background focus:outline-none focus:ring-1 focus:ring-ring">
+            <Select size="sm" class="w-full" v-model="form.fund_category">
               <option v-for="opt in FUND_CATEGORY_OPTIONS" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
-            </select>
+            </Select>
           </div>
         </div>
         <div>
           <label class="block text-xs font-medium mb-1">Keterangan</label>
-          <textarea v-model="form.description" rows="2" maxlength="200" class="w-full px-3 py-2 text-sm border border-border rounded bg-background focus:outline-none focus:ring-1 focus:ring-ring resize-none" />
+          <textarea class="w-full rounded-md border border-border-strong bg-surface px-3 py-2 text-sm text-foreground placeholder:text-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary resize-none" v-model="form.description" rows="2" maxlength="200" />
         </div>
       </div>
       <template #footer>

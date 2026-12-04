@@ -12,6 +12,7 @@ import DateField from '@/shared/components/DateField.vue'
 import Modal from '@/shared/components/Modal.vue'
 import SearchSelect from '@/shared/components/SearchSelect.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
+import Input from '@/shared/components/Input.vue'
 import { api, ApiError } from '@/shared/api/client'
 import { useToast } from '@/shared/composables/useToast'
 import { dmy, todayIso } from '@/shared/utils/date'
@@ -617,10 +618,10 @@ const realizationTypeOptions = [
         </div>
         <div class="flex flex-col gap-1">
           <label class="text-xs font-medium text-secondary">Keterangan Pengembalian <span class="text-red-500">*</span></label>
-          <input
+          <Input size="sm" class="w-full"
             v-model="form.return_description"
             :disabled="isReadOnly"
-            class="h-9 w-full rounded border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary disabled:bg-surface-muted dark:bg-surface-muted dark:disabled:bg-surface"
+           
             placeholder="Keterangan..."
           />
         </div>
@@ -718,24 +719,24 @@ const realizationTypeOptions = [
                   <td class="border px-3 py-2">{{ d.account_name || d.account_no || '-' }}</td>
                   <td class="border px-3 py-2 text-right font-mono">{{ formatAmount(d.realization_amount) }}</td>
                   <td class="border px-1 py-1">
-                    <input
+                    <Input size="sm" class="w-full text-right font-mono"
                       v-if="!isReadOnly"
                       v-model.number="d.return_amount"
                       type="number"
                       min="0"
                       :max="d.realization_amount"
                       step="0.01"
-                      class="h-8 w-full rounded border px-2 text-sm text-right font-mono focus:outline-none focus:ring-2 focus:ring-primary dark:bg-surface-muted"
+                     
                       placeholder="0"
                     />
                     <span v-else class="block px-3 font-mono text-right">{{ formatAmount(d.return_amount) }}</span>
                   </td>
                   <td class="border px-1 py-1">
-                    <input
+                    <Input size="sm" class="w-full"
                       v-if="!isReadOnly"
                       v-model="d.detail_description"
                       type="text"
-                      class="h-8 w-full rounded border px-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary dark:bg-surface-muted"
+                     
                       placeholder="Keterangan..."
                     />
                     <span v-else class="block px-3">{{ d.detail_description || '-' }}</span>
@@ -782,13 +783,13 @@ const realizationTypeOptions = [
                     <span v-else class="block px-3">{{ c.cost_item_description || '-' }}</span>
                   </td>
                   <td class="border px-1 py-1">
-                    <input
+                    <Input size="sm" class="w-full text-right font-mono"
                       v-if="!isReadOnly"
                       v-model.number="c.cost_amount"
                       type="number"
                       min="0"
                       step="0.01"
-                      class="h-8 w-full rounded border px-2 text-sm text-right font-mono focus:outline-none focus:ring-2 focus:ring-primary dark:bg-surface-muted"
+                     
                       placeholder="0"
                     />
                     <span v-else class="block px-3 font-mono text-right">{{ formatAmount(c.cost_amount) }}</span>
@@ -835,10 +836,10 @@ const realizationTypeOptions = [
       :style="{ width: '700px', maxWidth: '98vw' }"
     >
       <div class="flex flex-wrap gap-2 mb-3">
-        <input
+        <Input size="sm" class="flex-1 min-w-[200px]"
           v-model="realizationSearchQuery"
           type="text"
-          class="h-9 flex-1 min-w-[200px] rounded border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary dark:bg-surface-muted"
+         
           placeholder="Cari nomor memo atau keterangan..."
           @keyup.enter="() => { realizationSearchPage = 1; searchRealizations() }"
         />

@@ -8,6 +8,7 @@ import Modal from '@/shared/components/Modal.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
 import SearchSelect from '@/shared/components/SearchSelect.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
+import Input from '@/shared/components/Input.vue'
 import { api, ApiError } from '@/shared/api/client'
 import { useToast } from '@/shared/composables/useToast'
 import { useAuthStore } from '@/app/stores/auth.store'
@@ -327,11 +328,11 @@ onMounted(async () => {
         <!-- Search -->
         <div class="relative flex-1 min-w-48 max-w-xs">
           <Search class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
-          <input
+          <Input size="sm" class="w-full pl-8"
             v-model="filterSearch"
             type="text"
             placeholder="Cari mustahiq / nama program..."
-            class="w-full h-8 pl-8 pr-8 text-xs border border-border rounded bg-background focus:outline-none focus:ring-1 focus:ring-ring"
+           
           />
           <button aria-label="Hapus pencarian" v-if="filterSearch" class="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground" @click="filterSearch = ''">
             <X aria-hidden="true" class="w-3 h-3" />
@@ -469,10 +470,10 @@ onMounted(async () => {
           <!-- Nama Detail -->
           <div class="col-span-2">
             <label class="block text-xs font-medium mb-1">Nama Program Detail / Keterangan <span class="text-red-500">*</span></label>
-            <input
+            <Input size="sm" class="w-full"
               v-model="form.program_detail_name"
               type="text"
-              class="w-full h-8 px-3 text-sm border border-border rounded bg-background focus:outline-none focus:ring-1 focus:ring-ring"
+             
               placeholder="Contoh: Bantuan Sembako Ramadhan RT 03"
             />
           </div>
@@ -480,12 +481,12 @@ onMounted(async () => {
           <!-- Nominal -->
           <div>
             <label class="block text-xs font-medium mb-1">Nominal (Rp) <span class="text-red-500">*</span></label>
-            <input
+            <Input size="sm" class="w-full"
               v-model="form.distribution_amount"
               type="number"
               min="0"
               step="1000"
-              class="w-full h-8 px-3 text-sm border border-border rounded bg-background focus:outline-none focus:ring-1 focus:ring-ring"
+             
               placeholder="0"
             />
           </div>
@@ -493,11 +494,11 @@ onMounted(async () => {
           <!-- Proposal ID (optional) -->
           <div>
             <label class="block text-xs font-medium mb-1">ID Proposal (opsional)</label>
-            <input
+            <Input size="sm" class="w-full"
               v-model="form.proposal_id"
               type="number"
               min="1"
-              class="w-full h-8 px-3 text-sm border border-border rounded bg-background focus:outline-none focus:ring-1 focus:ring-ring"
+             
               placeholder="Nomor proposal"
             />
           </div>

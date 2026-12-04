@@ -7,6 +7,8 @@ import DateField from '@/shared/components/DateField.vue'
 import Modal from '@/shared/components/Modal.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
+import Input from '@/shared/components/Input.vue'
+import Select from '@/shared/components/Select.vue'
 import { api, ApiError } from '@/shared/api/client'
 import { dmy } from '@/shared/utils/date'
 import { useToast } from '@/shared/composables/useToast'
@@ -288,16 +290,16 @@ onMounted(() => {
         </div>
         <div class="flex flex-col gap-1">
           <label class="text-xs font-medium">Cabang</label>
-          <select
+          <Select size="sm"
             v-model="filters.branch_code"
             :disabled="auth.user?.branch_access === 'single'"
-            class="h-9 rounded-lg border border-border bg-background px-2.5 text-xs focus:outline-none focus:ring-1 focus:ring-ring disabled:opacity-50 disabled:cursor-not-allowed"
+           
           >
             <option value="">Pilih Cabang</option>
             <option v-for="b in auth.user?.branches" :key="b" :value="b">
               {{ b }}
             </option>
-          </select>
+          </Select>
         </div>
         <div v-if="auth.user?.branch_access === 'all'" class="flex items-end">
           <label class="flex items-center gap-2 cursor-pointer">
@@ -315,24 +317,24 @@ onMounted(() => {
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div class="flex flex-col gap-1">
           <label class="text-xs font-medium">Kategori Pencarian</label>
-          <select
+          <Select size="sm"
             v-model="filters.search_category"
-            class="h-9 rounded-lg border border-border bg-background px-2.5 text-xs focus:outline-none focus:ring-1 focus:ring-ring"
+           
           >
             <option value="0">Semua</option>
             <option value="1">Donatur ID</option>
             <option value="2">Donatur Nama</option>
-          </select>
+          </Select>
         </div>
         <div class="flex flex-col gap-1">
           <label class="text-xs font-medium">Pencarian Teks</label>
           <div class="relative">
             <Search class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
-            <input
+            <Input size="sm" class="w-full pl-8"
               v-model="filters.search_text"
               type="text"
               placeholder="Cari..."
-              class="h-9 w-full rounded-lg border border-border bg-background pl-8 pr-2.5 text-xs focus:outline-none focus:ring-1 focus:ring-ring"
+             
             />
             <button aria-label="Hapus pencarian"
               v-if="filters.search_text"
@@ -345,11 +347,11 @@ onMounted(() => {
         </div>
         <div class="flex flex-col gap-1">
           <label class="text-xs font-medium">Keterangan</label>
-          <input
+          <Input size="sm"
             v-model="filters.description"
             type="text"
             placeholder="Cari keterangan..."
-            class="h-9 rounded-lg border border-border bg-background px-2.5 text-xs focus:outline-none focus:ring-1 focus:ring-ring"
+           
           />
         </div>
       </div>
@@ -358,33 +360,33 @@ onMounted(() => {
       <div class="grid grid-cols-1 sm:grid-cols-5 gap-3 items-end">
         <div class="flex flex-col gap-1">
           <label class="text-xs font-medium">Nominal Dari</label>
-          <input
+          <Input size="sm"
             v-model="filters.amount_from"
             type="number"
             placeholder="0"
-            class="h-9 rounded-lg border border-border bg-background px-2.5 text-xs focus:outline-none focus:ring-1 focus:ring-ring"
+           
           />
         </div>
         <div class="flex flex-col gap-1">
           <label class="text-xs font-medium">Nominal Sampai</label>
-          <input
+          <Input size="sm"
             v-model="filters.amount_to"
             type="number"
             placeholder="0"
-            class="h-9 rounded-lg border border-border bg-background px-2.5 text-xs focus:outline-none focus:ring-1 focus:ring-ring"
+           
           />
         </div>
         <div class="flex flex-col gap-1">
           <label class="text-xs font-medium">Limit</label>
-          <select
+          <Select size="sm"
             v-model.number="filters.limit"
-            class="h-9 rounded-lg border border-border bg-background px-2.5 text-xs focus:outline-none focus:ring-1 focus:ring-ring"
+           
           >
             <option :value="10">10</option>
             <option :value="25">25</option>
             <option :value="50">50</option>
             <option :value="100">100</option>
-          </select>
+          </Select>
         </div>
         <div colspan="2" class="col-span-2">
           <Button :loading="loading" @click="loadData" class="w-full">
@@ -614,18 +616,18 @@ onMounted(() => {
         </div>
         <div class="space-y-2">
           <label class="text-xs font-medium">ID Donatur</label>
-          <input
+          <Input size="sm" class="w-full"
             v-model="editDonorForm.donor_id"
             type="text"
-            class="h-9 w-full rounded-lg border border-border bg-background px-2.5 text-xs focus:outline-none focus:ring-1 focus:ring-ring"
+           
           />
         </div>
         <div class="space-y-2">
           <label class="text-xs font-medium">Nama Donatur</label>
-          <input
+          <Input size="sm" class="w-full"
             v-model="editDonorForm.donor_name"
             type="text"
-            class="h-9 w-full rounded-lg border border-border bg-background px-2.5 text-xs focus:outline-none focus:ring-1 focus:ring-ring"
+           
           />
         </div>
       </div>

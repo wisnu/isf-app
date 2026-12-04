@@ -9,6 +9,7 @@ import Button from '@/shared/components/Button.vue'
 import Modal from '@/shared/components/Modal.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
+import Input from '@/shared/components/Input.vue'
 import { api, ApiError } from '@/shared/api/client'
 import { useToast } from '@/shared/composables/useToast'
 import { useAuthStore } from '@/app/stores/auth.store'
@@ -135,8 +136,8 @@ onMounted(loadData)
       <div class="px-4 py-2.5 border-b border-border flex items-center gap-3">
         <div class="relative flex-1 max-w-xs">
           <Search class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
-          <input v-model="searchInput" type="text" placeholder="Cari nama / nomor / alamat..."
-            class="w-full h-8 pl-8 pr-8 text-xs border border-border rounded bg-background focus:outline-none focus:ring-1 focus:ring-ring" />
+          <Input size="sm" class="w-full pl-8 pr-8" v-model="searchInput" type="text" placeholder="Cari nama / nomor / alamat..."
+            />
           <button aria-label="Hapus pencarian" v-if="searchInput" class="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground" @click="searchInput = ''">
             <X aria-hidden="true" class="w-3 h-3" />
           </button>

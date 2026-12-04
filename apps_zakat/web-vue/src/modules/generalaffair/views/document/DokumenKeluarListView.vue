@@ -8,6 +8,7 @@ import Modal from '@/shared/components/Modal.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
 import SearchSelect from '@/shared/components/SearchSelect.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
+import Input from '@/shared/components/Input.vue'
 import { api, ApiError } from '@/shared/api/client'
 import { useToast } from '@/shared/composables/useToast'
 import { dmy } from '@/shared/utils/date'
@@ -159,11 +160,10 @@ function openDeleteConfirm(row: DokumenKeluarRow) {
       <div class="px-4 py-2.5 border-b border-border flex items-center justify-between gap-3 flex-wrap">
         <div class="relative flex-1 min-w-xs max-w-xs">
           <Search class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
-          <input
+          <Input size="sm" class="w-full pl-8"
             v-model="searchInput"
             placeholder="Cari..."
-            class="h-8 w-full rounded pl-8 pr-3 text-xs border border-border bg-background
-                   focus:outline-none focus:ring-1 focus:ring-ring"
+           
           />
         </div>
         <div class="flex items-center gap-2">

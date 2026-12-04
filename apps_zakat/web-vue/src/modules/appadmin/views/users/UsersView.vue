@@ -7,6 +7,8 @@ import Modal from '@/shared/components/Modal.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
 import SearchSelect from '@/shared/components/SearchSelect.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
+import Input from '@/shared/components/Input.vue'
+import Select from '@/shared/components/Select.vue'
 import { api, ApiError } from '@/shared/api/client'
 import { usePermission } from '@/shared/composables/usePermission'
 import { useToast } from '@/shared/composables/useToast'
@@ -332,21 +334,21 @@ onMounted(async () => {
       <div class="flex flex-wrap items-center gap-2 rounded-t border-b border-border bg-surface px-4 py-3">
         <div class="relative flex-1 min-w-[180px]">
           <Search class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted" />
-          <input
+          <Input size="sm" class="w-full pl-8"
             v-model="searchInput"
             placeholder="Cari ID / nama user..."
-            class="h-9 w-full rounded border border-border pl-8 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+           
           />
         </div>
 
-        <select
+        <Select size="sm"
           v-model="statusFilter"
-          class="h-9 rounded border border-border px-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+         
         >
           <option value="">Semua Status</option>
           <option value="active">Aktif</option>
           <option value="inactive">Tidak Aktif</option>
-        </select>
+        </Select>
 
         <Button
           v-if="auth.hasMenu('appadmin.users.create')"
@@ -510,11 +512,11 @@ onMounted(async () => {
         <!-- ID User (create only) -->
         <div v-if="!isEdit">
           <label class="mb-1 block text-xs font-medium text-muted">ID User Login <span class="text-red-500">*</span></label>
-          <input
+          <Input size="sm" class="w-full uppercase"
             v-model="form.user_id"
             placeholder="Contoh: HUSAIN"
             :class="formErrors.user_id ? 'border-red-400' : 'border-border'"
-            class="h-9 w-full rounded border px-3 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-primary"
+           
           />
           <p v-if="formErrors.user_id" class="mt-0.5 text-xs text-red-500">{{ formErrors.user_id }}</p>
         </div>
@@ -526,11 +528,11 @@ onMounted(async () => {
         <!-- Nama -->
         <div>
           <label class="mb-1 block text-xs font-medium text-muted">Nama Lengkap <span class="text-red-500">*</span></label>
-          <input
+          <Input size="sm" class="w-full"
             v-model="form.display_name"
             placeholder="Nama lengkap user"
             :class="formErrors.display_name ? 'border-red-400' : 'border-border'"
-            class="h-9 w-full rounded border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+           
           />
           <p v-if="formErrors.display_name" class="mt-0.5 text-xs text-red-500">{{ formErrors.display_name }}</p>
         </div>
@@ -540,23 +542,23 @@ onMounted(async () => {
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label class="mb-1 block text-xs font-medium text-muted">Password <span class="text-red-500">*</span></label>
-              <input
+              <Input size="sm" class="w-full"
                 v-model="form.password"
                 type="password"
                 placeholder="Min. 8 karakter"
                 :class="formErrors.password ? 'border-red-400' : 'border-border'"
-                class="h-9 w-full rounded border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+               
               />
               <p v-if="formErrors.password" class="mt-0.5 text-xs text-red-500">{{ formErrors.password }}</p>
             </div>
             <div>
               <label class="mb-1 block text-xs font-medium text-muted">Konfirmasi Password <span class="text-red-500">*</span></label>
-              <input
+              <Input size="sm" class="w-full"
                 v-model="form.confirm_password"
                 type="password"
                 placeholder="Ulangi password"
                 :class="formErrors.confirm_password ? 'border-red-400' : 'border-border'"
-                class="h-9 w-full rounded border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+               
               />
               <p v-if="formErrors.confirm_password" class="mt-0.5 text-xs text-red-500">{{ formErrors.confirm_password }}</p>
             </div>
@@ -576,13 +578,13 @@ onMounted(async () => {
           </div>
           <div>
             <label class="mb-1 block text-xs font-medium text-muted">Tipe Akses Cabang</label>
-            <select
+            <Select size="sm" class="w-full"
               v-model="form.branch_access"
-              class="h-9 w-full rounded border border-border px-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+             
             >
               <option value="single">Tunggal (Cabang Utama saja)</option>
               <option value="all">Seluruh Cabang</option>
-            </select>
+            </Select>
           </div>
         </div>
 
@@ -635,13 +637,13 @@ onMounted(async () => {
         </div>
         <div>
           <label class="mb-1 block text-xs font-medium text-muted">Password Baru</label>
-          <input v-model="newPassword" type="password" placeholder="Min. 8 karakter"
-                 class="h-9 w-full rounded border border-border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary" />
+          <Input size="sm" class="w-full" v-model="newPassword" type="password" placeholder="Min. 8 karakter"
+                 />
         </div>
         <div>
           <label class="mb-1 block text-xs font-medium text-muted">Konfirmasi Password</label>
-          <input v-model="confirmNewPassword" type="password" placeholder="Ulangi password"
-                 class="h-9 w-full rounded border border-border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary" />
+          <Input size="sm" class="w-full" v-model="confirmNewPassword" type="password" placeholder="Ulangi password"
+                 />
         </div>
       </div>
 
@@ -766,12 +768,12 @@ onMounted(async () => {
                 {{ JENIS_LIMIT_LABEL[lim.jenis_limit] ?? lim.jenis_limit }}
               </td>
               <td class="px-3 py-2">
-                <input
+                <Input size="sm" class="w-full text-right"
                   v-model.number="limitRows[i].nilai_limit"
                   type="number"
                   min="0"
                   step="1000000"
-                  class="h-8 w-full rounded border border-border px-2 text-right text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                 
                 />
               </td>
             </tr>

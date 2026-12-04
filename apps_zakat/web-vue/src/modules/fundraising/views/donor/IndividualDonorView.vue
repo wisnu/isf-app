@@ -7,6 +7,8 @@ import Button from '@/shared/components/Button.vue'
 import Modal from '@/shared/components/Modal.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
+import Input from '@/shared/components/Input.vue'
+import Select from '@/shared/components/Select.vue'
 import { api, ApiError } from '@/shared/api/client'
 import { useToast } from '@/shared/composables/useToast'
 
@@ -112,18 +114,18 @@ onMounted(loadData)
       <div class="px-4 py-2.5 border-b border-border flex items-center gap-3 flex-wrap">
         <div class="relative flex-1 max-w-xs">
           <Search class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
-          <input v-model="searchInput" type="text" placeholder="Cari nama / no donatur / HP..."
-            class="w-full h-8 pl-8 pr-8 text-xs border border-border rounded bg-background focus:outline-none focus:ring-1 focus:ring-ring" />
+          <Input size="sm" class="w-full pl-8 pr-8" v-model="searchInput" type="text" placeholder="Cari nama / no donatur / HP..."
+            />
           <button aria-label="Hapus pencarian" v-if="searchInput" class="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground" @click="searchInput = ''">
             <X aria-hidden="true" class="w-3 h-3" />
           </button>
         </div>
-        <select v-model="filterStatus"
-          class="h-8 px-2 text-xs border border-border rounded bg-background focus:outline-none focus:ring-1 focus:ring-ring">
+        <Select size="sm" v-model="filterStatus"
+         >
           <option value="">Semua Status</option>
           <option value="A">Aktif</option>
           <option value="N">NonAktif</option>
-        </select>
+        </Select>
       </div>
 
       <!-- Pagination top -->
