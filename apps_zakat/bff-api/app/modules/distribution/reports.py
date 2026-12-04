@@ -49,16 +49,22 @@ async def proposal_incoming(
     date_to: str = Query(...),
     mustahiq_id: int | None = Query(default=None),
     product_group_id: int | None = Query(default=None),
+    branch: str | None = Query(default=None),
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=25, ge=1, le=200),
 ):
     _, error = await current_user_id_or_401(request)
     if error is not None:
         return error
+    resolved, branch_error = _resolve_branch(request, branch)
+    if branch_error is not None:
+        return branch_error
     params: dict = {
         "date_from": date_from, "date_to": date_to,
         "page": page, "page_size": page_size,
     }
+    if resolved:
+        params["branch"] = resolved
     if mustahiq_id:
         params["mustahiq_id"] = mustahiq_id
     if product_group_id:
@@ -75,11 +81,17 @@ async def proposal_incoming_export(
     date_to: str = Query(...),
     mustahiq_id: int | None = Query(default=None),
     product_group_id: int | None = Query(default=None),
+    branch: str | None = Query(default=None),
 ):
     _, error = await current_user_id_or_401(request)
     if error is not None:
         return error
+    resolved, branch_error = _resolve_branch(request, branch)
+    if branch_error is not None:
+        return branch_error
     params: dict = {"date_from": date_from, "date_to": date_to}
+    if resolved:
+        params["branch"] = resolved
     if mustahiq_id:
         params["mustahiq_id"] = mustahiq_id
     if product_group_id:
@@ -100,13 +112,19 @@ async def mustahiq_list(
     product_id: int | None = Query(default=None),
     date_start_from: str | None = Query(default=None),
     date_start_to: str | None = Query(default=None),
+    branch: str | None = Query(default=None),
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=25, ge=1, le=200),
 ):
     _, error = await current_user_id_or_401(request)
     if error is not None:
         return error
+    resolved, branch_error = _resolve_branch(request, branch)
+    if branch_error is not None:
+        return branch_error
     params: dict = {"page": page, "page_size": page_size}
+    if resolved:
+        params["branch"] = resolved
     if mustahiq_type:
         params["mustahiq_type"] = mustahiq_type
     if product_id:
@@ -127,11 +145,17 @@ async def mustahiq_list_export(
     product_id: int | None = Query(default=None),
     date_start_from: str | None = Query(default=None),
     date_start_to: str | None = Query(default=None),
+    branch: str | None = Query(default=None),
 ):
     _, error = await current_user_id_or_401(request)
     if error is not None:
         return error
+    resolved, branch_error = _resolve_branch(request, branch)
+    if branch_error is not None:
+        return branch_error
     params: dict = {}
+    if resolved:
+        params["branch"] = resolved
     if mustahiq_type:
         params["mustahiq_type"] = mustahiq_type
     if product_id:
@@ -154,13 +178,19 @@ async def realization_regular(
     _: str = Depends(require_menu(_REAL_REGULAR_MENU)),
     date_from: str = Query(...),
     date_to: str = Query(...),
+    branch: str | None = Query(default=None),
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=25, ge=1, le=200),
 ):
     _, error = await current_user_id_or_401(request)
     if error is not None:
         return error
-    params = {"date_from": date_from, "date_to": date_to, "page": page, "page_size": page_size}
+    resolved, branch_error = _resolve_branch(request, branch)
+    if branch_error is not None:
+        return branch_error
+    params: dict = {"date_from": date_from, "date_to": date_to, "page": page, "page_size": page_size}
+    if resolved:
+        params["branch"] = resolved
     downstream = await get_report_api("/api/distribution/report/realization-regular", params=params)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
@@ -171,13 +201,20 @@ async def realization_regular_export(
     _: str = Depends(require_menu(_REAL_REGULAR_MENU)),
     date_from: str = Query(...),
     date_to: str = Query(...),
+    branch: str | None = Query(default=None),
 ):
     _, error = await current_user_id_or_401(request)
     if error is not None:
         return error
+    resolved, branch_error = _resolve_branch(request, branch)
+    if branch_error is not None:
+        return branch_error
+    params: dict = {"date_from": date_from, "date_to": date_to}
+    if resolved:
+        params["branch"] = resolved
     return await stream_report_export(
         "/api/distribution/report/realization-regular/export.xlsx",
-        params={"date_from": date_from, "date_to": date_to},
+        params=params,
         default_disposition='attachment; filename="laporan-realisasi-rutin.xlsx"',
     )
 
@@ -246,13 +283,19 @@ async def realization_receivable(
     _: str = Depends(require_menu(_REAL_RECEIVABLE_MENU)),
     date_from: str = Query(...),
     date_to: str = Query(...),
+    branch: str | None = Query(default=None),
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=25, ge=1, le=200),
 ):
     _, error = await current_user_id_or_401(request)
     if error is not None:
         return error
-    params = {"date_from": date_from, "date_to": date_to, "page": page, "page_size": page_size}
+    resolved, branch_error = _resolve_branch(request, branch)
+    if branch_error is not None:
+        return branch_error
+    params: dict = {"date_from": date_from, "date_to": date_to, "page": page, "page_size": page_size}
+    if resolved:
+        params["branch"] = resolved
     downstream = await get_report_api("/api/distribution/report/realization-receivable", params=params)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
@@ -263,13 +306,20 @@ async def realization_receivable_export(
     _: str = Depends(require_menu(_REAL_RECEIVABLE_MENU)),
     date_from: str = Query(...),
     date_to: str = Query(...),
+    branch: str | None = Query(default=None),
 ):
     _, error = await current_user_id_or_401(request)
     if error is not None:
         return error
+    resolved, branch_error = _resolve_branch(request, branch)
+    if branch_error is not None:
+        return branch_error
+    params: dict = {"date_from": date_from, "date_to": date_to}
+    if resolved:
+        params["branch"] = resolved
     return await stream_report_export(
         "/api/distribution/report/realization-receivable/export.xlsx",
-        params={"date_from": date_from, "date_to": date_to},
+        params=params,
         default_disposition='attachment; filename="laporan-piutang-realisasi.xlsx"',
     )
 
@@ -282,13 +332,19 @@ async def realization_return(
     _: str = Depends(require_menu(_REAL_RETURN_MENU)),
     date_from: str = Query(...),
     date_to: str = Query(...),
+    branch: str | None = Query(default=None),
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=25, ge=1, le=200),
 ):
     _, error = await current_user_id_or_401(request)
     if error is not None:
         return error
-    params = {"date_from": date_from, "date_to": date_to, "page": page, "page_size": page_size}
+    resolved, branch_error = _resolve_branch(request, branch)
+    if branch_error is not None:
+        return branch_error
+    params: dict = {"date_from": date_from, "date_to": date_to, "page": page, "page_size": page_size}
+    if resolved:
+        params["branch"] = resolved
     downstream = await get_report_api("/api/distribution/report/realization-return", params=params)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
@@ -299,13 +355,20 @@ async def realization_return_export(
     _: str = Depends(require_menu(_REAL_RETURN_MENU)),
     date_from: str = Query(...),
     date_to: str = Query(...),
+    branch: str | None = Query(default=None),
 ):
     _, error = await current_user_id_or_401(request)
     if error is not None:
         return error
+    resolved, branch_error = _resolve_branch(request, branch)
+    if branch_error is not None:
+        return branch_error
+    params: dict = {"date_from": date_from, "date_to": date_to}
+    if resolved:
+        params["branch"] = resolved
     return await stream_report_export(
         "/api/distribution/report/realization-return/export.xlsx",
-        params={"date_from": date_from, "date_to": date_to},
+        params=params,
         default_disposition='attachment; filename="laporan-pengembalian-realisasi.xlsx"',
     )
 
