@@ -36,7 +36,7 @@ const props = withDefaults(
           'w-full appearance-none rounded-md border border-border-strong bg-surface pl-3 pr-8 text-foreground',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:ring-offset-background',
           'disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-muted',
-          size === 'sm' ? 'h-9 text-sm' : 'h-10 text-sm',
+          'h-9 text-sm',
         )
       "
     >
