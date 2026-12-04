@@ -49,6 +49,7 @@ const entityTypes = [
 const statusOptions = [
   { label: 'Semua Status', value: null },
   { label: 'Pending', value: 'PENDING' },
+  { label: 'Diproses', value: 'PROCESSING' },
   { label: 'Diotorisasi', value: 'AUTHORIZED' },
   { label: 'Ditolak', value: 'REJECTED' },
   { label: 'Draft', value: 'DRAFT' },

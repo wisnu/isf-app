@@ -95,6 +95,9 @@ async def _precheck_any(request: Request, action: str, *, include_monitoring: bo
 # Fixed-menu endpoints (monitoring)
 # ---------------------------------------------------------------------------
 
+_PENDING_LIST_STATUSES = 'PENDING,PROCESSING'
+
+
 @router.get('/pending/')
 async def list_pending(
     request: Request,
@@ -107,7 +110,8 @@ async def list_pending(
     page_size: int = Query(default=25, ge=1, le=200),
 ):
     s = _session(request)
-    params: dict = {'status': 'PENDING', 'page': page, 'page_size': page_size}
+    # PROCESSING ikut tampil (badge "Diproses" / "Perlu cek manual"); approve tetap hanya PENDING.
+    params: dict = {'status': _PENDING_LIST_STATUSES, 'page': page, 'page_size': page_size}
     if module:
         params['module'] = module
     if entity_type:
