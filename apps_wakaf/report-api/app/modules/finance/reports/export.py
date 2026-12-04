@@ -7,6 +7,7 @@ from io import BytesIO
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
+from app.shared.xlsx import safe_cell
 
 # (judul kolom, lebar, format angka opsional)
 _COLS: list[tuple[str, int, str | None]] = [
@@ -30,13 +31,13 @@ def build_journal_daily_xlsx(rows: list[dict], branch_label: str, period_label: 
 
     ws.cell(row=1, column=1, value="Daftar Jurnal Transaksi").font = Font(bold=True, size=14)
     ws.cell(row=2, column=1, value="Cabang").font = Font(bold=True)
-    ws.cell(row=2, column=2, value=branch_label)
+    ws.cell(row=2, column=2, value=safe_cell(branch_label))
     ws.cell(row=3, column=1, value="Periode").font = Font(bold=True)
-    ws.cell(row=3, column=2, value=period_label)
+    ws.cell(row=3, column=2, value=safe_cell(period_label))
 
     header_row = 4
     for col_idx, (title, _w, _f) in enumerate(_COLS, 1):
-        c = ws.cell(row=header_row, column=col_idx, value=title)
+        c = ws.cell(row=header_row, column=col_idx, value=safe_cell(title))
         c.font = Font(bold=True, color="FFFF00")
         c.fill = PatternFill(start_color="0000FF", end_color="0000FF", fill_type="solid")
         c.alignment = Alignment(horizontal="center", vertical="center")
@@ -56,7 +57,7 @@ def build_journal_daily_xlsx(rows: list[dict], branch_label: str, period_label: 
             r.get("inputer"),
         ]
         for col_idx, val in enumerate(values, 1):
-            cell = ws.cell(row=i, column=col_idx, value=val)
+            cell = ws.cell(row=i, column=col_idx, value=safe_cell(val))
             num_fmt = _COLS[col_idx - 1][2]
             if num_fmt:
                 cell.number_format = num_fmt
@@ -97,13 +98,13 @@ def build_general_transaction_xlsx(rows: list[dict], branch_label: str, period_l
 
     ws.cell(row=1, column=1, value="Daftar Transaksi Umum").font = Font(bold=True, size=14)
     ws.cell(row=2, column=1, value="Cabang").font = Font(bold=True)
-    ws.cell(row=2, column=2, value=branch_label)
+    ws.cell(row=2, column=2, value=safe_cell(branch_label))
     ws.cell(row=3, column=1, value="Periode").font = Font(bold=True)
-    ws.cell(row=3, column=2, value=period_label)
+    ws.cell(row=3, column=2, value=safe_cell(period_label))
 
     header_row = 5
     for col_idx, (title, _w, _f) in enumerate(_GT_COLS, 1):
-        c = ws.cell(row=header_row, column=col_idx, value=title)
+        c = ws.cell(row=header_row, column=col_idx, value=safe_cell(title))
         c.font = Font(bold=True, color="FFFF00")
         c.fill = PatternFill(start_color="0000FF", end_color="0000FF", fill_type="solid")
         c.alignment = Alignment(horizontal="center", vertical="center")
@@ -120,25 +121,25 @@ def build_general_transaction_xlsx(rows: list[dict], branch_label: str, period_l
             idx += 1
             r += 1
             # baris header transaksi: kolom 1-6
-            ws.cell(row=r, column=1, value=idx).font = Font(bold=True)
-            ws.cell(row=r, column=2, value=txno).font = Font(bold=True)
-            ws.cell(row=r, column=3, value=row.get("transactiondate"))
-            ws.cell(row=r, column=4, value=row.get("actualdate"))
-            ws.cell(row=r, column=5, value=row.get("header_description"))
-            ws.cell(row=r, column=6, value=row.get("inputer"))
+            ws.cell(row=r, column=1, value=safe_cell(idx)).font = Font(bold=True)
+            ws.cell(row=r, column=2, value=safe_cell(txno)).font = Font(bold=True)
+            ws.cell(row=r, column=3, value=safe_cell(row.get("transactiondate")))
+            ws.cell(row=r, column=4, value=safe_cell(row.get("actualdate")))
+            ws.cell(row=r, column=5, value=safe_cell(row.get("header_description")))
+            ws.cell(row=r, column=6, value=safe_cell(row.get("inputer")))
             prev_tx = txno
         # baris item: kolom 7-12
         r += 1
         sub_budget = " - ".join(
             p for p in [row.get("budget_code"), row.get("budget_item_description")] if p
         )
-        ws.cell(row=r, column=7, value=row.get("refaccountno"))
-        ws.cell(row=r, column=8, value=row.get("refaccountname"))
-        ws.cell(row=r, column=9, value=row.get("mutationtype"))
-        amt = ws.cell(row=r, column=10, value=float(row.get("amount") or 0))
+        ws.cell(row=r, column=7, value=safe_cell(row.get("refaccountno")))
+        ws.cell(row=r, column=8, value=safe_cell(row.get("refaccountname")))
+        ws.cell(row=r, column=9, value=safe_cell(row.get("mutationtype")))
+        amt = ws.cell(row=r, column=10, value=safe_cell(float(row.get("amount") or 0)))
         amt.number_format = "#,##0.00"
-        ws.cell(row=r, column=11, value=row.get("item_description"))
-        ws.cell(row=r, column=12, value=sub_budget)
+        ws.cell(row=r, column=11, value=safe_cell(row.get("item_description")))
+        ws.cell(row=r, column=12, value=safe_cell(sub_budget))
 
     ws.freeze_panes = f"A{header_row + 1}"
 
@@ -179,14 +180,14 @@ def build_cash_mutation_xlsx(summary: dict, account_label: str, period_label: st
         ("Saldo Akhir", summary.get("end_balance", 0)),
     ]
     for i, (label, val) in enumerate(meta, start=2):
-        ws.cell(row=i, column=1, value=label).font = Font(bold=True)
-        c = ws.cell(row=i, column=2, value=val)
+        ws.cell(row=i, column=1, value=safe_cell(label)).font = Font(bold=True)
+        c = ws.cell(row=i, column=2, value=safe_cell(val))
         if isinstance(val, (int, float)):
             c.number_format = "#,##0.00"
 
     header_row = 9
     for col_idx, (title, width, _f) in enumerate(_CASH_COLS, 1):
-        c = ws.cell(row=header_row, column=col_idx, value=title)
+        c = ws.cell(row=header_row, column=col_idx, value=safe_cell(title))
         c.font = Font(bold=True, color="FFFF00")
         c.fill = PatternFill(start_color="0000FF", end_color="0000FF", fill_type="solid")
         c.alignment = Alignment(horizontal="center", vertical="center")
@@ -205,7 +206,7 @@ def build_cash_mutation_xlsx(summary: dict, account_label: str, period_label: st
             _AUTHSTATUS.get(r.get("auth_status"), r.get("auth_status") or ""),
         ]
         for col_idx, val in enumerate(values, 1):
-            cell = ws.cell(row=i, column=col_idx, value=val)
+            cell = ws.cell(row=i, column=col_idx, value=safe_cell(val))
             fmt = _CASH_COLS[col_idx - 1][2]
             if fmt:
                 cell.number_format = fmt
@@ -235,9 +236,9 @@ def build_cash_summary_xlsx(payload: dict, branch_label: str, period_label: str)
 
     ws.cell(row=1, column=1, value="Rekapitulasi Transaksi Kas/Bank").font = Font(bold=True, size=14)
     ws.cell(row=2, column=1, value="Cabang").font = Font(bold=True)
-    ws.cell(row=2, column=2, value=branch_label)
+    ws.cell(row=2, column=2, value=safe_cell(branch_label))
     ws.cell(row=3, column=1, value="Periode").font = Font(bold=True)
-    ws.cell(row=3, column=2, value=period_label)
+    ws.cell(row=3, column=2, value=safe_cell(period_label))
     g = payload.get("grand", {})
     grand_meta = [
         ("Total Saldo Awal", g.get("begin_balance", 0)),
@@ -246,28 +247,28 @@ def build_cash_summary_xlsx(payload: dict, branch_label: str, period_label: str)
         ("Total Saldo Akhir", g.get("total_end", 0)),
     ]
     for i, (label, val) in enumerate(grand_meta, start=4):
-        ws.cell(row=i, column=1, value=label).font = Font(bold=True)
-        ws.cell(row=i, column=2, value=float(val or 0)).number_format = "#,##0.00"
+        ws.cell(row=i, column=1, value=safe_cell(label)).font = Font(bold=True)
+        ws.cell(row=i, column=2, value=safe_cell(float(val or 0))).number_format = "#,##0.00"
 
     header_row = 9
     for col_idx, (title, width) in enumerate(_SUMCASH_COLS, 1):
-        c = ws.cell(row=header_row, column=col_idx, value=title)
+        c = ws.cell(row=header_row, column=col_idx, value=safe_cell(title))
         c.font = Font(bold=True, color="FFFF00")
         c.fill = PatternFill(start_color="0000FF", end_color="0000FF", fill_type="solid")
         c.alignment = Alignment(horizontal="center", vertical="center")
         ws.column_dimensions[get_column_letter(col_idx)].width = width
 
     def _num(cell, v):
-        cell.value = float(v or 0)
+        cell.value = safe_cell(float(v or 0))
         cell.number_format = "#,##0.00"
 
     r = header_row
     for grp in payload.get("groups", []):
         r += 1
-        ws.cell(row=r, column=1, value=f"Valuta: {grp['currency']}").font = Font(bold=True, italic=True)
+        ws.cell(row=r, column=1, value=safe_cell(f"Valuta: {grp['currency']}")).font = Font(bold=True, italic=True)
         for item in grp["rows"]:
             r += 1
-            ws.cell(row=r, column=1, value=f"{item['account_no']} - {item.get('account_name') or ''}")
+            ws.cell(row=r, column=1, value=safe_cell(f"{item['account_no']} - {item.get('account_name') or ''}"))
             _num(ws.cell(row=r, column=2), item["begin_balance"])
             _num(ws.cell(row=r, column=3), item["debit"])
             _num(ws.cell(row=r, column=4), item["credit"])
@@ -275,7 +276,7 @@ def build_cash_summary_xlsx(payload: dict, branch_label: str, period_label: str)
             _num(ws.cell(row=r, column=6), item["end_balance"])
         st = grp["subtotal"]
         r += 1
-        sub_cell = ws.cell(row=r, column=1, value=f"SUBTOTAL {grp['currency']}")
+        sub_cell = ws.cell(row=r, column=1, value=safe_cell(f"SUBTOTAL {grp['currency']}"))
         sub_cell.font = Font(bold=True)
         for col, key in ((2, "begin_balance"), (3, "debit"), (4, "credit"), (5, "total"), (6, "end_balance")):
             c = ws.cell(row=r, column=col)
@@ -298,14 +299,14 @@ def build_cash_monthly_xlsx(payload: dict, branch_label: str, year: int) -> byte
 
     ws.cell(row=1, column=1, value="Monitoring Saldo Kas/Bank Bulanan").font = Font(bold=True, size=14)
     ws.cell(row=2, column=1, value="Cabang").font = Font(bold=True)
-    ws.cell(row=2, column=2, value=branch_label)
+    ws.cell(row=2, column=2, value=safe_cell(branch_label))
     ws.cell(row=3, column=1, value="Tahun").font = Font(bold=True)
-    ws.cell(row=3, column=2, value=year)
+    ws.cell(row=3, column=2, value=safe_cell(year))
 
     header_row = 5
     headers = ["Rekening", *months]
     for col_idx, title in enumerate(headers, 1):
-        c = ws.cell(row=header_row, column=col_idx, value=title)
+        c = ws.cell(row=header_row, column=col_idx, value=safe_cell(title))
         c.font = Font(bold=True, color="FFFF00")
         c.fill = PatternFill(start_color="0000FF", end_color="0000FF", fill_type="solid")
         c.alignment = Alignment(horizontal="center", vertical="center")
@@ -314,11 +315,11 @@ def build_cash_monthly_xlsx(payload: dict, branch_label: str, year: int) -> byte
         ws.column_dimensions[get_column_letter(col_idx)].width = 16
 
     def _bal_row(r, label, balances, bold=False):
-        cell = ws.cell(row=r, column=1, value=label)
+        cell = ws.cell(row=r, column=1, value=safe_cell(label))
         if bold:
             cell.font = Font(bold=True)
         for m in range(12):
-            c = ws.cell(row=r, column=m + 2, value=float(balances[m] or 0))
+            c = ws.cell(row=r, column=m + 2, value=safe_cell(float(balances[m] or 0)))
             c.number_format = "#,##0.00"
             if bold:
                 c.font = Font(bold=True)
@@ -326,7 +327,7 @@ def build_cash_monthly_xlsx(payload: dict, branch_label: str, year: int) -> byte
     r = header_row
     for grp in payload.get("groups", []):
         r += 1
-        ws.cell(row=r, column=1, value=grp["type_label"]).font = Font(bold=True, italic=True)
+        ws.cell(row=r, column=1, value=safe_cell(grp["type_label"])).font = Font(bold=True, italic=True)
         for item in grp["rows"]:
             r += 1
             _bal_row(r, f"{item['account_no']} - {item.get('account_name') or ''}", item["balances"])
