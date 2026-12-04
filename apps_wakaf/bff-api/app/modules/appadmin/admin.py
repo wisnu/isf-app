@@ -6,7 +6,8 @@ from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel
 
-from app.services.auth import require_menu
+from app.services.auth import invalidate_profile_cache, require_menu
+from app.shared.response import err, ok
 from app.services.proxy import get_api_python, post_api_python, stream_api_python
 
 router = APIRouter(prefix="/api/appadmin", tags=["appadmin"])
@@ -241,6 +242,24 @@ async def activate_branch(
 # ============================================================================
 
 
+async def _revoke_sessions(request: Request, target_user_id: str) -> int | None:
+    """Naikkan session_version user target → semua session aktifnya 401 (S2d)."""
+    db = request.app.state.auth_db
+    version = await db.bump_session_version(target_user_id)
+    invalidate_profile_cache(target_user_id)
+    invalidate_profile_cache(target_user_id.upper())
+    return version
+
+
+async def _proxy_and_revoke(
+    request: Request, target_user_id: str, path: str, body: dict, method: str
+) -> JSONResponse:
+    downstream = await post_api_python(path, json_body=body, method=method)
+    if downstream.status_code < 400:
+        await _revoke_sessions(request, target_user_id)
+    return JSONResponse(status_code=downstream.status_code, content=downstream.json())
+
+
 class UserCreateIn(BaseModel):
     user_id: str
     display_name: str
@@ -338,10 +357,9 @@ async def update_user(
     user_id: str = Depends(require_menu("appadmin.users.edit")),
 ):
     body = {**payload.model_dump(), "updated_by": user_id}
-    downstream = await post_api_python(
-        f"/api/appadmin/users/{target_user_id.upper()}", json_body=body, method="PUT"
+    return await _proxy_and_revoke(
+        request, target_user_id, f"/api/appadmin/users/{target_user_id.upper()}", body, "PUT"
     )
-    return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
 @router.patch("/users/{target_user_id}/status")
@@ -352,10 +370,9 @@ async def update_user_status(
     user_id: str = Depends(require_menu("appadmin.users.edit")),
 ):
     body = {**payload.model_dump(), "updated_by": user_id}
-    downstream = await post_api_python(
-        f"/api/appadmin/users/{target_user_id.upper()}/status", json_body=body, method="PATCH"
+    return await _proxy_and_revoke(
+        request, target_user_id, f"/api/appadmin/users/{target_user_id.upper()}/status", body, "PATCH"
     )
-    return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
 @router.put("/users/{target_user_id}/password")
@@ -372,10 +389,31 @@ async def reset_user_password(
         )
     password_hash = bcrypt.hashpw(payload.new_password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
     body = {"password_hash": password_hash}
-    downstream = await post_api_python(
-        f"/api/appadmin/users/{target_user_id.upper()}/password", json_body=body, method="PUT"
+    return await _proxy_and_revoke(
+        request, target_user_id, f"/api/appadmin/users/{target_user_id.upper()}/password", body, "PUT"
     )
-    return JSONResponse(status_code=downstream.status_code, content=downstream.json())
+
+
+@router.post("/users/{target_user_id}/force-logout")
+async def force_logout_user(
+    target_user_id: str,
+    request: Request,
+    user_id: str = Depends(require_menu("appadmin.users.edit", action="edit")),
+):
+    """Cabut semua session aktif user target (naikkan session_version)."""
+    version = await _revoke_sessions(request, target_user_id)
+    if version is None:
+        return JSONResponse(
+            status_code=404, content=err("NOT_FOUND", "User tidak ditemukan")
+        )
+    audit = getattr(request.app.state, "audit", None)
+    if audit is not None:
+        await audit.log(
+            "user_force_logout",
+            user_id=user_id,
+            payload={"target_user_id": target_user_id.upper()},
+        )
+    return ok({"user_id": target_user_id.upper(), "session_version": version})
 
 
 @router.put("/users/{target_user_id}/roles")
@@ -386,10 +424,9 @@ async def update_user_roles(
     user_id: str = Depends(require_menu("appadmin.users.edit")),
 ):
     body = {**payload.model_dump(), "updated_by": user_id}
-    downstream = await post_api_python(
-        f"/api/appadmin/users/{target_user_id.upper()}/roles", json_body=body, method="PUT"
+    return await _proxy_and_revoke(
+        request, target_user_id, f"/api/appadmin/users/{target_user_id.upper()}/roles", body, "PUT"
     )
-    return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
 @router.put("/users/{target_user_id}/branches")
@@ -400,10 +437,9 @@ async def update_user_branches(
     user_id: str = Depends(require_menu("appadmin.users.edit")),
 ):
     body = {**payload.model_dump(), "updated_by": user_id}
-    downstream = await post_api_python(
-        f"/api/appadmin/users/{target_user_id.upper()}/branches", json_body=body, method="PUT"
+    return await _proxy_and_revoke(
+        request, target_user_id, f"/api/appadmin/users/{target_user_id.upper()}/branches", body, "PUT"
     )
-    return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
 class UserLimitsIn(BaseModel):

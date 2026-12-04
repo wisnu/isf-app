@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import time
 
 from fastapi import FastAPI, Request
@@ -137,19 +138,163 @@ async def build_user_public(
     }
 
 
+# ---------------------------------------------------------------------------
+# Session lifecycle (S2): absolute max-age, idle timeout, session_version, dan
+# penyegaran roles/branch per request (cache per user ≤ TTL detik).
+#
+# Key session:
+#   user_id, active_tenant_id, roles, branches, primary_branch, branch_access
+#   identity_key — kunci lookup profil identity (username / email SSO)
+#   sv           — isf_auth.users.session_version saat login
+#   iat          — epoch login (batas absolut; SessionMiddleware me-resign cookie
+#                  tiap response sehingga max_age cookie saja bersifat sliding)
+#   last_seen    — epoch request terakhir (idle timeout)
+# ---------------------------------------------------------------------------
+
+SESSION_EXPIRED_MSG = "Sesi berakhir, silakan login kembali"
+
+DEFAULT_SESSION_MAX_AGE = 8 * 3600
+DEFAULT_SESSION_IDLE_TIMEOUT = 30 * 60
+DEFAULT_PROFILE_TTL = 60
+
+# user_id → (field session hasil profil identity, epoch fetch)
+_profile_cache: dict[str, tuple[dict, float]] = {}
+
+
+def _now() -> float:
+    """Jam dinding (epoch detik). Di-monkeypatch oleh test."""
+    return time.time()
+
+
+def _setting(request: Request, name: str, default: int) -> int:
+    cfg = getattr(request.app.state, "settings", None)
+    value = getattr(cfg, name, None)
+    return int(value) if value is not None else default
+
+
+def profile_session_fields(profile: dict) -> dict:
+    """Ubah profil identity (api-python) → field session roles/branch."""
+    branches = profile.get("branches") or []
+    primary = profile.get("primary_branch") or next(
+        (b["branch_code"] for b in branches if b.get("is_primary")), None
+    )
+    return {
+        "roles": [r["role_id"] for r in profile.get("roles") or []],
+        "branches": [b["branch_code"] for b in branches],
+        "primary_branch": primary,
+        "branch_access": profile.get("branch_access", "single"),
+    }
+
+
+def invalidate_profile_cache(user_id: str | None = None) -> None:
+    """Buang cache profil (satu user, atau semua jika None)."""
+    if user_id is None:
+        _profile_cache.clear()
+    else:
+        _profile_cache.pop(user_id, None)
+
+
+def establish_session(
+    request: Request,
+    *,
+    user_id: str,
+    identity_key: str,
+    profile: dict,
+    session_version: int,
+    active_tenant_id: str | None,
+) -> dict:
+    """Mulai session baru setelah login sukses (password / Google).
+
+    Membuang state lama (anti session-fixation), menyimpan versi session, waktu
+    login, dan field profil. Return field profil (roles/branches/...)."""
+    fields = profile_session_fields(profile)
+    now = _now()
+    request.session.clear()
+    request.session.update(fields)
+    request.session["user_id"] = user_id
+    request.session["active_tenant_id"] = active_tenant_id
+    request.session["identity_key"] = identity_key
+    request.session["sv"] = int(session_version or 0)
+    request.session["iat"] = int(now)
+    request.session["last_seen"] = int(now)
+    _profile_cache[user_id] = (fields, now)
+    return fields
+
+
+def _unauthorized(request: Request, message: str) -> JSONResponse:
+    request.session.clear()
+    return JSONResponse(status_code=401, content=err("UNAUTHORIZED", message))
+
+
+async def _refresh_profile_fields(request: Request, user_id: str) -> JSONResponse | None:
+    """Segarkan roles/branch dari identity store (cache per user ≤ TTL) dan tulis
+    ulang ke session — `session_ctx` & gate menu otomatis memakai nilai terbaru."""
+    from app.services.identity_client import IdentityError, IdentityUserNotFound
+
+    ttl = _setting(request, "session_profile_ttl_seconds", DEFAULT_PROFILE_TTL)
+    now = _now()
+    cached = _profile_cache.get(user_id)
+    if cached is not None and now - cached[1] < ttl:
+        fields = cached[0]
+    else:
+        identity = getattr(request.app.state, "identity_client", None)
+        key = request.session.get("identity_key")
+        if identity is None or not key:
+            return _unauthorized(request, SESSION_EXPIRED_MSG)
+        try:
+            profile = await identity.fetch_profile(key)
+        except IdentityUserNotFound:
+            return _unauthorized(request, SESSION_EXPIRED_MSG)
+        except IdentityError:
+            # Fail-closed: tanpa profil terbaru, role lama tidak dipakai.
+            return JSONResponse(
+                status_code=503,
+                content=err("IDENTITY_UNAVAILABLE", "Identity service tidak tersedia"),
+            )
+        fields = profile_session_fields(profile)
+        _profile_cache[user_id] = (fields, now)
+    for k, v in fields.items():
+        if request.session.get(k) != v:
+            request.session[k] = v
+    return None
+
+
 async def current_user_id_or_401(request: Request) -> tuple[str | None, JSONResponse | None]:
+    """Titik tunggal validasi session untuk semua route terautentikasi.
+
+    401 bila: tidak login, user nonaktif, umur session > max_age, idle > idle
+    timeout, atau session_version berbeda (password/role/branch diubah, force
+    logout). Setelah lolos: `last_seen` diperbarui dan roles/branch disegarkan.
+    """
     user_id = request.session.get("user_id")
     if not user_id:
         return None, JSONResponse(
             status_code=401, content=err("UNAUTHORIZED", "Not authenticated")
         )
+    now = _now()
+    max_age = _setting(request, "session_max_age_seconds", DEFAULT_SESSION_MAX_AGE)
+    idle = _setting(request, "session_idle_timeout_seconds", DEFAULT_SESSION_IDLE_TIMEOUT)
+    iat = request.session.get("iat")
+    last_seen = request.session.get("last_seen")
+    if (
+        not isinstance(iat, (int, float))
+        or not isinstance(last_seen, (int, float))
+        or now - iat > max_age
+        or now - last_seen > idle
+    ):
+        return None, _unauthorized(request, SESSION_EXPIRED_MSG)
+
     db: AuthDB = request.app.state.auth_db
     user = await db.get_user_by_id(user_id)
     if not user:
-        request.session.clear()
-        return None, JSONResponse(
-            status_code=401, content=err("UNAUTHORIZED", "Session invalid")
-        )
+        return None, _unauthorized(request, "Session invalid")
+    if int(user.get("session_version") or 0) != request.session.get("sv"):
+        return None, _unauthorized(request, SESSION_EXPIRED_MSG)
+
+    error_response = await _refresh_profile_fields(request, user_id)
+    if error_response is not None:
+        return None, error_response
+    request.session["last_seen"] = int(now)
     return user_id, None
 
 
@@ -174,7 +319,7 @@ def require_menu(menu_key: str, action: str | None = None):
         if error_response is not None:
             raise AppHTTPError(
                 status_code=error_response.status_code,
-                content=err("UNAUTHORIZED", "Not authenticated"),
+                content=json.loads(error_response.body),
             )
         roles = request.session.get("roles") or []
         db: AuthDB = request.app.state.auth_db
@@ -217,7 +362,7 @@ def require_any_menu(*menu_keys: str, action: str | None = None):
         if error_response is not None:
             raise AppHTTPError(
                 status_code=error_response.status_code,
-                content=err("UNAUTHORIZED", "Not authenticated"),
+                content=json.loads(error_response.body),
             )
         roles = request.session.get("roles") or []
         db: AuthDB = request.app.state.auth_db

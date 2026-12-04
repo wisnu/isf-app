@@ -7,6 +7,7 @@ diubah saat migrasi dari aiosqlite.
 
 from __future__ import annotations
 
+from datetime import datetime
 from uuid import uuid4
 
 from app.shared.db import execute, fetch_all, fetch_one, get_pool
@@ -78,6 +79,57 @@ class AuthDB:
                 taken.add(target)
                 migrated += 1
             return migrated
+
+    async def bump_session_version(self, user_ref: str) -> int | None:
+        """Naikkan `session_version` user (by id atau username) → semua session
+        lama user tsb jadi 401. Return versi baru, None bila user tidak ada."""
+        async with get_pool().acquire() as conn:
+            return await conn.fetchval(
+                """
+                UPDATE isf_auth.users
+                SET session_version = session_version + 1
+                WHERE id = $1 OR username = $2
+                RETURNING session_version
+                """,
+                user_ref, normalize_username(user_ref),
+            )
+
+    # --- login rate limit (S4) --------------------------------------------
+
+    async def count_login_failures(self, username: str, ip: str, since: datetime) -> int:
+        async with get_pool().acquire() as conn:
+            n = await conn.fetchval(
+                """
+                SELECT COUNT(*) FROM isf_auth.login_failure
+                WHERE username = $1 AND ip = $2 AND failed_at > $3
+                """,
+                username, ip, since,
+            )
+            return int(n or 0)
+
+    async def record_login_failure(
+        self, username: str, ip: str, at: datetime, prune_before: datetime
+    ) -> None:
+        async with get_pool().acquire() as conn:
+            async with conn.transaction():
+                # Buang baris kadaluarsa supaya tabel tetap kecil.
+                await conn.execute(
+                    "DELETE FROM isf_auth.login_failure WHERE failed_at < $1",
+                    prune_before,
+                )
+                await conn.execute(
+                    """
+                    INSERT INTO isf_auth.login_failure (username, ip, failed_at)
+                    VALUES ($1, $2, $3)
+                    """,
+                    username, ip, at,
+                )
+
+    async def clear_login_failures(self, username: str, ip: str) -> None:
+        await execute(
+            "DELETE FROM isf_auth.login_failure WHERE username = $1 AND ip = $2",
+            username, ip,
+        )
 
     # --- credentials -----------------------------------------------------
 

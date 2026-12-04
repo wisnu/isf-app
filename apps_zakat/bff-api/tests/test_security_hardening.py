@@ -19,6 +19,7 @@ from app.services import auth as auth_mod
 from app.services.auth import (
     AppHTTPError,
     action_for_method,
+    establish_session,
     invalidate_menu_cache,
     menus_allow,
     register_exception_handlers,
@@ -67,12 +68,49 @@ def test_require_menu_rejects_invalid_action():
 class _FakeDB:
     def __init__(self, menus: list[dict]):
         self.menus = menus
+        self.session_version = 0
 
     async def get_user_by_id(self, user_id):
-        return {"id": user_id, "username": user_id}
+        return {"id": user_id, "username": user_id, "session_version": self.session_version}
 
     async def get_menus_by_roles(self, roles):
         return self.menus
+
+
+class _FakeIdentity:
+    """Profil identity palsu yang dibangun dari dict gaya session (mutable)."""
+
+    def __init__(self, session: dict | None = None):
+        self.session = dict(session or {})
+
+    def profile(self) -> dict:
+        s = self.session
+        primary = s.get("primary_branch")
+        branches = s.get("branches") or ([primary] if primary else [])
+        return {
+            "roles": [{"role_id": r} for r in s.get("roles") or []],
+            "branches": [{"branch_code": b, "is_primary": b == primary} for b in branches],
+            "primary_branch": primary,
+            "branch_access": s.get("branch_access", "single"),
+            "menus": [],
+        }
+
+    async def fetch_profile(self, key):
+        return self.profile()
+
+
+def _fake_login(request: Request, session: dict) -> None:
+    """Login palsu lewat jalur produksi (`establish_session`) + identity palsu."""
+    ident = _FakeIdentity(session)
+    request.app.state.identity_client = ident
+    establish_session(
+        request,
+        user_id=session["user_id"],
+        identity_key=session["user_id"],
+        profile=ident.profile(),
+        session_version=request.app.state.auth_db.session_version,
+        active_tenant_id=session.get("active_tenant_id"),
+    )
 
 
 def _make_app(menus: list[dict]) -> FastAPI:
@@ -84,9 +122,7 @@ def _make_app(menus: list[dict]) -> FastAPI:
 
     @app.post("/login")
     async def _login(request: Request):
-        body = await request.json()
-        request.session.clear()
-        request.session.update(body)
+        _fake_login(request, await request.json())
         return {"ok": True}
 
     gate = require_menu("m.x")
@@ -125,8 +161,10 @@ def _make_app(menus: list[dict]) -> FastAPI:
 @pytest.fixture(autouse=True)
 def _clear_cache():
     invalidate_menu_cache()
+    auth_mod.invalidate_profile_cache()
     yield
     invalidate_menu_cache()
+    auth_mod.invalidate_profile_cache()
 
 
 def _client(actions: list[str]) -> TestClient:
@@ -282,8 +320,7 @@ def _full_client(menus: list[dict], session: dict) -> TestClient:
     app.state.audit = None
 
     async def _login(request: Request):
-        request.session.clear()
-        request.session.update(session)
+        _fake_login(request, session)
         return {"ok": True}
 
     app.add_api_route("/__test_login", _login, methods=["POST"])

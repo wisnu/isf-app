@@ -42,7 +42,8 @@ CREATE TABLE isf_auth.users (
     username      VARCHAR(120) UNIQUE NOT NULL,
     display_name  VARCHAR(200) NOT NULL,
     status        VARCHAR(20)  NOT NULL DEFAULT 'active',
-    created_at    TIMESTAMPTZ  NOT NULL DEFAULT NOW()
+    created_at    TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
+    session_version INTEGER    NOT NULL DEFAULT 0
 );
 CREATE TABLE isf_auth.user_credentials (
     user_id        VARCHAR(20)  PRIMARY KEY REFERENCES isf_auth.users(id) ON DELETE CASCADE,
@@ -81,6 +82,14 @@ CREATE TABLE isf_auth.audit_log (
 );
 CREATE INDEX idx_audit_user_ts  ON isf_auth.audit_log(user_id, ts);
 CREATE INDEX idx_audit_event_ts ON isf_auth.audit_log(event, ts);
+-- infra/db/migrations/isf_auth/add-session-version-and-login-failure.sql
+CREATE TABLE isf_auth.login_failure (
+    id         BIGSERIAL    PRIMARY KEY,
+    username   VARCHAR(255) NOT NULL,
+    ip         VARCHAR(64)  NOT NULL DEFAULT '',
+    failed_at  TIMESTAMPTZ  NOT NULL DEFAULT NOW()
+);
+CREATE INDEX idx_login_failure_key_ts ON isf_auth.login_failure(username, ip, failed_at);
 """
 
 
@@ -115,6 +124,18 @@ async def _bootstrap_test_db() -> str:
     return test_dsn
 
 
+@pytest.fixture(autouse=True)
+def _reset_auth_caches():
+    """Cache menu & profil bersifat global per proses — jangan bocor antar test."""
+    from app.services.auth import invalidate_menu_cache, invalidate_profile_cache
+
+    invalidate_menu_cache()
+    invalidate_profile_cache()
+    yield
+    invalidate_menu_cache()
+    invalidate_profile_cache()
+
+
 @pytest.fixture(scope="session")
 def isf_auth_test_dsn() -> str:
     loop = asyncio.new_event_loop()
@@ -128,7 +149,8 @@ async def _truncate_all(dsn: str) -> None:
     conn = await asyncpg.connect(dsn)
     try:
         await conn.execute(
-            "TRUNCATE isf_auth.users, isf_auth.tenants, isf_auth.audit_log "
+            "TRUNCATE isf_auth.users, isf_auth.tenants, isf_auth.audit_log, "
+            "isf_auth.login_failure "
             "RESTART IDENTITY CASCADE"
         )
     finally:

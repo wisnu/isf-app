@@ -44,20 +44,29 @@
 
 Scope: `apps_{zakat,wakaf}/bff-api/app/`
 
-- [ ] **S2a** Set `max_age` session (usul 8 jam) di `SessionMiddleware` (`app/main.py`), dikonfigurasi via env.
+- [x] **S2a** Set `max_age` session (usul 8 jam) di `SessionMiddleware` (`app/main.py`), dikonfigurasi via env.
       *Selesai bila*: cookie punya `Max-Age`; test memverifikasi.
-- [ ] **S2b** Idle timeout: simpan `last_seen` di session, tolak (401) bila idle > N menit (usul 30), perbarui per request.
-- [ ] **S2c** Roles dibaca ulang dari auth DB per request (lewat cache singkat ≤ 60 dtk), bukan dari cookie,
+- [x] **S2b** Idle timeout: simpan `last_seen` di session, tolak (401) bila idle > N menit (usul 30), perbarui per request.
+- [x] **S2c** Roles dibaca ulang dari auth DB per request (lewat cache singkat ≤ 60 dtk), bukan dari cookie,
       sehingga pencabutan role/branch berlaku tanpa logout. Termasuk `branch_access` & `primary_branch`.
       *Selesai bila*: test mencabut role di DB → request berikutnya (setelah TTL) 403.
-- [ ] **S2d** Session versioning: kolom/nilai `session_version` per user di `isf_auth.users`; naik saat
+- [x] **S2d** Session versioning: kolom/nilai `session_version` per user di `isf_auth.users`; naik saat
       password diubah, role diubah, atau admin klik "force logout"; session dengan versi lama → 401.
       (Butuh migrasi `infra/db/migrations/` — koordinasikan dengan `nuwis-db-migrator`.)
-- [ ] **S4** Rate limit login: maksimal 5 gagal per username + IP per 15 menit → 429 dengan pesan Indonesia;
+- [x] **S4** Rate limit login: maksimal 5 gagal per username + IP per 15 menit → 429 dengan pesan Indonesia;
       catat `login_rate_limited` di audit. Penyimpanan: tabel `isf_auth` atau in-memory per proses (pilih
       dan tulis alasannya). Berlaku juga untuk callback Google.
-- [ ] **S12** Hapus/mask email dari payload audit login Google.
-- [ ] Wakaf: `session.clear()` di login password (`apps_wakaf/bff-api/app/modules/core/auth.py`).
+- [x] **S12** Hapus/mask email dari payload audit login Google.
+- [x] Wakaf: `session.clear()` di login password (`apps_wakaf/bff-api/app/modules/core/auth.py`).
+- Catatan implementasi (branch `fix/fase1-session`):
+  - Titik tunggal: `services/auth.py:current_user_id_or_401` (dipakai `require_menu`/`require_any_menu`
+    dan route core) — cek `iat` (absolut), `last_seen` (idle), `session_version`, lalu segarkan
+    roles/branch dari **identity store api-python** (sumber roles = `enterprise.*`, bukan auth DB) dengan
+    cache per user `SESSION_PROFILE_TTL_SECONDS` (60) dan tulis ulang ke `request.session`.
+  - Migrasi `infra/db/migrations/isf_auth/add-session-version-and-login-failure.sql` (sudah diterapkan
+    ke `isf_auth_zakat` & `isf_auth_wakaf` dev; **prod belum**). Endpoint baru
+    `POST /api/appadmin/users/{id}/force-logout` (menu `appadmin.users.edit`, aksi `edit`); tombol FE belum.
+  - S4 memakai tabel `isf_auth.login_failure` (konsisten lintas worker/container, tahan restart).
 
 ## Fase 2 — Scoping branch untuk route `/{id}` · S1, S16
 
