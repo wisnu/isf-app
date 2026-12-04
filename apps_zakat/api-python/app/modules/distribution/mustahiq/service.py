@@ -28,7 +28,10 @@ def _parse_date(val) -> str | None:
 
 
 def _build_search_where(
-    mustahiq_type: str, search: str | None, scope_branch: str | None = None
+    mustahiq_type: str,
+    search: str | None,
+    scope_branch: str | None = None,
+    criteria: str = 'all',
 ) -> tuple[str, list]:
     conds = ['m.mustahiqtype = $1']
     params: list = [mustahiq_type]
@@ -40,17 +43,52 @@ def _build_search_where(
         conds.append(f'c.branchcode = ${len(params)}')
 
     if search and search.strip():
-        p = f'%{search.strip().lower()}%'
-        params.append(p)
-        idx = len(params)
-        conds.append(
-            f'(LOWER(COALESCE(c.customername, \'\')) LIKE ${idx}'
-            f' OR LOWER(COALESCE(c.customerno, \'\')) LIKE ${idx}'
-            f' OR LOWER(COALESCE(c.addressstreet, \'\')) LIKE ${idx}'
-            f' OR LOWER(COALESCE(c.phonenumber, \'\')) LIKE ${idx})'
-        )
+        term = search.strip()
+        if criteria == 'id':
+            # Legacy kriteria 'I': ID mustahiq persis. Non-angka → tidak ada hasil.
+            if term.isdigit():
+                params.append(int(term))
+                conds.append(f'm.mustahiqid = ${len(params)}')
+            else:
+                conds.append('FALSE')
+        else:
+            exprs = _SEARCH_EXPRS[mustahiq_type].get(criteria)
+            if exprs is None:
+                raise ValueError(f'Kriteria pencarian tidak dikenal: {criteria}')
+            params.append(f'%{term.lower()}%')
+            idx = len(params)
+            conds.append(
+                '(' + ' OR '.join(f"LOWER(COALESCE({e}, '')) LIKE ${idx}" for e in exprs) + ')'
+            )
 
     return 'WHERE ' + ' AND '.join(conds), params
+
+
+# Ekspresi kolom per kriteria pencarian (allowlist — tidak pernah dari input user).
+# Kolom CP (cc/mc) hanya valid untuk query corporate yang LEFT JOIN customercorporate cc
+# dan mustahiqcorporate mc.
+_CP_NAME = 'COALESCE(cc.cpname, mc.cpname)'
+_CP_PHONES = (
+    'COALESCE(cc.cpmobilenumber, mc.cpmobilenumber)',
+    'COALESCE(cc.cpphonenumber, mc.cpphonenumber)',
+)
+_BASE_ALL = ('c.customername', 'c.customerno', 'c.addressstreet', 'c.phonenumber')
+_SEARCH_EXPRS: dict[str, dict[str, tuple[str, ...]]] = {
+    'MC': {
+        'all': _BASE_ALL + ('c.addresscity', _CP_NAME),
+        'name': ('c.customername',),
+        'address': ('c.addressstreet',),
+        'city': ('c.addresscity',),
+        'cp_name': (_CP_NAME,),
+        'cp_phone': _CP_PHONES,
+    },
+    'MP': {'all': _BASE_ALL},
+}
+
+_CORPORATE_JOINS = """
+        JOIN program.customer c ON c.customerid = m.customerid
+        LEFT JOIN program.customercorporate cc ON cc.customerid = m.customerid
+        LEFT JOIN program.mustahiqcorporate mc ON mc.mustahiqid = m.mustahiqid"""
 
 
 # ── Bank accounts ─────────────────────────────────────────────────────────────
@@ -128,16 +166,17 @@ async def list_corporate(
     page: int = 1,
     page_size: int = 25,
     scope_branch: str | None = None,
+    criteria: str = 'all',
 ) -> MustahiqList:
     page = max(1, page)
     page_size = max(1, min(500, page_size))
-    where, params = _build_search_where('MC', search, scope_branch)
+    where, params = _build_search_where('MC', search, scope_branch, criteria)
 
     count_row = await fetch_one(
         f"""
         SELECT CAST(COUNT(DISTINCT m.mustahiqid) AS INTEGER) AS c
         FROM program.mustahiq m
-        JOIN program.customer c ON c.customerid = m.customerid
+        {_CORPORATE_JOINS}
         {where}
         """,
         *params,
@@ -153,10 +192,13 @@ async def list_corporate(
             c.customerno   AS no_mustahiq,
             c.customername AS name,
             c.addressstreet AS address,
+            c.addresscity  AS city,
             c.phonenumber  AS phone_number,
+            COALESCE(cc.cpname, mc.cpname)                 AS cp_name,
+            COALESCE(cc.cpmobilenumber, mc.cpmobilenumber) AS cp_mobile_number,
             c.customerstatus AS status
         FROM program.mustahiq m
-        JOIN program.customer c ON c.customerid = m.customerid
+        {_CORPORATE_JOINS}
         {where}
         ORDER BY m.mustahiqid
         LIMIT ${lp} OFFSET ${op}
@@ -172,7 +214,10 @@ async def list_corporate(
                 no_mustahiq=r['no_mustahiq'],
                 name=r['name'],
                 address=r['address'],
+                city=r.get('city'),
                 phone_number=r['phone_number'],
+                cp_name=r.get('cp_name'),
+                cp_mobile_number=r.get('cp_mobile_number'),
                 status=r['status'],
             )
             for r in page_rows
@@ -698,6 +743,51 @@ async def update_personal(mustahiq_id: int, body: CreateUpdatePersonalBody) -> N
 
 # ── Delete ────────────────────────────────────────────────────────────────────
 
+# ── Delete guard ──────────────────────────────────────────────────────────────
+
+# Padanan legacy `CheckForDelete()`: mustahiq yang sudah dipakai tidak boleh dihapus.
+# Tidak ada FK di DB, jadi dicek manual. Nama tabel = konstanta (bukan input user).
+_MUSTAHIQ_REFERENCES: tuple[tuple[str, str], ...] = (
+    ('transaction.accounttransactionitem', 'transaksi keuangan'),
+    ('program.proposal', 'proposal'),
+    ('program.mustahiqproduct', 'program penyaluran'),
+    ('program.financingaccount', 'rekening pembiayaan'),
+    ('program.mustahiqliabilityaccount', 'rekening kewajiban'),
+    ('program.visit', 'kunjungan'),
+    ('program.companionvisit', 'kunjungan pendamping'),
+    ('program.mustahiqqurban', 'qurban'),
+    ('program.mustahiqaqh', 'aqiqah'),
+    ('program.aqhpropose', 'pengajuan aqiqah'),
+    ('program.mustahiqproject', 'proyek'),
+    ('program.mustahiqappraisal', 'penilaian mustahiq'),
+    ('program.activityappraisal', 'penilaian kegiatan'),
+    ('program.activityappraisalitemtemplate', 'template penilaian kegiatan'),
+    ('program.agenda', 'agenda'),
+    ('program.eventplanattendance', 'kehadiran kegiatan'),
+    ('program.itemuploadedstatement', 'data upload'),
+    ('program.mustahiqkum3', 'KUM3'),
+)
+
+
+async def _find_references(conn, mustahiq_id: int) -> list[str]:
+    """Label tabel yang masih mereferensikan `mustahiq_id` (tabel yang tidak ada dilewati)."""
+    existing = await conn.fetch(
+        'SELECT t FROM unnest($1::text[]) AS t WHERE to_regclass(t) IS NOT NULL',
+        [t for t, _ in _MUSTAHIQ_REFERENCES],
+    )
+    present = {r['t'] for r in existing}
+    checks = [(t, label) for t, label in _MUSTAHIQ_REFERENCES if t in present]
+    if not checks:
+        return []
+    sql = ' UNION ALL '.join(
+        f"SELECT CAST('{label}' AS TEXT) AS label "
+        f'WHERE EXISTS (SELECT 1 FROM {table} WHERE mustahiqid = $1)'
+        for table, label in checks
+    )
+    rows = await conn.fetch(sql, mustahiq_id)
+    return [r['label'] for r in rows]
+
+
 async def delete_mustahiq(mustahiq_id: int, mustahiq_type: str) -> None:
     row = await fetch_one(
         'SELECT customerid FROM program.mustahiq WHERE mustahiqid = $1 AND mustahiqtype = $2',
@@ -710,6 +800,18 @@ async def delete_mustahiq(mustahiq_id: int, mustahiq_type: str) -> None:
     customer_id = row['customerid']
     async with get_pool().acquire() as conn:
         async with conn.transaction():
+            # Kunci baris mustahiq agar cek referensi + hapus konsisten.
+            await conn.execute(
+                'SELECT 1 FROM program.mustahiq WHERE mustahiqid = $1 FOR UPDATE', mustahiq_id
+            )
+            used_in = await _find_references(conn, mustahiq_id)
+            if used_in:
+                raise ValueError(
+                    'Mustahiq tidak dapat dihapus karena sudah digunakan pada: '
+                    + ', '.join(used_in)
+                    + '. Nonaktifkan mustahiq sebagai gantinya.'
+                )
+
             existing_ba = await conn.fetch(
                 'SELECT bankaccountid FROM program.mustahiqbankaccount WHERE mustahiqid = $1',
                 mustahiq_id,

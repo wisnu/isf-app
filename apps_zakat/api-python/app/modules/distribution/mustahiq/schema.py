@@ -18,6 +18,10 @@ class MustahiqRow(BaseModel):
     address: str | None
     phone_number: str | None
     status: str | None
+    # Hanya terisi untuk list corporate (Mustahiq Lembaga).
+    city: str | None = None
+    cp_name: str | None = None
+    cp_mobile_number: str | None = None
 
 
 class Pagination(BaseModel):

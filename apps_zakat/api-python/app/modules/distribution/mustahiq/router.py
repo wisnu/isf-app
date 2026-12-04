@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from typing import Literal
+
 from fastapi import APIRouter, HTTPException, Query
 from fastapi.responses import JSONResponse
 
@@ -55,16 +57,22 @@ async def get_lookup_banks():
 
 # ── Corporate ─────────────────────────────────────────────────────────────────
 
+CorporateCriteria = Literal['all', 'id', 'name', 'address', 'city', 'cp_name', 'cp_phone']
+
+
 @router.get('/corporate')
 async def list_corporate_endpoint(
     search: str | None = Query(default=None, max_length=100),
+    criteria: CorporateCriteria = Query(default='all'),
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=25, ge=1, le=500),
     scope_branch: ScopeBranch = None,
 ):
     if not await ping():
         return JSONResponse(status_code=503, content=err('DB_UNAVAILABLE', 'Database not ready'))
-    result = await list_corporate(search=search, page=page, page_size=page_size, scope_branch=scope_branch)
+    result = await list_corporate(
+        search=search, criteria=criteria, page=page, page_size=page_size, scope_branch=scope_branch
+    )
     return ok(result.model_dump())
 
 

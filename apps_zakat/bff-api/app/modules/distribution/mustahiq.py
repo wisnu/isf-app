@@ -23,13 +23,14 @@ async def list_corporate(
     request: Request,
     _: str = Depends(require_menu(_CORP_MENU)),
     search: str | None = Query(default=None),
+    criteria: str = Query(default="all", pattern="^(all|id|name|address|city|cp_name|cp_phone)$"),
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=25, ge=1, le=500),
 ):
     _, err_resp = await current_user_id_or_401(request)
     if err_resp:
         return err_resp
-    params: dict = {**branch_scope(request), "page": page, "page_size": page_size}
+    params: dict = {**branch_scope(request), "page": page, "page_size": page_size, "criteria": criteria}
     if search:
         params["search"] = search
     downstream = await get_api_python("/api/distribution/mustahiq/corporate", params=params)
