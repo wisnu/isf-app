@@ -18,6 +18,8 @@ export const fundraisingMenu: DomainConfig = {
         { label: 'Data Donatur Individu', to: '/fundraising/donors/individual', menu_key: 'fundraising.donor.individual' },
         { label: 'Konfirmasi Donasi', to: '/fundraising/donation-confirm', menu_key: 'fundraising.donation.confirm' },
         { label: 'Cetak Bukti Setor Zakat', to: '/fundraising/bsz', menu_key: 'fundraising.donation.bsz' },
+        // [FUND-MIGRATION 009]
+        { label: 'Target Penghimpunan', to: '/fundraising/targets/collection', menu_key: 'fundraising.target.collection' },
         // FUND-MIGRATION 010
         { label: 'Histori Transaksi Donatur', to: '/fundraising/donors/history', menu_key: 'fundraising.donor.history' },
         { label: 'Non Aktivasi Donatur', to: '/fundraising/donors/inactivation', menu_key: 'fundraising.donor.inactivation' },

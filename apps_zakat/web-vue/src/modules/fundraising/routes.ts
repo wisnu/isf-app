@@ -39,6 +39,19 @@ export const fundraisingRoutes: RouteRecordRaw[] = [
     component: () => import('@/modules/fundraising/views/donor/IndividualDonorFormView.vue'),
     meta: { domain: 'fundraising', menu_key: 'fundraising.donor.individual' },
   },
+  // ── [FUND-MIGRATION 009] Target Penghimpunan ────────────────────────────────
+  {
+    path: '/fundraising/targets/collection',
+    name: 'fundraising-collection-target-list',
+    component: () => import('@/modules/fundraising/views/target/CollectionTargetListPage.vue'),
+    meta: { domain: 'fundraising', menu_key: 'fundraising.target.collection' },
+  },
+  {
+    path: '/fundraising/targets/collection/:periodId(\\d+)',
+    name: 'fundraising-collection-target-detail',
+    component: () => import('@/modules/fundraising/views/target/CollectionTargetDetailPage.vue'),
+    meta: { domain: 'fundraising', menu_key: 'fundraising.target.collection' },
+  },
   // ── Konfirmasi Transaksi Donasi ─────────────────────────────────────
   {
     path: '/fundraising/donation-confirm',
