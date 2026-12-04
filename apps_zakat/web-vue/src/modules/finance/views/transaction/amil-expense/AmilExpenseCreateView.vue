@@ -8,6 +8,7 @@ import AmountInput from '@/shared/components/AmountInput.vue'
 import BranchSelect from '@/shared/components/BranchSelect.vue'
 import Button from '@/shared/components/Button.vue'
 import DateField from '@/shared/components/DateField.vue'
+import Input from '@/shared/components/Input.vue'
 import SearchSelect from '@/shared/components/SearchSelect.vue'
 import { api } from '@/shared/api/client'
 import { useToast } from '@/shared/composables/useToast'
@@ -459,10 +460,9 @@ onMounted(() => {
 
               <div>
                 <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">No. Kwitansi</label>
-                <input
+                <Input
                   v-model="formReferenceNo"
                   placeholder="Opsional"
-                  class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
             </template>
@@ -485,21 +485,19 @@ onMounted(() => {
 
               <div>
                 <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">No. Cek / Referensi</label>
-                <input
+                <Input
                   v-model="formReferenceNo"
                   placeholder="Opsional"
-                  class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
 
               <div>
                 <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Nilai Kurs</label>
-                <input
+                <Input
                   v-model.number="formRate"
                   type="number"
                   step="0.0001"
                   placeholder="1.0"
-                  class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
             </template>
@@ -510,25 +508,23 @@ onMounted(() => {
                 v-model="formDescription"
                 placeholder="Opsional"
                 rows="2"
-                class="w-full border border-border rounded px-3 py-1.5 text-sm text-foreground placeholder:text-subtle focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-y min-h-[56px]"
+                class="w-full rounded-md border border-border-strong bg-surface px-3 py-2 text-sm text-foreground placeholder:text-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary resize-y min-h-[56px]"
               />
             </div>
 
             <div>
               <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Dibayarkan Kepada</label>
-              <input
+              <Input
                 v-model="formPaidTo"
                 placeholder="Opsional"
-                class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
 
             <div>
               <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Diterima Dari</label>
-              <input
+              <Input
                 v-model="formReceivedFrom"
                 placeholder="Default: Username Anda"
-                class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
           </div>
@@ -629,10 +625,10 @@ onMounted(() => {
                   </div>
                 </td>
                 <td class="px-3 py-1.5">
-                  <input
+                  <Input
+                    size="sm"
                     v-model="item.description"
                     placeholder="Deskripsi item"
-                    class="w-full rounded border border-border px-2 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
                   />
                 </td>
                 <td class="px-3 py-1.5">
@@ -666,13 +662,13 @@ onMounted(() => {
                   />
                 </td>
                 <td class="px-3 py-1.5 text-center">
-                  <button
+                  <button aria-label="Hapus baris"
                     v-if="formItems.length > 1"
                     class="rounded p-1 text-red-500 hover:bg-red-50 dark:hover:bg-red-500/15"
                     title="Hapus baris"
                     @click="removeItem(idx)"
                   >
-                    <Trash2 class="h-3.5 w-3.5" />
+                    <Trash2 aria-hidden="true" class="h-3.5 w-3.5" />
                   </button>
                 </td>
               </tr>

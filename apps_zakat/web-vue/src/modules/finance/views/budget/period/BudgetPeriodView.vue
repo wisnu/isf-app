@@ -1,11 +1,14 @@
 <script setup lang="ts">
 import { Plus, X } from 'lucide-vue-next'
-import { onMounted, reactive, ref, shallowRef } from 'vue'
+import { onMounted, reactive, ref, shallowRef, useId } from 'vue'
 
 import Button from '@/shared/components/Button.vue'
+import Input from '@/shared/components/Input.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
 import { api, ApiError } from '@/shared/api/client'
 import { useToast } from '@/shared/composables/useToast'
+
+const dialogTitleId1 = useId()
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -143,21 +146,21 @@ onMounted(loadPeriods)
         class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
         @click.self="closeModal"
       >
-        <div class="w-full max-w-sm rounded-xl border border-border bg-surface shadow-xl flex flex-col">
+        <div role="dialog" aria-modal="true" :aria-labelledby="dialogTitleId1" class="w-full max-w-sm rounded-xl border border-border bg-surface shadow-xl flex flex-col">
           <!-- Header -->
           <div class="flex items-center justify-between border-b border-border px-6 py-4">
             <div>
-              <h2 class="text-base font-semibold">Tambah Periode Baru</h2>
+              <h2 :id="dialogTitleId1" class="text-base font-semibold">Tambah Periode Baru</h2>
               <p class="text-xs mt-0.5 text-muted">
                 Akan otomatis membuat 12 bulan untuk tahun tersebut
               </p>
             </div>
-            <button
+            <button aria-label="Tutup"
               type="button"
               class="rounded-lg p-1.5 text-muted hover:bg-background transition-colors"
               @click="closeModal"
             >
-              <X class="w-4 h-4" />
+              <X aria-hidden="true" class="w-4 h-4" />
             </button>
           </div>
 
@@ -167,13 +170,13 @@ onMounted(loadPeriods)
               <label class="mb-1.5 block text-sm font-medium">
                 Tahun <span class="text-red-500">*</span>
               </label>
-              <input
+              <Input
                 v-model.number="form.period_year"
                 type="number"
                 min="2000"
                 max="2099"
                 placeholder="mis. 2025"
-                class="h-9 w-full rounded-lg border border-border px-2.5 text-sm tabular-nums focus:outline-none focus:ring-1 focus:ring-primary"
+                class="tabular-nums"
               />
             </div>
           </div>

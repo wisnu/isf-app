@@ -184,7 +184,7 @@ onMounted(async () => {
 
     <Alert v-if="errorMsg" variant="destructive" class="text-sm">{{ errorMsg }}</Alert>
 
-    <div v-if="data?.capped" class="flex items-center gap-2 text-sm rounded-lg border border-amber-300 bg-amber-50 text-amber-800 px-3 py-2 dark:bg-amber-900/20 dark:text-amber-300">
+    <div v-if="data?.capped" class="flex items-center gap-2 text-sm rounded-lg border border-amber-300 dark:border-amber-500/30 bg-amber-50 text-amber-800 px-3 py-2 dark:bg-amber-900/20 dark:text-amber-300">
       <AlertTriangle class="w-4 h-4 shrink-0" />
       Hasil {{ data.total.toLocaleString('id-ID') }} baris melebihi batas export (50.000). Persempit rentang tanggal atau pilih satu cabang sebelum export.
     </div>
@@ -199,7 +199,7 @@ onMounted(async () => {
       </div>
       <div v-else-if="data" class="overflow-x-auto">
         <table class="w-full text-sm">
-          <thead class="text-[10px] text-muted uppercase tracking-widest border-b border-border bg-background/50">
+          <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border bg-background/50">
             <tr>
               <th class="text-left px-3 py-2 font-semibold">Tanggal</th>
               <th class="text-left px-3 py-2 font-semibold">No. Transaksi</th>
@@ -214,18 +214,18 @@ onMounted(async () => {
           <tbody>
             <tr v-for="(r, i) in data.rows" :key="i" class="border-b border-border/40 hover:bg-muted/5">
               <td class="px-3 py-1.5 whitespace-nowrap tabular-nums">{{ r.journal_date }}</td>
-              <td class="px-3 py-1.5 font-mono text-[11px] whitespace-nowrap">{{ r.transactionno || '—' }}</td>
+              <td class="px-3 py-1.5 font-mono text-xs whitespace-nowrap">{{ r.transactionno || '—' }}</td>
               <td class="px-3 py-1.5">
-                <span class="font-mono text-[11px] text-muted">{{ r.account_code }}</span>
+                <span class="font-mono text-xs text-muted">{{ r.account_code }}</span>
                 <span class="ml-1">{{ r.account_name }}</span>
               </td>
-              <td class="px-3 py-1.5 text-[11px] text-muted">
+              <td class="px-3 py-1.5 text-xs text-muted">
                 {{ [r.subaccountcode, r.subaccountname].filter(Boolean).join(' - ') || '—' }}
               </td>
               <td class="px-3 py-1.5 max-w-[24rem] truncate" :title="r.description ?? ''">{{ r.description }}</td>
               <td class="px-3 py-1.5 text-right tabular-nums">{{ fmt(r.debit_ekuiv) }}</td>
               <td class="px-3 py-1.5 text-right tabular-nums">{{ fmt(r.credit_ekuiv) }}</td>
-              <td class="px-3 py-1.5 text-[11px]">{{ r.inputer || '—' }}</td>
+              <td class="px-3 py-1.5 text-xs">{{ r.inputer || '—' }}</td>
             </tr>
           </tbody>
         </table>
@@ -233,12 +233,12 @@ onMounted(async () => {
 
       <!-- Pagination -->
       <div v-if="data && data.total > 0" class="px-4 py-2 border-t border-border flex items-center justify-between gap-2 flex-wrap">
-        <p class="text-[11px] text-muted tabular-nums">
+        <p class="text-xs text-muted tabular-nums">
           Hal {{ data.page }} / {{ totalPages }} · total {{ data.total.toLocaleString('id-ID') }} baris
         </p>
         <div class="flex items-center gap-1">
           <button :disabled="page <= 1 || loading" class="p-1 rounded-md border border-border text-muted disabled:opacity-30 hover:bg-background" @click="goto(page - 1)"><ChevronLeft class="w-3.5 h-3.5" /></button>
-          <span class="text-[11px] px-2.5 py-0.5 rounded-md bg-background border border-border tabular-nums">{{ page }}</span>
+          <span class="text-xs px-2.5 py-0.5 rounded-md bg-background border border-border tabular-nums">{{ page }}</span>
           <button :disabled="page >= totalPages || loading" class="p-1 rounded-md border border-border text-muted disabled:opacity-30 hover:bg-background" @click="goto(page + 1)"><ChevronRight class="w-3.5 h-3.5" /></button>
         </div>
       </div>

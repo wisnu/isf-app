@@ -310,14 +310,14 @@ onMounted(async () => {
       subtitle="Kelola akun pengguna, role, dan akses cabang"
     />
 
-    <div v-if="errorMsg" class="rounded border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+    <div v-if="errorMsg" class="rounded border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/15 px-4 py-3 text-sm text-red-700 dark:text-red-300">
       {{ errorMsg }}
     </div>
 
     <!-- Table container -->
-    <div class="rounded border border-border overflow-hidden bg-white">
+    <div class="rounded border border-border overflow-hidden bg-surface">
       <!-- Toolbar -->
-      <div class="flex flex-wrap items-center gap-2 rounded-t border-b border-border bg-white px-4 py-3">
+      <div class="flex flex-wrap items-center gap-2 rounded-t border-b border-border bg-surface px-4 py-3">
         <div class="relative flex-1 min-w-[180px]">
           <Search class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted" />
           <input
@@ -348,8 +348,8 @@ onMounted(async () => {
       </div>
 
       <!-- Pagination bar -->
-      <div class="flex items-center justify-between border-b border-border bg-white px-4 py-2">
-        <span class="text-[11px] text-muted tabular-nums">
+      <div class="flex items-center justify-between border-b border-border bg-surface px-4 py-2">
+        <span class="text-xs text-muted tabular-nums">
           <template v-if="loading">Memuat...</template>
           <template v-else-if="totalRec > 0">
             {{ (page - 1) * pageSize + 1 }}–{{ Math.min(page * pageSize, totalRec) }} dari {{ totalRec }} user
@@ -371,7 +371,7 @@ onMounted(async () => {
       <!-- Table -->
       <div class="overflow-x-auto">
         <table class="w-full text-sm">
-          <thead class="text-[10px] text-muted uppercase tracking-widest border-b border-border bg-surface-50">
+          <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border bg-surface-50">
             <tr>
               <th class="px-4 py-2 text-left font-medium">ID User</th>
               <th class="px-4 py-2 text-left font-medium">Nama</th>
@@ -401,22 +401,22 @@ onMounted(async () => {
                   <span
                     v-for="rid in row.role_ids.slice(0, 3)"
                     :key="rid"
-                    class="inline-flex items-center rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-medium text-blue-700"
+                    class="inline-flex items-center rounded-full bg-blue-50 dark:bg-blue-500/15 px-2 py-0.5 text-2xs font-medium text-blue-700 dark:text-blue-300"
                   >{{ rid }}</span>
                   <span
                     v-if="row.role_ids.length > 3"
-                    class="inline-flex items-center rounded-full bg-surface-100 px-2 py-0.5 text-[10px] text-muted"
+                    class="inline-flex items-center rounded-full bg-surface-100 px-2 py-0.5 text-2xs text-muted"
                   >+{{ row.role_ids.length - 3 }}</span>
-                  <span v-if="row.role_ids.length === 0" class="text-[11px] text-muted">—</span>
+                  <span v-if="row.role_ids.length === 0" class="text-xs text-muted">—</span>
                 </div>
               </td>
               <td class="px-4 py-2 font-mono text-xs">{{ row.primary_branch ?? '—' }}</td>
               <td class="px-4 py-2">
                 <span
                   :class="row.branch_access === 'all'
-                    ? 'bg-teal-50 text-teal-700'
+                    ? 'bg-teal-50 dark:bg-teal-500/15 text-teal-700 dark:text-teal-300'
                     : 'bg-surface-100 text-muted'"
-                  class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium"
+                  class="inline-flex items-center rounded-full px-2 py-0.5 text-2xs font-medium"
                 >
                   {{ row.branch_access === 'all' ? 'Seluruh' : 'Tunggal' }}
                 </span>
@@ -424,12 +424,12 @@ onMounted(async () => {
               <td class="px-4 py-2">
                 <span
                   :class="row.status === 'active'
-                    ? 'bg-green-50 text-green-700'
-                    : 'bg-red-50 text-red-600'"
-                  class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium"
+                    ? 'bg-green-50 dark:bg-green-500/15 text-green-700 dark:text-green-300'
+                    : 'bg-red-50 dark:bg-red-500/15 text-red-600 dark:text-red-400'"
+                  class="inline-flex items-center rounded-full px-2 py-0.5 text-2xs font-medium"
                 >
                   {{ row.status === 'active' ? 'Aktif' : 'Tidak Aktif' }}
-                  <span v-if="row.is_locked" class="ml-1 text-[9px]">(Terkunci)</span>
+                  <span v-if="row.is_locked" class="ml-1 text-2xs">(Terkunci)</span>
                 </span>
               </td>
               <td class="px-4 py-2">
@@ -462,7 +462,7 @@ onMounted(async () => {
                     v-if="auth.hasMenu('appadmin.users.edit')"
                     :class="row.status === 'active'
                       ? 'hover:border-red-400 hover:text-red-500'
-                      : 'hover:border-green-500 hover:text-green-600'"
+                      : 'hover:border-green-500 hover:text-green-600 dark:hover:text-green-400'"
                     class="rounded border border-border p-1 text-muted transition"
                     :title="row.status === 'active' ? 'Nonaktifkan' : 'Aktifkan'"
                     @click="openStatusToggle(row)"
@@ -496,7 +496,7 @@ onMounted(async () => {
             :class="formErrors.user_id ? 'border-red-400' : 'border-border'"
             class="h-9 w-full rounded border px-3 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-primary"
           />
-          <p v-if="formErrors.user_id" class="mt-0.5 text-[11px] text-red-500">{{ formErrors.user_id }}</p>
+          <p v-if="formErrors.user_id" class="mt-0.5 text-xs text-red-500">{{ formErrors.user_id }}</p>
         </div>
         <div v-else class="flex items-center gap-2 rounded bg-surface-50 px-3 py-2 text-sm">
           <span class="text-muted text-xs">ID User:</span>
@@ -512,7 +512,7 @@ onMounted(async () => {
             :class="formErrors.display_name ? 'border-red-400' : 'border-border'"
             class="h-9 w-full rounded border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
           />
-          <p v-if="formErrors.display_name" class="mt-0.5 text-[11px] text-red-500">{{ formErrors.display_name }}</p>
+          <p v-if="formErrors.display_name" class="mt-0.5 text-xs text-red-500">{{ formErrors.display_name }}</p>
         </div>
 
         <!-- Password (create only) -->
@@ -527,7 +527,7 @@ onMounted(async () => {
                 :class="formErrors.password ? 'border-red-400' : 'border-border'"
                 class="h-9 w-full rounded border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
               />
-              <p v-if="formErrors.password" class="mt-0.5 text-[11px] text-red-500">{{ formErrors.password }}</p>
+              <p v-if="formErrors.password" class="mt-0.5 text-xs text-red-500">{{ formErrors.password }}</p>
             </div>
             <div>
               <label class="mb-1 block text-xs font-medium text-muted">Konfirmasi Password <span class="text-red-500">*</span></label>
@@ -538,7 +538,7 @@ onMounted(async () => {
                 :class="formErrors.confirm_password ? 'border-red-400' : 'border-border'"
                 class="h-9 w-full rounded border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
               />
-              <p v-if="formErrors.confirm_password" class="mt-0.5 text-[11px] text-red-500">{{ formErrors.confirm_password }}</p>
+              <p v-if="formErrors.confirm_password" class="mt-0.5 text-xs text-red-500">{{ formErrors.confirm_password }}</p>
             </div>
           </div>
         </template>
@@ -552,7 +552,7 @@ onMounted(async () => {
               :options="allBranches.map(b => ({ value: b.branch_code, label: `${b.branch_code} — ${b.branch_name}` }))"
               placeholder="Pilih cabang..."
             />
-            <p v-if="formErrors.primary_branch" class="mt-0.5 text-[11px] text-red-500">{{ formErrors.primary_branch }}</p>
+            <p v-if="formErrors.primary_branch" class="mt-0.5 text-xs text-red-500">{{ formErrors.primary_branch }}</p>
           </div>
           <div>
             <label class="mb-1 block text-xs font-medium text-muted">Tipe Akses Cabang</label>

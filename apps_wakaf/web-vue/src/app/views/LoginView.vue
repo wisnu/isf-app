@@ -38,11 +38,9 @@ const demoAccounts = isDev
     ]
   : []
 
-function onUsernameInput(event: Event) {
-  const target = event.target as HTMLInputElement
-  const upper = target.value.toUpperCase()
-  if (target.value !== upper) target.value = upper
-  username.value = upper
+// Username disimpan uppercase; v-model di dalam Input menulis balik nilai uppercase ke DOM.
+function onUsernameInput(value: string | null) {
+  username.value = (value ?? '').toUpperCase()
 }
 
 const TOO_MANY_ATTEMPTS_MSG = 'Terlalu banyak percobaan login gagal. Silakan coba lagi dalam 15 menit.'
@@ -135,13 +133,13 @@ function loginWithGoogle() {
             <Label for="username">Username</Label>
             <Input
               id="username"
-              :value="username"
+              :model-value="username"
               autocomplete="username"
               autocapitalize="characters"
               spellcheck="false"
               required
               class="uppercase"
-              @input="onUsernameInput"
+              @update:model-value="onUsernameInput"
             />
           </div>
 

@@ -6,6 +6,7 @@ import { useRouter } from 'vue-router'
 import StatusBadge from '@/modules/finance/components/authorization/StatusBadge.vue'
 import Alert from '@/shared/components/Alert.vue'
 import Button from '@/shared/components/Button.vue'
+import Input from '@/shared/components/Input.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
 import { api, ApiError } from '@/shared/api/client'
@@ -294,10 +295,11 @@ onMounted(() => {
         <!-- Global search -->
         <div class="relative ml-auto">
           <Search class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted pointer-events-none" />
-          <input
+          <Input
+            size="sm"
             v-model="f.global"
             placeholder="Cari kode, nama, tipe…"
-            class="h-8 pl-8 pr-3 w-52 rounded-lg border border-border bg-surface text-xs focus:outline-none focus:ring-1 focus:ring-primary"
+            class="pl-8 pr-3 w-52"
           />
         </div>
       </div>

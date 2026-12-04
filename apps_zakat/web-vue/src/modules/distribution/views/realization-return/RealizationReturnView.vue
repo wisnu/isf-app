@@ -575,26 +575,26 @@ const realizationTypeOptions = [
         <Column class="w-[130px] text-center" header="Aksi">
           <template #body="{ data }">
             <div class="flex justify-center gap-1">
-              <button
+              <button aria-label="Tampilkan"
                 class="rounded p-1 text-muted hover:bg-surface-muted hover:text-foreground"
                 title="Tampilkan"
                 @click="openView(data)"
               >
-                <Eye :size="15" />
+                <Eye aria-hidden="true" :size="15" />
               </button>
-              <button
+              <button aria-label="Ubah"
                 class="rounded p-1 text-blue-500 hover:bg-blue-50 hover:text-blue-700 dark:hover:text-blue-300 dark:hover:bg-blue-900"
                 title="Ubah"
                 @click="openEdit(data)"
               >
-                <Pencil :size="15" />
+                <Pencil aria-hidden="true" :size="15" />
               </button>
-              <button
+              <button aria-label="Hapus"
                 class="rounded p-1 text-red-500 hover:bg-red-50 hover:text-red-700 dark:hover:text-red-300 dark:hover:bg-red-900"
                 title="Hapus"
                 @click="openDelete(data)"
               >
-                <Trash2 :size="15" />
+                <Trash2 aria-hidden="true" :size="15" />
               </button>
             </div>
           </template>
@@ -795,11 +795,11 @@ const realizationTypeOptions = [
                     <span v-else class="block px-3 font-mono text-right">{{ formatAmount(c.cost_amount) }}</span>
                   </td>
                   <td v-if="!isReadOnly" class="border px-2 py-1 text-center">
-                    <button
+                    <button aria-label="Hapus baris"
                       class="rounded p-1 text-red-500 hover:bg-red-50 dark:hover:bg-red-500/15 hover:text-red-700 dark:hover:text-red-300"
                       @click="removeCostRow(c._key)"
                     >
-                      <X :size="14" />
+                      <X aria-hidden="true" :size="14" />
                     </button>
                   </td>
                 </tr>
@@ -874,8 +874,8 @@ const realizationTypeOptions = [
             <tr
               v-for="r in realizationRows"
               :key="r.realization_id"
-              class="cursor-pointer hover:bg-blue-50 dark:hover:bg-blue-900/30"
-              @click="selectRealization(r)"
+              class="focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary cursor-pointer hover:bg-blue-50 dark:hover:bg-blue-900/30"
+              tabindex="0" @keydown.enter.self="selectRealization(r)" @click="selectRealization(r)"
             >
               <td class="border px-3 py-2 font-medium text-blue-700 dark:text-blue-400">{{ r.memo_number || '-' }}</td>
               <td class="border px-3 py-2">{{ dmy(r.realization_date) }}</td>

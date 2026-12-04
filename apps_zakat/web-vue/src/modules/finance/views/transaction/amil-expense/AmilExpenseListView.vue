@@ -187,9 +187,9 @@ onMounted(load)
         <tr
           v-for="row in rows"
           :key="row.id"
-          class="cursor-pointer border-t border-border hover:bg-indigo-50/40 dark:hover:bg-surface-muted"
+          class="focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary cursor-pointer border-t border-border hover:bg-indigo-50/40 dark:hover:bg-surface-muted"
           :class="{ 'bg-surface-muted/50': rows.indexOf(row) % 2 === 1 }"
-          @click="openDetail(row)"
+          tabindex="0" @keydown.enter.self="openDetail(row)" @click="openDetail(row)"
         >
           <td class="px-3 py-1.5 font-mono text-sm">{{ row.transactionno }}</td>
           <td class="px-3 py-1.5 text-sm">{{ dmy(row.actual_date) }}</td>
@@ -201,12 +201,12 @@ onMounted(load)
             <StatusBadge :status="row.status" />
           </td>
           <td class="px-3 py-1.5 text-center" @click.stop>
-            <button
+            <button aria-label="Lihat detail"
               class="rounded p-1 text-indigo-500 hover:bg-indigo-50 dark:hover:bg-indigo-500/15 hover:text-indigo-700 dark:hover:text-indigo-300"
               title="Lihat detail"
               @click="openDetail(row)"
             >
-              <Eye class="h-3.5 w-3.5" />
+              <Eye aria-hidden="true" class="h-3.5 w-3.5" />
             </button>
           </td>
         </tr>

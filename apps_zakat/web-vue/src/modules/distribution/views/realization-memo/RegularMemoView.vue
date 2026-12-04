@@ -444,19 +444,19 @@ const filteredLookup = computed(() => {
               </td>
               <td class="px-4 py-2 text-center">
                 <div class="flex items-center justify-center gap-1">
-                  <button
+                  <button aria-label="Edit"
                     class="rounded border border-border-strong p-1 hover:bg-surface-muted transition"
                     title="Edit"
                     @click="openEdit(row)"
                   >
-                    <Pencil class="w-3 h-3 text-secondary" />
+                    <Pencil aria-hidden="true" class="w-3 h-3 text-secondary" />
                   </button>
-                  <button
+                  <button aria-label="Hapus"
                     class="rounded border border-red-300 dark:border-red-500/30 p-1 hover:bg-red-50 dark:hover:bg-red-500/15 transition"
                     title="Hapus"
                     @click="openDelete(row)"
                   >
-                    <Trash2 class="w-3 h-3 text-red-500" />
+                    <Trash2 aria-hidden="true" class="w-3 h-3 text-red-500" />
                   </button>
                 </div>
               </td>
@@ -600,8 +600,8 @@ const filteredLookup = computed(() => {
                     />
                   </td>
                   <td class="px-3 py-2 text-center">
-                    <button class="text-red-400 hover:text-red-600 dark:hover:text-red-400 transition" @click="removeDetail(d._key)">
-                      <X class="w-3.5 h-3.5" />
+                    <button aria-label="Hapus baris" class="text-red-400 hover:text-red-600 dark:hover:text-red-400 transition" @click="removeDetail(d._key)">
+                      <X aria-hidden="true" class="w-3.5 h-3.5" />
                     </button>
                   </td>
                 </tr>

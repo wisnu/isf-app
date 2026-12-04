@@ -65,7 +65,7 @@ function goChangePassword() {
 
     <!-- Roles -->
     <div class="px-4 py-2.5 border-b border-border">
-      <p class="text-[10px] uppercase tracking-wider text-muted font-semibold mb-1.5">Roles</p>
+      <p class="text-2xs uppercase tracking-wider text-muted font-semibold mb-1.5">Roles</p>
       <div class="flex flex-wrap gap-1.5">
         <span
           v-for="r in roles"

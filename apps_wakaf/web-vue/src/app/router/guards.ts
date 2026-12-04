@@ -1,5 +1,4 @@
 import type { Router } from 'vue-router'
-import type { MenuKey } from '@/shared/constants/menu-keys'
 import { useAuthStore } from '@/app/stores/auth.store'
 
 export function registerGuards(router: Router) {
@@ -23,9 +22,15 @@ export function registerGuards(router: Router) {
       return { name: 'dashboard' }
     }
 
-    const requiredMenu = to.meta.menu_key as MenuKey | undefined
+    const requiredMenu = to.meta.menu_key
     if (requiredMenu && auth.user && !auth.hasMenu(requiredMenu)) {
       return { name: 'dashboard', query: { denied: requiredMenu } }
+    }
+
+    // Route khusus akses seluruh cabang (mis. Dashboard Konsolidasi). Kosmetik —
+    // BFF tetap menolak 403 BRANCH_DENIED untuk user single-branch.
+    if (to.meta.branch_access === 'all' && auth.user && auth.user.branch_access !== 'all') {
+      return { name: 'dashboard', query: { denied: requiredMenu ?? String(to.name ?? '') } }
     }
   })
 }

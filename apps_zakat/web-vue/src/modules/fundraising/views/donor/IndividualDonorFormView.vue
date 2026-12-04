@@ -531,8 +531,8 @@ onMounted(() => { loadLookups(); loadData() })
             />
           <Input size="sm" class="col-span-4" v-model="acc.bank_code" type="text" placeholder="Kode Bank"
             />
-          <button class="col-span-1 p-1.5 rounded hover:bg-red-50 dark:hover:bg-red-500/15 text-muted-foreground hover:text-red-600 dark:hover:text-red-400" @click="removeBankAccount(i)">
-            <X class="w-3.5 h-3.5" />
+          <button aria-label="Hapus baris" class="col-span-1 p-1.5 rounded hover:bg-red-50 dark:hover:bg-red-500/15 text-muted-foreground hover:text-red-600 dark:hover:text-red-400" @click="removeBankAccount(i)">
+            <X aria-hidden="true" class="w-3.5 h-3.5" />
           </button>
         </div>
       </div>
@@ -551,8 +551,8 @@ onMounted(() => { loadLookups(); loadData() })
             />
           <Input size="sm" class="col-span-6" v-model.number="c.commitment_amount" type="number" placeholder="Nominal"
             />
-          <button class="col-span-1 p-1.5 rounded hover:bg-red-50 dark:hover:bg-red-500/15 text-muted-foreground hover:text-red-600 dark:hover:text-red-400" @click="removeCommitment(i)">
-            <X class="w-3.5 h-3.5" />
+          <button aria-label="Hapus baris" class="col-span-1 p-1.5 rounded hover:bg-red-50 dark:hover:bg-red-500/15 text-muted-foreground hover:text-red-600 dark:hover:text-red-400" @click="removeCommitment(i)">
+            <X aria-hidden="true" class="w-3.5 h-3.5" />
           </button>
         </div>
       </div>

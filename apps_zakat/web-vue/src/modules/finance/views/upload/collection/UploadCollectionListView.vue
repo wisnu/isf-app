@@ -6,6 +6,7 @@ import { useRouter } from 'vue-router'
 import Alert from '@/shared/components/Alert.vue'
 import Button from '@/shared/components/Button.vue'
 import DateField from '@/shared/components/DateField.vue'
+import Select from '@/shared/components/Select.vue'
 import { api, ApiError } from '@/shared/api/client'
 import { dmy, todayIso } from '@/shared/utils/date'
 
@@ -103,14 +104,13 @@ async function load() {
       </div>
       <div class="flex flex-col gap-1">
         <label class="text-xs text-muted">Status</label>
-        <select
+        <Select
           v-model="statusFilter"
-          class="rounded border border-border bg-background px-2 py-1.5 text-sm"
         >
           <option value="">Semua</option>
           <option value="P">Pending</option>
           <option value="A">Approved</option>
-        </select>
+        </Select>
       </div>
       <Button :disabled="loading" @click="load">
         {{ loading ? 'Memuat...' : 'Tampilkan' }}
@@ -136,8 +136,8 @@ async function load() {
           <tr
             v-for="b in batches"
             :key="b.batch_id"
-            class="cursor-pointer border-t border-border hover:bg-background"
-            @click="router.push({ name: 'finance-upload-collection-detail', params: { id: b.batch_id } })"
+            class="focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary cursor-pointer border-t border-border hover:bg-background"
+            tabindex="0" @keydown.enter.self="router.push({ name: 'finance-upload-collection-detail', params: { id: b.batch_id } })" @click="router.push({ name: 'finance-upload-collection-detail', params: { id: b.batch_id } })"
           >
             <td class="px-3 py-1 font-mono text-xs">#{{ b.batch_id }}</td>
             <td class="px-3 py-1 text-xs">{{ b.filename }}</td>

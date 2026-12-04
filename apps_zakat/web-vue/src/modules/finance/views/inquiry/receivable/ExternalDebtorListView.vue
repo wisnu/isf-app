@@ -5,6 +5,7 @@ import { computed, onMounted, ref, shallowRef } from 'vue'
 import { api, ApiError } from '@/shared/api/client'
 import Alert from '@/shared/components/Alert.vue'
 import Button from '@/shared/components/Button.vue'
+import Input from '@/shared/components/Input.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
 import { useToast } from '@/shared/composables/useToast'
 
@@ -95,11 +96,12 @@ onMounted(load)
       <div class="px-4 py-2.5 border-b border-border flex flex-wrap items-center gap-3">
         <div class="relative flex-1 min-w-[220px] max-w-sm">
           <Search class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted" />
-          <input
+          <Input
+            size="sm"
             v-model="searchQuery"
             type="text"
             placeholder="Cari kode atau nama debitur..."
-            class="h-8 w-full rounded pl-8 pr-3 text-xs border border-border bg-background focus:outline-none focus:ring-1 focus:ring-primary"
+            class="pl-8 pr-3"
             @keydown.enter="onSearch"
           />
         </div>

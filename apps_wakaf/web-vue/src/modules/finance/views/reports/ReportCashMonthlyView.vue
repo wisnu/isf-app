@@ -114,7 +114,7 @@ onMounted(async () => {
 
     <div v-else-if="data" class="rounded-xl border border-border bg-surface overflow-x-auto">
       <table class="w-full text-xs">
-        <thead class="text-[10px] text-muted uppercase tracking-widest border-b border-border bg-background/50">
+        <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border bg-background/50">
           <tr>
             <th class="text-left px-3 py-2 font-semibold sticky left-0 bg-background/50 min-w-[16rem]">Rekening</th>
             <th v-for="m in data.months" :key="m" class="text-right px-3 py-2 font-semibold whitespace-nowrap">{{ m }}</th>
@@ -127,7 +127,7 @@ onMounted(async () => {
             </tr>
             <tr v-for="r in grp.rows" :key="r.account_no" class="border-b border-border/30 hover:bg-muted/5">
               <td class="px-3 py-1 sticky left-0 bg-surface">
-                <span class="font-mono text-[10px] text-muted">{{ r.account_no }}</span>
+                <span class="font-mono text-2xs text-muted">{{ r.account_no }}</span>
                 <span class="ml-1">{{ r.account_name }}</span>
               </td>
               <td v-for="(b, mi) in r.balances" :key="mi" class="px-3 py-1 text-right tabular-nums whitespace-nowrap">{{ fmt(b) }}</td>

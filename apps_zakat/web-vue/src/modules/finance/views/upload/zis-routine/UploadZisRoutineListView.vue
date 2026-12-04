@@ -6,6 +6,7 @@ import { useRouter } from 'vue-router'
 import Alert from '@/shared/components/Alert.vue'
 import Button from '@/shared/components/Button.vue'
 import DateField from '@/shared/components/DateField.vue'
+import Input from '@/shared/components/Input.vue'
 import Modal from '@/shared/components/Modal.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
 import { api, ApiError } from '@/shared/api/client'
@@ -222,10 +223,11 @@ async function submitDelete() {
         </div>
         <div class="flex flex-col gap-1 flex-1 max-w-xs">
           <label class="text-xs font-medium text-muted">Periode</label>
-          <input
+          <Input
+            size="sm"
             v-model="batchPeriodSearch"
             placeholder="Cari periode..."
-            class="h-9 rounded-lg px-3 text-xs border border-border bg-background focus:outline-none focus:ring-1 focus:ring-ring"
+            class="w-auto"
           />
         </div>
         <Button size="sm" :disabled="loading" @click="() => { page = 1; loadData() }">
@@ -280,8 +282,8 @@ async function submitDelete() {
             <tr
               v-for="row in rows"
               :key="row.id"
-              class="hover:bg-muted/30 transition-colors cursor-pointer"
-              @click="openDetail(row)"
+              class="focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary hover:bg-muted/30 transition-colors cursor-pointer"
+              tabindex="0" @keydown.enter.self="openDetail(row)" @click="openDetail(row)"
             >
               <td class="px-4 py-2 text-xs font-medium">{{ row.batch_period_desc }}</td>
               <td class="px-4 py-2 text-xs">{{ dmy(row.tanggal_transaksi) }}</td>
@@ -295,21 +297,21 @@ async function submitDelete() {
               </td>
               <td class="px-4 py-2 text-right" @click.stop>
                 <div class="flex items-center justify-end gap-1">
-                  <button
+                  <button aria-label="Update Tanggal"
                     v-if="auth.hasMenu('finance.upload.zis_routine' as MenuKey)"
                     class="p-1 rounded hover:bg-muted transition-colors"
                     title="Update Tanggal"
                     @click="openUpdateDate(row)"
                   >
-                    <Pencil class="w-3.5 h-3.5 text-muted-foreground" />
+                    <Pencil aria-hidden="true" class="w-3.5 h-3.5 text-muted-foreground" />
                   </button>
-                  <button
+                  <button aria-label="Hapus"
                     v-if="auth.hasMenu('finance.upload.zis_routine' as MenuKey)"
                     class="p-1 rounded hover:bg-muted transition-colors"
                     title="Hapus"
                     @click="openDelete(row)"
                   >
-                    <Trash2 class="w-3.5 h-3.5 text-red-500" />
+                    <Trash2 aria-hidden="true" class="w-3.5 h-3.5 text-red-500" />
                   </button>
                 </div>
               </td>

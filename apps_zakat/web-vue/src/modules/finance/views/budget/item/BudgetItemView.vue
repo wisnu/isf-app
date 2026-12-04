@@ -1,13 +1,16 @@
 <script setup lang="ts">
 import { Pencil, Plus, Search, Trash2, X } from 'lucide-vue-next'
-import { onMounted, reactive, ref, shallowRef, watch } from 'vue'
+import { onMounted, reactive, ref, shallowRef, useId, watch } from 'vue'
 
 import Button from '@/shared/components/Button.vue'
+import Input from '@/shared/components/Input.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
 import Tooltip from '@/shared/components/Tooltip.vue'
 import { api, ApiError } from '@/shared/api/client'
 import { useToast } from '@/shared/composables/useToast'
+
+const dialogTitleId1 = useId()
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -186,10 +189,11 @@ onMounted(loadItems)
       <div class="px-4 py-2.5 border-b border-border flex items-center justify-between gap-3">
         <div class="relative flex-1 max-w-xs">
           <Search class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground pointer-events-none" />
-          <input
+          <Input
+            size="sm"
             v-model="searchInput"
             placeholder="Cari kode atau nama..."
-            class="h-8 w-full rounded pl-8 pr-3 text-xs border border-border bg-background focus:outline-none focus:ring-1 focus:ring-primary"
+            class="pl-8 pr-3"
           />
         </div>
         <Button size="sm" @click="openCreate">
@@ -261,22 +265,22 @@ onMounted(loadItems)
                 <div class="flex items-center justify-end gap-1">
                   <Tooltip side="top">
                     <template #trigger>
-                      <button
+                      <button aria-label="Ubah"
                         class="p-1 rounded hover:bg-muted transition-colors"
                         @click="openEdit(row)"
                       >
-                        <Pencil class="w-3.5 h-3.5 text-muted-foreground" />
+                        <Pencil aria-hidden="true" class="w-3.5 h-3.5 text-muted-foreground" />
                       </button>
                     </template>
                     Ubah
                   </Tooltip>
                   <Tooltip side="top">
                     <template #trigger>
-                      <button
+                      <button aria-label="Hapus"
                         class="p-1 rounded hover:bg-red-50 dark:hover:bg-red-500/15 transition-colors"
                         @click="openDelete(row)"
                       >
-                        <Trash2 class="w-3.5 h-3.5 text-red-500" />
+                        <Trash2 aria-hidden="true" class="w-3.5 h-3.5 text-red-500" />
                       </button>
                     </template>
                     Hapus
@@ -296,11 +300,11 @@ onMounted(loadItems)
         class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
         @click.self="closeModal"
       >
-        <div class="w-full max-w-sm rounded-xl border border-border bg-surface shadow-xl flex flex-col">
+        <div role="dialog" aria-modal="true" :aria-labelledby="dialogTitleId1" class="w-full max-w-sm rounded-xl border border-border bg-surface shadow-xl flex flex-col">
           <!-- Header -->
           <div class="flex items-center justify-between border-b border-border px-6 py-4">
             <div>
-              <h2 class="text-base font-semibold" :class="modalMode === 'delete' ? 'text-red-700 dark:text-red-300' : ''">
+              <h2 :id="dialogTitleId1" class="text-base font-semibold" :class="modalMode === 'delete' ? 'text-red-700 dark:text-red-300' : ''">
                 {{
                   modalMode === 'create'
                     ? 'Tambah Item Anggaran'
@@ -313,12 +317,12 @@ onMounted(loadItems)
                 {{ modalMode === 'delete' ? 'Periksa data berikut sebelum menghapus' : '' }}
               </p>
             </div>
-            <button
+            <button aria-label="Tutup"
               type="button"
               class="rounded-lg p-1.5 text-muted hover:bg-background transition-colors"
               @click="closeModal"
             >
-              <X class="w-4 h-4" />
+              <X aria-hidden="true" class="w-4 h-4" />
             </button>
           </div>
 
@@ -328,10 +332,9 @@ onMounted(loadItems)
               <label class="mb-1 block text-xs font-medium">
                 Kode Item <span class="text-red-500">*</span>
               </label>
-              <input
+              <Input
                 v-model="form.item_code"
                 placeholder="mis. KEL-001"
-                class="h-9 w-full rounded-lg border border-border px-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
               />
             </div>
 
@@ -339,10 +342,9 @@ onMounted(loadItems)
               <label class="mb-1 block text-xs font-medium">
                 Nama Item <span class="text-red-500">*</span>
               </label>
-              <input
+              <Input
                 v-model="form.item_name"
                 placeholder="mis. Kelompok Program Zakat"
-                class="h-9 w-full rounded-lg border border-border px-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
               />
             </div>
 

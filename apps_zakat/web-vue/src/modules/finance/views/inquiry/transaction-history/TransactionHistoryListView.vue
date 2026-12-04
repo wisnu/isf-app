@@ -12,7 +12,9 @@ import CrudLayout from '@/shared/components/CrudLayout.vue'
 import DataPanel from '@/shared/components/DataPanel.vue'
 import FilterGroup from '@/shared/components/FilterGroup.vue'
 import FilterPanel from '@/shared/components/FilterPanel.vue'
+import Input from '@/shared/components/Input.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
+import Select from '@/shared/components/Select.vue'
 import { api } from '@/shared/api/client'
 import { dmy, todayIso } from '@/shared/utils/date'
 import { useToast } from '@/shared/composables/useToast'
@@ -291,9 +293,9 @@ async function confirmDelete() {
           </FilterGroup>
 
           <FilterGroup label="Urut Berdasar">
-            <select
+            <Select
+              size="sm"
               v-model="sortBy"
-              class="w-full rounded-lg border border-border bg-surface px-2 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-primary"
             >
               <option value="actual_date">Tgl Aktual</option>
               <option value="transaction_date">Tgl Transaksi</option>
@@ -301,14 +303,14 @@ async function confirmDelete() {
               <option value="donor_no">No Donatur</option>
               <option value="donor_name">Nama Donatur</option>
               <option value="channel_name">Rekening</option>
-            </select>
+            </Select>
           </FilterGroup>
 
           <FilterGroup label="Cari">
             <div class="flex flex-col gap-1.5">
-              <select
+              <Select
+                size="sm"
                 v-model="searchCategory"
-                class="w-full rounded-lg border border-border bg-surface px-2 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-primary"
               >
                 <option value="none">(Semua kolom)</option>
                 <option value="transno">No Transaksi</option>
@@ -316,21 +318,21 @@ async function confirmDelete() {
                 <option value="donor_name">Nama Donatur</option>
                 <option value="description">Keterangan</option>
                 <option value="refno">No Referensi</option>
-              </select>
-              <input
+              </Select>
+              <Input
+                size="sm"
                 v-model="searchText"
                 :disabled="searchCategory === 'none'"
                 placeholder="Ketik kata kunci..."
-                class="w-full rounded-lg border border-border bg-surface px-2 py-1.5 text-xs disabled:opacity-40 focus:outline-none focus:ring-1 focus:ring-primary"
               />
             </div>
           </FilterGroup>
 
           <FilterGroup label="Rekening Kas/Bank">
-            <input
+            <Input
+              size="sm"
               v-model="cashAccountNo"
               placeholder="Opsional"
-              class="w-full rounded-lg border border-border bg-surface px-2 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-primary"
             />
           </FilterGroup>
 
@@ -388,8 +390,8 @@ async function confirmDelete() {
                 <tr
                   v-for="row in rows"
                   :key="row.transaction_id"
-                  class="border-b border-border/40 transition-colors hover:bg-muted/5 cursor-pointer"
-                  @click="goToDetail(row.transaction_id)"
+                  class="focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary border-b border-border/40 transition-colors hover:bg-muted/5 cursor-pointer"
+                  tabindex="0" @keydown.enter.self="goToDetail(row.transaction_id)" @click="goToDetail(row.transaction_id)"
                 >
                   <td class="px-3 py-1 font-mono text-2xs text-muted">{{ row.transaction_no ?? '—' }}</td>
                   <td class="px-3 py-1 max-w-[110px] truncate" :title="row.channel_name ?? ''">{{ row.channel_name ?? '—' }}</td>

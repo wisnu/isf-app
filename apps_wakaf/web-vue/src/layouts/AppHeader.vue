@@ -80,7 +80,7 @@ async function onSwitch(tenantId: string) {
             <ChevronDown class="w-3 h-3 opacity-70 shrink-0" />
           </button>
         </template>
-        <div class="px-3 py-1.5 text-[10px] uppercase tracking-wider text-muted font-semibold">
+        <div class="px-3 py-1.5 text-2xs uppercase tracking-wider text-muted font-semibold">
           Pilih Perusahaan
         </div>
         <DropdownMenuItem

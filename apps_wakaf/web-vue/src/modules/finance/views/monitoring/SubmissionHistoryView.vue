@@ -191,21 +191,21 @@ async function confirmDeleteSubmission() {
       </template>
     </PageHeader>
 
-    <div v-if="errorMsg" class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{{ errorMsg }}</div>
+    <div v-if="errorMsg" class="rounded-lg border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/15 px-4 py-3 text-sm text-red-700 dark:text-red-300">{{ errorMsg }}</div>
 
     <div class="rounded-xl border border-border bg-surface overflow-hidden">
       <!-- Toolbar -->
       <div class="px-4 py-2.5 border-b border-border flex flex-wrap items-end gap-3">
         <div class="flex flex-col gap-1">
-          <label class="text-[11px] font-medium text-muted">Dari Tanggal</label>
+          <label class="text-xs font-medium text-muted">Dari Tanggal</label>
           <DateField v-model="filterDateFrom" />
         </div>
         <div class="flex flex-col gap-1">
-          <label class="text-[11px] font-medium text-muted">Sampai Tanggal</label>
+          <label class="text-xs font-medium text-muted">Sampai Tanggal</label>
           <DateField v-model="filterDateTo" />
         </div>
         <div class="flex flex-col gap-1">
-          <label class="text-[11px] font-medium text-muted">Jenis Input</label>
+          <label class="text-xs font-medium text-muted">Jenis Input</label>
           <select
             v-model="filterEntityType"
             class="h-9 rounded-lg px-2.5 text-xs border border-border bg-background focus:outline-none focus:ring-1 focus:ring-ring"
@@ -214,7 +214,7 @@ async function confirmDeleteSubmission() {
           </select>
         </div>
         <div class="flex flex-col gap-1">
-          <label class="text-[11px] font-medium text-muted">Status</label>
+          <label class="text-xs font-medium text-muted">Status</label>
           <select
             v-model="filterStatus"
             class="h-9 rounded-lg px-2.5 text-xs border border-border bg-background focus:outline-none focus:ring-1 focus:ring-ring"
@@ -227,7 +227,7 @@ async function confirmDeleteSubmission() {
 
       <!-- Pagination (di ATAS tabel) -->
       <div class="px-4 py-2 border-b border-border flex items-center justify-between">
-        <span class="text-[11px] text-muted tabular-nums">
+        <span class="text-xs text-muted tabular-nums">
           <template v-if="loading">Memuat...</template>
           <template v-else-if="total > 0">
             {{ (page - 1) * pageSize + 1 }}–{{ Math.min(page * pageSize, total) }} dari {{ total }} data
@@ -249,7 +249,7 @@ async function confirmDeleteSubmission() {
 
       <div class="overflow-x-auto">
         <table class="w-full text-sm">
-          <thead class="text-[10px] text-muted uppercase tracking-widest border-b border-border">
+          <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border">
             <tr>
               <th class="px-4 py-2 text-left font-medium">ID</th>
               <th class="px-4 py-2 text-left font-medium">Jenis</th>
@@ -271,19 +271,19 @@ async function confirmDeleteSubmission() {
               </td>
             </tr>
             <tr v-for="row in rows" :key="row.id" class="hover:bg-muted/30 transition-colors">
-              <td class="px-4 py-1 font-mono text-xs text-zinc-400">#{{ row.id }}</td>
+              <td class="px-4 py-1 font-mono text-xs text-subtle">#{{ row.id }}</td>
               <td class="px-4 py-1 text-xs font-medium">{{ row.entity_label ?? row.entity_type }}</td>
               <td class="px-4 py-1">
                 <span
                   v-if="actionOf(row)"
-                  class="inline-block rounded px-1.5 py-px text-[10px] font-bold uppercase tracking-wide"
-                  :class="ACTION_BADGE_CLASS[actionOf(row)] ?? 'bg-zinc-100 text-zinc-600'"
+                  class="inline-block rounded px-1.5 py-px text-2xs font-bold uppercase tracking-wide"
+                  :class="ACTION_BADGE_CLASS[actionOf(row)] ?? 'bg-surface-muted text-secondary'"
                 >{{ ACTION_LABEL[actionOf(row)] ?? actionOf(row) }}</span>
-                <span v-else class="text-xs text-zinc-300">—</span>
+                <span v-else class="text-xs text-subtle">—</span>
               </td>
               <td class="px-4 py-1 text-xs max-w-[240px] truncate">{{ summaryText(row) }}</td>
-              <td class="px-4 py-1 text-xs text-zinc-500 whitespace-nowrap">{{ row.submitted_at ? dmyt(row.submitted_at) : '—' }}</td>
-              <td class="px-4 py-1 text-center text-xs text-zinc-500">{{ row.level_current }}/{{ row.level_required }}</td>
+              <td class="px-4 py-1 text-xs text-muted whitespace-nowrap">{{ row.submitted_at ? dmyt(row.submitted_at) : '—' }}</td>
+              <td class="px-4 py-1 text-center text-xs text-muted">{{ row.level_current }}/{{ row.level_required }}</td>
               <td class="px-4 py-1 text-center">
                 <StatusBadge :status="row.status" :manual-check="needsManualCheck(row)" />
               </td>
@@ -295,13 +295,13 @@ async function confirmDeleteSubmission() {
                   <button
                     v-if="canRevise(row)"
                     type="button"
-                    class="text-xs font-medium text-amber-700 hover:underline"
+                    class="text-xs font-medium text-amber-700 dark:text-amber-300 hover:underline"
                     @click="openRevise(row)"
                   >{{ actionOf(row) === 'delete' ? 'Kirim Ulang' : 'Ubah & Kirim Ulang' }}</button>
                   <button
                     v-if="canRevise(row)"
                     type="button"
-                    class="text-xs font-medium text-red-600 hover:underline"
+                    class="text-xs font-medium text-red-600 dark:text-red-400 hover:underline"
                     @click="deleteTarget = row"
                   >Hapus</button>
                 </div>
@@ -339,7 +339,7 @@ async function confirmDeleteSubmission() {
     <!-- Konfirmasi hapus submission -->
     <Modal v-if="deleteTarget" max-width="max-w-sm" @close="deleteTarget = null">
       <template #header>
-        <h2 class="text-sm font-semibold text-red-600">Hapus Submission</h2>
+        <h2 class="text-sm font-semibold text-red-600 dark:text-red-400">Hapus Submission</h2>
       </template>
       <p class="text-xs text-muted-foreground">
         Submission <span class="font-mono">#{{ deleteTarget.id }}</span> ({{ summaryText(deleteTarget) }})

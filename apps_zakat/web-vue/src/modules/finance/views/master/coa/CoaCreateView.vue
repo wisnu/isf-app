@@ -4,6 +4,8 @@ import { useRouter } from 'vue-router'
 import { reactive, shallowRef } from 'vue'
 
 import Alert from '@/shared/components/Alert.vue'
+import Input from '@/shared/components/Input.vue'
+import Select from '@/shared/components/Select.vue'
 import { api } from '@/shared/api/client'
 import { useToast } from '@/shared/composables/useToast'
 
@@ -82,20 +84,18 @@ async function submit() {
             <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
               Kode Akun <span class="text-red-500">*</span>
             </label>
-            <input
+            <Input
               v-model="form.code"
               placeholder="mis. 110101"
-              class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
           </div>
           <div>
             <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Tipe</label>
-            <select
+            <Select
               v-model="form.type_code"
-              class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
             >
               <option v-for="t in TYPE_OPTIONS" :key="t.code" :value="t.code">{{ t.label }}</option>
-            </select>
+            </Select>
           </div>
         </div>
 
@@ -104,10 +104,9 @@ async function submit() {
           <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
             Nama Akun <span class="text-red-500">*</span>
           </label>
-          <input
+          <Input
             v-model="form.name"
             placeholder="Nama akun perkiraan"
-            class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
           />
         </div>
 
@@ -115,10 +114,9 @@ async function submit() {
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Kode Parent</label>
-            <input
+            <Input
               v-model="form.parent"
               placeholder="Opsional"
-              class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
           </div>
           <div class="flex items-end pb-1.5">

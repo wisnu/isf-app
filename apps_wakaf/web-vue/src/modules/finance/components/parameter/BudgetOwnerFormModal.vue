@@ -202,7 +202,7 @@ async function submit() {
           </select>
         </div>
 
-        <div v-if="formError" class="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">{{ formError }}</div>
+        <div v-if="formError" class="rounded-md border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/15 px-3 py-2 text-xs text-red-700 dark:text-red-300">{{ formError }}</div>
       </div>
 
       <div class="flex justify-end gap-2 px-6 py-3 border-t border-border shrink-0">

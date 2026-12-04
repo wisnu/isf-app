@@ -338,8 +338,8 @@ onMounted(async () => {
             placeholder="Cari mustahiq / nama program..."
            
           />
-          <button v-if="filterSearch" class="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground" @click="filterSearch = ''">
-            <X class="w-3 h-3" />
+          <button aria-label="Hapus pencarian" v-if="filterSearch" class="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground" @click="filterSearch = ''">
+            <X aria-hidden="true" class="w-3 h-3" />
           </button>
         </div>
 
@@ -423,16 +423,16 @@ onMounted(async () => {
                     title="Detail"
                     @click="openDetail(row)"
                   >Detail</button>
-                  <button
+                  <button aria-label="Ubah"
                     class="p-1.5 rounded hover:bg-muted text-muted-foreground hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
                     title="Ubah"
                     @click="openEdit(row)"
-                  ><Pencil class="w-3.5 h-3.5" /></button>
-                  <button
+                  ><Pencil aria-hidden="true" class="w-3.5 h-3.5" /></button>
+                  <button aria-label="Hapus"
                     class="p-1.5 rounded hover:bg-red-50 dark:hover:bg-red-500/15 text-muted-foreground hover:text-red-600 dark:hover:text-red-400 transition-colors"
                     title="Hapus"
                     @click="openDelete(row)"
-                  ><Trash2 class="w-3.5 h-3.5" /></button>
+                  ><Trash2 aria-hidden="true" class="w-3.5 h-3.5" /></button>
                 </div>
               </td>
             </tr>

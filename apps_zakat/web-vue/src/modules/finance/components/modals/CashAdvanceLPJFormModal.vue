@@ -7,6 +7,7 @@ import DateField from '@/shared/components/DateField.vue'
 import SearchSelect from '@/shared/components/SearchSelect.vue'
 import { findSelected, toSelectOptions } from '@/shared/utils/select-options'
 import AmountInput from '@/shared/components/AmountInput.vue'
+import Input from '@/shared/components/Input.vue'
 import { api } from '@/shared/api/client'
 import { dmy, todayIso } from '@/shared/utils/date'
 import { useToast } from '@/shared/composables/useToast'
@@ -160,8 +161,8 @@ onMounted(loadCashAccounts)
   <Modal :open="true" class="max-w-2xl" @close="emit('close')">
     <div class="flex items-center justify-between border-b border-border px-6 py-4">
       <h2 class="text-sm font-semibold text-foreground">Input Pengembalian / LPJ Uang Muka</h2>
-      <button class="rounded p-1 hover:bg-muted transition-colors" @click="emit('close')">
-        <X class="w-4 h-4" />
+      <button aria-label="Tutup" class="rounded p-1 hover:bg-muted transition-colors" @click="emit('close')">
+        <X aria-hidden="true" class="w-4 h-4" />
       </button>
     </div>
 
@@ -243,20 +244,18 @@ onMounted(loadCashAccounts)
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">No. Referensi</label>
-          <input
+          <Input
             v-model="referenceNo"
             type="text"
             placeholder="No. kwitansi / bukti setor..."
-            class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
           />
         </div>
         <div>
           <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Keterangan</label>
-          <input
+          <Input
             v-model="description"
             type="text"
             placeholder="Deskripsi singkat..."
-            class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
           />
         </div>
       </div>

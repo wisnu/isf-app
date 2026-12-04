@@ -1,5 +1,8 @@
 -- [DASHBOARD] View dashboard per cabang (L-g/L-k, A11)
--- Portal: zakat (mziss_laz / mziss_laz_dev). Portal-neutral — bisa diterapkan ke mziss_wakaf (follow-up).
+-- Portal: zakat (mziss_laz / mziss_laz_dev) DAN wakaf (mziss_wakaf) — portal-neutral.
+--   Wakaf (2026-12-04, read-only): definisi 4 view legacy dashboard.* di mziss_wakaf IDENTIK dengan
+--   zakat; parity (1)–(3) = 0 baris selisih, (4) = SUM budget per periode. Tidak perlu file wakaf terpisah.
+--   Apply wakaf: psql "<DSN mziss_wakaf>" -f infra/db/migrations/dwh/v_dashboard_branch.sql
 -- Tanggal: 2026-12-04
 -- Specs: docs/todos/2026-12-04-005-dashboard-consolidation/specs.md §3.3
 --

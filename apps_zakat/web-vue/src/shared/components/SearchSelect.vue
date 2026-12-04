@@ -153,14 +153,14 @@ onUnmounted(() => {
       @keydown.enter.prevent="enter"
       @keydown.esc="open = false"
     />
-    <button
+    <button aria-label="Hapus pilihan"
       v-if="modelValue"
       type="button"
       class="absolute right-7 top-0 h-9 w-6 grid place-items-center text-muted hover:text-foreground"
       title="Hapus pilihan"
       @mousedown.prevent="clearSel"
     >
-      <X class="w-3.5 h-3.5" />
+      <X aria-hidden="true" class="w-3.5 h-3.5" />
     </button>
     <ChevronDown class="absolute right-2 top-2.5 w-4 h-4 text-muted pointer-events-none" />
 

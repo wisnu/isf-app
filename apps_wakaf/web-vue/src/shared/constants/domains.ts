@@ -7,6 +7,8 @@ export interface NavItem {
   label: string
   to: string
   menu_key?: MenuKey | string
+  /** 'all' → hanya tampil untuk user branch_access='all' (mis. Dashboard Konsolidasi). */
+  branch_access?: 'all'
 }
 
 export interface NavSection {

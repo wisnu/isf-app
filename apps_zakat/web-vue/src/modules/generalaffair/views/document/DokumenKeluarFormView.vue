@@ -180,12 +180,12 @@ onMounted(() => {
   <div class="space-y-4">
     <!-- Header with back button -->
     <div class="flex items-center gap-3 mb-6">
-      <button
+      <button aria-label="Kembali"
         @click="() => router.push({ name: 'generalaffair-outgoing-document-list' })"
         class="p-2 rounded hover:bg-muted transition-colors"
         title="Kembali"
       >
-        <ArrowLeft class="w-4 h-4" />
+        <ArrowLeft aria-hidden="true" class="w-4 h-4" />
       </button>
       <div>
         <h1 class="text-2xl font-bold tracking-tight">{{ isEdit ? 'Edit' : 'Tambah' }} Dokumen Keluar</h1>

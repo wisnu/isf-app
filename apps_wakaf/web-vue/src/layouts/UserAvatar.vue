@@ -17,7 +17,7 @@ const initials = computed(() => {
 })
 
 const sizeClass = computed(() => {
-  if (props.size === 'sm') return 'w-7 h-7 text-[10px]'
+  if (props.size === 'sm') return 'w-7 h-7 text-2xs'
   if (props.size === 'lg') return 'w-12 h-12 text-base'
   return 'w-8 h-8 text-xs'
 })
@@ -27,7 +27,7 @@ const sizeClass = computed(() => {
   <div
     :class="
       cn(
-        'rounded-full grid place-items-center bg-white text-primary font-semibold shrink-0 select-none',
+        'rounded-full grid place-items-center bg-surface text-primary font-semibold shrink-0 select-none',
         sizeClass,
         props.class,
       )

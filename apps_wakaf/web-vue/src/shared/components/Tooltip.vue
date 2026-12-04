@@ -30,8 +30,8 @@ const props = defineProps<{
           :side-offset="6"
           :class="
             cn(
-              'z-50 rounded-md bg-zinc-800 dark:bg-zinc-700 px-2.5 py-1.5 shadow-md',
-              'text-white text-[11px] font-medium max-w-xs',
+              'z-50 rounded-md bg-zinc-800 dark:bg-surface-muted px-2.5 py-1.5 shadow-md',
+              'text-white text-xs font-medium max-w-xs',
               'data-[state=delayed-open]:animate-in data-[state=closed]:animate-out',
               props.contentClass,
             )

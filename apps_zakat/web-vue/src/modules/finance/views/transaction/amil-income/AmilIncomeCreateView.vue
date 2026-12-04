@@ -8,7 +8,9 @@ import AmountInput from '@/shared/components/AmountInput.vue'
 import BranchSelect from '@/shared/components/BranchSelect.vue'
 import Button from '@/shared/components/Button.vue'
 import DateField from '@/shared/components/DateField.vue'
+import Input from '@/shared/components/Input.vue'
 import SearchSelect from '@/shared/components/SearchSelect.vue'
+import Select from '@/shared/components/Select.vue'
 import { api } from '@/shared/api/client'
 import { useToast } from '@/shared/composables/useToast'
 import { useAuthStore } from '@/app/stores/auth.store'
@@ -298,14 +300,13 @@ onMounted(() => {
 
             <div>
               <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Jenis Pembayaran</label>
-              <select
+              <Select
                 v-model="formPaymentType"
-                class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
               >
                 <option value="B">Bank</option>
                 <option value="C">Kas Cabang</option>
                 <option value="K">Kas Kecil</option>
-              </select>
+              </Select>
             </div>
 
             <div>
@@ -324,28 +325,25 @@ onMounted(() => {
 
             <div>
               <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">No. Referensi</label>
-              <input
+              <Input
                 v-model="formReferenceNo"
                 placeholder="Opsional"
-                class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
 
             <div>
               <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Penerima</label>
-              <input
+              <Input
                 v-model="formPaidTo"
                 placeholder="Default: Username Anda"
-                class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
 
             <div>
               <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Dari Pihak</label>
-              <input
+              <Input
                 v-model="formReceivedFrom"
                 placeholder="Opsional"
-                class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
 
@@ -355,7 +353,7 @@ onMounted(() => {
                 v-model="formDescription"
                 placeholder="Opsional"
                 rows="2"
-                class="w-full border border-border rounded px-3 py-1.5 text-sm text-foreground placeholder:text-subtle focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-y min-h-[56px]"
+                class="w-full rounded-md border border-border-strong bg-surface px-3 py-2 text-sm text-foreground placeholder:text-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary resize-y min-h-[56px]"
               />
             </div>
           </div>
@@ -454,23 +452,23 @@ onMounted(() => {
                   </div>
                 </td>
                 <td class="px-3 py-1.5">
-                  <input
+                  <Input
+                    size="sm"
                     v-model="item.description"
                     placeholder="Opsional"
-                    class="w-full rounded border border-border px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500"
                   />
                 </td>
                 <td class="px-3 py-1.5">
                   <AmountInput v-model="item.amount" />
                 </td>
                 <td class="px-3 py-1.5 text-center">
-                  <button
+                  <button aria-label="Hapus baris"
                     v-if="formItems.length > 1"
                     class="rounded p-1.5 text-red-500 hover:bg-red-50 dark:hover:bg-red-500/15 hover:text-red-700 dark:hover:text-red-300"
                     title="Hapus baris"
                     @click="removeItem(idx)"
                   >
-                    <Trash2 class="h-4 w-4" />
+                    <Trash2 aria-hidden="true" class="h-4 w-4" />
                   </button>
                 </td>
               </tr>

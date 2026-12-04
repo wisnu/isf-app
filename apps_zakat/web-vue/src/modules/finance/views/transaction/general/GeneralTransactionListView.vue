@@ -7,7 +7,9 @@ import Alert from '@/shared/components/Alert.vue'
 import AppTable from '@/shared/components/AppTable.vue'
 import Button from '@/shared/components/Button.vue'
 import DateField from '@/shared/components/DateField.vue'
+import Input from '@/shared/components/Input.vue'
 import Modal from '@/shared/components/Modal.vue'
+import Select from '@/shared/components/Select.vue'
 import StatusBadge from '@/modules/finance/components/authorization/StatusBadge.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
 import { api } from '@/shared/api/client'
@@ -207,21 +209,22 @@ onMounted(load)
         </div>
         <div>
           <label class="mb-1 block text-2xs font-medium uppercase tracking-wide text-muted">Status</label>
-          <select
+          <Select
+            size="sm"
             v-model="statusFilter"
-            class="h-9 rounded border border-border px-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:bg-surface-muted"
           >
             <option value="all">Semua</option>
             <option value="posted">Posted</option>
             <option value="draft">Draft / Pending</option>
-          </select>
+          </Select>
         </div>
         <div>
           <label class="mb-1 block text-2xs font-medium uppercase tracking-wide text-muted">Cari</label>
-          <input
+          <Input
+            size="sm"
             v-model="search"
             placeholder="No. transaksi / deskripsi..."
-            class="h-9 rounded border border-border px-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:bg-surface-muted"
+            class="w-auto"
             @keyup.enter="searchAndReset"
           />
         </div>
@@ -283,22 +286,22 @@ onMounted(load)
               <span v-else-if="row.status === 'PENDING'" class="text-xs text-subtle">Menunggu otorisasi</span>
             </td>
             <td class="px-3 py-1.5 text-center">
-              <button
+              <button aria-label="Hapus draft"
                 v-if="row.status === 'DRAFT'"
                 class="rounded p-1 text-red-400 hover:bg-red-50 dark:hover:bg-red-500/15 hover:text-red-600 dark:hover:text-red-400"
                 title="Hapus draft"
                 @click.stop="openDeleteModal(row)"
               >
-                <Trash2 class="h-3.5 w-3.5" />
+                <Trash2 aria-hidden="true" class="h-3.5 w-3.5" />
               </button>
             </td>
           </tr>
 
           <tr
             v-else
-            class="cursor-pointer border-t border-border hover:bg-indigo-50/40 dark:hover:bg-surface-muted"
+            class="focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary cursor-pointer border-t border-border hover:bg-indigo-50/40 dark:hover:bg-surface-muted"
             :class="{ 'bg-surface-muted/50': mergedRows.indexOf(row) % 2 === 1 }"
-            @click="openDetail(row as TxRow)"
+            tabindex="0" @keydown.enter.self="openDetail(row as TxRow)" @click="openDetail(row as TxRow)"
           >
             <td class="px-3 py-1.5 font-mono text-sm">{{ row.transaction_no }}</td>
             <td class="px-3 py-1.5 text-sm">{{ dmy(row.actual_date) }}</td>
@@ -310,19 +313,19 @@ onMounted(load)
             <td class="px-3 py-1.5 text-sm text-muted">{{ row.inputer }}</td>
             <td class="px-3 py-1.5 text-center" @click.stop>
               <div class="flex items-center justify-center gap-1">
-                <button
+                <button aria-label="Lihat detail"
                   class="rounded p-1 text-subtle hover:bg-surface-muted hover:text-secondary"
                   title="Lihat detail"
                   @click="openDetail(row as TxRow)"
                 >
-                  <Pencil class="h-3.5 w-3.5" />
+                  <Pencil aria-hidden="true" class="h-3.5 w-3.5" />
                 </button>
-                <button
+                <button aria-label="Hapus transaksi"
                   class="rounded p-1 text-red-400 hover:bg-red-50 dark:hover:bg-red-500/15 hover:text-red-600 dark:hover:text-red-400"
                   title="Hapus transaksi"
                   @click="openDeleteModal(row as TxRow)"
                 >
-                  <Trash2 class="h-3.5 w-3.5" />
+                  <Trash2 aria-hidden="true" class="h-3.5 w-3.5" />
                 </button>
               </div>
             </td>

@@ -128,14 +128,14 @@ function loginWithGoogle() {
                 required
                 class="pr-10"
               />
-              <button
+              <button :aria-label="showPassword ? 'Sembunyikan' : 'Tampilkan'"
                 type="button"
                 class="absolute right-0 top-0 h-10 w-10 grid place-items-center text-muted hover:text-foreground"
                 :title="showPassword ? 'Sembunyikan' : 'Tampilkan'"
                 @click="showPassword = !showPassword"
               >
-                <EyeOff v-if="showPassword" class="w-4 h-4" />
-                <Eye v-else class="w-4 h-4" />
+                <EyeOff aria-hidden="true" v-if="showPassword" class="w-4 h-4" />
+                <Eye aria-hidden="true" v-else class="w-4 h-4" />
               </button>
             </div>
           </div>

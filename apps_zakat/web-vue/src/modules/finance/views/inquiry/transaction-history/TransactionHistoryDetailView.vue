@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ArrowLeft, RefreshCw, Trash2 } from 'lucide-vue-next'
-import { computed, onMounted, ref, shallowRef } from 'vue'
+import { computed, onMounted, ref, shallowRef, useId } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import Alert from '@/shared/components/Alert.vue'
@@ -9,6 +9,9 @@ import { api, ApiError } from '@/shared/api/client'
 import { dmy } from '@/shared/utils/date'
 import { useToast } from '@/shared/composables/useToast'
 import { useAuthStore } from '@/app/stores/auth.store'
+
+const dialogTitleId1 = useId()
+const dialogTitleId2 = useId()
 
 interface JournalItem {
   journalitem_no: number
@@ -118,8 +121,8 @@ async function doRepost() {
 <template>
   <div class="p-6">
     <div class="mb-4 flex items-center gap-3">
-      <button class="text-muted hover:text-foreground" @click="router.back()">
-        <ArrowLeft class="h-4 w-4" />
+      <button aria-label="Kembali" class="text-muted hover:text-foreground" @click="router.back()">
+        <ArrowLeft aria-hidden="true" class="h-4 w-4" />
       </button>
       <h1 class="text-2xl font-bold tracking-tight">Detail Transaksi #{{ txId }}</h1>
     </div>
@@ -221,8 +224,8 @@ async function doRepost() {
 
     <!-- Repost confirm dialog -->
     <div v-if="showRepostConfirm" class="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-      <div class="mx-4 w-full max-w-sm rounded-xl bg-surface p-6 shadow-xl">
-        <h2 class="mb-2 font-semibold">Konfirmasi Re-post Jurnal</h2>
+      <div role="dialog" aria-modal="true" :aria-labelledby="dialogTitleId1" class="mx-4 w-full max-w-sm rounded-xl bg-surface p-6 shadow-xl">
+        <h2 :id="dialogTitleId1" class="mb-2 font-semibold">Konfirmasi Re-post Jurnal</h2>
         <p class="mb-4 text-sm text-muted">Jurnal baru akan dibuat untuk transaksi ini. Lanjutkan?</p>
         <Alert v-if="repostError" variant="destructive" :message="repostError" class="mb-3" />
         <div class="flex justify-end gap-3">
@@ -236,8 +239,8 @@ async function doRepost() {
 
     <!-- Delete confirm dialog -->
     <div v-if="showDeleteConfirm" class="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-      <div class="mx-4 w-full max-w-sm rounded-xl bg-surface p-6 shadow-xl">
-        <h2 class="mb-2 font-semibold">Konfirmasi Hapus Transaksi</h2>
+      <div role="dialog" aria-modal="true" :aria-labelledby="dialogTitleId2" class="mx-4 w-full max-w-sm rounded-xl bg-surface p-6 shadow-xl">
+        <h2 :id="dialogTitleId2" class="mb-2 font-semibold">Konfirmasi Hapus Transaksi</h2>
         <p class="mb-4 text-sm text-muted">
           Transaksi akan dihapus. Jika sudah terotorisasi, akan masuk antrean approval supervisor.
         </p>

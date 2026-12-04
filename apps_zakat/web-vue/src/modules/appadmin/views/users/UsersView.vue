@@ -448,39 +448,39 @@ onMounted(async () => {
               </td>
               <td class="px-4 py-2">
                 <div class="flex items-center gap-1">
-                  <button
+                  <button aria-label="Edit"
                     v-if="auth.hasMenu('appadmin.users.edit')"
                     class="rounded border border-border p-1 text-muted hover:border-primary hover:text-primary transition"
                     title="Edit"
                     @click="openEdit(row)"
                   >
-                    <Pencil class="w-3.5 h-3.5" />
+                    <Pencil aria-hidden="true" class="w-3.5 h-3.5" />
                   </button>
-                  <button
+                  <button aria-label="Reset Password"
                     v-if="auth.hasMenu('appadmin.users.edit')"
                     class="rounded border border-border p-1 text-muted hover:border-amber-500 hover:text-amber-500 transition"
                     title="Reset Password"
                     @click="openPasswordReset(row)"
                   >
-                    <KeyRound class="w-3.5 h-3.5" />
+                    <KeyRound aria-hidden="true" class="w-3.5 h-3.5" />
                   </button>
-                  <button
+                  <button aria-label="Limit Transaksi"
                     v-if="auth.hasMenu('appadmin.users.edit')"
                     class="rounded border border-border p-1 text-muted hover:border-violet-500 hover:text-violet-600 dark:hover:text-violet-400 transition"
                     title="Limit Transaksi"
                     @click="openLimitModal(row)"
                   >
-                    <Sliders class="w-3.5 h-3.5" />
+                    <Sliders aria-hidden="true" class="w-3.5 h-3.5" />
                   </button>
-                  <button
+                  <button aria-label="Paksa Logout"
                     v-if="canForceLogout"
                     class="rounded border border-border p-1 text-muted hover:border-red-400 hover:text-red-500 transition"
                     title="Paksa Logout"
                     @click="openForceLogout(row)"
                   >
-                    <LogOut class="w-3.5 h-3.5" />
+                    <LogOut aria-hidden="true" class="w-3.5 h-3.5" />
                   </button>
-                  <button
+                  <button :aria-label="row.status === 'active' ? 'Nonaktifkan' : 'Aktifkan'"
                     v-if="auth.hasMenu('appadmin.users.edit')"
                     :class="row.status === 'active'
                       ? 'hover:border-red-400 hover:text-red-500'
@@ -489,8 +489,8 @@ onMounted(async () => {
                     :title="row.status === 'active' ? 'Nonaktifkan' : 'Aktifkan'"
                     @click="openStatusToggle(row)"
                   >
-                    <UserX v-if="row.status === 'active'" class="w-3.5 h-3.5" />
-                    <UserCheck v-else class="w-3.5 h-3.5" />
+                    <UserX aria-hidden="true" v-if="row.status === 'active'" class="w-3.5 h-3.5" />
+                    <UserCheck aria-hidden="true" v-else class="w-3.5 h-3.5" />
                   </button>
                 </div>
               </td>

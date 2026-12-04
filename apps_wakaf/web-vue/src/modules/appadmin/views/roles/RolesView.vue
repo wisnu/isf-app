@@ -172,14 +172,14 @@ onMounted(loadData)
       subtitle="Kelola role / peran pengguna sistem"
     />
 
-    <div v-if="errorMsg" class="rounded border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+    <div v-if="errorMsg" class="rounded border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/15 px-4 py-3 text-sm text-red-700 dark:text-red-300">
       {{ errorMsg }}
     </div>
 
     <!-- Table container -->
-    <div class="rounded border border-border overflow-hidden bg-white">
+    <div class="rounded border border-border overflow-hidden bg-surface">
       <!-- Toolbar -->
-      <div class="flex flex-wrap items-center gap-2 rounded-t border-b border-border bg-white px-4 py-3">
+      <div class="flex flex-wrap items-center gap-2 rounded-t border-b border-border bg-surface px-4 py-3">
         <div class="relative flex-1 min-w-[180px]">
           <Search class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted" />
           <input
@@ -210,8 +210,8 @@ onMounted(loadData)
       </div>
 
       <!-- Pagination bar -->
-      <div class="flex items-center justify-between border-b border-border bg-white px-4 py-2">
-        <span class="text-[11px] text-muted tabular-nums">
+      <div class="flex items-center justify-between border-b border-border bg-surface px-4 py-2">
+        <span class="text-xs text-muted tabular-nums">
           <template v-if="loading">Memuat...</template>
           <template v-else-if="totalRec > 0">
             Menampilkan {{ (page - 1) * pageSize + 1 }}–{{ Math.min(page * pageSize, totalRec) }} dari {{ totalRec }} role
@@ -234,7 +234,7 @@ onMounted(loadData)
       <!-- Table -->
       <div class="overflow-x-auto">
         <table class="w-full text-sm">
-          <thead class="text-[10px] text-muted uppercase tracking-widest border-b border-border bg-surface-50">
+          <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border bg-surface-50">
             <tr>
               <th class="px-4 py-2 text-left font-medium">ID Role</th>
               <th class="px-4 py-2 text-left font-medium">Nama Role</th>
@@ -260,14 +260,14 @@ onMounted(loadData)
               <td class="px-4 py-2">{{ row.role_name }}</td>
               <td class="px-4 py-2 text-sm text-muted">{{ row.description ?? '—' }}</td>
               <td class="px-4 py-2 text-center">
-                <span class="inline-flex items-center rounded-full bg-surface-100 px-2 py-0.5 text-[11px] font-medium">
+                <span class="inline-flex items-center rounded-full bg-surface-100 px-2 py-0.5 text-xs font-medium">
                   {{ row.user_count }}
                 </span>
               </td>
               <td class="px-4 py-2">
                 <span
-                  :class="row.status === 'active' ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-600'"
-                  class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium"
+                  :class="row.status === 'active' ? 'bg-green-50 dark:bg-green-500/15 text-green-700 dark:text-green-300' : 'bg-red-50 dark:bg-red-500/15 text-red-600 dark:text-red-400'"
+                  class="inline-flex items-center rounded-full px-2 py-0.5 text-2xs font-medium"
                 >
                   {{ row.status === 'active' ? 'Aktif' : 'Tidak Aktif' }}
                 </span>
@@ -284,7 +284,7 @@ onMounted(loadData)
                   </button>
                   <button
                     v-if="canEdit"
-                    :class="row.status === 'active' ? 'hover:border-red-400 hover:text-red-500' : 'hover:border-green-500 hover:text-green-600'"
+                    :class="row.status === 'active' ? 'hover:border-red-400 hover:text-red-500' : 'hover:border-green-500 hover:text-green-600 dark:hover:text-green-400'"
                     class="rounded border border-border p-1 text-muted transition"
                     :title="row.status === 'active' ? 'Nonaktifkan' : 'Aktifkan'"
                     @click="openStatusToggle(row)"
@@ -318,7 +318,7 @@ onMounted(loadData)
             :class="formErrors.role_id ? 'border-red-400' : 'border-border'"
             class="h-9 w-full rounded border px-3 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-primary"
           />
-          <p v-if="formErrors.role_id" class="mt-0.5 text-[11px] text-red-500">{{ formErrors.role_id }}</p>
+          <p v-if="formErrors.role_id" class="mt-0.5 text-xs text-red-500">{{ formErrors.role_id }}</p>
         </div>
         <div v-else class="flex items-center gap-2 rounded bg-surface-50 px-3 py-2 text-sm">
           <span class="text-muted text-xs">ID Role:</span>
@@ -333,7 +333,7 @@ onMounted(loadData)
             :class="formErrors.role_name ? 'border-red-400' : 'border-border'"
             class="h-9 w-full rounded border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
           />
-          <p v-if="formErrors.role_name" class="mt-0.5 text-[11px] text-red-500">{{ formErrors.role_name }}</p>
+          <p v-if="formErrors.role_name" class="mt-0.5 text-xs text-red-500">{{ formErrors.role_name }}</p>
         </div>
 
         <div>

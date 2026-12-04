@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Pencil, Plus, Search, Trash2, X } from 'lucide-vue-next'
-import { computed, onMounted, onUnmounted, reactive, ref, shallowRef, watch } from 'vue'
+import { computed, onMounted, onUnmounted, reactive, ref, shallowRef, useId, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
 import Button from '@/shared/components/Button.vue'
@@ -8,12 +8,15 @@ import PageHeader from '@/shared/components/PageHeader.vue'
 import Card from '@/shared/components/Card.vue'
 import CardContent from '@/shared/components/CardContent.vue'
 import DateField from '@/shared/components/DateField.vue'
+import Input from '@/shared/components/Input.vue'
 import SearchSelect from '@/shared/components/SearchSelect.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
 import Tooltip from '@/shared/components/Tooltip.vue'
 import { api, ApiError } from '@/shared/api/client'
 import { formatIdr } from '@/shared/utils/format'
 import { useToast } from '@/shared/composables/useToast'
+
+const dialogTitleId1 = useId()
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -371,10 +374,11 @@ onUnmounted(() => { if (searchTimer) clearTimeout(searchTimer) })
       <div class="px-4 py-2.5 border-b border-border flex items-center gap-3">
         <div class="relative">
           <Search class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted pointer-events-none" />
-          <input
+          <Input
+            size="sm"
             v-model="searchInput"
             placeholder="Cari kode, nama rekening, bank..."
-            class="h-8 pl-8 pr-3 rounded border border-border bg-background text-xs w-64 focus:outline-none focus:ring-1 focus:ring-primary"
+            class="pl-8 pr-3 w-64"
           />
         </div>
       </div>
@@ -462,22 +466,22 @@ onUnmounted(() => { if (searchTimer) clearTimeout(searchTimer) })
                 <div class="flex items-center gap-1">
                   <Tooltip side="top">
                     <template #trigger>
-                      <button
+                      <button aria-label="Ubah"
                         class="p-1.5 rounded hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
                         @click="openEdit(r.account_no)"
                       >
-                        <Pencil class="w-3.5 h-3.5" />
+                        <Pencil aria-hidden="true" class="w-3.5 h-3.5" />
                       </button>
                     </template>
                     Ubah
                   </Tooltip>
                   <Tooltip side="top">
                     <template #trigger>
-                      <button
+                      <button aria-label="Hapus"
                         class="p-1.5 rounded hover:bg-red-50 dark:hover:bg-red-500/15 text-muted-foreground hover:text-red-600 dark:hover:text-red-400 transition-colors"
                         @click="openDelete(r.account_no)"
                       >
-                        <Trash2 class="w-3.5 h-3.5" />
+                        <Trash2 aria-hidden="true" class="w-3.5 h-3.5" />
                       </button>
                     </template>
                     Hapus
@@ -497,23 +501,23 @@ onUnmounted(() => { if (searchTimer) clearTimeout(searchTimer) })
         class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
         @click.self="closeDrawer"
       >
-        <div class="w-full max-w-2xl rounded-xl border border-border bg-surface shadow-xl flex flex-col max-h-[90vh]">
+        <div role="dialog" aria-modal="true" :aria-labelledby="dialogTitleId1" class="w-full max-w-2xl rounded-xl border border-border bg-surface shadow-xl flex flex-col max-h-[90vh]">
           <!-- Modal header -->
           <div class="flex items-center justify-between border-b border-border px-6 py-4 shrink-0">
             <div>
-              <h2 class="text-base font-semibold" :class="drawerMode === 'delete' ? 'text-red-700 dark:text-red-300' : ''">
+              <h2 :id="dialogTitleId1" class="text-base font-semibold" :class="drawerMode === 'delete' ? 'text-red-700 dark:text-red-300' : ''">
                 {{ drawerMode === 'edit' ? `Edit Rekening — ${editingAccountNo}` : `Konfirmasi Hapus — ${editingAccountNo}` }}
               </h2>
               <p class="text-xs mt-0.5" :class="drawerMode === 'delete' ? 'text-red-500' : 'text-muted'">
                 {{ drawerMode === 'delete' ? 'Periksa data berikut sebelum menghapus' : 'Permintaan akan diproses melalui otorisasi' }}
               </p>
             </div>
-            <button
+            <button aria-label="Tutup"
               type="button"
               class="rounded-lg p-1.5 text-muted hover:bg-background hover:text-foreground transition-colors"
               @click="closeDrawer"
             >
-              <X class="w-4 h-4" />
+              <X aria-hidden="true" class="w-4 h-4" />
             </button>
           </div>
 
@@ -540,20 +544,19 @@ onUnmounted(() => { if (searchTimer) clearTimeout(searchTimer) })
                 <label class="mb-1 block text-xs font-medium">
                   Nama Rekening <span class="text-red-500">*</span>
                 </label>
-                <input
+                <Input
                   v-model="form.account_name"
                   placeholder="mis. ZAKAT FITRAH"
-                  class="h-9 w-full rounded-lg border border-border bg-surface px-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
                 />
               </div>
               <div>
                 <label class="mb-1 block text-xs font-medium">
                   No Rekening Bank <span class="text-red-500">*</span>
                 </label>
-                <input
+                <Input
                   v-model="form.bank_account_no"
                   placeholder="min. 8 karakter"
-                  class="h-9 w-full rounded-lg border border-border bg-surface px-2.5 text-sm font-mono focus:outline-none focus:ring-1 focus:ring-primary"
+                  class="font-mono"
                 />
               </div>
             </div>
@@ -646,10 +649,10 @@ onUnmounted(() => { if (searchTimer) clearTimeout(searchTimer) })
                 <label class="mb-1 block text-xs font-medium text-muted">
                   Kode Kas <span class="text-muted">(opsional)</span>
                 </label>
-                <input
+                <Input
                   v-model="form.cash_code"
                   placeholder="Kode kas unik (opsional)"
-                  class="h-9 w-full rounded-lg border border-border bg-surface px-2.5 text-sm font-mono focus:outline-none focus:ring-1 focus:ring-primary"
+                  class="font-mono"
                 />
               </div>
             </div>

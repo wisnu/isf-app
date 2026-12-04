@@ -1,10 +1,14 @@
 <script setup lang="ts">
-import { onMounted, reactive, ref, shallowRef } from 'vue'
+import { onMounted, reactive, ref, shallowRef, useId } from 'vue'
 import { X } from 'lucide-vue-next'
 
+import Input from '@/shared/components/Input.vue'
 import SearchSelect from '@/shared/components/SearchSelect.vue'
+import Select from '@/shared/components/Select.vue'
 import { api, ApiError } from '@/shared/api/client'
 import { useToast } from '@/shared/composables/useToast'
+
+const dialogTitleId1 = useId()
 
 interface OwnerRow {
   owner_id: number
@@ -129,14 +133,14 @@ async function submit() {
 
 <template>
   <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-    <div class="w-full max-w-2xl bg-background rounded-xl shadow-xl border border-border flex flex-col max-h-[90vh]">
+    <div role="dialog" aria-modal="true" :aria-labelledby="dialogTitleId1" class="w-full max-w-2xl bg-background rounded-xl shadow-xl border border-border flex flex-col max-h-[90vh]">
       <!-- Header -->
       <div class="flex items-center justify-between px-6 py-4 border-b border-border shrink-0">
-        <h2 class="text-sm font-semibold text-foreground">
+        <h2 :id="dialogTitleId1" class="text-sm font-semibold text-foreground">
           {{ mode === 'create' ? 'Tambah Pemilik Anggaran' : 'Ubah Pemilik Anggaran' }}
         </h2>
-        <button class="text-muted-foreground hover:text-foreground" @click="emit('close')">
-          <X class="w-4 h-4" />
+        <button aria-label="Tutup" class="text-muted-foreground hover:text-foreground" @click="emit('close')">
+          <X aria-hidden="true" class="w-4 h-4" />
         </button>
       </div>
 
@@ -146,23 +150,22 @@ async function submit() {
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div class="flex flex-col gap-1">
             <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Kode Pemilik <span class="text-red-500">*</span></label>
-            <input
+            <Input
               v-model="form.owner_code"
               :disabled="mode === 'edit'"
               type="text"
               maxlength="10"
-              class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 uppercase disabled:opacity-50 disabled:cursor-not-allowed"
+              class="uppercase"
               placeholder="mis. PRD"
             />
           </div>
 
           <div class="flex flex-col gap-1">
             <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Nama Pemilik <span class="text-red-500">*</span></label>
-            <input
+            <Input
               v-model="form.owner_name"
               type="text"
               maxlength="100"
-              class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
               placeholder="Nama lengkap pemilik anggaran"
             />
           </div>
@@ -214,13 +217,12 @@ async function submit() {
         <!-- Status -->
         <div class="flex flex-col gap-1">
           <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Status</label>
-          <select
+          <Select
             v-model="form.status"
-            class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
           >
             <option value="A">Aktif</option>
             <option value="N">Tidak Aktif</option>
-          </select>
+          </Select>
         </div>
 
         <!-- Error -->

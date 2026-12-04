@@ -7,6 +7,7 @@ import { api, ApiError } from '@/shared/api/client'
 import Alert from '@/shared/components/Alert.vue'
 import Button from '@/shared/components/Button.vue'
 import DateField from '@/shared/components/DateField.vue'
+import Input from '@/shared/components/Input.vue'
 import Modal from '@/shared/components/Modal.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
 import { usePermission } from '@/shared/composables/usePermission'
@@ -165,11 +166,12 @@ async function confirmDelete() {
           <label class="text-xs font-medium text-muted">Cari File / Keterangan</label>
           <div class="relative">
             <Search class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
-            <input
+            <Input
+              size="sm"
               v-model="search"
               type="text"
               placeholder="Cari filename / keterangan..."
-              class="h-8 w-full rounded pl-8 pr-3 text-xs border border-border bg-background focus:outline-none focus:ring-1 focus:ring-ring"
+              class="pl-8 pr-3"
               @keyup.enter="applyFilter"
             />
           </div>
@@ -253,22 +255,22 @@ async function confirmDelete() {
               </td>
               <td class="px-4 py-1 text-right">
                 <div class="inline-flex items-center gap-1">
-                  <button
+                  <button aria-label="Lihat Detail"
                     type="button"
                     class="rounded p-1.5 text-indigo-500 hover:bg-indigo-50 dark:hover:bg-indigo-500/15 hover:text-indigo-700 dark:hover:text-indigo-300"
                     title="Lihat Detail"
                     @click="openDetail(row.batch_id)"
                   >
-                    <Eye class="h-4 w-4" />
+                    <Eye aria-hidden="true" class="h-4 w-4" />
                   </button>
-                  <button
+                  <button aria-label="Hapus & Rollback Batch"
                     v-if="canDelete"
                     type="button"
                     class="rounded p-1.5 text-red-500 hover:bg-red-50 dark:hover:bg-red-500/15 hover:text-red-700 dark:hover:text-red-300"
                     title="Hapus & Rollback Batch"
                     @click="deleteTarget = row"
                   >
-                    <Trash2 class="h-4 w-4" />
+                    <Trash2 aria-hidden="true" class="h-4 w-4" />
                   </button>
                 </div>
               </td>

@@ -440,15 +440,15 @@ function getBranchTypeLabel(type: string): string {
               </td>
               <td class="px-4 py-1 text-right">
                 <div class="flex items-center justify-end gap-1">
-                  <button
+                  <button aria-label="Edit"
                     v-if="auth.menus.includes('appadmin.branch.edit' as MenuKey)"
                     class="p-1 rounded hover:bg-muted transition-colors"
                     title="Edit"
                     @click="openEdit(row)"
                   >
-                    <Pencil class="w-3.5 h-3.5 text-muted-foreground" />
+                    <Pencil aria-hidden="true" class="w-3.5 h-3.5 text-muted-foreground" />
                   </button>
-                  <button
+                  <button :aria-label="row.is_active ? 'Nonaktifkan' : 'Aktifkan'"
                     v-if="auth.menus.includes('appadmin.branch.edit' as MenuKey)"
                     :class="[
                       'p-1 rounded transition-colors',
@@ -459,8 +459,8 @@ function getBranchTypeLabel(type: string): string {
                     :title="row.is_active ? 'Nonaktifkan' : 'Aktifkan'"
                     @click="row.is_active ? openDeactivateConfirm(row) : openActivateConfirm(row)"
                   >
-                    <PowerOff v-if="row.is_active" class="w-3.5 h-3.5 text-red-500" />
-                    <Power v-else class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                    <PowerOff aria-hidden="true" v-if="row.is_active" class="w-3.5 h-3.5 text-red-500" />
+                    <Power aria-hidden="true" v-else class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                   </button>
                 </div>
               </td>
