@@ -1,0 +1,16 @@
+import type { Component } from 'vue'
+
+import DonorPayload from '@/modules/finance/components/authorization/payload/DonorPayload.vue'
+
+/**
+ * Renderer payload khusus per `entity_type` di SubmissionDetailDrawer.
+ * Entity yang tidak terdaftar memakai tampilan bawaan drawer (section generik).
+ *
+ * Entity fund baru (marketer, target): buat komponen `<Nama>Payload.vue` dengan props
+ * `{ submission: SubmissionRow; payload: Record<string, unknown> }` lalu daftarkan satu baris di sini.
+ */
+export const PAYLOAD_RENDERERS: Readonly<Record<string, Component>> = {
+  // [FUND-OTORISASI] Donatur Individu & Korporat
+  donor_individual: DonorPayload,
+  donor_corporate: DonorPayload,
+}

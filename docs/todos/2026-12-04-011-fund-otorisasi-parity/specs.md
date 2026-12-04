@@ -1,6 +1,6 @@
-# specs — fund-otorisasi-parity (DRAFT, belum diimplementasi)
+# specs — fund-otorisasi-parity
 
-Status: draft keputusan. Rekomendasi = **opsi (c) hybrid** (lihat `adr-draft.md`). Spesifikasi di bawah berlaku bila opsi (c) disetujui.
+Status: **opsi (c) hybrid DISETUJUI (K2) dan DIIMPLEMENTASI** — lihat `README.md` (status, keputusan builder, pola entity fund) dan `docs/adr/0002-otorisasi-fund-master-data.md`. Beda dari draft di bawah: tanpa snapshot `before` di payload (diff dibuat FE dari data saat ini), tanpa feature flag, tanpa kolom baru di `entity_config` (approver via mapping BFF `_ENTITY_APPROVER_MENU` + menu izin `fundraising.approval.master`).
 
 ## 1. Inventaris yang SUDAH ada (reuse)
 

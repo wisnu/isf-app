@@ -58,3 +58,26 @@ export function needsManualCheck(row: ManualCheckRow | null | undefined): boolea
 export function isActivelyProcessing(row: ManualCheckRow | null | undefined): boolean {
   return !!row && row.status === 'PROCESSING' && !needsManualCheck(row)
 }
+
+// ── Gate approver per-entity (grup FUND-011) ─────────────────────────────────
+/**
+ * Entity yang hanya boleh diputuskan (otorisasi/tolak) oleh pemegang menu approver-nya.
+ * Cermin `_ENTITY_APPROVER_MENU` di BFF monitoring.py (BFF + api-python yang menegakkan; ini
+ * hanya untuk menyembunyikan aksi yang pasti ditolak). Entity yang tak terdaftar = cukup
+ * menu monitoring (entity finance). Entity fund baru: tambah di sini DAN di BFF.
+ */
+export const ENTITY_APPROVER_MENU: Readonly<Record<string, string>> = {
+  donor_individual: 'fundraising.approval.master',
+  donor_corporate: 'fundraising.approval.master',
+}
+
+/** True bila user boleh memutuskan submission `entityType` (`menuActions` = auth.menuActions). */
+export function canDecideEntity(
+  entityType: string | null | undefined,
+  menuActions: Record<string, string[]>,
+): boolean {
+  const menuKey = entityType ? ENTITY_APPROVER_MENU[entityType] : undefined
+  // Entity finance (tanpa menu approver): hanya approver finance (monitoring:edit).
+  if (!menuKey) return (menuActions['finance.monitoring.authorization'] ?? []).includes('edit')
+  return (menuActions[menuKey] ?? []).includes('edit')
+}

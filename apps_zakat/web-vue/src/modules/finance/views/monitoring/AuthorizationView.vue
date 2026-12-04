@@ -13,7 +13,8 @@ import Select from '@/shared/components/Select.vue'
 import { api } from '@/shared/api/client'
 import { dmyt, todayIso, toIsoDate } from '@/shared/utils/date'
 import { useToast } from '@/shared/composables/useToast'
-import { isActivelyProcessing, needsManualCheck } from '@/types/authorization'
+import { useAuthStore } from '@/app/stores/auth.store'
+import { canDecideEntity, isActivelyProcessing, needsManualCheck } from '@/types/authorization'
 import type { SubmissionRow } from '@/types/authorization'
 
 const toast = useToast()
@@ -141,6 +142,15 @@ function summaryFor(row: SubmissionRow & { _parsed?: Record<string, any> }): Sum
         (p.account_name ?? p.name ?? p.code) ? { label: 'Nama', value: p.account_name ?? p.name ?? p.code } : null,
       )
       break
+    // [FUND-OTORISASI] Donatur — hanya nama (field PII lain tampil di drawer detail)
+    case 'donor_individual':
+    case 'donor_corporate':
+      items.push(
+        p.action ? { label: 'Aksi', value: String(p.action).toUpperCase(), isAction: true } : null,
+        p.donor_name ? { label: 'Nama', value: String(p.donor_name).toUpperCase() } : null,
+        p.action === 'update' && p.donor_id ? { label: 'ID Donatur', value: String(p.donor_id) } : null,
+      )
+      break
     case 'bank':
       items.push(
         p.action ? { label: 'Aksi', value: String(p.action).toUpperCase(), isAction: true } : null,
@@ -154,9 +164,12 @@ function summaryFor(row: SubmissionRow & { _parsed?: Record<string, any> }): Sum
   return items.filter((x): x is SummaryItem => x !== null)
 }
 
+const auth = useAuthStore()
+
 // Hanya PENDING yang bisa diotorisasi/ditolak; PROCESSING tampil sebagai informasi saja.
+// Entity bergate (donor/marketer) hanya bisa diputuskan pemegang menu approver-nya (SPVPHP).
 function isSelectable(row: SubmissionRow): boolean {
-  return row.status === 'PENDING'
+  return row.status === 'PENDING' && canDecideEntity(row.entity_type, auth.menuActions)
 }
 
 const selectableRows = computed(() => rows.value.filter(isSelectable))
@@ -445,7 +458,7 @@ function onRejected() { drawerOpen.value = false; load() }
                 type="checkbox"
                 disabled
                 class="cursor-not-allowed rounded border-border opacity-40"
-                :title="needsManualCheck(row) ? 'Perlu cek manual — tidak bisa diotorisasi ulang' : 'Sedang diproses'"
+                :title="row.status === 'PENDING' ? 'Anda tidak berwenang mengotorisasi jenis submission ini' : needsManualCheck(row) ? 'Perlu cek manual — tidak bisa diotorisasi ulang' : 'Sedang diproses'"
               />
             </td>
             <td class="px-4 py-2 font-medium">{{ row.entity_label }}</td>
@@ -460,7 +473,7 @@ function onRejected() { drawerOpen.value = false; load() }
                     'inline-block rounded px-1.5 py-px text-2xs font-bold uppercase tracking-wide',
                     row._parsed.action === 'create' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300' :
                     row._parsed.action === 'delete' ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300' :
-                    row._parsed.action === 'edit'   ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300' :
+                    (row._parsed.action === 'edit' || row._parsed.action === 'update') ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300' :
                                                       'bg-surface-muted text-secondary'
                   ]"
                 >{{ String(row._parsed.action).toUpperCase() }}</span>

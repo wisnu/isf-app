@@ -139,10 +139,16 @@ async def list_submissions(
     date_to: str | None = None,
     page: int = 1,
     page_size: int = 25,
+    exclude_entity_types: list[str] | None = None,
+    include_entity_types: list[str] | None = None,
 ) -> tuple[list[dict], int]:
+    # `exclude_entity_types`: entity yang tidak boleh dilihat pemanggil (gate per-entity BFF).
     # `status`: satu status atau daftar (mis. PENDING+PROCESSING). Nilai sudah divalidasi
     # allowlist di router; di SQL dipakai sebagai array (= ANY), NULL = tanpa filter.
     statuses = [status] if isinstance(status, str) else (list(status) if status else None)
+    excluded = list(exclude_entity_types) if exclude_entity_types else None
+    # include = allow-list ketat (hanya entity ini); None = tanpa batasan.
+    included = list(include_entity_types) if include_entity_types is not None else None
     total_row = await fetch_one(
         """SELECT COUNT(*) AS n FROM otorisasi.submission s
            WHERE (CAST($1 AS text) IS NULL OR s.module = $1)
@@ -151,8 +157,11 @@ async def list_submissions(
              AND (CAST($4 AS text) IS NULL OR s.submitted_by = $4)
              AND (CAST($5 AS text) IS NULL OR $6 = 'all' OR s.branch_code = $5)
              AND (CAST($7 AS text) IS NULL OR s.submitted_at >= CAST($7 AS date))
-             AND (CAST($8 AS text) IS NULL OR s.submitted_at < CAST($8 AS date) + INTERVAL '1 day')""",
+             AND (CAST($8 AS text) IS NULL OR s.submitted_at < CAST($8 AS date) + INTERVAL '1 day')
+             AND (CAST($9 AS text[]) IS NULL OR NOT (s.entity_type = ANY(CAST($9 AS text[]))))
+             AND (CAST($10 AS text[]) IS NULL OR s.entity_type = ANY(CAST($10 AS text[])))""",
         module, entity_type, statuses, submitted_by, branch, branch_access, date_from, date_to,
+        excluded, included,
     )
     total = int(total_row['n']) if total_row else 0
     offset = (page - 1) * page_size
@@ -167,10 +176,12 @@ async def list_submissions(
              AND (CAST($5 AS text) IS NULL OR $6 = 'all' OR s.branch_code = $5)
              AND (CAST($7 AS text) IS NULL OR s.submitted_at >= CAST($7 AS date))
              AND (CAST($8 AS text) IS NULL OR s.submitted_at < CAST($8 AS date) + INTERVAL '1 day')
+             AND (CAST($11 AS text[]) IS NULL OR NOT (s.entity_type = ANY(CAST($11 AS text[]))))
+             AND (CAST($12 AS text[]) IS NULL OR s.entity_type = ANY(CAST($12 AS text[])))
            ORDER BY s.created_at DESC
            LIMIT $9 OFFSET $10""",
         module, entity_type, statuses, submitted_by, branch, branch_access, date_from, date_to,
-        page_size, offset,
+        page_size, offset, excluded, included,
     )
     return rows, total
 

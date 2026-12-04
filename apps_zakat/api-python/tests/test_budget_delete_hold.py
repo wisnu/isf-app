@@ -418,7 +418,7 @@ def test_delete_dispatcher_and_extractor_registered():
     assert "budget_delete" not in auth_svc.ENTITY_TRANSACTION_CODE  # selalu PENDING
     assert auth_svc.compute_total_amount("budget_delete", {"amount": "0"}) == 0
     assert auth_svc.compute_total_amount("budget_delete", {}) is None
-    assert auth_svc.HOLD_GUARDED_ENTITIES == {"budget_update", "budget_delete"}
+    assert {"budget_update", "budget_delete"} <= auth_svc.HOLD_GUARDED_ENTITIES
 
 
 @pytest.mark.asyncio

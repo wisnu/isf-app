@@ -418,7 +418,7 @@ async def get_corporate(donor_id: int) -> CorporateDonorDetail | None:
 
 # ── Corporate — Create ────────────────────────────────────────────────────────
 
-async def create_corporate(body: CreateUpdateCorporateBody) -> int:
+async def create_corporate(body: CreateUpdateCorporateBody, input_user: str | None = None) -> int:
     from datetime import date as date_type
 
     join_date = None
@@ -439,8 +439,9 @@ async def create_corporate(body: CreateUpdateCorporateBody) -> int:
                     (donorid, donorno, donorname, status, branchcode, joindate, npwp, npwz,
                      economicsector, phonenumber, fax, addressstreet, addresskelurahan,
                      addresskecamatan, addresscity, addresspostalcode, addressstate,
-                     idpropinsi, idnegara, marketerid, donortype)
-                VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,'C')
+                     idpropinsi, idnegara, marketerid, donortype, input_user, input_date)
+                VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,'C',CAST($21 AS VARCHAR),
+                        CASE WHEN CAST($21 AS VARCHAR) IS NULL THEN NULL ELSE NOW() END)
                 """,
                 donor_id, donor_no,
                 body.donor_name.upper(),
@@ -461,6 +462,7 @@ async def create_corporate(body: CreateUpdateCorporateBody) -> int:
                 body.id_propinsi,
                 body.id_negara,
                 body.marketer_id,
+                input_user,
             )
             await conn.execute(
                 """
@@ -810,21 +812,42 @@ async def get_individual(donor_id: int) -> IndividualDonorDetail | None:
     )
 
 
-# ── Individual — Create ───────────────────────────────────────────────────────
+# ── Individual — aturan validasi bersama (submit + dispatcher + tulis langsung) ─
 
-async def create_individual(body: CreateUpdateIndividualBody) -> int:
-    from datetime import date as date_type
-
+async def check_individual_rules(
+    body: CreateUpdateIndividualBody, exclude_donor_id: int | None = None,
+) -> None:
+    """NIP wajib & unik untuk karyawan internal. Dipakai ulang oleh pre-validasi submit
+    otorisasi dan dispatcher (validasi ulang saat approve — celah legacy: NIP unik hanya
+    dicek saat simpan)."""
     if body.is_internal_employee == 'T' and not body.work_identity_number:
         raise ValueError('NIP wajib diisi untuk karyawan internal')
 
     if body.work_identity_number and body.is_internal_employee == 'T':
-        existing = await fetch_one(
-            "SELECT donorid FROM fund.individualdonor WHERE isinternalemployee='T' AND workidentitynumber=$1",
-            body.work_identity_number,
-        )
-        if existing:
-            raise ValueError(f'NIP {body.work_identity_number} sudah terdaftar sebagai donatur')
+        if exclude_donor_id is None:
+            existing = await fetch_one(
+                "SELECT donorid FROM fund.individualdonor "
+                "WHERE isinternalemployee='T' AND workidentitynumber=$1",
+                body.work_identity_number,
+            )
+            if existing:
+                raise ValueError(f'NIP {body.work_identity_number} sudah terdaftar sebagai donatur')
+        else:
+            existing = await fetch_one(
+                "SELECT donorid FROM fund.individualdonor "
+                "WHERE isinternalemployee='T' AND workidentitynumber=$1 AND donorid<>$2",
+                body.work_identity_number, exclude_donor_id,
+            )
+            if existing:
+                raise ValueError(f'NIP {body.work_identity_number} sudah terdaftar sebagai donatur lain')
+
+
+# ── Individual — Create ───────────────────────────────────────────────────────
+
+async def create_individual(body: CreateUpdateIndividualBody, input_user: str | None = None) -> int:
+    from datetime import date as date_type
+
+    await check_individual_rules(body)
 
     join_date = None
     if body.join_date:
@@ -853,8 +876,9 @@ async def create_individual(body: CreateUpdateIndividualBody) -> int:
                     (donorid, donorno, donorname, status, branchcode, joindate, npwp, npwz,
                      economicsector, phonenumber, fax, addressstreet, addresskelurahan,
                      addresskecamatan, addresscity, addresspostalcode, addressstate,
-                     idpropinsi, idnegara, marketerid, donortype)
-                VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,'P')
+                     idpropinsi, idnegara, marketerid, donortype, input_user, input_date)
+                VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,'P',CAST($21 AS VARCHAR),
+                        CASE WHEN CAST($21 AS VARCHAR) IS NULL THEN NULL ELSE NOW() END)
                 """,
                 donor_id, donor_no,
                 body.donor_name.upper(),
@@ -875,6 +899,7 @@ async def create_individual(body: CreateUpdateIndividualBody) -> int:
                 body.id_propinsi,
                 body.id_negara,
                 body.marketer_id,
+                input_user,
             )
             await conn.execute(
                 """
@@ -933,16 +958,7 @@ async def update_individual(donor_id: int, body: CreateUpdateIndividualBody) -> 
     if not row:
         raise ValueError('Donatur Individu tidak ditemukan')
 
-    if body.is_internal_employee == 'T' and not body.work_identity_number:
-        raise ValueError('NIP wajib diisi untuk karyawan internal')
-
-    if body.work_identity_number and body.is_internal_employee == 'T':
-        existing = await fetch_one(
-            "SELECT donorid FROM fund.individualdonor WHERE isinternalemployee='T' AND workidentitynumber=$1 AND donorid<>$2",
-            body.work_identity_number, donor_id,
-        )
-        if existing:
-            raise ValueError(f'NIP {body.work_identity_number} sudah terdaftar sebagai donatur lain')
+    await check_individual_rules(body, exclude_donor_id=donor_id)
 
     join_date = None
     if body.join_date:
@@ -1029,8 +1045,9 @@ async def update_individual(donor_id: int, body: CreateUpdateIndividualBody) -> 
                     corporatename    = $25,
                     jobposition      = $26,
                     couplename       = $27,
-                    child            = $28
-                WHERE donorid = $29
+                    child            = $28,
+                    donorgroup       = $29
+                WHERE donorid = $30
                 """,
                 body.gender or '',
                 body.birth_place or '',
@@ -1038,7 +1055,7 @@ async def update_individual(donor_id: int, body: CreateUpdateIndividualBody) -> 
                 body.identity_number or '',
                 body.religion,
                 body.marital_state or '',
-                body.email or '',
+                (body.email or '').lower(),
                 body.mobile_phone or '',
                 body.status_rumah or '',
                 body.is_internal_employee or 'F',
@@ -1060,6 +1077,7 @@ async def update_individual(donor_id: int, body: CreateUpdateIndividualBody) -> 
                 body.job_position or '',
                 body.couple_name or '',
                 body.child,
+                body.donor_group or ('R' if body.is_internal_employee == 'T' else 'N'),
                 donor_id,
             )
             await _replace_bank_accounts(conn, donor_id, body.bank_accounts)
@@ -1068,12 +1086,21 @@ async def update_individual(donor_id: int, body: CreateUpdateIndividualBody) -> 
 
 # ── Toggle Status ─────────────────────────────────────────────────────────────
 
-async def toggle_status(donor_id: int, status: str) -> None:
+async def toggle_status(donor_id: int, status: str, actor: str | None = None) -> None:
+    """Aktif/nonaktif — langsung (tanpa otorisasi; parity legacy fCorporateDonor_data.py:9-31).
+    Jejak: nonactivedate/nonactiveuser diisi saat dinonaktifkan, dikosongkan saat diaktifkan;
+    audit_log ditulis BFF."""
     if status not in ('A', 'N'):
         raise ValueError('Status harus A atau N')
     result = await fetch_one(
-        'UPDATE fund.donor SET status=$1 WHERE donorid=$2 RETURNING donorid',
-        status, donor_id,
+        """
+        UPDATE fund.donor SET
+            status        = $1,
+            nonactivedate = CASE WHEN CAST($1 AS VARCHAR) = 'N' THEN NOW() ELSE NULL END,
+            nonactiveuser = CASE WHEN CAST($1 AS VARCHAR) = 'N' THEN CAST($3 AS VARCHAR) ELSE NULL END
+        WHERE donorid = $2 RETURNING donorid
+        """,
+        status, donor_id, actor,
     )
     if not result:
         raise ValueError('Donatur tidak ditemukan')

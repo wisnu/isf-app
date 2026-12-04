@@ -121,6 +121,8 @@ export const MENU_KEYS = [
   // FUND-MIGRATION 010 — fund-donor-extras
   'fundraising.donor.history',
   'fundraising.donor.inactivation',
+  // [FUND-OTORISASI] menu izin approver otorisasi fund (tanpa halaman/route)
+  'fundraising.approval.master',
 ] as const
 
 export type MenuKey = typeof MENU_KEYS[number]

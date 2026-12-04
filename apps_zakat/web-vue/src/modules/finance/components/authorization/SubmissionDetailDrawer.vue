@@ -6,7 +6,9 @@ import { dmyt, dmy } from '@/shared/utils/date'
 import { useToast } from '@/shared/composables/useToast'
 import StatusBadge from '@/modules/finance/components/authorization/StatusBadge.vue'
 import Alert from '@/shared/components/Alert.vue'
-import { needsManualCheck } from '@/types/authorization'
+import { useAuthStore } from '@/app/stores/auth.store'
+import { PAYLOAD_RENDERERS } from '@/modules/finance/components/authorization/payload'
+import { canDecideEntity, needsManualCheck } from '@/types/authorization'
 import type { SubmissionItem, SubmissionRow } from '@/types/authorization'
 
 const dialogTitleId1 = useId()
@@ -19,6 +21,11 @@ const emit = defineEmits<{
 }>()
 
 const toast = useToast()
+const auth = useAuthStore()
+// Renderer payload khusus (mis. donatur) — menggantikan section generik.
+const payloadRenderer = computed(() => PAYLOAD_RENDERERS[props.submission?.entity_type ?? ''] ?? null)
+// Entity bergate: aksi otorisasi/tolak hanya untuk pemegang menu approver-nya.
+const canDecide = computed(() => canDecideEntity(props.submission?.entity_type, auth.menuActions))
 const manualCheck = computed(() => needsManualCheck(props.submission))
 const rejectNotes = ref('')
 const showRejectForm = ref(false)
@@ -118,6 +125,7 @@ type Section = { title: string; fields: FieldRow[] }
 const sections = computed<Section[]>(() => {
   const et = props.submission?.entity_type
   if (!et || !p.value) return []
+  if (payloadRenderer.value) return []
 
   if (et === 'penghimpunan') {
     const secs: Section[] = []
@@ -329,6 +337,9 @@ const hasDesc   = computed(() => items.value.some(i => i.description))
               </Alert>
             </div>
 
+            <!-- Renderer payload khusus entity (PAYLOAD_RENDERERS) -->
+            <component :is="payloadRenderer" v-if="payloadRenderer" :submission="submission" :payload="p" />
+
             <!-- Sections (entity-specific fields) -->
             <div v-for="sec in sections" :key="sec.title" class="px-6 py-5">
               <p class="text-2xs font-semibold uppercase tracking-wider text-subtle mb-3">
@@ -437,7 +448,10 @@ const hasDesc   = computed(() => items.value.some(i => i.description))
           </div>
 
           <!-- ── Actions (sticky bottom) ─────────────────────────────── -->
-          <div v-if="submission.status === 'PENDING' && !props.readonly" class="shrink-0 border-t bg-surface px-6 py-4">
+          <div v-if="submission.status === 'PENDING' && !props.readonly && !canDecide" class="shrink-0 border-t bg-surface px-6 py-3">
+            <p class="text-xs text-subtle">Anda tidak berwenang mengotorisasi jenis submission ini (hanya melihat).</p>
+          </div>
+          <div v-else-if="submission.status === 'PENDING' && !props.readonly" class="shrink-0 border-t bg-surface px-6 py-4">
             <div v-if="!showRejectForm" class="flex gap-3">
               <button @click="approve" :disabled="loading"
                       class="flex-1 rounded-lg bg-green-600 py-2.5 text-sm font-semibold text-white hover:bg-green-700 disabled:opacity-50 transition">
