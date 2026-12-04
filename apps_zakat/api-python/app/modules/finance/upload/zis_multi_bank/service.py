@@ -9,7 +9,12 @@ from .schema import (
     BatchSummary,
     ParseResponse,
     SubmitRequest,
+    validate_row_amounts,
 )
+
+
+class RowValidationError(ValueError):
+    """Baris upload tidak lolos validasi server (router → 422 VALIDATION_ERROR)."""
 
 
 async def parse_upload(filename: str, data: bytes) -> ParseResponse:
@@ -40,9 +45,15 @@ async def submit_upload(req: SubmitRequest, user_id: str, branch_code: str) -> d
     invalid_rows = [r for r in req.rows if not r.is_valid]
     if invalid_rows:
         first = invalid_rows[0]
-        raise ValueError(
+        raise RowValidationError(
             f'Transaksi nomor {first.row_no} tidak valid: {first.process_message}'
         )
+
+    # H2: jangan percaya amount/is_valid dari client — validasi ulang nominal di server.
+    for r in req.rows:
+        msg = validate_row_amounts(r.model_dump())
+        if msg:
+            raise RowValidationError(msg)
 
     from app.modules.finance.monitoring.authorization import service as otorisasi_svc
 

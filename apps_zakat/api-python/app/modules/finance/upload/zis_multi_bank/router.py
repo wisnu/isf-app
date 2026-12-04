@@ -64,6 +64,8 @@ async def submit_upload(
             'kode_entri': 'TRANS046',
             'entity_type': 'zis_multi_bank_upload',
         })
+    except service.RowValidationError as exc:
+        return JSONResponse(status_code=422, content=err('VALIDATION_ERROR', safe_error(exc)))
     except ValueError as exc:
         return JSONResponse(status_code=400, content=err('SUBMIT_ERROR', safe_error(exc)))
 
