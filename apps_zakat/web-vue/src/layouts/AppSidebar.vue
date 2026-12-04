@@ -16,7 +16,7 @@ const sidebar = useSidebarStore()
 const auth   = useAuthStore()
 
 // ── Active domain config ──────────────────────────────────────────────────────
-const activeDomain = computed(() => route.meta.domain as DomainId | undefined)
+const activeDomain = computed(() => route.meta.domain)
 const domainConfig = computed(() => activeDomain.value ? DOMAIN_MAP[activeDomain.value] : null)
 
 // ── RBAC ──────────────────────────────────────────────────────────────────────

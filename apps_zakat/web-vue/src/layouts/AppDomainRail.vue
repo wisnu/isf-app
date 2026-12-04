@@ -11,7 +11,7 @@ const router = useRouter()
 const sidebar = useSidebarStore()
 const auth   = useAuthStore()
 
-const activeDomain = computed(() => route.meta.domain as DomainId | undefined)
+const activeDomain = computed(() => route.meta.domain)
 
 function isNavItem(item: unknown): item is NavItem {
   return typeof item === 'object' && item !== null && 'to' in item
