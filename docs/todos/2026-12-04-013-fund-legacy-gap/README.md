@@ -43,7 +43,7 @@ Pembanding: `apps_zakat/web-vue/src/modules/fundraising/` + api-python/bff `modu
 | 2 (008) | SELESAI | Sedang | CRUD + Approval | K3 | gelombang 2 | — |
 | 3 (009) | SELESAI | Sedang | Approval (target) + 8 Report | K3 | gelombang 3 | — |
 | 3b (010) | SELESAI | Rendah–Sedang | CRUD + Report + aksi massal | K5 | SELESAI | ✅ `f5785cb` |
-| 4 (011) | SELESAI | Sedang | Approval (ADR draft) | K2 | berjalan (`t3s`) | — |
+| 4 (011) | SELESAI | Sedang | Approval (ADR-0002) | K2 | SELESAI | ✅ `8fdb710` |
 | 5 (012) | SELESAI | Tinggi (penuh) / Sedang (Opsi A) | Custom | K4 Opsi A | SELESAI | ✅ `ae39ca1` |
 
 ## Temuan lintas grup
@@ -66,6 +66,7 @@ Diambil 2026-12-04:
 | K3 | ZIS Account Manager & Target Penghimpunan (008, 009) | **Via otorisasi**: tambah/ubah marketer & ubah target lewat save-and-submit; aktif/nonaktif marketer langsung + audit |
 | K4 | SMS & Email Gateway (012) | **Opsi A saja**: pengaturan template SMS/Email + SMS Log read-only, tanpa pengiriman |
 | K5 | Keputusan terbuka lain di tiap `SUMMARY.md` | Ikuti opsi **rekomendasi** di `specs.md` masing-masing; builder mencatat pilihannya di laporan agen |
+| K6 | Hak SPVPHP di menu Otorisasi finance | **Dicabut**: SPVPHP hanya menyetujui data fund (menu `fundraising.approval.master`); entity finance disetujui SPVACC/SPVKEU/ADM dst. Gate approve dua arah (allow-list/deny-list ditegakkan di transaksi) |
 
 ## Fase B — urutan build
 
@@ -81,6 +82,8 @@ Disesuaikan dengan ketergantungan teknis (marketer & target memakai pola otorisa
 |---|---|---|---|---|
 | 1 | `infra/db/migrations/seed/menu-fundraising-notification.sql` | `isf_auth_zakat` | 012 | ✅ applied 2026-12-04 (dev) |
 | 2 | `infra/db/migrations/seed/seed-menu-fundraising-parameter.sql` | `isf_auth_zakat` | 007 | ✅ applied 2026-12-04 (dev) |
-| 3 | `infra/db/migrations/seed/seed-menu-fundraising-donor-extras.sql` | `isf_auth_zakat` | 010 | menunggu persetujuan |
+| 3 | `infra/db/migrations/seed/seed-menu-fundraising-donor-extras.sql` | `isf_auth_zakat` | 010 | ✅ applied 2026-12-04 (dev) |
+| 4 | `infra/db/migrations/seed/seed-entity-config-donor.sql` | `mziss_laz_dev` | 011 | ✅ applied 2026-12-04 (dev) |
+| 5 | `infra/db/migrations/seed/seed-menu-fund-otorisasi.sql` | `isf_auth_zakat` | 011 | ✅ applied 2026-12-04 (dev) — **mencabut** edit/hapus/tambah/detail SPVPHP di `finance.monitoring.authorization` (K6) |
 
 Catatan verifikasi: `docker exec isf-zakat-api-python pytest` gagal ±110 test (401 dari env auth internal container live — tidak terkait fitur). Verifikasi merge memakai `docker run --rm -v <tree>/apps_zakat/api-python:/app isf-zakat-api-python:dev python -m pytest`.
