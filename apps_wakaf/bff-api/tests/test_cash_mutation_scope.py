@@ -18,7 +18,7 @@ from app.services.auth import establish_session, register_exception_handlers
 CSRF_HEADERS = {"X-Requested-With": "XMLHttpRequest"}
 _MENUS = [
     {"menu_key": "finance.reports.daily_cash", "actions": ["view"]},
-    {"menu_key": "dashboard.keuangan", "actions": ["view"]},
+    {"menu_key": "dashboard.finance", "actions": ["view"]},
 ]
 _OK = httpx.Response(200, json={"data": {}, "meta": {}})
 _CM = "/api/finance/report/cash-mutation"
@@ -120,15 +120,19 @@ def test_export_scope(report_mock):
         assert r.json()["error"]["code"] == "BRANCH_REQUIRED"
 
 
-def test_dashboard_rekening_scoped_by_session():
+def test_dashboard_account_scoped_by_session():
     with patch.object(dashboard_mod, "get_report_api", new=AsyncMock(return_value=_OK)) as m:
         single = _client("single", "001")
-        # param branch dari klien diabaikan — scope murni dari session
-        assert single.get("/api/finance/dashboard/keuangan/rekening", params={"branch": "002"}).status_code == 200
+        # single: cabang lain → 403; tanpa param → primary_branch
+        r = single.get("/api/finance/dashboard/finance/account", params={"branch": "002"})
+        assert r.status_code == 403
+        assert r.json()["error"]["code"] == "BRANCH_DENIED"
+        assert single.get("/api/finance/dashboard/finance/account").status_code == 200
         assert m.call_args.kwargs["params"] == {"branch": "001"}
-        assert single.get("/api/finance/dashboard/keuangan").status_code == 200
-        assert m.call_args.kwargs["params"]["branch"] == "001"
 
+        # all-access: default primary_branch (bukan lagi seluruh cabang — specs §3.2)
         allc = _client("all", "001")
-        assert allc.get("/api/finance/dashboard/keuangan/rekening").status_code == 200
-        assert not m.call_args.kwargs["params"]
+        assert allc.get("/api/finance/dashboard/finance/account").status_code == 200
+        assert m.call_args.kwargs["params"] == {"branch": "001"}
+        assert allc.get("/api/finance/dashboard/finance/account", params={"branch": "002"}).status_code == 200
+        assert m.call_args.kwargs["params"] == {"branch": "002"}

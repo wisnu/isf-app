@@ -398,3 +398,44 @@ def require_menu(menu_key: str, action: str | None = None):
         return user_id
 
     return _check
+
+
+def require_any_menu(*menu_keys: str, action: str | None = None):
+    """Seperti `require_menu`, tetapi lolos jika role punya `action` di SALAH SATU
+    `menu_keys` (mis. widget dashboard yang dipakai beberapa halaman dashboard).
+    Mirror zakat (`apps_zakat/bff-api/app/services/auth.py`)."""
+    if not menu_keys:
+        raise ValueError("menu_keys wajib diisi")
+    if action is not None and action not in VALID_ACTIONS:
+        raise ValueError(f"action tidak valid: {action!r}")
+
+    async def _check(request: Request):
+        user_id, error_response = await current_user_id_or_401(request)
+        if error_response is not None:
+            raise AppHTTPError(
+                status_code=error_response.status_code,
+                content=json.loads(error_response.body),
+            )
+        roles = request.session.get("roles") or []
+        db: AuthDB = request.app.state.auth_db
+        menus = await get_menus_for_roles(roles, db)
+        required = action or _action_for_method(request.method)
+        if any(menus_allow(menus, key, required) for key in menu_keys):
+            return user_id
+        audit = getattr(request.app.state, "audit", None)
+        if audit is not None:
+            await audit.log(
+                "menu_denied",
+                user_id=user_id,
+                payload={
+                    "menu_key": list(menu_keys),
+                    "action": required,
+                    "endpoint": str(request.url.path),
+                },
+            )
+        raise AppHTTPError(
+            status_code=403,
+            content=err("MENU_DENIED", "Menu tidak diizinkan"),
+        )
+
+    return _check
