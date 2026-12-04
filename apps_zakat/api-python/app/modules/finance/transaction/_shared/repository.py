@@ -132,7 +132,7 @@ async def get_batch_header(batch_id: int, scope_branch: str | None = None) -> di
     `scope_branch` terisi → batch cabang lain = None (404 di router).
     """
     sql, params = add_branch_filter(
-        "SELECT batchid, authstatus FROM transaction.batchupload WHERE batchid = $1",
+        "SELECT batchid, authstatus, uploaduser FROM transaction.batchupload WHERE batchid = $1",
         [batch_id],
         'branchcode',
         scope_branch,

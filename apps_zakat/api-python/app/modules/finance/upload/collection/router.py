@@ -24,6 +24,10 @@ router = APIRouter(prefix='/finance', tags=['transaction'])
 _XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 
 
+def _norm_user(u: str | None) -> str:
+    return (u or '').strip().upper()
+
+
 class ApproveRequest(BaseModel):
     authorized_user: str
     branch_code: str
@@ -109,6 +113,14 @@ async def approve_endpoint(
     batch = await txrepo.get_batch_header(batch_id, scope_branch=scope_branch)
     if not batch:
         return JSONResponse(status_code=404, content=err('NOT_FOUND', f'Batch {batch_id} tidak ditemukan'))
+    # H4 (maker-checker): pembuat batch tidak boleh menyetujui batch sendiri.
+    # Dicek SEBELUM klaim P/F → Q agar penolakan tidak mengubah status batch.
+    uploader = _norm_user(batch.get('uploaduser'))
+    if uploader and uploader == _norm_user(req.authorized_user):
+        return JSONResponse(
+            status_code=403,
+            content=err('FORBIDDEN', 'Pembuat batch tidak boleh menyetujui batch sendiri'),
+        )
     if not await txrepo.claim_batch_processing(batch_id):
         # Klaim atomik gagal → batch sudah 'A' atau sedang 'Q' (approve lain menang).
         current = await txrepo.get_batch_header(batch_id)
@@ -117,7 +129,8 @@ async def approve_endpoint(
         return JSONResponse(status_code=409, content=err('ALREADY_PROCESSING', 'Batch sedang dalam proses otorisasi'))
     background_tasks.add_task(
         approve_batch_background,
-        batch_id, req.authorized_user, req.branch_code, req.inputer,
+        # inputer transaksi hasil posting = pembuat batch (bukan approver / klien).
+        batch_id, req.authorized_user, req.branch_code, (batch.get('uploaduser') or req.inputer),
     )
     return ok({'batch_id': batch_id, 'status': 'PROCESSING'})
 
