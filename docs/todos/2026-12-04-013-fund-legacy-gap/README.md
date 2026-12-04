@@ -75,11 +75,11 @@ Disesuaikan dengan ketergantungan teknis (marketer & target memakai pola otorisa
 - **Gelombang 2:** grup 2 (008) di atas pola otorisasi fund dari grup 4
 - **Gelombang 3:** grup 3 (009) target + 8 laporan
 
-## Apply yang menunggu persetujuan user
+## Apply DB (seed/migrasi)
 
-| Urut | File | Target DB | Dari grup |
-|---|---|---|---|
-| 1 | `infra/db/migrations/seed/menu-fundraising-notification.sql` | `isf_auth_zakat` | 012 |
-| 2 | `infra/db/migrations/seed/seed-menu-fundraising-parameter.sql` | `isf_auth_zakat` | 007 |
+| Urut | File | Target DB | Dari grup | Status |
+|---|---|---|---|---|
+| 1 | `infra/db/migrations/seed/menu-fundraising-notification.sql` | `isf_auth_zakat` | 012 | ✅ applied 2026-12-04 (dev) |
+| 2 | `infra/db/migrations/seed/seed-menu-fundraising-parameter.sql` | `isf_auth_zakat` | 007 | ✅ applied 2026-12-04 (dev) |
 
 Catatan verifikasi: `docker exec isf-zakat-api-python pytest` gagal ±110 test (401 dari env auth internal container live — tidak terkait fitur). Verifikasi merge memakai `docker run --rm -v <tree>/apps_zakat/api-python:/app isf-zakat-api-python:dev python -m pytest`.
