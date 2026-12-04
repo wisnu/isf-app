@@ -1,33 +1,50 @@
-"""Dashboard service — gabungan dummy (summary lama) dan real-DB (v2)."""
+"""Dashboard service — data riil per cabang (v2) + dummy summary lama.
+
+Scope cabang (L-g/L-k, A11): setiap fungsi menerima `branch`.
+- `branch` terisi → hanya data cabang tsb (filter `= $n`, parameter asyncpg).
+- `branch=None`  → agregat seluruh cabang. Hanya dipakai BFF untuk route
+  Dashboard Konsolidasi (menu `dashboard.consolidated` + branch_access='all');
+  route dashboard biasa di BFF SELALU mengirim branch.
+Sumber: view `dwh.v_dashboard_*` (infra/db/migrations/dwh/v_dashboard_branch.sql —
+portal-neutral, view legacy `dashboard.*` mziss_wakaf identik dengan zakat).
+Wakaf: endpoint penghimpunan/* (stub, tidak dipakai FE) dihapus — lihat specs § Wakaf.
+"""
 
 from __future__ import annotations
+
+import asyncio
+from datetime import date as _date
 
 from app.modules.finance.dashboard.schema import (
     # Legacy
     AsnafItem, Channel, DashboardSummary, Kpis, KpiPair, Trend, Transaction,
     # v2
-    AnggaranItem, AsnafItem2, DashboardKeuangan, DashboardPenyaluran,
-    KpiCardData, MemoItem, RekeningItem, TrendPoint,
-    # v2 — penghimpunan
-    DashboardPenghimpunan, FundBreakdownItem, TopDonorItem, TrendFundPoint,
+    AccountItem, AsnafItem2, BranchSummaryItem, BudgetItem, KpiCardData, MemoItem,
+    TrendPoint,
 )
 from app.shared.db import fetch_all, fetch_one, ping
 
 
 # ── Helpers ──────────────────────────────────────────────────────────────────
 
-def _prev_month(bulan: int, tahun: int) -> tuple[int, int]:
-    if bulan == 1:
-        return 12, tahun - 1
-    return bulan - 1, tahun
+def resolve_period(month: int | None, year: int | None) -> tuple[int, int]:
+    """Default periode = bulan berjalan, dievaluasi per request (bukan saat import)."""
+    today = _date.today()
+    return (month or today.month), (year or today.year)
 
 
-def _last_6_months(bulan: int, tahun: int) -> list[tuple[int, int]]:
+def _prev_month(month: int, year: int) -> tuple[int, int]:
+    if month == 1:
+        return 12, year - 1
+    return month - 1, year
+
+
+def _last_6_months(month: int, year: int) -> list[tuple[int, int]]:
     """Returns [(month, year), ...] oldest→newest, length 6."""
     result = []
     for i in range(5, -1, -1):
-        m = bulan - i
-        y = tahun
+        m = month - i
+        y = year
         while m <= 0:
             m += 12
             y -= 1
@@ -35,10 +52,20 @@ def _last_6_months(bulan: int, tahun: int) -> list[tuple[int, int]]:
     return result
 
 
-def _pct(realisasi: float, anggaran: float) -> float:
-    if anggaran <= 0:
+def _pct(realization: float, budget: float) -> float:
+    if budget <= 0:
         return 0.0
-    return min(999.0, round(realisasi / anggaran * 100, 1))
+    return min(999.0, round(realization / budget * 100, 1))
+
+
+def _branch_filter(column: str, branch: str | None, position: int) -> tuple[str, tuple]:
+    """Klausa `AND <column> = $<position>` + argumennya; kosong bila branch None.
+
+    `column` HANYA konstanta kode (nama kolom), nilai cabang selalu parameter asyncpg.
+    """
+    if branch is None:
+        return "", ()
+    return f" AND {column} = ${position}", (branch,)
 
 
 _CASHTYPE_LABEL: dict[str, str] = {
@@ -50,53 +77,73 @@ _CASHTYPE_LABEL: dict[str, str] = {
 
 # ── Real-DB query functions ───────────────────────────────────────────────────
 
-async def _sum_fund(bulan: int, tahun: int) -> float:
-    row = await fetch_one(
-        """
-        SELECT COALESCE(SUM(fund_amount), 0) AS total
-        FROM dashboard.v_fund_monthyear_bycash
-        WHERE fund_month = $1 AND fund_year = $2
+async def _sum_fund_range(
+    months: list[tuple[int, int]], branch: str | None
+) -> dict[tuple[int, int], float]:
+    """Agregasi penerimaan untuk rentang bulan sekaligus (hindari N+1 query ke view)."""
+    if not months:
+        return {}
+    keys = [y * 12 + m for m, y in months]
+    clause, args = _branch_filter("branch_code", branch, 3)
+    rows = await fetch_all(
+        f"""
+        SELECT fund_year AS y, fund_month AS m, COALESCE(SUM(fund_amount), 0) AS total
+        FROM dwh.v_dashboard_fund_monthly
+        WHERE (fund_year * 12 + fund_month) BETWEEN $1 AND $2{clause}
+        GROUP BY 1, 2
         """,
-        bulan, tahun,
+        min(keys), max(keys), *args,
     )
-    return float(row["total"]) if row else 0.0
+    return {(int(r["m"]), int(r["y"])): float(r["total"] or 0) for r in rows}
 
 
-async def _sum_dist(bulan: int, tahun: int) -> float:
-    row = await fetch_one(
-        """
-        SELECT COALESCE(SUM(dist_amount), 0) AS total
-        FROM dashboard.v_dist_monthyear_byproduct
-        WHERE dist_month = $1 AND dist_year = $2
+async def _sum_dist_range(
+    months: list[tuple[int, int]], branch: str | None
+) -> dict[tuple[int, int], float]:
+    """Agregasi penyaluran untuk rentang bulan sekaligus (hindari N+1 query ke view)."""
+    if not months:
+        return {}
+    keys = [y * 12 + m for m, y in months]
+    clause, args = _branch_filter("branch_code", branch, 3)
+    rows = await fetch_all(
+        f"""
+        SELECT dist_year AS y, dist_month AS m, COALESCE(SUM(dist_amount), 0) AS total
+        FROM dwh.v_dashboard_dist_monthly
+        WHERE (dist_year * 12 + dist_month) BETWEEN $1 AND $2{clause}
+        GROUP BY 1, 2
         """,
-        bulan, tahun,
+        min(keys), max(keys), *args,
     )
-    return float(row["total"]) if row else 0.0
+    return {(int(r["m"]), int(r["y"])): float(r["total"] or 0) for r in rows}
 
 
-async def _saldo_total() -> float:
+async def _balance_total(branch: str | None) -> float:
+    clause, args = _branch_filter("branchcode", branch, 1)
     row = await fetch_one(
-        """
+        f"""
         SELECT COALESCE(SUM(balance), 0) AS total
         FROM transaction.cashaccountall
-        WHERE status = 'A'
-        """
+        WHERE status = 'A'{clause}
+        """,
+        *args,
     )
     return float(row["total"]) if row else 0.0
 
 
-async def _otorisasi_pending() -> int:
+async def _authorization_pending(branch: str | None) -> int:
+    clause, args = _branch_filter("branchcode", branch, 1)
     row = await fetch_one(
-        """
+        f"""
         SELECT COUNT(*) AS total
         FROM transaction.transaction
-        WHERE authstatus = 'O'
-        """
+        WHERE authstatus = 'O'{clause}
+        """,
+        *args,
     )
     return int(row["total"]) if row else 0
 
 
-async def _kpi_card(current: float, prev: float, fmt: str = "currency") -> KpiCardData:
+def _kpi_card(current: float, prev: float, fmt: str = "currency") -> KpiCardData:
     if prev > 0:
         delta = round((current - prev) / prev * 100, 1)
     else:
@@ -104,65 +151,72 @@ async def _kpi_card(current: float, prev: float, fmt: str = "currency") -> KpiCa
     return KpiCardData(total=current, delta_pct=delta, format=fmt)
 
 
-async def _trend_6bulan(bulan: int, tahun: int) -> list[TrendPoint]:
-    months = _last_6_months(bulan, tahun)
-    points: list[TrendPoint] = []
-    for m, y in months:
-        fund = await _sum_fund(m, y)
-        dist = await _sum_dist(m, y)
-        points.append(TrendPoint(label=f"{y}-{m:02d}", penerimaan=fund, penyaluran=dist))
-    return points
+async def _trend_6month(month: int, year: int, branch: str | None) -> list[TrendPoint]:
+    # Batch 6 bulan dalam 2 query range tunggal (bukan 12 query terpisah).
+    months = _last_6_months(month, year)
+    fund_map, dist_map = await asyncio.gather(
+        _sum_fund_range(months, branch),
+        _sum_dist_range(months, branch),
+    )
+    return [
+        TrendPoint(
+            label=f"{y}-{m:02d}",
+            collection=fund_map.get((m, y), 0.0),
+            distribution=dist_map.get((m, y), 0.0),
+        )
+        for m, y in months
+    ]
 
 
-async def _asnaf_dist(bulan: int, tahun: int) -> list[AsnafItem2]:
+async def _asnaf_dist(month: int, year: int, branch: str | None) -> list[AsnafItem2]:
+    clause, args = _branch_filter("branch_code", branch, 3)
     rows = await fetch_all(
-        """
-        SELECT ashnaf_name AS label, COALESCE(SUM(count_ashnaf), 0)::int AS cnt
-        FROM dashboard.v_ashnaf_bymonthyear
-        WHERE realization_month = $1 AND realization_year = $2
+        f"""
+        SELECT ashnaf_name AS label, CAST(COALESCE(SUM(count_ashnaf), 0) AS INTEGER) AS cnt
+        FROM dwh.v_dashboard_ashnaf_monthly
+        WHERE realization_month = $1 AND realization_year = $2{clause}
         GROUP BY ashnaf_name
         ORDER BY cnt DESC
         """,
-        bulan, tahun,
+        month, year, *args,
     )
     return [AsnafItem2(label=r["label"], count=r["cnt"]) for r in rows]
 
 
-async def _anggaran_list(tahun: int) -> list[AnggaranItem]:
+async def _budget_list(year: int, branch: str | None) -> list[BudgetItem]:
+    clause, args = _branch_filter("branch_code", branch, 2)
     rows = await fetch_all(
-        """
+        f"""
         SELECT
-            ownerid,
-            ownername,
-            SUM(budget_amount)                          AS anggaran,
-            SUM(COALESCE(budget_realization, 0))        AS realisasi
-        FROM dashboard.v_budget_bymonthyear
-        WHERE budget_year = $1
-        GROUP BY ownerid, ownername
-        ORDER BY anggaran DESC
+            owner_id,
+            owner_name,
+            SUM(budget_amount)                       AS budget,
+            SUM(COALESCE(budget_realization, 0))     AS realization
+        FROM dwh.v_dashboard_budget_yearly
+        WHERE budget_year = $1{clause}
+        GROUP BY owner_id, owner_name
+        ORDER BY budget DESC
         LIMIT 8
         """,
-        tahun,
+        year, *args,
     )
-    result: list[AnggaranItem] = []
+    result: list[BudgetItem] = []
     for r in rows:
-        ang = float(r["anggaran"] or 0)
-        real = float(r["realisasi"] or 0)
-        result.append(AnggaranItem(
-            owner_id=r["ownerid"],
-            owner_name=r["ownername"] or "–",
-            anggaran=ang,
-            realisasi=real,
+        ang = float(r["budget"] or 0)
+        real = float(r["realization"] or 0)
+        result.append(BudgetItem(
+            owner_id=r["owner_id"],
+            owner_name=r["owner_name"] or "–",
+            budget=ang,
+            realization=real,
             pct=_pct(real, ang),
         ))
     return result
 
 
-async def _rekening_list(branch: str | None = None) -> list[RekeningItem]:
+async def _account_list(branch: str | None = None) -> list[AccountItem]:
     # H5: user single-branch hanya boleh melihat rekening cabangnya (branch dari BFF).
-    # branch=None → semua cabang (user branch_access='all').
-    branch_clause = " AND branchcode = $1" if branch else ""
-    args = (branch,) if branch else ()
+    clause, args = _branch_filter("branchcode", branch, 1)
     rows = await fetch_all(
         f"""
         SELECT
@@ -171,7 +225,7 @@ async def _rekening_list(branch: str | None = None) -> list[RekeningItem]:
             bankname,
             balance
         FROM transaction.cashaccountall
-        WHERE status = 'A'{branch_clause}
+        WHERE status = 'A'{clause}
         ORDER BY
             CASE cashaccounttype WHEN 'B' THEN 1 WHEN 'G' THEN 2 ELSE 3 END,
             accountname
@@ -179,7 +233,7 @@ async def _rekening_list(branch: str | None = None) -> list[RekeningItem]:
         *args,
     )
     return [
-        RekeningItem(
+        AccountItem(
             account_no=r["accountno"],
             account_name=r["accountname"] or "–",
             account_type=_CASHTYPE_LABEL.get(r["cashaccounttype"] or "", "Lainnya"),
@@ -190,17 +244,20 @@ async def _rekening_list(branch: str | None = None) -> list[RekeningItem]:
     ]
 
 
-async def _memo_terbaru() -> list[MemoItem]:
+async def _recent_memo(branch: str | None) -> list[MemoItem]:
+    clause, args = _branch_filter("branchcode", branch, 1)
     rows = await fetch_all(
-        """
+        f"""
         SELECT
             realmemoid, realmemonumber, realmemosubject,
             realmemoamount, realizationmemotype,
             TO_CHAR(realmemodate, 'YYYY-MM-DD') AS memo_date
         FROM program.realizationmemo
+        WHERE 1 = 1{clause}
         ORDER BY realmemodate DESC NULLS LAST
         LIMIT 5
-        """
+        """,
+        *args,
     )
     return [
         MemoItem(
@@ -215,194 +272,197 @@ async def _memo_terbaru() -> list[MemoItem]:
     ]
 
 
-async def _mustahiq_count(bulan: int, tahun: int) -> int:
+async def _mustahiq_count(month: int, year: int, branch: str | None) -> int:
     """Approx: sum count_ashnaf from distribution view for the period."""
+    clause, args = _branch_filter("branch_code", branch, 3)
     row = await fetch_one(
-        """
-        SELECT COALESCE(SUM(count_ashnaf), 0)::int AS total
-        FROM dashboard.v_ashnaf_bymonthyear
-        WHERE realization_month = $1 AND realization_year = $2
+        f"""
+        SELECT CAST(COALESCE(SUM(count_ashnaf), 0) AS INTEGER) AS total
+        FROM dwh.v_dashboard_ashnaf_monthly
+        WHERE realization_month = $1 AND realization_year = $2{clause}
         """,
-        bulan, tahun,
+        month, year, *args,
     )
     return int(row["total"]) if row else 0
 
 
-# ── Public API ────────────────────────────────────────────────────────────────
+# ── Per-chart functions (FE fetches each widget independently) ───────────────
+# Masing-masing mengembalikan shape yang diharapkan `useFetch` FE, atau None
+# bila DB down (→ 503 di router).
 
-async def get_keuangan(bulan: int, tahun: int, branch: str | None = None) -> DashboardKeuangan | None:
+async def get_finance_kpis(month: int, year: int, branch: str | None) -> dict | None:
     if not await ping():
         return None
-
-    prev_m, prev_y = _prev_month(bulan, tahun)
-
-    cur_fund   = await _sum_fund(bulan, tahun)
-    prev_fund  = await _sum_fund(prev_m, prev_y)
-    cur_dist   = await _sum_dist(bulan, tahun)
-    prev_dist  = await _sum_dist(prev_m, prev_y)
-    saldo      = await _saldo_total()
-    otorisasi  = await _otorisasi_pending()
-
-    return DashboardKeuangan(
-        period=f"{tahun}-{bulan:02d}",
-        kpis={
-            "penerimaan": await _kpi_card(cur_fund, prev_fund),
-            "penyaluran": await _kpi_card(cur_dist, prev_dist),
-            "saldo": KpiCardData(total=saldo, format="currency"),
-            "otorisasi_pending": KpiCardData(total=otorisasi, format="count"),
+    prev_m, prev_y = _prev_month(month, year)
+    pair = [(prev_m, prev_y), (month, year)]
+    fund_map, dist_map, balance, otorisasi = await asyncio.gather(
+        _sum_fund_range(pair, branch),
+        _sum_dist_range(pair, branch),
+        _balance_total(branch),
+        _authorization_pending(branch),
+    )
+    cur_fund = fund_map.get((month, year), 0.0)
+    prev_fund = fund_map.get((prev_m, prev_y), 0.0)
+    cur_dist = dist_map.get((month, year), 0.0)
+    prev_dist = dist_map.get((prev_m, prev_y), 0.0)
+    return {
+        "period": f"{year}-{month:02d}",
+        "kpis": {
+            "collection": _kpi_card(cur_fund, prev_fund).model_dump(),
+            "distribution": _kpi_card(cur_dist, prev_dist).model_dump(),
+            "balance": KpiCardData(total=balance, format="currency").model_dump(),
+            "authorization_pending": KpiCardData(total=otorisasi, format="count").model_dump(),
         },
-        trend=await _trend_6bulan(bulan, tahun),
-        asnaf=await _asnaf_dist(bulan, tahun),
-        anggaran=await _anggaran_list(tahun),
-        rekening=await _rekening_list(branch),
-    )
+    }
 
 
-async def get_penyaluran(bulan: int, tahun: int) -> DashboardPenyaluran | None:
+async def get_finance_trend(month: int, year: int, branch: str | None) -> dict | None:
     if not await ping():
         return None
+    return {"trend": [p.model_dump() for p in await _trend_6month(month, year, branch)]}
 
-    prev_m, prev_y = _prev_month(bulan, tahun)
 
-    cur_dist  = await _sum_dist(bulan, tahun)
-    prev_dist = await _sum_dist(prev_m, prev_y)
-    mustahiq  = await _mustahiq_count(bulan, tahun)
-    otorisasi = await _otorisasi_pending()
+async def get_finance_asnaf(month: int, year: int, branch: str | None) -> dict | None:
+    if not await ping():
+        return None
+    return {"asnaf": [a.model_dump() for a in await _asnaf_dist(month, year, branch)]}
 
-    return DashboardPenyaluran(
-        period=f"{tahun}-{bulan:02d}",
-        kpis={
-            "penyaluran": await _kpi_card(cur_dist, prev_dist),
-            "mustahiq": KpiCardData(total=mustahiq, format="count"),
-            "otorisasi_pending": KpiCardData(total=otorisasi, format="count"),
+
+async def get_finance_budget(year: int, branch: str | None) -> dict | None:
+    if not await ping():
+        return None
+    return {"budget": [a.model_dump() for a in await _budget_list(year, branch)]}
+
+
+async def get_finance_account(branch: str | None = None) -> dict | None:
+    if not await ping():
+        return None
+    return {"account": [r.model_dump() for r in await _account_list(branch)]}
+
+
+async def get_fund_distribution_kpis(month: int, year: int, branch: str | None) -> dict | None:
+    if not await ping():
+        return None
+    prev_m, prev_y = _prev_month(month, year)
+    dist_map, mustahiq, otorisasi = await asyncio.gather(
+        _sum_dist_range([(prev_m, prev_y), (month, year)], branch),
+        _mustahiq_count(month, year, branch),
+        _authorization_pending(branch),
+    )
+    cur_dist = dist_map.get((month, year), 0.0)
+    prev_dist = dist_map.get((prev_m, prev_y), 0.0)
+    return {
+        "period": f"{year}-{month:02d}",
+        "kpis": {
+            "distribution": _kpi_card(cur_dist, prev_dist).model_dump(),
+            "mustahiq": KpiCardData(total=mustahiq, format="count").model_dump(),
+            "authorization_pending": KpiCardData(total=otorisasi, format="count").model_dump(),
         },
-        anggaran=await _anggaran_list(tahun),
-        memo_terbaru=await _memo_terbaru(),
+    }
+
+
+async def get_fund_distribution_budget(year: int, branch: str | None) -> dict | None:
+    if not await ping():
+        return None
+    return {"budget": [a.model_dump() for a in await _budget_list(year, branch)]}
+
+
+async def get_fund_distribution_memo(branch: str | None) -> dict | None:
+    if not await ping():
+        return None
+    return {"recent_memo": [m.model_dump() for m in await _recent_memo(branch)]}
+
+
+# ── Konsolidasi: ringkasan per cabang (seluruh cabang) ───────────────────────
+
+async def get_consolidated_by_branch(month: int, year: int) -> dict | None:
+    """Ringkasan per cabang untuk Dashboard Konsolidasi (BFF: all-access saja)."""
+    if not await ping():
+        return None
+    key = year * 12 + month
+    branches, fund, dist, balance, pending = await asyncio.gather(
+        fetch_all(
+            "SELECT branchcode, branchname FROM transaction.branch ORDER BY branchcode"
+        ),
+        fetch_all(
+            """
+            SELECT branch_code, COALESCE(SUM(fund_amount), 0) AS total
+            FROM dwh.v_dashboard_fund_monthly
+            WHERE (fund_year * 12 + fund_month) = $1
+            GROUP BY branch_code
+            """,
+            key,
+        ),
+        fetch_all(
+            """
+            SELECT branch_code, COALESCE(SUM(dist_amount), 0) AS total
+            FROM dwh.v_dashboard_dist_monthly
+            WHERE (dist_year * 12 + dist_month) = $1
+            GROUP BY branch_code
+            """,
+            key,
+        ),
+        fetch_all(
+            """
+            SELECT branchcode, COALESCE(SUM(balance), 0) AS total
+            FROM transaction.cashaccountall
+            WHERE status = 'A'
+            GROUP BY branchcode
+            """
+        ),
+        fetch_all(
+            """
+            SELECT branchcode, COUNT(*) AS total
+            FROM transaction.transaction
+            WHERE authstatus = 'O'
+            GROUP BY branchcode
+            """
+        ),
     )
+    fund_m = {r["branch_code"]: float(r["total"] or 0) for r in fund}
+    dist_m = {r["branch_code"]: float(r["total"] or 0) for r in dist}
+    bal_m = {r["branchcode"]: float(r["total"] or 0) for r in balance}
+    pend_m = {r["branchcode"]: int(r["total"] or 0) for r in pending}
+
+    names = {r["branchcode"]: r["branchname"] for r in branches}
+    codes = list(names)
+    # Cabang yang punya data tetapi tidak ada di master branch tetap ditampilkan.
+    for extra in (fund_m, dist_m, bal_m, pend_m):
+        codes += [c for c in extra if c is not None and c not in names and c not in codes]
+
+    items = [
+        BranchSummaryItem(
+            branch_code=c,
+            branch_name=names.get(c),
+            collection=fund_m.get(c, 0.0),
+            distribution=dist_m.get(c, 0.0),
+            balance=bal_m.get(c, 0.0),
+            authorization_pending=pend_m.get(c, 0),
+        ).model_dump()
+        for c in codes
+    ]
+    return {"period": f"{year}-{month:02d}", "branches": items}
 
 
-# ── Per-chart API (FE memuat tiap widget independen via useFetch) ────────────
-# Wrapper granular di atas helper yang sama dengan get_keuangan/get_penyaluran.
-# Mengembalikan struktur JSON-ready (model_dump) karena router membungkus dengan
-# ok(data) tanpa model_dump tambahan; None → router balas 503 DB_UNAVAILABLE.
+# ── Daftar cabang (opsi filter dashboard) ────────────────────────────────────
+# Wakaf: api-python wakaf belum punya lookup cabang (zakat memakai
+# /api/finance/master/bank/lookup/branches) → disediakan report-api (read-only).
+# Scope (single → primary saja) tetap diputuskan BFF dari session.
 
-async def get_keuangan_kpis(bulan: int, tahun: int) -> dict | None:
+async def get_branch_list() -> dict | None:
     if not await ping():
         return None
-    prev_m, prev_y = _prev_month(bulan, tahun)
-    cur_fund   = await _sum_fund(bulan, tahun)
-    prev_fund  = await _sum_fund(prev_m, prev_y)
-    cur_dist   = await _sum_dist(bulan, tahun)
-    prev_dist  = await _sum_dist(prev_m, prev_y)
-    saldo      = await _saldo_total()
-    otorisasi  = await _otorisasi_pending()
-    return {
-        "penerimaan": (await _kpi_card(cur_fund, prev_fund)).model_dump(),
-        "penyaluran": (await _kpi_card(cur_dist, prev_dist)).model_dump(),
-        "saldo": KpiCardData(total=saldo, format="currency").model_dump(),
-        "otorisasi_pending": KpiCardData(total=otorisasi, format="count").model_dump(),
-    }
-
-
-async def get_keuangan_trend(bulan: int, tahun: int) -> list | None:
-    if not await ping():
-        return None
-    return [p.model_dump() for p in await _trend_6bulan(bulan, tahun)]
-
-
-async def get_keuangan_anggaran(tahun: int) -> list | None:
-    if not await ping():
-        return None
-    return [a.model_dump() for a in await _anggaran_list(tahun)]
-
-
-async def get_keuangan_rekening(branch: str | None = None) -> list | None:
-    if not await ping():
-        return None
-    return [r.model_dump() for r in await _rekening_list(branch)]
-
-
-async def get_keuangan_asnaf(bulan: int, tahun: int) -> list | None:
-    if not await ping():
-        return None
-    return [a.model_dump() for a in await _asnaf_dist(bulan, tahun)]
-
-
-async def get_penyaluran_kpis(bulan: int, tahun: int) -> dict | None:
-    if not await ping():
-        return None
-    prev_m, prev_y = _prev_month(bulan, tahun)
-    cur_dist  = await _sum_dist(bulan, tahun)
-    prev_dist = await _sum_dist(prev_m, prev_y)
-    mustahiq  = await _mustahiq_count(bulan, tahun)
-    otorisasi = await _otorisasi_pending()
-    return {
-        "penyaluran": (await _kpi_card(cur_dist, prev_dist)).model_dump(),
-        "mustahiq": KpiCardData(total=mustahiq, format="count").model_dump(),
-        "otorisasi_pending": KpiCardData(total=otorisasi, format="count").model_dump(),
-    }
-
-
-async def get_penyaluran_memo() -> list | None:
-    if not await ping():
-        return None
-    return [m.model_dump() for m in await _memo_terbaru()]
-
-
-# ── Penghimpunan (fundraising) ───────────────────────────────────────────────
-# CATATAN: breakdown per fund_entity & top-donor belum punya view di mziss_wakaf
-# (hanya ada dashboard.v_fund_monthyear_bycash). Keduanya dikembalikan kosong
-# sampai view dibangun — FE belum memakai endpoint penghimpunan/*.
-
-async def _fund_trend(bulan: int, tahun: int) -> list[TrendFundPoint]:
-    points: list[TrendFundPoint] = []
-    for m, y in _last_6_months(bulan, tahun):
-        points.append(TrendFundPoint(label=f"{y}-{m:02d}", penerimaan=await _sum_fund(m, y)))
-    return points
-
-
-async def get_penghimpunan_kpis(bulan: int, tahun: int) -> dict | None:
-    if not await ping():
-        return None
-    prev_m, prev_y = _prev_month(bulan, tahun)
-    cur_fund  = await _sum_fund(bulan, tahun)
-    prev_fund = await _sum_fund(prev_m, prev_y)
-    return {
-        "penerimaan": (await _kpi_card(cur_fund, prev_fund)).model_dump(),
-    }
-
-
-async def get_penghimpunan_trend(bulan: int, tahun: int) -> list | None:
-    if not await ping():
-        return None
-    return [p.model_dump() for p in await _fund_trend(bulan, tahun)]
-
-
-async def get_penghimpunan_breakdown(bulan: int, tahun: int) -> list | None:
-    if not await ping():
-        return None
-    return []  # belum ada view fund-by-entity di mziss_wakaf
-
-
-async def get_penghimpunan_top_donor(bulan: int, tahun: int) -> list | None:
-    if not await ping():
-        return None
-    return []  # belum ada view top-donor di mziss_wakaf
-
-
-async def get_penghimpunan(bulan: int, tahun: int) -> DashboardPenghimpunan | None:
-    if not await ping():
-        return None
-    prev_m, prev_y = _prev_month(bulan, tahun)
-    cur_fund  = await _sum_fund(bulan, tahun)
-    prev_fund = await _sum_fund(prev_m, prev_y)
-    return DashboardPenghimpunan(
-        period=f"{tahun}-{bulan:02d}",
-        kpis={"penerimaan": await _kpi_card(cur_fund, prev_fund)},
-        trend=await _fund_trend(bulan, tahun),
-        fund_breakdown=[],
-        top_donor=[],
+    rows = await fetch_all(
+        "SELECT branchcode, branchname FROM transaction.branch"
+        " WHERE isactive = 'T' ORDER BY branchcode"
     )
+    return {
+        "branches": [
+            {"branch_code": r["branchcode"], "branch_name": r["branchname"]}
+            for r in rows
+            if r["branchcode"]
+        ]
+    }
 
 
 # ── Legacy dummy (kept for existing /summary endpoint) ───────────────────────
