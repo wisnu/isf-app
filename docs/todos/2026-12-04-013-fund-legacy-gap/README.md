@@ -102,5 +102,10 @@ Catatan: laporan 009 akan 500 sampai view DWH diapply; laporan marketer kosong d
 
 **DB auth dev terpisah (2026-12-05):** dev kini memakai `isf_auth_zakat_dev` (salinan `isf_auth_zakat`). Seed #1, #2, #3, #5 di atas
 diterapkan **sebelum** pemisahan ke `isf_auth_zakat` — DB yang juga dipakai **produksi** (`isf-app_zakat-*`); termasuk pencabutan hak
-SPVPHP di `finance.monitoring.authorization` (K6). Keputusan rollback di DB produksi: lihat catatan di percakapan/umbrella berikutnya.
+SPVPHP di `finance.monitoring.authorization` (K6).
+
+**Pemulihan produksi (2026-12-05, keputusan user opsi 1):** di `isf_auth_zakat` hak SPVPHP `detail,edit,hapus,tambah` pada
+`finance.monitoring.authorization` **dikembalikan** (setara role SPV lain) + bump `menu_cache_version`. Baris menu baru seed #1/#2/#3/#5
+dibiarkan (tanpa halaman di kode produksi). `isf_auth_zakat_dev` tetap K6 (SPVPHP hanya `view`).
+**Saat rilis grup 011 ke produksi:** jalankan ulang `seed-menu-fund-otorisasi.sql` ke `isf_auth_zakat` (DELETE di dalamnya mencabut lagi hak tsb.) bersamaan deploy kode.
 Migrasi V002 diperbaiki (`fce7193`): owner sequence disamakan dengan owner tabel `fund.colltarget`.
