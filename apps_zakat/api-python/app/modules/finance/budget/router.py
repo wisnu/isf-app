@@ -129,7 +129,9 @@ async def get_budget_detail(budget_id: int, scope_branch: ScopeBranch = None):
 
 def _submit_error(e: Exception) -> JSONResponse:
     if isinstance(e, HTTPException):
-        return JSONResponse(status_code=e.status_code, content=err("ERROR", str(e.detail)))
+        code = getattr(e, "code", None) or "ERROR"
+        details = {"budget_ids": e.budget_ids} if isinstance(e, service.BudgetOnHoldError) else None
+        return JSONResponse(status_code=e.status_code, content=err(code, str(e.detail), details=details))
     return JSONResponse(status_code=422, content=err("VALIDATION_ERROR", safe_error(e)))
 
 
@@ -169,19 +171,28 @@ async def submit_edit_budget(
     return ok({**result, "entity_type": service.UPDATE_ENTITY_TYPE})
 
 
-# ── Delete ────────────────────────────────────────────────────────────────────
+# ── Delete (maker-checker) ────────────────────────────────────────────────────
+# Tidak ada endpoint hapus langsung: hapus anggaran = submission otorisasi `budget_delete`;
+# baris dihapus dispatcher `delete_from_payload` setelah disetujui supervisor.
 
-@router.delete("/{budget_id}")
-async def delete_budget(budget_id: int, scope_branch: ScopeBranch = None):
+
+@router.post("/{budget_id}/submit-delete")
+async def submit_delete_budget(
+    budget_id: int,
+    user_id: str = Query(...),
+    scope_branch: ScopeBranch = None,
+):
+    """Buat submission otorisasi `budget_delete` (PENDING).
+    Budget di luar scope cabang → 404; cabang submission = cabang budget."""
     if not await ping():
-        return JSONResponse(
-            status_code=503,
-            content=err("DB_UNAVAILABLE", "Database connection not ready"),
-        )
-    if scope_branch and not await service.budget_in_scope(budget_id, scope_branch):
+        return JSONResponse(status_code=503, content=err("DB_UNAVAILABLE", "Database connection not ready"))
+    try:
+        result = await service.submit_delete(budget_id, user_id, scope_branch)
+    except (ValueError, HTTPException) as e:
+        return _submit_error(e)
+    if result is None:
         return _not_found()
-    await service.delete_budget(budget_id)
-    return ok({"budget_id": budget_id, "deleted": True})
+    return ok({**result, "entity_type": service.DELETE_ENTITY_TYPE})
 
 
 # ── Revise ────────────────────────────────────────────────────────────────────
@@ -203,7 +214,11 @@ async def revise_budget(
         [i.budget_id for i in payload.items], scope_branch
     ):
         return _not_found()
-    result = await service.revise_budget(payload, user_id)
+    try:
+        result = await service.revise_budget(payload, user_id)
+    except service.BudgetOnHoldError as e:
+        # Budget dengan edit/hapus menunggu otorisasi → seluruh batch ditolak.
+        return _submit_error(e)
     return ok(result)
 
 

@@ -172,7 +172,7 @@ CASES = [
                          item_name="N", amount=Decimal("10")), "001", "U"), []),
     ("budget.edit_budget", lambda: budget_service.edit_budget(
         1, "B1", "G", "N", Decimal("10"), "U"), []),
-    ("budget.delete_budget", lambda: budget_service.delete_budget(1), []),
+    ("budget.delete_budget", lambda: budget_service.delete_budget(1, branch_code="001"), []),
     ("budget.revise_budget", lambda: budget_service.revise_budget(
         BudgetReviseRequest(items=[BudgetReviseItem(budget_id=1, amount=Decimal("5")),
                                    BudgetReviseItem(budget_id=2, amount=Decimal("6"))]), "U"), []),

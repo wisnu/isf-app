@@ -1,5 +1,6 @@
 from __future__ import annotations
 import asyncio
+import contextlib
 import logging
 from typing import Callable
 from fastapi import HTTPException
@@ -61,7 +62,26 @@ def _register_defaults() -> None:
     # Anggaran tunggal: buat (TRANS038) & edit (TRANS037) — validasi ulang + cabang submission
     register_dispatcher('budget', budget_service.create_from_payload)
     register_dispatcher('budget_update', budget_service.update_from_payload)
+    # Hapus anggaran — atomik, cabang submission + cek realisasi di dalam transaksi
+    register_dispatcher('budget_delete', budget_service.delete_from_payload)
     # coa, kas dispatcher ditambahkan saat modul master tersedia
+
+
+# Entity yang submit-nya dijaga "hold" (satu perubahan tertunda per objek). Guard =
+# async context manager (payload, branch_code, exclude_submission_id) yang mengunci objek
+# target dan menolak (409) bila sudah ada submission lain PENDING/PROCESSING; dipasang di
+# SEMUA jalur submit (save-and-submit, submit DRAFT, revisi REJECTED). Dirujuk statis (bukan
+# lewat _register_defaults) agar tetap fail-closed walau registry belum terisi.
+HOLD_GUARDED_ENTITIES = frozenset({'budget_update', 'budget_delete'})
+
+
+def _submit_guard(
+    entity_type: str, payload: dict, branch_code: str, exclude_submission_id: int | None = None,
+):
+    if entity_type in HOLD_GUARDED_ENTITIES:
+        from app.modules.finance.budget import service as budget_service
+        return budget_service.hold_guard(payload, branch_code, exclude_submission_id)
+    return contextlib.nullcontext()
 
 
 async def save_draft(
@@ -85,7 +105,10 @@ async def submit_for_auth(submission_id: int, user_id: str) -> dict:
         raise HTTPException(403, 'Bukan submission Anda')
     if sub['status'] not in ('DRAFT', 'REJECTED'):
         raise HTTPException(400, f"Status '{sub['status']}' tidak bisa disubmit")
-    await repo.submit_submission(submission_id)
+    async with _submit_guard(
+        sub['entity_type'], sub.get('payload') or {}, sub['branch_code'], submission_id,
+    ):
+        await repo.submit_submission(submission_id)
     return {'id': submission_id, 'status': 'PENDING'}
 
 
@@ -368,6 +391,9 @@ ENTITY_AMOUNT_EXTRACTOR: dict[str, Callable[[dict], float | None]] = {
     # Anggaran tunggal (buat / edit): nilai anggaran (baru) di payload['amount']
     'budget':        _top_level_amount,
     'budget_update': _top_level_amount,
+    # Hapus anggaran: nilai anggaran yang dihapus (payload['amount'], diisi server dari DB).
+    # Tanpa kode limit → selalu PENDING; 0/None → fail-closed.
+    'budget_delete': _top_level_amount,
 }
 
 
@@ -398,7 +424,12 @@ async def _decide_and_finalize(
     """Cek limit, dispatch atau set PENDING. Dipanggil dari save_and_submit dan update_and_submit."""
     total = compute_total_amount(entity_type, payload)
     # Fail-closed: total tak bisa dihitung (None) atau ≤ 0 → tidak boleh bypass.
-    bypassed = nilai_limit > 0 and total is not None and 0 < total <= nilai_limit
+    # Entity ber-hold tidak pernah bypass: dispatcher-nya mengunci baris yang sedang
+    # dikunci guard submit (koneksi lain) → akan saling menunggu.
+    bypassed = (
+        nilai_limit > 0 and total is not None and 0 < total <= nilai_limit
+        and entity_type not in HOLD_GUARDED_ENTITIES
+    )
 
     if bypassed:
         # Klaim DRAFT → PROCESSING (+ dispatch_started_at) secara atomik agar dua submit
@@ -443,8 +474,9 @@ async def save_and_submit(
         raise HTTPException(400, f"entity_type '{entity_type}' tidak dikenal")
 
     nilai_limit = await get_user_limit_for_entity(user_id, entity_type)
-    sub_id = await repo.create_submission(entity_type, module, branch_code, payload, user_id)
-    return await _decide_and_finalize(sub_id, entity_type, payload, user_id, branch_code, nilai_limit)
+    async with _submit_guard(entity_type, payload, branch_code):
+        sub_id = await repo.create_submission(entity_type, module, branch_code, payload, user_id)
+        return await _decide_and_finalize(sub_id, entity_type, payload, user_id, branch_code, nilai_limit)
 
 
 async def update_and_submit(
@@ -459,10 +491,12 @@ async def update_and_submit(
     if sub['status'] != 'REJECTED':
         raise HTTPException(400, f"Hanya submission REJECTED yang bisa di-update. Status saat ini: '{sub['status']}'")
 
-    if not await repo.update_payload_if_status(submission_id, payload, 'REJECTED', sub['submitted_by']):
-        raise HTTPException(409, 'Submission sudah diproses')
-
     entity_type = sub['entity_type']
     branch_code = sub['branch_code']
     nilai_limit = await get_user_limit_for_entity(user_id, entity_type)
-    return await _decide_and_finalize(submission_id, entity_type, payload, user_id, branch_code, nilai_limit)
+    async with _submit_guard(entity_type, payload, branch_code, submission_id):
+        if not await repo.update_payload_if_status(submission_id, payload, 'REJECTED', sub['submitted_by']):
+            raise HTTPException(409, 'Submission sudah diproses')
+        return await _decide_and_finalize(
+            submission_id, entity_type, payload, user_id, branch_code, nilai_limit,
+        )

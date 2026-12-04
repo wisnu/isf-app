@@ -55,6 +55,8 @@ class BudgetRow(BaseModel):
     is_detail: str = "F"
     created_date: Optional[str] = None
     created_by: Optional[str] = None
+    # True bila ada submission budget_update/budget_delete PENDING/PROCESSING (hold).
+    on_hold: bool = False
 
 
 class Pagination(BaseModel):

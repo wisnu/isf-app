@@ -25,6 +25,8 @@ interface BudgetItem {
   item_name: string
   amount: number
   realization: number | null
+  /** Ada edit/hapus (budget_update/budget_delete) yang menunggu otorisasi → baris dikunci. */
+  on_hold?: boolean
 }
 
 interface BudgetList {
@@ -34,8 +36,10 @@ interface BudgetList {
 
 interface SelectOption { value: string; label: string }
 
-/** Hasil save-and-submit otorisasi (entity `budget_update`). */
+/** Hasil save-and-submit otorisasi (entity `budget_update` / `budget_delete`). */
 interface SubmitResponse { submission_id: number; status: string; entity_type?: string }
+
+const HOLD_TITLE = 'Perubahan/penghapusan anggaran ini sedang menunggu otorisasi supervisor'
 
 // ── State ─────────────────────────────────────────────────────────────────────
 
@@ -62,7 +66,7 @@ const modalOpen = shallowRef(false)
 const modalMode = shallowRef<'edit' | 'delete'>('edit')
 const selectedItem = ref<BudgetItem | null>(null)
 const saving = shallowRef(false)
-const lastSubmission = ref<(SubmitResponse & { budget_code: string }) | null>(null)
+const lastSubmission = ref<(SubmitResponse & { budget_code: string; kind: 'edit' | 'delete' }) | null>(null)
 
 const form = reactive({
   budget_code: '',
@@ -152,6 +156,7 @@ function resetForm() {
 }
 
 function openEdit(item: BudgetItem) {
+  if (item.on_hold) return
   modalMode.value = 'edit'
   selectedItem.value = item
   form.budget_code = item.budget_code
@@ -162,6 +167,7 @@ function openEdit(item: BudgetItem) {
 }
 
 function openDelete(item: BudgetItem) {
+  if (item.on_hold) return
   modalMode.value = 'delete'
   selectedItem.value = item
   form.budget_code = item.budget_code
@@ -197,9 +203,10 @@ async function submitForm() {
       item_name: form.item_name.trim(),
       amount: form.amount,
     })
-    lastSubmission.value = { ...res, budget_code: budgetCode }
+    lastSubmission.value = { ...res, budget_code: budgetCode, kind: 'edit' }
     toast.success(`Perubahan anggaran diajukan (submission #${res.submission_id}). Silakan diotorisasi.`)
     closeModal()
+    loadBudgets()
   } catch (e) {
     toast.error(e instanceof ApiError ? e.message : 'Gagal mengajukan perubahan anggaran')
   } finally {
@@ -208,23 +215,28 @@ async function submitForm() {
 }
 
 async function submitDelete() {
-  loading.value = true
-
+  const item = selectedItem.value
+  if (!item) return
+  saving.value = true
   try {
-    await api.delete(`/api/finance/budget/${selectedItem.value?.budget_id}`)
-    toast.success('Anggaran berhasil dihapus.')
+    // Hapus lewat otorisasi (`budget_delete`): baris baru terhapus setelah disetujui supervisor.
+    const res = await api.delete<SubmitResponse>(`/api/finance/budget/${item.budget_id}`)
+    lastSubmission.value = { ...res, budget_code: item.budget_code, kind: 'delete' }
+    toast.success(`Penghapusan anggaran diajukan (submission #${res.submission_id}). Silakan diotorisasi.`)
     closeModal()
     loadBudgets()
   } catch (e) {
-    toast.error(e instanceof ApiError ? e.message : 'Gagal menghapus anggaran')
+    toast.error(e instanceof ApiError ? e.message : 'Gagal mengajukan penghapusan anggaran')
   } finally {
-    loading.value = false
+    saving.value = false
   }
 }
 
 // ── Inline edit ───────────────────────────────────────────────────────────────
 
 function onAmountChange(budgetId: number) {
+  // Budget on-hold tidak boleh direvisi (api-python juga menolak 409 BUDGET_ON_HOLD).
+  if (rows.value.some((r) => r.budget_id === budgetId && r.on_hold)) return
   changedItems.value.add(budgetId)
 }
 
@@ -308,9 +320,11 @@ onMounted(loadOwners)
     >
       <CheckCircle2 class="h-4 w-4 shrink-0 text-emerald-600" />
       <span class="flex-1">
-        Perubahan anggaran <span class="font-mono font-semibold">{{ lastSubmission.budget_code }}</span>
+        {{ lastSubmission.kind === 'delete' ? 'Penghapusan' : 'Perubahan' }} anggaran
+        <span class="font-mono font-semibold">{{ lastSubmission.budget_code }}</span>
         diajukan (submission <span class="font-mono font-semibold">#{{ lastSubmission.submission_id }}</span>,
-        status {{ lastSubmission.status }}). Data berubah setelah disetujui supervisor.
+        status {{ lastSubmission.status }}).
+        {{ lastSubmission.kind === 'delete' ? 'Anggaran dihapus' : 'Data berubah' }} setelah disetujui supervisor.
       </span>
       <Button size="sm" @click="router.push({ name: 'finance-monitoring-authorization' })">Lihat Otorisasi</Button>
       <button
@@ -382,7 +396,16 @@ onMounted(loadOwners)
                 </td>
               </tr>
               <tr v-for="row in rows" :key="row.budget_id" class="hover:bg-muted/30">
-                <td class="px-4 py-1 text-xs font-mono">{{ row.budget_code }}</td>
+                <td class="px-4 py-1 text-xs font-mono">
+                  {{ row.budget_code }}
+                  <span
+                    v-if="row.on_hold"
+                    class="ml-1.5 inline-flex items-center rounded-full bg-amber-100 px-1.5 py-0.5 font-sans text-[10px] font-medium text-amber-800 dark:bg-amber-900/30 dark:text-amber-300"
+                    :title="HOLD_TITLE"
+                  >
+                    Menunggu otorisasi
+                  </span>
+                </td>
                 <td class="px-4 py-1 text-xs">{{ row.item_group }}</td>
                 <td class="px-4 py-1 text-xs">{{ row.item_name }}</td>
                 <td class="px-4 py-1 text-right text-xs">
@@ -401,24 +424,26 @@ onMounted(loadOwners)
                     <Tooltip side="top">
                       <template #trigger>
                         <button
-                          class="p-1 rounded hover:bg-muted transition-colors"
+                          class="p-1 rounded hover:bg-muted transition-colors disabled:cursor-not-allowed disabled:opacity-40"
+                          :disabled="row.on_hold"
                           @click="openEdit(row)"
                         >
                           <Pencil class="w-3.5 h-3.5 text-muted-foreground" />
                         </button>
                       </template>
-                      Ubah
+                      {{ row.on_hold ? HOLD_TITLE : 'Ubah' }}
                     </Tooltip>
                     <Tooltip side="top">
                       <template #trigger>
                         <button
-                          class="p-1 rounded hover:bg-red-50 transition-colors"
+                          class="p-1 rounded hover:bg-red-50 transition-colors disabled:cursor-not-allowed disabled:opacity-40"
+                          :disabled="row.on_hold"
                           @click="openDelete(row)"
                         >
                           <Trash2 class="w-3.5 h-3.5 text-red-500" />
                         </button>
                       </template>
-                      Hapus
+                      {{ row.on_hold ? HOLD_TITLE : 'Hapus' }}
                     </Tooltip>
                   </div>
                 </td>
@@ -529,7 +554,8 @@ onMounted(loadOwners)
               <p class="text-sm font-medium">{{ formatIdr(form.amount) }}</p>
             </div>
             <div class="rounded-lg border border-red-200 bg-red-50 dark:bg-red-900/10 dark:border-red-800 px-3 py-2 text-xs text-red-700 dark:text-red-400">
-              ⚠ Data anggaran ini akan dihapus setelah disetujui supervisor. Tindakan tidak dapat dibatalkan.
+              ⚠ Penghapusan diajukan ke Otorisasi; data anggaran ini akan dihapus setelah disetujui
+              supervisor. Selama menunggu, anggaran tidak dapat diubah, direvisi, atau dihapus lagi.
             </div>
           </div>
 
@@ -539,10 +565,11 @@ onMounted(loadOwners)
             <button
               v-if="modalMode === 'delete'"
               type="button"
-              class="inline-flex items-center gap-1.5 rounded-md bg-red-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-red-700 transition-colors"
+              class="inline-flex items-center gap-1.5 rounded-md bg-red-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-red-700 transition-colors disabled:opacity-60"
+              :disabled="saving"
               @click="submitDelete"
             >
-              Hapus & Submit Otorisasi
+              {{ saving ? 'Mengajukan...' : 'Ajukan Penghapusan' }}
             </button>
             <Button v-else size="sm" :disabled="saving" @click="submitForm">
               {{ saving ? 'Mengajukan...' : 'Ajukan Perubahan' }}

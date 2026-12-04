@@ -1,7 +1,10 @@
 from __future__ import annotations
 
+from contextlib import asynccontextmanager
 from decimal import Decimal
-from typing import Optional
+from typing import Any, AsyncIterator, Optional
+
+from fastapi import HTTPException
 
 from app.modules.finance.budget.schema import (
     BudgetCodeSearchRow,
@@ -183,7 +186,13 @@ async def list_budgets(
             b.currencycode,
             b.branchcode,
             b.budgettype,
-            b.isdetail
+            b.isdetail,
+            EXISTS (
+                SELECT 1 FROM otorisasi.submission s
+                WHERE s.entity_type IN ('budget_update', 'budget_delete')
+                  AND s.status IN ('PENDING', 'PROCESSING')
+                  AND s.payload->>'budget_id' = CAST(b.budgetid AS TEXT)
+            ) AS on_hold
         FROM transaction.budget b
         LEFT JOIN transaction.budgetowner bo ON b.ownerid = bo.ownerid
         LEFT JOIN transaction.budgetperiod bp ON b.periodid = bp.periodid
@@ -216,6 +225,7 @@ async def list_budgets(
             branch_code=r["branchcode"],
             budget_type=r["budgettype"],
             is_detail=r["isdetail"],
+            on_hold=bool(r.get("on_hold")),
         )
         for r in rows
     ]
@@ -622,14 +632,56 @@ async def edit_budget(
 
 # ── Delete ────────────────────────────────────────────────────────────────────
 
-async def delete_budget(budget_id: int) -> None:
-    """Delete budget (soft-delete via deleteddate or hard delete)."""
-    async with transaction() as conn:
-        # Delete child budgets first
-        await execute("DELETE FROM transaction.budget WHERE parentbudgetid = $1", budget_id, conn=conn)
+_HAS_REALIZATION_MSG = "Anggaran sudah memiliki realisasi/transaksi sehingga tidak dapat dihapus"
 
-        # Delete main budget
-        await execute("DELETE FROM transaction.budget WHERE budgetid = $1", budget_id, conn=conn)
+
+async def _has_realization(budget_id: int, realization: Any, conn: Any = None) -> bool:
+    """True bila budget (atau anak bulanannya) punya realisasi / baris budgettransaction."""
+    try:
+        if realization is not None and Decimal(str(realization)) != 0:
+            return True
+    except Exception:  # noqa: BLE001 — nilai aneh → anggap ada realisasi (fail-closed)
+        return True
+    row = await fetch_one(
+        """
+        SELECT COUNT(*) AS c FROM transaction.budgettransaction bt
+        WHERE bt.budgetid = $1
+           OR bt.budgetid IN (SELECT b2.budgetid FROM transaction.budget b2 WHERE b2.parentbudgetid = $1)
+        """,
+        budget_id,
+        conn=conn,
+    )
+    return int((row or {}).get("c") or 0) > 0
+
+
+async def delete_budget(budget_id: int, *, branch_code: str) -> None:
+    """Hapus anggaran tahunan + anak bulanannya (dispatcher otorisasi `budget_delete`).
+
+    Satu transaksi: baris budget dikunci `FOR UPDATE` dengan `branchcode = <cabang
+    submission>` (budget cabang lain / sudah terhapus → ValueError, tidak ada yang ditulis),
+    lalu divalidasi ulang: budget yang sudah punya realisasi/transaksi ditolak."""
+    if not branch_code:
+        raise ValueError("Submission hapus anggaran tanpa cabang")
+    async with transaction() as conn:
+        row = await fetch_one(
+            "SELECT budgetid, realization FROM transaction.budget "
+            "WHERE budgetid = $1 AND budgettype = 'Y' AND branchcode = $2 FOR UPDATE",
+            budget_id,
+            branch_code,
+            conn=conn,
+        )
+        if not row:
+            raise ValueError(f"Budget {budget_id} not found")
+        if await _has_realization(budget_id, row.get("realization"), conn=conn):
+            raise ValueError(_HAS_REALIZATION_MSG)
+        # Anak (bulanan) dulu, lalu budget utama — sama dengan legacy fBudgetEditList.DeleteBudget.
+        await execute("DELETE FROM transaction.budget WHERE parentbudgetid = $1", budget_id, conn=conn)
+        await execute(
+            "DELETE FROM transaction.budget WHERE budgetid = $1 AND branchcode = $2",
+            budget_id,
+            branch_code,
+            conn=conn,
+        )
 
 
 # ── Revise ────────────────────────────────────────────────────────────────────
@@ -638,10 +690,21 @@ async def revise_budget(
     data: BudgetReviseRequest,
     user_id: str,
 ) -> dict:
-    """Revise budget amounts (direct commit, no otorisasi)."""
+    """Revise budget amounts (direct commit, no otorisasi).
+
+    Baris budget dikunci `FOR UPDATE` lalu dicek hold: budget yang punya perubahan
+    (`budget_update` / `budget_delete`) menunggu otorisasi → `BudgetOnHoldError` (409) untuk
+    SELURUH batch (tidak ada revisi yang ditulis)."""
     revised_count = 0
 
     async with transaction() as conn:
+        ids = sorted({int(i.budget_id) for i in data.items})
+        locked = await _lock_budgets(conn, ids)
+        held = await _pending_holds(conn, ids)
+        if held:
+            codes = {int(r["budgetid"]): r.get("budgetcode") for r in locked}
+            raise BudgetOnHoldError([(bid, codes.get(bid)) for bid in sorted(held)])
+
         for item in data.items:
             # Create revision record
             rev_row = await fetch_one(
@@ -998,6 +1061,95 @@ async def import_from_payload(payload: dict, user_id: str, branch_code: str) -> 
 
 CREATE_ENTITY_TYPE = "budget"
 UPDATE_ENTITY_TYPE = "budget_update"
+DELETE_ENTITY_TYPE = "budget_delete"
+
+
+# ── Hold: satu perubahan tertunda per budget ─────────────────────────────────
+# Selama budget punya submission `budget_update` / `budget_delete` berstatus PENDING atau
+# PROCESSING, revisi nominal langsung dan pengajuan perubahan baru untuk budget itu ditolak
+# 409 BUDGET_ON_HOLD (keputusan user 2026-12-04). Cek berjalan di transaksi yang mengunci
+# baris budget (`FOR UPDATE`) sehingga dua pengajuan bersamaan tidak lolos keduanya.
+
+HOLD_ENTITY_TYPES = (UPDATE_ENTITY_TYPE, DELETE_ENTITY_TYPE)
+HOLD_STATUSES = ("PENDING", "PROCESSING")
+
+
+class BudgetOnHoldError(HTTPException):
+    """409: budget punya perubahan yang menunggu otorisasi."""
+
+    code = "BUDGET_ON_HOLD"
+
+    def __init__(self, budgets: list[tuple[int, str | None]]):
+        self.budget_ids = [int(b) for b, _ in budgets]
+        labels = ", ".join(f"{code} (id {bid})" if code else f"id {bid}" for bid, code in budgets)
+        super().__init__(
+            409,
+            f"Anggaran {labels} masih memiliki perubahan/penghapusan yang menunggu otorisasi. "
+            "Selesaikan (setujui/tolak) di menu Otorisasi terlebih dahulu.",
+        )
+
+
+def payload_budget_id(payload: Any) -> int:
+    """budget_id di payload WAJIB int murni (bukan bool/str) agar pencocokan hold
+    (`payload->>'budget_id'`) tidak bisa dielakkan dengan '0123' / '5 '."""
+    raw = payload.get("budget_id") if isinstance(payload, dict) else None
+    if isinstance(raw, bool) or not isinstance(raw, int) or raw <= 0:
+        raise ValueError("Payload anggaran tanpa budget_id yang valid")
+    return raw
+
+
+async def _lock_budgets(conn: Any, budget_ids: list[int], branch_code: str | None = None) -> list[dict]:
+    """Kunci baris budget tahunan (urut id → tanpa deadlock antar-batch)."""
+    sql, params = add_branch_filter(
+        "SELECT budgetid, budgetcode, branchcode FROM transaction.budget "
+        "WHERE budgetid = ANY(CAST($1 AS BIGINT[])) AND budgettype = 'Y'",
+        [sorted({int(i) for i in budget_ids})],
+        "branchcode",
+        branch_code,
+    )
+    return await fetch_all(sql + " ORDER BY budgetid FOR UPDATE", *params, conn=conn)
+
+
+async def _pending_holds(
+    conn: Any, budget_ids: list[int], exclude_submission_id: int | None = None
+) -> set[int]:
+    """budget_id yang punya submission budget_update/budget_delete PENDING/PROCESSING."""
+    if not budget_ids:
+        return set()
+    params: list = [list(HOLD_ENTITY_TYPES), list(HOLD_STATUSES), [str(int(i)) for i in budget_ids]]
+    sql = (
+        "SELECT DISTINCT s.payload->>'budget_id' AS budget_id FROM otorisasi.submission s "
+        "WHERE s.entity_type = ANY(CAST($1 AS TEXT[])) AND s.status = ANY(CAST($2 AS TEXT[])) "
+        "AND s.payload->>'budget_id' = ANY(CAST($3 AS TEXT[]))"
+    )
+    if exclude_submission_id is not None:
+        params.append(int(exclude_submission_id))
+        sql += f" AND s.id <> ${len(params)}"
+    rows = await fetch_all(sql, *params, conn=conn)
+    return {int(r["budget_id"]) for r in rows}
+
+
+@asynccontextmanager
+async def hold_guard(
+    payload: dict, branch_code: str, exclude_submission_id: int | None = None
+) -> AsyncIterator[None]:
+    """Guard submit `budget_update` / `budget_delete` (dipasang otorisasi di SEMUA jalur
+    submit: save-and-submit, submit DRAFT, revisi REJECTED).
+
+    Mengunci baris budget milik cabang submission lalu menolak (409) bila sudah ada perubahan
+    tertunda lain; kunci ditahan sampai blok (pembuatan submission → PENDING) selesai, jadi
+    pengajuan kedua yang bersamaan menunggu lalu melihat submission pertama → 409."""
+    try:
+        budget_id = payload_budget_id(payload)
+    except ValueError as e:
+        raise HTTPException(422, safe_error(e))
+    async with transaction() as conn:
+        locked = await _lock_budgets(conn, [budget_id], branch_code or "")
+        if not locked:
+            raise HTTPException(422, f"Anggaran {budget_id} tidak ditemukan di cabang submission")
+        if await _pending_holds(conn, [budget_id], exclude_submission_id):
+            raise BudgetOnHoldError([(budget_id, locked[0].get("budgetcode"))])
+        yield
 
 
 def _field_errors(budget_code: str, item_group: str, item_name: str, amount: Decimal | None) -> list[str]:
@@ -1181,6 +1333,50 @@ async def update_from_payload(payload: dict, user_id: str, branch_code: str) -> 
     await edit_budget(
         budget_id, budget_code, item_group, item_name, data.amount, user_id, branch_code=branch_code,
     )
+    return budget_id
+
+
+async def submit_delete(budget_id: int, user_id: str, scope_branch: str | None) -> dict | None:
+    """Ajukan hapus anggaran → submission otorisasi `budget_delete` (PENDING).
+
+    None → budget tidak ada / di luar scope cabang (router → 404). Cabang submission =
+    cabang budget. Budget yang sudah punya realisasi ditolak sejak pengajuan (dispatcher
+    memvalidasi ulang)."""
+    current = await _load_budget(budget_id, scope_branch)
+    if not current:
+        return None
+    realization = await fetch_one(
+        "SELECT realization FROM transaction.budget WHERE budgetid = $1", budget_id
+    )
+    if await _has_realization(budget_id, (realization or {}).get("realization")):
+        raise ValueError(_HAS_REALIZATION_MSG)
+
+    from app.modules.finance.monitoring.authorization import service as authorization_service
+
+    payload = {
+        "budget_id": budget_id,
+        "owner_id": int(current["ownerid"]),
+        "period_id": int(current["periodid"]),
+        "budget_code": current.get("budgetcode"),
+        "item_group": current.get("item_group"),
+        "item_name": current.get("item_name"),
+        "amount": str(current.get("amount")) if current.get("amount") is not None else None,
+    }
+    return await authorization_service.save_and_submit(
+        entity_type=DELETE_ENTITY_TYPE,
+        module="keuangan",
+        payload=payload,
+        user_id=user_id,
+        branch_code=current.get("branchcode") or "",
+    )
+
+
+async def delete_from_payload(payload: dict, user_id: str, branch_code: str) -> int:
+    """Dispatcher otorisasi `budget_delete`: hapus atomik, budget WAJIB milik cabang submission.
+
+    Idempoten: dispatch ulang setelah terhapus → budget tidak ditemukan → gagal, tanpa tulis."""
+    budget_id = payload_budget_id(payload)
+    await delete_budget(budget_id, branch_code=branch_code)
     return budget_id
 
 

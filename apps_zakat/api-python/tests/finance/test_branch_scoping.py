@@ -160,7 +160,8 @@ BY_ID = [
     # Edit anggaran = submission otorisasi `budget_update` (branch `fix/budget-single`).
     ('POST', '/api/finance/budget/5/submit-edit?user_id=U1',
      {'budget_code': 'B', 'item_group': 'G', 'item_name': 'N', 'amount': '10'}),
-    ('DELETE', '/api/finance/budget/5', None),
+    # Hapus anggaran = submission otorisasi `budget_delete` (branch `fix/budget-delete-hold`).
+    ('POST', '/api/finance/budget/5/submit-delete?user_id=U1', None),
     ('PUT', '/api/finance/budget/parameter/items/5', {'item_code': 'I', 'item_description': 'D'}),
     ('DELETE', '/api/finance/budget/parameter/items/5', None),
     ('GET', '/api/finance/master/bank/accounts/5', None),
@@ -206,9 +207,7 @@ def test_same_branch_scope_is_allowed(client, pool):
     assert r.status_code == 200, r.text
     assert r.json()['data']['branch_code'] == ROW_BRANCH
 
-    r = _call(client, 'DELETE', '/api/finance/budget/5', None, ROW_BRANCH)
-    assert r.status_code == 200, r.text
-    assert any('DELETE FROM transaction.budget' in q[1] for q in pool.writes())
+    # Hapus anggaran cabang sendiri: lihat tests/test_budget_delete_hold.py (submission otorisasi).
 
 
 def test_scope_filter_param_is_the_scope_value(client, pool):
