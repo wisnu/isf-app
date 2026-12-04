@@ -287,5 +287,10 @@ docker exec isf-zakat-web-vue npx vue-tsc --noEmit
 | 2026-12-04 | Fase 5 S8, S9 | `a542d21` | handler error global, `safe_error`, `MENU_DENIED`/`BRANCH_DENIED`, `DB_SSLMODE` (default prefer) |
 | 2026-12-04 | Fase 5 S7 | `82c90c4` | `X-Internal-Token` (wajib prod), identitas wajib di jalur tulis; `internal_client()` juga meneruskan `X-Request-ID` |
 | 2026-12-04 | Merge putaran 4 ke `dev` | `07f6466` | api-python 346/23/13 skip, BFF zakat 306/11/1, BFF wakaf 69, report-api 35+33; gagal = baseline |
+| 2026-12-04 | Keputusan | — | List pending Otorisasi = PENDING + PROCESSING; `INTERNAL_API_TOKEN` TIDAK diisi di dev/EasyPanel dev (middleware nonaktif), wajib di prod |
+| 2026-12-04 | Fase 6 (S10, S11, S13) | `ec40fa6` | Docs off di prod, CSRF `X-Requested-With`, CORS dipersempit, versi cache menu; migrasi `isf_auth/add-menu-cache-version.sql` di dev, prod belum |
+| 2026-12-04 | Otorisasi PROCESSING tampil | `bc1e737` | list pending PENDING+PROCESSING, filter "Diproses", CLAUDE.md UI Otorisasi |
+| 2026-12-04 | Celah terbuka | `680e57a` | lookup donatur penghimpunan (500 → jalan, scoped), BSZ create scoped, histori transaksi is_spv/user_id dari session |
+| 2026-12-04 | Merge putaran 5 ke `dev` | lihat git log | api-python 373/23/14 skip, BFF zakat 347/11/1, BFF wakaf 91, report-api 39+37; gagal = baseline |
 | 2026-12-04 | Celah scoping sisa (S1) | branch `fix/scope-gaps` | api-python 274/23/13 skip (+17), BFF zakat 287/11/1 (+14); gagal = baseline |
 | 2026-12-04 | Celah terbuka putaran 5 (S1, S7) | branch `fix/open-gaps` | api-python 358/23/13 skip (+12), BFF zakat 321/11/1 (+15); gagal = baseline |
