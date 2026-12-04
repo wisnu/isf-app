@@ -475,6 +475,7 @@ class TestBudgetRevision:
         with patch("app.modules.finance.budget.service.transaction", fake_tx), \
              patch("app.modules.finance.budget.service.fetch_one",
                    new=AsyncMock(return_value={"revisionid": 7})) as m_one, \
+             patch("app.modules.finance.budget.service.fetch_all", new=AsyncMock(return_value=[])), \
              patch("app.modules.finance.budget.service.execute", new=AsyncMock()) as m_exec:
             res = await revise_budget(
                 BudgetReviseRequest(items=[BudgetReviseItem(budget_id=1, amount=Decimal("5"))]), "U"

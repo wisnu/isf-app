@@ -299,7 +299,8 @@ async def update_budget(
 
 
 # ---------------------------------------------------------------------------
-# Delete (DELETE /{budget_id}) — langsung (tidak via otorisasi)
+# Delete (DELETE /{budget_id}) — maker-checker otorisasi `budget_delete`
+# Baris anggaran baru dihapus dispatcher setelah disetujui supervisor.
 # ---------------------------------------------------------------------------
 
 
@@ -307,11 +308,17 @@ async def update_budget(
 async def delete_budget(
     request: Request,
     budget_id: int,
-    _: str = Depends(require_menu(_MENU_REVISI)),
+    _: str = Depends(require_menu(_MENU_REVISI, action="hapus")),
 ):
-    """Hapus anggaran. Langsung ke api-python (tidak via otorisasi)."""
-    # Budget cabang lain → 404 (api-python memfilter via scope_branch).
-    return await forward_scoped(request, "DELETE", f"/api/finance/budget/{budget_id}")
+    """Ajukan hapus anggaran → submission otorisasi `budget_delete` (PENDING).
+
+    Tanpa body: identitas dari session; budget cabang lain → 404 (api-python memfilter via
+    scope_branch); cabang submission = cabang budget (ditentukan api-python)."""
+    params = {**branch_scope(request), "user_id": session_user_id(request)}
+    url = f"{settings.api_python_base_url}/api/finance/budget/{budget_id}/submit-delete"
+    async with internal_client(timeout=30.0) as client:
+        resp = await client.post(url, json={}, params=params)
+    return JSONResponse(status_code=resp.status_code, content=resp.json())
 
 
 # ---------------------------------------------------------------------------

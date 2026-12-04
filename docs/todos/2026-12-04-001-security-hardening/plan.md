@@ -313,11 +313,24 @@ Scope: `apps_zakat/api-python/app/modules/finance/monitoring/authorization/`, `.
 ## Tindak lanjut anggaran tunggal (`9e259bc`)
 
 - [ ] Seed `seed-entity-config-budget.sql` (+ `seed-entity-config-budget-import.sql`) → `mziss_laz(_dev)` **setelah**
-      kode baru jalan.
-- [ ] Keputusan: hapus anggaran tetap langsung (legacy) tapi teks modal di `BudgetReviseListView.vue` menyebut
+      kode baru jalan.  Kini termasuk `budget_delete` — jalankan setelah api-python `fix/budget-delete-hold` jalan.
+- [x] Keputusan: hapus anggaran tetap langsung (legacy) tapi teks modal di `BudgetReviseListView.vue` menyebut
       "setelah disetujui supervisor" — perbaiki teks atau buat entity `budget_delete`?
-- [ ] Keputusan: edit PENDING + revisi nominal langsung sebelum approve → nilai edit menimpa revisi. Blokir revisi
+      → (keputusan user 2026-12-04, branch `fix/budget-delete-hold`) entity `budget_delete`: BFF `DELETE /{id}`
+        → api-python `POST /finance/budget/{id}/submit-delete` (scope_branch, cabang submission = cabang budget,
+        budget berealisasi → 422). Dispatcher `delete_from_payload` → `delete_budget` satu transaksi:
+        `FOR UPDATE ... AND branchcode = <cabang submission>`, cek ulang realisasi/`budgettransaction`, hapus anak
+        + budget. Extractor = `amount` budget (tanpa kode limit → selalu PENDING). `DELETE /finance/budget/{id}`
+        langsung dihapus. FE: "Ajukan Penghapusan" + banner "Lihat Otorisasi", baris tidak hilang sebelum approve.
+        Seed: baris `budget_delete` di `seed-entity-config-budget.sql` (belum dijalankan).
+- [x] Keputusan: edit PENDING + revisi nominal langsung sebelum approve → nilai edit menimpa revisi. Blokir revisi
       saat ada edit PENDING?
+      → (keputusan user 2026-12-04) **hold**: selama budget punya `budget_update`/`budget_delete` PENDING/PROCESSING,
+        `POST /finance/budget/revise` (seluruh batch) dan submit edit/hapus baru → 409 `BUDGET_ON_HOLD`. Guard
+        `budget.service.hold_guard` mengunci baris budget `FOR UPDATE` selama submission dibuat; dipasang di SEMUA
+        jalur submit otorisasi (save-and-submit, submit DRAFT, revisi REJECTED) untuk kedua entity; entity ber-hold
+        tidak pernah bypass limit. List api-python kini punya `on_hold` → FE badge "Menunggu otorisasi" +
+        ubah/hapus nonaktif. Migrasi index `otorisasi/007_submission_budget_hold_index.sql` (opsional, belum dijalankan).
 - [ ] Opsional: kode limit `budget`/`budget_update` (TRANS038/037); tampilan drawer otorisasi lama → baru (`previous`).
 - [ ] Cek `role_menu_permission`: tambah anggaran tunggal kini butuh `finance.budget.revise` + `tambah`.
 

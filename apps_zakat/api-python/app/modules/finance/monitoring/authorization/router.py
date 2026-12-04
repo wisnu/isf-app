@@ -66,7 +66,7 @@ async def create_submission(
         result = await service.save_draft(body.entity_type, body.module, body.payload, user_id, branch_code)
         return JSONResponse(ok(result))
     except HTTPException as e:
-        return JSONResponse(err('ERROR', e.detail), status_code=e.status_code)
+        return JSONResponse(err(getattr(e, 'code', None) or 'ERROR', e.detail), status_code=e.status_code)
 
 
 @router.get('/submission/{submission_id}')
@@ -127,7 +127,7 @@ async def submit_submission(
         result = await service.submit_for_auth(submission_id, user_id)
         return JSONResponse(ok(result))
     except HTTPException as e:
-        return JSONResponse(err('ERROR', e.detail), status_code=e.status_code)
+        return JSONResponse(err(getattr(e, 'code', None) or 'ERROR', e.detail), status_code=e.status_code)
 
 
 # Status yang boleh dipakai sebagai filter list (allowlist — nilai lain → 422).
@@ -210,7 +210,7 @@ async def approve_submission(
             )
         return JSONResponse(ok({'id': result['id'], 'status': result['status']}))
     except HTTPException as e:
-        return JSONResponse(err('ERROR', e.detail), status_code=e.status_code)
+        return JSONResponse(err(getattr(e, 'code', None) or 'ERROR', e.detail), status_code=e.status_code)
 
 
 @router.post('/submission/{submission_id}/reject')
@@ -226,7 +226,7 @@ async def reject_submission(
         result = await service.reject(submission_id, authorizer_id, body.notes)
         return JSONResponse(ok(result))
     except HTTPException as e:
-        return JSONResponse(err('ERROR', e.detail), status_code=e.status_code)
+        return JSONResponse(err(getattr(e, 'code', None) or 'ERROR', e.detail), status_code=e.status_code)
 
 
 @router.post('/bulk/approve')
@@ -287,7 +287,7 @@ async def save_and_submit_endpoint(
         )
         return JSONResponse(ok(result))
     except HTTPException as e:
-        return JSONResponse(err('ERROR', e.detail), status_code=e.status_code)
+        return JSONResponse(err(getattr(e, 'code', None) or 'ERROR', e.detail), status_code=e.status_code)
 
 
 @router.put('/save-and-submit/{submission_id}')
@@ -303,7 +303,7 @@ async def update_and_submit_endpoint(
         result = await service.update_and_submit(submission_id, body.payload, user_id)
         return JSONResponse(ok(result))
     except HTTPException as e:
-        return JSONResponse(err('ERROR', e.detail), status_code=e.status_code)
+        return JSONResponse(err(getattr(e, 'code', None) or 'ERROR', e.detail), status_code=e.status_code)
 
 
 @router.get('/user-limit/')
