@@ -7,7 +7,7 @@ import { cn } from '@/shared/utils/utils'
 import { useSidebarStore } from '@/app/stores/sidebar.store'
 import { useAuthStore } from '@/app/stores/auth.store'
 import { DOMAIN_MAP } from '@/shared/constants/domains'
-import type { DomainId, NavGroup, NavItem, NavSection } from '@/shared/constants/domains'
+import type { NavGroup, NavItem, NavSection } from '@/shared/constants/domains'
 import type { MenuKey } from '@/shared/constants/menu-keys'
 
 const route  = useRoute()
@@ -16,7 +16,7 @@ const sidebar = useSidebarStore()
 const auth   = useAuthStore()
 
 // ── Active domain config ──────────────────────────────────────────────────────
-const activeDomain = computed(() => route.meta.domain as DomainId | undefined)
+const activeDomain = computed(() => route.meta.domain)
 const domainConfig = computed(() => activeDomain.value ? DOMAIN_MAP[activeDomain.value] : null)
 
 // ── RBAC ──────────────────────────────────────────────────────────────────────

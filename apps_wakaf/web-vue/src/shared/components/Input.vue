@@ -9,6 +9,8 @@ const props = defineProps<{
   required?: boolean
   class?: string
   id?: string
+  /** `sm` = h-9 untuk toolbar/filter; default h-10 untuk form. */
+  size?: 'default' | 'sm'
 }>()
 
 const emit = defineEmits<{ 'update:modelValue': [string] }>()
@@ -24,9 +26,10 @@ const emit = defineEmits<{ 'update:modelValue': [string] }>()
     :required="required"
     :class="
       cn(
-        'flex h-10 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted',
+        'flex w-full rounded-md border border-border-strong bg-surface px-3 text-sm text-foreground placeholder:text-subtle',
+        props.size === 'sm' ? 'h-9 py-1.5' : 'h-10 py-2',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background',
-        'disabled:cursor-not-allowed disabled:opacity-50',
+        'disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-muted',
         props.class,
       )
     "

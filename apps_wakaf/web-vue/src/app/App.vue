@@ -18,8 +18,8 @@ const showShell = computed(() => Boolean(auth.user) && Boolean(auth.activeTenant
     </template>
     <div class="flex flex-col flex-1 min-w-0 overflow-hidden">
       <AppHeader v-if="auth.user" />
-      <main class="flex-1 overflow-y-auto px-4 sm:px-6 lg:px-8 py-6 bg-[#eef0f5]">
-        <div class="max-w-screen-xl mx-auto">
+      <main class="flex-1 overflow-y-auto px-4 sm:px-6 lg:px-8 py-6 bg-background">
+        <div>
           <router-view />
         </div>
       </main>
