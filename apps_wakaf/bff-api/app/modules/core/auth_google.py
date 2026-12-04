@@ -192,11 +192,23 @@ async def google_callback(
         return _redirect_with_error(frontend_base, "identity_unavailable")
 
     await login_rate_limit.clear_failures(request, rl_key)
-    user_row = await db.get_user_by_id(user_id) or {}
+    # Sama dengan login password: tanpa tenant → tolak SEBELUM session dibuat
+    # (tidak ada cookie sah yang diterbitkan untuk user tanpa membership).
     default = (
         next((t for t in memberships if t.get("is_default")), memberships[0])
         if memberships else None
     )
+    if default is None:
+        await audit.log(
+            "login_blocked_no_tenant",
+            user_id=user_id,
+            payload={"email": mask_email(email), "provider": "google"},
+            ip=_client_ip(request),
+            ua=_user_agent(request),
+        )
+        return _redirect_with_error(frontend_base, "no_tenant")
+
+    user_row = await db.get_user_by_id(user_id) or {}
     # Samakan dengan login password: establish_session membuang semua state
     # session lama (anti session-fixation & tidak mewarisi roles user sebelumnya).
     establish_session(
@@ -205,30 +217,20 @@ async def google_callback(
         identity_key=email,
         profile=profile,
         session_version=user_row.get("session_version") or 0,
-        active_tenant_id=default["id"] if default else None,
+        active_tenant_id=default["id"],
     )
-
-    if default is not None:
-        await audit.log(
-            "login_success",
-            user_id=user_id,
-            tenant_id=default["id"],
-            ip=_client_ip(request),
-            ua=_user_agent(request),
-            payload={
-                "provider": "google",
-                "role_count": len(profile["roles"]),
-                "menu_count": len(profile["menus"]),
-                "branch_count": len(profile["branches"]),
-            },
-        )
-        return RedirectResponse(f"{frontend_base}{post_login}", status_code=302)
 
     await audit.log(
-        "login_success_no_tenant",
+        "login_success",
         user_id=user_id,
+        tenant_id=default["id"],
         ip=_client_ip(request),
         ua=_user_agent(request),
-        payload={"provider": "google"},
+        payload={
+            "provider": "google",
+            "role_count": len(profile["roles"]),
+            "menu_count": len(profile["menus"]),
+            "branch_count": len(profile["branches"]),
+        },
     )
-    return RedirectResponse(f"{frontend_base}/no-tenant", status_code=302)
+    return RedirectResponse(f"{frontend_base}{post_login}", status_code=302)
