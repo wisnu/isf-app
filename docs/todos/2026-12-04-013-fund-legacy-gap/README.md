@@ -1,6 +1,6 @@
 # Gap Migrasi Legacy `fund` (Penghimpunan) → isf-app
 
-**Tanggal:** 2026-12-04 · **Portal:** zakat · **Status:** FASE A SELESAI · FASE B SELESAI (semua grup merge ke dev) · apply DB grup 008/009 menunggu persetujuan
+**Tanggal:** 2026-12-04 · **Portal:** zakat · **Status:** FASE A SELESAI · FASE B SELESAI (semua grup merge ke dev) · apply DB dev selesai
 
 Sumber legacy: `docs/legacy-apps/fund/menus/Penghimpunan.mnu` (menu utama) + `menus/popupmenus/`.
 Hanya menu **non-HIDDEN** yang dihitung (dikecualikan: SMS Pending, SMS Inbox, SMS Inbox Dihapus).
@@ -85,13 +85,13 @@ Disesuaikan dengan ketergantungan teknis (marketer & target memakai pola otorisa
 | 3 | `infra/db/migrations/seed/seed-menu-fundraising-donor-extras.sql` | `isf_auth_zakat` | 010 | ✅ applied 2026-12-04 (dev) |
 | 4 | `infra/db/migrations/seed/seed-entity-config-donor.sql` | `mziss_laz_dev` | 011 | ✅ applied 2026-12-04 (dev) |
 | 5 | `infra/db/migrations/seed/seed-menu-fund-otorisasi.sql` | `isf_auth_zakat` | 011 | ✅ applied 2026-12-04 (dev) — **mencabut** edit/hapus/tambah/detail SPVPHP di `finance.monitoring.authorization` (K6) |
-| 6 | `infra/db/migrations/seed/seed-entity-config-zisam.sql` | `mziss_laz_dev` | 008 | menunggu persetujuan |
-| 7 | `infra/db/migrations/seed/seed-menu-zis-account-manager.sql` | `isf_auth_zakat` | 008 | menunggu persetujuan |
-| 8 | `infra/db/migrations/fund/V002__colltarget_sequence_unique.sql` | `mziss_laz_dev` | 009 | menunggu persetujuan |
-| 9 | `infra/db/migrations/seed/seed-collection-target-period-current-year.sql` (opsional) | `mziss_laz_dev` | 009 | menunggu persetujuan |
-| 10 | `infra/db/migrations/seed/seed-entity-config-collection-target.sql` | `mziss_laz_dev` | 009 | menunggu persetujuan |
-| 11 | DWH `infra/db/migrations/dwh/v_fund_*.sql`, `v_hc_*.sql` (8 view) + `verify-fund-reports.sql`; opsional index `transaction/014_fund_reports_indexes.sql` | `mziss_laz_dev` | 009 | menunggu persetujuan |
-| 12 | `infra/db/migrations/seed/seed-menu-fundraising-target.sql` + `seed-menu-fundraising-reports.sql` | `isf_auth_zakat` | 009 | menunggu persetujuan |
+| 6 | `infra/db/migrations/seed/seed-entity-config-zisam.sql` | `mziss_laz_dev` | 008 | ✅ applied 2026-12-05 (dev) |
+| 7 | `infra/db/migrations/seed/seed-menu-zis-account-manager.sql` | `isf_auth_zakat_dev` | 008 | ✅ applied 2026-12-05 (dev auth DB) |
+| 8 | `infra/db/migrations/fund/V002__colltarget_sequence_unique.sql` | `mziss_laz_dev` | 009 | ✅ applied 2026-12-05 (dev) |
+| 9 | `infra/db/migrations/seed/seed-collection-target-period-current-year.sql` (opsional) | `mziss_laz_dev` | 009 | ✅ applied 2026-12-05 (dev) |
+| 10 | `infra/db/migrations/seed/seed-entity-config-collection-target.sql` | `mziss_laz_dev` | 009 | ✅ applied 2026-12-05 (dev) |
+| 11 | DWH `infra/db/migrations/dwh/v_fund_*.sql`, `v_hc_*.sql` (8 view) + `verify-fund-reports.sql`; opsional index `transaction/014_fund_reports_indexes.sql` | `mziss_laz_dev` | 009 | ✅ applied 2026-12-05 (dev) |
+| 12 | `infra/db/migrations/seed/seed-menu-fundraising-target.sql` + `seed-menu-fundraising-reports.sql` | `isf_auth_zakat_dev` | 009 | ✅ applied 2026-12-05 (dev auth DB) |
 
 Catatan verifikasi: `docker exec isf-zakat-api-python pytest` gagal ±110 test (401 dari env auth internal container live — tidak terkait fitur). Verifikasi merge memakai `docker run --rm -v <tree>/apps_zakat/api-python:/app isf-zakat-api-python:dev python -m pytest`.
 
@@ -99,3 +99,8 @@ Merge gelombang 2/3 (2026-12-05): konflik hanya penambahan sejajar (registry oto
 Hasil test pasca-merge: api-python 912 passed/16 skipped; report-api 194 passed; BFF 731 passed (77 error DNS DB, pre-existing); `vue-tsc` exit 0.
 Entity otorisasi baru: `zisam_internal`, `zisam_external` (approver SPVPHP, `fundraising.approval.master`), `collection_target` (approver SPVADM, `fundraising.approval.target`).
 Catatan: laporan 009 akan 500 sampai view DWH diapply; laporan marketer kosong di dev (`fund.marketer` kosong).
+
+**DB auth dev terpisah (2026-12-05):** dev kini memakai `isf_auth_zakat_dev` (salinan `isf_auth_zakat`). Seed #1, #2, #3, #5 di atas
+diterapkan **sebelum** pemisahan ke `isf_auth_zakat` — DB yang juga dipakai **produksi** (`isf-app_zakat-*`); termasuk pencabutan hak
+SPVPHP di `finance.monitoring.authorization` (K6). Keputusan rollback di DB produksi: lihat catatan di percakapan/umbrella berikutnya.
+Migrasi V002 diperbaiki (`fce7193`): owner sequence disamakan dengan owner tabel `fund.colltarget`.
