@@ -107,13 +107,13 @@ Scope: `apps_zakat/bff-api/` + `apps_zakat/api-python/` (urut: api-python dulu, 
 Scope: `apps_zakat/api-python/app/modules/finance/monitoring/authorization/`, `.../transaction/_shared/`
 
 - [x] **S3** Tolak approver yang sudah menyetujui level sebelumnya pada submission yang sama
-      (cek `otorisasi.approval_log`). *Selesai bila*: test multi-level user sama → 403.
+      (cek `otorisasi.approval_log`). *Selesai bila*: test multi-level user sama → 403. — `f7e018f`
 - [x] **S14** Kolom idempotency `dispatched_at` (atau `dispatch_key`) di `otorisasi.submission`, ditulis oleh
       dispatcher dalam transaksi yang sama dengan posting; sweeper hanya me-reset bila kolom kosong.
-      (Migrasi `infra/db/migrations/otorisasi/`.)
-- [x] **S15** Sweeper untuk `transaction.batchupload.authstatus='Q'` lebih tua dari N menit → `'F'` + pesan.
+      (Migrasi `infra/db/migrations/otorisasi/`.) — `f7e018f`
+- [x] **S15** Sweeper untuk `transaction.batchupload.authstatus='Q'` lebih tua dari N menit → `'F'` + pesan. — `f7e018f`
 - [x] Perbarui `tests/otorisasi/*` ke path modul baru (`app.modules.finance.monitoring.authorization`)
-      agar bisa di-collect lagi.
+      agar bisa di-collect lagi. — `f7e018f`
 
 ## Fase 4 — Upload & beban server · S5, S6
 
