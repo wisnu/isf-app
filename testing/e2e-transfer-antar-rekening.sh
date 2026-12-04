@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+source "$(dirname "${BASH_SOURCE[0]}")/_internal-token.sh"  # S10 X-Requested-With (+ S7 X-Internal-Token)
 # E2E smoke test — Transfer Antar Rekening (TI)
 # Requires: active user with keuangan.transaksi.transfer-antar-rekening menu access
 # Usage:   bash testing/e2e-transfer-antar-rekening.sh [BFF_PORT]

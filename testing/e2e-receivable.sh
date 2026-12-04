@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+source "$(dirname "${BASH_SOURCE[0]}")/_internal-token.sh"  # S10 X-Requested-With (+ S7 X-Internal-Token)
 # E2E Smoke Test: Piutang (Receivable — Pinjam EAR / Bayar PEAR)
 # Portal: zakat (BFF port 7000, cookie-based auth)
 # User default: HADI (ACC role, branch_access=all)

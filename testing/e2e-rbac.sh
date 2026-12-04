@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+source "$(dirname "${BASH_SOURCE[0]}")/_internal-token.sh"  # S10 X-Requested-With (+ S7 X-Internal-Token)
 # E2E manual verification untuk fitur role-menu mapping.
 # Run 9 checks: health, identity, login happy, /me, allow, deny, refresh,
 # fail-closed, UNKNOWN_IDENTITY.

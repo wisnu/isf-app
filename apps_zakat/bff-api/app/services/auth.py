@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import time
 
 from fastapi import FastAPI, Request
@@ -11,16 +12,53 @@ from fastapi.responses import JSONResponse
 from app.services.auth_db import AuthDB
 from app.shared.response import err
 
+logger = logging.getLogger(__name__)
+
 # ---------------------------------------------------------------------------
 # In-process menu cache keyed by frozenset(roles), TTL 5 minutes.
 # Avoids storing menus in the session cookie (which can exceed 4096 bytes for
 # users with many roles such as ADM).
+#
+# S13 — invalidasi lintas worker: versi global di `isf_auth.menu_cache_version`
+# (dinaikkan BFF saat role-menu diubah + trigger DB pada role_menu_permission).
+# Tiap proses membaca versi itu paling sering sekali per
+# `_MENU_VERSION_CHECK_INTERVAL` detik; bila berubah, cache lokal dibuang.
+# Bila versi tidak terbaca (tabel belum dimigrasi / DB error) → fallback TTL.
 # ---------------------------------------------------------------------------
 _menu_cache: dict[frozenset, tuple[list[dict], float]] = {}
 _CACHE_TTL = 300.0  # seconds
+_MENU_VERSION_CHECK_INTERVAL = 5.0  # seconds
+_menu_version: int | None = None
+_menu_version_checked_at: float | None = None
+
+
+async def _sync_menu_cache_version(db: AuthDB) -> None:
+    """Buang cache menu lokal bila versi global di auth DB berubah (S13)."""
+    global _menu_version, _menu_version_checked_at
+    now = time.monotonic()
+    if (
+        _menu_version_checked_at is not None
+        and now - _menu_version_checked_at < _MENU_VERSION_CHECK_INTERVAL
+    ):
+        return
+    _menu_version_checked_at = now
+    getter = getattr(db, "get_menu_cache_version", None)
+    if getter is None:
+        return
+    try:
+        version = await getter()
+    except Exception as exc:  # noqa: BLE001 — fallback ke TTL, jangan gagalkan request
+        logger.warning("menu_cache_version tidak terbaca (fallback TTL): %s", type(exc).__name__)
+        return
+    if not isinstance(version, int):
+        return
+    if version != _menu_version:
+        _menu_cache.clear()
+        _menu_version = version
 
 
 async def get_menus_for_roles(roles: list[str], db: AuthDB) -> list[dict]:
+    await _sync_menu_cache_version(db)
     key = frozenset(roles)
     now = time.monotonic()
     cached = _menu_cache.get(key)
@@ -32,8 +70,28 @@ async def get_menus_for_roles(roles: list[str], db: AuthDB) -> list[dict]:
 
 
 def invalidate_menu_cache() -> None:
-    """Kosongkan cache menu (panggil setelah role_menu_permission berubah)."""
+    """Kosongkan cache menu proses ini dan paksa cek versi global di request
+    berikutnya. Untuk worker lain pakai `bump_menu_cache_version` (S13)."""
+    global _menu_version_checked_at
     _menu_cache.clear()
+    _menu_version_checked_at = None
+
+
+async def bump_menu_cache_version(db: AuthDB | None) -> None:
+    """Panggil setelah role_menu_permission berubah: kosongkan cache lokal dan
+    naikkan versi global agar worker/container BFF lain ikut membuang cache."""
+    global _menu_version
+    invalidate_menu_cache()
+    bump = getattr(db, "bump_menu_cache_version", None)
+    if bump is None:
+        return
+    try:
+        version = await bump()
+    except Exception as exc:  # noqa: BLE001 — perubahan izin sudah tersimpan; worker lain → TTL
+        logger.warning("Gagal menaikkan menu_cache_version: %s", type(exc).__name__)
+        return
+    if isinstance(version, int):
+        _menu_version = version
 
 
 # ---------------------------------------------------------------------------

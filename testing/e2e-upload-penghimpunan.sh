@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+source "$(dirname "${BASH_SOURCE[0]}")/_internal-token.sh"  # S10 X-Requested-With (+ S7 X-Internal-Token)
 # testing/e2e-upload-penghimpunan.sh
 # E2E smoke test for upload penghimpunan feature.
 # Runs against api-python directly (localhost:8001).

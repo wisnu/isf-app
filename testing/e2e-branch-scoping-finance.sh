@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+source "$(dirname "${BASH_SOURCE[0]}")/_internal-token.sh"  # S10 X-Requested-With (+ S7 X-Internal-Token)
 # E2E: scoping branch route by-id domain FINANCE (S1 — docs/todos/2026-12-04-001-security-hardening)
 #
 # User single-branch (default RAIS, branch 001) mencoba membuka/mengubah ID milik CABANG LAIN

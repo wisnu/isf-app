@@ -1,12 +1,18 @@
 # shellcheck shell=bash
-# S7 — autentikasi antar-service. Di-source oleh script E2E yang memanggil
-# api-python (:8000) / report-api (:8010/:8011) langsung, bukan lewat BFF.
+# Header umum untuk `curl` di script E2E. Di-source di baris awal setiap script.
 #
-# Bila INTERNAL_API_TOKEN (atau INTERNAL_API_TOKEN_ZAKAT) di-set, semua `curl` di
-# script mengirim header `X-Internal-Token`. Token dibaca dari environment saja —
-# JANGAN menulis nilainya ke script. Contoh:
+# S10 — CSRF: BFF (:7000/:7001) menolak POST/PUT/PATCH/DELETE `/api/*` tanpa
+# `X-Requested-With: XMLHttpRequest` (403 CSRF_REJECTED). Header ini selalu
+# dikirim (diabaikan oleh api-python / report-api).
+#
+# S7 — autentikasi antar-service untuk script yang memanggil api-python (:8000) /
+# report-api (:8010/:8011) langsung. Bila INTERNAL_API_TOKEN (atau
+# INTERNAL_API_TOKEN_ZAKAT) di-set, semua `curl` mengirim header `X-Internal-Token`.
+# Token dibaca dari environment saja — JANGAN menulis nilainya ke script. Contoh:
 #   set -a; source infra/.env; set +a; bash testing/e2e-budget.sh
+_ISF_CURL_HEADERS=(-H "X-Requested-With: XMLHttpRequest")
 _ISF_INTERNAL_TOKEN="${INTERNAL_API_TOKEN:-${INTERNAL_API_TOKEN_ZAKAT:-}}"
 if [ -n "$_ISF_INTERNAL_TOKEN" ]; then
-  curl() { command curl -H "X-Internal-Token: ${_ISF_INTERNAL_TOKEN}" "$@"; }
+  _ISF_CURL_HEADERS+=(-H "X-Internal-Token: ${_ISF_INTERNAL_TOKEN}")
 fi
+curl() { command curl "${_ISF_CURL_HEADERS[@]}" "$@"; }

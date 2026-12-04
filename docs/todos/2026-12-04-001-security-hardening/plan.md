@@ -186,12 +186,22 @@ Scope: `apps_zakat/api-python/app/modules/finance/monitoring/authorization/`, `.
       — `a542d21` (`setup_logging()`, format key=value + `request_id`, level `LOG_LEVEL`;
       audit belum)
 
-## Fase 6 — Hardening rendah · S10, S11, S13
+## Fase 6 — Hardening rendah · S10, S11, S13 — `ec40fa6` (branch `fix/fase6-hardening`)
 
-- [ ] **S11** `docs_url=None, redoc_url=None, openapi_url=None` bila `APP_ENV=production` (BFF, api-python, report-api).
-- [ ] **S10** CSRF: tolak request mutasi tanpa header `X-Requested-With`/custom header yang dikirim
+- [x] **S11** `docs_url=None, redoc_url=None, openapi_url=None` bila `APP_ENV=production` (BFF, api-python, report-api).
+      Helper `docs_kwargs(app_env)` di tiap `app/main.py`; `app.openapi()` tetap bisa dipanggil (test parity aman).
+- [x] **S10** CSRF: tolak request mutasi tanpa header `X-Requested-With`/custom header yang dikirim
       `shared/api/client.ts`, atau token double-submit. Batasi `allow_methods`/`allow_headers` ke yang dipakai.
-- [ ] **S13** Invalidasi cache menu lintas worker (TTL lebih pendek atau versi di DB).
+      `bff-api/app/shared/csrf.py` (ASGI, paling dalam) → POST/PUT/PATCH/DELETE `/api/*` tanpa
+      `X-Requested-With: XMLHttpRequest` = 403 `CSRF_REJECTED`. GET (termasuk callback Google) & `/health` bebas.
+      CORS: methods GET/POST/PUT/PATCH/DELETE/OPTIONS, headers Content-Type/X-Requested-With/X-Request-ID.
+      `client.ts` zakat & wakaf kirim header di semua request (JSON, upload, blob). `testing/_internal-token.sh`
+      kini selalu menambah header ini dan di-source oleh semua `testing/e2e-*.sh`.
+- [x] **S13** Invalidasi cache menu lintas worker (TTL lebih pendek atau versi di DB).
+      Migrasi `infra/db/migrations/isf_auth/add-menu-cache-version.sql` (tabel `isf_auth.menu_cache_version` id=1 +
+      trigger statement-level di `role_menu_permission`; sudah diterapkan ke `isf_auth_zakat` & `isf_auth_wakaf`
+      **dev**; **prod belum**). BFF cek versi ≤ 1×/5 dtk per proses, buang cache bila berubah; gagal baca → fallback
+      TTL 5 menit. `PUT /api/appadmin/role-menu-permission` (zakat & wakaf) memanggil `bump_menu_cache_version`.
 
 ---
 

@@ -211,6 +211,29 @@ class AuthDB:
 
     # --- menus -----------------------------------------------------------
 
+    async def get_menu_cache_version(self) -> int | None:
+        """S13: versi global cache menu (`isf_auth.menu_cache_version`, id=1).
+        None bila baris belum ada. Error (mis. tabel belum dimigrasi) diteruskan."""
+        async with get_pool().acquire() as conn:
+            return await conn.fetchval(
+                "SELECT version FROM isf_auth.menu_cache_version WHERE id = 1"
+            )
+
+    async def bump_menu_cache_version(self) -> int:
+        """S13: naikkan versi cache menu → semua worker BFF membuang cache menunya
+        (dicek tiap ≤ 5 detik). Return versi baru."""
+        async with get_pool().acquire() as conn:
+            return await conn.fetchval(
+                """
+                INSERT INTO isf_auth.menu_cache_version (id, version, updated_at)
+                VALUES (1, 1, NOW())
+                ON CONFLICT (id) DO UPDATE
+                SET version = isf_auth.menu_cache_version.version + 1,
+                    updated_at = NOW()
+                RETURNING version
+                """
+            )
+
     async def get_menus_by_roles(self, roles: list[str]) -> list[dict]:
         """Return menu permissions for roles as [{menu_key, actions[]}].
 

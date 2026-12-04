@@ -15,6 +15,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.main import create_app
+# S10: client test = browser web-vue → selalu kirim header CSRF.
+CSRF_HEADERS = {"X-Requested-With": "XMLHttpRequest"}
 from app.services.identity_client import IdentityUnavailable, IdentityUserNotFound
 from app.shared.config import Settings
 
@@ -35,7 +37,8 @@ def _default_test_dsn() -> str:
 
 
 # DDL inlined supaya test tidak bergantung ke infra/ di host filesystem (container BFF
-# tidak mount infra/). Harus tetap sinkron dengan infra/db/migrations/isf_auth/006-008.
+# tidak mount infra/). Harus tetap sinkron dengan infra/db/migrations/isf_auth/006-008
+# + add-menu-cache-version.sql (tanpa trigger: role_menu_permission tidak dibuat di sini).
 _SCHEMA_DDL = """
 CREATE TABLE isf_auth.users (
     id            VARCHAR(20)  PRIMARY KEY,
@@ -90,6 +93,12 @@ CREATE TABLE isf_auth.login_failure (
     failed_at  TIMESTAMPTZ  NOT NULL DEFAULT NOW()
 );
 CREATE INDEX idx_login_failure_key_ts ON isf_auth.login_failure(username, ip, failed_at);
+CREATE TABLE isf_auth.menu_cache_version (
+    id         SMALLINT    PRIMARY KEY DEFAULT 1 CHECK (id = 1),
+    version    BIGINT      NOT NULL DEFAULT 0,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+INSERT INTO isf_auth.menu_cache_version (id, version) VALUES (1, 0);
 """
 
 
@@ -250,6 +259,6 @@ def mock_identity():
 def client(app, mock_identity):
     """TestClient dengan mock_identity terinject ke app.state.identity_client
     (replace IdentityClient real yang biasanya dibuat di lifespan)."""
-    with TestClient(app) as c:
+    with TestClient(app, headers=CSRF_HEADERS) as c:
         app.state.identity_client = mock_identity
         yield c

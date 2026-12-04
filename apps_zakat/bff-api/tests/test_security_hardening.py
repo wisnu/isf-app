@@ -28,6 +28,9 @@ from app.services.auth import (
 )
 from app.services.session_ctx import apply_session, resolve_branch
 
+# S10: client test = browser web-vue → kirim header CSRF.
+CSRF_HEADERS = {"X-Requested-With": "XMLHttpRequest"}
+
 
 # ---------------------------------------------------------------------------
 # Mapping method → action
@@ -324,7 +327,7 @@ def _full_client(menus: list[dict], session: dict) -> TestClient:
         return {"ok": True}
 
     app.add_api_route("/__test_login", _login, methods=["POST"])
-    c = TestClient(app)  # tanpa context manager → lifespan (DB) tidak jalan
+    c = TestClient(app, headers=CSRF_HEADERS)  # tanpa context manager → lifespan (DB) tidak jalan
     c.post("/__test_login")
     return c
 
@@ -334,7 +337,7 @@ _SINGLE = {"user_id": "U1", "roles": ["R1"], "branch_access": "single", "primary
 
 
 def test_dashboard_requires_login_and_menu():
-    c = TestClient(create_app(Settings(app_env="test", session_secret="test-secret-12345")))
+    c = TestClient(create_app(Settings(app_env="test", session_secret="test-secret-12345")), headers=CSRF_HEADERS)
     c.app.state.auth_db = _FakeDB([])
     assert c.get("/api/finance/dashboard/finance/kpis").status_code == 401
 

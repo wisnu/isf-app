@@ -18,6 +18,9 @@ from app.modules.core.auth_google import mask_email, router as google_router
 from app.services import auth as auth_mod
 from app.services.auth import register_exception_handlers
 
+# S10: client test = browser web-vue → kirim header CSRF.
+CSRF_HEADERS = {"X-Requested-With": "XMLHttpRequest"}
+
 
 class _Clock:
     def __init__(self, start: float = 1_800_000_000.0):
@@ -180,7 +183,7 @@ def _setup():
     async def _dump(request: Request):
         return dict(request.session)
 
-    return TestClient(app, follow_redirects=False), st
+    return TestClient(app, follow_redirects=False, headers=CSRF_HEADERS), st
 
 
 def _login(c, password="rahasia123"):

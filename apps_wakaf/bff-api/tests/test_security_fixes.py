@@ -11,6 +11,9 @@ from app.modules.core.auth_google import _safe_post_login_redirect
 from app.services import auth as auth_mod
 from app.services.auth import establish_session, register_exception_handlers, require_menu
 
+# S10: client test = browser web-vue → kirim header CSRF.
+CSRF_HEADERS = {"X-Requested-With": "XMLHttpRequest"}
+
 
 class _FakeDB:
     def __init__(self, menus: list[dict]):
@@ -70,7 +73,7 @@ def _make_client(menus: list[dict]) -> TestClient:
     async def search_x(_: str = Depends(require_menu("m.key", action="view"))):
         return {"ok": True}
 
-    client = TestClient(app)
+    client = TestClient(app, headers=CSRF_HEADERS)
     client.post("/_login")
     return client
 
@@ -205,7 +208,7 @@ def _google_client(captured: dict) -> TestClient:
         captured.update(dict(request.session))
         return {}
 
-    return TestClient(app, follow_redirects=False)
+    return TestClient(app, follow_redirects=False, headers=CSRF_HEADERS)
 
 
 @pytest.mark.parametrize(

@@ -1,4 +1,5 @@
 #!/bin/bash
+source "$(dirname "${BASH_SOURCE[0]}")/_internal-token.sh"  # S10 X-Requested-With (+ S7 X-Internal-Token)
 # E2E smoke test — Pemilik Anggaran
 # Usage: bash testing/e2e-pemilik-anggaran.sh [TOKEN]
 # Requires: curl, jq
