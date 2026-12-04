@@ -11,6 +11,7 @@ from app.modules.fundraising.donation_confirm_service import (
     post_journal,
     update_donor,
 )
+from app.shared.actor import MissingIdentityError
 from app.shared.db import ping
 from app.shared.response import err, ok
 from app.shared.errors import safe_error
@@ -78,6 +79,7 @@ async def delete_donation_transaction(
     user_branch_code: str | None = Query(default=None),
     user_branch_access: str = Query(default="single"),
     user_roles: str | None = Query(default=None),
+    user_id: str | None = Query(default=None),
     scope_branch: ScopeBranch = None,
 ):
     if not await ping():
@@ -93,8 +95,12 @@ async def delete_donation_transaction(
             user_branch_code=user_branch_code,
             user_branch_access=user_branch_access,
             user_roles=roles,
+            scope_branch=scope_branch,
+            user_id=user_id,
         )
         return ok({"status": "deleted", "transaction_id": transaction_id})
+    except MissingIdentityError as e:
+        return JSONResponse(status_code=400, content=err("VALIDATION_ERROR", str(e)))
     except HTTPException as e:
         return JSONResponse(status_code=e.status_code, content=err("HTTP_ERROR", e.detail))
     except Exception as e:

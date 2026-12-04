@@ -90,7 +90,7 @@ async def delete_donation_confirm(
     transaction_id: int,
     _: str = Depends(require_menu(_MENU)),
 ):
-    _, err_resp = await current_user_id_or_401(request)
+    user_id, err_resp = await current_user_id_or_401(request)
     if err_resp:
         return err_resp
 
@@ -99,7 +99,7 @@ async def delete_donation_confirm(
     branch_access = request.session.get('branch_access', 'single')
     roles = request.session.get('roles', [])
 
-    qs_params: dict = {'user_branch_access': branch_access}
+    qs_params: dict = {'user_branch_access': branch_access, 'user_id': user_id}
     if branch_code is not None:
         qs_params['user_branch_code'] = branch_code
     if roles:
