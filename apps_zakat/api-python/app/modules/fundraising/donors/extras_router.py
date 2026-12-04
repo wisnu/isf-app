@@ -78,15 +78,19 @@ async def search_donors(q: str = Query(default=''), scope_branch: ScopeBranch = 
 @router.get('/{donor_id}/transactions')
 async def donor_transactions(
     donor_id: int,
-    begin: str = Query(...),
-    end: str = Query(...),
+    begin: str | None = Query(default=None),
+    end: str | None = Query(default=None),
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=25, ge=1, le=200),
     scope_branch: ScopeBranch = None,
 ):
     if (down := await _db_down()):
         return down
+    if not await in_scope(DONOR, donor_id, scope_branch):
+        return not_found('Donatur tidak ditemukan')
     try:
+        if not begin or not end:
+            raise ServiceError(422, 'VALIDATION_ERROR', 'Parameter begin dan end wajib diisi')
         donor = await history_service.get_donor_header(donor_id, scope_branch)
         if not donor:
             return not_found('Donatur tidak ditemukan')
@@ -99,13 +103,17 @@ async def donor_transactions(
 @router.get('/{donor_id}/transactions/export.xlsx')
 async def donor_transactions_export(
     donor_id: int,
-    begin: str = Query(...),
-    end: str = Query(...),
+    begin: str | None = Query(default=None),
+    end: str | None = Query(default=None),
     scope_branch: ScopeBranch = None,
 ):
     if (down := await _db_down()):
         return down
+    if not await in_scope(DONOR, donor_id, scope_branch):
+        return not_found('Donatur tidak ditemukan')
     try:
+        if not begin or not end:
+            raise ServiceError(422, 'VALIDATION_ERROR', 'Parameter begin dan end wajib diisi')
         donor = await history_service.get_donor_header(donor_id, scope_branch)
         if not donor:
             return not_found('Donatur tidak ditemukan')

@@ -114,6 +114,8 @@ async def delete_donation_transaction(
 async def get_donation_detail(transaction_id: int, scope_branch: ScopeBranch = None):
     if not await ping():
         return JSONResponse(status_code=503, content=err("DB_UNAVAILABLE", "Database not ready"))
+    if not await in_scope(TRANSACTION, transaction_id, scope_branch):
+        return not_found('Transaksi tidak ditemukan')
     try:
         detail = await get_detail(transaction_id, scope_branch=scope_branch)
     except Exception as e:
@@ -183,6 +185,8 @@ async def get_donation_receipt(
 ):
     if not await ping():
         return JSONResponse(status_code=503, content=err("DB_UNAVAILABLE", "Database not ready"))
+    if not await in_scope(TRANSACTION, transaction_id, scope_branch):
+        return not_found('Transaksi tidak ditemukan')
     try:
         receipt = await get_receipt(transaction_id, scope_branch=scope_branch, printed_by=printed_by)
     except Exception as e:
