@@ -89,7 +89,8 @@ def test_login_returns_403_when_user_unknown_in_identity(client, mock_identity):
     assert response.json()["error"]["code"] == "UNKNOWN_IDENTITY"
 
 
-def test_me_includes_roles_branches_menus(client, mock_identity):
+def test_me_includes_roles_branches_menus(client, mock_identity, grant_menus):
+    # Profil identity → roles/branches; menu+aksi dari isf_auth.role_menu_permission.
     mock_identity.set_profile(
         "ADMIN",
         roles=[{"id_peran": "ADM", "nama_peran": "Admin", "level": 9}],
@@ -97,8 +98,9 @@ def test_me_includes_roles_branches_menus(client, mock_identity):
             {"kode_cabang": "CB01", "is_primary": True},
             {"kode_cabang": "CB02", "is_primary": False},
         ],
-        menus=["dashboard.overview", "keuangan.coa"],
     )
+    grant_menus("ADM", "dashboard.overview")
+    grant_menus("ADM", "finance.coa", actions=("view", "edit"))
     client.post("/api/auth/login", json={"username": "ADMIN", "password": "admin123"})
     response = client.get("/api/auth/me")
     assert response.status_code == 200
@@ -106,17 +108,24 @@ def test_me_includes_roles_branches_menus(client, mock_identity):
     assert user["roles"] == ["ADM"]
     assert sorted(user["branches"]) == ["CB01", "CB02"]
     assert user["primary_branch"] == "CB01"
-    assert sorted(user["menus"]) == ["dashboard.overview", "keuangan.coa"]
+    assert user["menus"] == [
+        {"menu_key": "dashboard.overview", "actions": ["view"]},
+        {"menu_key": "finance.coa", "actions": ["edit", "view"]},
+    ]
 
 
-def test_refresh_profile_updates_session_menus(client, mock_identity):
-    mock_identity.set_profile("ADMIN", menus=["dashboard.overview"])
+def test_refresh_profile_updates_session_roles_and_menus(client, mock_identity, grant_menus):
+    grant_menus("KEU", "dashboard.overview")
+    grant_menus("ADM", "dashboard.overview", "finance.coa")
+    mock_identity.set_profile("ADMIN", roles=[{"id_peran": "KEU", "nama_peran": "Keuangan"}])
     client.post("/api/auth/login", json={"username": "ADMIN", "password": "admin123"})
-    mock_identity.set_profile("ADMIN", menus=["dashboard.overview", "keuangan.coa"])
+    mock_identity.set_profile("ADMIN", roles=[{"id_peran": "ADM", "nama_peran": "Admin"}])
     response = client.post("/api/auth/refresh-profile")
     assert response.status_code == 200
-    me = client.get("/api/auth/me")
-    assert sorted(me.json()["data"]["user"]["menus"]) == ["dashboard.overview", "keuangan.coa"]
+    assert response.json()["data"]["menu_count"] == 2
+    me = client.get("/api/auth/me").json()["data"]["user"]
+    assert me["roles"] == ["ADM"]
+    assert sorted(m["menu_key"] for m in me["menus"]) == ["dashboard.overview", "finance.coa"]
 
 
 def test_refresh_profile_requires_auth(client):

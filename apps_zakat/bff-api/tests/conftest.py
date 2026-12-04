@@ -38,7 +38,7 @@ def _default_test_dsn() -> str:
 
 # DDL inlined supaya test tidak bergantung ke infra/ di host filesystem (container BFF
 # tidak mount infra/). Harus tetap sinkron dengan infra/db/migrations/isf_auth/006-008
-# + add-menu-cache-version.sql (tanpa trigger: role_menu_permission tidak dibuat di sini).
+# + add-menu-cache-version.sql + add-role-menu-permission.sql (tanpa trigger versi cache).
 _SCHEMA_DDL = """
 CREATE TABLE isf_auth.users (
     id            VARCHAR(20)  PRIMARY KEY,
@@ -99,6 +99,17 @@ CREATE TABLE isf_auth.menu_cache_version (
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 INSERT INTO isf_auth.menu_cache_version (id, version) VALUES (1, 0);
+-- infra/db/migrations/isf_auth/add-role-menu-permission.sql — sumber menu+aksi session.
+CREATE TABLE isf_auth.role_menu_permission (
+    id          SERIAL PRIMARY KEY,
+    role_id     VARCHAR(50)  NOT NULL,
+    menu_key    VARCHAR(100) NOT NULL,
+    action      VARCHAR(20)  NOT NULL
+                CHECK (action IN ('view','tambah','edit','hapus','detail')),
+    updated_by  VARCHAR(100),
+    updated_at  TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
+    CONSTRAINT uq_role_menu_action UNIQUE (role_id, menu_key, action)
+);
 """
 
 
@@ -159,7 +170,7 @@ async def _truncate_all(dsn: str) -> None:
     try:
         await conn.execute(
             "TRUNCATE isf_auth.users, isf_auth.tenants, isf_auth.audit_log, "
-            "isf_auth.login_failure "
+            "isf_auth.login_failure, isf_auth.role_menu_permission "
             "RESTART IDENTITY CASCADE"
         )
     finally:
@@ -177,6 +188,39 @@ def fresh_isf_auth(isf_auth_test_dsn) -> str:
     finally:
         loop.close()
     return isf_auth_test_dsn
+
+
+async def _grant(dsn: str, rows: list[tuple[str, str, str]]) -> None:
+    conn = await asyncpg.connect(dsn)
+    try:
+        await conn.executemany(
+            "INSERT INTO isf_auth.role_menu_permission (role_id, menu_key, action) "
+            "VALUES ($1, $2, $3) ON CONFLICT DO NOTHING",
+            rows,
+        )
+    finally:
+        await conn.close()
+
+
+@pytest.fixture
+def grant_menus(fresh_isf_auth):
+    """Beri izin menu ke role di `isf_auth.role_menu_permission` (sumber menu session).
+
+    `grant_menus("ADM", "finance.coa", actions=("view", "edit"))`. Session hanya
+    membawa `roles`; menu+aksi dibaca live dari tabel ini oleh `require_menu`.
+    """
+    from app.services.auth import invalidate_menu_cache
+
+    def _grant_menus(role_id: str, *menu_keys: str, actions=("view",)) -> None:
+        rows = [(role_id, k, a) for k in menu_keys for a in actions]
+        loop = asyncio.new_event_loop()
+        try:
+            loop.run_until_complete(_grant(fresh_isf_auth, rows))
+        finally:
+            loop.close()
+        invalidate_menu_cache()
+
+    return _grant_menus
 
 
 @pytest.fixture

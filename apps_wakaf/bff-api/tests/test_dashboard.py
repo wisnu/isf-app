@@ -1,66 +1,71 @@
-from unittest.mock import AsyncMock, patch
+"""Dashboard summary: BFF `/api/finance/dashboard/summary` → report-api (tenant dari session)."""
+
+from __future__ import annotations
 
 import httpx
 import pytest
 
+from app.modules.finance import dashboard as dashboard_mod
 
-def login(client, username="admin", password="admin123"):
-    return client.post("/api/auth/login", json={"username": username, "password": password})
+SUMMARY = "/api/finance/dashboard/summary"
 
 
-def test_dashboard_summary_requires_auth(client):
-    assert client.get("/api/dashboard/summary").status_code == 401
+def _login_as(client, mock_identity, username: str, password: str, role_id: str) -> None:
+    mock_identity.set_profile(username, roles=[{"id_peran": role_id, "nama_peran": role_id}])
+    r = client.post("/api/auth/login", json={"username": username, "password": password})
+    assert r.status_code == 200, r.text
 
 
 @pytest.fixture
-def mock_downstream():
-    payload = {
-        "data": {
-            "tenant_id": "perusahaan_a",
-            "tenant_name": "Lembaga ZISWAF A",
-            "penerimaan": {"total": 1_250_000_000, "period": "2026-05"},
-            "penyaluran": {"total": 875_000_000, "period": "2026-05"},
-        },
-        "meta": {"request_id": "req_test"},
-    }
-    response = httpx.Response(200, json=payload)
-    with patch(
-        "app.routers.dashboard.get_api_python", new=AsyncMock(return_value=response)
-    ) as m:
-        yield m
+def report_calls(monkeypatch):
+    calls = []
+
+    async def fake_get_report_api(path, params=None):
+        calls.append((path, params))
+        return httpx.Response(
+            200,
+            json={"data": {"tenant_id": (params or {}).get("tenant_id")}, "meta": {"request_id": "x"}},
+        )
+
+    monkeypatch.setattr(dashboard_mod, "get_report_api", fake_get_report_api)
+    return calls
 
 
-def test_dashboard_summary_proxies_with_active_tenant(client, mock_downstream):
-    login(client)
-    response = client.get("/api/dashboard/summary")
+def test_dashboard_summary_requires_auth(client):
+    assert client.get(SUMMARY).status_code == 401
+
+
+def test_dashboard_summary_proxies_with_active_tenant(client, mock_identity, grant_menus, report_calls):
+    grant_menus("ADM", "dashboard.overview")
+    _login_as(client, mock_identity, "admin", "admin123", "ADM")
+    response = client.get(SUMMARY, params={"tenant_id": "perusahaan_b"})  # param client diabaikan
     assert response.status_code == 200
-    body = response.json()
-    assert body["data"]["tenant_id"] == "perusahaan_a"
-    mock_downstream.assert_called_once()
-    args, kwargs = mock_downstream.call_args
-    assert "/api/dashboard/summary" in args[0]
-    assert kwargs.get("params") == {"tenant_id": "perusahaan_a"}
+    assert response.json()["data"]["tenant_id"] == "perusahaan_a"
+    assert report_calls == [("/api/finance/dashboard/summary", {"tenant_id": "perusahaan_a"})]
 
 
-def test_dashboard_summary_denied_when_menu_not_in_session(client, mock_identity):
-    mock_identity.set_profile("finance.a", menus=[])  # no menus
-    client.post("/api/auth/login", json={"username": "finance.a", "password": "finance123"})
-    response = client.get("/api/dashboard/summary")
+def test_dashboard_summary_denied_without_overview_menu(client, mock_identity, grant_menus, report_calls):
+    grant_menus("KEU", "finance.coa")
+    _login_as(client, mock_identity, "finance.a", "finance123", "KEU")
+    response = client.get(SUMMARY)
     assert response.status_code == 403
     assert response.json()["error"]["code"] == "MENU_DENIED"
+    assert report_calls == []
 
 
-def test_dashboard_keuangan_denied_when_menu_not_in_session(client, mock_identity):
-    mock_identity.set_profile("finance.a", menus=["dashboard.overview"])  # no keuangan
-    client.post("/api/auth/login", json={"username": "finance.a", "password": "finance123"})
-    response = client.get("/api/dashboard/keuangan")
+@pytest.mark.parametrize(
+    "path, granted",
+    [
+        ("/api/finance/dashboard/keuangan", "dashboard.overview"),
+        ("/api/finance/dashboard/penyaluran", "dashboard.overview"),
+    ],
+)
+def test_dashboard_widgets_denied_without_their_menu(
+    client, mock_identity, grant_menus, report_calls, path, granted
+):
+    grant_menus("KEU", granted)
+    _login_as(client, mock_identity, "finance.a", "finance123", "KEU")
+    response = client.get(path)
     assert response.status_code == 403
     assert response.json()["error"]["code"] == "MENU_DENIED"
-
-
-def test_dashboard_penyaluran_denied_when_menu_not_in_session(client, mock_identity):
-    mock_identity.set_profile("finance.a", menus=["dashboard.overview"])
-    client.post("/api/auth/login", json={"username": "finance.a", "password": "finance123"})
-    response = client.get("/api/dashboard/penyaluran")
-    assert response.status_code == 403
-    assert response.json()["error"]["code"] == "MENU_DENIED"
+    assert report_calls == []

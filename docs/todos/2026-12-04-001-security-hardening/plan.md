@@ -241,10 +241,20 @@ Scope: `apps_zakat/api-python/app/modules/finance/monitoring/authorization/`, `.
       2 inquiry (Piutang, Uang Muka — paginasi sisi klien), 11 route → English + redirect path lama,
       seed `update-menu-route-path-english.sql` (**belum dijalankan**), `env.d.ts` zakat (vue-tsc 245 → 227),
       cari donatur server-side (`SearchSelect` mode `remote`).
-- [ ] Perbarui `.claude/skills/nuwis-skill-bff-proxy.md` (dan salinan di `docs/nuwis-agents/claude/skills/`)
+- [x] Perbarui `.claude/skills/nuwis-skill-bff-proxy.md` (dan salinan di `docs/nuwis-agents/claude/skills/`)
       ke aturan `require_menu(menu_key, action)` + `session_ctx`.
-- [ ] Bersihkan test usang (BFF 12 + 1, api-python 23, wakaf) atau tandai `xfail` dengan alasan.
-- [ ] Hapus kode mati: `finance/zakat|waqf/*`, `apps_*/api-go`, `apps_wakaf/bff-api/app/routers/*`.
+      → + `internal_client`/proxy, CSRF, `read_upload`, `stream_report_export`, kode error; `nuwis-skill-fastapi-isf.md`
+        + `scope_branch`/`add_branch_filter`, `safe_error`, `require_actor`, `asyncio.to_thread`. AGY diregenerasi
+        (`agy/convert.py`). (branch `fix/cleanup-tests`)
+- [x] Bersihkan test usang (BFF 12 + 1, api-python 23, wakaf) atau tandai `xfail` dengan alasan.
+      → diperbaiki ke API sekarang, tanpa xfail: api-python test_branch (fake DB), test_histori_transaksi
+        (field English), test_identity (zakat+wakaf, modul `appadmin.identity`); test_dashboard api-python
+        dipindah ke report-api `tests/test_dashboard_summary.py`; BFF zakat+wakaf test_admin/test_auth/
+        test_coa_gating/test_dashboard ke path & menu `role_menu_permission` (fixture `grant_menus`);
+        conftest BFF wakaf kini Postgres (dulu sqlite). **Sisa: `test_budget.py` (10) — milik agent DB-TX.**
+- [x] Hapus kode mati: `finance/zakat|waqf/*`, `apps_*/api-go`, `apps_wakaf/bff-api/app/routers/*`.
+      → + repo otorisasi `advance_level`, `authorize_submission`, `set_processing`,
+        `revert_to_pending_with_error`, `claim_status` (tanpa pemakai). (branch `fix/cleanup-tests`)
 - [x] Wakaf: laporan & dashboard 404 — BFF memanggil `/api/report/*` & `/api/dashboard/*`, report-api
       melayani `/api/finance/{report,dashboard}/*` (sama dengan zakat). BFF wakaf diselaraskan (31 path);
       `apps_wakaf/report-api/tests/test_bff_path_parity.py` membandingkan path BFF (AST) dengan `app.openapi()`.
@@ -269,8 +279,8 @@ Kredensial hanya dibaca runtime dari `infra/.env` (jangan ditulis ke file/log). 
 grup `docker` aktif, jalankan perintah dengan `sg docker -c "<perintah>"`.
 
 ```bash
-# api-python zakat (pakai container dev yang berjalan)
-docker exec isf-zakat-api-python python -m pytest -q --ignore=tests/otorisasi --ignore=tests/test_identity.py
+# api-python zakat (pakai container dev yang berjalan) — test_identity kini lulus, tak perlu --ignore
+docker exec isf-zakat-api-python python -m pytest -q --ignore=tests/otorisasi
 
 # BFF zakat — butuh DB test; jalankan di container sekali pakai
 bash -c 'set -a && source infra/.env && set +a && BASE="${ISF_AUTH_DATABASE_URL_ZAKAT/host.containers.internal/localhost}" && \
@@ -278,9 +288,11 @@ bash -c 'set -a && source infra/.env && set +a && BASE="${ISF_AUTH_DATABASE_URL_
     -e ISF_AUTH_TEST_DATABASE_URL="${BASE%/*}/isf_auth_test_zakat" -e PG_ADMIN_DATABASE_URL="${BASE%/*}/postgres" \
     -v "$PWD/apps_zakat/bff-api:/app" -w /app isf-zakat-bff-api:dev python -m pytest -q'
 
-# BFF wakaf (tanpa DB)
+# BFF wakaf (tanpa DB) — hanya file yang tidak memakai fixture `client`
 docker run --rm --network none -v "$PWD/apps_wakaf/bff-api:/app" -w /app isf-zakat-bff-api:dev \
   python -m pytest -q tests/test_security_fixes.py
+# BFF wakaf penuh — conftest Postgres seperti zakat: perintah BFF zakat di atas dengan
+#   apps_wakaf/bff-api + ISF_AUTH_TEST_DATABASE_URL=".../isf_auth_test_wakaf" (nama DB unik per worktree)
 
 # web-vue type-check
 docker exec isf-zakat-web-vue npx vue-tsc --noEmit
@@ -313,3 +325,4 @@ docker exec isf-zakat-web-vue npx vue-tsc --noEmit
 | 2026-12-04 | Celah scoping sisa (S1) | branch `fix/scope-gaps` | api-python 274/23/13 skip (+17), BFF zakat 287/11/1 (+14); gagal = baseline |
 | 2026-12-04 | Celah terbuka putaran 5 (S1, S7) | branch `fix/open-gaps` | api-python 358/23/13 skip (+12), BFF zakat 321/11/1 (+15); gagal = baseline |
 | 2026-12-04 | Endpoint finance rusak (FINANCE-FIX) | branch `fix/finance-broken` | api-python 397/23/14 skip (+24), BFF zakat 387/11/1 (+40); gagal = baseline |
+| 2026-12-04 | Cleanup test usang + kode mati + skill docs | branch `fix/cleanup-tests` | api-python zakat 393/10 (sisa = test_budget), wakaf 42; BFF zakat 361/0, wakaf 139/0; report-api 42 + 40/1 skip |

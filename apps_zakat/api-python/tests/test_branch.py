@@ -161,10 +161,26 @@ class _FakeDB:
                 "kantor_telepon1": args[12],
                 "kantor_telepon2": args[13],
                 "kantor_telepon3": args[14],
-                "tanggal_input": args[15],
+                # Kueri asli: CAST(c.tanggal_input AS VARCHAR) → string.
+                "tanggal_input": str(args[15]),
                 "user_input": args[16],
                 "terminal_input": args[17],
             }
+            return None
+
+        # Cek UPDATE status_aktif lebih dulu: pola generik di bawah juga cocok.
+        if "UPDATE enterprise.cabang SET status_aktif = 'F'" in query:
+            # Deactivate
+            branch_code = args[0]
+            if branch_code in self.branches:
+                self.branches[branch_code]["status_aktif"] = "F"
+            return None
+
+        if "UPDATE enterprise.cabang SET status_aktif = 'T'" in query:
+            # Activate
+            branch_code = args[0]
+            if branch_code in self.branches:
+                self.branches[branch_code]["status_aktif"] = "T"
             return None
 
         if "UPDATE enterprise.cabang SET" in query:
@@ -183,20 +199,6 @@ class _FakeDB:
                 self.branches[branch_code]["kantor_telepon1"] = args[8]
                 self.branches[branch_code]["kantor_telepon2"] = args[9]
                 self.branches[branch_code]["kantor_telepon3"] = args[10]
-            return None
-
-        if "UPDATE enterprise.cabang SET status_aktif = 'F'" in query:
-            # Deactivate
-            branch_code = args[0]
-            if branch_code in self.branches:
-                self.branches[branch_code]["status_aktif"] = "F"
-            return None
-
-        if "UPDATE enterprise.cabang SET status_aktif = 'T'" in query:
-            # Activate
-            branch_code = args[0]
-            if branch_code in self.branches:
-                self.branches[branch_code]["status_aktif"] = "T"
             return None
 
         raise AssertionError(f"unexpected execute: {query!r}")

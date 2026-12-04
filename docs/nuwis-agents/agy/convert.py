@@ -25,8 +25,8 @@ MODEL_MAP = {"sonnet": "inherit", "opus": "pro", "haiku": "flash"}
 
 SKILL_DESC = {
     "nuwis-skill-vue-isf": "Konvensi Vue 3 spesifik isf-app (pagination di atas, DateField, dmy(), lib/api/client.ts, menu_key, naming English, PrimeVue unstyled, Tailwind 4, Lucide). Gunakan sebelum menulis/mengubah halaman atau komponen Vue di apps_*/web-vue. Override panduan Vue generik.",
-    "nuwis-skill-fastapi-isf": "Pola FastAPI untuk modul api-python / report-api isf-app (router, service, schema, naming English, query DB). Gunakan sebelum menulis atau mengubah modul di apps_{portal}/api-python/app/modules/.",
-    "nuwis-skill-bff-proxy": "Pola route BFF-API isf-app (proxy ke api-python/report-api, require_menu(), stream laporan, naming English). Gunakan sebelum menulis atau mengubah apps_{portal}/bff-api/app/routers/.",
+    "nuwis-skill-fastapi-isf": "Pola FastAPI untuk modul api-python / report-api isf-app (router, service, schema, naming English, query DB, scope_branch, safe_error, require_actor). Gunakan sebelum menulis atau mengubah modul di apps_{portal}/api-python/app/modules/.",
+    "nuwis-skill-bff-proxy": "Pola route BFF-API isf-app (require_menu(menu_key, action), session_ctx, proxy internal_client ke api-python/report-api, CSRF, read_upload, stream_report_export, naming English). Gunakan sebelum menulis atau mengubah apps_{portal}/bff-api/app/modules/.",
     "nuwis-skill-pg-migration": "Pola migration PostgreSQL isf-app (infra/db/migrations/V{NNN}__*.sql, DWH view dwh.v_*, naming English). Gunakan sebelum menulis DDL, migration, atau DWH view.",
     "nuwis-skill-seed-sql": "Pola seed SQL menu + role_menu isf-app (menu_key English dotted, 3-way consistency registry.ts/router/seed). Gunakan sebelum menulis infra/db/migrations/seed/*.sql.",
     "nuwis-skill-e2e-script": "Pola E2E smoke test curl-based isf-app (testing/e2e-{slug}.sh, login, CRUD coverage). Gunakan sebelum menulis atau mengubah script E2E.",
