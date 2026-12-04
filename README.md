@@ -47,12 +47,10 @@ isf-app/
     web-vue/                 # Vue 3 + Vite + TS + Tailwind + shadcn-vue
     bff-api/                 # FastAPI BFF (auth, session, proxy)
     api-python/              # FastAPI backend
-    api-go/                  # Go service (per-module migration target)
   apps_wakaf/                # Portal Wakaf — DB: mzis_wakaf (clone, akan diverge)
     web-vue/
     bff-api/
     api-python/
-    api-go/
   packages/
     api-contract/            # OpenAPI single source of truth
     api-client-ts/           # generated TypeScript client

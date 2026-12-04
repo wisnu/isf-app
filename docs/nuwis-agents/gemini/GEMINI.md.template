@@ -106,7 +106,7 @@ Baca docs/legacy-apps/{modul}/*.{mnu,svr,dfr}
 ```
 1. aktifkan skill nuwis-pg-migration → buat dwh.v_{nama} di infra/db/migrations/dwh/
 2. aktifkan skill nuwis-fastapi-isf → buat report-api module (service + router + export)
-3. aktifkan skill nuwis-bff-proxy → tambah stream_report_api route di BFF
+3. aktifkan skill nuwis-bff-proxy → tambah route BFF (require_menu + stream_report_export untuk xlsx)
 4. aktifkan skill nuwis-seed-sql → seed menu + role_menu
 5. aktifkan skill nuwis-vue-isf → buat LaporanXPage.vue (no auto-load, DateField, dmy())
 ```

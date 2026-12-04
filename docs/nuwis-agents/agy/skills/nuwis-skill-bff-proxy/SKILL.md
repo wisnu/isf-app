@@ -1,7 +1,7 @@
 ---
 name: nuwis-skill-bff-proxy
 description: >-
-  Pola route BFF-API isf-app (proxy ke api-python/report-api, require_menu(), stream laporan, naming English). Gunakan sebelum menulis atau mengubah apps_{portal}/bff-api/app/routers/.
+  Pola route BFF-API isf-app (require_menu(menu_key, action), session_ctx, proxy internal_client ke api-python/report-api, CSRF, read_upload, stream_report_export, naming English). Gunakan sebelum menulis atau mengubah apps_{portal}/bff-api/app/modules/.
 ---
 
 # Skill: nuwis-skill-bff-proxy
@@ -33,31 +33,141 @@ Vue (browser) → BFF-API (:7000/:7001) → api-python (:8000/:8001)
 ```
 
 BFF bertanggung jawab:
-1. **Auth**: validasi session cookie, cek menu permission dengan `require_menu()`
-2. **Session injection**: masukkan `updated_by`, `branch_id`, `tenant_id` ke request body
-3. **Branch resolution**: cek tipe akses cabang, restrict jika Tunggal (`tipe_akses_cabang='T'`)
-4. **Proxy**: forward request ke api-python atau report-api
-
-### `require_menu(menu_key)` — Cara Kerja (2026-06-23+)
-
-```python
-from app.services.auth import require_menu
-
-# Dependency factory — pakai di semua endpoint yang butuh auth:
-user_id: str = Depends(require_menu("finance.fund_collection"))
-```
-
-Internally, `require_menu` fetches `menus` from `role_menu_permission` dan **cek action `'view'`**:
-```python
-# Gate berhasil hanya jika role punya action='view' untuk menu ini:
-if not any(m["menu_key"] == menu_key and "view" in m.get("actions", []) for m in menus):
-    raise 403 MENU_FORBIDDEN
-```
-
-> **Penting:** Sejak 2026-06-23, `menus` adalah `list[dict]` dengan `{menu_key, actions[]}` —
-> bukan `list[str]` lagi. Jangan hardcode `if menu_key in menus` — gunakan `require_menu()` decorator.
+1. **Auth + RBAC menu**: session cookie → `require_menu(menu_key, action)` (aksi dari HTTP method).
+2. **Jangan percaya body client**: identitas (`created_by`, `inputer_id`, …) & cabang SELALU dari session
+   lewat `app/services/session_ctx.py` (`session_json`, `resolve_branch`, `branch_scope`).
+3. **Proxy internal**: SEMUA panggilan ke api-python/report-api lewat helper `app/services/proxy.py`
+   (`internal_client()` → header `X-Internal-Token` + `X-Request-ID`). Jangan `httpx.AsyncClient(` mentah.
+4. **Batas keamanan lain**: CSRF header wajib untuk mutasi, upload via `read_upload`, export via
+   `stream_report_export`.
 
 Vue **tidak pernah** memanggil api-python atau report-api langsung.
+
+---
+
+## `require_menu(menu_key, action=None)` — RBAC menu + aksi
+
+```python
+from app.services.auth import require_menu, require_any_menu
+
+@router.get("/accounts")                       # GET    → action 'view'
+async def list_accounts(request: Request, _: str = Depends(require_menu("finance.coa"))): ...
+
+@router.post("/accounts")                      # POST   → 'tambah'
+@router.put("/accounts/{account_no}")          # PUT/PATCH → 'edit'
+@router.delete("/accounts/{account_no}")       # DELETE → 'hapus'
+```
+
+- Aksi valid: `view`, `tambah`, `edit`, `hapus`, `detail`. Tanpa `action=` → diturunkan dari method
+  (`METHOD_ACTION` di `services/auth.py`; method tak dikenal → `edit`, fail-closed).
+- **Override wajib** bila method tidak mencerminkan aksinya:
+  ```python
+  # POST read-only (preview/parse/search) → view
+  _: str = Depends(require_menu("finance.upload.zis_multi_bank", action="view"))
+  # POST approve/reject/repost → edit
+  _: str = Depends(require_menu("finance.monitoring.authorization", action="edit"))
+  ```
+- Widget/endpoint yang dipakai beberapa halaman: `require_any_menu("dashboard.overview", "dashboard.finance", action="view")`.
+- Dependency mengembalikan `user_id` session; 401 `UNAUTHORIZED` bila belum login, 403 `MENU_DENIED`
+  (+ audit `menu_denied`) bila role tak punya aksi tsb.
+- Menu+aksi dibaca **live** dari `isf_auth.role_menu_permission` untuk `session["roles"]` (cache per proses,
+  diinvalidasi lintas worker via `isf_auth.menu_cache_version`). Jangan cek `if menu_key in session["menus"]`.
+- `menu_key` harus terdaftar di `shared/constants/menu-keys.ts` (FE) + seed `role_menu_permission`.
+
+---
+
+## `session_ctx` — identitas & cabang dari session
+
+```python
+from app.services.session_ctx import branch_scope, resolve_branch, session_json, session_user_id
+```
+
+| Helper | Kapan | Perilaku |
+|---|---|---|
+| `await session_json(request, *, identity=(), branch_field="branch_code", force_branch=False)` | Body JSON route tulis | Baca JSON; field identitas yang ada di body (`IDENTITY_FIELDS`: `created_by`, `updated_by`, `user_id`, `inputer_id`, `submitted_by`, …) ditimpa user session; `identity=('inputer_id',)` memaksa set; `branch_code` di-resolve (create: `force_branch=True`). Body bukan objek → 422 |
+| `resolve_branch(request, requested)` | Branch efektif untuk tulis/filter | `branch_access='all'` → yang diminta / primary / `'001'`; single → dikunci `primary_branch`, cabang lain → 403 `BRANCH_DENIED` |
+| `branch_scope(request)` | Route **by-id** (GET/PUT/PATCH/DELETE `/{id}`, POST `/{id}/...`) dan list | single → `{"scope_branch": primary}` (api-python memfilter, cabang lain = 404); all → `{}` |
+| `session_user_id(request)` | Butuh user id saja | 401 bila tidak ada |
+
+Semua error di-raise sebagai `AppHTTPError` → envelope standar `{"error": {...}, "meta": {...}}`.
+
+```python
+@router.post("/save-and-submit")
+async def create_amil_income(request: Request, _: str = Depends(require_menu(_MENU))):
+    body = await session_json(request, identity=("inputer_id",), force_branch=True)
+    downstream = await post_api_python(f"{_BASE}/save-and-submit", json_body=body)
+    return JSONResponse(status_code=downstream.status_code, content=downstream.json())
+
+@router.get("/{transaction_id}")
+async def get_detail(transaction_id: int, request: Request, _: str = Depends(require_menu(_MENU))):
+    downstream = await get_api_python(f"{_BASE}/{transaction_id}", params=branch_scope(request))
+    return JSONResponse(status_code=downstream.status_code, content=downstream.json())
+
+@router.put("/{transaction_id}")
+async def update(transaction_id: int, request: Request, _: str = Depends(require_menu(_MENU))):
+    body = await session_json(request)
+    downstream = await post_api_python(
+        f"{_BASE}/{transaction_id}", json_body=body, method="PUT", params=branch_scope(request)
+    )
+    return JSONResponse(status_code=downstream.status_code, content=downstream.json())
+```
+
+Finance by-id juga bisa memakai `modules/finance/_forward.py` (`scoped_params`, `forward_scoped`).
+Laporan finance memakai `_resolve_branch(request, branch)` lokal di `modules/finance/reports.py`
+(`''`/`ALL` = semua cabang hanya untuk all-access).
+
+---
+
+## Proxy internal — `app/services/proxy.py`
+
+| Helper | Tujuan |
+|---|---|
+| `get_api_python(path, params=None)` | GET JSON ke api-python (timeout 10 dtk) |
+| `post_api_python(path, *, json_body, method="POST", params=None)` | POST/PUT/PATCH/DELETE JSON; `params=` untuk `scope_branch` (jangan rakit query manual) |
+| `post_multipart_api_python(path, *, data, file_content, filename, content_type)` | Upload ke api-python |
+| `get_report_api(path, params=None)` | GET JSON ke report-api (timeout 30 dtk) |
+| `stream_report_export(path, params=None, *, default_disposition=...)` | Export xlsx report-api sebagai `StreamingResponse` (tidak dimuat penuh); error JSON upstream diteruskan; non-JSON → `UPSTREAM_ERROR` |
+| `stream_api_python(path, params=None)` | Export biner dari api-python (belum streaming) |
+| `internal_client(timeout=...)` | Factory `httpx.AsyncClient` bila butuh request khusus — **satu-satunya** cara membuat client internal |
+
+`internal_client()` selalu menambah `X-Internal-Token` (env `INTERNAL_API_TOKEN`; wajib ≥ 16 karakter di
+production, startup gagal tanpa itu) dan meneruskan `X-Request-ID`. api-python & report-api menolak (401)
+request tanpa token valid kecuali `/health`/`/ready`. Jangan pakai `internal_client` untuk URL eksternal
+(mis. Google OAuth).
+
+---
+
+## CSRF & CORS
+
+- `app/shared/csrf.py`: POST/PUT/PATCH/DELETE ke `/api/*` tanpa header `X-Requested-With: XMLHttpRequest`
+  → 403 `CSRF_REJECTED`. GET/HEAD/OPTIONS & `/health` bebas.
+- FE `shared/api/client.ts` sudah mengirim header ini; script E2E: source `testing/_internal-token.sh`.
+- Test BFF: `TestClient(app, headers={"X-Requested-With": "XMLHttpRequest"})` (fixture `client` di conftest).
+- CORS dibatasi: methods GET/POST/PUT/PATCH/DELETE/OPTIONS, headers Content-Type/X-Requested-With/X-Request-ID.
+  Header custom baru → tambahkan di `create_app`.
+
+---
+
+## Upload — `read_upload`
+
+```python
+from app.services.upload import EXCEL_EXT, read_upload
+
+@router.post("/upload/fund-collection/parse")
+async def parse(request: Request, file: UploadFile = File(...),
+                _: str = Depends(require_menu(_UPLOAD_MENU, action="view"))):   # parse = read-only
+    data = await read_upload(file, allowed_ext=EXCEL_EXT)   # batas settings.upload_max_bytes (10 MB)
+    downstream = await post_multipart_api_python(
+        "/api/finance/upload/fund-collection/parse",
+        data={"branch_code": resolve_branch(request)},
+        file_content=data, filename=file.filename or "upload",
+        content_type=file.content_type or "application/octet-stream",
+    )
+    return JSONResponse(status_code=downstream.status_code, content=downstream.json())
+```
+
+`read_upload` memvalidasi ekstensi + MIME + signature file, membaca per-chunk: terlalu besar → 413
+`PAYLOAD_TOO_LARGE`, tipe salah → 415 `UNSUPPORTED_MEDIA_TYPE`, kosong → 422. Jangan `await file.read()` langsung.
 
 ---
 
@@ -66,204 +176,160 @@ Vue **tidak pernah** memanggil api-python atau report-api langsung.
 ```
 apps_{portal}/bff-api/app/
 ├── modules/
-│   ├── core/
-│   │   ├── auth.py          ← auth routes + auth_google
-│   │   └── tenants.py
+│   ├── core/            ← auth.py, auth_google.py, tenants.py
 │   ├── finance/
 │   │   ├── master.py        ← coa_router, bank_router, petty_cash_router, parameter_router
-│   │   ├── budget.py        ← budget_router
-│   │   ├── transaction.py   ← semua 9 transaction routers (fund_collection, fund_distribution, ...)
-│   │   ├── upload.py        ← upload_collection_router, hc_zis_router
-│   │   ├── inquiry.py       ← transaction_history_router
-│   │   ├── monitoring.py    ← authorization_router
-│   │   ├── reports.py       ← report_router
-│   │   └── dashboard.py     ← dashboard_router
-│   └── administration/
-│       └── admin.py         ← admin_router
+│   │   ├── budget.py
+│   │   ├── transaction.py   ← router per transaksi (fund_collection, amil_income, ...)
+│   │   ├── upload.py
+│   │   ├── inquiry.py
+│   │   ├── monitoring.py    ← authorization (otorisasi)
+│   │   ├── reports.py       ← report-api + _resolve_branch
+│   │   ├── dashboard.py
+│   │   └── _forward.py      ← scoped_params / forward_scoped
+│   ├── distribution/ fundraising/ generalaffair/   (zakat)
+│   └── appadmin/admin.py    ← role-menu-permission, branch, users
 ├── services/
-│   ├── auth.py              ← require_menu(), current_user_id_or_401()
-│   ├── proxy.py             ← get_api_python(), stream_report_api()
+│   ├── auth.py          ← require_menu, require_any_menu, current_user_id_or_401, AppHTTPError
+│   ├── session_ctx.py   ← session_json, resolve_branch, branch_scope, session_user_id
+│   ├── proxy.py         ← internal_client + helper get/post/stream
+│   ├── upload.py        ← read_upload
 │   └── identity_client.py
-└── main.py                  ← create_app() factory, include_router() semua modul
+├── shared/              ← csrf.py, errors.py, request_id.py, response.py (ok/err), config.py
+└── main.py              ← create_app(): middleware + include_router semua modul
 ```
 
-**Penting — setiap group file bisa punya beberapa named router:**
+Satu group file bisa punya beberapa named router dengan prefix penuh; `main.py` meng-include tanpa prefix tambahan:
 ```python
-# modules/finance/master.py
-coa_router       = APIRouter(prefix="/api/finance/master/coa", tags=["coa"])
-bank_router      = APIRouter(prefix="/api/finance/master/bank", tags=["bank"])
-petty_cash_router = APIRouter(prefix="/api/finance/master/petty-cash", ...)
-parameter_router = APIRouter(prefix="/api/finance/master/parameter", ...)
-```
-
-**main.py** import dan include tanpa tambahan prefix (router sudah carry full path):
-```python
-from app.modules.finance.master import coa_router, bank_router, petty_cash_router, parameter_router
-app.include_router(coa_router)   # path: /api/finance/master/coa/...
-app.include_router(bank_router)  # path: /api/finance/master/bank/...
+from app.modules.finance.master import coa_router, bank_router
+app.include_router(coa_router)   # /api/finance/master/coa/...
 ```
 
 ---
 
-## Template Router Lengkap
+## Template Router
 
 ```python
-# apps_{portal}/bff-api/app/modules/finance/master.py  (contoh group file)
 from __future__ import annotations
-from fastapi import APIRouter, Request, Query
+
+from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import JSONResponse
-from app.services.auth import require_menu, current_user_id_or_401
-from app.services.proxy import get_api_python
 
-# Satu file, beberapa named router — tiap router prefix full path
-coa_router = APIRouter(prefix="/api/finance/master/coa", tags=["coa"])
-bank_router = APIRouter(prefix="/api/finance/master/bank", tags=["bank"])
+from app.services.auth import require_menu
+from app.services.proxy import get_api_python, post_api_python
+from app.services.session_ctx import branch_scope, session_json
+
+router = APIRouter(prefix="/api/finance/master/{resource}", tags=["{resource}"])
+_MENU = "finance.{resource}"
+_BASE = "/api/finance/master/{resource}"
 
 
-# ── COA ──────────────────────────────────────────────────────────────────────
-
-@coa_router.get("/accounts")
-async def list_coa(
+@router.get("/accounts")
+async def list_items(
     request: Request,
-    page: int = Query(1),
-    limit: int = Query(25),
-    search: str = Query(""),
-    _: str = Depends(require_menu("finance.coa")),
+    _: str = Depends(require_menu(_MENU)),
+    search: str | None = Query(default=None),
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=25, ge=1, le=500),
 ):
-    downstream = await get_api_python(
-        "/api/finance/master/coa/accounts",
-        params={"page": page, "limit": limit, "search": search},
-    )
+    params = {**branch_scope(request), "page": page, "page_size": page_size}
+    if search:
+        params["search"] = search
+    downstream = await get_api_python(f"{_BASE}/accounts", params=params)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
-# ── Bank ─────────────────────────────────────────────────────────────────────
-
-@bank_router.get("/accounts")
-async def list_bank(
-    request: Request,
-    _: str = Depends(require_menu("finance.bank")),
-):
-    downstream = await get_api_python("/api/finance/master/bank/accounts")
+@router.post("/accounts", status_code=201)
+async def create_item(request: Request, _: str = Depends(require_menu(_MENU))):
+    body = await session_json(request, identity=("created_by",), force_branch=True)
+    downstream = await post_api_python(f"{_BASE}/accounts", json_body=body)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
-# ── Delete ───────────────────────────────────────────────────────────────────
-
-@router.delete("/{resource}/{id}")
-async def delete_{resource}(
-    id: int,
-    session=Depends(require_menu("{menu_key}.hapus"))
-):
-    return await proxy_post(
-        f"/api/{domain}/{resource}/{id}", body={}, session=session, method="DELETE"
+@router.delete("/accounts/{account_no}")
+async def delete_item(account_no: str, request: Request, _: str = Depends(require_menu(_MENU))):
+    downstream = await post_api_python(
+        f"{_BASE}/accounts/{account_no}", json_body={}, method="DELETE", params=branch_scope(request)
     )
+    return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 ```
 
 ---
 
-## Stream Laporan XLSX
+## Laporan (report-api) — preview + export
 
 ```python
-from app.core.proxy import stream_report_api
+from app.services.proxy import get_report_api, stream_report_export
 
-# Preview data (JSON):  — path slug & params English (begin/end, bukan tgl_awal/tgl_akhir)
-@router.get("/report/{name}")
-async def report_{name}(
-    begin: str,
-    end: str,
-    session=Depends(require_menu("{menu_key_report}"))
-):
-    return await proxy_get(
-        f"/report/{name}",
-        params={"begin": begin, "end": end},
-        session=session,
-        service="report"  # ← arahkan ke report-api
-    )
+@router.get("/journal-daily")
+async def journal_daily(request: Request, begin: str, end: str, branch: str | None = None,
+                        _: str = Depends(require_menu("finance.reports.daily_journal"))):
+    resolved, error = _resolve_branch(request, branch)
+    if error is not None:
+        return error
+    params = {"begin": begin, "end": end, **({"branch": resolved} if resolved else {})}
+    downstream = await get_report_api("/api/finance/report/journal-daily", params=params)
+    return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
-# Download XLSX:
-@router.get("/report/{name}/export.xlsx")
-async def export_{name}(
-    begin: str,
-    end: str,
-    session=Depends(require_menu("{menu_key_report}"))
-):
-    return await stream_report_api(
-        f"/report/{name}/export.xlsx",
-        params={"begin": begin, "end": end},
-        session=session
+@router.get("/journal-daily/export.xlsx")
+async def journal_daily_export(request: Request, begin: str, end: str, branch: str | None = None,
+                               _: str = Depends(require_menu("finance.reports.daily_journal"))):
+    resolved, error = _resolve_branch(request, branch)
+    if error is not None:
+        return error
+    return await stream_report_export(
+        "/api/finance/report/journal-daily/export.xlsx",
+        params={"begin": begin, "end": end, **({"branch": resolved} if resolved else {})},
+        default_disposition='attachment; filename="jurnal-harian.xlsx"',
     )
-    # stream_report_api sets Content-Disposition header otomatis
 ```
 
----
-
-## _resolve_branch Pattern
-
-```python
-from app.core.branch import _resolve_branch
-
-# Di setiap endpoint write yang butuh branch context:
-branch_id = _resolve_branch(session)
-# Rules:
-# - tipe_akses_cabang = 'T' (Tunggal) → returns session["primary_branch"]
-# - tipe_akses_cabang = 'S' (Seluruh) → returns None (api-python bisa akses semua)
-# - Jika user punya 'T' tapi coba akses branch lain → 403 BRANCH_DENIED
-```
+Path report-api zakat & wakaf: `/api/finance/{report,dashboard}/*` (wakaf: `test_bff_path_parity.py` di report-api
+membandingkan path BFF dengan `app.openapi()`).
 
 ---
 
 ## Otorisasi Pattern (maker-checker)
 
 ```python
-# JANGAN proxy ke submission/ (status = DRAFT, tidak muncul di monitoring):
-# SALAH: await proxy_post("/api/otorisasi/submission", body=body)
+# JANGAN proxy ke .../submission/ (status DRAFT, tidak muncul di Otorisasi).
+# BENAR: save-and-submit (langsung PENDING / AUTHORIZED bila ≤ limit).
+@router.post("/save-and-submit")
+async def submit(request: Request, _: str = Depends(require_menu(_MENU))):
+    body = await session_json(request, identity=("inputer_id",), force_branch=True)
+    downstream = await post_api_python(f"{_BASE}/save-and-submit", json_body=body)
+    return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
-# BENAR: pakai save-and-submit (langsung PENDING, cek limit otomatis):
-@router.post("/{resource}/submit")
-async def submit_{resource}(
-    request: Request,
-    session=Depends(require_menu("{menu_key}"))
-):
-    body = await request.json()
-    body["inputer_id"] = session["user_id"]
-    body["branch_id"]  = _resolve_branch(session)
-
-    return await proxy_post("/api/otorisasi/save-and-submit", body={
-        "entity_type": "{entity_type}",  # contoh: "penghimpunan"
-        "payload": body
-    }, session=session)
-```
-
----
-
-## Daftar Router di main.py
-
-```python
-# apps_{portal}/bff-api/app/main.py
-from app.routers import (
-    auth,
-    keuangan,
-    {domain},  # ← tambah baris ini
-)
-
-app.include_router(auth.router)
-app.include_router(keuangan.router)
-app.include_router({domain}.router)  # ← dan baris ini
+# Approve/tolak = POST tapi aksi 'edit':
+@router.post("/submission/{submission_id}/approve")
+async def approve(submission_id: int, request: Request,
+                  _: str = Depends(require_menu("finance.monitoring.authorization", action="edit"))):
+    ...
 ```
 
 ---
 
 ## Error Responses
 
-BFF mengembalikan error standard dari api-python:
-
-| Code | HTTP | Keterangan |
+| Code | HTTP | Sumber |
 |---|---|---|
-| `UNAUTHORIZED` | 401 | Token tidak valid / expired |
-| `MENU_DENIED` | 403 | User tidak punya menu permission |
-| `BRANCH_DENIED` | 403 | User Tunggal mencoba akses branch lain |
-| `VALIDATION_ERROR` | 422 | Payload tidak valid |
-| `NOT_FOUND` | 404 | Data tidak ditemukan |
+| `UNAUTHORIZED` | 401 | Belum login / session kedaluwarsa (`current_user_id_or_401`) |
+| `MENU_DENIED` | 403 | `require_menu` — role tak punya aksi untuk menu |
+| `BRANCH_DENIED` | 403 | `resolve_branch`/`branch_scope` — user single-branch minta cabang lain / tanpa cabang utama |
+| `CSRF_REJECTED` | 403 | Mutasi tanpa `X-Requested-With` |
+| `VALIDATION_ERROR` | 422 | Body tidak valid (BFF / api-python) |
+| `PAYLOAD_TOO_LARGE` / `UNSUPPORTED_MEDIA_TYPE` | 413 / 415 | `read_upload` |
+| `NOT_FOUND` | 404 | Data tidak ada **atau** di luar `scope_branch` |
+| `UPSTREAM_ERROR` / `UPSTREAM_TIMEOUT` | 502 / 504 | Downstream gagal/non-JSON |
 
-Vue menangani ini di `lib/api/client.ts` — BFF cukup forward error dari api-python.
+Error tak tertangani → handler global (`shared/errors.py`): pesan generik + `request_id`, detail hanya di log.
+Kode lama `MENU_FORBIDDEN`/`BRANCH_FORBIDDEN`/`NO_BRANCH` sudah tidak dipakai.
+
+---
+
+## Test BFF
+
+- Fixture `client` (CSRF header terpasang) + `mock_identity` (profil identity palsu) + `grant_menus(role, *menu_keys, actions=("view",))`
+  untuk mengisi `isf_auth.role_menu_permission` di DB test.
+- Login palsu tanpa password flow: `establish_session` (lihat `tests/test_branch_scoping_distribution.py`).
+- Patch proxy di modul pemakai: `monkeypatch.setattr(master_mod, "get_api_python", fake)`.

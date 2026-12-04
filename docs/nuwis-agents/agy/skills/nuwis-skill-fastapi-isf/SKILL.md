@@ -1,7 +1,7 @@
 ---
 name: nuwis-skill-fastapi-isf
 description: >-
-  Pola FastAPI untuk modul api-python / report-api isf-app (router, service, schema, naming English, query DB). Gunakan sebelum menulis atau mengubah modul di apps_{portal}/api-python/app/modules/.
+  Pola FastAPI untuk modul api-python / report-api isf-app (router, service, schema, naming English, query DB, scope_branch, safe_error, require_actor). Gunakan sebelum menulis atau mengubah modul di apps_{portal}/api-python/app/modules/.
 ---
 
 # Skill: nuwis-skill-fastapi-isf
@@ -62,7 +62,7 @@ apps_{portal}/api-python/app/modules/
 │   │   └── transaction_history/
 │   └── monitoring/
 │       └── authorization/
-├── administration/
+├── appadmin/
 │   ├── router.py
 │   ├── service.py
 │   ├── schema.py
@@ -91,9 +91,13 @@ app.include_router(coa_router, prefix="/api")
 
 ```python
 # apps_{portal}/api-python/app/modules/finance/master/coa/router.py  (contoh)
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Query
+from fastapi.responses import JSONResponse
+from app.shared.actor import require_actor
 from app.shared.db import get_pool
-from app.shared.response import ok
+from app.shared.errors import safe_error
+from app.shared.response import err, ok
+from app.shared.scope import ScopeBranch
 from . import service   # dari folder yang sama (finance/master/coa/service.py)
 from .schema import CoaCreate, CoaUpdate
 
@@ -115,22 +119,19 @@ async def list_coa(
     })
 
 @router.get("/{id}")
-async def get_{resource}(id: int):
+async def get_{resource}(id: int, scope_branch: ScopeBranch = None):
+    # scope_branch diisi BFF (branch_scope) untuk user single-branch → data cabang lain = 404
     async with get_pool().acquire() as db:
-        row = await service.get_{resource}_by_id(db, id)
+        row = await service.get_{resource}_by_id(db, id, scope_branch=scope_branch)
     if not row:
-        raise HTTPException(status_code=404, detail="Data tidak ditemukan")
+        return JSONResponse(status_code=404, content=err("NOT_FOUND", "Data tidak ditemukan"))
     return ok(row)
 
 @router.post("")
-async def create_{resource}(
-    payload: schema.Create{Resource},
-    request: Request,
-):
-    # session diinject BFF via request.state.session
-    session = request.state.session
-    user_id = session["user_id"]
-    branch_code = session.get("primary_branch", "")
+async def create_{resource}(payload: schema.Create{Resource}):
+    # Identitas & branch SUDAH ditimpa BFF dari session (session_json) → api-python
+    # tidak punya session; ambil dari payload dan WAJIBKAN (tanpa fallback 'SYSTEM').
+    user_id = require_actor(payload.inputer_id, "inputer_id")   # kosong → 400 VALIDATION_ERROR
 
     from app.modules.finance.monitoring.authorization import service as otorisasi_svc
     result = await otorisasi_svc.save_and_submit(
@@ -138,24 +139,27 @@ async def create_{resource}(
         module='{menu_key}',
         payload=payload.model_dump(),
         user_id=user_id,
-        branch_code=branch_code,
+        branch_code=payload.branch_code,
     )
     return ok(result)
 
 @router.put("/{id}")
-async def update_{resource}(
-    id: int,
-    payload: schema.Update{Resource},
-    request: Request,
-):
-    async with get_pool().acquire() as db:
-        result = await service.update_{resource}(db, id, payload)
+async def update_{resource}(id: int, payload: schema.Update{Resource}, scope_branch: ScopeBranch = None):
+    try:
+        async with get_pool().acquire() as db:
+            result = await service.update_{resource}(db, id, payload, scope_branch=scope_branch)
+    except ValueError as e:                      # pesan bisnis kita sendiri
+        return JSONResponse(status_code=400, content=err("VALIDATION_ERROR", safe_error(e)))
+    if result is None:
+        return JSONResponse(status_code=404, content=err("NOT_FOUND", "Data tidak ditemukan"))
     return ok(result)
 
 @router.delete("/{id}")
-async def delete_{resource}(id: int):
+async def delete_{resource}(id: int, scope_branch: ScopeBranch = None):
     async with get_pool().acquire() as db:
-        await service.delete_{resource}(db, id)
+        deleted = await service.delete_{resource}(db, id, scope_branch=scope_branch)
+    if not deleted:
+        return JSONResponse(status_code=404, content=err("NOT_FOUND", "Data tidak ditemukan"))
     return ok({"deleted": True})
 ```
 
@@ -377,6 +381,56 @@ async def init_pool() -> asyncpg.Pool | None:
 
 ---
 
+## Keamanan — Pola Wajib (security hardening 2026-12)
+
+### Scope cabang by-id — `scope_branch` + `add_branch_filter`
+BFF mengirim query `scope_branch=<primary_branch>` untuk user single-branch (all-access: tidak dikirim).
+Semua endpoint by-id (GET/PUT/PATCH/DELETE `/{id}`, POST `/{id}/...`) dan list yang di-scope WAJIB
+menerimanya dan memfilter di SQL; data di luar scope = **404** (jangan 403 — jangan bocorkan keberadaan).
+
+```python
+from app.shared.scope import ScopeBranch, add_branch_filter
+
+# router
+async def get_x(id: int, scope_branch: ScopeBranch = None): ...
+
+# service/repo — WHERE sudah ada, ORDER BY/LIMIT/RETURNING ditambah SETELAH filter
+sql, params = add_branch_filter(
+    "SELECT ... FROM transaction.transaction t WHERE t.transactionid = $1", [id],
+    "t.branchcode", scope_branch,          # nama kolom = konstanta kode, BUKAN input user
+)
+row = await db.fetchrow(sql, *params)
+```
+
+### Error ke client — `safe_error`
+JANGAN kirim `str(e)` ke client (bisa membocorkan SQL/DSN/path). Pakai `safe_error(e)` dari
+`app/shared/errors.py`: pesan `ValueError`/`LookupError`/`PermissionError` milik kode kita diteruskan;
+selain itu (asyncpg, pydantic, KeyError, …) di-log dengan `request_id` lalu diganti pesan generik.
+Berlaku juga untuk `dispatch_error` otorisasi dan pesan batch gagal. Exception tak tertangani & 422
+validasi sudah ditangani global (`install_error_handling`) dengan envelope standar.
+
+### Identitas wajib — `app/shared/actor.py`
+Jalur tulis tidak boleh fallback ke `'SYSTEM'`. `require_actor(value, "inputer_id")` → kosong =
+`MissingIdentityError` → 400 `VALIDATION_ERROR`. Jalur sistem sah (sweeper/auto-otorisasi) menulis
+identitas sistem secara eksplisit (mis. `'SYSTEM_AUTO'`). Identitas datang dari BFF (session), bukan
+dari user — api-python tetap memvalidasi keberadaannya.
+
+### CPU-bound di event loop — `asyncio.to_thread`
+Parse/build workbook (openpyxl/xlrd) bersifat sinkron & berat → jalankan di thread agar loop tidak blok:
+
+```python
+xlsx = await asyncio.to_thread(build_report_xlsx, rows, title)          # report-api export
+rows = await parse_file_async(filename, data, known_accounts, seen_refs) # upload: wrapper *_async
+```
+
+### Autentikasi antar-service
+Middleware `app/shared/internal_auth.py` menolak (401) request tanpa `X-Internal-Token` valid kecuali
+`/health`/`/ready` (token kosong di dev = nonaktif + warning; production wajib ≥ 16 karakter).
+api-python hanya dipanggil BFF — jangan tambah route publik baru yang melewati middleware ini.
+Test: `TestClient` tanpa token berjalan karena env test tidak mengisi `INTERNAL_API_TOKEN`.
+
+---
+
 ## Pendaftaran Router
 
 ```python
@@ -405,7 +459,7 @@ async def get_report_{name}(db, begin: date, end: date) -> list[dict]:
     )
     return [dict(r) for r in rows]
 
-# export.py — openpyxl xlsx export
+# export.py — openpyxl xlsx export (dipanggil router via asyncio.to_thread, lihat Keamanan)
 import openpyxl, io
 
 def export_xlsx(rows: list[dict], filename: str) -> bytes:

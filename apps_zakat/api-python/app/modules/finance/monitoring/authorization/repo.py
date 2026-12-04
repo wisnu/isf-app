@@ -108,25 +108,6 @@ async def insert_approval_log(
         return int(row['id'])
 
 
-async def advance_level(submission_id: int, new_level: int) -> None:
-    async with get_pool().acquire() as conn:
-        await conn.execute(
-            """UPDATE otorisasi.submission
-               SET level_current = $1, updated_at = NOW() WHERE id = $2""",
-            new_level, submission_id,
-        )
-
-
-async def authorize_submission(submission_id: int, result_entity_id: int | None) -> None:
-    async with get_pool().acquire() as conn:
-        await conn.execute(
-            """UPDATE otorisasi.submission
-               SET status = 'AUTHORIZED', result_entity_id = $1, updated_at = NOW()
-               WHERE id = $2""",
-            result_entity_id, submission_id,
-        )
-
-
 async def reject_submission_db(submission_id: int) -> None:
     async with get_pool().acquire() as conn:
         await conn.execute(
@@ -198,25 +179,6 @@ async def list_entity_configs(module: str | None = None) -> list[dict]:
     return await fetch_all(
         "SELECT * FROM otorisasi.entity_config ORDER BY module, entity_type",
     )
-
-
-async def set_processing(submission_id: int) -> None:
-    async with get_pool().acquire() as conn:
-        await conn.execute(
-            "UPDATE otorisasi.submission SET status='PROCESSING', updated_at=NOW() WHERE id=$1",
-            submission_id,
-        )
-
-
-async def revert_to_pending_with_error(submission_id: int, error_msg: str) -> None:
-    async with get_pool().acquire() as conn:
-        await conn.execute(
-            """UPDATE otorisasi.submission
-               SET status='PENDING', dispatch_error=$2, updated_at=NOW()
-               WHERE id=$1""",
-            submission_id,
-            error_msg,
-        )
 
 
 async def get_user_limit(user_id: str, transaction_code: str) -> float:
@@ -343,12 +305,6 @@ async def authorize_tx(conn: Any, submission_id: int, from_status: str) -> bool:
         submission_id, from_status,
     )
     return row is not None
-
-
-async def claim_status(submission_id: int, from_status: str, to_status: str) -> bool:
-    """Versi non-transaksional transition_status (satu statement atomik)."""
-    async with get_pool().acquire() as conn:
-        return await transition_status(conn, submission_id, from_status, to_status)
 
 
 async def claim_for_bypass_dispatch(submission_id: int, from_status: str) -> bool:

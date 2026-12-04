@@ -71,13 +71,13 @@ from app.modules.finance.inquiry.transaction_history.schema import TransactionRo
 
 def _sample_row(**kw) -> TransactionRow:
     base = dict(
-        transactionid=1, transactionno='TX-001',
-        transactiondate='2026-06-01', actualdate='2026-06-01',
-        amount=100000.0, donorno='D001', donorname='Budi',
-        referenceno='REF01', description='Test', inputer='HADI',
-        authstatus='T', isposted='T', authoperationmode=None,
-        branchcode='001', channelaccountno='ACC001', channelname='Bank A',
-        exttransactionid=None, titlesubsystem=None,
+        transaction_id=1, transaction_no='TX-001',
+        transaction_date='2026-06-01', actual_date='2026-06-01',
+        amount=100000.0, donor_no='D001', donor_name='Budi',
+        reference_no='REF01', description='Test', inputer='HADI',
+        auth_status='T', is_posted='T', auth_operation_mode=None,
+        branch_code='001', channel_account_no='ACC001', channel_name='Bank A',
+        external_transaction_id=None, title_subsystem=None,
     )
     base.update(kw)
     return TransactionRow(**base)
@@ -92,7 +92,7 @@ def test_dmy_handles_none():
 
 
 def test_export_returns_bytes():
-    rows = [_sample_row(), _sample_row(transactionid=2, transactionno='TX-002')]
+    rows = [_sample_row(), _sample_row(transaction_id=2, transaction_no='TX-002')]
     result = build_histori_xlsx(rows, '2026-06-01', '2026-06-30')
     assert isinstance(result, bytes)
     assert len(result) > 100
