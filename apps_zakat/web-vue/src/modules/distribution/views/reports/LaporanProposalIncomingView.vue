@@ -8,7 +8,7 @@ import DateField from '@/shared/components/DateField.vue'
 import SearchSelect from '@/shared/components/SearchSelect.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
 import { api, ApiError } from '@/shared/api/client'
-import { dmy } from '@/shared/utils/date'
+import { dmy, toIsoDate } from '@/shared/utils/date'
 
 interface ProposalRow {
   id: number
@@ -45,8 +45,8 @@ const errorMsg = shallowRef<string | null>(null)
 
 const today = new Date()
 const firstDayOfMonth = new Date(today.getFullYear(), today.getMonth(), 1)
-const dateFrom = shallowRef(firstDayOfMonth.toISOString().split('T')[0])
-const dateTo = shallowRef(today.toISOString().split('T')[0])
+const dateFrom = shallowRef(toIsoDate(firstDayOfMonth))
+const dateTo = shallowRef(toIsoDate(today))
 const mustahiqId = ref<number | null>(null)
 const mustahiqOptions = ref<MustahiqOption[]>([])
 

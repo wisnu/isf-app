@@ -17,7 +17,7 @@ const emit = defineEmits<{
   'update:pageSize': [number]
 }>()
 
-const sizes = props.pageSizeOptions ?? [20, 50, 100]
+const sizes = props.pageSizeOptions ?? [25, 50, 100]
 </script>
 
 <template>

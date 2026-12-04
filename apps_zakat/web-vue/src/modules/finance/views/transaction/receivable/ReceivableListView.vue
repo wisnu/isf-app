@@ -12,7 +12,7 @@ import DateField from '@/shared/components/DateField.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
 import { useToast } from '@/shared/composables/useToast'
-import { dmy } from '@/shared/utils/date'
+import { dmy, todayIso } from '@/shared/utils/date'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 interface ReceivableRow {
@@ -52,7 +52,7 @@ interface ListResponse {
 const router = useRouter()
 const auth = useAuthStore()
 const toast = useToast()
-const today = new Date().toISOString().slice(0, 10)
+const today = todayIso()
 
 const txRows = ref<ReceivableRow[]>([])
 const subRows = ref<SubmissionRow[]>([])

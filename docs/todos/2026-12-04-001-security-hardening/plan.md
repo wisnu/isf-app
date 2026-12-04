@@ -234,8 +234,13 @@ Scope: `apps_zakat/api-python/app/modules/finance/monitoring/authorization/`, `.
       mengirim branch transaksi. Sisa: import anggaran (multipart vs JSON) butuh keputusan.
       (branch `fix/finance-broken`)
 - [ ] Wakaf: port modul appadmin branch/user/role ke api-python wakaf.
-- [ ] FE: helper tanggal lokal (ganti 55 `toISOString().slice`), page size 25 + opsi 25 di `TablePagination`,
-      link rusak `UploadCollectionView.vue:281`, route berbahasa Indonesia.
+- [x] FE: helper tanggal lokal (ganti 55 `toISOString().slice`), page size 25 + opsi 25 di `TablePagination`,
+      link rusak `UploadCollectionView.vue:281`, route berbahasa Indonesia (branch `fix/fe-cleanup`):
+      `todayIso()`/`toIsoDate()` di `shared/utils/date.ts` (zakat+wakaf, 62 tempat; termasuk bug `DateField`
+      yang menolak semua tanggal ketikan di WIB), pagination 25 + paginator atas di Laporan Penghimpunan &
+      2 inquiry (Piutang, Uang Muka — paginasi sisi klien), 11 route → English + redirect path lama,
+      seed `update-menu-route-path-english.sql` (**belum dijalankan**), `env.d.ts` zakat (vue-tsc 245 → 227),
+      cari donatur server-side (`SearchSelect` mode `remote`).
 - [ ] Perbarui `.claude/skills/nuwis-skill-bff-proxy.md` (dan salinan di `docs/nuwis-agents/claude/skills/`)
       ke aturan `require_menu(menu_key, action)` + `session_ctx`.
 - [ ] Bersihkan test usang (BFF 12 + 1, api-python 23, wakaf) atau tandai `xfail` dengan alasan.

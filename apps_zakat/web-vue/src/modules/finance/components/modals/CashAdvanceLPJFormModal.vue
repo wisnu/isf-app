@@ -7,7 +7,7 @@ import DateField from '@/shared/components/DateField.vue'
 import SearchSelect from '@/shared/components/SearchSelect.vue'
 import AmountInput from '@/shared/components/AmountInput.vue'
 import { api } from '@/shared/api/client'
-import { dmy } from '@/shared/utils/date'
+import { dmy, todayIso } from '@/shared/utils/date'
 import { useToast } from '@/shared/composables/useToast'
 
 interface EmployeeLookup {
@@ -32,7 +32,7 @@ interface CashAccountLookup {
 
 const emit = defineEmits<{ close: []; saved: [] }>()
 const toast = useToast()
-const today = new Date().toISOString().slice(0, 10)
+const today = todayIso()
 
 // Form state
 const actualDate = shallowRef(today)

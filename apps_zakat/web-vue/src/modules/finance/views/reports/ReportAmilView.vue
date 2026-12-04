@@ -48,7 +48,7 @@ const end = shallowRef<string>(iso(today))
 const branch = shallowRef<string>(auth.user?.primary_branch ?? '')
 const branches = ref<BranchOption[]>([])
 const page = shallowRef(1)
-const pageSize = 50
+const pageSize = 25
 
 const data = ref<AmilPayload | null>(null)
 const loading = shallowRef(false)

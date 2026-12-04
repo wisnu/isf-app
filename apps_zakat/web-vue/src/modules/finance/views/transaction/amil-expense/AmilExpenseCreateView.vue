@@ -11,6 +11,7 @@ import SearchSelect from '@/shared/components/SearchSelect.vue'
 import { api } from '@/shared/api/client'
 import { useToast } from '@/shared/composables/useToast'
 import { useAuthStore } from '@/app/stores/auth.store'
+import { todayIso } from '@/shared/utils/date'
 
 // ── Types ─────────────────────────────────────────────────────────────────
 interface LookupBankAccount {
@@ -51,7 +52,7 @@ interface FormItem {
 const router = useRouter()
 const toast = useToast()
 const auth = useAuthStore()
-const today = new Date().toISOString().slice(0, 10)
+const today = todayIso()
 
 const saving = shallowRef(false)
 const formError = shallowRef<string | null>(null)

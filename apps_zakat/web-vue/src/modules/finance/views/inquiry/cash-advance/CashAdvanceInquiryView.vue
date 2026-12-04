@@ -7,8 +7,9 @@ import DataTable from 'primevue/datatable'
 import Alert from '@/shared/components/Alert.vue'
 import Button from '@/shared/components/Button.vue'
 import DateField from '@/shared/components/DateField.vue'
+import TablePagination from '@/shared/components/TablePagination.vue'
 import { api, ApiError } from '@/shared/api/client'
-import { dmy } from '@/shared/utils/date'
+import { dmy, todayIso } from '@/shared/utils/date'
 import { useAuthStore } from '@/app/stores/auth.store'
 
 interface AccountOption {
@@ -45,7 +46,7 @@ interface HistoryResult {
 }
 
 const auth = useAuthStore()
-const today = new Date().toISOString().slice(0, 10)
+const today = todayIso()
 const p = (n: number) => String(n).padStart(2, '0')
 const thisYearStart = `${new Date().getFullYear()}-01-01`
 
@@ -59,6 +60,27 @@ const loading = shallowRef(false)
 const exporting = shallowRef(false)
 const errorMsg = shallowRef<string | null>(null)
 const hasLoaded = shallowRef(false)
+
+// API mengembalikan seluruh mutasi (saldo berjalan dihitung server) → paginasi sisi klien.
+const page = shallowRef(1)
+const pageSize = shallowRef(25)
+const totalRows = computed(() => result.value?.rows.length ?? 0)
+const totalPages = computed(() => Math.max(1, Math.ceil(totalRows.value / pageSize.value)))
+const pagedRows = computed(() => {
+  const rows = result.value?.rows ?? []
+  const start = (page.value - 1) * pageSize.value
+  return rows.slice(start, start + pageSize.value)
+})
+const showCount = computed(() => {
+  const total = totalRows.value
+  if (!total) return '0 transaksi'
+  const from = (page.value - 1) * pageSize.value + 1
+  const to = Math.min(page.value * pageSize.value, total)
+  return `Menampilkan ${from.toLocaleString('id-ID')}–${to.toLocaleString('id-ID')} dari ${total.toLocaleString('id-ID')} transaksi`
+})
+function goto(pp: number) {
+  page.value = Math.min(Math.max(1, pp), totalPages.value)
+}
 
 const idr = new Intl.NumberFormat('id-ID', { minimumFractionDigits: 0 })
 const fmt = (n: number | null | undefined) => idr.format(Math.round(n ?? 0))
@@ -82,6 +104,7 @@ async function load() {
   loading.value = true
   errorMsg.value = null
   result.value = null
+  page.value = 1
   try {
     result.value = await api.get<HistoryResult>(
       `/api/finance/inquiry/cash-advance/history?account_no=${encodeURIComponent(selectedAccount.value)}&begin=${begin.value}&end=${end.value}`,
@@ -200,10 +223,23 @@ onMounted(() => loadAccounts())
         <span class="ml-2 text-xs">({{ result.rows.length }} transaksi)</span>
       </div>
 
+      <!-- Paginator TOP -->
+      <div class="flex items-center justify-between rounded-t-xl border border-b-0 border-border bg-surface px-4 py-2">
+        <span class="text-xs text-muted">{{ showCount }}</span>
+        <TablePagination
+          :page="page"
+          :total-pages="totalPages"
+          :page-size="pageSize"
+          @prev="goto(page - 1)"
+          @next="goto(page + 1)"
+          @update:page-size="pageSize = $event; goto(1)"
+        />
+      </div>
+
       <!-- Transaction table -->
-      <div class="rounded-xl border border-border overflow-hidden">
+      <div class="rounded-b-xl border border-border overflow-hidden">
         <DataTable
-          :value="result.rows"
+          :value="pagedRows"
           size="small"
           striped-rows
           class="w-full"

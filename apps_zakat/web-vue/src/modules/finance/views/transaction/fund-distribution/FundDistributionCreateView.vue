@@ -11,6 +11,7 @@ import SearchSelect from '@/shared/components/SearchSelect.vue'
 import { api } from '@/shared/api/client'
 import { useAuthStore } from '@/app/stores/auth.store'
 import { useToast } from '@/shared/composables/useToast'
+import { todayIso } from '@/shared/utils/date'
 
 interface RekeningOption {
   account_no: string
@@ -63,7 +64,7 @@ const editId = computed(() => {
 const isEditMode = computed(() => editId.value !== null)
 
 // ── Form header ──────────────────────────────────────────────────────────────
-const actualDate = shallowRef(new Date().toISOString().slice(0, 10))
+const actualDate = shallowRef(todayIso())
 const referenceNo = shallowRef('')
 const description = shallowRef('')
 const paidTo = shallowRef('')

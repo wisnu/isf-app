@@ -12,7 +12,7 @@ import SearchSelect from '@/shared/components/SearchSelect.vue'
 import StatusBadge from '@/modules/finance/components/authorization/StatusBadge.vue'
 import AppTable from '@/shared/components/AppTable.vue'
 import { api } from '@/shared/api/client'
-import { dmy } from '@/shared/utils/date'
+import { dmy, todayIso } from '@/shared/utils/date'
 import { useToast } from '@/shared/composables/useToast'
 import { useAuthStore } from '@/app/stores/auth.store'
 import type { MenuKey } from '@/shared/constants/menu-keys'
@@ -46,7 +46,7 @@ interface ListResponse {
 const auth = useAuthStore()
 const router = useRouter()
 const toast = useToast()
-const today = new Date().toISOString().slice(0, 10)
+const today = todayIso()
 
 const rows = ref<UangMukaRow[]>([])
 const loading = shallowRef(false)

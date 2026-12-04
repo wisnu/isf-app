@@ -9,8 +9,8 @@
 -- 3-Way Consistency Check:
 -- menu-keys.ts: fundraising.report.export-penghimpunan-website-hc-batch → ADDED
 --               fundraising.report.export-penghimpunan-website-new      → ADDED
--- routes.ts:    /fundraising/report/export-penghimpunan-website-hc-batch → PENDING
---               /fundraising/report/export-penghimpunan-website-new      → PENDING
+-- routes.ts:    /fundraising/report/export-collection-website-hc-batch → DONE (path lama di-redirect)
+--               /fundraising/report/export-collection-website-new      → DONE (path lama di-redirect)
 -- seed SQL:     [x] FILE INI
 
 -- Aksi:
@@ -31,7 +31,7 @@ VALUES
     'fundraising.report.export-penghimpunan-website-hc-batch',
     'Export Donasi HC Batch',
     'Penghimpunan / Laporan',
-    '/fundraising/report/export-penghimpunan-website-hc-batch',
+    '/fundraising/report/export-collection-website-hc-batch',
     501,
     'A'
   ),
@@ -39,7 +39,7 @@ VALUES
     'fundraising.report.export-penghimpunan-website-new',
     'Export Donasi Website (Range Tanggal)',
     'Penghimpunan / Laporan',
-    '/fundraising/report/export-penghimpunan-website-new',
+    '/fundraising/report/export-collection-website-new',
     502,
     'A'
   )

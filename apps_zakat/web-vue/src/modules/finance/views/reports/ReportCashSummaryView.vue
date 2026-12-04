@@ -9,6 +9,7 @@ import Button from '@/shared/components/Button.vue'
 import DateField from '@/shared/components/DateField.vue'
 import { api, ApiError } from '@/shared/api/client'
 import { useAuthStore } from '@/app/stores/auth.store'
+import { toIsoDate } from '@/shared/utils/date'
 
 interface SumRow {
   account_no: string
@@ -36,7 +37,7 @@ const canPickBranch = computed(() => auth.user?.branch_access === 'all')
 
 const now = new Date()
 const firstOfMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`
-const today = now.toISOString().slice(0, 10)
+const today = toIsoDate(now)
 const begin = shallowRef(firstOfMonth)
 const end = shallowRef(today)
 const branch = shallowRef<string>(auth.user?.primary_branch ?? '')

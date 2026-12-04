@@ -10,7 +10,7 @@ import DateField from '@/shared/components/DateField.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
 import StatusBadge from '@/modules/finance/components/authorization/StatusBadge.vue'
 import { api } from '@/shared/api/client'
-import { dmy } from '@/shared/utils/date'
+import { dmy, todayIso } from '@/shared/utils/date'
 import { useToast } from '@/shared/composables/useToast'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -51,7 +51,7 @@ interface ListResponse {
 // ── State ─────────────────────────────────────────────────────────────────────
 const router = useRouter()
 const toast = useToast()
-const today = new Date().toISOString().slice(0, 10)
+const today = todayIso()
 
 const begin = shallowRef(today)
 const end = shallowRef(today)

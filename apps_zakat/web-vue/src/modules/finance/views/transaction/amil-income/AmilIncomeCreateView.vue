@@ -39,7 +39,7 @@ interface FormItem {
 const router = useRouter()
 const toast = useToast()
 const auth = useAuthStore()
-const today = new Date().toISOString().slice(0, 10)
+const today = todayIso()
 
 const saving = shallowRef(false)
 const formError = shallowRef<string | null>(null)
@@ -217,6 +217,7 @@ async function submitForm() {
 
 // Load kas accounts on mount
 import { onMounted } from 'vue'
+import { todayIso } from '@/shared/utils/date'
 onMounted(() => {
   loadKasAccounts()
 })

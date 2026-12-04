@@ -14,7 +14,7 @@ import SearchSelect from '@/shared/components/SearchSelect.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
 import { api, ApiError } from '@/shared/api/client'
 import { useToast } from '@/shared/composables/useToast'
-import { dmy } from '@/shared/utils/date'
+import { dmy, toIsoDate } from '@/shared/utils/date'
 import { useAuthStore } from '@/app/stores/auth.store'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -118,7 +118,7 @@ const form = reactive({
 
 function getTodayISO(): string {
   const today = new Date()
-  return today.toISOString().split('T')[0]
+  return toIsoDate(today)
 }
 
 onMounted(() => {

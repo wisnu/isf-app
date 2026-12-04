@@ -11,6 +11,7 @@ import SearchSelect from '@/shared/components/SearchSelect.vue'
 import { api } from '@/shared/api/client'
 import { useAuthStore } from '@/app/stores/auth.store'
 import { useToast } from '@/shared/composables/useToast'
+import { todayIso } from '@/shared/utils/date'
 
 interface RekeningOption {
   account_no: string
@@ -56,7 +57,7 @@ const editId = computed(() => {
 })
 const isEditMode = computed(() => editId.value !== null)
 
-const actualDate = shallowRef(new Date().toISOString().slice(0, 10))
+const actualDate = shallowRef(todayIso())
 const referenceNo = shallowRef('')
 const description = shallowRef('')
 const paidTo = shallowRef(auth.user?.username ?? '')
@@ -80,8 +81,11 @@ const rekeningOptions = ref<RekeningOption[]>([])
 const productOptions = ref<ProductOption[]>([])
 const donorOptions = ref<DonorOption[]>([])
 
-// Donor lookup via SearchSelect
+// Donor lookup via SearchSelect (mode remote: cari di server per ketikan, ter-scope cabang di BFF)
 const donorSelectedValue = shallowRef('')
+const donorLoading = shallowRef(false)
+const selectedDonor = shallowRef<DonorOption | null>(null)
+let donorReq = 0
 const donorSearchOptions = computed(() =>
   donorOptions.value.map((d) => ({
     value: String(d.donor_id),
@@ -92,10 +96,12 @@ const donorSearchOptions = computed(() =>
 watch(donorSelectedValue, (val) => {
   const d = donorOptions.value.find((x) => String(x.donor_id) === val)
   if (d) {
+    selectedDonor.value = d
     donorId.value = d.donor_id
     donorNo.value = d.donor_no ?? ''
     donorName.value = d.donor_name ?? ''
   } else if (!val) {
+    selectedDonor.value = null
     donorId.value = null
     donorNo.value = ''
     donorName.value = ''
@@ -135,10 +141,22 @@ async function loadRekening() {
     .catch(() => [])
 }
 
-async function loadDonors() {
-  donorOptions.value = await api
-    .get<DonorOption[]>('/api/finance/transaction/fund-collection/lookup/donor?q=')
-    .catch(() => [])
+async function searchDonors(q: string) {
+  const req = ++donorReq
+  donorLoading.value = true
+  try {
+    const rows = await api.get<DonorOption[]>(
+      `/api/finance/transaction/fund-collection/lookup/donor?q=${encodeURIComponent(q)}`,
+    )
+    if (req !== donorReq) return // respons usang (sudah ada ketikan baru)
+    // Pertahankan donatur terpilih di daftar agar label SearchSelect tetap tampil.
+    const sel = selectedDonor.value
+    donorOptions.value = sel && !rows.some((r) => r.donor_id === sel.donor_id) ? [sel, ...rows] : rows
+  } catch {
+    if (req === donorReq) toast.error('Gagal mencari donatur')
+  } finally {
+    if (req === donorReq) donorLoading.value = false
+  }
 }
 
 function onPaymentTypeChange(type: 'B' | 'C' | 'K' | 'A') {
@@ -307,12 +325,19 @@ function onKeydown(e: KeyboardEvent) {
 onMounted(async () => {
   await loadLookups()
   await loadRekening()
-  await loadDonors()
   if (isEditMode.value && editId.value !== null) {
     await loadSubmission(editId.value)
     // Restore donor selection in SearchSelect after edit-mode load
     if (donorId.value !== null) {
-      donorSelectedValue.value = String(donorId.value)
+      const d: DonorOption = {
+        donor_id: donorId.value,
+        donor_no: donorNo.value || null,
+        donor_name: donorName.value || null,
+        phone_number: null,
+        donor_type: null,
+      }
+      donorOptions.value = [d]
+      donorSelectedValue.value = String(d.donor_id)
     }
   }
   fetchUserLimit()
@@ -405,7 +430,10 @@ onUnmounted(() => {
               <SearchSelect
                 v-model="donorSelectedValue"
                 :options="donorSearchOptions"
+                remote
+                :loading="donorLoading"
                 placeholder="Ketik nama / no. donatur..."
+                @search="searchDonors"
               />
             </div>
             <div v-if="!donorSelectedValue" class="grid grid-cols-2 gap-3">

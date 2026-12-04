@@ -12,7 +12,7 @@ import SearchSelect from '@/shared/components/SearchSelect.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
 import { api, ApiError } from '@/shared/api/client'
 import { useToast } from '@/shared/composables/useToast'
-import { dmy } from '@/shared/utils/date'
+import { dmy, todayIso, toIsoDate } from '@/shared/utils/date'
 import { useAuthStore } from '@/app/stores/auth.store'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -181,7 +181,7 @@ const form = reactive<Omit<ProposalDetail, 'proposal_id' | 'proposal_no' | 'bran
 })
 
 function resetForm() {
-  const today = new Date().toISOString().slice(0, 10)
+  const today = todayIso()
   form.proposal_date = today
   form.received_date = today
   form.description = ''
@@ -330,8 +330,8 @@ async function confirmDelete() {
 function initDefaultDates() {
   const today = new Date()
   const firstDay = new Date(today.getFullYear(), today.getMonth(), 1)
-  dateTo.value = today.toISOString().slice(0, 10)
-  dateFrom.value = firstDay.toISOString().slice(0, 10)
+  dateTo.value = toIsoDate(today)
+  dateFrom.value = toIsoDate(firstDay)
 }
 
 onMounted(() => {

@@ -278,7 +278,7 @@ async function submitUntukOtorisasi() {
       </p>
       <div class="flex gap-3">
         <Button variant="outline" @click="resetUpload">Upload Lagi</Button>
-        <router-link to="/keuangan/upload/penghimpunan/list">
+        <router-link :to="{ name: 'finance-upload-collection-list' }">
           <Button>Lihat Daftar Batch</Button>
         </router-link>
       </div>

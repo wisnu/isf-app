@@ -5,7 +5,7 @@ import { useRoute, useRouter } from 'vue-router'
 
 import Button from '@/shared/components/Button.vue'
 import { api, ApiError } from '@/shared/api/client'
-import { dmy } from '@/shared/utils/date'
+import { dmy, todayIso } from '@/shared/utils/date'
 
 interface BszDetailItem {
   item: number
@@ -225,7 +225,7 @@ onMounted(loadBsz)
       <!-- Footer note -->
       <div class="mt-8 text-xs text-slate-400 text-center border-t border-slate-200 pt-4">
         <p>Bukti Setor Zakat ini sah sebagai bukti pembayaran zakat resmi.</p>
-        <p>{{ bsz.bsz_number }} | Dicetak: {{ dmy(new Date().toISOString()) }}</p>
+        <p>{{ bsz.bsz_number }} | Dicetak: {{ dmy(todayIso()) }}</p>
       </div>
     </div>
   </div>

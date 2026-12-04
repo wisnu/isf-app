@@ -14,7 +14,7 @@ import FilterGroup from '@/shared/components/FilterGroup.vue'
 import FilterPanel from '@/shared/components/FilterPanel.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
 import { api } from '@/shared/api/client'
-import { dmy } from '@/shared/utils/date'
+import { dmy, todayIso } from '@/shared/utils/date'
 import { useToast } from '@/shared/composables/useToast'
 
 interface SearchResult {
@@ -47,7 +47,7 @@ const STORAGE_KEY = 'histori-transaksi-state'
 
 const router = useRouter()
 const toast = useToast()
-const today = new Date().toISOString().slice(0, 10)
+const today = todayIso()
 
 const begin = shallowRef(today)
 const end = shallowRef(today)

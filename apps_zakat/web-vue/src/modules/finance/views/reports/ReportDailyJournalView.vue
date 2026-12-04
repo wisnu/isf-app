@@ -13,7 +13,7 @@ import Button from '@/shared/components/Button.vue'
 import DateField from '@/shared/components/DateField.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
 import { api, ApiError } from '@/shared/api/client'
-import { dmy } from '@/shared/utils/date'
+import { dmy, todayIso } from '@/shared/utils/date'
 import { useAuthStore } from '@/app/stores/auth.store'
 
 interface JournalRow {
@@ -45,14 +45,14 @@ interface BranchOption {
 const auth = useAuthStore()
 const canAll = computed(() => auth.user?.branch_access === 'all')
 
-const today = new Date().toISOString().slice(0, 10)
+const today = todayIso()
 const begin = shallowRef(today)
 const end = shallowRef(today)
 const branch = shallowRef<string>(auth.user?.primary_branch ?? '')
 const branches = ref<BranchOption[]>([])
 
 const page = shallowRef(1)
-const pageSize = shallowRef(50)
+const pageSize = shallowRef(25)
 const data = ref<JournalPage | null>(null)
 const loading = shallowRef(false)
 const exporting = shallowRef(false)

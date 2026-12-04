@@ -11,7 +11,7 @@ import Modal from '@/shared/components/Modal.vue'
 import StatusBadge from '@/modules/finance/components/authorization/StatusBadge.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
 import { api } from '@/shared/api/client'
-import { dmy } from '@/shared/utils/date'
+import { dmy, todayIso } from '@/shared/utils/date'
 import { useToast } from '@/shared/composables/useToast'
 
 interface TxRow {
@@ -40,7 +40,7 @@ type MergedRow = TxRow | SubRow
 
 const router = useRouter()
 const toast = useToast()
-const today = new Date().toISOString().slice(0, 10)
+const today = todayIso()
 
 const txRows = ref<TxRow[]>([])
 const subRows = ref<SubRow[]>([])
