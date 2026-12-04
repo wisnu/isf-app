@@ -7,7 +7,7 @@ import { cn } from '@/shared/utils/utils'
 import { useSidebarStore } from '@/app/stores/sidebar.store'
 import { useAuthStore } from '@/app/stores/auth.store'
 import { DOMAIN_MAP } from '@/shared/constants/domains'
-import type { DomainId, NavGroup, NavItem, NavSection } from '@/shared/constants/domains'
+import type { NavGroup, NavItem, NavSection } from '@/shared/constants/domains'
 import type { MenuKey } from '@/shared/constants/menu-keys'
 
 const route  = useRoute()
@@ -16,7 +16,7 @@ const sidebar = useSidebarStore()
 const auth   = useAuthStore()
 
 // ── Active domain config ──────────────────────────────────────────────────────
-const activeDomain = computed(() => route.meta.domain as DomainId | undefined)
+const activeDomain = computed(() => route.meta.domain)
 const domainConfig = computed(() => activeDomain.value ? DOMAIN_MAP[activeDomain.value] : null)
 
 // ── RBAC ──────────────────────────────────────────────────────────────────────
@@ -177,40 +177,40 @@ const isActiveItem = (to: string) => route.path === to
 <template>
   <aside
     :class="cn(
-      'flex flex-col bg-white border-r border-slate-100 transition-[width] duration-200 overflow-hidden shrink-0',
+      'flex flex-col bg-surface border-r border-border transition-[width] duration-200 overflow-hidden shrink-0',
       sidebar.collapsed ? 'w-0' : 'w-[278px]',
     )"
   >
     <!-- Domain header -->
-    <div class="px-3.5 pt-4 pb-3 border-b border-slate-100 shrink-0" v-if="domainConfig">
-      <p class="text-base font-extrabold text-slate-900 leading-tight">{{ domainConfig.label }}</p>
-      <p class="text-[10.5px] text-slate-400 mt-0.5">{{ domainConfig.sub }}</p>
+    <div class="px-3.5 pt-4 pb-3 border-b border-border shrink-0" v-if="domainConfig">
+      <p class="text-base font-extrabold text-foreground leading-tight">{{ domainConfig.label }}</p>
+      <p class="text-2xs text-subtle mt-0.5">{{ domainConfig.sub }}</p>
     </div>
 
     <!-- Search -->
-    <div class="px-2.5 py-2 border-b border-slate-100 shrink-0">
+    <div class="px-2.5 py-2 border-b border-border shrink-0">
       <div class="relative">
-        <Search class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
+        <Search class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-subtle pointer-events-none" />
         <input
           v-model="searchQuery"
           type="text"
           placeholder="Cari menu, fitur..."
-          class="w-full pl-8 pr-3 py-2 text-[12.5px] bg-slate-50 border border-slate-200 rounded-[10px]
-                 text-slate-900 placeholder-slate-400 outline-none
-                 focus:border-blue-300 focus:ring-2 focus:ring-blue-100 transition-all"
+          class="w-full pl-8 pr-3 py-2 text-xs bg-surface-muted border border-border rounded-[10px]
+                 text-foreground placeholder:text-subtle outline-none
+                 focus:border-blue-300 dark:focus:border-blue-500/30 focus:ring-2 focus:ring-blue-100 transition-all"
         />
       </div>
     </div>
 
     <!-- Tabs -->
-    <div class="flex gap-1.5 px-2.5 py-2 border-b border-slate-100 shrink-0">
+    <div class="flex gap-1.5 px-2.5 py-2 border-b border-border shrink-0">
       <button
         type="button"
         :class="cn(
-          'flex-1 rounded-full py-1.5 text-[11.5px] font-semibold border transition-all',
+          'flex-1 rounded-full py-1.5 text-xs font-semibold border transition-all',
           activeTab === 'all'
             ? 'bg-blue-600 border-blue-600 text-white font-bold'
-            : 'bg-white border-slate-200 text-slate-500 hover:bg-slate-50 hover:border-slate-300',
+            : 'bg-surface border-border text-muted hover:bg-surface-muted hover:border-border-strong',
         )"
         @click="activeTab = 'all'; searchQuery = ''"
       >
@@ -219,10 +219,10 @@ const isActiveItem = (to: string) => route.path === to
       <button
         type="button"
         :class="cn(
-          'flex-1 rounded-full py-1.5 text-[11.5px] font-semibold border transition-all',
+          'flex-1 rounded-full py-1.5 text-xs font-semibold border transition-all',
           activeTab === 'fav'
             ? 'bg-blue-600 border-blue-600 text-white font-bold'
-            : 'bg-white border-slate-200 text-slate-500 hover:bg-slate-50 hover:border-slate-300',
+            : 'bg-surface border-border text-muted hover:bg-surface-muted hover:border-border-strong',
         )"
         @click="activeTab = 'fav'; searchQuery = ''"
       >
@@ -235,7 +235,7 @@ const isActiveItem = (to: string) => route.path === to
 
       <!-- Search results -->
       <template v-if="searchQuery.trim()">
-        <div v-if="searchResults.length === 0" class="py-5 text-center text-sm text-slate-400">
+        <div v-if="searchResults.length === 0" class="py-5 text-center text-sm text-subtle">
           Tidak ada menu yang cocok.
         </div>
         <router-link
@@ -243,20 +243,20 @@ const isActiveItem = (to: string) => route.path === to
           :key="item.to"
           :to="item.to"
           :class="cn(
-            'group flex items-center gap-2 w-full text-left px-2 py-2 rounded-[9px] text-[12.5px] transition-all',
+            'group flex items-center gap-2 w-full text-left px-2 py-2 rounded-[9px] text-xs transition-all',
             isActiveItem(item.to)
-              ? 'bg-blue-50 text-blue-700 font-bold'
-              : 'text-slate-600 hover:bg-slate-50',
+              ? 'bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 font-bold'
+              : 'text-secondary hover:bg-surface-muted',
           )"
         >
           <span class="flex-1 truncate">{{ item.label }}</span>
-          <span class="text-[10px] bg-slate-100 text-slate-400 rounded-full px-2 py-px font-bold shrink-0">
+          <span class="text-2xs bg-surface-muted text-subtle rounded-full px-2 py-px font-bold shrink-0">
             {{ item.groupLabel }}
           </span>
           <span
             :class="cn(
               'text-sm transition-colors cursor-pointer shrink-0',
-              favorites.has(item.to) ? 'text-amber-400' : 'text-transparent group-hover:text-slate-300 hover:!text-amber-400',
+              favorites.has(item.to) ? 'text-amber-400' : 'text-transparent group-hover:text-subtle hover:!text-amber-400',
             )"
             @click="toggleFavorite(item.to, $event)"
           >★</span>
@@ -265,7 +265,7 @@ const isActiveItem = (to: string) => route.path === to
 
       <!-- Favorites tab -->
       <template v-else-if="activeTab === 'fav'">
-        <div v-if="favItems.length === 0" class="py-5 text-center text-sm text-slate-400">
+        <div v-if="favItems.length === 0" class="py-5 text-center text-sm text-subtle">
           Belum ada favorit.<br>
           <span class="text-xs">Klik ★ pada menu item untuk menyimpan.</span>
         </div>
@@ -274,14 +274,14 @@ const isActiveItem = (to: string) => route.path === to
           :key="item.to"
           :to="item.to"
           :class="cn(
-            'group flex items-center gap-2 w-full text-left px-2 py-2 rounded-[9px] text-[12.5px] transition-all',
+            'group flex items-center gap-2 w-full text-left px-2 py-2 rounded-[9px] text-xs transition-all',
             isActiveItem(item.to)
-              ? 'bg-blue-50 text-blue-700 font-bold'
-              : 'text-slate-600 hover:bg-slate-50',
+              ? 'bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 font-bold'
+              : 'text-secondary hover:bg-surface-muted',
           )"
         >
           <span class="flex-1 truncate">{{ item.label }}</span>
-          <span class="text-[10px] bg-slate-100 text-slate-400 rounded-full px-2 py-px font-bold shrink-0">
+          <span class="text-2xs bg-surface-muted text-subtle rounded-full px-2 py-px font-bold shrink-0">
             {{ item.groupLabel }}
           </span>
           <span
@@ -296,21 +296,21 @@ const isActiveItem = (to: string) => route.path === to
         <div
           v-for="group in visibleGroups(domainConfig.groups)"
           :key="group.id"
-          class="border border-slate-100 rounded-[13px] bg-white mb-1.5 overflow-hidden"
+          class="border border-border rounded-[13px] bg-surface mb-1.5 overflow-hidden"
         >
           <!-- Group header -->
           <button
             type="button"
-            class="flex items-center gap-2 w-full text-left px-3 py-2.5 text-[12.5px] font-bold text-slate-700 select-none"
+            class="flex items-center gap-2 w-full text-left px-3 py-2.5 text-xs font-bold text-foreground select-none"
             @click="toggleGroup(group.id)"
           >
-            <component :is="group.icon" class="w-3.5 h-3.5 text-slate-400 shrink-0" :stroke-width="2" />
+            <component :is="group.icon" class="w-3.5 h-3.5 text-subtle shrink-0" :stroke-width="2" />
             <span class="flex-1">{{ group.label }}</span>
-            <span class="text-[10px] bg-slate-100 text-slate-400 rounded-full px-1.5 py-px font-bold">
+            <span class="text-2xs bg-surface-muted text-subtle rounded-full px-1.5 py-px font-bold">
               {{ group.items.filter(i => !('section' in i)).length }}
             </span>
             <svg
-              :class="cn('w-3 h-3 text-slate-300 transition-transform duration-150 shrink-0', isExpanded(group.id) ? 'rotate-90' : '')"
+              :class="cn('w-3 h-3 text-subtle transition-transform duration-150 shrink-0', isExpanded(group.id) ? 'rotate-90' : '')"
               viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
             ><polyline points="9 18 15 12 9 6"/></svg>
           </button>
@@ -321,7 +321,7 @@ const isActiveItem = (to: string) => route.path === to
               <!-- Section divider -->
               <div
                 v-if="'section' in item"
-                class="px-2 pt-2 pb-0.5 text-[9.5px] uppercase tracking-wider text-slate-300 font-bold first:pt-1"
+                class="px-2 pt-2 pb-0.5 text-2xs uppercase tracking-wider text-subtle font-bold first:pt-1"
               >
                 {{ item.section }}
               </div>
@@ -331,10 +331,10 @@ const isActiveItem = (to: string) => route.path === to
                 v-else
                 :to="item.to"
                 :class="cn(
-                  'group flex items-center gap-2 px-2 py-2 rounded-[9px] text-[12.5px] transition-all',
+                  'group flex items-center gap-2 px-2 py-2 rounded-[9px] text-xs transition-all',
                   isActiveItem(item.to)
-                    ? 'bg-blue-50 text-blue-700 font-bold'
-                    : 'text-slate-500 hover:bg-slate-50 hover:text-slate-700',
+                    ? 'bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 font-bold'
+                    : 'text-muted hover:bg-surface-muted hover:text-foreground',
                 )"
               >
                 <span class="flex-1 truncate">{{ item.label }}</span>
@@ -343,7 +343,7 @@ const isActiveItem = (to: string) => route.path === to
                     'text-sm transition-colors cursor-pointer shrink-0',
                     favorites.has(item.to)
                       ? 'text-amber-400'
-                      : 'text-transparent group-hover:text-slate-300 hover:!text-amber-400',
+                      : 'text-transparent group-hover:text-subtle hover:!text-amber-400',
                   )"
                   @click="toggleFavorite(item.to, $event)"
                 >★</span>
@@ -355,8 +355,8 @@ const isActiveItem = (to: string) => route.path === to
     </nav>
 
     <!-- Footer -->
-    <div class="px-3 py-2 border-t border-slate-100 shrink-0">
-      <p class="text-[10px] text-slate-300">v0.2.0</p>
+    <div class="px-3 py-2 border-t border-border shrink-0">
+      <p class="text-2xs text-subtle">v0.2.0</p>
     </div>
   </aside>
 </template>

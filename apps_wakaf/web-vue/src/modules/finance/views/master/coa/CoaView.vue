@@ -278,7 +278,7 @@ async function exportXlsx() {
           <div class="flex flex-wrap gap-1">
             <button
               type="button"
-              :class="['text-[11px] px-2.5 py-0.5 rounded-full border transition-colors',
+              :class="['text-xs px-2.5 py-0.5 rounded-full border transition-colors',
                 typeFilters.size === 0
                   ? 'bg-primary text-primary-foreground border-primary font-medium'
                   : 'border-border text-muted hover:bg-background hover:text-foreground']"
@@ -286,7 +286,7 @@ async function exportXlsx() {
             >Semua</button>
             <button
               v-for="t in TYPE_OPTIONS" :key="t.code" type="button"
-              :class="['text-[11px] px-2.5 py-0.5 rounded-full border transition-colors',
+              :class="['text-xs px-2.5 py-0.5 rounded-full border transition-colors',
                 typeFilters.has(t.code)
                   ? 'bg-primary text-primary-foreground border-primary font-medium'
                   : 'border-border text-muted hover:bg-background hover:text-foreground']"
@@ -299,7 +299,7 @@ async function exportXlsx() {
           <div class="flex flex-wrap gap-1">
             <button
               v-for="opt in SIFAT_OPTIONS" :key="opt.value" type="button"
-              :class="['text-[11px] px-2.5 py-0.5 rounded-full border transition-colors',
+              :class="['text-xs px-2.5 py-0.5 rounded-full border transition-colors',
                 sifatFilter === opt.value
                   ? 'bg-primary text-primary-foreground border-primary font-medium'
                   : 'border-border text-muted hover:bg-background hover:text-foreground']"
@@ -312,7 +312,7 @@ async function exportXlsx() {
           <div class="flex flex-wrap gap-1">
             <button
               v-for="lv in LEVEL_OPTIONS" :key="String(lv.value)" type="button"
-              :class="['text-[11px] px-2.5 py-0.5 rounded-full border transition-colors tabular-nums',
+              :class="['text-xs px-2.5 py-0.5 rounded-full border transition-colors tabular-nums',
                 levelMax === lv.value
                   ? 'bg-primary text-primary-foreground border-primary font-medium'
                   : 'border-border text-muted hover:bg-background hover:text-foreground']"
@@ -341,13 +341,13 @@ async function exportXlsx() {
       >
         <!-- Controls -->
         <template #controls>
-          <select class="text-[11px] border border-border rounded-lg px-2 py-1 bg-surface text-foreground cursor-pointer focus:outline-none focus:ring-1 focus:ring-primary">
+          <select class="text-xs border border-border rounded-lg px-2 py-1 bg-surface text-foreground cursor-pointer focus:outline-none focus:ring-1 focus:ring-primary">
             <option>Urut kode</option>
             <option>Urut nama</option>
           </select>
           <button
             type="button"
-            :class="['text-[11px] px-2.5 py-1 rounded-lg border transition-colors',
+            :class="['text-xs px-2.5 py-1 rounded-lg border transition-colors',
               compactMode
                 ? 'bg-primary/10 border-primary text-primary font-medium'
                 : 'border-border text-muted hover:bg-background hover:text-foreground']"
@@ -358,7 +358,7 @@ async function exportXlsx() {
         <!-- Table -->
         <div v-if="data" class="overflow-x-auto">
           <table class="w-full">
-            <thead class="text-[10px] text-muted uppercase tracking-widest border-b border-border">
+            <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border">
               <tr>
                 <th class="text-left px-3 py-1.5 font-semibold w-24">Kode</th>
                 <th class="text-left px-3 py-1.5 font-semibold">Nama Akun</th>
@@ -373,13 +373,13 @@ async function exportXlsx() {
                     </template>
                     <div class="space-y-1.5 normal-case tracking-normal text-xs">
                       <div class="flex items-center gap-2">
-                        <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-positive/10 text-positive border border-positive/20">
+                        <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-2xs font-medium bg-positive/10 text-positive border border-positive/20">
                           <Check class="w-2.5 h-2.5" /> DETAIL
                         </span>
                         <span>Akun leaf, bisa transaksi</span>
                       </div>
                       <div class="flex items-center gap-2">
-                        <span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-medium bg-muted/20 text-muted border border-border">GRUP</span>
+                        <span class="inline-block px-1.5 py-0.5 rounded text-2xs font-medium bg-muted/20 text-muted border border-border">GRUP</span>
                         <span>Akun header, tidak bisa transaksi</span>
                       </div>
                     </div>
@@ -393,29 +393,29 @@ async function exportXlsx() {
                 v-for="row in data.rows" :key="row.code"
                 :class="['border-b border-border/40 transition-colors hover:bg-muted/5', !row.is_detail ? 'bg-background/50' : '']"
               >
-                <td :class="['px-3 font-mono text-[11px] text-muted tabular-nums', compactMode ? 'py-0.5' : 'py-1']">{{ row.code }}</td>
+                <td :class="['px-3 font-mono text-xs text-muted tabular-nums', compactMode ? 'py-0.5' : 'py-1']">{{ row.code }}</td>
                 <td :class="['px-3', compactMode ? 'py-0.5' : 'py-1']">
                   <div class="flex items-center gap-1" :style="indentStyle(row.level)">
-                    <span v-if="!row.is_detail" class="text-[9px] text-muted/50 select-none shrink-0">▸</span>
+                    <span v-if="!row.is_detail" class="text-2xs text-muted/50 select-none shrink-0">▸</span>
                     <Folder v-if="!row.is_detail" class="w-3 h-3 text-muted/40 shrink-0" />
                     <FileText v-else class="w-3 h-3 text-muted/25 shrink-0" />
-                    <span :class="['text-[11px] leading-snug', !row.is_detail ? 'font-semibold' : '']">{{ row.name ?? '—' }}</span>
+                    <span :class="['text-xs leading-snug', !row.is_detail ? 'font-semibold' : '']">{{ row.name ?? '—' }}</span>
                   </div>
                 </td>
                 <td :class="['px-3', compactMode ? 'py-0.5' : 'py-1']">
-                  <span :class="['inline-block text-[10px] font-semibold uppercase tracking-wide px-1.5 py-px rounded', typeBadgeClass(row.type_label)]">
+                  <span :class="['inline-block text-2xs font-semibold uppercase tracking-wide px-1.5 py-px rounded', typeBadgeClass(row.type_label)]">
                     {{ row.type_label }}
                   </span>
                 </td>
-                <td :class="['px-3 font-mono text-[11px] text-muted/60 max-md:hidden tabular-nums', compactMode ? 'py-0.5' : 'py-1']">{{ row.parent ?? '—' }}</td>
+                <td :class="['px-3 font-mono text-xs text-muted/60 max-md:hidden tabular-nums', compactMode ? 'py-0.5' : 'py-1']">{{ row.parent ?? '—' }}</td>
                 <td :class="['px-3 text-center', compactMode ? 'py-0.5' : 'py-1']">
-                  <span v-if="row.is_detail" class="inline-flex items-center gap-0.5 text-[9px] font-medium px-1.5 py-px rounded bg-positive/10 text-positive border border-positive/20">
+                  <span v-if="row.is_detail" class="inline-flex items-center gap-0.5 text-2xs font-medium px-1.5 py-px rounded bg-positive/10 text-positive border border-positive/20">
                     <Check class="w-2 h-2" /> DETAIL
                   </span>
-                  <span v-else class="inline-block text-[9px] font-medium px-1.5 py-px rounded bg-muted/10 text-muted border border-border">GRUP</span>
+                  <span v-else class="inline-block text-2xs font-medium px-1.5 py-px rounded bg-muted/10 text-muted border border-border">GRUP</span>
                 </td>
                 <td :class="['px-3 text-center', compactMode ? 'py-0.5' : 'py-1']">
-                  <span class="text-[10px] text-muted/30">—</span>
+                  <span class="text-2xs text-muted/30">—</span>
                 </td>
               </tr>
             </tbody>
@@ -428,15 +428,15 @@ async function exportXlsx() {
             v-if="data && pageInfo.totalPages > 0"
             class="px-4 py-2 border-t border-border flex items-center justify-between gap-2 flex-wrap rounded-b-2xl"
           >
-            <p class="text-[11px] text-muted tabular-nums">{{ pageInfo.from }}–{{ pageInfo.to }} / {{ pageInfo.total }}</p>
+            <p class="text-xs text-muted tabular-nums">{{ pageInfo.from }}–{{ pageInfo.to }} / {{ pageInfo.total }}</p>
             <div class="flex items-center gap-1">
               <button :disabled="page === 1" class="p-1 rounded-md border border-border text-muted disabled:opacity-30 hover:bg-background transition-colors" @click="goto(1)"><ChevronsLeft class="w-3 h-3" /></button>
               <button :disabled="page === 1" class="p-1 rounded-md border border-border text-muted disabled:opacity-30 hover:bg-background transition-colors" @click="goto(page - 1)"><ChevronLeft class="w-3 h-3" /></button>
-              <span class="text-[11px] px-2.5 py-0.5 rounded-md bg-background border border-border tabular-nums">{{ page }} / {{ pageInfo.totalPages }}</span>
+              <span class="text-xs px-2.5 py-0.5 rounded-md bg-background border border-border tabular-nums">{{ page }} / {{ pageInfo.totalPages }}</span>
               <button :disabled="page >= pageInfo.totalPages" class="p-1 rounded-md border border-border text-muted disabled:opacity-30 hover:bg-background transition-colors" @click="goto(page + 1)"><ChevronRight class="w-3 h-3" /></button>
               <button :disabled="page >= pageInfo.totalPages" class="p-1 rounded-md border border-border text-muted disabled:opacity-30 hover:bg-background transition-colors" @click="goto(pageInfo.totalPages)"><ChevronsRight class="w-3 h-3" /></button>
             </div>
-            <select v-model.number="pageSize" class="text-[11px] border border-border rounded-md px-2 py-0.5 bg-surface text-foreground">
+            <select v-model.number="pageSize" class="text-xs border border-border rounded-md px-2 py-0.5 bg-surface text-foreground">
               <option :value="15">15/hal</option>
               <option :value="20">20/hal</option>
               <option :value="25">25/hal</option>

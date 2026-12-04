@@ -184,7 +184,7 @@ onMounted(async () => {
 
     <Alert v-if="errorMsg" variant="destructive" class="text-sm">{{ errorMsg }}</Alert>
 
-    <div v-if="data?.capped" class="flex items-center gap-2 text-sm rounded-lg border border-amber-300 bg-amber-50 text-amber-800 px-3 py-2 dark:bg-amber-900/20 dark:text-amber-300">
+    <div v-if="data?.capped" class="flex items-center gap-2 text-sm rounded-lg border border-amber-300 dark:border-amber-500/30 bg-amber-50 text-amber-800 px-3 py-2 dark:bg-amber-900/20 dark:text-amber-300">
       <AlertTriangle class="w-4 h-4 shrink-0" />
       Hasil {{ data.item_total.toLocaleString('id-ID') }} baris melebihi batas export (50.000). Persempit rentang tanggal atau pilih satu cabang sebelum export.
     </div>
@@ -211,7 +211,7 @@ onMounted(async () => {
         </div>
         <!-- Items -->
         <table class="w-full text-sm">
-          <thead class="text-[10px] text-muted uppercase tracking-widest border-b border-border/60">
+          <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border/60">
             <tr>
               <th class="text-left px-4 py-1.5 font-semibold">Ref Account</th>
               <th class="text-center px-2 py-1.5 font-semibold w-12">D/K</th>
@@ -223,17 +223,17 @@ onMounted(async () => {
           <tbody>
             <tr v-for="(it, ii) in tx.items" :key="ii" class="border-b border-border/30 last:border-0">
               <td class="px-4 py-1.5">
-                <span class="font-mono text-[11px] text-muted">{{ it.refaccountno }}</span>
+                <span class="font-mono text-xs text-muted">{{ it.refaccountno }}</span>
                 <span class="ml-1">{{ it.refaccountname }}</span>
               </td>
               <td class="px-2 py-1.5 text-center">
-                <span :class="['text-[10px] font-semibold px-1.5 py-px rounded', it.mutationtype === 'D' ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300' : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300']">
+                <span :class="['text-2xs font-semibold px-1.5 py-px rounded', it.mutationtype === 'D' ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300' : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300']">
                   {{ it.mutationtype }}
                 </span>
               </td>
               <td class="px-4 py-1.5 text-right tabular-nums">{{ fmt(it.amount) }}</td>
               <td class="px-4 py-1.5 max-w-[20rem] truncate" :title="it.item_description ?? ''">{{ it.item_description }}</td>
-              <td class="px-4 py-1.5 text-[11px] text-muted">
+              <td class="px-4 py-1.5 text-xs text-muted">
                 {{ [it.budget_code, it.budget_item_description].filter(Boolean).join(' - ') || '—' }}
               </td>
             </tr>
@@ -243,12 +243,12 @@ onMounted(async () => {
 
       <!-- Pagination -->
       <div v-if="data.total > 0" class="flex items-center justify-between gap-2 flex-wrap px-1">
-        <p class="text-[11px] text-muted tabular-nums">
+        <p class="text-xs text-muted tabular-nums">
           Hal {{ data.page }} / {{ totalPages }} · {{ data.total.toLocaleString('id-ID') }} transaksi
         </p>
         <div class="flex items-center gap-1">
           <button :disabled="page <= 1 || loading" class="p-1 rounded-md border border-border text-muted disabled:opacity-30 hover:bg-background" @click="goto(page - 1)"><ChevronLeft class="w-3.5 h-3.5" /></button>
-          <span class="text-[11px] px-2.5 py-0.5 rounded-md bg-background border border-border tabular-nums">{{ page }}</span>
+          <span class="text-xs px-2.5 py-0.5 rounded-md bg-background border border-border tabular-nums">{{ page }}</span>
           <button :disabled="page >= totalPages || loading" class="p-1 rounded-md border border-border text-muted disabled:opacity-30 hover:bg-background" @click="goto(page + 1)"><ChevronRight class="w-3.5 h-3.5" /></button>
         </div>
       </div>

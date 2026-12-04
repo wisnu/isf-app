@@ -66,41 +66,41 @@ const diffRows = computed<DiffRow[]>(() => {
 <template>
   <div class="space-y-3">
     <div class="flex items-center gap-2">
-      <span class="text-[11px] text-zinc-400">Aksi</span>
+      <span class="text-xs text-subtle">Aksi</span>
       <span
-        class="inline-block rounded px-1.5 py-px text-[10px] font-bold uppercase tracking-wide"
-        :class="ACTION_BADGE_CLASS[action] ?? 'bg-zinc-100 text-zinc-600'"
+        class="inline-block rounded px-1.5 py-px text-2xs font-bold uppercase tracking-wide"
+        :class="ACTION_BADGE_CLASS[action] ?? 'bg-surface-muted text-secondary'"
       >{{ ACTION_LABEL[action] ?? v(action) }}</span>
     </div>
 
     <!-- Tambah -->
     <dl v-if="action === 'create'" class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3">
       <div v-for="f in createFields" :key="f.label">
-        <dt class="text-[11px] text-zinc-400 mb-0.5">{{ f.label }}</dt>
-        <dd class="text-sm font-medium text-zinc-800 break-words">{{ f.value }}</dd>
+        <dt class="text-xs text-subtle mb-0.5">{{ f.label }}</dt>
+        <dd class="text-sm font-medium text-foreground break-words">{{ f.value }}</dd>
       </div>
     </dl>
 
     <!-- Ubah: Sebelum → Sesudah -->
     <template v-else-if="action === 'edit'">
       <div>
-        <p class="text-[11px] text-zinc-400 mb-0.5">Kode Pemilik</p>
-        <p class="text-sm font-medium text-zinc-800 font-mono">{{ v(before.owner_code) }}</p>
+        <p class="text-xs text-subtle mb-0.5">Kode Pemilik</p>
+        <p class="text-sm font-medium text-foreground font-mono">{{ v(before.owner_code) }}</p>
       </div>
-      <div class="overflow-x-auto rounded-lg border border-zinc-100">
+      <div class="overflow-x-auto rounded-lg border border-border">
         <table class="w-full text-xs">
-          <thead class="bg-zinc-50 text-[10px] uppercase tracking-widest text-zinc-400">
+          <thead class="bg-surface-muted text-2xs uppercase tracking-widest text-subtle">
             <tr>
               <th class="px-3 py-2 text-left font-medium">Field</th>
               <th class="px-3 py-2 text-left font-medium">Sebelum</th>
               <th class="px-3 py-2 text-left font-medium">Sesudah</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-zinc-100">
+          <tbody class="divide-y divide-border">
             <tr v-for="r in diffRows" :key="r.label">
-              <td class="px-3 py-1.5 text-zinc-500">{{ r.label }}</td>
-              <td class="px-3 py-1.5 text-zinc-600" :class="r.changed ? 'line-through' : ''">{{ r.before }}</td>
-              <td class="px-3 py-1.5" :class="r.changed ? 'font-semibold text-zinc-900' : 'text-zinc-600'">
+              <td class="px-3 py-1.5 text-muted">{{ r.label }}</td>
+              <td class="px-3 py-1.5 text-secondary" :class="r.changed ? 'line-through' : ''">{{ r.before }}</td>
+              <td class="px-3 py-1.5" :class="r.changed ? 'font-semibold text-foreground' : 'text-secondary'">
                 {{ r.after }}
               </td>
             </tr>
@@ -111,15 +111,15 @@ const diffRows = computed<DiffRow[]>(() => {
 
     <!-- Hapus: data yang akan dihapus -->
     <template v-else-if="action === 'delete'">
-      <p class="text-xs text-red-600">Data berikut akan dihapus bila disetujui:</p>
+      <p class="text-xs text-red-600 dark:text-red-400">Data berikut akan dihapus bila disetujui:</p>
       <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3">
         <div v-for="f in deleteFields" :key="f.label">
-          <dt class="text-[11px] text-zinc-400 mb-0.5">{{ f.label }}</dt>
-          <dd class="text-sm font-medium text-zinc-800 break-words">{{ f.value }}</dd>
+          <dt class="text-xs text-subtle mb-0.5">{{ f.label }}</dt>
+          <dd class="text-sm font-medium text-foreground break-words">{{ f.value }}</dd>
         </div>
       </dl>
     </template>
 
-    <p v-else class="text-xs text-zinc-500">Aksi tidak dikenal.</p>
+    <p v-else class="text-xs text-muted">Aksi tidak dikenal.</p>
   </div>
 </template>

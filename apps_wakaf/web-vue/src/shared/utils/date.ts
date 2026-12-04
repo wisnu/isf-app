@@ -32,3 +32,11 @@ export function toIsoDate(d: Date): string {
 export function todayIso(): string {
   return toIsoDate(new Date())
 }
+
+const MONTH_SHORT_ID = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des']
+
+// Tampilan ringkas 'DD Mmm YYYY' (mis. '04 Des 2026') — hanya untuk label informatif
+// seperti tanggal di header; tabel/form tetap memakai dmy().
+export function dmyShort(d: Date = new Date()): string {
+  return `${String(d.getDate()).padStart(2, '0')} ${MONTH_SHORT_ID[d.getMonth()]} ${d.getFullYear()}`
+}

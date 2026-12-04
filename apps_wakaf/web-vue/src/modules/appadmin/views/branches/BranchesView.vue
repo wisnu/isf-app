@@ -295,13 +295,13 @@ async function confirmStatusToggle() {
   <div class="p-4 sm:p-6 space-y-4">
     <PageHeader title="List Cabang" subtitle="Lihat dan kelola data cabang organisasi" />
 
-    <div v-if="errorMsg" class="rounded border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+    <div v-if="errorMsg" class="rounded border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/15 px-4 py-3 text-sm text-red-700 dark:text-red-300">
       {{ errorMsg }}
     </div>
 
-    <div class="rounded border border-border overflow-hidden bg-white">
+    <div class="rounded border border-border overflow-hidden bg-surface">
       <!-- Toolbar -->
-      <div class="flex flex-wrap items-center gap-2 rounded-t border-b border-border bg-white px-4 py-3">
+      <div class="flex flex-wrap items-center gap-2 rounded-t border-b border-border bg-surface px-4 py-3">
         <div class="relative flex-1 min-w-[180px]">
           <Search class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted" />
           <input
@@ -327,8 +327,8 @@ async function confirmStatusToggle() {
       </div>
 
       <!-- Pagination bar (selalu di atas tabel) -->
-      <div class="flex items-center justify-between border-b border-border bg-white px-4 py-2">
-        <span class="text-[11px] text-muted tabular-nums">
+      <div class="flex items-center justify-between border-b border-border bg-surface px-4 py-2">
+        <span class="text-xs text-muted tabular-nums">
           <template v-if="loading">Memuat...</template>
           <template v-else-if="totalRec > 0">
             Menampilkan {{ (page - 1) * pageSize + 1 }}–{{ Math.min(page * pageSize, totalRec) }} dari {{ totalRec }} cabang
@@ -351,7 +351,7 @@ async function confirmStatusToggle() {
       <!-- Table -->
       <div class="overflow-x-auto">
         <table class="w-full text-sm">
-          <thead class="text-[10px] text-muted uppercase tracking-widest border-b border-border bg-surface-50">
+          <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border bg-surface-50">
             <tr>
               <th class="px-4 py-2 text-left font-medium">Kode Cabang</th>
               <th class="px-4 py-2 text-left font-medium">Nama Cabang</th>
@@ -386,8 +386,8 @@ async function confirmStatusToggle() {
               </td>
               <td class="px-4 py-2">
                 <span
-                  :class="row.is_active ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-600'"
-                  class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium"
+                  :class="row.is_active ? 'bg-green-50 dark:bg-green-500/15 text-green-700 dark:text-green-300' : 'bg-red-50 dark:bg-red-500/15 text-red-600 dark:text-red-400'"
+                  class="inline-flex items-center rounded-full px-2 py-0.5 text-2xs font-medium"
                 >
                   {{ row.is_active ? 'Aktif' : 'Tidak Aktif' }}
                 </span>
@@ -405,7 +405,7 @@ async function confirmStatusToggle() {
                   </button>
                   <button
                     type="button"
-                    :class="row.is_active ? 'hover:border-red-400 hover:text-red-500' : 'hover:border-green-500 hover:text-green-600'"
+                    :class="row.is_active ? 'hover:border-red-400 hover:text-red-500' : 'hover:border-green-500 hover:text-green-600 dark:hover:text-green-400'"
                     class="rounded border border-border p-1 text-muted transition"
                     :title="row.is_active ? 'Nonaktifkan' : 'Aktifkan'"
                     @click="openStatusToggle(row)"
@@ -444,7 +444,7 @@ async function confirmStatusToggle() {
                 :class="formErrors.branch_code ? 'border-red-400' : 'border-border'"
                 class="h-9 w-full rounded border px-3 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-primary disabled:opacity-60"
               />
-              <p v-if="formErrors.branch_code" class="mt-0.5 text-[11px] text-red-500">{{ formErrors.branch_code }}</p>
+              <p v-if="formErrors.branch_code" class="mt-0.5 text-xs text-red-500">{{ formErrors.branch_code }}</p>
             </div>
             <div>
               <label class="mb-1 block text-xs font-medium text-muted">Nama Cabang <span class="text-red-500">*</span></label>
@@ -454,7 +454,7 @@ async function confirmStatusToggle() {
                 :class="formErrors.branch_name ? 'border-red-400' : 'border-border'"
                 class="h-9 w-full rounded border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
               />
-              <p v-if="formErrors.branch_name" class="mt-0.5 text-[11px] text-red-500">{{ formErrors.branch_name }}</p>
+              <p v-if="formErrors.branch_name" class="mt-0.5 text-xs text-red-500">{{ formErrors.branch_name }}</p>
             </div>
             <div>
               <label class="mb-1 block text-xs font-medium text-muted">Tipe Cabang <span class="text-red-500">*</span></label>
@@ -466,7 +466,7 @@ async function confirmStatusToggle() {
                 <option value="">-- Pilih Tipe Cabang --</option>
                 <option v-for="opt in BRANCH_TYPE_OPTIONS" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
               </select>
-              <p v-if="formErrors.branch_type" class="mt-0.5 text-[11px] text-red-500">{{ formErrors.branch_type }}</p>
+              <p v-if="formErrors.branch_type" class="mt-0.5 text-xs text-red-500">{{ formErrors.branch_type }}</p>
             </div>
             <div v-if="requiresParent">
               <label class="mb-1 block text-xs font-medium text-muted">Cabang Induk <span class="text-red-500">*</span></label>
@@ -476,7 +476,7 @@ async function confirmStatusToggle() {
                 :loading="loadingParents"
                 placeholder="Pilih cabang induk..."
               />
-              <p v-if="formErrors.parent_branch_code" class="mt-0.5 text-[11px] text-red-500">{{ formErrors.parent_branch_code }}</p>
+              <p v-if="formErrors.parent_branch_code" class="mt-0.5 text-xs text-red-500">{{ formErrors.parent_branch_code }}</p>
             </div>
           </div>
         </div>

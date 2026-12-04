@@ -207,7 +207,7 @@ onMounted(async () => {
       </div>
     </div>
 
-    <div v-if="data?.capped" class="flex items-center gap-2 text-sm rounded-lg border border-amber-300 bg-amber-50 text-amber-800 px-3 py-2 dark:bg-amber-900/20 dark:text-amber-300">
+    <div v-if="data?.capped" class="flex items-center gap-2 text-sm rounded-lg border border-amber-300 dark:border-amber-500/30 bg-amber-50 text-amber-800 px-3 py-2 dark:bg-amber-900/20 dark:text-amber-300">
       <AlertTriangle class="w-4 h-4 shrink-0" />
       Hasil {{ data.total.toLocaleString('id-ID') }} baris melebihi batas export (50.000). Persempit rentang tanggal.
     </div>
@@ -218,7 +218,7 @@ onMounted(async () => {
       <div v-else-if="data && data.rows.length === 0" class="p-10 text-center text-sm text-muted italic">Tidak ada mutasi untuk filter ini.</div>
       <div v-else-if="data" class="overflow-x-auto">
         <table class="w-full text-sm">
-          <thead class="text-[10px] text-muted uppercase tracking-widest border-b border-border bg-background/50">
+          <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border bg-background/50">
             <tr>
               <th class="text-left px-3 py-2 font-semibold">Tanggal</th>
               <th class="text-left px-3 py-2 font-semibold">No Transaksi</th>
@@ -234,25 +234,25 @@ onMounted(async () => {
           <tbody>
             <tr v-for="(r, i) in data.rows" :key="i" class="border-b border-border/40 hover:bg-muted/5">
               <td class="px-3 py-1.5 whitespace-nowrap tabular-nums">{{ r.actualdate }}</td>
-              <td class="px-3 py-1.5 font-mono text-[11px] whitespace-nowrap">{{ r.transactionno }}</td>
+              <td class="px-3 py-1.5 font-mono text-xs whitespace-nowrap">{{ r.transactionno }}</td>
               <td class="px-2 py-1.5 text-center">
-                <span :class="['text-[10px] font-semibold px-1.5 py-px rounded', r.mutationtype === 'D' ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300' : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300']">{{ r.mutationtype }}</span>
+                <span :class="['text-2xs font-semibold px-1.5 py-px rounded', r.mutationtype === 'D' ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300' : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300']">{{ r.mutationtype }}</span>
               </td>
               <td class="px-3 py-1.5 text-right tabular-nums">{{ fmt(r.amount) }}</td>
               <td class="px-3 py-1.5 text-right tabular-nums font-medium">{{ fmt(r.balance) }}</td>
               <td class="px-3 py-1.5 max-w-[20rem] truncate" :title="r.description ?? ''">{{ r.description }}</td>
-              <td class="px-3 py-1.5 text-[11px]">{{ r.reference_no || '—' }}</td>
-              <td class="px-3 py-1.5 text-[11px]">{{ r.inputer || '—' }}</td>
-              <td class="px-3 py-1.5 text-[11px]">{{ AUTH_LABEL[r.auth_status ?? ''] ?? (r.auth_status || '—') }}</td>
+              <td class="px-3 py-1.5 text-xs">{{ r.reference_no || '—' }}</td>
+              <td class="px-3 py-1.5 text-xs">{{ r.inputer || '—' }}</td>
+              <td class="px-3 py-1.5 text-xs">{{ AUTH_LABEL[r.auth_status ?? ''] ?? (r.auth_status || '—') }}</td>
             </tr>
           </tbody>
         </table>
       </div>
       <div v-if="data && data.total > 0" class="px-4 py-2 border-t border-border flex items-center justify-between gap-2 flex-wrap">
-        <p class="text-[11px] text-muted tabular-nums">Hal {{ data.page }} / {{ totalPages }} · {{ data.total.toLocaleString('id-ID') }} mutasi</p>
+        <p class="text-xs text-muted tabular-nums">Hal {{ data.page }} / {{ totalPages }} · {{ data.total.toLocaleString('id-ID') }} mutasi</p>
         <div class="flex items-center gap-1">
           <button :disabled="page <= 1 || loading" class="p-1 rounded-md border border-border text-muted disabled:opacity-30 hover:bg-background" @click="goto(page - 1)"><ChevronLeft class="w-3.5 h-3.5" /></button>
-          <span class="text-[11px] px-2.5 py-0.5 rounded-md bg-background border border-border tabular-nums">{{ page }}</span>
+          <span class="text-xs px-2.5 py-0.5 rounded-md bg-background border border-border tabular-nums">{{ page }}</span>
           <button :disabled="page >= totalPages || loading" class="p-1 rounded-md border border-border text-muted disabled:opacity-30 hover:bg-background" @click="goto(page + 1)"><ChevronRight class="w-3.5 h-3.5" /></button>
         </div>
       </div>

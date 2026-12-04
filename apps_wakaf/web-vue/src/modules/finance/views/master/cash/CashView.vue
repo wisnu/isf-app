@@ -155,7 +155,7 @@ const stats = computed(() => ({
                 </td>
                 <td class="px-4 py-2 text-center">
                   <span
-                    class="text-[10px] uppercase tracking-wide px-2 py-0.5 rounded font-medium"
+                    class="text-2xs uppercase tracking-wide px-2 py-0.5 rounded font-medium"
                     :class="
                       a.active
                         ? 'bg-positive/15 text-positive'

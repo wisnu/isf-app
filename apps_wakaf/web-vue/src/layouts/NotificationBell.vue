@@ -55,7 +55,7 @@ function relativeTime(ts: string): string {
         <Bell class="w-4 h-4" />
         <span
           v-if="unread > 0"
-          class="absolute -top-1 -right-1 bg-destructive text-destructive-foreground text-[10px] font-semibold rounded-full min-w-[16px] h-4 px-1 grid place-items-center leading-none"
+          class="absolute -top-1 -right-1 bg-destructive text-destructive-foreground text-2xs font-semibold rounded-full min-w-[16px] h-4 px-1 grid place-items-center leading-none"
         >{{ unread > 9 ? '9+' : unread }}</span>
       </button>
     </template>
@@ -92,7 +92,7 @@ function relativeTime(ts: string): string {
             {{ n.title }}
           </p>
           <p class="text-xs text-muted">{{ n.body }}</p>
-          <p class="text-[10px] text-muted mt-0.5">{{ relativeTime(n.ts) }}</p>
+          <p class="text-2xs text-muted mt-0.5">{{ relativeTime(n.ts) }}</p>
         </div>
         <span
           v-if="!n.read"
