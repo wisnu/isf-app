@@ -1,29 +1,59 @@
-"""Async DB pool setup for otorisasi tests.
+"""Fixture DB untuk test otorisasi yang butuh PostgreSQL live.
 
-pytest-asyncio 1.4 + Python 3.14 keeps one event loop per test by default.
-We create a fresh asyncpg pool per test function so the pool is always
-bound to the current test's event loop.
+Opt-in: set `OTORISASI_TEST_DATABASE_URL` (DSN business DB dengan schema `otorisasi`
++ migrasi 006). Tanpa variabel itu — atau bila DB tidak bisa dihubungi — test yang
+memakai fixture `db_pool` otomatis di-skip. Test murni (mock) tetap berjalan.
+
+Data test ditandai `submitted_by LIKE 'PYTEST\\_%'` dan batch `batchid < 0`;
+hanya baris itu yang dibersihkan (JANGAN pernah menghapus seluruh tabel).
 """
 from __future__ import annotations
+
 import os
+
+import pytest
 import pytest_asyncio
+
 from app.shared import db as _db
 
-
-_DSN = os.getenv(
-    "DATABASE_URL",
-    "postgresql://transaction:CHANGE_ME@localhost:5432/mziss_laz",
-)
+TEST_USER_PREFIX = 'PYTEST_'
+_ENV = 'OTORISASI_TEST_DATABASE_URL'
 
 
-@pytest_asyncio.fixture(autouse=True)
-async def db_pool():
-    """Fresh pool per test — avoids cross-loop asyncpg errors."""
-    os.environ.setdefault("DATABASE_URL", _DSN)
-    pool = await _db.init_pool()
-    yield pool
-    # Cleanup: delete test data
+async def _cleanup(pool) -> None:
     async with pool.acquire() as conn:
-        await conn.execute("DELETE FROM otorisasi.approval_log")
-        await conn.execute("DELETE FROM otorisasi.submission")
-    await _db.close_pool()
+        await conn.execute(
+            r"DELETE FROM otorisasi.submission WHERE submitted_by LIKE 'PYTEST\_%'"
+        )
+        await conn.execute("DELETE FROM otorisasi.batch_processing WHERE batchid < 0")
+        await conn.execute("DELETE FROM transaction.batchupload WHERE batchid < 0")
+
+
+@pytest_asyncio.fixture
+async def db_pool():
+    """Pool baru per test (pytest-asyncio: satu event loop per test)."""
+    dsn = os.getenv(_ENV, '').strip()
+    if not dsn:
+        pytest.skip(f'{_ENV} tidak diset — test DB otorisasi di-skip')
+    import asyncpg
+    try:
+        probe = await asyncpg.connect(dsn, timeout=3)
+        await probe.close()
+    except Exception as exc:  # noqa: BLE001
+        pytest.skip(f'DB test otorisasi tidak tersedia: {type(exc).__name__}')
+
+    old = os.environ.get('DATABASE_URL')
+    os.environ['DATABASE_URL'] = dsn
+    try:
+        pool = await _db.init_pool()
+    finally:
+        if old is None:
+            os.environ.pop('DATABASE_URL', None)
+        else:
+            os.environ['DATABASE_URL'] = old
+    await _cleanup(pool)
+    try:
+        yield pool
+    finally:
+        await _cleanup(pool)
+        await _db.close_pool()

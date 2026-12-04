@@ -1,5 +1,5 @@
 from __future__ import annotations
-from app.shared.db import execute, fetch_all, fetch_one, get_pool
+from app.shared.db import fetch_all, fetch_one, get_pool
 from app.shared.scope import add_branch_filter
 
 
@@ -146,22 +146,97 @@ async def claim_batch_processing(batch_id: int) -> bool:
     Satu statement UPDATE bersyarat + RETURNING, jadi dua approve bersamaan hanya
     satu yang mendapat baris. 'F' (gagal) boleh diulang: item yang sudah 'A' dilewati
     oleh approve_batch. Returns False jika batch sudah 'A'/'Q' (atau tidak ada).
+
+    Dalam transaksi yang sama dicatat `otorisasi.batch_processing` (started_at /
+    heartbeat_at) agar sweeper S15 tahu kapan batch mulai diproses.
     """
-    row = await fetch_one(
-        """UPDATE transaction.batchupload SET authstatus = 'Q'
-           WHERE batchid = $1 AND COALESCE(authstatus, 'P') IN ('P', 'F')
-           RETURNING batchid""",
-        batch_id,
-    )
-    return row is not None
+    async with get_pool().acquire() as conn:
+        async with conn.transaction():
+            row = await conn.fetchrow(
+                """UPDATE transaction.batchupload SET authstatus = 'Q'
+                   WHERE batchid = $1 AND COALESCE(authstatus, 'P') IN ('P', 'F')
+                   RETURNING batchid""",
+                batch_id,
+            )
+            if row is None:
+                return False
+            await conn.execute(
+                """INSERT INTO otorisasi.batch_processing (batchid, started_at, heartbeat_at, error)
+                   VALUES ($1, NOW(), NOW(), NULL)
+                   ON CONFLICT (batchid) DO UPDATE
+                   SET started_at = NOW(), heartbeat_at = NOW(), error = NULL""",
+                batch_id,
+            )
+            return True
 
 
-async def set_batch_failed(batch_id: int) -> None:
-    """Set authstatus='F' (failed) jika background task gagal."""
-    await execute(
-        "UPDATE transaction.batchupload SET authstatus = 'F' WHERE batchid = $1",
+async def set_batch_failed(batch_id: int, error: str | None = None) -> None:
+    """Set authstatus='F' (failed) jika background task gagal (+ simpan pesan)."""
+    async with get_pool().acquire() as conn:
+        async with conn.transaction():
+            await conn.execute(
+                "UPDATE transaction.batchupload SET authstatus = 'F' WHERE batchid = $1",
+                batch_id,
+            )
+            await conn.execute(
+                """INSERT INTO otorisasi.batch_processing (batchid, error)
+                   VALUES ($1, $2)
+                   ON CONFLICT (batchid) DO UPDATE SET error = EXCLUDED.error""",
+                batch_id, (error or 'Proses otorisasi batch gagal')[:500],
+            )
+
+
+async def lock_batch_for_item(conn, batch_id: int) -> bool:
+    """Dipanggil di dalam transaksi per item: kunci header batch, pastikan masih 'Q'
+    (belum ditandai 'F' oleh sweeper), lalu perbarui heartbeat. False → hentikan."""
+    row = await conn.fetchrow(
+        """SELECT authstatus FROM transaction.batchupload
+           WHERE batchid = $1 FOR UPDATE""",
         batch_id,
     )
+    if row is None or row['authstatus'] != 'Q':
+        return False
+    await conn.execute(
+        """INSERT INTO otorisasi.batch_processing (batchid) VALUES ($1)
+           ON CONFLICT (batchid) DO UPDATE SET heartbeat_at = NOW()""",
+        batch_id,
+    )
+    return True
+
+
+async def sweep_stale_batches(older_than_minutes: int, error_msg: str) -> list[int]:
+    """S15: batch 'Q' tanpa heartbeat > N menit → 'F' + pesan.
+
+    Batch 'Q' yang belum punya baris pelacak (diklaim sebelum migrasi 006) diberi
+    baris baru dengan heartbeat = NOW(), sehingga baru ditandai gagal N menit kemudian.
+    Batch yang masih berjalan memperbarui heartbeat tiap item, jadi tidak tersentuh.
+    """
+    async with get_pool().acquire() as conn:
+        async with conn.transaction():
+            await conn.execute(
+                """INSERT INTO otorisasi.batch_processing (batchid)
+                   SELECT b.batchid FROM transaction.batchupload b
+                   WHERE b.authstatus = 'Q'
+                   ON CONFLICT (batchid) DO NOTHING""",
+            )
+            rows = await conn.fetch(
+                """UPDATE transaction.batchupload b
+                   SET authstatus = 'F'
+                   FROM otorisasi.batch_processing bp
+                   WHERE bp.batchid = b.batchid
+                     AND b.authstatus = 'Q'
+                     AND bp.heartbeat_at < NOW() - make_interval(mins => $1)
+                   RETURNING b.batchid""",
+                older_than_minutes,
+            )
+            ids = [int(r['batchid']) for r in rows]
+            if ids:
+                await conn.execute(
+                    """UPDATE otorisasi.batch_processing SET error = $2
+                       WHERE batchid = ANY(CAST($1 AS INTEGER[]))""",
+                    ids, error_msg[:500],
+                )
+    return ids
 
 
 async def get_batch_items(batch_id: int) -> list[dict]:

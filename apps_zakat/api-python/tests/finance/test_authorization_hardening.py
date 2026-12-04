@@ -64,6 +64,13 @@ class FakeDB:
         self.logs.append((sid, level, who, status))
         return len(self.logs)
 
+    async def has_approved_in_current_round_tx(self, conn, sid, who):
+        norm = (who or '').strip().upper()
+        return any(
+            l[0] == sid and l[3] == 'APPROVED' and (l[2] or '').strip().upper() == norm
+            for l in self.logs
+        )
+
     async def transition_status(self, conn, sid, frm, to, *, clear_dispatch_error=False):
         r = self.rows.get(sid)
         if r and r['status'] == frm:
@@ -86,6 +93,7 @@ class FakeDB:
             patch(f'{SVC}.repo.transaction', self.transaction),
             patch(f'{SVC}.repo.lock_submission', self.lock_submission),
             patch(f'{SVC}.repo.insert_approval_log_tx', self.insert_approval_log_tx),
+            patch(f'{SVC}.repo.has_approved_in_current_round_tx', self.has_approved_in_current_round_tx),
             patch(f'{SVC}.repo.transition_status', self.transition_status),
             patch(f'{SVC}.repo.authorize_tx', self.authorize_tx),
             patch(f'{SVC}.repo.advance_level_tx', self.advance_level_tx),
@@ -97,7 +105,7 @@ def _sub(**kw) -> dict:
         'id': 1, 'status': 'PENDING', 'level_current': 1, 'level_required': 1,
         'entity_type': 'penghimpunan', 'submitted_by': 'RAIS', 'branch_code': '001',
         'payload': {'items': [{'amount': 1000}]}, 'result_entity_id': None,
-        'dispatch_error': None,
+        'dispatch_error': None, 'dispatch_started_at': None, 'dispatched_at': None,
     }
     base.update(kw)
     return base
@@ -219,7 +227,7 @@ def _limit_patches(limit: float, sub_id: int = 50):
         patch(f'{SVC}.repo.get_user_limit', AsyncMock(return_value=limit)),
         patch(f'{SVC}.repo.create_submission', AsyncMock(return_value=sub_id)),
         patch(f'{SVC}.repo.submit_submission', AsyncMock()),
-        patch(f'{SVC}.repo.claim_status', AsyncMock(return_value=True)),
+        patch(f'{SVC}.repo.claim_for_bypass_dispatch', AsyncMock(return_value=True)),
         patch(f'{SVC}.repo.insert_approval_log', AsyncMock(return_value=1)),
         patch(f'{SVC}.repo.finalize_authorized', AsyncMock(return_value=True)),
     ]
@@ -285,7 +293,7 @@ async def test_bypass_claim_lost_does_not_dispatch():
         for p in ps:
             p.start()
         try:
-            with patch(f'{SVC}.repo.claim_status', AsyncMock(return_value=False)):
+            with patch(f'{SVC}.repo.claim_for_bypass_dispatch', AsyncMock(return_value=False)):
                 with pytest.raises(HTTPException) as exc:
                     await service.save_and_submit(
                         'penyaluran', 'keuangan', {'items': [{'amount': 1}]}, 'RAIS', '001',
@@ -325,6 +333,7 @@ async def test_execute_dispatch_skips_dispatcher_when_result_exists():
 async def test_execute_dispatch_failure_reverts_to_pending():
     revert = AsyncMock(return_value=True)
     with patch(f'{SVC}.repo.get_submission', AsyncMock(return_value=_sub(status='PROCESSING'))), \
+         patch(f'{SVC}.repo.claim_dispatch', AsyncMock(return_value=True)), \
          patch(f'{SVC}.repo.revert_processing', revert), \
          patch.dict(f'{SVC}._DISPATCHERS', {'penghimpunan': AsyncMock(side_effect=RuntimeError('boom'))}):
         await service.execute_dispatch(1, 'penghimpunan', {}, 'RAIS', '001')
@@ -337,6 +346,7 @@ async def test_finalize_failure_after_dispatch_never_reverts_to_pending():
     mark = AsyncMock()
     finalize = AsyncMock(side_effect=ConnectionError('db down'))
     with patch(f'{SVC}.repo.get_submission', AsyncMock(return_value=_sub(status='PROCESSING'))), \
+         patch(f'{SVC}.repo.claim_dispatch', AsyncMock(return_value=True)), \
          patch(f'{SVC}.repo.finalize_authorized', finalize), \
          patch(f'{SVC}.repo.revert_processing', revert), \
          patch(f'{SVC}.repo.mark_dispatched_unfinalized', mark), \
@@ -354,14 +364,15 @@ async def test_finalize_failure_after_dispatch_never_reverts_to_pending():
 
 @pytest.mark.asyncio
 async def test_sweeper_resets_stale_processing():
-    sweep = AsyncMock(return_value={'finalized': [3], 'reset': [1, 2]})
+    sweep = AsyncMock(return_value={'finalized': [3], 'reset': [1, 2], 'manual': [4]})
     with patch(f'{SVC}.repo.sweep_stale_processing', sweep):
         result = await service.sweep_stale_processing()
-    assert result == {'finalized': [3], 'reset': [1, 2]}
-    minutes, marker, msg = sweep.await_args.args
+    assert result == {'finalized': [3], 'reset': [1, 2], 'manual': [4]}
+    minutes, marker, msg, manual_msg = sweep.await_args.args
     assert minutes == service.STALE_PROCESSING_MINUTES == 15
     assert marker == service.DISPATCHED_MARKER
     assert 'Reset otomatis' in msg
+    assert manual_msg.startswith(service.MANUAL_CHECK_MARKER)
 
 
 def test_sweeper_sql_only_touches_stale_processing():
@@ -369,8 +380,8 @@ def test_sweeper_sql_only_touches_stale_processing():
     import inspect
     from app.modules.finance.monitoring.authorization import repo
     src = inspect.getsource(repo.sweep_stale_processing)
-    assert src.count("WHERE status = 'PROCESSING'") == 2
-    assert src.count('make_interval(mins => $1)') == 2
+    assert src.count("WHERE status = 'PROCESSING'") == 3
+    assert src.count('make_interval(mins => $1)') == 3
     assert 'result_entity_id IS NOT NULL' in src
     # finalisasi harus dijalankan SEBELUM reset agar baris tersebut tidak ikut di-reset
     assert src.index("SET status = 'AUTHORIZED'") < src.index("SET status = 'PENDING'")
