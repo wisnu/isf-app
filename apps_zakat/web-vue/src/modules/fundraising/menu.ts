@@ -1,4 +1,4 @@
-import { Inbox, BookOpen, FileDown } from 'lucide-vue-next'
+import { Inbox, BookOpen, FileDown, Settings2 } from 'lucide-vue-next'
 import type { DomainConfig } from '@/shared/constants/domains'
 
 export const fundraisingMenu: DomainConfig = {
@@ -27,6 +27,16 @@ export const fundraisingMenu: DomainConfig = {
       items: [
         { label: 'Export Donasi HC Batch', to: '/fundraising/report/export-collection-website-hc-batch', menu_key: 'fundraising.report.export-penghimpunan-website-hc-batch' },
         { label: 'Export Donasi Website (Baru)', to: '/fundraising/report/export-collection-website-new', menu_key: 'fundraising.report.export-penghimpunan-website-new' },
+      ],
+    },
+    // [FUND-MIGRATION 007] grup Parameter (grup fund lain: tambahkan item ke grup ini, jangan buat grup ganda)
+    {
+      id: 'parameter',
+      label: 'Parameter',
+      icon: Settings2,
+      items: [
+        { label: 'Kantor Wilayah Bank Mandiri', to: '/fundraising/parameter/work-area', menu_key: 'fundraising.parameter.work-area' },
+        { label: 'Bidang Pekerjaan Donatur', to: '/fundraising/parameter/field-of-work', menu_key: 'fundraising.parameter.field-of-work' },
       ],
     },
   ],

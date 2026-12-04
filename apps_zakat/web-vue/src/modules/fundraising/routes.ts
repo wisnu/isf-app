@@ -78,6 +78,19 @@ export const fundraisingRoutes: RouteRecordRaw[] = [
     component: () => import('@/modules/fundraising/views/reports/ExportPenghimpunanWebsiteNewPage.vue'),
     meta: { domain: 'fundraising', menu_key: 'fundraising.report.export-penghimpunan-website-new' },
   },
+  // ── [FUND-MIGRATION 007] Parameter master ───────────────────────────
+  {
+    path: '/fundraising/parameter/work-area',
+    name: 'fundraising-parameter-work-area',
+    component: () => import('@/modules/fundraising/views/parameter/WorkAreaView.vue'),
+    meta: { domain: 'fundraising', menu_key: 'fundraising.parameter.work-area' },
+  },
+  {
+    path: '/fundraising/parameter/field-of-work',
+    name: 'fundraising-parameter-field-of-work',
+    component: () => import('@/modules/fundraising/views/parameter/FieldOfWorkView.vue'),
+    meta: { domain: 'fundraising', menu_key: 'fundraising.parameter.field-of-work' },
+  },
   // Path lama (Indonesia) → redirect agar bookmark tidak rusak.
   { path: '/fundraising/report/export-penghimpunan-website-hc-batch', redirect: { name: 'fundraising-report-export-hc-batch' } },
   { path: '/fundraising/report/export-penghimpunan-website-new', redirect: { name: 'fundraising-report-export-website-new' } },
