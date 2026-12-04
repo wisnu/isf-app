@@ -164,6 +164,7 @@ Scope: `apps_zakat/api-python/app/modules/finance/monitoring/authorization/`, `.
         dispatcher & posting piutang). Jalur sistem sah yang tersisa: `'SYSTEM_AUTO'` eksplisit di approval log
         auto-otorisasi (`authorization/service.py`); sweeper tidak menulis identitas user.
       → `testing/_internal-token.sh` di-source 12 script E2E yang curl langsung ke :8000/:8010.
+      → commit `82c90c4` (branch `fix/fase5-internal-auth`).
 - [ ] **S8** Exception handler global di api-python, report-api, BFF: log detail di server (dengan
       `request_id`), kirim pesan generik ke client. Ganti 157 `str(e)`. Tambah handler
       `RequestValidationError` → `VALIDATION_ERROR` dengan envelope standar.
