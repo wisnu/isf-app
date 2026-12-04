@@ -55,6 +55,9 @@ def _register_defaults() -> None:
     # Pengeluaran Amil (CO) dispatcher
     from app.modules.finance.transaction.amil_expense import service as amil_expense_service
     register_dispatcher('amil_expense', amil_expense_service.create_from_payload)
+    # Import anggaran dari Excel (TRANS036) — all-or-nothing via budget.import_budgets
+    from app.modules.finance.budget import service as budget_service
+    register_dispatcher('budget_import', budget_service.import_from_payload)
     # coa, kas dispatcher ditambahkan saat modul master tersedia
 
 
@@ -357,6 +360,8 @@ ENTITY_AMOUNT_EXTRACTOR: dict[str, Callable[[dict], float | None]] = {
     'piutang':      _top_level_amount,
     # Upload ZIS Multi Bank: hitung ulang dari rows[*].amount (jangan percaya total_amount)
     'zis_multi_bank_upload': lambda p: _sum_items_amount({'items': p.get('rows')}),
+    # Import anggaran: Σ rows[*].amount (jangan percaya total_amount)
+    'budget_import': lambda p: _sum_items_amount({'items': p.get('rows')}),
 }
 
 
