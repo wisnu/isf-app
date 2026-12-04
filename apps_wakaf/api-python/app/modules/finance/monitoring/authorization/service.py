@@ -1,0 +1,446 @@
+from __future__ import annotations
+import asyncio
+import contextlib
+import logging
+from typing import Callable
+from fastapi import HTTPException
+from . import repo
+from app.shared.errors import safe_error
+
+logger = logging.getLogger(__name__)
+
+# ── Registry (core generik: TIDAK mengimpor modul entity apa pun) ─────────────
+# Diisi oleh `registry.register_defaults()` saat startup.
+
+# entity_type → async fn(payload, user_id, branch_code) → int | None
+_DISPATCHERS: dict = {}
+# entity_type → async fn(payload, branch_code) → dict (payload ternormalisasi; raise
+# HTTPException 422/409 bila tidak valid). Dipanggil SEBELUM guard/insert.
+_VALIDATORS: dict = {}
+# entity_type → fn(payload, branch_code, exclude_submission_id) → async context manager.
+# Entity ber-guard (satu perubahan tertunda per objek) TIDAK PERNAH bypass limit.
+_SUBMIT_GUARDS: dict = {}
+
+
+def register_dispatcher(entity_type: str, fn) -> None:
+    _DISPATCHERS[entity_type] = fn
+
+
+def register_validator(entity_type: str, fn) -> None:
+    _VALIDATORS[entity_type] = fn
+
+
+def register_submit_guard(entity_type: str, fn) -> None:
+    _SUBMIT_GUARDS[entity_type] = fn
+
+
+def _submit_guard(
+    entity_type: str, payload: dict, branch_code: str, exclude_submission_id: int | None = None,
+):
+    fn = _SUBMIT_GUARDS.get(entity_type)
+    if fn is None:
+        return contextlib.nullcontext()
+    return fn(payload, branch_code, exclude_submission_id)
+
+
+async def _validate_payload(entity_type: str, payload: dict, branch_code: str) -> dict:
+    """Jalankan validator entity (bila ada). Payload hasil validator yang disimpan/dipakai."""
+    fn = _VALIDATORS.get(entity_type)
+    if fn is None:
+        return payload
+    return await fn(payload, branch_code)
+
+
+async def _require_config_and_dispatcher(entity_type: str) -> None:
+    """Fail-closed: entity_config wajib ada DAN dispatcher terdaftar."""
+    config = await repo.get_entity_config(entity_type)
+    if not config:
+        raise HTTPException(400, f"entity_type '{entity_type}' tidak dikenal")
+    if entity_type not in _DISPATCHERS:
+        raise HTTPException(400, f"entity_type '{entity_type}' belum didukung")
+
+
+async def save_draft(
+    entity_type: str, module: str, payload: dict,
+    user_id: str, branch_code: str,
+) -> dict:
+    await _require_config_and_dispatcher(entity_type)
+    payload = await _validate_payload(entity_type, payload, branch_code)
+    submission_id = await repo.create_submission(
+        entity_type, module, branch_code, payload, user_id,
+    )
+    return {'id': submission_id, 'status': 'DRAFT'}
+
+
+async def submit_for_auth(submission_id: int, user_id: str) -> dict:
+    sub = await repo.get_submission(submission_id)
+    if not sub:
+        raise HTTPException(404, 'Submission tidak ditemukan')
+    if sub['submitted_by'] != user_id:
+        raise HTTPException(403, 'Bukan submission Anda')
+    if sub['status'] not in ('DRAFT', 'REJECTED'):
+        raise HTTPException(400, f"Status '{sub['status']}' tidak bisa disubmit")
+    async with _submit_guard(
+        sub['entity_type'], sub.get('payload') or {}, sub['branch_code'], submission_id,
+    ):
+        if not await repo.submit_submission(submission_id):
+            raise HTTPException(409, 'Status submission sudah berubah')
+    return {'id': submission_id, 'status': 'PENDING'}
+
+
+def _norm_user(u: str | None) -> str:
+    return (u or '').strip().upper()
+
+
+async def start_approve(
+    submission_id: int,
+    authorizer_id: str,
+    branch_access: str = 'single',
+    notes: str | None = None,
+) -> dict:
+    """Validate, log approval, set PROCESSING jika dispatcher ada. Returns dict dengan 'needs_dispatch' flag.
+    Tidak memanggil dispatcher — caller (router) yang menjadwalkan BackgroundTask.
+
+    Seluruh keputusan dijalankan dalam SATU transaksi dengan SELECT ... FOR UPDATE,
+    dan transisi status memakai UPDATE bersyarat (WHERE status='PENDING'), sehingga
+    approve ganda/bersamaan hanya meloloskan satu request (yang lain → 409).
+    """
+    async with repo.transaction() as conn:
+        sub = await repo.lock_submission(conn, submission_id)
+        if not sub:
+            raise HTTPException(404, 'Submission tidak ditemukan')
+        if sub['status'] != 'PENDING':
+            raise HTTPException(409, f"Submission sudah diproses (status '{sub['status']}')")
+        if _norm_user(sub.get('submitted_by')) == _norm_user(authorizer_id):
+            raise HTTPException(403, 'Pembuat submission tidak boleh mengotorisasi submission sendiri')
+        if sub.get('dispatched_at') is not None:
+            raise HTTPException(409, 'Submission sudah pernah didispatch')
+        # S3: satu orang hanya boleh menyetujui satu level per putaran submit.
+        if await repo.has_approved_in_current_round_tx(conn, submission_id, authorizer_id):
+            raise HTTPException(
+                403, 'Anda sudah menyetujui level sebelumnya pada submission ini',
+            )
+
+        level = int(sub.get('level_current') or 1)
+        level_required = int(sub.get('level_required') or 1)
+
+        await repo.insert_approval_log_tx(conn, submission_id, level, authorizer_id, 'APPROVED', notes)
+
+        if level >= level_required:
+            dispatcher = _DISPATCHERS.get(sub['entity_type'])
+            if dispatcher:
+                if not await repo.transition_status(
+                    conn, submission_id, 'PENDING', 'PROCESSING', clear_dispatch_error=True,
+                ):
+                    raise HTTPException(409, 'Submission sudah diproses')
+                return {
+                    'id': submission_id,
+                    'status': 'PROCESSING',
+                    'needs_dispatch': True,
+                    'entity_type': sub['entity_type'],
+                    'payload': dict(sub['payload']),
+                    'submitted_by': sub['submitted_by'],
+                    'branch_code': sub['branch_code'],
+                }
+            if not await repo.authorize_tx(conn, submission_id, 'PENDING'):
+                raise HTTPException(409, 'Submission sudah diproses')
+            return {'id': submission_id, 'status': 'AUTHORIZED', 'needs_dispatch': False}
+
+        if not await repo.advance_level_tx(conn, submission_id, level):
+            raise HTTPException(409, 'Submission sudah diproses')
+        return {'id': submission_id, 'status': 'PENDING', 'needs_dispatch': False, 'level_current': level + 1}
+
+
+# Penanda di dispatch_error: dispatcher SUDAH sukses (transaksi tercatat) tetapi
+# finalisasi AUTHORIZED gagal. Sweeper menyelesaikannya → AUTHORIZED, bukan PENDING.
+DISPATCHED_MARKER = 'DISPATCHED_OK'
+_FINALIZE_ATTEMPTS = 3
+_FINALIZE_RETRY_DELAY_S = 0.5
+
+
+async def _finalize_after_dispatch(submission_id: int, result_entity_id: int | None) -> None:
+    """Dispatcher sudah sukses → WAJIB berakhir AUTHORIZED, jangan pernah kembali ke
+    PENDING (itu membuka approve ulang → posting ganda). Coba ulang beberapa kali;
+    jika tetap gagal, tandai agar sweeper yang menyelesaikan."""
+    last_exc: Exception | None = None
+    for attempt in range(_FINALIZE_ATTEMPTS):
+        try:
+            if await repo.finalize_authorized(submission_id, result_entity_id):
+                return
+            # 0 row: status bukan PROCESSING/PENDING (mis. sudah AUTHORIZED) — selesai.
+            logger.warning('finalize submission %s: tidak ada baris PROCESSING/PENDING', submission_id)
+            return
+        except Exception as exc:  # noqa: BLE001
+            last_exc = exc
+            if attempt + 1 < _FINALIZE_ATTEMPTS:
+                await asyncio.sleep(_FINALIZE_RETRY_DELAY_S)
+    # M7: jangan bocorkan pesan exception mentah ke dispatch_error (terlihat di UI);
+    # detail lengkap sudah di-log lewat logger.exception di atas.
+    exc_name = type(last_exc).__name__ if last_exc is not None else 'Error'
+    logger.error('submission %s: finalisasi gagal setelah dispatch sukses: %r', submission_id, last_exc)
+    msg = f'{DISPATCHED_MARKER}: transaksi tercatat (id={result_entity_id}), finalisasi gagal: {exc_name}'
+    try:
+        await repo.mark_dispatched_unfinalized(submission_id, result_entity_id, msg)
+    except Exception:  # noqa: BLE001
+        logger.exception('submission %s: dispatch sukses tapi status tidak bisa dicatat', submission_id)
+
+
+async def execute_dispatch(
+    submission_id: int,
+    entity_type: str,
+    payload: dict,
+    submitted_by: str,
+    branch_code: str,
+) -> None:
+    """Background task: panggil dispatcher → AUTHORIZED. Jika dispatcher gagal → PENDING + catat error.
+
+    Idempoten (S14):
+    - dilewati jika submission tidak lagi PROCESSING;
+    - sudah terbukti didispatch (dispatched_at / result_entity_id / penanda) → hanya difinalisasi;
+    - dispatch_started_at sudah terisi (run lain sedang/pernah berjalan, hasil tak diketahui)
+      → TIDAK dijalankan ulang;
+    - dispatcher hanya dipanggil setelah klaim atomik `claim_dispatch` berhasil.
+    """
+    sub = await repo.get_submission(submission_id)
+    if not sub or sub.get('status') != 'PROCESSING':
+        logger.warning('execute_dispatch: submission %s bukan PROCESSING — dilewati', submission_id)
+        return
+    if (
+        sub.get('dispatched_at') is not None
+        or sub.get('result_entity_id') is not None
+        or (sub.get('dispatch_error') or '').startswith(DISPATCHED_MARKER)
+    ):
+        await _finalize_after_dispatch(submission_id, sub.get('result_entity_id'))
+        return
+    if sub.get('dispatch_started_at') is not None:
+        logger.warning('execute_dispatch: submission %s sudah pernah dimulai — tidak diulang', submission_id)
+        return
+    if not await repo.claim_dispatch(submission_id):
+        logger.warning('execute_dispatch: klaim dispatch submission %s gagal — dilewati', submission_id)
+        return
+
+    try:
+        dispatcher = _DISPATCHERS[entity_type]
+        result_entity_id = await dispatcher(
+            payload=payload,
+            user_id=submitted_by,
+            branch_code=branch_code,
+        )
+    except Exception as exc:  # noqa: BLE001
+        await repo.revert_processing(submission_id, 'PENDING', safe_error(exc)[:500])
+        return
+    await _finalize_after_dispatch(submission_id, result_entity_id)
+
+
+async def reject(submission_id: int, authorizer_id: str, notes: str) -> dict:
+    async with repo.transaction() as conn:
+        sub = await repo.lock_submission(conn, submission_id)
+        if not sub:
+            raise HTTPException(404, 'Submission tidak ditemukan')
+        if sub['status'] != 'PENDING':
+            raise HTTPException(409, f"Submission sudah diproses (status '{sub['status']}')")
+        await repo.insert_approval_log_tx(
+            conn, submission_id, sub['level_current'], authorizer_id, 'REJECTED', notes,
+        )
+        if not await repo.transition_status(conn, submission_id, 'PENDING', 'REJECTED'):
+            raise HTTPException(409, 'Submission sudah diproses')
+    return {'id': submission_id, 'status': 'REJECTED'}
+
+
+def _dedupe(ids: list[int]) -> list[int]:
+    return list(dict.fromkeys(ids))
+
+
+async def bulk_approve(ids: list[int], authorizer_id: str, branch_access: str) -> list[dict]:
+    """Returns list of start_approve results. Router menjadwalkan BackgroundTask untuk setiap needs_dispatch=True."""
+    results = []
+    for sid in _dedupe(ids):
+        try:
+            results.append(await start_approve(sid, authorizer_id, branch_access))
+        except HTTPException as e:
+            results.append({'id': sid, 'error': e.detail, 'needs_dispatch': False})
+    return results
+
+
+async def bulk_reject(ids: list[int], authorizer_id: str, notes: str) -> list[dict]:
+    results = []
+    for sid in _dedupe(ids):
+        try:
+            results.append(await reject(sid, authorizer_id, notes))
+        except HTTPException as e:
+            results.append({'id': sid, 'error': e.detail})
+    return results
+
+
+# ── Sweeper: PROCESSING macet ────────────────────────────────────────────────
+STALE_PROCESSING_MINUTES = 15
+SWEEP_INTERVAL_SECONDS = 300
+
+
+MANUAL_CHECK_MARKER = 'PERLU_CEK_MANUAL'
+
+
+async def sweep_stale_processing(older_than_minutes: int = STALE_PROCESSING_MINUTES) -> dict:
+    """PROCESSING yang macet (> N menit): sudah didispatch → AUTHORIZED; dispatcher belum
+    pernah dimulai → PENDING + dispatch_error; dispatcher dimulai tanpa bukti selesai →
+    tetap PROCESSING + penanda cek manual (tidak pernah di-reset, S14)."""
+    result = await repo.sweep_stale_processing(
+        older_than_minutes,
+        DISPATCHED_MARKER,
+        f'Reset otomatis: PROCESSING > {older_than_minutes} menit (dispatcher tidak selesai)',
+        f'{MANUAL_CHECK_MARKER}: dispatcher dimulai tetapi tidak tercatat selesai '
+        f'(> {older_than_minutes} menit). Periksa apakah transaksi sudah terposting.',
+    )
+    if result['finalized'] or result['reset'] or result.get('manual'):
+        logger.warning(
+            'otorisasi sweeper: finalized=%s reset=%s manual=%s',
+            result['finalized'], result['reset'], result.get('manual'),
+        )
+    return result
+
+
+async def run_sweeper_forever(interval_seconds: int = SWEEP_INTERVAL_SECONDS) -> None:
+    """Loop periodik ringan (dijalankan sebagai asyncio task di lifespan)."""
+    while True:
+        try:
+            await sweep_stale_processing()
+        except asyncio.CancelledError:
+            raise
+        except Exception:  # noqa: BLE001
+            logger.exception('otorisasi sweeper gagal')
+        await asyncio.sleep(interval_seconds)
+
+
+# entity_type → kode transaksi limit. Kosong untuk wakaf (master data tanpa limit → selalu PENDING).
+ENTITY_TRANSACTION_CODE: dict[str, str] = {}
+
+
+def _sum_items_amount(payload: dict) -> float | None:
+    """Σ items[*].amount. None jika tidak ada items / ada amount tak valid atau negatif."""
+    items = payload.get('items')
+    if not isinstance(items, list) or not items:
+        return None
+    total = 0.0
+    for it in items:
+        if not isinstance(it, dict) or it.get('amount') is None:
+            return None
+        try:
+            v = float(it['amount'])
+        except (TypeError, ValueError):
+            return None
+        if v != v or v < 0:  # NaN / negatif
+            return None
+        total += v
+    return total
+
+
+# Registry: entity_type → fn(payload) → total nominal (float) atau None jika tak bisa
+# dihitung. Entity yang tidak terdaftar memakai _sum_items_amount. None/0 → fail-closed
+# (submission tetap PENDING, tidak pernah auto-AUTHORIZED).
+ENTITY_AMOUNT_EXTRACTOR: dict[str, Callable[[dict], float | None]] = {}
+
+
+def register_amount_extractor(entity_type: str, fn: Callable[[dict], float | None]) -> None:
+    ENTITY_AMOUNT_EXTRACTOR[entity_type] = fn
+
+
+def compute_total_amount(entity_type: str, payload: dict) -> float | None:
+    fn = ENTITY_AMOUNT_EXTRACTOR.get(entity_type, _sum_items_amount)
+    try:
+        return fn(payload if isinstance(payload, dict) else {})
+    except Exception:  # noqa: BLE001 — extractor rusak → fail-closed
+        return None
+
+
+async def get_user_limit_for_entity(user_id: str, entity_type: str) -> float:
+    """Return nilai_limit user untuk entity_type. 0.0 jika tidak ada mapping atau belum diset."""
+    tx_code = ENTITY_TRANSACTION_CODE.get(entity_type)
+    if not tx_code:
+        return 0.0
+    return await repo.get_user_limit(user_id, tx_code)
+
+
+async def _decide_and_finalize(
+    sub_id: int, entity_type: str, payload: dict,
+    user_id: str, branch_code: str, nilai_limit: float,
+) -> dict:
+    """Cek limit, dispatch atau set PENDING. Dipanggil dari save_and_submit dan update_and_submit."""
+    total = compute_total_amount(entity_type, payload)
+    # Fail-closed: total tak bisa dihitung (None) atau ≤ 0 → tidak boleh bypass.
+    # Entity ber-guard tidak pernah bypass: dispatcher-nya mengunci baris yang sedang
+    # dikunci guard submit (koneksi lain) → akan saling menunggu.
+    bypassed = (
+        nilai_limit > 0 and total is not None and 0 < total <= nilai_limit
+        and entity_type not in _SUBMIT_GUARDS
+    )
+
+    if bypassed:
+        # Klaim DRAFT → PROCESSING (+ dispatch_started_at) secara atomik agar dua submit
+        # bersamaan tidak menjalankan dispatcher dua kali (S14).
+        if not await repo.claim_for_bypass_dispatch(sub_id, 'DRAFT'):
+            raise HTTPException(409, 'Submission sudah diproses')
+        dispatcher = _DISPATCHERS.get(entity_type)
+        result_entity_id = None
+        if dispatcher:
+            try:
+                result_entity_id = await dispatcher(
+                    payload=dict(payload), user_id=user_id, branch_code=branch_code,
+                )
+            except Exception:
+                await repo.revert_processing(sub_id, 'DRAFT', None)
+                raise
+        await repo.insert_approval_log(sub_id, 0, 'SYSTEM_AUTO', 'APPROVED', 'Dalam limit')
+        await _finalize_after_dispatch(sub_id, result_entity_id)
+        return {
+            'submission_id': sub_id,
+            'status': 'AUTHORIZED',
+            'transaction_id': result_entity_id,
+            'bypassed_auth': True,
+        }
+    else:
+        await repo.submit_submission(sub_id)
+        return {
+            'submission_id': sub_id,
+            'status': 'PENDING',
+            'transaction_id': None,
+            'bypassed_auth': False,
+        }
+
+
+async def save_and_submit(
+    entity_type: str, module: str, payload: dict,
+    user_id: str, branch_code: str,
+) -> dict:
+    """Buat submission baru + cek limit + dispatch atau set PENDING."""
+    await _require_config_and_dispatcher(entity_type)
+    payload = await _validate_payload(entity_type, payload, branch_code)
+
+    nilai_limit = await get_user_limit_for_entity(user_id, entity_type)
+    async with _submit_guard(entity_type, payload, branch_code):
+        sub_id = await repo.create_submission(entity_type, module, branch_code, payload, user_id)
+        return await _decide_and_finalize(sub_id, entity_type, payload, user_id, branch_code, nilai_limit)
+
+
+async def update_and_submit(
+    submission_id: int, payload: dict, user_id: str,
+) -> dict:
+    """Update payload submission REJECTED milik sendiri + cek limit + dispatch atau set PENDING."""
+    sub = await repo.get_submission(submission_id)
+    if not sub:
+        raise HTTPException(404, 'Submission tidak ditemukan')
+    if sub['submitted_by'] != user_id:
+        raise HTTPException(403, 'Bukan submission Anda')
+    if sub['status'] != 'REJECTED':
+        raise HTTPException(400, f"Hanya submission REJECTED yang bisa di-update. Status saat ini: '{sub['status']}'")
+
+    entity_type = sub['entity_type']
+    branch_code = sub['branch_code']
+    await _require_config_and_dispatcher(entity_type)
+    payload = await _validate_payload(entity_type, payload, branch_code)
+    nilai_limit = await get_user_limit_for_entity(user_id, entity_type)
+    async with _submit_guard(entity_type, payload, branch_code, submission_id):
+        if not await repo.update_payload_if_status(submission_id, payload, 'REJECTED', sub['submitted_by']):
+            raise HTTPException(409, 'Submission sudah diproses')
+        return await _decide_and_finalize(
+            submission_id, entity_type, payload, user_id, branch_code, nilai_limit,
+        )
