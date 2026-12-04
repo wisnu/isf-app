@@ -13,7 +13,7 @@ from app.modules.finance.master.bank.schema import (
     Pagination,
     ProductLookupItem,
 )
-from app.shared.db import execute, fetch_all, fetch_one
+from app.shared.db import execute, fetch_all, fetch_one, transaction
 from app.shared.scope import add_branch_filter
 
 
@@ -274,116 +274,126 @@ def _parse_date(val: str | None) -> date | None:
 
 
 async def create_from_payload(payload: dict, user_id: str, branch_code: str) -> str:
-    action = payload.get("action", "create")
+    # Satu transaksi: financialaccount + cashaccount masuk/berubah/terhapus bersama atau tidak sama sekali.
+    async with transaction() as conn:
+        action = payload.get("action", "create")
 
-    if action == "create":
-        seq_row = await fetch_one("SELECT nextval('seq_bankcash') AS seq")
-        seq_num = int((seq_row or {}).get("seq", 0))
-        account_no = f"BANK{seq_num:04d}"
+        if action == "create":
+            seq_row = await fetch_one("SELECT nextval('seq_bankcash') AS seq", conn=conn)
+            seq_num = int((seq_row or {}).get("seq", 0))
+            account_no = f"BANK{seq_num:04d}"
 
-        bank_row = await fetch_one(
-            "SELECT bankshortname FROM transaction.bank WHERE bankcode = $1",
-            payload.get("bank_code", ""),
-        )
-        bank_name = (bank_row or {}).get("bankshortname") or payload.get("bank_code", "")
+            bank_row = await fetch_one(
+                "SELECT bankshortname FROM transaction.bank WHERE bankcode = $1",
+                payload.get("bank_code", ""),
+                conn=conn,
+            )
+            bank_name = (bank_row or {}).get("bankshortname") or payload.get("bank_code", "")
 
-        is_amil = "T" if payload.get("is_amil_account") else "F"
+            is_amil = "T" if payload.get("is_amil_account") else "F"
 
-        await execute(
-            """
-            INSERT INTO transaction.financialaccount
-                (accountno, accountname, branchcode, currencycode,
-                 financialaccounttype, status, balance, openingdate)
-            VALUES ($1, $2, $3, $4, 'C', 'A', 0, $5)
-            """,
-            account_no,
-            payload.get("account_name", ""),
-            payload.get("branch_code", branch_code),
-            payload.get("currency_code", "IDR"),
-            _parse_date(payload.get("opening_date")),
-        )
+            await execute(
+                """
+                INSERT INTO transaction.financialaccount
+                    (accountno, accountname, branchcode, currencycode,
+                     financialaccounttype, status, balance, openingdate)
+                VALUES ($1, $2, $3, $4, 'C', 'A', 0, $5)
+                """,
+                account_no,
+                payload.get("account_name", ""),
+                payload.get("branch_code", branch_code),
+                payload.get("currency_code", "IDR"),
+                _parse_date(payload.get("opening_date")),
+                conn=conn,
+            )
 
-        await execute(
-            """
-            INSERT INTO transaction.cashaccount
-                (accountno, bankname, bankaccountno, accountcurrency, cashaccounttype,
-                 bankcode, accountinterface, cashcode, productid, isamilaccount, isreconaccount)
-            VALUES ($1, $2, $3, $4, 'A', $5, $6, $7, $8, $9, 'F')
-            """,
-            account_no,
-            bank_name,
-            payload.get("bank_account_no", ""),
-            payload.get("currency_code", "IDR"),
-            payload.get("bank_code", ""),
-            payload.get("account_interface", ""),
-            payload.get("cash_code") or None,
-            payload.get("product_id") or None,
-            is_amil,
-        )
-        return None  # result_entity_id hanya untuk transaksi (integer); bank pakai accountno (varchar)
+            await execute(
+                """
+                INSERT INTO transaction.cashaccount
+                    (accountno, bankname, bankaccountno, accountcurrency, cashaccounttype,
+                     bankcode, accountinterface, cashcode, productid, isamilaccount, isreconaccount)
+                VALUES ($1, $2, $3, $4, 'A', $5, $6, $7, $8, $9, 'F')
+                """,
+                account_no,
+                bank_name,
+                payload.get("bank_account_no", ""),
+                payload.get("currency_code", "IDR"),
+                payload.get("bank_code", ""),
+                payload.get("account_interface", ""),
+                payload.get("cash_code") or None,
+                payload.get("product_id") or None,
+                is_amil,
+                conn=conn,
+            )
+            return None  # result_entity_id hanya untuk transaksi (integer); bank pakai accountno (varchar)
 
-    elif action == "edit":
-        account_no = payload["account_no"]
+        elif action == "edit":
+            account_no = payload["account_no"]
 
-        bank_row = await fetch_one(
-            "SELECT bankshortname FROM transaction.bank WHERE bankcode = $1",
-            payload.get("bank_code", ""),
-        )
-        bank_name = (bank_row or {}).get("bankshortname") or payload.get("bank_code", "")
-        is_amil = "T" if payload.get("is_amil_account") else "F"
+            bank_row = await fetch_one(
+                "SELECT bankshortname FROM transaction.bank WHERE bankcode = $1",
+                payload.get("bank_code", ""),
+                conn=conn,
+            )
+            bank_name = (bank_row or {}).get("bankshortname") or payload.get("bank_code", "")
+            is_amil = "T" if payload.get("is_amil_account") else "F"
 
-        await execute(
-            """
-            UPDATE transaction.financialaccount SET
-                accountname  = $1,
-                branchcode   = $2,
-                currencycode = $3,
-                openingdate  = $4
-            WHERE accountno = $5
-            """,
-            payload.get("account_name", ""),
-            payload.get("branch_code", branch_code),
-            payload.get("currency_code", "IDR"),
-            _parse_date(payload.get("opening_date")),
-            account_no,
-        )
+            await execute(
+                """
+                UPDATE transaction.financialaccount SET
+                    accountname  = $1,
+                    branchcode   = $2,
+                    currencycode = $3,
+                    openingdate  = $4
+                WHERE accountno = $5
+                """,
+                payload.get("account_name", ""),
+                payload.get("branch_code", branch_code),
+                payload.get("currency_code", "IDR"),
+                _parse_date(payload.get("opening_date")),
+                account_no,
+                conn=conn,
+            )
 
-        await execute(
-            """
-            UPDATE transaction.cashaccount SET
-                bankname         = $1,
-                bankaccountno    = $2,
-                accountcurrency  = $3,
-                bankcode         = $4,
-                accountinterface = $5,
-                cashcode         = $6,
-                productid        = $7,
-                isamilaccount    = $8
-            WHERE accountno = $9
-            """,
-            bank_name,
-            payload.get("bank_account_no", ""),
-            payload.get("currency_code", "IDR"),
-            payload.get("bank_code", ""),
-            payload.get("account_interface", ""),
-            payload.get("cash_code") or None,
-            payload.get("product_id") or None,
-            is_amil,
-            account_no,
-        )
-        return None  # edit tidak menghasilkan entity baru
+            await execute(
+                """
+                UPDATE transaction.cashaccount SET
+                    bankname         = $1,
+                    bankaccountno    = $2,
+                    accountcurrency  = $3,
+                    bankcode         = $4,
+                    accountinterface = $5,
+                    cashcode         = $6,
+                    productid        = $7,
+                    isamilaccount    = $8
+                WHERE accountno = $9
+                """,
+                bank_name,
+                payload.get("bank_account_no", ""),
+                payload.get("currency_code", "IDR"),
+                payload.get("bank_code", ""),
+                payload.get("account_interface", ""),
+                payload.get("cash_code") or None,
+                payload.get("product_id") or None,
+                is_amil,
+                account_no,
+                conn=conn,
+            )
+            return None  # edit tidak menghasilkan entity baru
 
-    elif action == "delete":
-        account_no = payload["account_no"]
-        await execute(
-            "DELETE FROM transaction.cashaccount WHERE accountno = $1",
-            account_no,
-        )
-        await execute(
-            "DELETE FROM transaction.financialaccount WHERE accountno = $1",
-            account_no,
-        )
-        return None  # delete tidak menghasilkan entity baru
+        elif action == "delete":
+            account_no = payload["account_no"]
+            await execute(
+                "DELETE FROM transaction.cashaccount WHERE accountno = $1",
+                account_no,
+                conn=conn,
+            )
+            await execute(
+                "DELETE FROM transaction.financialaccount WHERE accountno = $1",
+                account_no,
+                conn=conn,
+            )
+            return None  # delete tidak menghasilkan entity baru
 
-    else:
-        raise ValueError(f"Unknown action: {action}")
+        else:
+            raise ValueError(f"Unknown action: {action}")

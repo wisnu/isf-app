@@ -13,7 +13,7 @@ from app.modules.distribution.realization_memo.schema import (
     ProgramLookupItem,
     UpdateMemoBody,
 )
-from app.shared.db import fetch_all, fetch_one, get_pool
+from app.shared.db import fetch_all, fetch_one, transaction
 
 
 def _parse_date(val) -> str | None:
@@ -240,9 +240,8 @@ async def create_memo(memo_type: str, body: CreateMemoBody, user_input: str | No
         raise ValueError('Memo harus memiliki minimal satu program penyaluran')
 
     total_amount = sum(d.amount for d in body.details)
-    pool = get_pool()
-
-    async with pool.acquire() as conn:
+    # Satu koneksi + satu transaksi: header memo + detail atomik.
+    async with transaction() as conn:
         existing = await conn.fetchrow(
             "SELECT realmemoid FROM program.realizationmemo WHERE realmemonumber = $1",
             body.memo_number,
@@ -303,9 +302,8 @@ async def update_memo(memo_id: int, memo_type: str, body: UpdateMemoBody) -> Non
         raise ValueError('Memo harus memiliki minimal satu program penyaluran')
 
     total_amount = sum(d.amount for d in body.details)
-    pool = get_pool()
-
-    async with pool.acquire() as conn:
+    # Satu koneksi + satu transaksi: header memo + detail atomik.
+    async with transaction() as conn:
         existing = await conn.fetchrow(
             """
             SELECT realmemoid FROM program.realizationmemo
@@ -371,8 +369,8 @@ async def update_memo(memo_id: int, memo_type: str, body: UpdateMemoBody) -> Non
 # ── Delete ────────────────────────────────────────────────────────────────────
 
 async def delete_memo(memo_id: int, memo_type: str) -> None:
-    pool = get_pool()
-    async with pool.acquire() as conn:
+    # Satu koneksi + satu transaksi: header memo + detail atomik.
+    async with transaction() as conn:
         check = await conn.fetchrow(
             "SELECT realmemoid FROM program.realizationmemo WHERE realmemoid = $1 AND realizationmemotype = $2",
             memo_id,

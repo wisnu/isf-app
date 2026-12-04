@@ -11,7 +11,7 @@ from app.modules.appadmin.branch.schema import (
     BranchUpdateRequest,
     ParentBranchItem,
 )
-from app.shared.db import execute, fetch_all, fetch_one
+from app.shared.db import execute, fetch_all, fetch_one, transaction
 
 
 async def list_branches(
@@ -173,58 +173,61 @@ async def create_branch(payload: BranchCreateRequest, inputer_id: str) -> Branch
     # If status_cabang='B', force kode_cabang_induk to NULL
     kode_cabang_induk = None if status_cabang == "B" else payload.parent_branch_code
 
-    # Check for duplicate code
-    existing = await fetch_one(
-        "SELECT kode_cabang FROM enterprise.cabang WHERE kode_cabang = $1",
-        payload.branch_code,
-    )
-    if existing:
-        raise ValueError(f"Kode cabang {payload.branch_code} sudah ada")
+    async with transaction() as conn:
+        # Check for duplicate code
+        existing = await fetch_one(
+            "SELECT kode_cabang FROM enterprise.cabang WHERE kode_cabang = $1",
+            payload.branch_code,
+            conn=conn,
+        )
+        if existing:
+            raise ValueError(f"Kode cabang {payload.branch_code} sudah ada")
 
-    # Insert
-    await execute(
-        "INSERT INTO enterprise.cabang "
-        "("
-        "kode_cabang, "
-        "nama_cabang, "
-        "tipe_cabang, "
-        "status_cabang, "
-        "kode_cabang_induk, "
-        "status_aktif, "
-        "status_otorisasi, "
-        "status_akses, "
-        "kantor_nama, "
-        "kantor_npwp, "
-        "kantor_alamat, "
-        "kantor_kode_pos, "
-        "kantor_telepon1, "
-        "kantor_telepon2, "
-        "kantor_telepon3, "
-        "tanggal_input, "
-        "user_input, "
-        "terminal_input"
-        ") VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)",
-        payload.branch_code,
-        payload.branch_name,
-        payload.branch_type,
-        status_cabang,
-        kode_cabang_induk,
-        "T",  # status_aktif
-        "1",  # status_otorisasi
-        "O",  # status_akses
-        payload.office_name,
-        payload.office_npwp,
-        payload.office_address,
-        payload.office_postal_code,
-        payload.office_phone1,
-        payload.office_phone2,
-        payload.office_phone3,
-        datetime.now(),
-        inputer_id,
-        "isf-app",
-    )
+        # Insert
+        await execute(
+            "INSERT INTO enterprise.cabang "
+            "("
+            "kode_cabang, "
+            "nama_cabang, "
+            "tipe_cabang, "
+            "status_cabang, "
+            "kode_cabang_induk, "
+            "status_aktif, "
+            "status_otorisasi, "
+            "status_akses, "
+            "kantor_nama, "
+            "kantor_npwp, "
+            "kantor_alamat, "
+            "kantor_kode_pos, "
+            "kantor_telepon1, "
+            "kantor_telepon2, "
+            "kantor_telepon3, "
+            "tanggal_input, "
+            "user_input, "
+            "terminal_input"
+            ") VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)",
+            payload.branch_code,
+            payload.branch_name,
+            payload.branch_type,
+            status_cabang,
+            kode_cabang_induk,
+            "T",  # status_aktif
+            "1",  # status_otorisasi
+            "O",  # status_akses
+            payload.office_name,
+            payload.office_npwp,
+            payload.office_address,
+            payload.office_postal_code,
+            payload.office_phone1,
+            payload.office_phone2,
+            payload.office_phone3,
+            datetime.now(),
+            inputer_id,
+            "isf-app",
+            conn=conn,
+        )
 
-    # Fetch and return created branch
+    # Fetch and return created branch (setelah commit)
     return await get_branch(payload.branch_code)  # type: ignore
 
 

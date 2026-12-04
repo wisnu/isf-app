@@ -26,6 +26,8 @@ from app.modules.finance.budget.service import (
     get_budget_periods_for_owner,
     list_budgets,
     get_budget_detail,
+    revise_budget,
+    search_budget_codes,
 )
 
 
@@ -90,6 +92,29 @@ def sample_budget_row():
 
 
 @pytest.fixture
+def sample_budget_db_row():
+    """Sample budget row — kolom mentah SELECT (service memetakan ke field Inggris)."""
+    return {
+        "budgetid": 1001,
+        "budgetcode": "BDG-2026-001",
+        "ownerid": 1,
+        "ownername": "Operasional",
+        "periodid": 101,
+        "periodvalue": 2026,
+        "itemid": 201,
+        "budgetitemcode": "OPS-A",
+        "item_name": "Gaji Pegawai",
+        "item_group": "Personalia",
+        "amount": Decimal("100000000.00"),
+        "realization": Decimal("50000000.00"),
+        "currencycode": "IDR",
+        "branchcode": "001",
+        "budgettype": "Y",
+        "isdetail": "F",
+    }
+
+
+@pytest.fixture
 def sample_budget_item():
     """Sample budget item fixture."""
     return {
@@ -99,6 +124,20 @@ def sample_budget_item():
         "item_name": "Gaji Pegawai",
         "level": 2,
         "parent_item_id": 200,
+        "amount": Decimal("100000000.00"),
+        "is_detail": "T",
+    }
+
+
+@pytest.fixture
+def sample_budget_item_db_row():
+    """Sample budget item — kolom mentah SELECT."""
+    return {
+        "itemid": 201,
+        "budgetitemcode": "OPS-A",
+        "budgetitemdescription": "Gaji Pegawai",
+        "level": 2,
+        "parentitemid": 200,
         "amount": Decimal("100000000.00"),
         "is_detail": "T",
     }
@@ -215,12 +254,12 @@ class TestGetBudgetPeriodsForOwner:
 class TestListBudgetsPagination:
     """Test suite for list_budgets() pagination behavior."""
 
-    async def test_pagination_default_page_and_limit(self, sample_budget_row):
+    async def test_pagination_default_page_and_limit(self, sample_budget_db_row):
         """Should use default page=1, limit=25 if not provided."""
-        mock_rows = [sample_budget_row]
+        mock_rows = [sample_budget_db_row]
 
         with patch("app.modules.finance.budget.service.fetch_all", return_value=mock_rows):
-            with patch("app.modules.finance.budget.service.fetch_one", return_value={"total": 1}):
+            with patch("app.modules.finance.budget.service.fetch_one", return_value={"c": 1}):
                 result = await list_budgets(
                     owner_id=1, period_id=101, branch_code="001",
                     # page and limit omitted
@@ -235,7 +274,7 @@ class TestListBudgetsPagination:
         """Offset should be (page - 1) * limit."""
         with patch("app.modules.finance.budget.service.fetch_all") as mock_fetch:
             mock_fetch.return_value = []
-            with patch("app.modules.finance.budget.service.fetch_one", return_value={"total": 100}):
+            with patch("app.modules.finance.budget.service.fetch_one", return_value={"c": 100}):
                 await list_budgets(
                     owner_id=1, period_id=101, branch_code="001",
                     page=3, limit=10
@@ -250,7 +289,7 @@ class TestListBudgetsPagination:
     async def test_pagination_total_pages_calculation(self):
         """total_pages should be ceil(total / limit)."""
         with patch("app.modules.finance.budget.service.fetch_all", return_value=[]):
-            with patch("app.modules.finance.budget.service.fetch_one", return_value={"total": 75}):
+            with patch("app.modules.finance.budget.service.fetch_one", return_value={"c": 75}):
                 result = await list_budgets(
                     owner_id=1, period_id=101, branch_code="001",
                     page=1, limit=25
@@ -262,7 +301,7 @@ class TestListBudgetsPagination:
     async def test_pagination_partial_last_page(self):
         """Last page with partial results should calculate correctly."""
         with patch("app.modules.finance.budget.service.fetch_all", return_value=[]):
-            with patch("app.modules.finance.budget.service.fetch_one", return_value={"total": 52}):
+            with patch("app.modules.finance.budget.service.fetch_one", return_value={"c": 52}):
                 result = await list_budgets(
                     owner_id=1, period_id=101, branch_code="001",
                     page=1, limit=25
@@ -284,7 +323,7 @@ class TestListBudgetsFilters:
         """WHERE clause should include owner_id filter."""
         with patch("app.modules.finance.budget.service.fetch_all") as mock_fetch:
             mock_fetch.return_value = []
-            with patch("app.modules.finance.budget.service.fetch_one", return_value={"total": 0}):
+            with patch("app.modules.finance.budget.service.fetch_one", return_value={"c": 0}):
                 await list_budgets(owner_id=5, period_id=101, branch_code="001")
 
                 call_args = mock_fetch.call_args
@@ -295,7 +334,7 @@ class TestListBudgetsFilters:
         """WHERE clause should include period_id filter."""
         with patch("app.modules.finance.budget.service.fetch_all") as mock_fetch:
             mock_fetch.return_value = []
-            with patch("app.modules.finance.budget.service.fetch_one", return_value={"total": 0}):
+            with patch("app.modules.finance.budget.service.fetch_one", return_value={"c": 0}):
                 await list_budgets(owner_id=1, period_id=202, branch_code="001")
 
                 call_args = mock_fetch.call_args
@@ -306,7 +345,7 @@ class TestListBudgetsFilters:
         """WHERE clause should include branch_code filter."""
         with patch("app.modules.finance.budget.service.fetch_all") as mock_fetch:
             mock_fetch.return_value = []
-            with patch("app.modules.finance.budget.service.fetch_one", return_value={"total": 0}):
+            with patch("app.modules.finance.budget.service.fetch_one", return_value={"c": 0}):
                 await list_budgets(owner_id=1, period_id=101, branch_code="003")
 
                 call_args = mock_fetch.call_args
@@ -314,30 +353,29 @@ class TestListBudgetsFilters:
                 assert "branchcode" in sql.lower()
 
     async def test_filters_by_search_text(self):
-        """WHERE clause should include LIKE filter when search provided."""
+        """Pencarian teks ada di search_budget_codes (list_budgets tidak punya `search`)."""
         with patch("app.modules.finance.budget.service.fetch_all") as mock_fetch:
             mock_fetch.return_value = []
-            with patch("app.modules.finance.budget.service.fetch_one", return_value={"total": 0}):
-                await list_budgets(
-                    owner_id=1, period_id=101, branch_code="001",
-                    search="GAJI"
-                )
+            await search_budget_codes(
+                actual_date="2026-03-01", branch_code="001",
+                filter_category="1", filter_text="GAJI",
+            )
 
-                call_args = mock_fetch.call_args
-                sql = call_args[0][0]
-                assert "LIKE" in sql or "like" in sql
+            call_args = mock_fetch.call_args
+            sql = call_args[0][0]
+            assert "LIKE" in sql or "like" in sql
+            assert "%gaji%" in call_args[0][1:]
 
     async def test_optional_filters_none(self):
         """Should handle optional filters being None gracefully."""
         with patch("app.modules.finance.budget.service.fetch_all") as mock_fetch:
             mock_fetch.return_value = []
-            with patch("app.modules.finance.budget.service.fetch_one", return_value={"total": 0}):
-                result = await list_budgets(
-                    owner_id=1, period_id=101, branch_code="001",
-                    search=None
-                )
+            with patch("app.modules.finance.budget.service.fetch_one", return_value={"c": 0}):
+                result = await list_budgets(owner_id=None, period_id=None, branch_code=None)
 
                 assert result.pagination.total == 0
+                sql = mock_fetch.call_args[0][0]
+                assert "b.ownerid = $" not in sql and "b.branchcode = $" not in sql
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -348,11 +386,11 @@ class TestListBudgetsFilters:
 class TestGetBudgetDetail:
     """Test suite for get_budget_detail() service function."""
 
-    async def test_returns_budget_with_items(self, sample_budget_row, sample_budget_item):
+    async def test_returns_budget_with_items(self, sample_budget_db_row, sample_budget_item_db_row):
         """Should return budget detail including related items."""
-        with patch("app.modules.finance.budget.service.fetch_one", return_value=sample_budget_row):
-            with patch("app.modules.finance.budget.service.fetch_all", return_value=[sample_budget_item]):
-                result = await get_budget_detail(budget_id=1001, branch_code="001")
+        with patch("app.modules.finance.budget.service.fetch_one", return_value=sample_budget_db_row):
+            with patch("app.modules.finance.budget.service.fetch_all", return_value=[sample_budget_item_db_row]):
+                result = await get_budget_detail(budget_id=1001, scope_branch="001")
 
                 assert result.budget_id == 1001
                 assert result.budget_code == "BDG-2026-001"
@@ -362,7 +400,7 @@ class TestGetBudgetDetail:
     async def test_returns_none_when_not_found(self):
         """Should return None when budget_id not found."""
         with patch("app.modules.finance.budget.service.fetch_one", return_value=None):
-            result = await get_budget_detail(budget_id=9999, branch_code="001")
+            result = await get_budget_detail(budget_id=9999, scope_branch="001")
 
             assert result is None
 
@@ -370,18 +408,32 @@ class TestGetBudgetDetail:
         """Should verify budget belongs to requested branch."""
         with patch("app.modules.finance.budget.service.fetch_one") as mock_fetch:
             mock_fetch.return_value = None
-            await get_budget_detail(budget_id=1001, branch_code="999")
+            await get_budget_detail(budget_id=1001, scope_branch="999")
 
             # Verify branch_code parameter was included in query
             call_args = mock_fetch.call_args
             sql = call_args[0][0]
             assert "branchcode" in sql.lower()
+            assert "999" in call_args[0][1:]
 
-    async def test_handles_empty_items(self, sample_budget_row):
+    async def test_items_query_sums_budget_per_itemid(self, sample_budget_db_row):
+        """Regresi 500: transaction.budget tidak punya `parentitemid`, dan derived table tidak
+        boleh merujuk `bi` (bukan LATERAL). Subquery harus GROUP BY b2.itemid."""
+        with patch("app.modules.finance.budget.service.fetch_one", return_value=sample_budget_db_row):
+            with patch("app.modules.finance.budget.service.fetch_all", return_value=[]) as mock_all:
+                await get_budget_detail(budget_id=1001)
+
+                sql = mock_all.call_args[0][0]
+                assert "b2.itemid = bi.itemid" not in sql
+                assert "SELECT parentitemid" not in sql
+                assert "GROUP BY b2.itemid" in sql
+                assert "sum_of_items.itemid" in sql
+
+    async def test_handles_empty_items(self, sample_budget_db_row):
         """Should return empty items list when no detail items exist."""
-        with patch("app.modules.finance.budget.service.fetch_one", return_value=sample_budget_row):
+        with patch("app.modules.finance.budget.service.fetch_one", return_value=sample_budget_db_row):
             with patch("app.modules.finance.budget.service.fetch_all", return_value=[]):
-                result = await get_budget_detail(budget_id=1001, branch_code="001")
+                result = await get_budget_detail(budget_id=1001, scope_branch="001")
 
                 assert result.items == []
 
@@ -408,10 +460,30 @@ class TestBudgetRevision:
             BudgetReviseItem(budget_id=1, amount=Decimal("0"))
 
     async def test_revise_uses_transaction(self):
-        """Budget revision should use database transaction."""
-        # When implementing: ensure execute() calls are wrapped in
-        # mock_db.transaction() or async with transaction context
-        pass
+        """Budget revision should use database transaction (detail: tests/test_db_transactions.py)."""
+        from contextlib import asynccontextmanager
+        from app.modules.finance.budget.schema import BudgetReviseItem, BudgetReviseRequest
+
+        conn = object()
+        entered = []
+
+        @asynccontextmanager
+        async def fake_tx():
+            entered.append(True)
+            yield conn
+
+        with patch("app.modules.finance.budget.service.transaction", fake_tx), \
+             patch("app.modules.finance.budget.service.fetch_one",
+                   new=AsyncMock(return_value={"revisionid": 7})) as m_one, \
+             patch("app.modules.finance.budget.service.execute", new=AsyncMock()) as m_exec:
+            res = await revise_budget(
+                BudgetReviseRequest(items=[BudgetReviseItem(budget_id=1, amount=Decimal("5"))]), "U"
+            )
+
+        assert res == {"revised_count": 1}
+        assert entered == [True]
+        assert m_one.call_args.kwargs["conn"] is conn
+        assert m_exec.call_args.kwargs["conn"] is conn
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -425,18 +497,18 @@ class TestSearchBudgetCodes:
     async def test_search_matches_partial_code(self):
         """Search should support partial code matching with LIKE."""
         rows = [
-            {"budget_id": 1, "budget_code": "BDG-2026-001", "budget_owner": "OPS", "item_group": None, "item_name": None},
-            {"budget_id": 2, "budget_code": "BDG-2026-002", "budget_owner": "OPS", "item_group": None, "item_name": None},
+            {"budgetid": 1, "budgetcode": "BDG-2026-001", "ownername": "OPS", "item_group": None, "item_name": None},
+            {"budgetid": 2, "budgetcode": "BDG-2026-002", "ownername": "OPS", "item_group": None, "item_name": None},
         ]
 
-        with patch("app.modules.finance.budget.service.fetch_all", return_value=rows):
-            # Assuming search_budget_codes function exists
-            result = await fetch_all(
-                "SELECT * FROM transaction.budget WHERE budgetcode LIKE $1 AND branchcode = $2",
-                "%2026%", "001"
+        with patch("app.modules.finance.budget.service.fetch_all", return_value=rows) as mock_fetch:
+            result = await search_budget_codes(
+                actual_date="2026-05-01", branch_code="001", filter_category="1", filter_text="2026"
             )
 
-            assert len(result) >= 1
+            assert [r.budget_code for r in result] == ["BDG-2026-001", "BDG-2026-002"]
+            assert "LIKE" in mock_fetch.call_args[0][0]
+            assert "%2026%" in mock_fetch.call_args[0][1:]
 
     async def test_search_filters_by_branch(self):
         """Code search should filter by branch_code."""
