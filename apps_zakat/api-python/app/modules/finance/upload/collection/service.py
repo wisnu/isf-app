@@ -1,6 +1,6 @@
 from __future__ import annotations
 from app.modules.finance.transaction._shared import repository as repo
-from app.modules.finance.transaction._shared.parse import parse_file
+from app.modules.finance.transaction._shared.parse import parse_file_async
 from app.modules.finance.upload.collection.schema import (
     BatchDetail, BatchItem, BatchSummary, DraftResponse, ParsedRow,
 )
@@ -9,7 +9,7 @@ from app.modules.finance.upload.collection.schema import (
 async def parse_upload(filename: str, data: bytes) -> list[ParsedRow]:
     known_accounts = await repo.get_bank_accounts()
     seen_refs = await repo.get_existing_refs()
-    return parse_file(filename, data, known_accounts, seen_refs)
+    return await parse_file_async(filename, data, known_accounts, seen_refs)
 
 
 async def save_draft(

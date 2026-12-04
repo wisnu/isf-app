@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from . import repository as repo
-from .parse import parse_excel_bytes
+from .parse import parse_excel_bytes_async
 from .schema import (
     PRODUCT_COLUMN_MAP,
     BatchDetail,
@@ -19,7 +19,7 @@ async def parse_upload(filename: str, data: bytes) -> ParseResponse:
     donor_map = await repo.get_individual_donor_map()
     default_donor_id = await repo.get_default_donor_id()
 
-    return parse_excel_bytes(
+    return await parse_excel_bytes_async(
         filename,
         data,
         known_accounts=known_accounts,

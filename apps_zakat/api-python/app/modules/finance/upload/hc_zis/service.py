@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from app.shared.db import get_pool
 from app.shared.scope import add_branch_filter
-from .parse import parse_hc_zis_file
+from .parse import parse_hc_zis_file_async
 from .schema import (
     HCZisParseResult,
     HCZisSubmitRequest,
@@ -21,7 +21,7 @@ async def parse_and_validate(
     tanggal_transaksi: str = "",
 ) -> HCZisParseResult:
     """Parse file and check for duplicate batchperioddesc."""
-    result = parse_hc_zis_file(filename, data)
+    result = await parse_hc_zis_file_async(filename, data)
     result.tanggal_transaksi = tanggal_transaksi
     result.namafile = filename
 

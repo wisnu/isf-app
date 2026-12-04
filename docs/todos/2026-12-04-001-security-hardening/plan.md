@@ -134,15 +134,14 @@ Scope: `apps_zakat/api-python/app/modules/finance/monitoring/authorization/`, `.
       → `services/upload.py:read_upload` (zakat + wakaf), env `UPLOAD_MAX_BYTES` (default 10 MB);
       413 `PAYLOAD_TOO_LARGE`, 415 `UNSUPPORTED_MEDIA_TYPE` (ekstensi/MIME/signature), 422 file kosong.
       5 endpoint zakat (`finance/upload.py` ×4, `finance/budget.py` import); wakaf belum punya endpoint upload.
-- [ ] **S6** Bungkus pembuatan/parse workbook dengan `await asyncio.to_thread(...)` di report-api
+- [x] **S6** Bungkus pembuatan/parse workbook dengan `await asyncio.to_thread(...)` di report-api
       (`reports/service.py`, `distribution/service.py`) dan parse upload api-python (`hc_zis/parse.py`,
       `_shared/parse.py`, `zis_multi_bank/parse.py`).
       *Selesai bila*: dua export 50 ribu baris bersamaan tidak menghambat `/health`.
       → report-api zakat + wakaf: 33 `build_*_xlsx` di router lewat `asyncio.to_thread` ✔
         (`tests/test_export_offload.py`: 2 export bersamaan, `/health` & loop gap < ½ durasi build sinkron).
       → api-python: wrapper `parse_file_async` / `parse_hc_zis_file_async` / `parse_excel_bytes_async` ✔;
-        **sisa**: 3 `upload/*/service.py` masih memanggil versi sinkron — perlu ganti 1 baris masing-masing
-        (di luar scope Fase 4, lihat laporan).
+        3 `upload/{collection,hc_zis,zis_multi_bank}/service.py` kini memanggil versi async ✔.
 - [x] BFF: stream response xlsx (`StreamingResponse`) alih-alih memuat penuh ke memori.
       → `proxy.stream_report_export` dipakai 32 export report-api (zakat finance/distribution/generalaffair,
       wakaf finance). Export dari api-python (`stream_api_python`) belum di-stream.
@@ -218,3 +217,8 @@ docker exec isf-zakat-web-vue npx vue-tsc --noEmit
 | 2026-12-04 | Fase 1 (S2, S4, S12) | `dd94067` | Migrasi `add-session-version-and-login-failure.sql` sudah di DB dev zakat+wakaf; prod belum |
 | 2026-12-04 | Fase 2 distribution/fundraising/generalaffair (S1) | `c998603` | 57 route by-id di-scope; list mustahiq/donatur/mitra belum |
 | 2026-12-04 | Merge Fase 1+2 ke `dev` | `b4ca493` + fix test | api-python 170/23, BFF zakat 215/11/1, BFF wakaf 34 lulus; gagal = baseline |
+| 2026-12-04 | Fase 3 (S3, S14, S15) | `f7e018f` | Migrasi `otorisasi/006_dispatch_idempotency_and_batch_sweeper.sql` sudah di `mziss_laz_dev`; prod belum |
+| 2026-12-04 | Fase 4 (S5, S6) + stream export | `bd209e9` + wiring S6 | Upload 10 MB + validasi tipe; 33 export report-api via `to_thread` |
+| 2026-12-04 | List scoping distribution/fundraising | `a2c5587` | 12 route list/lookup; 7 `program.partner` NULL branch di dev |
+| 2026-12-04 | Tindak lanjut Fase 1 | `af2f89c` | IP asli via `FORWARDED_ALLOW_IPS`, limit per username 20/15 mnt, FE 401/429/Paksa Logout |
+| 2026-12-04 | Merge putaran 3 ke `dev` | lihat git log | api-python 257/23/13 skip, BFF zakat 273/11/1, BFF wakaf 47, report-api 7+5; gagal = baseline |
