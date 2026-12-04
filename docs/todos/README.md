@@ -6,7 +6,7 @@ Status setiap fitur tercatat di `README.md` masing-masing folder.
 
 | Folder | Fitur | Status |
 |--------|-------|--------|
-| [2026-12-04-002-security-audit-full](2026-12-04-002-security-audit-full/) | Perbaikan hasil security audit penuh (H1–H5, M1–M7) | SELESAI di branch; migrasi M2 menunggu |
+| [2026-12-04-002-security-audit-full](2026-12-04-002-security-audit-full/) | Perbaikan hasil security audit penuh (H1–H5, M1–M7) | SELESAI di dev; prod belum |
 | [2026-12-04-001-security-hardening](2026-12-04-001-security-hardening/) | Security hardening lanjutan (S1–S16): scoping branch, session, rate limit, upload, auth antar-service | FASE 0 SELESAI (dev) |
 | [2026-11-08-001-fix-dispatcher-coa-kas](2026-11-08-001-fix-dispatcher-coa-kas/) | Bug: dispatcher otorisasi `coa`/`kas` belum terdaftar — submission stuck | BELUM |
 

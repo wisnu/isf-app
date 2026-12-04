@@ -3,7 +3,7 @@
 **Sumber**: audit `nuwis-security-reviewer` × 4 (BFF zakat, api-python zakat, web-vue + report-api + infra, portal wakaf)
 **Branch**: `fix/security-audit-full` (dari `dev`)
 **Terkait**: [`../2026-12-04-001-security-hardening/plan.md`](../2026-12-04-001-security-hardening/plan.md) (S1–S16; ID di sini H/M/L agar tidak bentrok)
-**Status**: H1–H5, M1–M7 SELESAI di branch (dev); migrasi M2 ke `mziss_laz_dev` menunggu; LOW backlog
+**Status**: H1–H5, M1–M7 SELESAI di `dev` (migrasi M2 sudah di `mziss_laz_dev`); prod belum; LOW backlog
 
 ## Cara melanjutkan
 
@@ -52,7 +52,7 @@
 - [x] **M2** 5 laporan penyaluran tanpa scope cabang (PII mustahiq): `proposal-incoming`, `mustahiq-list`,
   `realization-regular`, `realization-receivable`, `realization-return` (+ export) — `bff-api/.../distribution/reports.py`.
   - DWH view + report-api terima `branch`; BFF `_resolve_branch`.
-  - [ ] **Terapkan** `infra/db/migrations/dwh/v_distribution_reports_branch.sql` ke `mziss_laz_dev` (sudah diuji dalam
+  - [x] **Terapkan** `infra/db/migrations/dwh/v_distribution_reports_branch.sql` ke `mziss_laz_dev` (2026-12-04, diterapkan) (sudah diuji dalam
     transaksi + ROLLBACK: lolos), lalu prod saat deploy (sebelum/bersamaan report-api baru). Tanpa migrasi user
     single-branch error di mustahiq-list / realization-regular / realization-return.
   - [ ] Tindak lanjut UX: filter cabang di halaman Vue laporan penyaluran (saat ini BFF mengunci single ke primary_branch).
@@ -86,6 +86,7 @@
 - [ ] L-k KPI saldo/total dashboard keuangan masih lintas cabang (`_balance_total`/`_saldo_total`).
 - [ ] L-l Wakaf api-python `JSONResponse(503, content=...)` argumen posisional terbalik (bug lama).
 - [ ] L-m ADR: maker-checker penuh untuk master budget owner wakaf (M6 hanya actor + transaksi + audit).
+- [ ] L-n Performa: `dwh.v_report_realization_regular` ~30–38 dtk (dengan/tanpa filter cabang) → BFF `ReadTimeout`. Masalah lama, bukan akibat M2; perlu index/materialized view.
 - [ ] L-i Transisi submission tidak atomik (`authorization/repo.py update_payload/delete/submit`).
 
 ## Log progres
@@ -101,3 +102,4 @@
 | 2026-12-04 | M1, M4 | merge `fix/sec-m1-m4-auth-admin` + `53169c5` | Guard self-change/ADM + audit admin; Google tanpa tenant tidak dapat session (zakat+wakaf) |
 | 2026-12-04 | M6 | merge `fix/sec-m6-wakaf-budget-owner` | Actor dari session, transaksi, audit (tanpa maker-checker) |
 | 2026-12-04 | Test gabungan | — | api-python zakat 640/16 skip, report-api zakat 98, BFF zakat (DB) 561 lulus, api-python wakaf 102, report-api wakaf 60, BFF wakaf (DB) 168, vue-tsc zakat 0 error |
+| 2026-12-04 | Migrasi M2 dev + uji publik | — | View diterapkan ke `mziss_laz_dev`; RAIS: cash-mutation cabang 002 → 403, 001 → 200; HADI: mustahiq-list/realization-return OK; realization-regular timeout (masalah performa lama, L-n) |
