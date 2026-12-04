@@ -107,6 +107,9 @@ export const MENU_KEYS = [
   'fundraising.donation.bsz',
   'fundraising.report.export-penghimpunan-website-hc-batch',
   'fundraising.report.export-penghimpunan-website-new',
+  // FUND-MIGRATION 010 — fund-donor-extras
+  'fundraising.donor.history',
+  'fundraising.donor.inactivation',
 ] as const
 
 export type MenuKey = typeof MENU_KEYS[number]

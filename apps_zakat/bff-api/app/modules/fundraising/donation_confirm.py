@@ -155,6 +155,23 @@ async def receipt_donation_confirm(
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
+# ── GET /api/fundraising/donation-confirm/donor-lookup ────────────────────────
+# Pencarian donor untuk dialog "Ganti Donatur". Dideklarasikan SEBELUM `/{transaction_id}`.
+@router.get('/donor-lookup')
+async def donor_lookup_donation_confirm(
+    request: Request,
+    q: str = Query(default='', max_length=100),
+    _: str = Depends(require_menu(_MENU, action='edit')),
+):
+    _, err_resp = await current_user_id_or_401(request)
+    if err_resp:
+        return err_resp
+    downstream = await get_api_python(
+        '/api/fundraising/donors/lookup/search', params={**branch_scope(request), 'q': q},
+    )
+    return JSONResponse(status_code=downstream.status_code, content=downstream.json())
+
+
 # ── GET /api/fundraising/donation-confirm/{transaction_id} ────────────────────
 # Detail transaksi donasi (header + item + kas/bank + status).
 @router.get('/{transaction_id}')

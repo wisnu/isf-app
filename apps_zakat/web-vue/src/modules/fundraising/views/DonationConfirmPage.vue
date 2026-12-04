@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { Pencil, Search, Trash2, FileText, X } from 'lucide-vue-next'
+import { Eye, Pencil, Printer, Search, Trash2, FileText, X } from 'lucide-vue-next'
 import { onMounted, reactive, ref, shallowRef, watch } from 'vue'
+import { useRouter } from 'vue-router'
 
 import Button from '@/shared/components/Button.vue'
 import DateField from '@/shared/components/DateField.vue'
@@ -8,6 +9,7 @@ import Modal from '@/shared/components/Modal.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
 import Input from '@/shared/components/Input.vue'
+import SearchSelect from '@/shared/components/SearchSelect.vue'
 import Select from '@/shared/components/Select.vue'
 import { api, ApiError } from '@/shared/api/client'
 import { dmy } from '@/shared/utils/date'
@@ -39,6 +41,7 @@ interface ListResponse {
 }
 
 const toast = useToast()
+const router = useRouter()
 const auth = useAuthStore()
 const perm = usePermission('fundraising.donation.confirm')
 
@@ -167,6 +170,7 @@ async function confirmDelete() {
     loadData()
   } catch (e) {
     deleteError.value = e instanceof ApiError ? e.message : 'Gagal menghapus transaksi.'
+    toast.error(deleteError.value)
   } finally {
     deleteLoading.value = false
   }
@@ -200,34 +204,75 @@ async function confirmPostJournal() {
     loadData()
   } catch (e) {
     postError.value = e instanceof ApiError ? e.message : 'Gagal memposting jurnal.'
+    toast.error(postError.value)
   } finally {
     postLoading.value = false
   }
 }
 
-// ── Receipt Download ─────────────────────────────────────────────────────
-async function downloadReceipt(row: DonationTransaction) {
+// ── Kwitansi (halaman cetak) ─────────────────────────────────────────────
+function openReceipt(row: DonationTransaction) {
+  router.push({ name: 'fundraising-donation-receipt', params: { id: row.transaction_id } })
+}
+
+// ── Detail Modal ─────────────────────────────────────────────────────────
+interface DonationDetail {
+  transaction_no: string
+  actual_date: string
+  branch_code: string
+  branch_name: string | null
+  inputer: string | null
+  auth_status: string
+  auth_user: string | null
+  auth_date: string | null
+  is_posted: string
+  journal_no: string | null
+  description: string | null
+  reference_no: string | null
+  channel: { account_no: string | null; account_name: string | null }
+  donor: { donor_id: number | null; donor_no: string | null; donor_name: string | null }
+  amount: number
+  items: { transaction_item_id: number; account_no: string | null; account_name: string | null; fund_entity: number | null; amount: number; description: string | null }[]
+}
+
+const showDetailModal = shallowRef(false)
+const detailLoading = shallowRef(false)
+const detail = ref<DonationDetail | null>(null)
+
+async function openDetail(row: DonationTransaction) {
+  detail.value = null
+  showDetailModal.value = true
+  detailLoading.value = true
   try {
-    await api.downloadBlob(
-      `/api/fundraising/donation-confirm/${row.transaction_id}/receipt`,
-      `Kwitansi_${row.transaction_no}.pdf`,
-    )
+    detail.value = await api.get<DonationDetail>(`/api/fundraising/donation-confirm/${row.transaction_id}`)
   } catch (e) {
-    toast.error(e instanceof ApiError ? e.message : 'Gagal mengunduh kwitansi.')
+    showDetailModal.value = false
+    toast.error(e instanceof ApiError ? e.message : 'Gagal memuat detail transaksi.')
+  } finally {
+    detailLoading.value = false
   }
 }
 
-// ── Edit Donor Modal ──────────────────────────────────────────────────────
+function isLocked(row: DonationTransaction): boolean {
+  // Sudah diotorisasi/diposting: hapus & ganti donatur lewat Histori Transaksi (Keuangan).
+  return row.auth_status !== 'F' || row.is_posted === 'T'
+}
+
+// ── Ganti Donatur Modal ───────────────────────────────────────────────────
+interface DonorOption { donor_id: number; donor_no: string; donor_name: string; status: string | null }
+
 const showEditDonorModal = shallowRef(false)
 const editDonorLoading = shallowRef(false)
 const editDonorError = shallowRef<string | null>(null)
 const selectedEditRow = ref<DonationTransaction | null>(null)
-const editDonorForm = reactive({ donor_id: '', donor_name: '' })
+const newDonorId = ref<number | null>(null)
+const donorOptions = ref<DonorOption[]>([])
+const donorSearching = shallowRef(false)
 
 function openEditDonor(row: DonationTransaction) {
   selectedEditRow.value = row
-  editDonorForm.donor_id = row.donor_no || ''
-  editDonorForm.donor_name = row.donor_name || ''
+  newDonorId.value = null
+  donorOptions.value = []
   editDonorError.value = null
   showEditDonorModal.value = true
 }
@@ -237,23 +282,43 @@ function closeEditDonorModal() {
   selectedEditRow.value = null
 }
 
+async function searchDonors(q: string) {
+  if (q.trim().length < 2) {
+    donorOptions.value = []
+    return
+  }
+  donorSearching.value = true
+  try {
+    const res = await api.get<{ rows: DonorOption[] }>('/api/fundraising/donation-confirm/donor-lookup', { q: q.trim() })
+    // Donor aktif saja; donor anonim (id 1) tidak boleh jadi target.
+    donorOptions.value = res.rows.filter((d) => d.status === 'A' && d.donor_id !== 1)
+  } catch {
+    donorOptions.value = []
+  } finally {
+    donorSearching.value = false
+  }
+}
+
+function onNewDonorChange(v: number | string) {
+  newDonorId.value = typeof v === 'number' ? v : null
+}
+
 async function confirmEditDonor() {
-  if (!selectedEditRow.value) return
+  if (!selectedEditRow.value || newDonorId.value === null) return
   editDonorLoading.value = true
   editDonorError.value = null
   try {
     await api.put(
-      `/api/fundraising/donation-confirm/${selectedEditRow.value.transaction_id}/donor`,
-      {
-        donor_id: editDonorForm.donor_id || null,
-        donor_name: editDonorForm.donor_name || null,
-      },
+      `/api/fundraising/donation-confirm/items/${selectedEditRow.value.transaction_item_id}/donor`,
+      { new_donor_id: newDonorId.value },
     )
     toast.success('Donatur berhasil diubah.')
     closeEditDonorModal()
     loadData()
   } catch (e) {
-    editDonorError.value = e instanceof ApiError ? e.message : 'Gagal mengubah donatur.'
+    const msg = e instanceof ApiError ? e.message : 'Gagal mengubah donatur.'
+    editDonorError.value = msg
+    toast.error(msg)
   } finally {
     editDonorLoading.value = false
   }
@@ -439,7 +504,7 @@ onMounted(() => {
               <th class="px-4 py-2 text-right font-medium">Nominal</th>
               <th class="px-4 py-2 text-center font-medium">Otorisasi</th>
               <th class="px-4 py-2 text-center font-medium">Posting</th>
-              <th class="px-4 py-2 text-right font-medium w-32">Aksi</th>
+              <th class="px-4 py-2 text-right font-medium w-40">Aksi</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-border">
@@ -487,8 +552,16 @@ onMounted(() => {
               </td>
               <td class="px-4 py-1 text-right">
                 <div class="flex items-center justify-end gap-0.5">
+                  <button aria-label="Detail"
+                    v-if="perm.canDetail.value"
+                    class="p-1 rounded hover:bg-muted transition-colors"
+                    title="Detail"
+                    @click="openDetail(row)"
+                  >
+                    <Eye aria-hidden="true" class="w-3.5 h-3.5 text-muted-foreground" />
+                  </button>
                   <button aria-label="Hapus"
-                    v-if="perm.canDelete.value && (row.auth_status === 'F' || auth.user?.branch_access === 'all')"
+                    v-if="perm.canDelete.value && !isLocked(row)"
                     class="p-1 rounded hover:bg-muted transition-colors"
                     title="Hapus"
                     @click="openDelete(row)"
@@ -503,18 +576,18 @@ onMounted(() => {
                   >
                     <FileText aria-hidden="true" class="w-3.5 h-3.5 text-blue-500" />
                   </button>
-                  <button aria-label="Unduh Kwitansi"
-                    v-if="perm.canDetail.value && row.auth_status === 'T'"
+                  <button aria-label="Cetak Kwitansi"
+                    v-if="perm.canDetail.value"
                     class="p-1 rounded hover:bg-muted transition-colors"
-                    title="Unduh Kwitansi"
-                    @click="downloadReceipt(row)"
+                    title="Cetak Kwitansi"
+                    @click="openReceipt(row)"
                   >
-                    <FileText aria-hidden="true" class="w-3.5 h-3.5 text-green-500" />
+                    <Printer aria-hidden="true" class="w-3.5 h-3.5 text-green-500" />
                   </button>
-                  <button aria-label="Edit Donatur"
-                    v-if="perm.canEdit.value"
+                  <button aria-label="Ganti Donatur"
+                    v-if="perm.canEdit.value && !isLocked(row)"
                     class="p-1 rounded hover:bg-muted transition-colors"
-                    title="Edit Donatur"
+                    title="Ganti Donatur"
                     @click="openEditDonor(row)"
                   >
                     <Pencil aria-hidden="true" class="w-3.5 h-3.5 text-muted-foreground" />
@@ -605,39 +678,90 @@ onMounted(() => {
       </template>
     </Modal>
 
-    <!-- Edit Donor Modal -->
-    <Modal v-if="showEditDonorModal" max-width="max-w-sm" @close="closeEditDonorModal">
+    <!-- Ganti Donatur Modal -->
+    <Modal v-if="showEditDonorModal" max-width="max-w-md" @close="closeEditDonorModal">
       <template #header>
-        <h2 class="text-base font-semibold">Edit Donatur Transaksi</h2>
+        <h2 class="text-base font-semibold">Ganti Donatur Transaksi</h2>
       </template>
       <div class="space-y-4">
         <div v-if="editDonorError" class="rounded border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/15 px-3 py-2 text-xs text-red-700 dark:text-red-300">
           {{ editDonorError }}
         </div>
-        <div class="space-y-2">
-          <label class="text-xs font-medium">ID Donatur</label>
-          <Input size="sm" class="w-full"
-            v-model="editDonorForm.donor_id"
-            type="text"
-           
-          />
+        <div class="border border-border rounded-lg bg-muted/30 px-4 py-3 text-sm">
+          <p class="text-xs font-semibold text-muted-foreground mb-1">Donatur saat ini</p>
+          <p class="font-semibold">{{ selectedEditRow?.donor_name || '—' }}</p>
+          <p class="text-2xs text-muted-foreground">{{ selectedEditRow?.transaction_no }}</p>
         </div>
-        <div class="space-y-2">
-          <label class="text-xs font-medium">Nama Donatur</label>
-          <Input size="sm" class="w-full"
-            v-model="editDonorForm.donor_name"
-            type="text"
-           
+        <div class="flex flex-col gap-1">
+          <label class="text-xs font-medium">Donatur baru</label>
+          <SearchSelect
+            :model-value="newDonorId"
+            :options="donorOptions.map((d) => ({ value: d.donor_id, label: `${d.donor_no} — ${d.donor_name}` }))"
+            :loading="donorSearching"
+            placeholder="Ketik minimal 2 huruf nama / nomor donatur..."
+            remote
+            @search="searchDonors"
+            @update:model-value="onNewDonorChange"
           />
+          <p class="text-2xs text-muted-foreground">
+            Hanya donatur aktif di cabang Anda. Berlaku untuk transaksi yang belum diotorisasi.
+          </p>
         </div>
       </div>
       <template #footer>
         <div class="flex justify-end gap-2">
           <Button variant="outline" size="sm" @click="closeEditDonorModal">Batal</Button>
-          <Button size="sm" :disabled="editDonorLoading" @click="confirmEditDonor">
+          <Button size="sm" :disabled="editDonorLoading || newDonorId === null" @click="confirmEditDonor">
             {{ editDonorLoading ? 'Menyimpan...' : 'Simpan' }}
           </Button>
         </div>
+      </template>
+    </Modal>
+
+    <!-- Detail Modal -->
+    <Modal v-if="showDetailModal" max-width="max-w-2xl" @close="showDetailModal = false">
+      <template #header>
+        <h2 class="text-base font-semibold">Detail Transaksi Donasi</h2>
+      </template>
+      <div v-if="detailLoading" class="py-8 text-center text-xs text-muted-foreground">Memuat...</div>
+      <div v-else-if="detail" class="space-y-3 text-sm">
+        <div class="grid grid-cols-2 gap-x-6 gap-y-2">
+          <div><p class="text-2xs text-muted-foreground">No. Transaksi</p><p class="font-mono">{{ detail.transaction_no }}</p></div>
+          <div><p class="text-2xs text-muted-foreground">Tanggal</p><p>{{ dmy(detail.actual_date) }}</p></div>
+          <div><p class="text-2xs text-muted-foreground">Donatur</p><p>{{ detail.donor.donor_name || '—' }} <span class="text-2xs text-muted-foreground">{{ detail.donor.donor_no }}</span></p></div>
+          <div><p class="text-2xs text-muted-foreground">Kas/Bank</p><p>{{ detail.channel.account_name || '—' }}</p></div>
+          <div><p class="text-2xs text-muted-foreground">Cabang</p><p>{{ detail.branch_name || detail.branch_code }}</p></div>
+          <div><p class="text-2xs text-muted-foreground">Inputer</p><p>{{ detail.inputer || '—' }}</p></div>
+          <div>
+            <p class="text-2xs text-muted-foreground">Otorisasi</p>
+            <p>{{ detail.auth_status === 'T' ? 'Terotorisasi' : 'Belum Otorisasi' }}
+              <span v-if="detail.auth_user" class="text-2xs text-muted-foreground">oleh {{ detail.auth_user }} {{ dmy(detail.auth_date) }}</span>
+            </p>
+          </div>
+          <div><p class="text-2xs text-muted-foreground">Posting</p><p>{{ detail.is_posted === 'T' ? 'Terposting' : 'Belum Posting' }} <span v-if="detail.journal_no" class="font-mono text-2xs">{{ detail.journal_no }}</span></p></div>
+          <div class="col-span-2"><p class="text-2xs text-muted-foreground">Keterangan</p><p>{{ detail.description || '—' }}</p></div>
+        </div>
+        <table class="w-full text-xs border border-border rounded">
+          <thead class="bg-muted/30 text-2xs uppercase text-muted">
+            <tr><th class="px-2 py-1 text-left">Akun</th><th class="px-2 py-1 text-left">Keterangan</th><th class="px-2 py-1 text-right">Nominal</th></tr>
+          </thead>
+          <tbody class="divide-y divide-border">
+            <tr v-for="it in detail.items" :key="it.transaction_item_id">
+              <td class="px-2 py-1">{{ it.account_no }} {{ it.account_name }}</td>
+              <td class="px-2 py-1">{{ it.description || '—' }}</td>
+              <td class="px-2 py-1 text-right font-mono">{{ formatAmount(it.amount) }}</td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr class="font-semibold"><td colspan="2" class="px-2 py-1 text-right">Total</td><td class="px-2 py-1 text-right font-mono">{{ formatAmount(detail.amount) }}</td></tr>
+          </tfoot>
+        </table>
+        <p v-if="detail.auth_status !== 'F' || detail.is_posted === 'T'" class="text-2xs text-muted-foreground">
+          Transaksi sudah diotorisasi/diposting: pembatalan atau perubahan dilakukan lewat menu Histori Transaksi (Keuangan).
+        </p>
+      </div>
+      <template #footer>
+        <div class="flex justify-end"><Button variant="outline" size="sm" @click="showDetailModal = false">Tutup</Button></div>
       </template>
     </Modal>
   </div>

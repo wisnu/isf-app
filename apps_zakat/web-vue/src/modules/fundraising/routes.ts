@@ -78,6 +78,25 @@ export const fundraisingRoutes: RouteRecordRaw[] = [
     component: () => import('@/modules/fundraising/views/reports/ExportPenghimpunanWebsiteNewPage.vue'),
     meta: { domain: 'fundraising', menu_key: 'fundraising.report.export-penghimpunan-website-new' },
   },
+  // ── FUND-MIGRATION 010 — fund-donor-extras ──────────────────────────────
+  {
+    path: '/fundraising/donation-confirm/:id/receipt',
+    name: 'fundraising-donation-receipt',
+    component: () => import('@/modules/fundraising/views/DonationReceiptPage.vue'),
+    meta: { domain: 'fundraising', menu_key: 'fundraising.donation.confirm' },
+  },
+  {
+    path: '/fundraising/donors/history',
+    name: 'fundraising-donor-history',
+    component: () => import('@/modules/fundraising/views/donor/DonorTransactionHistoryView.vue'),
+    meta: { domain: 'fundraising', menu_key: 'fundraising.donor.history' },
+  },
+  {
+    path: '/fundraising/donors/inactivation',
+    name: 'fundraising-donor-inactivation',
+    component: () => import('@/modules/fundraising/views/donor/DonorInactivationView.vue'),
+    meta: { domain: 'fundraising', menu_key: 'fundraising.donor.inactivation' },
+  },
   // Path lama (Indonesia) → redirect agar bookmark tidak rusak.
   { path: '/fundraising/report/export-penghimpunan-website-hc-batch', redirect: { name: 'fundraising-report-export-hc-batch' } },
   { path: '/fundraising/report/export-penghimpunan-website-new', redirect: { name: 'fundraising-report-export-website-new' } },
