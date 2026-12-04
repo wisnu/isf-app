@@ -1,6 +1,7 @@
 # Plan: Security Hardening Lanjutan
 **Dibuat**: 2026-12-04
 **Analisis**: [`analysis.md`](analysis.md) (ID temuan `S1`–`S16` merujuk ke sana)
+**Deploy**: [`deploy-runbook.md`](deploy-runbook.md) — urutan migrasi, env, kode, seed, verifikasi
 **Target**: portal zakat dulu, lalu wakaf
 **Status**: Fase 0 tersisa deploy prod; Fase 1–6 belum mulai
 
