@@ -11,11 +11,9 @@ from app.modules.finance.transaction._shared.commit import approve_batch_backgro
 from app.modules.finance.transaction._shared import repository as txrepo
 from app.modules.finance.transaction._shared.template import build_template
 from app.modules.finance.transaction.fund_distribution import repo as prp
-from app.modules.finance.transaction.fund_distribution import service as psvc
-from app.modules.finance.transaction.fund_distribution.schema import ASHNAF_LIST, PenyaluranCreate
+from app.modules.finance.transaction.fund_distribution.schema import ASHNAF_LIST
 from app.modules.finance.transaction.fund_collection import repo as phrp
 from app.modules.finance.transaction.fund_collection import service as phsvc
-from app.modules.finance.transaction.fund_collection.schema import PenghimpunanCreate
 from app.shared.db import fetch_all, fetch_one
 from app.shared.response import err, ok
 from app.shared.errors import safe_error
@@ -215,19 +213,8 @@ async def fund_distribution_detail(transaction_id: int, scope_branch: ScopeBranc
     return ok({**dict(row), 'items': [dict(i) for i in items]})
 
 
-@router.post('/fund-distribution/')
-async def fund_distribution_create(
-    req: PenyaluranCreate,
-    branch_code: str = Query(default=''),
-    user_id: str = Query(default=''),
-):
-    try:
-        result = await psvc.create_fund_distribution(req, user_id, branch_code)
-    except ValueError as exc:
-        return JSONResponse(status_code=422, content=err('VALIDATION_ERROR', safe_error(exc)))
-    except Exception as exc:
-        return JSONResponse(status_code=500, content=err('SERVER_ERROR', safe_error(exc)))
-    return ok(result.model_dump())
+# POST `/fund-distribution/` (posting langsung tanpa maker-checker) DIHAPUS (SECURITY):
+# create penyaluran hanya lewat otorisasi `save-and-submit` → dispatcher `penyaluran`.
 
 
 # ── Penghimpunan Dana (SD001) ─────────────────────────────────────────────────
@@ -317,16 +304,5 @@ async def fund_collection_detail(transaction_id: int, scope_branch: ScopeBranch 
     return ok({**dict(row), 'items': [dict(i) for i in items]})
 
 
-@router.post('/fund-collection/')
-async def fund_collection_create(
-    req: PenghimpunanCreate,
-    branch_code: str = Query(default=''),
-    user_id: str = Query(default=''),
-):
-    try:
-        result = await phsvc.create_fund_collection(req, user_id, branch_code)
-    except ValueError as exc:
-        return JSONResponse(status_code=422, content=err('VALIDATION_ERROR', safe_error(exc)))
-    except Exception as exc:
-        return JSONResponse(status_code=500, content=err('SERVER_ERROR', safe_error(exc)))
-    return ok(result.model_dump())
+# POST `/fund-collection/` (posting langsung tanpa maker-checker) DIHAPUS (SECURITY):
+# create penghimpunan hanya lewat otorisasi `save-and-submit` → dispatcher `penghimpunan`.

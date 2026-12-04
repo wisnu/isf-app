@@ -255,15 +255,16 @@ async def list_amil_income(
 async def lookup_kas_account(
     request: Request,
     _: str = Depends(require_menu(_MENU)),
+    branch_code: str | None = Query(default=None),
     payment_type: str = Query(default=''),
 ):
     """Proxy lookup rekening kas/bank amil ke api-python."""
-    s = _session(request)
     params: dict = {}
     if payment_type:
         params['payment_type'] = payment_type
-    if s['branch']:
-        params['branch_code'] = s['branch']
+    # Lookup cabang SELALU dikirim (S16): single → primary_branch (lain → 403),
+    # all-access → cabang diminta / primary_branch (dulu kosong → nomor/rekening tanpa cabang).
+    params['branch_code'] = resolve_branch(request, branch_code)
     downstream = await get_api_python(f'{_AMIL_INCOME_BASE}/lookup/kas-account', params=params)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
@@ -272,15 +273,16 @@ async def lookup_kas_account(
 async def lookup_gl_account(
     request: Request,
     _: str = Depends(require_menu(_MENU)),
+    branch_code: str | None = Query(default=None),
     search: str = Query(default=''),
 ):
     """Proxy lookup GL account pendapatan amil (430xxx) ke api-python."""
-    s = _session(request)
     params: dict = {}
     if search:
         params['search'] = search
-    if s['branch']:
-        params['branch_code'] = s['branch']
+    # Lookup cabang SELALU dikirim (S16): single → primary_branch (lain → 403),
+    # all-access → cabang diminta / primary_branch (dulu kosong → nomor/rekening tanpa cabang).
+    params['branch_code'] = resolve_branch(request, branch_code)
     downstream = await get_api_python(f'{_AMIL_INCOME_BASE}/lookup/gl-account', params=params)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
@@ -289,15 +291,16 @@ async def lookup_gl_account(
 async def next_number(
     request: Request,
     _: str = Depends(require_menu(_MENU)),
+    branch_code: str | None = Query(default=None),
     payment_type: str = Query(default='B'),
     bank_account_no: str = Query(default=''),
 ):
-    s = _session(request)
     params: dict = {'payment_type': payment_type}
     if bank_account_no:
         params['bank_account_no'] = bank_account_no
-    if s['branch']:
-        params['branch_code'] = s['branch']
+    # Lookup cabang SELALU dikirim (S16): single → primary_branch (lain → 403),
+    # all-access → cabang diminta / primary_branch (dulu kosong → nomor/rekening tanpa cabang).
+    params['branch_code'] = resolve_branch(request, branch_code)
     downstream = await get_api_python(f'{_AMIL_INCOME_BASE}/next-number', params=params)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
@@ -378,15 +381,16 @@ async def list_amil_expense(
 async def lookup_bank_account(
     request: Request,
     _: str = Depends(require_menu(_MENU)),
+    branch_code: str | None = Query(default=None),
 ):
     """Proxy lookup rekening bank untuk pengeluaran amil ke api-python.
 
     DELTA: TIDAK ada filter isamilaccount='T' — semua rekening aktif boleh digunakan.
     """
-    s = _session(request)
     params: dict = {}
-    if s['branch']:
-        params['branch_code'] = s['branch']
+    # Lookup cabang SELALU dikirim (S16): single → primary_branch (lain → 403),
+    # all-access → cabang diminta / primary_branch (dulu kosong → nomor/rekening tanpa cabang).
+    params['branch_code'] = resolve_branch(request, branch_code)
     downstream = await get_api_python(f'{_AMIL_EXPENSE_BASE}/lookup/bank-account', params=params)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
@@ -395,12 +399,13 @@ async def lookup_bank_account(
 async def lookup_petty_cash_account(
     request: Request,
     _: str = Depends(require_menu(_MENU)),
+    branch_code: str | None = Query(default=None),
 ):
     """Proxy lookup rekening kas kecil untuk pengeluaran amil ke api-python."""
-    s = _session(request)
     params: dict = {}
-    if s['branch']:
-        params['branch_code'] = s['branch']
+    # Lookup cabang SELALU dikirim (S16): single → primary_branch (lain → 403),
+    # all-access → cabang diminta / primary_branch (dulu kosong → nomor/rekening tanpa cabang).
+    params['branch_code'] = resolve_branch(request, branch_code)
     downstream = await get_api_python(f'{_AMIL_EXPENSE_BASE}/lookup/petty-cash-account', params=params)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
@@ -409,18 +414,19 @@ async def lookup_petty_cash_account(
 async def lookup_gl_account(
     request: Request,
     _: str = Depends(require_menu(_MENU)),
+    branch_code: str | None = Query(default=None),
     search: str = Query(default=''),
 ):
     """Proxy lookup GL account beban amil (310301xxx, account_type='X') ke api-python.
 
     DELTA: account_type='X' (Expense/Beban), bukan 'I' (Income) seperti amil-income.
     """
-    s = _session(request)
     params: dict = {}
     if search:
         params['search'] = search
-    if s['branch']:
-        params['branch_code'] = s['branch']
+    # Lookup cabang SELALU dikirim (S16): single → primary_branch (lain → 403),
+    # all-access → cabang diminta / primary_branch (dulu kosong → nomor/rekening tanpa cabang).
+    params['branch_code'] = resolve_branch(request, branch_code)
     downstream = await get_api_python(f'{_AMIL_EXPENSE_BASE}/lookup/gl-account', params=params)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
@@ -443,6 +449,7 @@ async def lookup_budget(
 async def next_number(
     request: Request,
     _: str = Depends(require_menu(_MENU)),
+    branch_code: str | None = Query(default=None),
     payment_type: str = Query(default='K'),
     bank_account_no: str = Query(default=''),
 ):
@@ -450,12 +457,12 @@ async def next_number(
 
     Default payment_type='K' (Kas Kecil) — DELTA vs amil-income default 'B' (Bank).
     """
-    s = _session(request)
     params: dict = {'payment_type': payment_type}
     if bank_account_no:
         params['bank_account_no'] = bank_account_no
-    if s['branch']:
-        params['branch_code'] = s['branch']
+    # Lookup cabang SELALU dikirim (S16): single → primary_branch (lain → 403),
+    # all-access → cabang diminta / primary_branch (dulu kosong → nomor/rekening tanpa cabang).
+    params['branch_code'] = resolve_branch(request, branch_code)
     downstream = await get_api_python(f'{_AMIL_EXPENSE_BASE}/next-number', params=params)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 

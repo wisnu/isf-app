@@ -1,6 +1,7 @@
 from __future__ import annotations
 from datetime import date
 from app.shared.db import get_pool
+from app.shared.scope import add_branch_filter
 from .schema import AccountOption, HistoryResult, HistoryRow
 
 
@@ -8,7 +9,10 @@ def _parse_date(s: str) -> date:
     return date.fromisoformat(s)
 
 
-async def list_accounts(branch_code: str) -> list[AccountOption]:
+async def list_accounts(branch_code: str, scope_branch: str | None = None) -> list[AccountOption]:
+    """`scope_branch` (BFF, user single-branch) mengalahkan filter `branch_code` client."""
+    if scope_branch:
+        branch_code = scope_branch
     sql = """
         SELECT
             CAST(fa.accountno AS VARCHAR) AS account_no,
@@ -31,7 +35,10 @@ async def list_accounts(branch_code: str) -> list[AccountOption]:
     ) for r in rows]
 
 
-async def get_history(account_no: str, begin: str, end: str) -> HistoryResult | None:
+async def get_history(
+    account_no: str, begin: str, end: str, scope_branch: str | None = None
+) -> HistoryResult | None:
+    """None bila rekening tidak ada, bukan jenis rekening modul ini, atau di luar `scope_branch`."""
     begin_d = _parse_date(begin)
     end_d = _parse_date(end)
 
@@ -51,6 +58,7 @@ async def get_history(account_no: str, begin: str, end: str) -> HistoryResult | 
         FROM transaction.financialaccount fa
         JOIN transaction.accountreceivable ar ON ar.accountno = fa.accountno
         WHERE fa.accountno = $1
+          AND ar.accountreceivabletype IN ('E', 'D')
     """
     sql_rows = """
         SELECT
@@ -72,8 +80,12 @@ async def get_history(account_no: str, begin: str, end: str) -> HistoryResult | 
           AND t.actualdate <= $3
         ORDER BY t.actualdate ASC, ati.transactionitemid ASC
     """
+    # Scope cabang (S1): rekening cabang lain → None (404), mutasi tidak dibaca.
+    sql_meta, meta_params = add_branch_filter(
+        sql_meta, [account_no, begin_d], 'fa.branchcode', scope_branch
+    )
     async with get_pool().acquire() as db:
-        meta = await db.fetchrow(sql_meta, account_no, begin_d)
+        meta = await db.fetchrow(sql_meta, *meta_params)
         if not meta:
             return None
         raw_rows = await db.fetch(sql_rows, account_no, begin_d, end_d)

@@ -128,7 +128,10 @@ async def create_parameter_item(
 ):
     """Buat BudgetItem baru."""
     body = await session_json(request)
-    downstream = await post_api_python("/api/finance/budget/parameter/items", json_body=body)
+    # parent_item_id cabang lain → 404 (api-python memfilter via scope_branch).
+    downstream = await post_api_python(
+        "/api/finance/budget/parameter/items", json_body=body, params=branch_scope(request) or None
+    )
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -351,10 +354,11 @@ async def revise_batch(
     )
 
     # api-python: POST /api/finance/budget/revise?user_id=... (dulu /api/budget/revise → 404).
+    # SECURITY: `scope_branch` → api-python menolak (404) budget_id cabang lain di body.
     downstream = await post_api_python(
         "/api/finance/budget/revise",
         json_body=body,
-        params={"user_id": s["user_id"]},
+        params={**branch_scope(request), "user_id": s["user_id"]},
     )
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 

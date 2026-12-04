@@ -162,6 +162,14 @@ S16_LOOKUP = [
     f"{B}/transaction/fund-distribution/lookup/product",
     f"{B}/transaction/fund-distribution/lookup/fund-product-account?bank_account_no=X",
     f"{B}/transaction/cash-advance/lookup/cash-account",
+    # Lookup amil (branch `fix/finance-scope2`): all-access dulu tanpa branch_code.
+    f"{B}/transaction/amil-income/lookup/kas-account",
+    f"{B}/transaction/amil-income/lookup/gl-account",
+    f"{B}/transaction/amil-income/next-number",
+    f"{B}/transaction/amil-expense/lookup/bank-account",
+    f"{B}/transaction/amil-expense/lookup/petty-cash-account",
+    f"{B}/transaction/amil-expense/lookup/gl-account",
+    f"{B}/transaction/amil-expense/next-number",
 ]
 
 

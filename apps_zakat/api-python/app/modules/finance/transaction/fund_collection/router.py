@@ -11,7 +11,6 @@ from fastapi import APIRouter, Query
 
 from app.shared.response import ok
 from app.shared.scope import ScopeBranch
-from .schema import PenghimpunanCreate
 from . import service
 
 router = APIRouter(prefix='/finance/transaction/fund-collection', tags=['fund-collection'])
@@ -28,11 +27,6 @@ async def lookup_donor(search: str = Query(default=''), scope_branch: ScopeBranc
     return ok(rows)
 
 
-@router.post('/save-and-submit')
-async def create_fund_collection(
-    body: PenghimpunanCreate,
-    user_id: str = Query(...),
-    branch_code: str = Query(...),
-):
-    result = await service.create_fund_collection(body, user_id, branch_code)
-    return ok(result)
+# POST `/save-and-submit` (posting langsung tanpa maker-checker, walau namanya "save-and-submit")
+# DIHAPUS (SECURITY): create penghimpunan hanya lewat
+# `/api/finance/monitoring/authorization/save-and-submit/` → dispatcher `penghimpunan`.

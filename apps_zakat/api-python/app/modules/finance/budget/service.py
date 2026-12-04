@@ -304,6 +304,25 @@ async def budget_in_scope(budget_id: int, scope_branch: str | None) -> bool:
     return await fetch_one(sql, *params) is not None
 
 
+async def budgets_in_scope(budget_ids: list[int], scope_branch: str | None) -> bool:
+    """True bila SEMUA budget_id ada dan (tanpa scope ATAU branchcode = scope_branch).
+
+    Dipakai endpoint tulis yang menerima daftar ID di body (`/revise`): satu ID saja yang
+    tidak ada / milik cabang lain → False (router → 404, tidak ada yang ditulis).
+    """
+    ids = sorted({int(i) for i in budget_ids})
+    if not ids:
+        return True
+    sql, params = add_branch_filter(
+        "SELECT COUNT(*) AS c FROM transaction.budget b WHERE b.budgetid = ANY(CAST($1 AS BIGINT[]))",
+        [ids],
+        "b.branchcode",
+        scope_branch,
+    )
+    row = await fetch_one(sql, *params)
+    return int((row or {}).get("c") or 0) == len(ids)
+
+
 async def budget_item_in_scope(item_id: int, scope_branch: str | None) -> bool:
     """True bila budget item ada dan (tanpa scope ATAU milik scope_branch ATAU global).
 

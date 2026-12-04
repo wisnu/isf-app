@@ -233,5 +233,5 @@ async def create_fund_collection(
 async def create_from_payload(payload: dict, user_id: str, branch_code: str) -> int:
     """Adapter untuk otorisasi dispatcher. Menerima dict payload, return transaction_id."""
     req = PenghimpunanCreate(**payload)
-    result = await create_penghimpunan(req, user_id, branch_code)
+    result = await create_fund_collection(req, user_id, branch_code)
     return result.transaction_id
