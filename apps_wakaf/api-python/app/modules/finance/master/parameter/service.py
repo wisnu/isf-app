@@ -307,11 +307,13 @@ async def create_from_payload(payload: dict, user_id: str, branch_code: str) -> 
 
 
 async def _create(data: dict, user_id: str, branch_code: str, conn: Any) -> int:
+    # PK tanpa default/identity di DB legacy → pakai sequence legacy secara eksplisit
+    # (transaction.seq_budgetowner / seq_budgetownerhierarchy).
     row = await fetch_one(
         """
         INSERT INTO transaction.budgetowner
-            (ownercode, ownername, level, is_detail, parentownerid, status, userpengubah, terminalubah)
-        VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+            (ownerid, ownercode, ownername, level, is_detail, parentownerid, status, userpengubah, terminalubah)
+        VALUES (nextval('transaction.seq_budgetowner'), $1, $2, $3, $4, $5, $6, $7, $8)
         RETURNING ownerid
         """,
         data["owner_code"], data["owner_name"], data["level"], data["is_detail"],
@@ -325,7 +327,8 @@ async def _create(data: dict, user_id: str, branch_code: str, conn: Any) -> int:
 
 async def _insert_hierarchy(owner_id: int, parent_owner_id: int | None, conn: Any = None) -> None:
     await execute(
-        "INSERT INTO transaction.budgetownerhierarchy (childownerid, parentownerid, level) VALUES ($1, $1, 0)",
+        "INSERT INTO transaction.budgetownerhierarchy (hierarchyid, childownerid, parentownerid, level) "
+        "VALUES (nextval('transaction.seq_budgetownerhierarchy'), $1, $1, 0)",
         owner_id, conn=conn,
     )
     if not parent_owner_id:
@@ -341,7 +344,8 @@ async def _insert_hierarchy(owner_id: int, parent_owner_id: int | None, conn: An
     )
     for anc in ancestors:
         await execute(
-            "INSERT INTO transaction.budgetownerhierarchy (childownerid, parentownerid, level) VALUES ($1, $2, $3)",
+            "INSERT INTO transaction.budgetownerhierarchy (hierarchyid, childownerid, parentownerid, level) "
+            "VALUES (nextval('transaction.seq_budgetownerhierarchy'), $1, $2, $3)",
             owner_id, anc["parentownerid"], int(anc["level"]) + 1,
             conn=conn,
         )

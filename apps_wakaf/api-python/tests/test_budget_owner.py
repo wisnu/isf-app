@@ -54,6 +54,10 @@ def test_dispatcher_create_writes_maker_in_one_transaction(db):
     assert insert[6] == "BUDI" and insert[7] == "001"      # userpengubah = maker, terminalubah = cabang
     assert insert[2] == 2                                    # level = parent + 1
     assert any("budgetownerhierarchy" in s for s in db.sqls())
+    # PK legacy tanpa default/identity → sequence legacy eksplisit
+    assert any("nextval('transaction.seq_budgetowner')" in s for s in db.sqls())
+    hier = [s for s in db.sqls() if "INSERT INTO transaction.budgetownerhierarchy" in s]
+    assert hier and all("nextval('transaction.seq_budgetownerhierarchy')" in s for s in hier)
     # parent dikunci FOR UPDATE di dalam transaksi
     assert any("FOR UPDATE" in s and "ownerid = $1" in s for s in db.sqls())
 
