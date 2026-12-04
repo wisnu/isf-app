@@ -42,7 +42,7 @@ Pembanding: `apps_zakat/web-vue/src/modules/fundraising/` + api-python/bff `modu
 | 1 (007) | SELESAI | Rendah | CRUD | K5 | SELESAI | ✅ `485a9b1` |
 | 2 (008) | SELESAI | Sedang | CRUD + Approval | K3 | gelombang 2 | — |
 | 3 (009) | SELESAI | Sedang | Approval (target) + 8 Report | K3 | gelombang 3 | — |
-| 3b (010) | SELESAI | Rendah–Sedang | CRUD + Report + aksi massal | K5 | berjalan (`t3t`) | — |
+| 3b (010) | SELESAI | Rendah–Sedang | CRUD + Report + aksi massal | K5 | SELESAI | ✅ `f5785cb` |
 | 4 (011) | SELESAI | Sedang | Approval (ADR draft) | K2 | berjalan (`t3s`) | — |
 | 5 (012) | SELESAI | Tinggi (penuh) / Sedang (Opsi A) | Custom | K4 Opsi A | SELESAI | ✅ `ae39ca1` |
 
@@ -81,5 +81,6 @@ Disesuaikan dengan ketergantungan teknis (marketer & target memakai pola otorisa
 |---|---|---|---|---|
 | 1 | `infra/db/migrations/seed/menu-fundraising-notification.sql` | `isf_auth_zakat` | 012 | ✅ applied 2026-12-04 (dev) |
 | 2 | `infra/db/migrations/seed/seed-menu-fundraising-parameter.sql` | `isf_auth_zakat` | 007 | ✅ applied 2026-12-04 (dev) |
+| 3 | `infra/db/migrations/seed/seed-menu-fundraising-donor-extras.sql` | `isf_auth_zakat` | 010 | menunggu persetujuan |
 
 Catatan verifikasi: `docker exec isf-zakat-api-python pytest` gagal ±110 test (401 dari env auth internal container live — tidak terkait fitur). Verifikasi merge memakai `docker run --rm -v <tree>/apps_zakat/api-python:/app isf-zakat-api-python:dev python -m pytest`.
