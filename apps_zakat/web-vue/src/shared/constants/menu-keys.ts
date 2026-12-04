@@ -107,6 +107,14 @@ export const MENU_KEYS = [
   'fundraising.donation.bsz',
   'fundraising.report.export-penghimpunan-website-hc-batch',
   'fundraising.report.export-penghimpunan-website-new',
+  // FUND-GATEWAY — Notifikasi SMS/Email (Opsi A: template + log read-only)
+  'fundraising.sms.template-donation',
+  'fundraising.sms.template-birthday',
+  'fundraising.email.template-donation',
+  'fundraising.email.template-birthday',
+  'fundraising.email.sender-setting',
+  'fundraising.sms.log',
+  'fundraising.sms.log-deleted',
 ] as const
 
 export type MenuKey = typeof MENU_KEYS[number]
