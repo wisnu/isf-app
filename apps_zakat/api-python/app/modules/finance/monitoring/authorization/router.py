@@ -169,6 +169,7 @@ async def list_submissions(
     page: int = Query(1, ge=1),
     page_size: int = Query(25, ge=1, le=200),
     exclude_entity_type: list[str] | None = Query(None),
+    include_entity_type: list[str] | None = Query(None),
 ):
     try:
         statuses = _parse_statuses(status)
@@ -183,6 +184,7 @@ async def list_submissions(
         date_from=date_from, date_to=date_to,
         page=page, page_size=page_size,
         exclude_entity_types=exclude_entity_type,
+        include_entity_types=include_entity_type,
     )
     return JSONResponse(ok({
         'rows': [_serialize(dict(r)) for r in rows],
@@ -198,6 +200,7 @@ async def approve_submission(
     authorizer_id: str = Query(...),
     branch_access: str = Query('single'),
     deny_entity_type: list[str] | None = Query(None),
+    allow_entity_type: list[str] | None = Query(None),
     scope_branch: ScopeBranch = None,
 ):
     if await _out_of_scope(submission_id, scope_branch):
@@ -205,7 +208,7 @@ async def approve_submission(
     try:
         result = await service.start_approve(
             submission_id, authorizer_id, branch_access, body.notes,
-            deny_entity_types=deny_entity_type,
+            deny_entity_types=deny_entity_type, allow_entity_types=allow_entity_type,
         )
         if result.get('needs_dispatch'):
             background_tasks.add_task(
@@ -227,13 +230,14 @@ async def reject_submission(
     body: RejectIn,
     authorizer_id: str = Query(...),
     deny_entity_type: list[str] | None = Query(None),
+    allow_entity_type: list[str] | None = Query(None),
     scope_branch: ScopeBranch = None,
 ):
     if await _out_of_scope(submission_id, scope_branch):
         return _not_found()
     try:
         result = await service.reject(
-            submission_id, authorizer_id, body.notes, deny_entity_types=deny_entity_type,
+            submission_id, authorizer_id, body.notes, deny_entity_types=deny_entity_type, allow_entity_types=allow_entity_type,
         )
         return JSONResponse(ok(result))
     except HTTPException as e:
@@ -247,11 +251,13 @@ async def bulk_approve(
     authorizer_id: str = Query(...),
     branch_access: str = Query('single'),
     deny_entity_type: list[str] | None = Query(None),
+    allow_entity_type: list[str] | None = Query(None),
     scope_branch: ScopeBranch = None,
 ):
     ids, denied = await _split_scope(body.ids, scope_branch)
     results = (
-        await service.bulk_approve(ids, authorizer_id, branch_access, deny_entity_types=deny_entity_type)
+        await service.bulk_approve(ids, authorizer_id, branch_access, deny_entity_types=deny_entity_type,
+            allow_entity_types=allow_entity_type)
         if ids else []
     ) + denied
     for r in results:
@@ -277,11 +283,13 @@ async def bulk_reject(
     body: BulkRejectIn,
     authorizer_id: str = Query(...),
     deny_entity_type: list[str] | None = Query(None),
+    allow_entity_type: list[str] | None = Query(None),
     scope_branch: ScopeBranch = None,
 ):
     ids, denied = await _split_scope(body.ids, scope_branch)
     results = (
-        await service.bulk_reject(ids, authorizer_id, body.notes, deny_entity_types=deny_entity_type)
+        await service.bulk_reject(ids, authorizer_id, body.notes, deny_entity_types=deny_entity_type,
+            allow_entity_types=allow_entity_type)
         if ids else []
     )
     results += [{'id': d['id'], 'error': d['error']} for d in denied]

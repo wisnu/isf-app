@@ -77,6 +77,7 @@ export function canDecideEntity(
   menuActions: Record<string, string[]>,
 ): boolean {
   const menuKey = entityType ? ENTITY_APPROVER_MENU[entityType] : undefined
-  if (!menuKey) return true
+  // Entity finance (tanpa menu approver): hanya approver finance (monitoring:edit).
+  if (!menuKey) return (menuActions['finance.monitoring.authorization'] ?? []).includes('edit')
   return (menuActions[menuKey] ?? []).includes('edit')
 }

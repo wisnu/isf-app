@@ -211,28 +211,60 @@ def test_approver_view_only_still_denied_for_decision():
     assert p.call_args.kwargs["params"]["deny_entity_type"] == DENY
 
 
-def test_monitoring_edit_still_required_for_decision():
-    """Regresi: tanpa edit di monitoring → 403 sebelum downstream (menu approver tak menggantikan)."""
+_DECISIONS = [("/submission/1/approve", {}), ("/submission/1/reject", {"notes": "x"}),
+              ("/bulk/approve", {"ids": [1]}), ("/bulk/reject", {"ids": [1], "notes": "x"})]
+
+
+def test_spvphp_approver_only_gets_allow_list_not_deny_list():
+    """SPVPHP: MON view saja + approver edit → boleh memutuskan, tapi HANYA entity donor (allow-list)."""
     c = _full_client(_menus(**{MON: ("view",), APPROVER: ("view", "edit")}), _SINGLE)
-    r, p = _post(c, "/submission/1/approve")
-    assert r.status_code == 403
-    p.assert_not_called()
+    for path, body in _DECISIONS:
+        r, p = _post(c, path, body)
+        assert r.status_code == 200, path
+        params = p.call_args.kwargs["params"]
+        assert params["allow_entity_type"] == DENY, path
+        assert "deny_entity_type" not in params, path
 
 
-def test_donor_pending_rows_hidden_from_finance_supervisor():
+def test_user_without_any_edit_cannot_decide():
+    """Tanpa MON edit dan tanpa approver edit → 403 sebelum downstream."""
+    for menus in (_menus(**{MON: ("view",)}), _menus(**{MON: ("view",), APPROVER: ("view",)})):
+        c = _full_client(menus, _SINGLE)
+        for path, body in _DECISIONS:
+            r, p = _post(c, path, body)
+            assert r.status_code == 403, path
+            p.assert_not_called()
+
+
+def test_finance_approver_unchanged_no_allow_list():
+    """SPVACC/SPVKEU (MON edit): tetap bisa memutuskan entity finance; hanya deny donor."""
+    c = _full_client(_menus(**{MON: ("view", "edit")}), _SINGLE)
+    for path, body in _DECISIONS:
+        r, p = _post(c, path, body)
+        assert r.status_code == 200
+        assert "allow_entity_type" not in p.call_args.kwargs["params"]
+        assert p.call_args.kwargs["params"]["deny_entity_type"] == DENY
+
+
+def test_pending_list_visibility_by_role():
     ok_list = httpx.Response(200, json={"data": [], "pagination": {"page": 1, "limit": 25, "total": 0, "total_pages": 0}})
     mock = AsyncMock(return_value=ok_list)
     with patch("app.modules.finance.monitoring.get_api_python", new=mock):
-        r = _full_client(_menus(**{MON: ("view",)}), _SINGLE).get(f"{BASE}/pending/")
+        # SPVACC/SPVKEU: lihat finance, donor disaring
+        r = _full_client(_menus(**{MON: ("view", "edit")}), _SINGLE).get(f"{BASE}/pending/")
         assert r.status_code == 200
         assert mock.await_args.kwargs["params"]["exclude_entity_type"] == DENY
+        assert "include_entity_type" not in mock.await_args.kwargs["params"]
         mock.reset_mock()
-        # SPVPHP (approver view) atau pemegang menu donor (ADM) → tidak ada yang disembunyikan
-        _full_client(_menus(**{MON: ("view",), APPROVER: ("view",)}), _SINGLE).get(f"{BASE}/pending/")
+        # SPVPHP: tanpa MON edit → hanya entity donor (include), finance tak terlihat
+        _full_client(_menus(**{MON: ("view",), APPROVER: ("view", "edit")}), _SINGLE).get(f"{BASE}/pending/")
+        assert mock.await_args.kwargs["params"]["include_entity_type"] == DENY
         assert "exclude_entity_type" not in mock.await_args.kwargs["params"]
         mock.reset_mock()
-        _full_client(_menus(**{MON: ("view",), IND: ("view",), COR: ("view",)}), _SINGLE).get(f"{BASE}/pending/")
-        assert "exclude_entity_type" not in mock.await_args.kwargs["params"]
+        # Pemegang MON view tanpa hak lihat entity apa pun → kosong, tanpa menyentuh downstream
+        r = _full_client(_menus(**{MON: ("view",)}), _SINGLE).get(f"{BASE}/pending/")
+        assert r.status_code == 200 and r.json()["data"]["rows"] == []
+        mock.assert_not_called()
 
 
 def test_donor_submission_detail_forbidden_for_finance_supervisor():
@@ -248,7 +280,10 @@ def test_donor_submission_detail_forbidden_for_finance_supervisor():
 def test_finance_submission_detail_unchanged_for_finance_supervisor():
     row = httpx.Response(200, json={"data": {"id": 4, "entity_type": "penghimpunan", "payload": {}}, "meta": {}})
     with patch("app.modules.finance.monitoring.get_api_python", new=AsyncMock(return_value=row)):
-        assert _full_client(_menus(**{MON: ("view",)}), _SINGLE).get(f"{BASE}/submission/4").status_code == 200
+        assert _full_client(_menus(**{MON: ("view", "edit")}), _SINGLE).get(f"{BASE}/submission/4").status_code == 200
+        # SPVPHP (tanpa MON edit) tidak boleh melihat detail entity finance
+        r = _full_client(_menus(**{MON: ("view",), APPROVER: ("view", "edit")}), _SINGLE).get(f"{BASE}/submission/4")
+        assert r.status_code == 403
 
 
 def test_donor_entities_mapped_for_inputer_menu():

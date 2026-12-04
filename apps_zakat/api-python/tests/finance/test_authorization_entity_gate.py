@@ -180,3 +180,83 @@ def test_router_denied_entity_returns_403_envelope():
         for p in reversed(list(ps.values())):
             p.stop()
     assert r.status_code == 403
+
+
+# ── Allow-list (approver fund tanpa hak approver finance, mis. SPVPHP) ───────
+
+FINANCE = ["penghimpunan", "penyaluran", "bank", "budget_owner", "budget_update"]
+
+
+async def _approve_allow(entity_type, allow):
+    ps = _repo_patches(_sub(entity_type))
+    started = {k: p.start() for k, p in ps.items()}
+    try:
+        with patch.dict(f"{SVC}._DISPATCHERS", {entity_type: AsyncMock()}):
+            try:
+                return await service.start_approve(1, "SPVPHP", "single", None, allow_entity_types=allow), started
+            except HTTPException as e:
+                return e, started
+    finally:
+        for p in reversed(list(ps.values())):
+            p.stop()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("entity", FINANCE + ["entity_tak_dikenal"])
+async def test_allow_list_rejects_finance_and_unknown_entities_fail_closed(entity):
+    res, m = await _approve_allow(entity, DENY)
+    assert isinstance(res, HTTPException) and res.status_code == 403
+    m["log"].assert_not_called()
+    m["transition"].assert_not_called()
+    m["authorize"].assert_not_called()
+
+
+@pytest.mark.asyncio
+async def test_empty_allow_list_rejects_everything():
+    res, _ = await _approve_allow("donor_individual", [])
+    assert isinstance(res, HTTPException) and res.status_code == 403
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("entity", DENY)
+async def test_allow_list_permits_listed_donor_entities(entity):
+    res, m = await _approve_allow(entity, DENY)
+    assert not isinstance(res, HTTPException)
+    m["log"].assert_called()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("entity", FINANCE)
+async def test_reject_with_allow_list_blocks_finance_entities(entity):
+    ps = _repo_patches(_sub(entity))
+    started = {k: p.start() for k, p in ps.items()}
+    try:
+        with pytest.raises(HTTPException) as ei:
+            await service.reject(1, "SPVPHP", "x", allow_entity_types=DENY)
+        assert ei.value.status_code == 403
+        started["transition"].assert_not_called()
+    finally:
+        for p in reversed(list(ps.values())):
+            p.stop()
+
+
+@pytest.mark.asyncio
+async def test_spvacc_regression_finance_ok_donor_denied():
+    """SPVACC/SPVKEU (deny list donor, tanpa allow): finance tetap jalan, donor ditolak."""
+    for entity in FINANCE:
+        res, _ = await _approve(entity, DENY, approver="SPVACC")
+        assert not isinstance(res, HTTPException), entity
+    for entity in DENY:
+        res, _ = await _approve(entity, DENY, approver="SPVACC")
+        assert isinstance(res, HTTPException) and res.status_code == 403
+
+
+def test_router_forwards_allow_and_include_entity_type():
+    approve = AsyncMock(return_value={"id": 1, "status": "AUTHORIZED", "needs_dispatch": False})
+    base = "/api/finance/monitoring/authorization"
+    with patch.object(auth_router.service, "start_approve", approve):
+        c = _client()
+        c.post(f"{base}/submission/1/approve?authorizer_id=SPV&allow_entity_type=donor_individual", json={})
+        assert approve.await_args.kwargs["allow_entity_types"] == ["donor_individual"]
+        c.post(f"{base}/submission/1/approve?authorizer_id=SPV", json={})
+        assert approve.await_args.kwargs["allow_entity_types"] is None

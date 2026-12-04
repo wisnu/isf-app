@@ -99,6 +99,10 @@ Titik konflik antar-worktree (tambahan aditif saja, blok bergrup): `_HOLD_GUARD_
   `lower()` saat edit, FUND008) **diperbaiki**. LOW-1 (default status legacy `'N'` bila kosong; baru `'A'`) dibiarkan: form selalu
   mengirim status eksplisit — keputusan sadar. Prospek donatur (`DonorProspective`) di legacy tidak dibawa (di luar grup 011; konfirmasi).
 
+- **Review orkestrator (BLOCKER eskalasi hak, diperbaiki)**: SPVPHP tidak lagi punya `edit` di `finance.monitoring.authorization`
+  (seed mencabut baris yang ada). Gate simetris: approver-only → `allow_entity_type` (fail-closed di api-python), approver finance →
+  `deny_entity_type`; pending/detail tanpa `MON:edit` hanya entity yang berhak dilihat. Regresi SPVACC/SPVPHP tercakup test.
+
 ## Sisa TODO / catatan
 
 - Revisi REJECTED (`PUT /save-and-submit/{id}` BFF): validasi ulang `_submission_action(payload)` terhadap menu entity (LOW security).

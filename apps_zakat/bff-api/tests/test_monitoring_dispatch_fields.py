@@ -21,7 +21,7 @@ _ROW = {
     "dispatched_at": None,
 }
 _DISPATCH_FIELDS = ("dispatch_error", "dispatch_started_at", "dispatched_at")
-_MENU = [{"menu_key": "finance.monitoring.authorization", "actions": ["view"]}]
+_MENU = [{"menu_key": "finance.monitoring.authorization", "actions": ["view", "edit"]}]
 
 
 def test_pending_list_forwards_dispatch_fields():
