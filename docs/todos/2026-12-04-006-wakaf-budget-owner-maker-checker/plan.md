@@ -123,3 +123,11 @@ Urutan merge: db → api → bff → ui → test (konflik minimal; file disjoint
 | Hold guard memegang koneksi kedua saat insert (pola zakat) → pool habis di beban tinggi | Master data volume rendah; guard memakai advisory lock xact (lepas otomatis) |
 | User wakaf kehilangan kemampuan ubah langsung (perubahan proses bisnis) | Disetujui user 2026-12-04 (L-m); banner di UI; panduan operator via `/nuwis-userguide` menyusul |
 | Core wakaf ≠ zakat sampai Fase 4 (drift) | Perubahan core tercatat di ADR; parity guard di Fase 4 |
+
+### Aktivasi dev (2026-12-04)
+- Migrasi `otorisasi/001–006` + `008` + `seed-otorisasi-entity-config-wakaf.sql` → `mziss_wakaf`; `seed-menu-otorisasi-wakaf.sql` → `isf_auth_wakaf` (diterapkan).
+- `infra/.env` (lokal, gitignored): ditambah `DATABASE_URL_WAKAF`, `DWH_DATABASE_URL_WAKAF`, `ISF_AUTH_DATABASE_URL_WAKAF` (server/kredensial sama dengan zakat, nama DB beda).
+- Stack wakaf dibangun (`isf-wakaf-*:dev`) dan dijalankan dengan override lokal yang mengikat `bff-api`/`web-vue` ke `127.0.0.1` (7001/5174) — tidak terekspos publik.
+- Password dev `test1234` di-set untuk `RAIS` (maker, KEU/ACC) dan `YANITA` (checker, SPVACC/SPVKEU) di `isf_auth_wakaf.user_credentials` atas persetujuan user; hash lama dicadangkan di luar repo.
+- E2E `testing/e2e-wakaf-budget-owner-maker-checker.sh`: **50 lulus, 0 gagal**. Data uji (owner `E2E…`) dibuat & dihapus lewat dispatcher; submission/approval_log tersisa sebagai histori.
+- Sequence `seq_budgetowner`/`seq_budgetownerhierarchy` di `mziss_wakaf` ≥ MAX(id) (cek read-only).
