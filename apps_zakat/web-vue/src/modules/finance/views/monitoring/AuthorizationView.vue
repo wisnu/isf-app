@@ -11,6 +11,7 @@ import PageHeader from '@/shared/components/PageHeader.vue'
 import { api } from '@/shared/api/client'
 import { dmyt } from '@/shared/utils/date'
 import { useToast } from '@/shared/composables/useToast'
+import { isActivelyProcessing, needsManualCheck } from '@/types/authorization'
 import type { SubmissionRow } from '@/types/authorization'
 
 const toast = useToast()
@@ -210,8 +211,10 @@ async function load() {
 
 onMounted(load)
 
-// Auto-refresh setiap 5s saat ada submission PROCESSING
-const hasProcessing = computed(() => rows.value.some(r => r.status === 'PROCESSING'))
+// Auto-refresh setiap 5s saat ada submission PROCESSING yang masih bisa selesai sendiri.
+// Baris PERLU_CEK_MANUAL diabaikan: statusnya hanya berubah lewat recovery manual,
+// jadi refresh terus-menerus tidak berguna.
+const hasProcessing = computed(() => rows.value.some(isActivelyProcessing))
 let refreshTimer: ReturnType<typeof setInterval> | null = null
 
 watch(hasProcessing, (val) => {
@@ -449,7 +452,7 @@ function onRejected() { drawerOpen.value = false; load() }
               {{ row.level_current }}/{{ row.level_required }}
             </td>
             <td class="px-4 py-2 text-center">
-              <StatusBadge :status="(row.status as any)" />
+              <StatusBadge :status="row.status" :manual-check="needsManualCheck(row)" />
             </td>
             <td class="px-4 py-2">
               <button

@@ -21,7 +21,7 @@ async def ping(request: Request):
     _, error_response = await current_user_id_or_401(request)
     if error_response is not None:
         return error_response
-    downstream = await get_report_api("/api/report/ping")
+    downstream = await get_report_api("/api/finance/report/ping")
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -29,7 +29,7 @@ async def _branches_for_session(request: Request):
     access = request.session.get("branch_access", "single")
     primary = request.session.get("primary_branch") or ""
     scope = "all" if access == "all" else primary
-    return await get_report_api("/api/report/branches", params={"scope": scope})
+    return await get_report_api("/api/finance/report/branches", params={"scope": scope})
 
 
 def _resolve_branch(request: Request, branch: str | None) -> tuple[str | None, JSONResponse | None]:
@@ -76,7 +76,7 @@ async def journal_daily(
     params: dict = {"begin": begin, "end": end, "page": page, "page_size": page_size}
     if resolved:
         params["branch"] = resolved
-    downstream = await get_report_api("/api/report/journal-daily", params=params)
+    downstream = await get_report_api("/api/finance/report/journal-daily", params=params)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -95,7 +95,7 @@ async def journal_daily_export(
     if resolved:
         params["branch"] = resolved
     return await stream_report_export(
-        "/api/report/journal-daily/export.xlsx", params=params,
+        "/api/finance/report/journal-daily/export.xlsx", params=params,
         default_disposition='attachment; filename="jurnal-harian.xlsx"',
     )
 
@@ -135,7 +135,7 @@ async def general_transaction(
     params: dict = {"begin": begin, "end": end, "page": page, "page_size": page_size}
     if resolved:
         params["branch"] = resolved
-    downstream = await get_report_api("/api/report/general-transaction", params=params)
+    downstream = await get_report_api("/api/finance/report/general-transaction", params=params)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -154,7 +154,7 @@ async def general_transaction_export(
     if resolved:
         params["branch"] = resolved
     return await stream_report_export(
-        "/api/report/general-transaction/export.xlsx", params=params,
+        "/api/finance/report/general-transaction/export.xlsx", params=params,
         default_disposition='attachment; filename="generaltransaction.xlsx"',
     )
 
@@ -184,7 +184,7 @@ async def cash_accounts(
         return JSONResponse(
             status_code=400, content=err("BRANCH_REQUIRED", "Pilih satu cabang dulu")
         )
-    downstream = await get_report_api("/api/report/cash-accounts", params={"branch": resolved})
+    downstream = await get_report_api("/api/finance/report/cash-accounts", params={"branch": resolved})
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -199,7 +199,7 @@ async def cash_mutation(
     page_size: int = Query(default=50, ge=1, le=200),
 ):
     params = {"account": account, "begin": begin, "end": end, "page": page, "page_size": page_size}
-    downstream = await get_report_api("/api/report/cash-mutation", params=params)
+    downstream = await get_report_api("/api/finance/report/cash-mutation", params=params)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -213,7 +213,7 @@ async def cash_mutation_export(
 ):
     params = {"account": account, "begin": begin, "end": end}
     return await stream_report_export(
-        "/api/report/cash-mutation/export.xlsx", params=params,
+        "/api/finance/report/cash-mutation/export.xlsx", params=params,
         default_disposition='attachment; filename="cashdaily.xlsx"',
     )
 
@@ -243,7 +243,7 @@ async def cash_summary(
     if not resolved:
         return JSONResponse(status_code=400, content=err("BRANCH_REQUIRED", "Pilih satu cabang dulu"))
     downstream = await get_report_api(
-        "/api/report/cash-summary", params={"branch": resolved, "begin": begin, "end": end}
+        "/api/finance/report/cash-summary", params={"branch": resolved, "begin": begin, "end": end}
     )
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
@@ -262,7 +262,7 @@ async def cash_summary_export(
     if not resolved:
         return JSONResponse(status_code=400, content=err("BRANCH_REQUIRED", "Pilih satu cabang dulu"))
     return await stream_report_export(
-        "/api/report/cash-summary/export.xlsx", params={"branch": resolved, "begin": begin, "end": end},
+        "/api/finance/report/cash-summary/export.xlsx", params={"branch": resolved, "begin": begin, "end": end},
         default_disposition='attachment; filename="cashsummary.xlsx"',
     )
 
@@ -291,7 +291,7 @@ async def cash_monthly(
     if not resolved:
         return JSONResponse(status_code=400, content=err("BRANCH_REQUIRED", "Pilih satu cabang dulu"))
     downstream = await get_report_api(
-        "/api/report/cash-monthly", params={"branch": resolved, "year": year}
+        "/api/finance/report/cash-monthly", params={"branch": resolved, "year": year}
     )
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
@@ -309,6 +309,6 @@ async def cash_monthly_export(
     if not resolved:
         return JSONResponse(status_code=400, content=err("BRANCH_REQUIRED", "Pilih satu cabang dulu"))
     return await stream_report_export(
-        "/api/report/cash-monthly/export.xlsx", params={"branch": resolved, "year": year},
+        "/api/finance/report/cash-monthly/export.xlsx", params={"branch": resolved, "year": year},
         default_disposition='attachment; filename="cashmonthly.xlsx"',
     )

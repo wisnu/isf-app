@@ -26,7 +26,7 @@ async def summary(
         )
 
     downstream = await get_report_api(
-        "/api/dashboard/summary", params={"tenant_id": active_tenant}
+        "/api/finance/dashboard/summary", params={"tenant_id": active_tenant}
     )
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
@@ -52,7 +52,7 @@ async def keuangan(
     if error_response is not None:
         return error_response
     downstream = await get_report_api(
-        "/api/dashboard/keuangan", params=_period_params(bulan, tahun)
+        "/api/finance/dashboard/keuangan", params=_period_params(bulan, tahun)
     )
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
@@ -68,7 +68,7 @@ async def keuangan_kpis(
     if error_response is not None:
         return error_response
     downstream = await get_report_api(
-        "/api/dashboard/keuangan/kpis", params=_period_params(bulan, tahun)
+        "/api/finance/dashboard/keuangan/kpis", params=_period_params(bulan, tahun)
     )
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
@@ -84,7 +84,7 @@ async def keuangan_trend(
     if error_response is not None:
         return error_response
     downstream = await get_report_api(
-        "/api/dashboard/keuangan/trend", params=_period_params(bulan, tahun)
+        "/api/finance/dashboard/keuangan/trend", params=_period_params(bulan, tahun)
     )
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
@@ -101,7 +101,7 @@ async def keuangan_anggaran(
     params: dict = {}
     if tahun is not None:
         params["tahun"] = tahun
-    downstream = await get_report_api("/api/dashboard/keuangan/anggaran", params=params)
+    downstream = await get_report_api("/api/finance/dashboard/keuangan/anggaran", params=params)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -113,7 +113,7 @@ async def keuangan_rekening(
     _, error_response = await current_user_id_or_401(request)
     if error_response is not None:
         return error_response
-    downstream = await get_report_api("/api/dashboard/keuangan/rekening")
+    downstream = await get_report_api("/api/finance/dashboard/keuangan/rekening")
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -127,7 +127,7 @@ async def penyaluran(
     _, error_response = await current_user_id_or_401(request)
     if error_response is not None:
         return error_response
-    downstream = await get_report_api("/api/dashboard/penyaluran", params=_period_params(bulan, tahun))
+    downstream = await get_report_api("/api/finance/dashboard/penyaluran", params=_period_params(bulan, tahun))
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -142,7 +142,7 @@ async def keuangan_asnaf(
     if error_response is not None:
         return error_response
     downstream = await get_report_api(
-        "/api/dashboard/keuangan/asnaf", params=_period_params(bulan, tahun)
+        "/api/finance/dashboard/keuangan/asnaf", params=_period_params(bulan, tahun)
     )
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
@@ -158,7 +158,7 @@ async def penyaluran_kpis(
     if error_response is not None:
         return error_response
     downstream = await get_report_api(
-        "/api/dashboard/penyaluran/kpis", params=_period_params(bulan, tahun)
+        "/api/finance/dashboard/penyaluran/kpis", params=_period_params(bulan, tahun)
     )
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
@@ -175,7 +175,7 @@ async def penyaluran_anggaran(
     params: dict = {}
     if tahun is not None:
         params["tahun"] = tahun
-    downstream = await get_report_api("/api/dashboard/penyaluran/anggaran", params=params)
+    downstream = await get_report_api("/api/finance/dashboard/penyaluran/anggaran", params=params)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -187,7 +187,7 @@ async def penyaluran_memo(
     _, error_response = await current_user_id_or_401(request)
     if error_response is not None:
         return error_response
-    downstream = await get_report_api("/api/dashboard/penyaluran/memo")
+    downstream = await get_report_api("/api/finance/dashboard/penyaluran/memo")
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -202,7 +202,7 @@ async def penghimpunan_kpis(
     if error_response is not None:
         return error_response
     downstream = await get_report_api(
-        "/api/dashboard/penghimpunan/kpis", params=_period_params(bulan, tahun)
+        "/api/finance/dashboard/penghimpunan/kpis", params=_period_params(bulan, tahun)
     )
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
@@ -218,7 +218,7 @@ async def penghimpunan_trend(
     if error_response is not None:
         return error_response
     downstream = await get_report_api(
-        "/api/dashboard/penghimpunan/trend", params=_period_params(bulan, tahun)
+        "/api/finance/dashboard/penghimpunan/trend", params=_period_params(bulan, tahun)
     )
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
@@ -234,7 +234,7 @@ async def penghimpunan_breakdown(
     if error_response is not None:
         return error_response
     downstream = await get_report_api(
-        "/api/dashboard/penghimpunan/breakdown", params=_period_params(bulan, tahun)
+        "/api/finance/dashboard/penghimpunan/breakdown", params=_period_params(bulan, tahun)
     )
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
@@ -250,7 +250,7 @@ async def penghimpunan_top_donor(
     if error_response is not None:
         return error_response
     downstream = await get_report_api(
-        "/api/dashboard/penghimpunan/top-donor", params=_period_params(bulan, tahun)
+        "/api/finance/dashboard/penghimpunan/top-donor", params=_period_params(bulan, tahun)
     )
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
@@ -265,5 +265,5 @@ async def penghimpunan(
     _, error_response = await current_user_id_or_401(request)
     if error_response is not None:
         return error_response
-    downstream = await get_report_api("/api/dashboard/penghimpunan", params=_period_params(bulan, tahun))
+    downstream = await get_report_api("/api/finance/dashboard/penghimpunan", params=_period_params(bulan, tahun))
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())

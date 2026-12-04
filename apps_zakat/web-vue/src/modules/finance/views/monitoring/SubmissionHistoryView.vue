@@ -10,6 +10,7 @@ import PageHeader from '@/shared/components/PageHeader.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
 import { api } from '@/shared/api/client'
 import { dmy, dmyt } from '@/shared/utils/date'
+import { needsManualCheck } from '@/types/authorization'
 import type { SubmissionRow } from '@/types/authorization'
 
 interface ListResponse {
@@ -292,7 +293,7 @@ onMounted(load)
               {{ row.level_current }}/{{ row.level_required }}
             </td>
             <td class="px-4 py-2 text-center">
-              <StatusBadge :status="(row.status as any)" />
+              <StatusBadge :status="row.status" :manual-check="needsManualCheck(row)" />
             </td>
             <td class="px-4 py-2">
               <button
