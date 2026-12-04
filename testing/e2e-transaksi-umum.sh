@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+source "$(dirname "${BASH_SOURCE[0]}")/_internal-token.sh"  # S7: X-Internal-Token ke :8000/:8010
 # E2E Test: Transaksi Umum (General Transaction)
 # Test the complete flow: create, read, list, detail for GT transactions
 # Prerequisites: isf-app running on localhost:5173 (web-vue), :7000 (bff-api), :8000 (api-python)

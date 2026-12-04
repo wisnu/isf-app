@@ -32,14 +32,14 @@ class UserCreateRequest(BaseModel):
     branch_access: str = "single"  # 'all'=S, 'single'=T
     roles: list[str] = []
     branches: list[str] = []
-    created_by: str = "SYSTEM"
+    created_by: str | None = None  # wajib — dicek require_actor di router
 
 
 class UserUpdateRequest(BaseModel):
     display_name: str
     primary_branch: str
     branch_access: str = "single"
-    updated_by: str = "SYSTEM"
+    updated_by: str | None = None  # wajib — dicek require_actor di router
 
 
 class UserPasswordRequest(BaseModel):
@@ -48,17 +48,17 @@ class UserPasswordRequest(BaseModel):
 
 class UserRolesRequest(BaseModel):
     roles: list[str]
-    updated_by: str = "SYSTEM"
+    updated_by: str | None = None  # wajib — dicek require_actor di router
 
 
 class UserBranchesRequest(BaseModel):
     branches: list[str]
-    updated_by: str = "SYSTEM"
+    updated_by: str | None = None  # wajib — dicek require_actor di router
 
 
 class UserStatusRequest(BaseModel):
     status: str   # 'active' | 'inactive'
-    updated_by: str = "SYSTEM"
+    updated_by: str | None = None  # wajib — dicek require_actor di router
 
 
 class UserLimitItem(BaseModel):
@@ -69,4 +69,4 @@ class UserLimitItem(BaseModel):
 
 class UserLimitsUpdateRequest(BaseModel):
     limits: list[dict]   # [{jenis_limit, nilai_limit}]
-    updated_by: str = "SYSTEM"
+    updated_by: str | None = None  # wajib — dicek require_actor di router

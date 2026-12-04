@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import httpx
+from app.services.proxy import internal_client  # S7: header X-Internal-Token
 from fastapi import APIRouter, Depends, File, Query, Request, UploadFile
 from fastapi.responses import JSONResponse
 
@@ -262,7 +263,7 @@ async def create_budget(
     # Submit via otorisasi save-and-submit
     params = {"user_id": s["user_id"], "branch_code": resolve_branch(request, body.get("branch_code"))}
     url = f"{settings.api_python_base_url}/api/finance/monitoring/authorization/save-and-submit/"
-    async with httpx.AsyncClient(timeout=30.0) as client:
+    async with internal_client(timeout=30.0) as client:
         resp = await client.post(
             url,
             json={
@@ -299,7 +300,7 @@ async def update_budget(
     # PUT ke save-and-submit/{id}: submission cabang lain → 404 (scope_branch).
     params = {**branch_scope(request), "user_id": s["user_id"]}
     url = f"{settings.api_python_base_url}/api/finance/monitoring/authorization/save-and-submit/{budget_id}"
-    async with httpx.AsyncClient(timeout=30.0) as client:
+    async with internal_client(timeout=30.0) as client:
         resp = await client.put(
             url,
             json={

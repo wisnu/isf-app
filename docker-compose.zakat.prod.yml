@@ -16,6 +16,7 @@ services:
       - "host.containers.internal:host-gateway"
     environment:
       APP_ENV: production
+      INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN_ZAKAT:?Set INTERNAL_API_TOKEN_ZAKAT in EasyPanel Environment}
       DOMAIN: zakat
       DATABASE_URL: ${DATABASE_URL_ZAKAT:?Set DATABASE_URL_ZAKAT in EasyPanel Environment}
       ISF_AUTH_DATABASE_URL: ${ISF_AUTH_DATABASE_URL_ZAKAT:?Set ISF_AUTH_DATABASE_URL_ZAKAT in EasyPanel Environment}
@@ -35,6 +36,7 @@ services:
       - "host.containers.internal:host-gateway"
     environment:
       APP_ENV: production
+      INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN_ZAKAT:?Set INTERNAL_API_TOKEN_ZAKAT in EasyPanel Environment}
       DOMAIN: zakat
       DATABASE_URL: ${DATABASE_URL_ZAKAT:?Set DATABASE_URL_ZAKAT in EasyPanel Environment}
       DWH_DATABASE_URL: ${DWH_DATABASE_URL_ZAKAT:?Set DWH_DATABASE_URL_ZAKAT in EasyPanel Environment}
@@ -54,6 +56,7 @@ services:
       - "host.containers.internal:host-gateway"
     environment:
       APP_ENV: production
+      INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN_ZAKAT:?Set INTERNAL_API_TOKEN_ZAKAT in EasyPanel Environment}
       DOMAIN: zakat
       API_PYTHON_BASE_URL: http://api-python:8000
       REPORT_API_BASE_URL: http://report-api:8000

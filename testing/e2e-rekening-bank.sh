@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+source "$(dirname "${BASH_SOURCE[0]}")/_internal-token.sh"  # S7: X-Internal-Token ke :8000/:8010
 # testing/e2e-rekening-bank.sh
 # E2E smoke tests untuk Rekening Bank (TR0006 migration + CRUD via otorisasi)
 # Jalankan saat stack zakat running: make run / podman-compose up

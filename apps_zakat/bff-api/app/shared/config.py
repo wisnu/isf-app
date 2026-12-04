@@ -8,6 +8,9 @@ class Settings(BaseSettings):
     api_python_base_url: str = "http://localhost:8000"
     # Reporting service (dashboard + report read/aggregation) — service terpisah
     report_api_base_url: str = "http://localhost:8010"
+    # Shared secret antar-service (S7) — dikirim sebagai header X-Internal-Token ke
+    # api-python & report-api. Wajib (>= 16 karakter) bila APP_ENV=production.
+    internal_api_token: str = ""
 
     # Batas ukuran file upload (byte) — env UPLOAD_MAX_BYTES (default 10 MB)
     upload_max_bytes: int = 10 * 1024 * 1024

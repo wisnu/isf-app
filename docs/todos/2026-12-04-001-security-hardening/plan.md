@@ -154,10 +154,24 @@ Scope: `apps_zakat/api-python/app/modules/finance/monitoring/authorization/`, `.
 
 ## Fase 5 — Autentikasi antar-service & error handling · S7, S8, S9
 
-- [ ] **S7** Shared secret header (`X-Internal-Token`, dari env, wajib di prod) dikirim BFF ke api-python &
+- [x] **S7** Shared secret header (`X-Internal-Token`, dari env, wajib di prod) dikirim BFF ke api-python &
       report-api; middleware di kedua service menolak (401) tanpa token yang valid (kecuali `/health`).
       Hapus fallback `'SYSTEM'` untuk `user_id` di jalur tulis → 400 bila tidak ada.
 - [x] **S8** Exception handler global di api-python, report-api, BFF: log detail di server (dengan
+      → env `INTERNAL_API_TOKEN` (compose: `${INTERNAL_API_TOKEN_{ZAKAT,WAKAF}:-}`, prod `:?`); prod tanpa
+        token ≥ 16 karakter → startup gagal (BFF `create_app`, api-python & report-api saat import); dev kosong =
+        middleware nonaktif + warning log ✔
+      → api-python & report-api (zakat + wakaf): `app/shared/internal_auth.py` — middleware ASGI murni,
+        `hmac.compare_digest`, 401 `UNAUTHORIZED`, bebas token hanya `/health` & `/ready` ✔
+      → BFF: factory `proxy.internal_client()` dipakai semua helper proxy + 28 `httpx.AsyncClient(` inline di
+        `modules/finance/*` (zakat); `IdentityClient(internal_token=...)` ✔ (Google OAuth tetap client biasa).
+      → api-python zakat: 18 fallback `'SYSTEM'` → `app/shared/actor.require_actor` → 400 `VALIDATION_ERROR`
+        (role/user `created_by`/`updated_by`, branch `user_input`, amil income/expense/GT/piutang `inputer_id`,
+        dispatcher & posting piutang). Jalur sistem sah yang tersisa: `'SYSTEM_AUTO'` eksplisit di approval log
+        auto-otorisasi (`authorization/service.py`); sweeper tidak menulis identitas user.
+      → `testing/_internal-token.sh` di-source 12 script E2E yang curl langsung ke :8000/:8010.
+      → commit `82c90c4` (branch `fix/fase5-internal-auth`).
+- [ ] **S8** Exception handler global di api-python, report-api, BFF: log detail di server (dengan
       `request_id`), kirim pesan generik ke client. Ganti 157 `str(e)`. Tambah handler
       `RequestValidationError` → `VALIDATION_ERROR` dengan envelope standar. — `a542d21`
       (`app/shared/errors.py`: `safe_error`, `install_error_handling`; ±170 `str(e)` api-python zakat

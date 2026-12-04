@@ -8,6 +8,8 @@ from app.modules.appadmin.router import router as admin_router
 from app.modules.appadmin.identity.router import router as identity_router
 from app.shared.db import close_pool, init_isf_auth_pool, init_pool, ping
 from app.shared.errors import install_error_handling, setup_logging
+from app.shared.config import settings
+from app.shared.internal_auth import install_internal_auth
 from app.shared.response import ok
 
 setup_logging()
@@ -24,6 +26,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="isf-app api-python (wakaf)", version="0.2.0", lifespan=lifespan)
+install_internal_auth(app, settings.app_env, settings.internal_api_token)
 install_error_handling(app)  # S8: request_id + 422 VALIDATION_ERROR + 500 generik
 
 

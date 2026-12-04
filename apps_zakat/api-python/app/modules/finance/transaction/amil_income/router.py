@@ -4,6 +4,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Query
 from fastapi.responses import JSONResponse
 
+from app.shared.actor import require_actor
 from app.modules.finance.monitoring.authorization import service as otorisasi_service
 from app.shared.response import err, ok
 from app.shared.scope import ScopeBranch
@@ -103,7 +104,7 @@ async def create_amil_income(body: AmilIncomeCreate):
     - Jika amount > limit → status PENDING (menunggu approval)
     """
     payload = body.model_dump()
-    user_id = payload.pop('inputer_id', '') or 'SYSTEM'
+    user_id = require_actor(payload.pop('inputer_id', ''), 'inputer_id')
     branch_code = payload.pop('branch_code', '') or '001'
 
     result = await otorisasi_service.save_and_submit(

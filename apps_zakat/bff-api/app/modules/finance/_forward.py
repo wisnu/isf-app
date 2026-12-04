@@ -12,6 +12,7 @@ from __future__ import annotations
 from typing import Any
 
 import httpx
+from app.services.proxy import internal_client  # S7: header X-Internal-Token
 from fastapi import Request
 from fastapi.responses import JSONResponse
 
@@ -36,7 +37,7 @@ async def forward_scoped(
 ) -> JSONResponse:
     """Kirim `method path` ke api-python dengan scope branch + `params`, teruskan respons apa adanya."""
     query = scoped_params(request, **(params or {}))
-    async with httpx.AsyncClient(timeout=timeout) as client:
+    async with internal_client(timeout=timeout) as client:
         resp = await client.request(
             method, f"{settings.api_python_base_url}{path}", json=json, params=query,
             headers=forward_headers(),

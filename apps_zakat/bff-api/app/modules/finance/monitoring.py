@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import httpx
+from app.services.proxy import internal_client  # S7: header X-Internal-Token
 from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import JSONResponse
 
@@ -141,7 +142,7 @@ async def approve_submission(
     body = await request.json() if await _has_body(request) else {}
     params = {**branch_scope(request), 'authorizer_id': s['user_id'], 'branch_access': s['branch_access']}
     url = f"{settings.api_python_base_url}/api/finance/monitoring/authorization/submission/{submission_id}/approve"
-    async with httpx.AsyncClient(timeout=30.0) as client:
+    async with internal_client(timeout=30.0) as client:
         resp = await client.post(url, json=body, params=params)
     return JSONResponse(status_code=resp.status_code, content=resp.json())
 
@@ -156,7 +157,7 @@ async def reject_submission(
     body = await request.json() if await _has_body(request) else {}
     params = {**branch_scope(request), 'authorizer_id': s['user_id']}
     url = f"{settings.api_python_base_url}/api/finance/monitoring/authorization/submission/{submission_id}/reject"
-    async with httpx.AsyncClient(timeout=30.0) as client:
+    async with internal_client(timeout=30.0) as client:
         resp = await client.post(url, json=body, params=params)
     return JSONResponse(status_code=resp.status_code, content=resp.json())
 
@@ -170,7 +171,7 @@ async def bulk_approve(
     body = await request.json()
     params = {**branch_scope(request), 'authorizer_id': s['user_id'], 'branch_access': s['branch_access']}
     url = f"{settings.api_python_base_url}/api/finance/monitoring/authorization/bulk/approve"
-    async with httpx.AsyncClient(timeout=30.0) as client:
+    async with internal_client(timeout=30.0) as client:
         resp = await client.post(url, json=body, params=params)
     return JSONResponse(status_code=resp.status_code, content=resp.json())
 
@@ -184,7 +185,7 @@ async def bulk_reject(
     body = await request.json()
     params = {**branch_scope(request), 'authorizer_id': s['user_id']}
     url = f"{settings.api_python_base_url}/api/finance/monitoring/authorization/bulk/reject"
-    async with httpx.AsyncClient(timeout=30.0) as client:
+    async with internal_client(timeout=30.0) as client:
         resp = await client.post(url, json=body, params=params)
     return JSONResponse(status_code=resp.status_code, content=resp.json())
 
@@ -215,7 +216,7 @@ async def create_submission(request: Request):
     s = _session(request)
     params = {'user_id': s['user_id'], 'branch_code': resolve_branch(request, _requested_branch(body))}
     url = f"{settings.api_python_base_url}/api/finance/monitoring/authorization/submission/"
-    async with httpx.AsyncClient(timeout=30.0) as client:
+    async with internal_client(timeout=30.0) as client:
         resp = await client.post(url, json=body, params=params)
     return JSONResponse(status_code=resp.status_code, content=resp.json())
 
@@ -327,7 +328,7 @@ async def update_submission(
     body = await request.json()
     params = {**branch_scope(request), 'user_id': s['user_id']}
     url = f"{settings.api_python_base_url}/api/finance/monitoring/authorization/submission/{submission_id}"
-    async with httpx.AsyncClient(timeout=30.0) as client:
+    async with internal_client(timeout=30.0) as client:
         resp = await client.put(url, json=body, params=params)
     return JSONResponse(status_code=resp.status_code, content=resp.json())
 
@@ -351,7 +352,7 @@ async def delete_submission(
     s = _session(request)
     params = {**branch_scope(request), 'user_id': s['user_id']}
     url = f"{settings.api_python_base_url}/api/finance/monitoring/authorization/submission/{submission_id}"
-    async with httpx.AsyncClient(timeout=30.0) as client:
+    async with internal_client(timeout=30.0) as client:
         resp = await client.request('DELETE', url, params=params)
     return JSONResponse(status_code=resp.status_code, content=resp.json())
 
@@ -376,7 +377,7 @@ async def submit_submission(
     body = await request.json() if await _has_body(request) else {}
     params = {**branch_scope(request), 'user_id': s['user_id']}
     url = f"{settings.api_python_base_url}/api/finance/monitoring/authorization/submission/{submission_id}/submit"
-    async with httpx.AsyncClient(timeout=30.0) as client:
+    async with internal_client(timeout=30.0) as client:
         resp = await client.post(url, json=body, params=params)
     return JSONResponse(status_code=resp.status_code, content=resp.json())
 
@@ -395,7 +396,7 @@ async def save_and_submit(request: Request):
     s = _session(request)
     params = {'user_id': s['user_id'], 'branch_code': resolve_branch(request, _requested_branch(body))}
     url = f"{settings.api_python_base_url}/api/finance/monitoring/authorization/save-and-submit/"
-    async with httpx.AsyncClient(timeout=30.0) as client:
+    async with internal_client(timeout=30.0) as client:
         resp = await client.post(url, json=body, params=params)
     return JSONResponse(status_code=resp.status_code, content=resp.json())
 
@@ -415,7 +416,7 @@ async def update_and_submit(submission_id: int, request: Request):
     s = _session(request)
     body = await request.json()
     url = f"{settings.api_python_base_url}/api/finance/monitoring/authorization/save-and-submit/{submission_id}"
-    async with httpx.AsyncClient(timeout=30.0) as client:
+    async with internal_client(timeout=30.0) as client:
         resp = await client.put(url, json=body, params={**branch_scope(request), 'user_id': s['user_id']})
     return JSONResponse(status_code=resp.status_code, content=resp.json())
 

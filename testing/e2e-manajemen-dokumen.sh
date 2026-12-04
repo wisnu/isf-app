@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+source "$(dirname "${BASH_SOURCE[0]}")/_internal-token.sh"  # S7: X-Internal-Token ke :8000/:8010
 # E2E Smoke Test: Manajemen Dokumen (Document Management)
 # Portal: zakat | Target: api-python :8000, report-api :8010, bff-api :7000
 # Usage: bash testing/e2e-manajemen-dokumen.sh

@@ -15,6 +15,8 @@ from app.shared.db import (
     ping_dwh,
 )
 from app.shared.errors import install_error_handling
+from app.shared.config import settings
+from app.shared.internal_auth import install_internal_auth
 from app.shared.response import ok
 
 
@@ -28,6 +30,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="isf-app report-api", version="0.2.0", lifespan=lifespan)
+install_internal_auth(app, settings.app_env, settings.internal_api_token)
 install_error_handling(app)  # S8: request_id + 422 VALIDATION_ERROR + 500 generik
 
 

@@ -5,6 +5,8 @@ from datetime import date, datetime, timezone
 from decimal import Decimal
 from asyncpg import Connection
 
+from app.shared.actor import require_actor
+
 _AR_GL_CODE = '110201'
 _FUND_ENTITY_AMIL = 4
 _PARAM_JOURNAL_ID = '10'
@@ -26,7 +28,7 @@ async def get_or_create_daily_batch(
 ) -> tuple[int, date]:
     """Get or create user's daily transaction batch and return (batch_id, batch_date)."""
     target_date = _to_date(actual_date)
-    uid = (user_id or 'SYSTEM').upper()
+    uid = require_actor(user_id, 'user_id').upper()
 
     row = await conn.fetchrow(
         """SELECT batchid, batchdate
@@ -211,7 +213,7 @@ async def cancel_receivable(
         hist_id,
         transaction_id,
         tx['transactionno'],
-        (user_id or 'SYSTEM').upper(),
+        require_actor(user_id, 'user_id').upper(),
         now_naive,
     )
 
@@ -355,7 +357,7 @@ async def post_receivable(
     amount_val = float(amount_dec)
 
     debtor_id = int(payload['debtor_id'])
-    uid = (user_id or 'SYSTEM').upper()[:20]
+    uid = require_actor(user_id, 'user_id').upper()[:20]
     branch = (branch_code or '001')[:5]
     reference_no = (payload.get('reference_no') or '')[:30]
     description = (payload.get('description') or '')[:100]

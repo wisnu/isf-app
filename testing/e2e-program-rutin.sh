@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+source "$(dirname "${BASH_SOURCE[0]}")/_internal-token.sh"  # S7: X-Internal-Token ke :8000/:8010
 # E2E smoke test: Program Rutin (Regular Distribution Program)
 # Target: api-python :8000 via bff-api :7000
 # Usage: bash testing/e2e-program-rutin.sh [BFF_BASE]

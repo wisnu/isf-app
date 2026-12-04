@@ -10,6 +10,7 @@ from app.services.upload import EXCEL_EXT, read_upload
 from app.shared.config import settings
 from app.shared.response import err
 import httpx
+from app.services.proxy import internal_client  # S7: header X-Internal-Token
 
 upload_collection_router = APIRouter(prefix='/api/finance', tags=['transaction'])
 
@@ -116,7 +117,7 @@ async def approve(
     user_id = request.session.get('user_id', '')
     branch_code = _branch_for_session(request)
     url = f"{settings.api_python_base_url}/api/finance/upload/fund-collection/batches/{batch_id}/approve"
-    async with httpx.AsyncClient(timeout=60.0) as client:
+    async with internal_client(timeout=60.0) as client:
         downstream = await client.post(url, json={
             'authorized_user': user_id,
             'branch_code': branch_code,
@@ -169,7 +170,7 @@ async def submit_hc_zis(
     body = await session_json(request)
 
     url = f"{settings.api_python_base_url}/api/finance/upload/hc-zis/submit"
-    async with httpx.AsyncClient(timeout=30.0) as client:
+    async with internal_client(timeout=30.0) as client:
         downstream = await client.post(
             url,
             json=body,
@@ -231,7 +232,7 @@ async def update_hc_zis_batch_date(
     body = await session_json(request)
 
     url = f"{settings.api_python_base_url}/api/finance/upload/hc-zis/batches/{batch_id}/date"
-    async with httpx.AsyncClient(timeout=30.0) as client:
+    async with internal_client(timeout=30.0) as client:
         downstream = await client.put(
             url,
             json=body,
@@ -251,7 +252,7 @@ async def delete_hc_zis_batch(
     branch_code = _branch_for_session(request)
 
     url = f"{settings.api_python_base_url}/api/finance/upload/hc-zis/batches/{batch_id}"
-    async with httpx.AsyncClient(timeout=30.0) as client:
+    async with internal_client(timeout=30.0) as client:
         downstream = await client.delete(
             url,
             params={**branch_scope(request), 'user_id': user_id, 'branch_code': branch_code}
@@ -314,7 +315,7 @@ async def zmb_submit(
     body = await request.json()
 
     url = f"{settings.api_python_base_url}/api/finance/upload/zis-multi-bank/submit"
-    async with httpx.AsyncClient(timeout=30.0) as client:
+    async with internal_client(timeout=30.0) as client:
         downstream = await client.post(
             url,
             json=body,
@@ -373,7 +374,7 @@ async def zmb_delete_batch(
     user_id = request.session.get('user_id', '')
     branch_code = _branch_for_session(request)
     url = f"{settings.api_python_base_url}/api/finance/upload/zis-multi-bank/batches/{batch_id}"
-    async with httpx.AsyncClient(timeout=30.0) as client:
+    async with internal_client(timeout=30.0) as client:
         downstream = await client.delete(
             url,
             params={**branch_scope(request), 'user_id': user_id, 'branch_code': branch_code},

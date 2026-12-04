@@ -3,6 +3,7 @@
 from fastapi import APIRouter, Query
 from fastapi.responses import JSONResponse
 
+from app.shared.actor import require_actor
 from app.modules.appadmin.branch import service
 from app.modules.appadmin.branch.schema import BranchCreateRequest, BranchUpdateRequest
 from app.shared.response import err, ok
@@ -48,8 +49,9 @@ async def list_parent_branches():
 @router.post("")
 async def create_branch(payload: BranchCreateRequest):
     """Create new branch."""
+    inputer_id = require_actor(payload.user_input, "user_input")
     try:
-        result = await service.create_branch(payload, inputer_id=payload.user_input or "SYSTEM")
+        result = await service.create_branch(payload, inputer_id=inputer_id)
         return ok(result.model_dump())
     except ValueError as e:
         return JSONResponse(
