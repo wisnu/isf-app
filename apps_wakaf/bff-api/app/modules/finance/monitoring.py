@@ -18,13 +18,12 @@ import httpx
 from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import JSONResponse
 
-from app.services.auth import AppHTTPError, has_menu, require_menu
+from app.services.auth import AppHTTPError, current_user_id_or_401, has_menu, require_menu
 from app.services.proxy import get_api_python, internal_client
 from app.services.session_ctx import (
     IDENTITY_FIELDS,
     branch_scope,
     resolve_branch,
-    session_user_id,
 )
 from app.shared.config import settings
 from app.shared.response import err, ok
@@ -62,9 +61,15 @@ def _invalid(message: str) -> AppHTTPError:
 
 
 async def _require_login(request: Request) -> str:
-    if not request.session.get("user_id"):
-        raise AppHTTPError(status_code=401, content=err("UNAUTHORIZED", "Not authenticated"))
-    return session_user_id(request)
+    """Validasi session penuh (user aktif, session_version, umur/idle, refresh roles &
+    branch) lewat `current_user_id_or_401` — sama dengan `require_menu`. Dipakai semua
+    gate manual (`_check_entity`, `_precheck_*`) sebelum `has_menu`/`branch_scope`."""
+    user_id, error_response = await current_user_id_or_401(request)
+    if error_response is not None:
+        raise AppHTTPError(
+            status_code=error_response.status_code, content=json.loads(error_response.body),
+        )
+    return str(user_id)
 
 
 def _session(request: Request) -> dict:
@@ -302,6 +307,9 @@ async def list_pending(
     page_size: int = Query(default=25, ge=1, le=200),
 ):
     s = _session(request)
+    if s["branch_access"] != "all" and not s["branch"]:
+        # Single-branch tanpa cabang utama → fail-closed (sama dengan branch_scope/resolve_branch).
+        raise AppHTTPError(403, err("BRANCH_DENIED", "User tidak memiliki cabang utama"))
     # PROCESSING ikut tampil; approve tetap hanya untuk PENDING.
     params: dict = {"status": _PENDING_LIST_STATUSES, "page": page, "page_size": page_size}
     for key, val in (("module", module), ("entity_type", entity_type),

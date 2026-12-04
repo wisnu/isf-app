@@ -496,3 +496,32 @@ def test_require_menu_rejects_invalid_action():
     with pytest.raises(ValueError):
         auth_mod.require_menu("x", action="approve")
     assert {"view", "tambah", "edit", "hapus", "detail"} == set(auth_mod.VALID_ACTIONS)
+
+
+# ── Review keamanan 2026-12-04: gate manual wajib validasi session penuh ──────
+
+@pytest.mark.parametrize("method,path", [
+    ("get", "/submission/1"), ("put", "/save-and-submit/1"), ("delete", "/submission/1"),
+])
+def test_revoked_session_rejected_on_manual_gates(env, method, path):
+    """Session basi (session_version dinaikkan: force logout / role dicabut) → 401
+    sebelum fetch detail, walau cookie masih memegang roles lama."""
+    env.state["get"] = _stored("edit")
+    env.login(FULL)
+
+    async def revoked(user_id):
+        return {"id": user_id, "session_version": 5}
+
+    env.db.get_user_by_id = revoked
+    kwargs = {"json": {"payload": {"action": "edit"}}} if method == "put" else {}
+    r = getattr(env.client, method)(BASE + path, **kwargs)
+    assert r.status_code == 401
+    assert env.gets == [] and env.calls == []
+
+
+def test_pending_single_branch_without_primary_denied(env):
+    env.login(FULL, access="single", branch="")
+    r = env.client.get(BASE + "/pending/")
+    assert r.status_code == 403
+    assert r.json()["error"]["code"] == "BRANCH_DENIED"
+    assert env.gets == []
