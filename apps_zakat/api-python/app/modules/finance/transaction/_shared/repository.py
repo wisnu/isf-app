@@ -82,30 +82,32 @@ async def list_batches(
     begin: str | None,
     end: str | None,
     status: str | None,
+    scope_branch: str | None = None,
 ) -> list[dict]:
     conds = ["batchuploadtype = 'M'"]
     params: list = []
     if begin:
         params.append(begin)
-        conds.append(f"uploaddate::date >= ${len(params)}")
+        conds.append(f"CAST(uploaddate AS DATE) >= ${len(params)}")
     if end:
         params.append(end)
-        conds.append(f"uploaddate::date <= ${len(params)}")
+        conds.append(f"CAST(uploaddate AS DATE) <= ${len(params)}")
     if status and status.upper() in ('P', 'A'):
         params.append(status.upper())
         conds.append(f"COALESCE(authstatus,'P') = ${len(params)}")
-    where = 'WHERE ' + ' AND '.join(conds)
-    rows = await fetch_all(
-        f"""SELECT batchid, filename, uploaddate, uploaduser, branchcode,
-                   COALESCE(totalrecord,0) AS totalrecord,
-                   COALESCE(totalamount,0) AS totalamount,
-                   COALESCE(authstatus,'P') AS authstatus
-            FROM transaction.batchupload
-            {where}
-            ORDER BY uploaddate DESC
-            LIMIT 500""",
-        *params,
+    # M3: user single-branch hanya melihat batch cabangnya (scope_branch dari BFF).
+    sql, params = add_branch_filter(
+        """SELECT batchid, filename, uploaddate, uploaduser, branchcode,
+                  COALESCE(totalrecord,0) AS totalrecord,
+                  COALESCE(totalamount,0) AS totalamount,
+                  COALESCE(authstatus,'P') AS authstatus
+           FROM transaction.batchupload
+           WHERE """ + ' AND '.join(conds),
+        params,
+        'branchcode',
+        scope_branch,
     )
+    rows = await fetch_all(sql + " ORDER BY uploaddate DESC LIMIT 500", *params)
     return rows
 
 

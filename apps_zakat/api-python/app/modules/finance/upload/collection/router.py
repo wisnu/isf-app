@@ -87,8 +87,9 @@ async def batches_endpoint(
     begin: str | None = Query(default=None),
     end: str | None = Query(default=None),
     status: str | None = Query(default=None),
+    scope_branch: ScopeBranch = None,
 ):
-    batches = await service.list_batches(begin, end, status)
+    batches = await service.list_batches(begin, end, status, scope_branch=scope_branch)
     return ok([b.model_dump() for b in batches])
 
 
