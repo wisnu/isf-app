@@ -619,12 +619,12 @@ onUnmounted(() => {
 
               <!-- Hapus -->
               <div class="flex h-9 items-center">
-                <button
+                <button aria-label="Hapus"
                   class="rounded p-1.5 text-red-500 hover:bg-red-50 dark:hover:bg-red-500/15 hover:text-red-700 dark:hover:text-red-300"
                   title="Hapus"
                   @click="removeItem(item._id)"
                 >
-                  <Trash2 class="h-4 w-4" />
+                  <Trash2 aria-hidden="true" class="h-4 w-4" />
                 </button>
               </div>
             </div>

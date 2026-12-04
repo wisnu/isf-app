@@ -21,20 +21,40 @@ BFF_MODULES = [
     BFF_DIR / "modules" / "finance" / "dashboard.py",
 ]
 PROXY_FUNCS = {"get_report_api", "stream_report_api", "stream_report_export"}
+# Helper proxy di modul BFF: nama → (indeks argumen path, prefix yang ditambahkan helper).
+# Pemanggilan proxy non-literal DI DALAM helper ini sah (path diverifikasi di pemanggil helper).
+WRAPPERS: dict[str, tuple[int, str]] = {
+    "_proxy_report": (0, ""),
+    "_branch_proxy": (1, "/api/finance/dashboard"),
+    "_consolidated_proxy": (1, "/api/finance/dashboard"),
+}
 
 
 def _bff_report_calls(path: Path) -> list[tuple[int, str | None]]:
     """(lineno, path literal) untuk setiap pemanggilan proxy report-api; None = bukan literal."""
+    tree = ast.parse(path.read_text(), filename=str(path))
+    inside_wrapper: set[int] = set()
+    for fn in ast.walk(tree):
+        if isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)) and fn.name in WRAPPERS:
+            inside_wrapper.update(id(n) for n in ast.walk(fn))
     calls: list[tuple[int, str | None]] = []
-    for node in ast.walk(ast.parse(path.read_text(), filename=str(path))):
+    for node in ast.walk(tree):
         if not isinstance(node, ast.Call):
             continue
         name = getattr(node.func, "id", None) or getattr(node.func, "attr", None)
-        if name not in PROXY_FUNCS or not node.args:
+        if name in WRAPPERS:
+            idx, prefix = WRAPPERS[name]
+        elif name in PROXY_FUNCS:
+            idx, prefix = 0, ""
+        else:
             continue
-        arg = node.args[0]
+        if len(node.args) <= idx:
+            continue
+        arg = node.args[idx]
         lit = arg.value if isinstance(arg, ast.Constant) and isinstance(arg.value, str) else None
-        calls.append((node.lineno, lit))
+        if lit is None and id(node) in inside_wrapper:
+            continue
+        calls.append((node.lineno, prefix + lit if lit is not None else None))
     return calls
 
 
@@ -68,3 +88,6 @@ def test_every_bff_report_call_targets_mounted_report_api_route():
     # Sanity: laporan + export + dashboard benar-benar tercakup.
     assert "/api/finance/report/journal-daily/export.xlsx" in called
     assert "/api/finance/dashboard/summary" in called
+    assert "/api/finance/dashboard/finance/kpis" in called  # via _branch_proxy
+    assert "/api/finance/dashboard/consolidated/by-branch" in called  # via _consolidated_proxy
+    assert "/api/finance/dashboard/branches" in called

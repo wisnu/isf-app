@@ -1,6 +1,9 @@
 <script setup lang="ts">
+import { useId } from 'vue'
 import Alert from '@/shared/components/Alert.vue'
 import Button from '@/shared/components/Button.vue'
+
+const dialogTitleId1 = useId()
 
 const props = defineProps<{
   transactionId: number
@@ -16,8 +19,8 @@ const emit = defineEmits<{
 
 <template>
   <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-    <div class="mx-4 w-full max-w-sm rounded-xl bg-surface p-6 shadow-xl">
-      <h2 class="mb-2 font-semibold">Konfirmasi Hapus Transaksi</h2>
+    <div role="dialog" aria-modal="true" :aria-labelledby="dialogTitleId1" class="mx-4 w-full max-w-sm rounded-xl bg-surface p-6 shadow-xl">
+      <h2 :id="dialogTitleId1" class="mb-2 font-semibold">Konfirmasi Hapus Transaksi</h2>
       <p class="mb-4 text-sm text-muted">
         Transaksi #{{ transactionId }} akan dihapus. Jika sudah terotorisasi, akan masuk
         antrean approval supervisor. Lanjutkan?

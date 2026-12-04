@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { AlertTriangle, Loader2 } from 'lucide-vue-next'
+import { AlertTriangle, BarChart3, Loader2 } from 'lucide-vue-next'
 import { computed } from 'vue'
 import { Line } from 'vue-chartjs'
 
@@ -13,8 +13,8 @@ import { useChartTheme } from '@/shared/composables/useChartTheme'
 const props = withDefaults(
   defineProps<{
     labels: string[]
-    penerimaan: number[]
-    penyaluran: number[]
+    collection: number[]
+    distribution: number[]
     loading?: boolean
     error?: boolean
     errorMessage?: string
@@ -22,7 +22,11 @@ const props = withDefaults(
   { loading: false, error: false },
 )
 
-const hasData = computed(() => props.labels.length > 0)
+const hasAnyValue = computed(
+  () =>
+    props.labels.length > 0 &&
+    (props.collection.some((v) => v > 0) || props.distribution.some((v) => v > 0)),
+)
 
 const chartTheme = useChartTheme()
 
@@ -46,7 +50,7 @@ const chartData = computed(() => ({
   datasets: [
     {
       label: 'Penerimaan',
-      data: props.penerimaan,
+      data: props.collection,
       borderColor: chartTheme.value.palette[0],
       backgroundColor: chartTheme.value.alpha(chartTheme.value.palette[0], 0.1),
       fill: true,
@@ -57,7 +61,7 @@ const chartData = computed(() => ({
     },
     {
       label: 'Penyaluran',
-      data: props.penyaluran,
+      data: props.distribution,
       borderColor: chartTheme.value.palette[2],
       backgroundColor: chartTheme.value.alpha(chartTheme.value.palette[2], 0.08),
       fill: true,
@@ -126,8 +130,14 @@ const options = computed(() => ({
           <span v-if="errorMessage" class="text-xs text-muted">{{ errorMessage }}</span>
         </div>
       </div>
-      <div class="h-64 flex items-center justify-center" v-else-if="!hasData">
-        <div class="text-muted text-sm italic">Tidak ada data periode ini.</div>
+      <div class="h-64 flex items-center justify-center" v-else-if="!hasAnyValue">
+        <div class="flex flex-col items-center gap-1.5 text-center max-w-md px-4">
+          <BarChart3 class="w-6 h-6 text-muted/70 mb-1" />
+          <p class="text-sm font-medium text-foreground">Belum ada data tren untuk periode ini</p>
+          <p class="text-xs text-muted">
+            Tidak ada transaksi penerimaan maupun penyaluran tercatat dalam 6 bulan terakhir pada periode yang dipilih. Silakan pilih bulan atau tahun lain.
+          </p>
+        </div>
       </div>
       <div v-else class="h-64">
         <Line :data="chartData" :options="options" />

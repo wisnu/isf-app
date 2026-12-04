@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Pencil, Plus, Search, Trash2, X } from 'lucide-vue-next'
-import { onMounted, reactive, ref, shallowRef, watch } from 'vue'
+import { onMounted, reactive, ref, shallowRef, useId, watch } from 'vue'
 
 import Button from '@/shared/components/Button.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
@@ -8,6 +8,8 @@ import TablePagination from '@/shared/components/TablePagination.vue'
 import Tooltip from '@/shared/components/Tooltip.vue'
 import { api, ApiError } from '@/shared/api/client'
 import { useToast } from '@/shared/composables/useToast'
+
+const dialogTitleId1 = useId()
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -261,22 +263,22 @@ onMounted(loadItems)
                 <div class="flex items-center justify-end gap-1">
                   <Tooltip side="top">
                     <template #trigger>
-                      <button
+                      <button aria-label="Ubah"
                         class="p-1 rounded hover:bg-muted transition-colors"
                         @click="openEdit(row)"
                       >
-                        <Pencil class="w-3.5 h-3.5 text-muted-foreground" />
+                        <Pencil aria-hidden="true" class="w-3.5 h-3.5 text-muted-foreground" />
                       </button>
                     </template>
                     Ubah
                   </Tooltip>
                   <Tooltip side="top">
                     <template #trigger>
-                      <button
+                      <button aria-label="Hapus"
                         class="p-1 rounded hover:bg-red-50 dark:hover:bg-red-500/15 transition-colors"
                         @click="openDelete(row)"
                       >
-                        <Trash2 class="w-3.5 h-3.5 text-red-500" />
+                        <Trash2 aria-hidden="true" class="w-3.5 h-3.5 text-red-500" />
                       </button>
                     </template>
                     Hapus
@@ -296,11 +298,11 @@ onMounted(loadItems)
         class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
         @click.self="closeModal"
       >
-        <div class="w-full max-w-sm rounded-xl border border-border bg-surface shadow-xl flex flex-col">
+        <div role="dialog" aria-modal="true" :aria-labelledby="dialogTitleId1" class="w-full max-w-sm rounded-xl border border-border bg-surface shadow-xl flex flex-col">
           <!-- Header -->
           <div class="flex items-center justify-between border-b border-border px-6 py-4">
             <div>
-              <h2 class="text-base font-semibold" :class="modalMode === 'delete' ? 'text-red-700 dark:text-red-300' : ''">
+              <h2 :id="dialogTitleId1" class="text-base font-semibold" :class="modalMode === 'delete' ? 'text-red-700 dark:text-red-300' : ''">
                 {{
                   modalMode === 'create'
                     ? 'Tambah Item Anggaran'
@@ -313,12 +315,12 @@ onMounted(loadItems)
                 {{ modalMode === 'delete' ? 'Periksa data berikut sebelum menghapus' : '' }}
               </p>
             </div>
-            <button
+            <button aria-label="Tutup"
               type="button"
               class="rounded-lg p-1.5 text-muted hover:bg-background transition-colors"
               @click="closeModal"
             >
-              <X class="w-4 h-4" />
+              <X aria-hidden="true" class="w-4 h-4" />
             </button>
           </div>
 

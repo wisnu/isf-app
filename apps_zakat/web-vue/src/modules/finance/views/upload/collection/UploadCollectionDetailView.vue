@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ShieldCheck } from 'lucide-vue-next'
-import { computed, onMounted, ref, shallowRef } from 'vue'
+import { computed, onMounted, ref, shallowRef, useId } from 'vue'
 import { useRoute } from 'vue-router'
 
 import Alert from '@/shared/components/Alert.vue'
@@ -9,6 +9,8 @@ import { api, ApiError } from '@/shared/api/client'
 import { dmy } from '@/shared/utils/date'
 import { useToast } from '@/shared/composables/useToast'
 import { useAuthStore } from '@/app/stores/auth.store'
+
+const dialogTitleId1 = useId()
 
 interface BatchItem {
   batch_item_id: number
@@ -137,8 +139,8 @@ async function confirmApprove() {
         v-if="showConfirm"
         class="fixed inset-0 z-50 flex items-center justify-center bg-black/40"
       >
-        <div class="mx-4 w-full max-w-sm rounded-xl bg-surface p-6 shadow-xl">
-          <h2 class="mb-2 font-semibold">Konfirmasi Otorisasi</h2>
+        <div role="dialog" aria-modal="true" :aria-labelledby="dialogTitleId1" class="mx-4 w-full max-w-sm rounded-xl bg-surface p-6 shadow-xl">
+          <h2 :id="dialogTitleId1" class="mb-2 font-semibold">Konfirmasi Otorisasi</h2>
           <p class="mb-4 text-sm text-muted">
             {{ detail.total_record }} transaksi akan dibuat dan dijurnal. Lanjutkan?
           </p>

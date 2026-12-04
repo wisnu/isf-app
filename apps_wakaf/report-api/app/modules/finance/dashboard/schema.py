@@ -65,19 +65,19 @@ class AsnafItem2(BaseModel):
 
 class TrendPoint(BaseModel):
     label: str        # "2026-01"
-    penerimaan: float
-    penyaluran: float
+    collection: float
+    distribution: float
 
 
-class AnggaranItem(BaseModel):
+class BudgetItem(BaseModel):
     owner_id: int
     owner_name: str
-    anggaran: float
-    realisasi: float
-    pct: float        # realisasi / anggaran * 100, capped at 999
+    budget: float
+    realization: float
+    pct: float        # realization / budget * 100, capped at 999
 
 
-class RekeningItem(BaseModel):
+class AccountItem(BaseModel):
     account_no: str
     account_name: str
     account_type: str        # "Bank" | "Kas Besar" | "Kas Kecil" | "Lainnya"
@@ -94,45 +94,10 @@ class MemoItem(BaseModel):
     memo_date: str | None   # "YYYY-MM-DD"
 
 
-class DashboardKeuangan(BaseModel):
-    period: str             # "2026-05"
-    kpis: dict[str, KpiCardData]
-    trend: list[TrendPoint]
-    asnaf: list[AsnafItem2]
-    anggaran: list[AnggaranItem]
-    rekening: list[RekeningItem]
-
-
-class DashboardPenyaluran(BaseModel):
-    period: str
-    kpis: dict[str, KpiCardData]
-    anggaran: list[AnggaranItem]
-    memo_terbaru: list[MemoItem]
-
-
-class FundBreakdownItem(BaseModel):
-    fund_entity: int
-    fund_name: str
-    total: float
-    pct: float
-
-
-class TrendFundPoint(BaseModel):
-    label: str        # "2026-01"
-    penerimaan: float
-
-
-class TopDonorItem(BaseModel):
-    donor_name: str
-    donor_type: str         # "I" | "C"
-    donor_type_label: str   # "Individu" | "Korporat"
-    productname: str | None
-    total_amount: float
-
-
-class DashboardPenghimpunan(BaseModel):
-    period: str
-    kpis: dict[str, KpiCardData]
-    trend: list[TrendFundPoint]
-    fund_breakdown: list[FundBreakdownItem]
-    top_donor: list[TopDonorItem]
+class BranchSummaryItem(BaseModel):
+    branch_code: str
+    branch_name: str | None
+    collection: float
+    distribution: float
+    balance: float
+    authorization_pending: int

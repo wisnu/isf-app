@@ -253,22 +253,22 @@ async function confirmDelete() {
               </td>
               <td class="px-4 py-1 text-right">
                 <div class="inline-flex items-center gap-1">
-                  <button
+                  <button aria-label="Lihat Detail"
                     type="button"
                     class="rounded p-1.5 text-indigo-500 hover:bg-indigo-50 dark:hover:bg-indigo-500/15 hover:text-indigo-700 dark:hover:text-indigo-300"
                     title="Lihat Detail"
                     @click="openDetail(row.batch_id)"
                   >
-                    <Eye class="h-4 w-4" />
+                    <Eye aria-hidden="true" class="h-4 w-4" />
                   </button>
-                  <button
+                  <button aria-label="Hapus & Rollback Batch"
                     v-if="canDelete"
                     type="button"
                     class="rounded p-1.5 text-red-500 hover:bg-red-50 dark:hover:bg-red-500/15 hover:text-red-700 dark:hover:text-red-300"
                     title="Hapus & Rollback Batch"
                     @click="deleteTarget = row"
                   >
-                    <Trash2 class="h-4 w-4" />
+                    <Trash2 aria-hidden="true" class="h-4 w-4" />
                   </button>
                 </div>
               </td>

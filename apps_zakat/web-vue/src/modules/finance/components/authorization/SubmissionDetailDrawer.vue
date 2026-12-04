@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, shallowRef, watch } from 'vue'
+import { computed, ref, shallowRef, useId, watch } from 'vue'
 import { AlertTriangle, CheckCircle, XCircle, X } from 'lucide-vue-next'
 import { api } from '@/shared/api/client'
 import { dmyt, dmy } from '@/shared/utils/date'
@@ -8,6 +8,8 @@ import StatusBadge from '@/modules/finance/components/authorization/StatusBadge.
 import Alert from '@/shared/components/Alert.vue'
 import { needsManualCheck } from '@/types/authorization'
 import type { SubmissionItem, SubmissionRow } from '@/types/authorization'
+
+const dialogTitleId1 = useId()
 
 const props = defineProps<{ submission: SubmissionRow | null; open: boolean; readonly?: boolean }>()
 const emit = defineEmits<{
@@ -263,7 +265,7 @@ const hasDesc   = computed(() => items.value.some(i => i.description))
         <div class="absolute inset-0 bg-black/40" @click="emit('close')" />
 
         <!-- Panel -->
-        <div class="relative flex flex-col w-full max-w-2xl max-h-[90vh] rounded-xl bg-surface shadow-2xl">
+        <div role="dialog" aria-modal="true" :aria-labelledby="dialogTitleId1" class="relative flex flex-col w-full max-w-2xl max-h-[90vh] rounded-xl bg-surface shadow-2xl">
 
           <!-- ── Header (sticky) ──────────────────────────────────────── -->
           <div class="shrink-0 border-b bg-surface px-6 py-4">
@@ -275,11 +277,11 @@ const hasDesc   = computed(() => items.value.some(i => i.description))
                   </span>
                   <StatusBadge :status="submission.status" :manual-check="manualCheck" />
                 </div>
-                <h2 class="text-lg font-bold text-foreground">Submission #{{ submission.id }}</h2>
+                <h2 :id="dialogTitleId1" class="text-lg font-bold text-foreground">Submission #{{ submission.id }}</h2>
               </div>
-              <button @click="emit('close')"
+              <button aria-label="Tutup" @click="emit('close')"
                       class="shrink-0 rounded-md p-1.5 text-subtle hover:bg-surface-muted hover:text-secondary transition">
-                <X class="w-5 h-5" />
+                <X aria-hidden="true" class="w-5 h-5" />
               </button>
             </div>
 

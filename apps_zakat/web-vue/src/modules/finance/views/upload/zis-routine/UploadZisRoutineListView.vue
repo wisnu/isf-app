@@ -280,8 +280,8 @@ async function submitDelete() {
             <tr
               v-for="row in rows"
               :key="row.id"
-              class="hover:bg-muted/30 transition-colors cursor-pointer"
-              @click="openDetail(row)"
+              class="focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary hover:bg-muted/30 transition-colors cursor-pointer"
+              tabindex="0" @keydown.enter.self="openDetail(row)" @click="openDetail(row)"
             >
               <td class="px-4 py-2 text-xs font-medium">{{ row.batch_period_desc }}</td>
               <td class="px-4 py-2 text-xs">{{ dmy(row.tanggal_transaksi) }}</td>
@@ -295,21 +295,21 @@ async function submitDelete() {
               </td>
               <td class="px-4 py-2 text-right" @click.stop>
                 <div class="flex items-center justify-end gap-1">
-                  <button
+                  <button aria-label="Update Tanggal"
                     v-if="auth.hasMenu('finance.upload.zis_routine' as MenuKey)"
                     class="p-1 rounded hover:bg-muted transition-colors"
                     title="Update Tanggal"
                     @click="openUpdateDate(row)"
                   >
-                    <Pencil class="w-3.5 h-3.5 text-muted-foreground" />
+                    <Pencil aria-hidden="true" class="w-3.5 h-3.5 text-muted-foreground" />
                   </button>
-                  <button
+                  <button aria-label="Hapus"
                     v-if="auth.hasMenu('finance.upload.zis_routine' as MenuKey)"
                     class="p-1 rounded hover:bg-muted transition-colors"
                     title="Hapus"
                     @click="openDelete(row)"
                   >
-                    <Trash2 class="w-3.5 h-3.5 text-red-500" />
+                    <Trash2 aria-hidden="true" class="w-3.5 h-3.5 text-red-500" />
                   </button>
                 </div>
               </td>

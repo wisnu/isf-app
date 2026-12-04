@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Pencil, Plus, Search, Trash2, X } from 'lucide-vue-next'
-import { computed, onMounted, onUnmounted, reactive, ref, shallowRef, watch } from 'vue'
+import { computed, onMounted, onUnmounted, reactive, ref, shallowRef, useId, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
 import Button from '@/shared/components/Button.vue'
@@ -14,6 +14,8 @@ import Tooltip from '@/shared/components/Tooltip.vue'
 import { api, ApiError } from '@/shared/api/client'
 import { formatIdr } from '@/shared/utils/format'
 import { useToast } from '@/shared/composables/useToast'
+
+const dialogTitleId1 = useId()
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -462,22 +464,22 @@ onUnmounted(() => { if (searchTimer) clearTimeout(searchTimer) })
                 <div class="flex items-center gap-1">
                   <Tooltip side="top">
                     <template #trigger>
-                      <button
+                      <button aria-label="Ubah"
                         class="p-1.5 rounded hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
                         @click="openEdit(r.account_no)"
                       >
-                        <Pencil class="w-3.5 h-3.5" />
+                        <Pencil aria-hidden="true" class="w-3.5 h-3.5" />
                       </button>
                     </template>
                     Ubah
                   </Tooltip>
                   <Tooltip side="top">
                     <template #trigger>
-                      <button
+                      <button aria-label="Hapus"
                         class="p-1.5 rounded hover:bg-red-50 dark:hover:bg-red-500/15 text-muted-foreground hover:text-red-600 dark:hover:text-red-400 transition-colors"
                         @click="openDelete(r.account_no)"
                       >
-                        <Trash2 class="w-3.5 h-3.5" />
+                        <Trash2 aria-hidden="true" class="w-3.5 h-3.5" />
                       </button>
                     </template>
                     Hapus
@@ -497,23 +499,23 @@ onUnmounted(() => { if (searchTimer) clearTimeout(searchTimer) })
         class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
         @click.self="closeDrawer"
       >
-        <div class="w-full max-w-2xl rounded-xl border border-border bg-surface shadow-xl flex flex-col max-h-[90vh]">
+        <div role="dialog" aria-modal="true" :aria-labelledby="dialogTitleId1" class="w-full max-w-2xl rounded-xl border border-border bg-surface shadow-xl flex flex-col max-h-[90vh]">
           <!-- Modal header -->
           <div class="flex items-center justify-between border-b border-border px-6 py-4 shrink-0">
             <div>
-              <h2 class="text-base font-semibold" :class="drawerMode === 'delete' ? 'text-red-700 dark:text-red-300' : ''">
+              <h2 :id="dialogTitleId1" class="text-base font-semibold" :class="drawerMode === 'delete' ? 'text-red-700 dark:text-red-300' : ''">
                 {{ drawerMode === 'edit' ? `Edit Rekening — ${editingAccountNo}` : `Konfirmasi Hapus — ${editingAccountNo}` }}
               </h2>
               <p class="text-xs mt-0.5" :class="drawerMode === 'delete' ? 'text-red-500' : 'text-muted'">
                 {{ drawerMode === 'delete' ? 'Periksa data berikut sebelum menghapus' : 'Permintaan akan diproses melalui otorisasi' }}
               </p>
             </div>
-            <button
+            <button aria-label="Tutup"
               type="button"
               class="rounded-lg p-1.5 text-muted hover:bg-background hover:text-foreground transition-colors"
               @click="closeDrawer"
             >
-              <X class="w-4 h-4" />
+              <X aria-hidden="true" class="w-4 h-4" />
             </button>
           </div>
 

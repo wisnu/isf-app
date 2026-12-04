@@ -193,14 +193,14 @@ function onPick(e: Event) {
       @blur="commit"
       @keydown="onKeydown"
     />
-    <button
+    <button aria-label="Pilih tanggal"
       type="button"
       :disabled="disabled"
       class="absolute right-1 h-7 w-7 grid place-items-center text-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
       title="Pilih tanggal"
       @click="openPicker"
     >
-      <CalendarDays class="w-4 h-4" />
+      <CalendarDays aria-hidden="true" class="w-4 h-4" />
     </button>
     <input
       ref="picker"

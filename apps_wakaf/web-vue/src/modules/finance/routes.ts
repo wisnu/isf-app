@@ -9,6 +9,18 @@ export const financeRoutes: RouteRecordRaw[] = [
     meta: { title: 'Dashboard', menu_key: 'dashboard.overview', domain: 'finance' },
   },
   {
+    // Agregat seluruh cabang — hanya user branch_access='all' (BFF tetap gerbang utama).
+    path: '/dashboard/consolidated',
+    name: 'dashboard-consolidated',
+    component: () => import('./views/dashboard/DashboardConsolidatedView.vue'),
+    meta: {
+      title: 'Dashboard Konsolidasi',
+      menu_key: 'dashboard.consolidated',
+      domain: 'finance',
+      branch_access: 'all',
+    },
+  },
+  {
     path: '/dashboard/finance',
     name: 'dashboard-finance',
     component: () => import('./views/dashboard/DashboardFinanceView.vue'),

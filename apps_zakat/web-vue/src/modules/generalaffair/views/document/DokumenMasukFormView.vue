@@ -178,12 +178,12 @@ onMounted(() => {
   <div class="space-y-4">
     <!-- Header with back button -->
     <div class="flex items-center gap-3 mb-6">
-      <button
+      <button aria-label="Kembali"
         @click="() => router.push({ name: 'generalaffair-incoming-document-list' })"
         class="p-2 rounded hover:bg-muted transition-colors"
         title="Kembali"
       >
-        <ArrowLeft class="w-4 h-4" />
+        <ArrowLeft aria-hidden="true" class="w-4 h-4" />
       </button>
       <div>
         <h1 class="text-2xl font-bold tracking-tight">{{ isEdit ? 'Edit' : 'Tambah' }} Dokumen Masuk</h1>
@@ -312,12 +312,12 @@ onMounted(() => {
           <div v-for="(d, idx) in formData.disposisi" :key="idx" class="border border-border rounded-lg p-4 space-y-3">
             <div class="flex items-center justify-between mb-3">
               <span class="text-xs font-medium text-muted">Disposisi {{ idx + 1 }}</span>
-              <button
+              <button aria-label="Hapus disposisi"
                 @click="removeDisposisi(idx)"
                 class="p-1 rounded hover:bg-red-100 dark:hover:bg-red-500/20 text-red-600 dark:text-red-400 transition-colors"
                 title="Hapus disposisi"
               >
-                <Trash2 class="w-3.5 h-3.5" />
+                <Trash2 aria-hidden="true" class="w-3.5 h-3.5" />
               </button>
             </div>
 

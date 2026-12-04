@@ -168,11 +168,11 @@ onMounted(loadData)
               <td class="px-4 py-1.5 text-center">
                 <Tooltip side="top">
                   <template #trigger>
-                    <button
+                    <button aria-label="Lihat detail"
                       class="p-1 rounded hover:bg-muted/50 text-muted hover:text-foreground transition-colors"
                       @click="goToTransaksi(row)"
                     >
-                      <ChevronRight class="w-3.5 h-3.5" />
+                      <ChevronRight aria-hidden="true" class="w-3.5 h-3.5" />
                     </button>
                   </template>
                   Lihat Transaksi

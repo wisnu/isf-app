@@ -666,13 +666,13 @@ onMounted(() => {
                   />
                 </td>
                 <td class="px-3 py-1.5 text-center">
-                  <button
+                  <button aria-label="Hapus baris"
                     v-if="formItems.length > 1"
                     class="rounded p-1 text-red-500 hover:bg-red-50 dark:hover:bg-red-500/15"
                     title="Hapus baris"
                     @click="removeItem(idx)"
                   >
-                    <Trash2 class="h-3.5 w-3.5" />
+                    <Trash2 aria-hidden="true" class="h-3.5 w-3.5" />
                   </button>
                 </td>
               </tr>

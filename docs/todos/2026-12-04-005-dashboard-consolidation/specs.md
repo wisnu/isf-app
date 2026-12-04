@@ -2,7 +2,7 @@
 
 - **Slug**: `dashboard-consolidation`
 - **Tipe**: Report (dashboard read-only; tanpa maker-checker, tanpa tulis DB bisnis)
-- **Portal**: Zakat (wakaf → follow-up, lihat §10)
+- **Portal**: Zakat (wakaf → mirror, lihat § Wakaf di akhir dokumen)
 - **Asal**: security audit `docs/todos/2026-12-04-002-security-audit-full/plan.md` item **L-g / L-k**
   (keputusan user 2026-12-04); checklist A11 (`.claude/skills/nuwis-skill-security-review.md`)
 - **Branch**: `feat/dashboard-consolidation`
@@ -247,3 +247,57 @@ Indonesia (`/keuangan`) → sekalian rename ke English sesuai aturan #11.
 | Q3 | Widget Konsolidasi: perlu daftar rekening semua cabang? | Tidak — diganti kolom saldo di tabel per cabang |
 | Q4 | Hapus bundle `/finance` & `/fund-distribution` (tidak dipakai FE) | Hapus |
 | Q5 | Wakaf mirror sekarang atau follow-up | Follow-up (todo terpisah) |
+
+---
+
+## § Wakaf — addendum mirror (2026-12-04)
+
+- **Branch**: `feat/wakaf-dashboard-consolidation` · **Status**: kode + test selesai, belum di-apply ke DB.
+- Keputusan Q1–Q4 (§11) berlaku sama; Q5 dieksekusi sekarang. Tidak ada keputusan bisnis baru.
+
+### W1. Kondisi wakaf sebelum mirror (temuan)
+| Aspek | Wakaf sebelum | Dampak |
+|---|---|---|
+| BFF gate | `require_menu("dashboard.keuangan"/"penyaluran"/"penghimpunan")` | Key Indonesia sudah di-rename di `isf_auth_wakaf` (`migrate-menu-keys-to-english.sql`) → **semua widget 403** |
+| FE fetch | `/api/dashboard/keuangan/*`, `/api/dashboard/penyaluran/*` (tanpa `/finance`) | **404** — hanya rekening & memo memakai `/api/finance/dashboard/...` |
+| Scope cabang | hanya `/keuangan/rekening` (H5); KPI/tren/asnaf/anggaran/memo agregat semua cabang | temuan A11 yang sama dengan zakat |
+| report-api | path & JSON Indonesia (`/keuangan/*`, `penerimaan`, `anggaran`), default periode import-time, endpoint `penghimpunan/*` stub | — |
+| api-python | **tidak** punya `/api/finance/master/bank/lookup/branches` | `/branches` perlu sumber lain |
+
+### W2. Struktur dashboard wakaf (sesudah) — widget per halaman
+| Halaman (menu key) | Widget | Endpoint BFF (`/api/finance/dashboard`) |
+|---|---|---|
+| Overview `/` (`dashboard.overview`) | KPI ×4, tren 6 bln, asnaf, anggaran | `finance/{kpis,trend,asnaf,budget}` + filter cabang |
+| Keuangan (`dashboard.finance`) | KPI ×4, tren, anggaran, daftar rekening | `finance/{kpis,trend,budget,account}` + filter cabang |
+| Penyaluran (`dashboard.distribution`) | KPI ×3 (penyaluran, mustahiq, otorisasi), anggaran, memo | `fund-distribution/{kpis,budget,memo}` + filter cabang |
+| Penghimpunan (`dashboard.collection`) | data simulasi (tanpa API) — di luar cakupan, hanya ganti import widget | — |
+| **Konsolidasi** (`dashboard.consolidated`, baru) | KPI ×4, ringkasan per cabang, tren, asnaf, anggaran (tanpa daftar rekening — Q3) | `consolidated/{kpis,trend,asnaf,budget,by-branch}` |
+
+Asnaf tetap ditampilkan di wakaf: data penyaluran `accounttitype='Z'` + `eAshnaf` ada di `mziss_wakaf`
+(10 rb baris); teks widget dibuat portal-neutral ("Penyaluran per kategori asnaf").
+
+### W3. Perbedaan implementasi vs zakat
+1. **DWH**: tidak ada file wakaf terpisah. `pg_get_viewdef` keempat view `dashboard.*` di `mziss_wakaf`
+   identik dengan zakat; parity read-only (badan view dijalankan sebagai SELECT dalam `BEGIN READ ONLY`):
+   fund/dist/ashnaf **0 selisih**; budget = `SUM(transaction.budget.amount)` per periode (realisasi 0 —
+   `budgettransaction` wakaf kosong). `transaction.branch` wakaf: 001, 002 (pola `^[A-Za-z0-9]{1,20}$` OK).
+   Data dev: seluruh transaksi/rekening/memo di cabang 001.
+2. **report-api wakaf**: kontrak English sama dengan zakat (`/finance/*`, `/fund-distribution/*`,
+   `/consolidated/by-branch`) + **`GET /finance/dashboard/branches`** (cabang `isactive='T'`) sebagai
+   sumber `/branches` BFF (api-python wakaf belum punya lookup cabang). Endpoint `/keuangan*`, `/penyaluran*`,
+   `/penghimpunan*` (stub, tanpa scope cabang, tidak dipakai FE) **dihapus** (perluasan Q4 — kurangi permukaan).
+   `/summary` dummy tetap (skema Indonesia lama, di luar cakupan).
+3. **BFF wakaf**: salinan `dashboard.py` zakat; `/branches` → report-api. Tambah `require_any_menu` di
+   `services/auth.py` (mirror zakat). Path lama dihapus (Q4) — sebelumnya pun 403/404.
+4. **FE wakaf**: widget lama (`KpiCard.vue`, `TrendChart.vue`, …; prop Indonesia) diganti versi zakat
+   `*Widget.vue` (kontrak English, empty-state); `BranchSelect.vue`, `useDashboardBranch.ts`,
+   `DashboardBranchFilter.vue`, `BranchSummaryWidget.vue`, `DashboardConsolidatedView.vue` disalin.
+   Blok "Akses belum dikonfigurasi" (user tanpa menu) di Overview wakaf dipertahankan.
+5. **Seed**: `infra/db/migrations/seed/seed-menu-dashboard-consolidated-wakaf.sql` → `isf_auth_wakaf`
+   (skema dicek read-only: `role_menu` sudah tidak ada, `role_menu_permission` + `menu_cache_version` ada).
+6. **E2E**: `testing/e2e-dashboard-consolidation-wakaf.sh` (BFF :7001; RAIS = single 001, HADI = all —
+   `enterprise.userapp` wakaf).
+
+### W4. Urutan apply wakaf (butuh konfirmasi user)
+`dwh/v_dashboard_branch.sql` → `mziss_wakaf` · restart report-api + bff-api wakaf · seed wakaf →
+`isf_auth_wakaf` · web-vue wakaf · logout+login · `E2E_PASSWORD=... testing/e2e-dashboard-consolidation-wakaf.sh`.

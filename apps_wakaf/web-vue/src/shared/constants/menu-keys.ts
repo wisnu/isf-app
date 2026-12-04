@@ -1,5 +1,6 @@
 export const MENU_KEYS = [
   'dashboard.overview',
+  'dashboard.consolidated',
   'dashboard.finance',
   'dashboard.distribution',
   'dashboard.collection',
