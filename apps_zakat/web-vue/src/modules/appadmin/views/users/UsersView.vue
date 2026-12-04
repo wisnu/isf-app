@@ -374,9 +374,9 @@ onMounted(async () => {
           :total="totalRec"
           :page-size="pageSize"
           :page-size-options="[25, 50, 100]"
-          @prev="() => { if (page > 1) { page.value--; loadData() } }"
-          @next="() => { if (page < totalPages) { page.value++; loadData() } }"
-          @update:page-size="(s) => { pageSize.value = s; page.value = 1; loadData() }"
+          @prev="() => { if (page > 1) { page--; loadData() } }"
+          @next="() => { if (page < totalPages) { page++; loadData() } }"
+          @update:page-size="(s) => { pageSize = s; page = 1; loadData() }"
         />
       </div>
 

@@ -93,7 +93,7 @@ async function confirmApprove() {
     </div>
 
     <div v-if="loading" class="text-sm text-muted">Memuat...</div>
-    <Alert v-else-if="errorMsg" variant="error" :message="errorMsg" />
+    <Alert v-else-if="errorMsg" variant="destructive" :message="errorMsg" />
 
     <template v-else-if="detail">
       <div
@@ -142,7 +142,7 @@ async function confirmApprove() {
           <p class="mb-4 text-sm text-muted">
             {{ detail.total_record }} transaksi akan dibuat dan dijurnal. Lanjutkan?
           </p>
-          <Alert v-if="approveError" variant="error" :message="approveError" class="mb-3" />
+          <Alert v-if="approveError" variant="destructive" :message="approveError" class="mb-3" />
           <div class="flex justify-end gap-3">
             <Button variant="outline" :disabled="approving" @click="showConfirm = false"
               >Batal</Button

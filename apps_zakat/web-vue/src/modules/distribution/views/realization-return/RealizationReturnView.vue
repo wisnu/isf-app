@@ -527,7 +527,7 @@ const realizationTypeOptions = [
           <span class="text-xs text-zinc-500">s/d</span>
           <DateField v-model="endDate" class="w-36" />
         </div>
-        <Button variant="secondary" :icon="Search" @click="tampilkan" :loading="loading">
+        <Button variant="outline" :icon="Search" @click="tampilkan" :loading="loading">
           Tampilkan
         </Button>
       </div>
@@ -631,7 +631,7 @@ const realizationTypeOptions = [
             <span class="text-xs font-semibold text-zinc-600 dark:text-zinc-300">Data Realisasi</span>
             <Button
               v-if="!isReadOnly"
-              variant="secondary"
+              variant="outline"
               :icon="Search"
               size="sm"
               @click="openRealizationSearch"
@@ -689,7 +689,7 @@ const realizationTypeOptions = [
       <!-- Tabs -->
       <TabView v-if="form.realization_id">
         <!-- Tab 1: Detail Realisasi -->
-        <TabPanel header="Detail Realisasi">
+        <TabPanel :value="0" header="Detail Realisasi">
           <div class="overflow-x-auto">
             <table class="w-full text-sm border-collapse">
               <thead>
@@ -747,9 +747,9 @@ const realizationTypeOptions = [
         </TabPanel>
 
         <!-- Tab 2: Rincian Biaya -->
-        <TabPanel header="Rincian Biaya">
+        <TabPanel :value="1" header="Rincian Biaya">
           <div class="mb-2 flex justify-end" v-if="!isReadOnly">
-            <Button variant="secondary" :icon="Plus" size="sm" @click="addCostRow">Tambah Baris</Button>
+            <Button variant="outline" :icon="Plus" size="sm" @click="addCostRow">Tambah Baris</Button>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-sm border-collapse">
@@ -815,7 +815,7 @@ const realizationTypeOptions = [
       <!-- Dialog footer -->
       <template #footer>
         <div class="flex justify-end gap-2">
-          <Button variant="secondary" @click="showForm = false" :disabled="formSaving">Tutup</Button>
+          <Button variant="outline" @click="showForm = false" :disabled="formSaving">Tutup</Button>
           <Button
             v-if="!isReadOnly"
             :loading="formSaving"
@@ -851,7 +851,7 @@ const realizationTypeOptions = [
           <option value="R">Rutin</option>
           <option value="N">Non Rutin</option>
         </select>
-        <Button variant="secondary" :icon="Search" size="sm" @click="() => { realizationSearchPage = 1; searchRealizations() }">
+        <Button variant="outline" :icon="Search" size="sm" @click="() => { realizationSearchPage = 1; searchRealizations() }">
           Cari
         </Button>
       </div>
@@ -915,7 +915,7 @@ const realizationTypeOptions = [
       </div>
 
       <template #footer>
-        <Button variant="secondary" @click="showSearchRealization = false">Tutup</Button>
+        <Button variant="outline" @click="showSearchRealization = false">Tutup</Button>
       </template>
     </Dialog>
 
@@ -953,8 +953,8 @@ const realizationTypeOptions = [
       </div>
       <template #footer>
         <div class="flex justify-end gap-2">
-          <Button variant="secondary" @click="showDelete = false">Batal</Button>
-          <Button variant="danger" :loading="loading" @click="confirmDelete">Hapus</Button>
+          <Button variant="outline" @click="showDelete = false">Batal</Button>
+          <Button variant="destructive" :loading="loading" @click="confirmDelete">Hapus</Button>
         </div>
       </template>
     </Modal>

@@ -367,8 +367,6 @@ onMounted(() => {
             v-model="form.program_group_id"
             :options="programTypeOptions"
             placeholder="Pilih jenis program..."
-            label-key="label"
-            value-key="value"
           />
         </div>
         <div class="grid grid-cols-2 gap-3">

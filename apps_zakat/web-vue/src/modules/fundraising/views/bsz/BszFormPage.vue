@@ -187,7 +187,7 @@ async function save() {
   <div class="flex flex-col gap-4">
     <PageHeader title="Buat Bukti Setor Zakat" subtitle="Isi form untuk membuat BSZ baru">
       <template #actions>
-        <Button variant="secondary" @click="router.push({ name: 'fundraising-bsz-list' })">
+        <Button variant="outline" @click="router.push({ name: 'fundraising-bsz-list' })">
           <ArrowLeft class="w-4 h-4 mr-1" /> Kembali
         </Button>
       </template>
@@ -251,7 +251,7 @@ async function save() {
               <DateField v-model="periodEnd" />
             </div>
             <Button
-              variant="secondary"
+              variant="outline"
               class="w-full"
               :loading="transLoading"
               :disabled="!selectedDonor || !periodBegin || !periodEnd"
@@ -285,7 +285,7 @@ async function save() {
           </div>
           <div class="p-4 pt-0">
             <Button
-              variant="primary"
+              variant="default"
               class="w-full"
               :loading="saving"
               :disabled="!totalMatch || !transactions.length"

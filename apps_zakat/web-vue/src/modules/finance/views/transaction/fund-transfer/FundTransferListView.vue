@@ -137,7 +137,7 @@ function authClass(status: string) {
             <label class="mb-1 block text-xs font-medium text-muted-foreground">Sampai Tanggal</label>
             <DateField v-model="dateTo" />
           </div>
-          <Button variant="secondary" :disabled="loading" @click="() => { page = 1; load() }">
+          <Button variant="outline" :disabled="loading" @click="() => { page = 1; load() }">
             <Search class="mr-2 h-4 w-4" />
             {{ loading ? 'Memuat...' : 'Tampilkan' }}
           </Button>

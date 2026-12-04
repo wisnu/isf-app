@@ -111,9 +111,6 @@ function prevPage() {
 function nextPage() {
   if (page.value < totalPages.value) { page.value++; loadData() }
 }
-function goToPage(n: number) {
-  page.value = n; loadData()
-}
 
 function goCreate() {
   router.push({ name: 'fundraising-bsz-create' })
@@ -149,7 +146,7 @@ onMounted(loadData)
   <div class="flex flex-col gap-4">
     <PageHeader title="Cetak Bukti Setor Zakat" subtitle="Daftar Bukti Setor Zakat (BSZ) per donatur">
       <template #actions>
-        <Button v-if="perm.canAdd" variant="primary" @click="goCreate">
+        <Button v-if="perm.canAdd" variant="default" @click="goCreate">
           <Plus class="w-4 h-4 mr-1" />
           Buat BSZ Baru
         </Button>
@@ -200,7 +197,7 @@ onMounted(loadData)
           <label class="mb-1 block text-xs font-semibold text-slate-500 uppercase tracking-wide">Sampai</label>
           <DateField v-model="filters.end_date" @update:modelValue="() => { page = 1; loadData() }" />
         </div>
-        <Button variant="secondary" @click="() => { page = 1; loadData() }">
+        <Button variant="outline" @click="() => { page = 1; loadData() }">
           <Search class="w-4 h-4 mr-1" /> Cari
         </Button>
       </div>
@@ -211,13 +208,11 @@ onMounted(loadData)
       <!-- Pagination top -->
       <div class="border-b border-slate-200 px-4 py-2">
         <TablePagination
-          :current-page="page"
+          :page="page"
           :total-pages="totalPages"
           :total="totalRec"
-          :limit="25"
           @prev="prevPage"
           @next="nextPage"
-          @go="goToPage"
         />
       </div>
 
@@ -312,8 +307,8 @@ onMounted(loadData)
       </div>
       <template #footer>
         <div class="flex justify-end gap-2">
-          <Button variant="secondary" @click="deleteTarget = null">Batal</Button>
-          <Button variant="danger" :loading="deleteLoading" @click="confirmDelete">Hapus</Button>
+          <Button variant="outline" @click="deleteTarget = null">Batal</Button>
+          <Button variant="destructive" :loading="deleteLoading" @click="confirmDelete">Hapus</Button>
         </div>
       </template>
     </Modal>

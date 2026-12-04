@@ -152,7 +152,7 @@ async function submitUntukOtorisasi() {
         </Button>
       </div>
 
-      <Alert v-if="errorMsg" variant="error" :message="errorMsg" />
+      <Alert v-if="errorMsg" variant="destructive" :message="errorMsg" />
 
       <template v-if="phase === 'preview' && rows.length">
         <div

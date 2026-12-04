@@ -255,7 +255,7 @@ async function confirmDelete() {
       </template>
     </PageHeader>
 
-    <Alert v-if="errorMsg" variant="error" :message="errorMsg" />
+    <Alert v-if="errorMsg" variant="destructive" :message="errorMsg" />
 
     <CrudLayout>
       <template #filter>

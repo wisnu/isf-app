@@ -185,7 +185,7 @@ onMounted(() => loadAccounts())
       </div>
     </div>
 
-    <Alert v-if="errorMsg" variant="error" :message="errorMsg" />
+    <Alert v-if="errorMsg" variant="destructive" :message="errorMsg" />
 
     <!-- Empty / prompt state -->
     <div

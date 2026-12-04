@@ -5,6 +5,7 @@ import { onMounted, ref, shallowRef } from 'vue'
 import Modal from '@/shared/components/Modal.vue'
 import DateField from '@/shared/components/DateField.vue'
 import SearchSelect from '@/shared/components/SearchSelect.vue'
+import { findSelected, toSelectOptions } from '@/shared/utils/select-options'
 import AmountInput from '@/shared/components/AmountInput.vue'
 import { api } from '@/shared/api/client'
 import { useToast } from '@/shared/composables/useToast'
@@ -181,24 +182,23 @@ onMounted(loadCashAccounts)
         <div>
           <label class="mb-1 block text-xs font-semibold text-slate-500 uppercase tracking-wide">Karyawan <span class="text-red-500">*</span></label>
           <SearchSelect
-            :model-value="selectedEmployee"
-            :options="employeeOptions"
+            :model-value="selectedEmployee?.employee_id ?? null"
+            :options="toSelectOptions(employeeOptions, selectedEmployee, (e) => e.employee_id, (e) => e.employee_name)"
             :loading="false"
             placeholder="Ketik nama atau nomor..."
-            option-label="employee_name"
-            @update:model-value="handleEmployeeSelect"
+            @update:model-value="(v) => handleEmployeeSelect(findSelected(employeeOptions, selectedEmployee, v, (e) => e.employee_id))"
+            remote
             @search="searchEmployees"
           />
         </div>
         <div>
           <label class="mb-1 block text-xs font-semibold text-slate-500 uppercase tracking-wide">Rekening Kas <span class="text-red-500">*</span></label>
           <SearchSelect
-            :model-value="selectedCashAccount"
-            :options="cashAccountOptions"
+            :model-value="selectedCashAccount?.cash_account_no ?? null"
+            :options="toSelectOptions(cashAccountOptions, selectedCashAccount, (a) => a.cash_account_no, (a) => a.cash_account_name)"
             :loading="false"
             placeholder="Pilih rekening kas..."
-            option-label="cash_account_name"
-            @update:model-value="handleCashAccountSelect"
+            @update:model-value="(v) => handleCashAccountSelect(findSelected(cashAccountOptions, selectedCashAccount, v, (a) => a.cash_account_no))"
           />
         </div>
       </div>

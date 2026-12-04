@@ -114,8 +114,22 @@ async function downloadBlob(path: string, suggestedFilename: string, params?: UR
   }, 1000)
 }
 
+/** Query params opsional untuk `api.get`; nilai undefined/null/'' dilewati. */
+export type QueryParams = Record<string, string | number | boolean | null | undefined>
+
+function withQuery(path: string, params?: QueryParams): string {
+  if (!params) return path
+  const qs = new URLSearchParams()
+  for (const [k, v] of Object.entries(params)) {
+    if (v !== undefined && v !== null && v !== '') qs.set(k, String(v))
+  }
+  const q = qs.toString()
+  if (!q) return path
+  return `${path}${path.includes('?') ? '&' : '?'}${q}`
+}
+
 export const api = {
-  get: <T>(path: string) => request<T>('GET', path),
+  get: <T>(path: string, params?: QueryParams) => request<T>('GET', withQuery(path, params)),
   post: <T>(path: string, body?: unknown) => request<T>('POST', path, body),
   put: <T>(path: string, body?: unknown) => request<T>('PUT', path, body),
   patch: <T>(path: string, body?: unknown) => request<T>('PATCH', path, body),

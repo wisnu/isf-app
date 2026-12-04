@@ -53,7 +53,7 @@ const pageSize = shallowRef(25)
 const totalPages = shallowRef(1)
 const totalRecords = shallowRef(0)
 
-const changedItems = ref<Set<string>>(new Set())
+const changedItems = ref<Set<number>>(new Set())
 
 const modalOpen = shallowRef(false)
 const modalMode = shallowRef<'edit' | 'delete'>('edit')
@@ -217,7 +217,7 @@ async function submitDelete() {
 
 // ── Inline edit ───────────────────────────────────────────────────────────────
 
-function onAmountChange(budgetId: string) {
+function onAmountChange(budgetId: number) {
   changedItems.value.add(budgetId)
 }
 

@@ -5,6 +5,7 @@ import { useRouter } from 'vue-router'
 
 import DateField from '@/shared/components/DateField.vue'
 import SearchSelect from '@/shared/components/SearchSelect.vue'
+import { findSelected, toSelectOptions } from '@/shared/utils/select-options'
 import AmountInput from '@/shared/components/AmountInput.vue'
 import { api } from '@/shared/api/client'
 import { dmy, todayIso } from '@/shared/utils/date'
@@ -169,12 +170,12 @@ onMounted(loadCashAccounts)
             Karyawan <span class="text-red-500">*</span>
           </label>
           <SearchSelect
-            :model-value="selectedEmployee"
-            :options="employeeOptions"
+            :model-value="selectedEmployee?.employee_id ?? null"
+            :options="toSelectOptions(employeeOptions, selectedEmployee, (e) => e.employee_id, (e) => e.employee_name)"
             :loading="false"
             placeholder="Ketik nama atau nomor karyawan..."
-            option-label="employee_name"
-            @update:model-value="(v) => (selectedEmployee = v)"
+            @update:model-value="(v) => (selectedEmployee = findSelected(employeeOptions, selectedEmployee, v, (e) => e.employee_id))"
+            remote
             @search="searchEmployees"
           />
         </div>
@@ -185,13 +186,12 @@ onMounted(loadCashAccounts)
             Uang Muka Yang Di-LPJ <span class="text-red-500">*</span>
           </label>
           <SearchSelect
-            :model-value="selectedOpenCA"
-            :options="openCAOptions"
+            :model-value="selectedOpenCA?.transactionitemid ?? null"
+            :options="toSelectOptions(openCAOptions, selectedOpenCA, (c) => c.transactionitemid, (c) => c.transaction_no)"
             :loading="loadingCA"
             :disabled="!selectedEmployee"
             placeholder="Pilih transaksi uang muka..."
-            option-label="transaction_no"
-            @update:model-value="(v) => (selectedOpenCA = v)"
+            @update:model-value="(v) => (selectedOpenCA = findSelected(openCAOptions, selectedOpenCA, v, (c) => c.transactionitemid))"
           />
           <div v-if="selectedOpenCA" class="mt-2 rounded border border-slate-200 bg-slate-50 px-3 py-2 text-xs space-y-1 dark:bg-zinc-800">
             <div class="flex gap-4">
@@ -225,12 +225,11 @@ onMounted(loadCashAccounts)
               Rekening Kas <span class="text-red-500">*</span>
             </label>
             <SearchSelect
-              :model-value="selectedCashAccount"
-              :options="cashAccountOptions"
+              :model-value="selectedCashAccount?.cash_account_no ?? null"
+              :options="toSelectOptions(cashAccountOptions, selectedCashAccount, (a) => a.cash_account_no, (a) => a.cash_account_name)"
               :loading="false"
               placeholder="Pilih rekening kas..."
-              option-label="cash_account_name"
-              @update:model-value="(v) => (selectedCashAccount = v)"
+              @update:model-value="(v) => (selectedCashAccount = findSelected(cashAccountOptions, selectedCashAccount, v, (a) => a.cash_account_no))"
             />
           </div>
         </div>

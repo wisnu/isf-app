@@ -11,6 +11,7 @@ const alertVariants = cva(
         default: 'bg-surface text-foreground border-border',
         destructive:
           'bg-destructive/10 text-destructive border-destructive/30 dark:bg-destructive/15',
+        warning: 'bg-warning/10 text-warning border-warning/30 dark:bg-warning/15',
       },
     },
     defaultVariants: { variant: 'default' },
@@ -22,6 +23,8 @@ type AlertVariants = VariantProps<typeof alertVariants>
 const props = defineProps<{
   variant?: AlertVariants['variant']
   class?: string
+  // teks singkat; alternatif dari default slot
+  message?: string
 }>()
 </script>
 
@@ -30,6 +33,6 @@ const props = defineProps<{
     role="alert"
     :class="cn(alertVariants({ variant: props.variant }), props.class)"
   >
-    <slot />
+    <slot>{{ message }}</slot>
   </div>
 </template>

@@ -125,7 +125,7 @@ async function doRepost() {
     </div>
 
     <div v-if="loading" class="text-sm text-muted">Memuat...</div>
-    <Alert v-else-if="errorMsg" variant="error" :message="errorMsg" />
+    <Alert v-else-if="errorMsg" variant="destructive" :message="errorMsg" />
 
     <template v-else-if="detail">
       <!-- Header card -->
@@ -224,7 +224,7 @@ async function doRepost() {
       <div class="mx-4 w-full max-w-sm rounded-xl bg-white p-6 shadow-xl">
         <h2 class="mb-2 font-semibold">Konfirmasi Re-post Jurnal</h2>
         <p class="mb-4 text-sm text-muted">Jurnal baru akan dibuat untuk transaksi ini. Lanjutkan?</p>
-        <Alert v-if="repostError" variant="error" :message="repostError" class="mb-3" />
+        <Alert v-if="repostError" variant="destructive" :message="repostError" class="mb-3" />
         <div class="flex justify-end gap-3">
           <Button variant="outline" :disabled="reposting" @click="showRepostConfirm = false">Batal</Button>
           <Button :disabled="reposting" @click="doRepost">
@@ -241,7 +241,7 @@ async function doRepost() {
         <p class="mb-4 text-sm text-muted">
           Transaksi akan dihapus. Jika sudah terotorisasi, akan masuk antrean approval supervisor.
         </p>
-        <Alert v-if="deleteError" variant="error" :message="deleteError" class="mb-3" />
+        <Alert v-if="deleteError" variant="destructive" :message="deleteError" class="mb-3" />
         <div class="flex justify-end gap-3">
           <Button variant="outline" :disabled="deleting" @click="showDeleteConfirm = false">Batal</Button>
           <Button

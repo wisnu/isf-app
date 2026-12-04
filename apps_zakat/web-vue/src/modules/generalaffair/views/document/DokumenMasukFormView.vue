@@ -93,7 +93,7 @@ async function loadDetail() {
       tanggal_dokumen: res.tanggal_dokumen,
       tanggal_terima: res.tanggal_terima,
       keterangan: res.keterangan || '',
-      disposisi: res.disposisi || [],
+      disposisi: (res.disposisi || []).map((d) => ({ ...d, keterangan_disposisi: d.keterangan_disposisi ?? '' })),
     }
   } catch (e) {
     errorMsg.value = e instanceof ApiError ? e.message : 'Gagal memuat data'

@@ -20,6 +20,23 @@ function push(type: ToastType, message: string, timeoutMs = 4000) {
   return id
 }
 
+/**
+ * Opsi bergaya PrimeVue `useToast().add()`. Dipertahankan agar pemanggil lama
+ * (`toast.add({ severity, summary, detail, life })`) berfungsi; kode baru
+ * sebaiknya memakai `toast.success()/error()/warning()/info()`.
+ */
+export interface ToastAddOptions {
+  severity: ToastType | 'warn'
+  summary?: string
+  detail?: string
+  life?: number
+}
+
+function add(opts: ToastAddOptions) {
+  const type: ToastType = opts.severity === 'warn' ? 'warning' : opts.severity
+  return push(type, opts.detail ?? opts.summary ?? '', opts.life)
+}
+
 function dismiss(id: number) {
   toasts.value = toasts.value.filter((t) => t.id !== id)
 }
@@ -31,6 +48,7 @@ export function useToast() {
     error: (message: string, timeoutMs?: number) => push('error', message, timeoutMs),
     warning: (message: string, timeoutMs?: number) => push('warning', message, timeoutMs),
     info: (message: string, timeoutMs?: number) => push('info', message, timeoutMs),
+    add,
     dismiss,
   }
 }
