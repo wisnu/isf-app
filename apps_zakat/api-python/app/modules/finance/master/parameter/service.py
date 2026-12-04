@@ -149,11 +149,14 @@ async def _create(payload: dict, user_id: str, branch_code: str, conn=None) -> i
             raise HTTPException(422, "Parent harus bertipe Induk (is_detail='F')")
         level = int(parent["level"]) + 1
 
+    # PK legacy tanpa default/identity → id dari sequence (sama dengan wakaf):
+    # transaction.seq_budgetowner / seq_budgetownerhierarchy. Jangan MAX+1 (race).
     row = await fetch_one(
         """
         INSERT INTO transaction.budgetowner
-            (ownercode, ownername, level, is_detail, parentownerid, status, userpengubah, terminalubah)
-        VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+            (ownerid, ownercode, ownername, level, is_detail, parentownerid, status,
+             userpengubah, terminalubah)
+        VALUES (nextval('transaction.seq_budgetowner'), $1, $2, $3, $4, $5, $6, $7, $8)
         RETURNING ownerid
         """,
         ownercode, ownername, level, is_detail, parentownerid, status, user_id, branch_code,
@@ -166,7 +169,8 @@ async def _create(payload: dict, user_id: str, branch_code: str, conn=None) -> i
 
 async def _insert_hierarchy(ownerid: int, parentownerid: int | None, conn=None) -> None:
     await execute(
-        "INSERT INTO transaction.budgetownerhierarchy (childownerid, parentownerid, level) VALUES ($1, $1, 0)",
+        "INSERT INTO transaction.budgetownerhierarchy (hierarchyid, childownerid, parentownerid, level) "
+        "VALUES (nextval('transaction.seq_budgetownerhierarchy'), $1, $1, 0)",
         ownerid,
         conn=conn,
     )
@@ -184,7 +188,8 @@ async def _insert_hierarchy(ownerid: int, parentownerid: int | None, conn=None) 
     )
     for anc in ancestors:
         await execute(
-            "INSERT INTO transaction.budgetownerhierarchy (childownerid, parentownerid, level) VALUES ($1, $2, $3)",
+            "INSERT INTO transaction.budgetownerhierarchy (hierarchyid, childownerid, parentownerid, level) "
+            "VALUES (nextval('transaction.seq_budgetownerhierarchy'), $1, $2, $3)",
             ownerid, anc["parentownerid"], int(anc["level"]) + 1,
             conn=conn,
         )
