@@ -19,6 +19,7 @@ from app.shared.errors import safe_error
 from app.modules.distribution.scope_guard import (
     BSZ,
     DONOR,
+    TRANSACTION_ITEM,
     in_scope,
     not_found,
 )
@@ -102,9 +103,15 @@ async def get_bsz(bsz_id: int, scope_branch: ScopeBranch = None):
 
 
 @router.post('')
-async def create_bsz_endpoint(body: CreateBszBody):
+async def create_bsz_endpoint(body: CreateBszBody, scope_branch: ScopeBranch = None):
     if not await ping():
         return JSONResponse(status_code=503, content=err('DB_UNAVAILABLE', 'Database not ready'))
+    # S1: user single-branch hanya boleh membuat BSZ untuk donatur & transaksi cabangnya.
+    if not await in_scope(DONOR, body.donor_id, scope_branch):
+        return not_found('Donatur tidak ditemukan')
+    for tran in body.transactions:
+        if not await in_scope(TRANSACTION_ITEM, tran.transaction_item_id, scope_branch):
+            return not_found('Transaksi tidak ditemukan')
     try:
         result = await create_bsz(body)
         return ok(result.model_dump())

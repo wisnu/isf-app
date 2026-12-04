@@ -115,6 +115,10 @@ Scope: `apps_zakat/bff-api/` + `apps_zakat/api-python/` (urut: api-python dulu, 
         (`bsz/available-transactions?donor_id=`, `proposal/total-by-mustahiq?mustahiq_id=` → 404).
         Test `tests/test_scope_gaps.py` (api-python & BFF). Detail di
         [`scoping-inventory-distribution.md`](scoping-inventory-distribution.md#celah-sisa-branch-fixscope-gaps).
+  - [x] Celah terbuka putaran 5 (branch `fix/open-gaps`): lookup donatur penghimpunan
+        (`fund-collection/lookup/donor`, dulu selalu 500 + param BFF ≠ api-python) kini `search` +
+        `scope_branch`; `POST /fundraising/bsz` cek `in_scope(DONOR)` + `TRANSACTION_ITEM` → 404.
+        Test `tests/test_open_gaps.py` (api-python & BFF).
   - [x] Finance: `testing/e2e-branch-scoping-finance.sh` (RAIS; lulus terhadap kode branch ini).
         Salinan `_session`/`_resolve_receivable_branch` finance masih dipakai route list — belum dihapus.
 
@@ -171,6 +175,11 @@ Scope: `apps_zakat/api-python/app/modules/finance/monitoring/authorization/`, `.
         auto-otorisasi (`authorization/service.py`); sweeper tidak menulis identitas user.
       → `testing/_internal-token.sh` di-source 12 script E2E yang curl langsung ke :8000/:8010.
       → commit `82c90c4` (branch `fix/fase5-internal-auth`).
+      → Histori transaksi (`fix/open-gaps`): `is_spv`/`user_id` hanya dari session di BFF
+        (`modules/finance/inquiry.py::is_finance_spv`; **definisi SPV = session `roles` memuat `SPVKEU`**,
+        bukan aksi permission — semua role dengan menu histori punya aksi `hapus`/`edit`); nilai client
+        diabaikan; api-python mewajibkan `user_id` non-kosong (422). Path export BFF diperbaiki
+        (`/api/finance/inquiry/transaction-history/search/export.xlsx`, dulu 404).
 - [ ] **S8** Exception handler global di api-python, report-api, BFF: log detail di server (dengan
       `request_id`), kirim pesan generik ke client. Ganti 157 `str(e)`. Tambah handler
       `RequestValidationError` → `VALIDATION_ERROR` dengan envelope standar. — `a542d21`
@@ -279,3 +288,4 @@ docker exec isf-zakat-web-vue npx vue-tsc --noEmit
 | 2026-12-04 | Fase 5 S7 | `82c90c4` | `X-Internal-Token` (wajib prod), identitas wajib di jalur tulis; `internal_client()` juga meneruskan `X-Request-ID` |
 | 2026-12-04 | Merge putaran 4 ke `dev` | `07f6466` | api-python 346/23/13 skip, BFF zakat 306/11/1, BFF wakaf 69, report-api 35+33; gagal = baseline |
 | 2026-12-04 | Celah scoping sisa (S1) | branch `fix/scope-gaps` | api-python 274/23/13 skip (+17), BFF zakat 287/11/1 (+14); gagal = baseline |
+| 2026-12-04 | Celah terbuka putaran 5 (S1, S7) | branch `fix/open-gaps` | api-python 358/23/13 skip (+12), BFF zakat 321/11/1 (+15); gagal = baseline |

@@ -5,7 +5,7 @@ from fastapi.responses import JSONResponse, Response
 
 from app.services.auth import require_menu
 from app.services.proxy import get_api_python, stream_api_python
-from app.services.session_ctx import branch_scope
+from app.services.session_ctx import branch_scope, session_user_id
 from app.modules.finance._forward import forward_scoped
 
 router = APIRouter(prefix='/api/finance/inquiry/transaction-history', tags=['transaction-history'])
@@ -15,11 +15,24 @@ _TX_BASE = '/api/finance/inquiry/transaction-history/transactions'
 _XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 
 
-def _inject(request: Request) -> dict:
-    """Derive is_spv, user_id, branch from session."""
+# Definisi "SPV" histori transaksi (S7): user yang session `roles`-nya memuat salah satu
+# role di bawah (kode role dari login, snapshot session). Efek SPV di api-python:
+#   - search/export: melihat transaksi semua inputer (non-SPV hanya `userinput` = dirinya);
+#   - delete/repost: boleh memproses transaksi cabang lain (non-SPV hanya cabangnya).
+# Keputusan ini HANYA diambil di sini dari session — `is_spv`/`user_id` dari client
+# tidak pernah dibaca/diteruskan. Hak aksi menu (`hapus`/`edit`) tetap lewat require_menu.
+FINANCE_SPV_ROLES: frozenset[str] = frozenset({'SPVKEU'})
+
+
+def is_finance_spv(request: Request) -> bool:
     roles = request.session.get('roles') or []
-    is_spv = 'SPVKEU' in roles
-    user_id = request.session.get('user_id', '')
+    return any(str(r).strip().upper() in FINANCE_SPV_ROLES for r in roles)
+
+
+def _inject(request: Request) -> dict:
+    """Derive is_spv, user_id, branch from session (tidak pernah dari request client)."""
+    is_spv = is_finance_spv(request)
+    user_id = session_user_id(request)
     access = request.session.get('branch_access', 'single')
     primary = request.session.get('primary_branch') or ''
     branch = '' if access == 'all' else primary
@@ -83,7 +96,7 @@ async def search_export(
     if cash_account_no:
         params['cash_account_no'] = cash_account_no
     downstream = await stream_api_python(
-        '/api/transaction-history/search/export.xlsx', params=params
+        '/api/finance/inquiry/transaction-history/search/export.xlsx', params=params
     )
     if downstream.status_code != 200:
         return JSONResponse(status_code=downstream.status_code, content=downstream.json())

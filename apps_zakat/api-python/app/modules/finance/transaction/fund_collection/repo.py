@@ -93,7 +93,7 @@ async def search_donors(q: str, branch: str | None = None, limit: int = 20) -> l
         where += f" AND d.branchcode = ${len(args)}"
     rows = await fetch_all(
         f"""SELECT d.donorid, d.donorno, d.donorname, d.phonenumber, d.donortype
-            FROM transaction.donor d
+            FROM fund.donor d
             WHERE {where}
             ORDER BY d.donorname
             LIMIT {limit}""",

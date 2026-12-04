@@ -52,12 +52,14 @@ async def lookup_product(
 async def lookup_donor(
     request: Request,
     _: str = Depends(require_menu(_MENU)),
-    q: str = Query(...),
+    q: str = Query(default=''),
 ):
-    s = _session(request)
-    params: dict = {'q': q}
-    if s['branch']:
-        params['branch'] = s['branch']
+    """Lookup donatur form penghimpunan.
+
+    FE mengirim `q`; api-python menerima `search` + `scope_branch` (S1: single-branch →
+    donatur cabangnya saja; all-access → tanpa filter). Cabang TIDAK diambil dari client.
+    """
+    params: dict = {**branch_scope(request), 'search': q}
     downstream = await get_api_python('/api/finance/transaction/fund-collection/lookup/donor', params=params)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
