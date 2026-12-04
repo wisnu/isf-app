@@ -132,7 +132,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             )
         db = AuthDB()
         await db.migrate_usernames_to_uppercase()
-        if not is_prod and not await db.has_users():
+        if not is_prod and cfg.seed_dev_users and not await db.has_users():
             await seed_defaults(db)
         app.state.auth_db = db
         app.state.audit = AuditWriter()

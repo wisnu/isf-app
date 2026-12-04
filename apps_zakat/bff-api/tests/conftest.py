@@ -227,6 +227,7 @@ def grant_menus(fresh_isf_auth):
 def settings(fresh_isf_auth):
     return Settings(
         app_env="test",
+        seed_dev_users=True,
         api_python_base_url="http://api-python:8000",
         session_secret="test-secret-12345",
         cors_origin="http://localhost:5173",
