@@ -38,8 +38,9 @@ def summary(tenant_id: str):
 async def finance(
     month: int = _date.today().month,
     year: int = _date.today().year,
+    branch: str | None = None,
 ):
-    data = await get_finance(month, year)
+    data = await get_finance(month, year, branch)
     if data is None:
         return JSONResponse(
             status_code=503,
@@ -108,8 +109,8 @@ async def finance_budget(
 
 
 @router.get("/finance/account")
-async def finance_account():
-    data = await get_finance_account()
+async def finance_account(branch: str | None = None):
+    data = await get_finance_account(branch)
     if data is None:
         return JSONResponse(status_code=503, content=_DB_UNAVAILABLE)
     return ok(data)

@@ -167,12 +167,13 @@ async def cash_accounts(branch: str = Query(...)):
 @router.get("/cash-mutation")
 async def cash_mutation(
     account: str = Query(...),
+    branch: str = Query(..., min_length=1),
     begin: str = Query(default_factory=lambda: _date.today().isoformat()),
     end: str = Query(default_factory=lambda: _date.today().isoformat()),
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=50, ge=1, le=200),
 ):
-    data = await cash_mutation_page(account, begin, end, page, page_size)
+    data = await cash_mutation_page(account, branch, begin, end, page, page_size)
     if data is None:
         return JSONResponse(status_code=503, content=_DB_UNAVAILABLE)
     return ok(data)
@@ -181,10 +182,11 @@ async def cash_mutation(
 @router.get("/cash-mutation/export.xlsx")
 async def cash_mutation_xlsx(
     account: str = Query(...),
+    branch: str = Query(..., min_length=1),
     begin: str = Query(default_factory=lambda: _date.today().isoformat()),
     end: str = Query(default_factory=lambda: _date.today().isoformat()),
 ):
-    total = await cash_mutation_item_count(account, begin, end)
+    total = await cash_mutation_item_count(account, branch, begin, end)
     if total > CAP:
         return JSONResponse(
             status_code=422,
@@ -193,10 +195,10 @@ async def cash_mutation_xlsx(
                 f"Hasil {total:,} baris melebihi batas {CAP:,}. Persempit rentang tanggal.",
             ),
         )
-    summary = await cash_mutation_export(account, begin, end)
+    summary = await cash_mutation_export(account, branch, begin, end)
     if summary is None:
         return JSONResponse(status_code=503, content=_DB_UNAVAILABLE)
-    label = await cash_account_label(account)
+    label = await cash_account_label(account, branch)
     xlsx = await asyncio.to_thread(build_cash_mutation_xlsx, summary, label, _period_label(begin, end))
     filename = f"cashdaily-{datetime.now():%Y%m%d-%H%M%S}.xlsx"
     return Response(
