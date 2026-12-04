@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+from contextlib import nullcontext
+
 from fastapi import HTTPException
 
-from app.shared.db import execute, fetch_all, fetch_one
+from app.shared.db import execute, fetch_all, fetch_one, transaction
 
 
 # ── List ──────────────────────────────────────────────────────────────────────
@@ -92,22 +94,29 @@ async def lookup_groups(q: str | None = None) -> list[dict]:
     return [dict(r) for r in rows]
 
 
+def _savepoint(conn):
+    """Nested transaction (SAVEPOINT) bila ada `conn`; tanpa conn → no-op."""
+    return conn.transaction() if conn is not None else nullcontext()
+
+
 # ── Otorisasi dispatcher ──────────────────────────────────────────────────────
 
 async def create_from_payload(payload: dict, user_id: str, branch_code: str) -> int | None:
-    action = payload.get("action", "create")
-    if action == "create":
-        return await _create(payload, user_id, branch_code)
-    elif action == "edit":
-        await _update(payload, user_id, branch_code)
-        return None
-    elif action == "delete":
-        await _delete(payload)
-        return None
-    raise ValueError(f"Unknown action: {action}")
+    # Satu transaksi: budgetowner + budgetownerhierarchy atomik (dispatcher gagal → rollback penuh).
+    async with transaction() as conn:
+        action = payload.get("action", "create")
+        if action == "create":
+            return await _create(payload, user_id, branch_code, conn=conn)
+        elif action == "edit":
+            await _update(payload, user_id, branch_code, conn=conn)
+            return None
+        elif action == "delete":
+            await _delete(payload, conn=conn)
+            return None
+        raise ValueError(f"Unknown action: {action}")
 
 
-async def _create(payload: dict, user_id: str, branch_code: str) -> int:
+async def _create(payload: dict, user_id: str, branch_code: str, conn=None) -> int:
     ownercode     = (payload.get("owner_code") or "").strip()
     ownername     = (payload.get("owner_name") or "").strip()
     is_detail     = payload.get("is_detail", "T")
@@ -122,7 +131,7 @@ async def _create(payload: dict, user_id: str, branch_code: str) -> int:
         raise HTTPException(422, "parent_owner_id wajib diisi untuk node detail")
 
     existing = await fetch_one(
-        "SELECT ownerid FROM transaction.budgetowner WHERE ownercode = $1", ownercode
+        "SELECT ownerid FROM transaction.budgetowner WHERE ownercode = $1", ownercode, conn=conn
     )
     if existing:
         raise HTTPException(409, f"Kode pemilik '{ownercode}' sudah digunakan")
@@ -132,6 +141,7 @@ async def _create(payload: dict, user_id: str, branch_code: str) -> int:
         parent = await fetch_one(
             "SELECT level, is_detail FROM transaction.budgetowner WHERE ownerid = $1",
             parentownerid,
+            conn=conn,
         )
         if not parent:
             raise HTTPException(422, "Parent tidak ditemukan")
@@ -147,16 +157,18 @@ async def _create(payload: dict, user_id: str, branch_code: str) -> int:
         RETURNING ownerid
         """,
         ownercode, ownername, level, is_detail, parentownerid, status, user_id, branch_code,
+        conn=conn,
     )
     ownerid = int(row["ownerid"])
-    await _insert_hierarchy(ownerid, parentownerid)
+    await _insert_hierarchy(ownerid, parentownerid, conn=conn)
     return ownerid
 
 
-async def _insert_hierarchy(ownerid: int, parentownerid: int | None) -> None:
+async def _insert_hierarchy(ownerid: int, parentownerid: int | None, conn=None) -> None:
     await execute(
         "INSERT INTO transaction.budgetownerhierarchy (childownerid, parentownerid, level) VALUES ($1, $1, 0)",
         ownerid,
+        conn=conn,
     )
     if not parentownerid:
         return
@@ -168,15 +180,17 @@ async def _insert_hierarchy(ownerid: int, parentownerid: int | None) -> None:
         ORDER BY level
         """,
         parentownerid,
+        conn=conn,
     )
     for anc in ancestors:
         await execute(
             "INSERT INTO transaction.budgetownerhierarchy (childownerid, parentownerid, level) VALUES ($1, $2, $3)",
             ownerid, anc["parentownerid"], int(anc["level"]) + 1,
+            conn=conn,
         )
 
 
-async def _update(payload: dict, user_id: str, branch_code: str) -> None:
+async def _update(payload: dict, user_id: str, branch_code: str, conn=None) -> None:
     ownerid   = payload.get("owner_id")
     ownername = (payload.get("owner_name") or "").strip()
     status    = payload.get("status", "A")
@@ -187,7 +201,7 @@ async def _update(payload: dict, user_id: str, branch_code: str) -> None:
         raise HTTPException(422, "owner_name wajib diisi")
 
     existing = await fetch_one(
-        "SELECT ownerid FROM transaction.budgetowner WHERE ownerid = $1", ownerid
+        "SELECT ownerid FROM transaction.budgetowner WHERE ownerid = $1", ownerid, conn=conn
     )
     if not existing:
         raise HTTPException(404, "Pemilik anggaran tidak ditemukan")
@@ -200,10 +214,11 @@ async def _update(payload: dict, user_id: str, branch_code: str) -> None:
         WHERE ownerid = $5
         """,
         ownername, status, user_id, branch_code, ownerid,
+        conn=conn,
     )
 
 
-async def _delete(payload: dict) -> None:
+async def _delete(payload: dict, conn=None) -> None:
     ownerid = payload.get("owner_id")
     if not ownerid:
         raise HTTPException(422, "owner_id wajib diisi")
@@ -211,15 +226,20 @@ async def _delete(payload: dict) -> None:
     has_children = await fetch_one(
         "SELECT EXISTS(SELECT 1 FROM transaction.budgetowner WHERE parentownerid = $1) AS x",
         ownerid,
+        conn=conn,
     )
     if has_children and has_children["x"]:
         raise HTTPException(409, "Tidak bisa dihapus — ada pemilik anggaran child")
 
     try:
-        has_budget = await fetch_one(
-            "SELECT EXISTS(SELECT 1 FROM transaction.budget WHERE budgetownerid = $1) AS x",
-            ownerid,
-        )
+        # Savepoint: query ini bisa gagal "does not exist" (lalu diabaikan); tanpa savepoint
+        # kegagalan itu membatalkan seluruh transaksi luar ("current transaction is aborted").
+        async with _savepoint(conn):
+            has_budget = await fetch_one(
+                "SELECT EXISTS(SELECT 1 FROM transaction.budget WHERE budgetownerid = $1) AS x",
+                ownerid,
+                conn=conn,
+            )
         if has_budget and has_budget["x"]:
             raise HTTPException(409, "Tidak bisa dihapus — ada data anggaran yang merujuk record ini")
     except HTTPException:
@@ -229,8 +249,8 @@ async def _delete(payload: dict) -> None:
             raise
 
     await execute(
-        "DELETE FROM transaction.budgetownerhierarchy WHERE childownerid = $1", ownerid
+        "DELETE FROM transaction.budgetownerhierarchy WHERE childownerid = $1", ownerid, conn=conn
     )
     await execute(
-        "DELETE FROM transaction.budgetowner WHERE ownerid = $1", ownerid
+        "DELETE FROM transaction.budgetowner WHERE ownerid = $1", ownerid, conn=conn
     )

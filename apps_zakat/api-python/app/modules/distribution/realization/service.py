@@ -15,7 +15,7 @@ from app.modules.distribution.realization.schema import (
     RealizationRow,
     UpdateRealizationBody,
 )
-from app.shared.db import fetch_all, fetch_one, get_pool
+from app.shared.db import fetch_all, fetch_one, transaction
 
 
 def _parse_date(val) -> str | None:
@@ -325,9 +325,8 @@ async def create_realization(
         raise ValueError('Lokasi realisasi tidak boleh kosong')
 
     total_amount = sum(d.realization_amount for d in body.details)
-    pool = get_pool()
-
-    async with pool.acquire() as conn:
+    # Satu koneksi + satu transaksi: header/detail/budget/partner atomik.
+    async with transaction() as conn:
         # Verify memo exists and matches type
         memo_check = await conn.fetchrow(
             """
@@ -481,9 +480,8 @@ async def update_realization(
         raise ValueError('Lokasi realisasi tidak boleh kosong')
 
     total_amount = sum(d.realization_amount for d in body.details)
-    pool = get_pool()
-
-    async with pool.acquire() as conn:
+    # Satu koneksi + satu transaksi: header/detail/budget/partner atomik.
+    async with transaction() as conn:
         # Check realization exists and get current status
         existing = await conn.fetchrow(
             """
@@ -651,9 +649,8 @@ async def update_realization(
 # ── Delete ────────────────────────────────────────────────────────────────────
 
 async def delete_realization(realization_id: int, realization_type: str) -> None:
-    pool = get_pool()
-
-    async with pool.acquire() as conn:
+    # Satu koneksi + satu transaksi: header/detail/budget/partner atomik.
+    async with transaction() as conn:
         check = await conn.fetchrow(
             """
             SELECT realizationid, statusreceivables, statusreclpj

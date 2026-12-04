@@ -24,7 +24,7 @@ from app.modules.finance.budget.schema import (
     BudgetTransactionRow,
     Pagination,
 )
-from app.shared.db import execute, fetch_all, fetch_one
+from app.shared.db import execute, fetch_all, fetch_one, get_pool, transaction
 from app.shared.scope import add_branch_filter
 from app.shared.errors import safe_error
 
@@ -368,11 +368,13 @@ async def get_budget_detail(
             CAST(COALESCE(sum_of_items.total_amount, 0) AS DECIMAL) AS amount
         FROM transaction.budgetitem bi
         LEFT JOIN (
-            SELECT parentitemid, SUM(CAST(amount AS DECIMAL)) AS total_amount
+            -- transaction.budget tidak punya kolom parentitemid, dan derived table
+            -- tidak boleh merujuk `bi` (bukan LATERAL) → dulu 500. Jumlahkan per itemid.
+            SELECT b2.itemid, SUM(CAST(b2.amount AS DECIMAL)) AS total_amount
             FROM transaction.budget b2
-            WHERE b2.itemid = bi.itemid AND b2.budgetid = $1
-            GROUP BY parentitemid
-        ) sum_of_items ON bi.itemid = sum_of_items.parentitemid
+            WHERE b2.budgetid = $1
+            GROUP BY b2.itemid
+        ) sum_of_items ON bi.itemid = sum_of_items.itemid
         WHERE EXISTS (SELECT 1 FROM transaction.budget WHERE itemid = bi.itemid AND budgetid = $1)
         ORDER BY bi.itemid
         """,
@@ -418,79 +420,84 @@ async def create_budget(
     user_id: str,
 ) -> dict:
     """Create new budget (via otorisasi submission)."""
-    # Check duplicate budget code
-    existing = await fetch_one(
-        """
-        SELECT COUNT(*) AS c FROM transaction.budget
-        WHERE budgettype = 'Y' AND periodid = $1 AND ownerid = $2
-          AND branchcode = $3 AND LOWER(budgetcode) = LOWER($4)
-        """,
-        data.period_id,
-        data.owner_id,
-        branch_code,
-        data.budget_code,
-    )
-    if existing and int(existing.get("c", 0)) > 0:
-        raise ValueError(f"Budget code '{data.budget_code}' already exists for this owner/period/branch")
+    async with transaction() as conn:
+        # Check duplicate budget code
+        existing = await fetch_one(
+            """
+            SELECT COUNT(*) AS c FROM transaction.budget
+            WHERE budgettype = 'Y' AND periodid = $1 AND ownerid = $2
+              AND branchcode = $3 AND LOWER(budgetcode) = LOWER($4)
+            """,
+            data.period_id,
+            data.owner_id,
+            branch_code,
+            data.budget_code,
+            conn=conn,
+        )
+        if existing and int(existing.get("c", 0)) > 0:
+            raise ValueError(f"Budget code '{data.budget_code}' already exists for this owner/period/branch")
 
-    # Create BudgetItem level-1 (group/category, is_detail='F')
-    item_group_row = await fetch_one(
-        """
-        INSERT INTO transaction.budgetitem
-            (budgetitemcode, budgetitemdescription, level, is_detail, ownerid, branchcode)
-        VALUES ($1, $2, $3, $4, $5, $6)
-        RETURNING itemid
-        """,
-        f"GRP_{data.budget_code}",
-        data.item_group,
-        1,
-        "F",
-        data.owner_id,
-        branch_code,
-    )
-    item_group_id = int(item_group_row["itemid"])
+        # Create BudgetItem level-1 (group/category, is_detail='F')
+        item_group_row = await fetch_one(
+            """
+            INSERT INTO transaction.budgetitem
+                (budgetitemcode, budgetitemdescription, level, is_detail, ownerid, branchcode)
+            VALUES ($1, $2, $3, $4, $5, $6)
+            RETURNING itemid
+            """,
+            f"GRP_{data.budget_code}",
+            data.item_group,
+            1,
+            "F",
+            data.owner_id,
+            branch_code,
+            conn=conn,
+        )
+        item_group_id = int(item_group_row["itemid"])
 
-    # Create BudgetItem level-2 (detail, is_detail='T')
-    item_detail_row = await fetch_one(
-        """
-        INSERT INTO transaction.budgetitem
-            (budgetitemcode, budgetitemdescription, level, is_detail, parentitemid, ownerid, branchcode)
-        VALUES ($1, $2, $3, $4, $5, $6, $7)
-        RETURNING itemid
-        """,
-        f"{data.budget_code}",
-        data.item_name,
-        2,
-        "T",
-        item_group_id,
-        data.owner_id,
-        branch_code,
-    )
-    item_detail_id = int(item_detail_row["itemid"])
+        # Create BudgetItem level-2 (detail, is_detail='T')
+        item_detail_row = await fetch_one(
+            """
+            INSERT INTO transaction.budgetitem
+                (budgetitemcode, budgetitemdescription, level, is_detail, parentitemid, ownerid, branchcode)
+            VALUES ($1, $2, $3, $4, $5, $6, $7)
+            RETURNING itemid
+            """,
+            f"{data.budget_code}",
+            data.item_name,
+            2,
+            "T",
+            item_group_id,
+            data.owner_id,
+            branch_code,
+            conn=conn,
+        )
+        item_detail_id = int(item_detail_row["itemid"])
 
-    # Create Budget record
-    budget_row = await fetch_one(
-        """
-        INSERT INTO transaction.budget
-            (periodid, ownerid, budgetcode, itemid, itemcode, itemname,
-             currencycode, amount, realization, branchcode, budgettype, isdetail)
-        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
-        RETURNING budgetid
-        """,
-        data.period_id,
-        data.owner_id,
-        data.budget_code,
-        item_detail_id,
-        "",
-        data.item_name,
-        "IDR",
-        float(data.amount),
-        0.0,
-        branch_code,
-        "Y",
-        "F",
-    )
-    budget_id = int(budget_row["budgetid"])
+        # Create Budget record
+        budget_row = await fetch_one(
+            """
+            INSERT INTO transaction.budget
+                (periodid, ownerid, budgetcode, itemid, itemcode, itemname,
+                 currencycode, amount, realization, branchcode, budgettype, isdetail)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+            RETURNING budgetid
+            """,
+            data.period_id,
+            data.owner_id,
+            data.budget_code,
+            item_detail_id,
+            "",
+            data.item_name,
+            "IDR",
+            float(data.amount),
+            0.0,
+            branch_code,
+            "Y",
+            "F",
+            conn=conn,
+        )
+        budget_id = int(budget_row["budgetid"])
 
     return {
         "budget_id": budget_id,
@@ -509,68 +516,75 @@ async def edit_budget(
     user_id: str,
 ) -> dict:
     """Edit budget (via otorisasi submission)."""
-    # Get current budget to find itemid
-    budget_row = await fetch_one(
-        "SELECT itemid FROM transaction.budget WHERE budgetid = $1",
-        budget_id,
-    )
-    if not budget_row:
-        raise ValueError(f"Budget {budget_id} not found")
+    async with transaction() as conn:
+        # Get current budget to find itemid
+        budget_row = await fetch_one(
+            "SELECT itemid FROM transaction.budget WHERE budgetid = $1",
+            budget_id,
+            conn=conn,
+        )
+        if not budget_row:
+            raise ValueError(f"Budget {budget_id} not found")
 
-    item_id = budget_row["itemid"]
+        item_id = budget_row["itemid"]
 
-    # Update budget
-    await execute(
-        """
-        UPDATE transaction.budget
-        SET budgetcode = $1, itemname = $2, amount = $3
-        WHERE budgetid = $4
-        """,
-        budget_code,
-        item_name,
-        float(amount),
-        budget_id,
-    )
+        # Update budget
+        await execute(
+            """
+            UPDATE transaction.budget
+            SET budgetcode = $1, itemname = $2, amount = $3
+            WHERE budgetid = $4
+            """,
+            budget_code,
+            item_name,
+            float(amount),
+            budget_id,
+            conn=conn,
+        )
 
-    # Update detail item (level=2)
-    await execute(
-        """
-        UPDATE transaction.budgetitem
-        SET budgetitemdescription = $1
-        WHERE itemid = $2 AND level = 2
-        """,
-        item_name,
-        item_id,
-    )
-
-    # Update parent item (level=1)
-    parent_row = await fetch_one(
-        "SELECT parentitemid FROM transaction.budgetitem WHERE itemid = $1",
-        item_id,
-    )
-    if parent_row and parent_row["parentitemid"]:
+        # Update detail item (level=2)
         await execute(
             """
             UPDATE transaction.budgetitem
             SET budgetitemdescription = $1
-            WHERE itemid = $2 AND level = 1
+            WHERE itemid = $2 AND level = 2
             """,
-            item_group,
-            parent_row["parentitemid"],
+            item_name,
+            item_id,
+            conn=conn,
         )
 
-    return {"budget_id": budget_id}
+        # Update parent item (level=1)
+        parent_row = await fetch_one(
+            "SELECT parentitemid FROM transaction.budgetitem WHERE itemid = $1",
+            item_id,
+            conn=conn,
+        )
+        if parent_row and parent_row["parentitemid"]:
+            await execute(
+                """
+                UPDATE transaction.budgetitem
+                SET budgetitemdescription = $1
+                WHERE itemid = $2 AND level = 1
+                """,
+                item_group,
+                parent_row["parentitemid"],
+                conn=conn,
+            )
+
+        return {"budget_id": budget_id}
 
 
 # ── Delete ────────────────────────────────────────────────────────────────────
 
 async def delete_budget(budget_id: int) -> None:
     """Delete budget (soft-delete via deleteddate or hard delete)."""
-    # Delete child budgets first
-    await execute("DELETE FROM transaction.budget WHERE parentbudgetid = $1", budget_id)
+    async with transaction() as conn:
+        # Delete child budgets first
+        await execute("DELETE FROM transaction.budget WHERE parentbudgetid = $1", budget_id, conn=conn)
 
-    # Delete main budget
-    await execute("DELETE FROM transaction.budget WHERE budgetid = $1", budget_id)
+        # Delete main budget
+        await execute("DELETE FROM transaction.budget WHERE budgetid = $1", budget_id, conn=conn)
 
 
 # ── Revise ────────────────────────────────────────────────────────────────────
@@ -582,32 +596,35 @@ async def revise_budget(
     """Revise budget amounts (direct commit, no otorisasi)."""
     revised_count = 0
 
-    for item in data.items:
-        # Create revision record
-        rev_row = await fetch_one(
-            """
-            INSERT INTO transaction.budgetrevision (budgetid, amount, userid)
-            VALUES ($1, $2, $3)
-            RETURNING revisionid
-            """,
-            item.budget_id,
-            float(item.amount),
-            user_id,
-        )
-        revision_id = int(rev_row["revisionid"]) if rev_row else None
+    async with transaction() as conn:
+        for item in data.items:
+            # Create revision record
+            rev_row = await fetch_one(
+                """
+                INSERT INTO transaction.budgetrevision (budgetid, amount, userid)
+                VALUES ($1, $2, $3)
+                RETURNING revisionid
+                """,
+                item.budget_id,
+                float(item.amount),
+                user_id,
+                conn=conn,
+            )
+            revision_id = int(rev_row["revisionid"]) if rev_row else None
 
-        # Update budget with new amount and revision ID
-        await execute(
-            """
-            UPDATE transaction.budget
-            SET amount = $1, revisionid = $2
-            WHERE budgetid = $3
-            """,
-            float(item.amount),
-            revision_id,
-            item.budget_id,
-        )
-        revised_count += 1
+            # Update budget with new amount and revision ID
+            await execute(
+                """
+                UPDATE transaction.budget
+                SET amount = $1, revisionid = $2
+                WHERE budgetid = $3
+                """,
+                float(item.amount),
+                revision_id,
+                item.budget_id,
+                conn=conn,
+            )
+            revised_count += 1
 
     return {"revised_count": revised_count}
 
@@ -623,111 +640,120 @@ async def import_budgets(
     imported_count = 0
     errors: list[dict] = []
 
-    for row in data.rows:
-        try:
-            # Look up owner by code
-            owner_row = await fetch_one(
-                "SELECT ownerid FROM transaction.budgetowner WHERE ownercode = $1 AND is_detail = 'T'",
-                row.owner_code,
-            )
-            if not owner_row:
+    # Satu koneksi; satu transaksi per baris → baris gagal di statement mana pun di-rollback
+    # utuh (tidak ada budgetitem yatim), baris lain tetap masuk (semantik import parsial).
+    async with get_pool().acquire() as conn:
+        for row in data.rows:
+            try:
+                async with conn.transaction():
+                    # Look up owner by code
+                    owner_row = await fetch_one(
+                        "SELECT ownerid FROM transaction.budgetowner WHERE ownercode = $1 AND is_detail = 'T'",
+                        row.owner_code,
+                        conn=conn,
+                    )
+                    if not owner_row:
+                        errors.append(
+                            {
+                                "row": row.row_number,
+                                "error": f"Owner code '{row.owner_code}' not found or not detail",
+                            }
+                        )
+                        continue
+
+                    owner_id = owner_row["ownerid"]
+
+                    # Check duplicate
+                    dup_row = await fetch_one(
+                        """
+                        SELECT COUNT(*) AS c FROM transaction.budget
+                        WHERE budgettype = 'Y' AND periodid = $1 AND ownerid = $2
+                          AND branchcode = $3 AND LOWER(budgetcode) = LOWER($4)
+                        """,
+                        data.period_id,
+                        owner_id,
+                        branch_code,
+                        row.budget_code,
+                        conn=conn,
+                    )
+                    if dup_row and int(dup_row.get("c", 0)) > 0:
+                        errors.append(
+                            {
+                                "row": row.row_number,
+                                "error": f"Budget code '{row.budget_code}' already exists",
+                            }
+                        )
+                        continue
+
+                    # Create BudgetItem level-1
+                    item_group_row = await fetch_one(
+                        """
+                        INSERT INTO transaction.budgetitem
+                            (budgetitemcode, budgetitemdescription, level, is_detail, ownerid, branchcode)
+                        VALUES ($1, $2, $3, $4, $5, $6)
+                        RETURNING itemid
+                        """,
+                        f"GRP_{row.budget_code}",
+                        row.item_group,
+                        1,
+                        "F",
+                        owner_id,
+                        branch_code,
+                        conn=conn,
+                    )
+                    item_group_id = int(item_group_row["itemid"])
+
+                    # Create BudgetItem level-2
+                    item_detail_row = await fetch_one(
+                        """
+                        INSERT INTO transaction.budgetitem
+                            (budgetitemcode, budgetitemdescription, level, is_detail, parentitemid, ownerid, branchcode)
+                        VALUES ($1, $2, $3, $4, $5, $6, $7)
+                        RETURNING itemid
+                        """,
+                        f"{row.budget_code}",
+                        row.item_name,
+                        2,
+                        "T",
+                        item_group_id,
+                        owner_id,
+                        branch_code,
+                        conn=conn,
+                    )
+                    item_detail_id = int(item_detail_row["itemid"])
+
+                    # Create Budget
+                    await fetch_one(
+                        """
+                        INSERT INTO transaction.budget
+                            (periodid, ownerid, budgetcode, itemid, itemcode, itemname,
+                             currencycode, amount, realization, branchcode, budgettype, isdetail)
+                        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+                        RETURNING budgetid
+                        """,
+                        data.period_id,
+                        owner_id,
+                        row.budget_code,
+                        item_detail_id,
+                        "",
+                        row.item_name,
+                        "IDR",
+                        float(row.amount),
+                        0.0,
+                        branch_code,
+                        "Y",
+                        "F",
+                        conn=conn,
+                    )
+                    imported_count += 1
+
+            except Exception as e:
                 errors.append(
                     {
                         "row": row.row_number,
-                        "error": f"Owner code '{row.owner_code}' not found or not detail",
+                        "error": safe_error(e),
                     }
                 )
-                continue
-
-            owner_id = owner_row["ownerid"]
-
-            # Check duplicate
-            dup_row = await fetch_one(
-                """
-                SELECT COUNT(*) AS c FROM transaction.budget
-                WHERE budgettype = 'Y' AND periodid = $1 AND ownerid = $2
-                  AND branchcode = $3 AND LOWER(budgetcode) = LOWER($4)
-                """,
-                data.period_id,
-                owner_id,
-                branch_code,
-                row.budget_code,
-            )
-            if dup_row and int(dup_row.get("c", 0)) > 0:
-                errors.append(
-                    {
-                        "row": row.row_number,
-                        "error": f"Budget code '{row.budget_code}' already exists",
-                    }
-                )
-                continue
-
-            # Create BudgetItem level-1
-            item_group_row = await fetch_one(
-                """
-                INSERT INTO transaction.budgetitem
-                    (budgetitemcode, budgetitemdescription, level, is_detail, ownerid, branchcode)
-                VALUES ($1, $2, $3, $4, $5, $6)
-                RETURNING itemid
-                """,
-                f"GRP_{row.budget_code}",
-                row.item_group,
-                1,
-                "F",
-                owner_id,
-                branch_code,
-            )
-            item_group_id = int(item_group_row["itemid"])
-
-            # Create BudgetItem level-2
-            item_detail_row = await fetch_one(
-                """
-                INSERT INTO transaction.budgetitem
-                    (budgetitemcode, budgetitemdescription, level, is_detail, parentitemid, ownerid, branchcode)
-                VALUES ($1, $2, $3, $4, $5, $6, $7)
-                RETURNING itemid
-                """,
-                f"{row.budget_code}",
-                row.item_name,
-                2,
-                "T",
-                item_group_id,
-                owner_id,
-                branch_code,
-            )
-            item_detail_id = int(item_detail_row["itemid"])
-
-            # Create Budget
-            await fetch_one(
-                """
-                INSERT INTO transaction.budget
-                    (periodid, ownerid, budgetcode, itemid, itemcode, itemname,
-                     currencycode, amount, realization, branchcode, budgettype, isdetail)
-                VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
-                RETURNING budgetid
-                """,
-                data.period_id,
-                owner_id,
-                row.budget_code,
-                item_detail_id,
-                "",
-                row.item_name,
-                "IDR",
-                float(row.amount),
-                0.0,
-                branch_code,
-                "Y",
-                "F",
-            )
-            imported_count += 1
-
-        except Exception as e:
-            errors.append(
-                {
-                    "row": row.row_number,
-                    "error": safe_error(e),
-                }
-            )
 
     return {
         "imported_count": imported_count,
@@ -993,19 +1019,22 @@ async def update_master_item(item_id: int, data: BudgetMasterItemRequest) -> dic
 
 async def delete_master_item(item_id: int) -> None:
     """Delete a budget item (master data). Raises if item has children or is used in budgets."""
-    child_count = await fetch_one(
-        "SELECT CAST(COUNT(*) AS INTEGER) AS c FROM transaction.budgetitem WHERE parentitemid=$1",
-        item_id,
-    )
-    if int((child_count or {}).get("c", 0)) > 0:
-        raise ValueError("Item memiliki sub-item. Hapus sub-item terlebih dahulu.")
-    used_count = await fetch_one(
-        "SELECT CAST(COUNT(*) AS INTEGER) AS c FROM transaction.budget WHERE itemid=$1",
-        item_id,
-    )
-    if int((used_count or {}).get("c", 0)) > 0:
-        raise ValueError("Item sudah digunakan di anggaran. Tidak bisa dihapus.")
-    await execute("DELETE FROM transaction.budgetitem WHERE itemid=$1", item_id)
+    async with transaction() as conn:
+        child_count = await fetch_one(
+            "SELECT CAST(COUNT(*) AS INTEGER) AS c FROM transaction.budgetitem WHERE parentitemid=$1",
+            item_id,
+            conn=conn,
+        )
+        if int((child_count or {}).get("c", 0)) > 0:
+            raise ValueError("Item memiliki sub-item. Hapus sub-item terlebih dahulu.")
+        used_count = await fetch_one(
+            "SELECT CAST(COUNT(*) AS INTEGER) AS c FROM transaction.budget WHERE itemid=$1",
+            item_id,
+            conn=conn,
+        )
+        if int((used_count or {}).get("c", 0)) > 0:
+            raise ValueError("Item sudah digunakan di anggaran. Tidak bisa dihapus.")
+        await execute("DELETE FROM transaction.budgetitem WHERE itemid=$1", item_id, conn=conn)
 
 
 # ── Parameter Master: BudgetPeriod ────────────────────────────────────────────
@@ -1037,28 +1066,32 @@ async def list_master_periods() -> list[BudgetMasterPeriodRow]:
 
 async def create_master_period(year: int) -> dict:
     """Create a new budget period year + 12 months automatically."""
-    existing = await fetch_one(
-        "SELECT periodid FROM transaction.budgetperiod WHERE periodvalue=$1 AND parentperiodid IS NULL",
-        year,
-    )
-    if existing:
-        raise ValueError(f"Periode tahun {year} sudah ada.")
-    root = await fetch_one(
-        """
-        INSERT INTO transaction.budgetperiod (periodvalue, isopen, parentperiodid)
-        VALUES ($1, 'T', NULL)
-        RETURNING periodid
-        """,
-        year,
-    )
-    root_id = root["periodid"]
-    for month in range(1, 13):
-        await execute(
+    async with transaction() as conn:
+        existing = await fetch_one(
+            "SELECT periodid FROM transaction.budgetperiod WHERE periodvalue=$1 AND parentperiodid IS NULL",
+            year,
+            conn=conn,
+        )
+        if existing:
+            raise ValueError(f"Periode tahun {year} sudah ada.")
+        root = await fetch_one(
             """
             INSERT INTO transaction.budgetperiod (periodvalue, isopen, parentperiodid)
-            VALUES ($1, 'T', $2)
+            VALUES ($1, 'T', NULL)
+            RETURNING periodid
             """,
-            month,
-            root_id,
+            year,
+            conn=conn,
         )
-    return {"period_id": root_id, "year": year, "months_created": 12}
+        root_id = root["periodid"]
+        for month in range(1, 13):
+            await execute(
+                """
+                INSERT INTO transaction.budgetperiod (periodvalue, isopen, parentperiodid)
+                VALUES ($1, 'T', $2)
+                """,
+                month,
+                root_id,
+                conn=conn,
+            )
+        return {"period_id": root_id, "year": year, "months_created": 12}

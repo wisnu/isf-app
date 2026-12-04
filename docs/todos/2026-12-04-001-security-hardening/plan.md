@@ -216,8 +216,14 @@ Scope: `apps_zakat/api-python/app/modules/finance/monitoring/authorization/`, `.
 
 ## Lanjutan non-keamanan (backlog, dari analysis.md §4)
 
-- [ ] Transaksi DB untuk tulis multi-tabel: `budget/service.py`, `distribution/realization/service.py`,
+- [x] Transaksi DB untuk tulis multi-tabel: `budget/service.py`, `distribution/realization/service.py`,
       `realization_memo`, `petty_cash`, `bank`, `parameter`, `appadmin/branch`.
+      Helper `app/shared/db.py:transaction()` + `conn=` opsional di `fetch_one/fetch_all/execute`.
+      Import budget: satu transaksi per baris (semantik import parsial tetap). `parameter` delete: cek
+      `budgetownerid` di SAVEPOINT. Sekalian: GET budget detail 500 (`parentitemid` tidak ada di
+      `transaction.budget`) → subquery `GROUP BY b2.itemid`. Test: `tests/test_db_transactions.py`
+      (gagal di statement ke-k → rollback), `tests/test_budget.py` diselaraskan dengan API service.
+      (branch `fix/db-transactions`)
 - [x] Perbaiki path tanpa `/api` di `bff-api/.../distribution/mustahiq.py` (update/delete/status)
       — juga seluruh `generalaffair/document.py` (branch `fix/fase2-other`).
 - [ ] Wakaf: port modul appadmin branch/user/role ke api-python wakaf.

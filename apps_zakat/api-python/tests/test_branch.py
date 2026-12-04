@@ -1,5 +1,7 @@
 """Unit tests for Branch service (appadmin.branch)."""
 
+from contextlib import asynccontextmanager
+
 import pytest
 from app.modules.appadmin.branch import service as branch_service
 from app.modules.appadmin.branch.schema import (
@@ -54,7 +56,7 @@ class _FakeDB:
             },
         }
 
-    async def fetch_one(self, query, *args):
+    async def fetch_one(self, query, *args, conn=None):
         """Simulate fetch_one for branch queries."""
         if "COUNT(*)" in query or "count(*)" in query:
             # Count query
@@ -91,7 +93,7 @@ class _FakeDB:
 
         raise AssertionError(f"unexpected fetch_one: {query!r}")
 
-    async def fetch_all(self, query, *args):
+    async def fetch_all(self, query, *args, conn=None):
         """Simulate fetch_all for branch queries."""
         if "FROM enterprise.cabang" in query and "COUNT" not in query:
             # List branches
@@ -138,7 +140,7 @@ class _FakeDB:
 
         raise AssertionError(f"unexpected fetch_all: {query!r}")
 
-    async def execute(self, query, *args):
+    async def execute(self, query, *args, conn=None):
         """Simulate execute for INSERT/UPDATE/DELETE."""
         if "INSERT INTO enterprise.cabang" in query:
             # Parse INSERT
@@ -200,6 +202,11 @@ class _FakeDB:
         raise AssertionError(f"unexpected execute: {query!r}")
 
 
+@asynccontextmanager
+async def _fake_transaction():
+    yield None
+
+
 @pytest.fixture
 def fake_db():
     """Provide a fresh fake database for each test."""
@@ -214,6 +221,8 @@ def patch_db(monkeypatch, fake_db):
         monkeypatch.setattr(branch_service, "fetch_one", fake_db.fetch_one)
         monkeypatch.setattr(branch_service, "fetch_all", fake_db.fetch_all)
         monkeypatch.setattr(branch_service, "execute", fake_db.execute)
+        # [DB-TX] create_branch membungkus cek+insert dalam db.transaction(); fake-nya no-op.
+        monkeypatch.setattr(branch_service, "transaction", _fake_transaction)
 
     _patch()
     return fake_db

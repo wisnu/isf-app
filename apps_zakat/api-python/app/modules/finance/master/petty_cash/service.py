@@ -15,7 +15,7 @@ from app.modules.finance.master.petty_cash.schema import (
     PettyCashUpdate,
     Pagination,
 )
-from app.shared.db import execute, fetch_all, fetch_one
+from app.shared.db import execute, fetch_all, fetch_one, transaction
 from app.shared.scope import add_branch_filter
 
 
@@ -166,7 +166,9 @@ async def get_petty_cash_detail(
 
 # ── Create ────────────────────────────────────────────────────────────────────
 
-async def _validate_cash_code_unique(cash_code: str, exclude_account_no: str | None = None) -> None:
+async def _validate_cash_code_unique(
+    cash_code: str, exclude_account_no: str | None = None, conn=None
+) -> None:
     if not cash_code:
         return
     if exclude_account_no:
@@ -178,6 +180,7 @@ async def _validate_cash_code_unique(cash_code: str, exclude_account_no: str | N
             """,
             cash_code,
             exclude_account_no,
+            conn=conn,
         )
     else:
         count_row = await fetch_one(
@@ -187,6 +190,7 @@ async def _validate_cash_code_unique(cash_code: str, exclude_account_no: str | N
             WHERE cashcode = $1
             """,
             cash_code,
+            conn=conn,
         )
     if int((count_row or {}).get("c", 0)) > 0:
         raise HTTPException(
@@ -196,88 +200,97 @@ async def _validate_cash_code_unique(cash_code: str, exclude_account_no: str | N
 
 
 async def create_petty_cash(payload: PettyCashCreate) -> str:
-    if payload.cash_code:
-        await _validate_cash_code_unique(payload.cash_code)
+    async with transaction() as conn:
+        if payload.cash_code:
+            await _validate_cash_code_unique(payload.cash_code, conn=conn)
 
-    seq_row = await fetch_one("SELECT nextval('transaction.seq_pettycashid') AS seq")
-    seq_num = int((seq_row or {}).get("seq", 0))
-    account_no = f"PC.{payload.branch_code}.{payload.currency_code}.{seq_num:04d}"
+        seq_row = await fetch_one("SELECT nextval('transaction.seq_pettycashid') AS seq", conn=conn)
+        seq_num = int((seq_row or {}).get("seq", 0))
+        account_no = f"PC.{payload.branch_code}.{payload.currency_code}.{seq_num:04d}"
 
-    await execute(
-        """
-        INSERT INTO transaction.financialaccount
-            (accountno, accountname, branchcode, currencycode,
-             financialaccounttype, status, balance, openingdate)
-        VALUES ($1, $2, $3, $4, 'C', 'A', 0, $5)
-        """,
-        account_no,
-        payload.account_name,
-        payload.branch_code,
-        payload.currency_code,
-        _parse_date(payload.opening_date),
-    )
+        await execute(
+            """
+            INSERT INTO transaction.financialaccount
+                (accountno, accountname, branchcode, currencycode,
+                 financialaccounttype, status, balance, openingdate)
+            VALUES ($1, $2, $3, $4, 'C', 'A', 0, $5)
+            """,
+            account_no,
+            payload.account_name,
+            payload.branch_code,
+            payload.currency_code,
+            _parse_date(payload.opening_date),
+            conn=conn,
+        )
 
-    await execute(
-        """
-        INSERT INTO transaction.cashaccount
-            (accountno, cashaccounttype, accountinterface, cashcode, accountcurrency)
-        VALUES ($1, 'P', $2, $3, $4)
-        """,
-        account_no,
-        payload.account_interface,
-        payload.cash_code or None,
-        payload.currency_code,
-    )
+        await execute(
+            """
+            INSERT INTO transaction.cashaccount
+                (accountno, cashaccounttype, accountinterface, cashcode, accountcurrency)
+            VALUES ($1, 'P', $2, $3, $4)
+            """,
+            account_no,
+            payload.account_interface,
+            payload.cash_code or None,
+            payload.currency_code,
+            conn=conn,
+        )
 
-    return account_no
+        return account_no
 
 
 # ── Update ────────────────────────────────────────────────────────────────────
 
 async def update_petty_cash(account_no: str, payload: PettyCashUpdate) -> None:
-    if payload.cash_code:
-        await _validate_cash_code_unique(payload.cash_code, exclude_account_no=account_no)
+    async with transaction() as conn:
+        if payload.cash_code:
+            await _validate_cash_code_unique(payload.cash_code, exclude_account_no=account_no, conn=conn)
 
-    await execute(
-        """
-        UPDATE transaction.financialaccount SET
-            accountname  = $1,
-            currencycode = $2,
-            openingdate  = $3
-        WHERE accountno = $4
-        """,
-        payload.account_name,
-        payload.currency_code,
-        _parse_date(payload.opening_date),
-        account_no,
-    )
+        await execute(
+            """
+            UPDATE transaction.financialaccount SET
+                accountname  = $1,
+                currencycode = $2,
+                openingdate  = $3
+            WHERE accountno = $4
+            """,
+            payload.account_name,
+            payload.currency_code,
+            _parse_date(payload.opening_date),
+            account_no,
+            conn=conn,
+        )
 
-    await execute(
-        """
-        UPDATE transaction.cashaccount SET
-            accountinterface = $1,
-            cashcode         = $2,
-            accountcurrency  = $3
-        WHERE accountno = $4
-        """,
-        payload.account_interface,
-        payload.cash_code or None,
-        payload.currency_code,
-        account_no,
-    )
+        await execute(
+            """
+            UPDATE transaction.cashaccount SET
+                accountinterface = $1,
+                cashcode         = $2,
+                accountcurrency  = $3
+            WHERE accountno = $4
+            """,
+            payload.account_interface,
+            payload.cash_code or None,
+            payload.currency_code,
+            account_no,
+            conn=conn,
+        )
 
 
 # ── Delete ────────────────────────────────────────────────────────────────────
 
 async def delete_petty_cash(account_no: str) -> None:
-    await execute(
-        "DELETE FROM transaction.cashaccount WHERE accountno = $1",
-        account_no,
-    )
-    await execute(
-        "DELETE FROM transaction.financialaccount WHERE accountno = $1",
-        account_no,
-    )
+    async with transaction() as conn:
+        await execute(
+            "DELETE FROM transaction.cashaccount WHERE accountno = $1",
+            account_no,
+            conn=conn,
+        )
+        await execute(
+            "DELETE FROM transaction.financialaccount WHERE accountno = $1",
+            account_no,
+            conn=conn,
+        )
 
 
 # ── Lookups ───────────────────────────────────────────────────────────────────
