@@ -4,6 +4,7 @@ import { onMounted, ref, shallowRef, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
 import Button from '@/shared/components/Button.vue'
+import DonorRowExtras from '@/modules/fundraising/components/DonorRowExtras.vue'
 import Modal from '@/shared/components/Modal.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
@@ -151,7 +152,7 @@ onMounted(loadData)
               <th class="px-4 py-2 text-left font-medium w-32">Tgl Bergabung</th>
               <th class="px-4 py-2 text-left font-medium w-36">Telepon</th>
               <th class="px-4 py-2 text-center font-medium w-24">Status</th>
-              <th class="px-4 py-2 text-right font-medium w-24">Aksi</th>
+              <th class="px-4 py-2 text-right font-medium w-32">Aksi</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-border">
@@ -170,6 +171,7 @@ onMounted(loadData)
               </td>
               <td class="px-4 py-2">
                 <div class="flex items-center justify-end gap-0.5">
+                  <DonorRowExtras kind="corporate" :donor-id="row.donor_id" :donor-no="row.donor_no" :donor-name="row.donor_name" @done="loadData" />
                   <button aria-label="Ubah" class="p-1.5 rounded hover:bg-muted text-muted-foreground hover:text-blue-600 dark:hover:text-blue-400 transition-colors" title="Ubah" @click="goEdit(row)">
                     <Pencil aria-hidden="true" class="w-3.5 h-3.5" />
                   </button>

@@ -118,6 +118,9 @@ export const MENU_KEYS = [
   // [FUND-MIGRATION 007] Fundraising — Parameter master
   'fundraising.parameter.work-area',
   'fundraising.parameter.field-of-work',
+  // FUND-MIGRATION 010 — fund-donor-extras
+  'fundraising.donor.history',
+  'fundraising.donor.inactivation',
 ] as const
 
 export type MenuKey = typeof MENU_KEYS[number]

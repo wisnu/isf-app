@@ -6,6 +6,7 @@ from fastapi.responses import JSONResponse
 from app.modules.fundraising.donation_confirm_schema import UpdateDonorBody
 from app.modules.fundraising.donation_confirm_service import (
     delete_transaction,
+    get_detail,
     get_receipt,
     list_transactions,
     post_journal,
@@ -107,9 +108,26 @@ async def delete_donation_transaction(
         return JSONResponse(status_code=500, content=err("INTERNAL_ERROR", safe_error(e)))
 
 
+# ── Detail ────────────────────────────────────────────────────────────────────
+
+@router.get("/{transaction_id}")
+async def get_donation_detail(transaction_id: int, scope_branch: ScopeBranch = None):
+    if not await ping():
+        return JSONResponse(status_code=503, content=err("DB_UNAVAILABLE", "Database not ready"))
+    if not await in_scope(TRANSACTION, transaction_id, scope_branch):
+        return not_found('Transaksi tidak ditemukan')
+    try:
+        detail = await get_detail(transaction_id, scope_branch=scope_branch)
+    except Exception as e:
+        return JSONResponse(status_code=500, content=err("INTERNAL_ERROR", safe_error(e)))
+    if not detail:
+        return not_found('Transaksi tidak ditemukan')
+    return ok(detail)
+
+
 # ── Update Donor ──────────────────────────────────────────────────────────────
 
-@router.put("/{transaction_item_id}/donor")
+@router.put("/items/{transaction_item_id}/donor")
 async def update_donation_donor(
     transaction_item_id: int,
     body: UpdateDonorBody,
@@ -121,12 +139,15 @@ async def update_donation_donor(
         return not_found('Item transaksi tidak ditemukan')
 
     try:
-        await update_donor(
+        result = await update_donor(
             transaction_item_id=transaction_item_id,
-            donor_no=body.donor_no,
-            donor_name=body.donor_name,
+            new_donor_id=body.new_donor_id,
+            user_id=body.user_id,
+            scope_branch=scope_branch,
         )
-        return ok({"status": "updated", "transaction_item_id": transaction_item_id})
+        return ok(result)
+    except MissingIdentityError as e:
+        return JSONResponse(status_code=400, content=err("VALIDATION_ERROR", str(e)))
     except HTTPException as e:
         return JSONResponse(status_code=e.status_code, content=err("HTTP_ERROR", e.detail))
     except Exception as e:
@@ -154,22 +175,22 @@ async def post_donation_journal(transaction_id: int, scope_branch: ScopeBranch =
         return JSONResponse(status_code=500, content=err("INTERNAL_ERROR", safe_error(e)))
 
 
-# ── Receipt (Placeholder) ─────────────────────────────────────────────────────
+# ── Receipt (Kwitansi) ────────────────────────────────────────────────────────
 
 @router.get("/{transaction_id}/receipt")
-async def get_donation_receipt(transaction_id: int, scope_branch: ScopeBranch = None):
+async def get_donation_receipt(
+    transaction_id: int,
+    printed_by: str | None = Query(default=None, description="Diisi BFF dari session"),
+    scope_branch: ScopeBranch = None,
+):
     if not await ping():
         return JSONResponse(status_code=503, content=err("DB_UNAVAILABLE", "Database not ready"))
     if not await in_scope(TRANSACTION, transaction_id, scope_branch):
         return not_found('Transaksi tidak ditemukan')
-
     try:
-        receipt = await get_receipt(transaction_id)
-        return ok({"receipt": receipt})
-    except NotImplementedError as e:
-        return JSONResponse(
-            status_code=501,
-            content=err("NOT_IMPLEMENTED", "Fitur receipt belum diimplementasi"),
-        )
+        receipt = await get_receipt(transaction_id, scope_branch=scope_branch, printed_by=printed_by)
     except Exception as e:
         return JSONResponse(status_code=500, content=err("INTERNAL_ERROR", safe_error(e)))
+    if not receipt:
+        return not_found('Transaksi tidak ditemukan')
+    return ok(receipt)

@@ -65,6 +65,7 @@ from app.modules.distribution.parameter.cost_item.router import router as dist_p
 
 # ── Fundraising ──────────────────────────────────────────────────────────────
 from app.modules.fundraising.donors.router import router as fundraising_donors_router
+from app.modules.fundraising.donors.extras_router import router as fundraising_donor_extras_router  # FUND-MIGRATION 010
 from app.modules.fundraising.donation_confirm_router import router as donation_confirm_router
 from app.modules.fundraising.bsz.router import router as bsz_router
 from app.modules.fundraising.export_router import router as fundraising_export_router
@@ -211,6 +212,7 @@ app.include_router(dist_param_cost_item_router,    prefix="/api")
 
 # ── Fundraising ──────────────────────────────────────────────────────────────
 app.include_router(fundraising_donors_router, prefix="/api")
+app.include_router(fundraising_donor_extras_router, prefix="/api")  # FUND-MIGRATION 010 (NPWZ, histori, non aktivasi)
 app.include_router(donation_confirm_router, prefix="/api")
 app.include_router(bsz_router,              prefix="/api")
 app.include_router(fundraising_export_router, prefix="/api")
