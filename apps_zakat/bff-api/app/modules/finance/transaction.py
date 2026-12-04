@@ -32,7 +32,8 @@ async def lookup_account(
     params: dict = {'type': type}
     if s['branch']:
         params['branch'] = s['branch']
-    downstream = await get_api_python('/api/finance/transaction/fund-collection/lookup/account', params=params)
+    # Router upload/collection api-python (route lama di transaction/fund-collection → 500).
+    downstream = await get_api_python('/api/finance/fund-collection/lookup/account', params=params)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -44,7 +45,7 @@ async def lookup_product(
     branch_code: str | None = Query(default=None),
 ):
     params = {'branch_code': resolve_branch(request, branch_code), 'currency': currency}
-    downstream = await get_api_python('/api/finance/transaction/fund-collection/lookup/product', params=params)
+    downstream = await get_api_python('/api/finance/fund-collection/lookup/product', params=params)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -80,7 +81,7 @@ async def list_fund_collection(
         params['branch'] = s['branch']
     if search:
         params['search'] = search
-    downstream = await get_api_python('/api/finance/transaction/fund-collection/', params=params)
+    downstream = await get_api_python('/api/finance/fund-collection/', params=params)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -98,18 +99,10 @@ async def detail_fund_collection(
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
-@fund_collection_router.post('/')
-async def create_fund_collection(
-    request: Request,
-    _: str = Depends(require_menu(_MENU)),
-):
-    s = _session(request)
-    body = await session_json(request)
-    params = {'user_id': s['user_id'], 'branch_code': resolve_branch(request, body.get('branch_code'))}
-    url = f"{settings.api_python_base_url}/api/finance/transaction/fund-collection/"
-    async with internal_client(timeout=30.0) as client:
-        resp = await client.post(url, json=body, params=params)
-    return JSONResponse(status_code=resp.status_code, content=resp.json())
+# Tidak ada POST create di sini: FE membuat penghimpunan lewat otorisasi
+# `monitoring/authorization/save-and-submit` (entity `penghimpunan`, maker-checker).
+# POST lama menunjuk path yang tidak ada di api-python; target yang ada
+# (`/api/finance/fund-collection/`) memposting langsung tanpa otorisasi → sengaja dihapus.
 
 fund_distribution_router = APIRouter(prefix='/api/finance/transaction/fund-distribution', tags=['fund-distribution'])
 
@@ -126,7 +119,8 @@ def _session(request: Request) -> dict:
 
 @fund_distribution_router.get('/lookup/ashnaf')
 async def lookup_ashnaf(_: str = Depends(require_menu(_MENU))):
-    downstream = await get_api_python('/api/finance/transaction/fund-distribution/lookup/ashnaf')
+    # Router upload/collection api-python (route lama di transaction/fund-distribution → 500).
+    downstream = await get_api_python('/api/finance/fund-distribution/lookup/ashnaf')
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -140,7 +134,7 @@ async def lookup_account(
     params: dict = {'type': type}
     if s['branch']:
         params['branch'] = s['branch']
-    downstream = await get_api_python('/api/finance/transaction/fund-distribution/lookup/account', params=params)
+    downstream = await get_api_python('/api/finance/fund-distribution/lookup/account', params=params)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -152,7 +146,7 @@ async def lookup_product(
     branch_code: str | None = Query(default=None),
 ):
     params = {'branch_code': resolve_branch(request, branch_code), 'currency': currency}
-    downstream = await get_api_python('/api/finance/transaction/fund-distribution/lookup/product', params=params)
+    downstream = await get_api_python('/api/finance/fund-distribution/lookup/product', params=params)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -165,7 +159,7 @@ async def lookup_fund_product_account(
 ):
     params = {'bank_account_no': bank_account_no, 'branch_code': resolve_branch(request, branch_code)}
     downstream = await get_api_python(
-        '/api/finance/transaction/fund-distribution/lookup/fund-product-account', params=params
+        '/api/finance/fund-distribution/lookup/fund-product-account', params=params
     )
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
@@ -186,7 +180,7 @@ async def list_fund_distribution(
         params['branch'] = s['branch']
     if search:
         params['search'] = search
-    downstream = await get_api_python('/api/finance/transaction/fund-distribution/', params=params)
+    downstream = await get_api_python('/api/finance/fund-distribution/', params=params)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -204,18 +198,10 @@ async def detail_fund_distribution(
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
-@fund_distribution_router.post('/')
-async def create_fund_distribution(
-    request: Request,
-    _: str = Depends(require_menu(_MENU)),
-):
-    s = _session(request)
-    body = await session_json(request)
-    params = {'user_id': s['user_id'], 'branch_code': resolve_branch(request, body.get('branch_code'))}
-    url = f"{settings.api_python_base_url}/api/finance/transaction/fund-distribution/"
-    async with internal_client(timeout=30.0) as client:
-        resp = await client.post(url, json=body, params=params)
-    return JSONResponse(status_code=resp.status_code, content=resp.json())
+# Tidak ada POST create di sini: FE membuat penyaluran lewat otorisasi
+# `monitoring/authorization/save-and-submit` (entity `penyaluran`, maker-checker).
+# POST lama menunjuk path yang tidak ada di api-python; target yang ada
+# (`/api/finance/fund-distribution/`) memposting langsung tanpa otorisasi → sengaja dihapus.
 
 """BFF router for Penerimaan Amil (CI - Cash In Amil)."""
 
@@ -230,7 +216,9 @@ from app.shared.config import settings
 amil_income_router = APIRouter(prefix='/api/finance/transaction/amil-income', tags=['amil-income'])
 
 _MENU = 'finance.transactions.amil_income'
-_BASE = '/api/transaction/amil-income'
+# Nama unik per router: modul ini menggabungkan beberapa router, `_BASE` bersama dulu
+# tertimpa nilai amil-expense saat runtime (amil-income memanggil path amil-expense).
+_AMIL_INCOME_BASE = '/api/finance/transaction/amil-income'  # dulu tanpa /finance → 404
 
 
 def _session(request: Request) -> dict:
@@ -259,7 +247,7 @@ async def list_amil_income(
     if date_to:
         params['date_to'] = date_to
 
-    downstream = await get_api_python(_BASE, params=params)
+    downstream = await get_api_python(_AMIL_INCOME_BASE, params=params)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -276,7 +264,7 @@ async def lookup_kas_account(
         params['payment_type'] = payment_type
     if s['branch']:
         params['branch_code'] = s['branch']
-    downstream = await get_api_python(f'{_BASE}/lookup/kas-account', params=params)
+    downstream = await get_api_python(f'{_AMIL_INCOME_BASE}/lookup/kas-account', params=params)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -293,7 +281,7 @@ async def lookup_gl_account(
         params['search'] = search
     if s['branch']:
         params['branch_code'] = s['branch']
-    downstream = await get_api_python(f'{_BASE}/lookup/gl-account', params=params)
+    downstream = await get_api_python(f'{_AMIL_INCOME_BASE}/lookup/gl-account', params=params)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -310,7 +298,7 @@ async def next_number(
         params['bank_account_no'] = bank_account_no
     if s['branch']:
         params['branch_code'] = s['branch']
-    downstream = await get_api_python(f'{_BASE}/next-number', params=params)
+    downstream = await get_api_python(f'{_AMIL_INCOME_BASE}/next-number', params=params)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -335,7 +323,7 @@ async def create_amil_income(
     s = _session(request)
     body = await session_json(request, identity=('inputer_id',), force_branch=True)
 
-    url = f"{settings.api_python_base_url}{_BASE}/save-and-submit"
+    url = f"{settings.api_python_base_url}{_AMIL_INCOME_BASE}/save-and-submit"
     async with internal_client(timeout=30.0) as client:
         resp = await client.post(url, json=body)
     return JSONResponse(status_code=resp.status_code, content=resp.json())
@@ -353,7 +341,7 @@ from app.shared.config import settings
 amil_expense_router = APIRouter(prefix='/api/finance/transaction/amil-expense', tags=['amil-expense'])
 
 _MENU = 'finance.transactions.amil_expense'
-_BASE = '/api/transaction/amil-expense'
+_AMIL_EXPENSE_BASE = '/api/finance/transaction/amil-expense'  # dulu tanpa /finance → 404
 
 
 def _session(request: Request) -> dict:
@@ -382,7 +370,7 @@ async def list_amil_expense(
     if date_to:
         params['date_to'] = date_to
 
-    downstream = await get_api_python(_BASE, params=params)
+    downstream = await get_api_python(_AMIL_EXPENSE_BASE, params=params)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -399,7 +387,7 @@ async def lookup_bank_account(
     params: dict = {}
     if s['branch']:
         params['branch_code'] = s['branch']
-    downstream = await get_api_python(f'{_BASE}/lookup/bank-account', params=params)
+    downstream = await get_api_python(f'{_AMIL_EXPENSE_BASE}/lookup/bank-account', params=params)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -413,7 +401,7 @@ async def lookup_petty_cash_account(
     params: dict = {}
     if s['branch']:
         params['branch_code'] = s['branch']
-    downstream = await get_api_python(f'{_BASE}/lookup/petty-cash-account', params=params)
+    downstream = await get_api_python(f'{_AMIL_EXPENSE_BASE}/lookup/petty-cash-account', params=params)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -433,7 +421,7 @@ async def lookup_gl_account(
         params['search'] = search
     if s['branch']:
         params['branch_code'] = s['branch']
-    downstream = await get_api_python(f'{_BASE}/lookup/gl-account', params=params)
+    downstream = await get_api_python(f'{_AMIL_EXPENSE_BASE}/lookup/gl-account', params=params)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -447,7 +435,7 @@ async def lookup_budget(
     params: dict = {}
     if search:
         params['search'] = search
-    downstream = await get_api_python(f'{_BASE}/lookup/budget', params=params)
+    downstream = await get_api_python(f'{_AMIL_EXPENSE_BASE}/lookup/budget', params=params)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -468,7 +456,7 @@ async def next_number(
         params['bank_account_no'] = bank_account_no
     if s['branch']:
         params['branch_code'] = s['branch']
-    downstream = await get_api_python(f'{_BASE}/next-number', params=params)
+    downstream = await get_api_python(f'{_AMIL_EXPENSE_BASE}/next-number', params=params)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -494,7 +482,7 @@ async def create_amil_expense(
     s = _session(request)
     body = await session_json(request, identity=('inputer_id',), force_branch=True)
 
-    url = f"{settings.api_python_base_url}{_BASE}/save-and-submit"
+    url = f"{settings.api_python_base_url}{_AMIL_EXPENSE_BASE}/save-and-submit"
     async with internal_client(timeout=30.0) as client:
         resp = await client.post(url, json=body)
     return JSONResponse(status_code=resp.status_code, content=resp.json())
@@ -526,7 +514,7 @@ async def lookup_employee(
     params: dict = {'search': search}
     if s['branch']:
         params['branch_code'] = s['branch']
-    downstream = await get_api_python('/api/finance/transaction/cash-advance/lookup/employee', params=params)
+    downstream = await get_api_python('/api/transaction/cash-advance/lookup/employee', params=params)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -537,7 +525,7 @@ async def lookup_cash_account(
     branch_code: str | None = Query(default=None),
 ):
     params: dict = {'branch_code': resolve_branch(request, branch_code)}
-    downstream = await get_api_python('/api/finance/transaction/cash-advance/lookup/cash-account', params=params)
+    downstream = await get_api_python('/api/transaction/cash-advance/lookup/cash-account', params=params)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -550,7 +538,7 @@ async def lookup_budget(
 ):
     s = _session(request)
     params = {'search': search, 'actual_date': actual_date}
-    downstream = await get_api_python('/api/finance/transaction/cash-advance/lookup/budget', params=params)
+    downstream = await get_api_python('/api/transaction/cash-advance/lookup/budget', params=params)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -577,7 +565,7 @@ async def list_cash_advance(
         params['employee_id'] = employee_id
     if authstatus:
         params['authstatus'] = authstatus
-    downstream = await get_api_python('/api/finance/transaction/cash-advance', params=params)
+    downstream = await get_api_python('/api/transaction/cash-advance', params=params)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -602,7 +590,7 @@ async def create_cash_advance(
     s = _session(request)
     body = await session_json(request)
     params = {'user_id': s['user_id'], 'branch_code': resolve_branch(request, body.get('branch_code'))}
-    url = f"{settings.api_python_base_url}/api/finance/transaction/cash-advance"
+    url = f"{settings.api_python_base_url}/api/transaction/cash-advance"
     async with internal_client(timeout=30.0) as client:
         resp = await client.post(url, json=body, params=params)
     return JSONResponse(status_code=resp.status_code, content=resp.json())
@@ -630,7 +618,7 @@ async def lookup_open_cash_advance(
     params: dict = {'employee_id': employee_id}
     if s['branch']:
         params['branch_code'] = s['branch']
-    downstream = await get_api_python('/api/finance/transaction/cash-advance-settlement/lookup/open-cash-advance', params=params)
+    downstream = await get_api_python('/api/transaction/cash-advance-settlement/lookup/open-cash-advance', params=params)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -654,7 +642,7 @@ async def list_pengembalian(
         params['date_to'] = date_to
     if employee_id:
         params['employee_id'] = employee_id
-    downstream = await get_api_python('/api/finance/transaction/cash-advance-settlement', params=params)
+    downstream = await get_api_python('/api/transaction/cash-advance-settlement', params=params)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -666,7 +654,7 @@ async def create_pengembalian(
     s = _session(request)
     body = await session_json(request)
     params = {'user_id': s['user_id'], 'branch_code': resolve_branch(request, body.get('branch_code'))}
-    url = f"{settings.api_python_base_url}/api/finance/transaction/cash-advance-settlement"
+    url = f"{settings.api_python_base_url}/api/transaction/cash-advance-settlement"
     async with internal_client(timeout=30.0) as client:
         resp = await client.post(url, json=body, params=params)
     return JSONResponse(status_code=resp.status_code, content=resp.json())
@@ -742,7 +730,7 @@ async def create_transfer(
 ):
     s = _session(request)
     body = await session_json(request)
-    url = f"{settings.api_python_base_url}/api/transaction/inter-account-transfer"
+    url = f"{settings.api_python_base_url}/api/finance/transaction/inter-account-transfer"
     async with internal_client(timeout=30.0) as client:
         resp = await client.post(url, json=body, params={
             'user_id': s['user_id'],

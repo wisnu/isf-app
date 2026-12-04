@@ -128,7 +128,7 @@ async def create_parameter_item(
 ):
     """Buat BudgetItem baru."""
     body = await session_json(request)
-    downstream = await post_api_python("/api/budget/parameter/items", json_body=body)
+    downstream = await post_api_python("/api/finance/budget/parameter/items", json_body=body)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -171,7 +171,9 @@ async def create_parameter_period(
     _: str = Depends(require_menu(_MENU_PERIOD)),
 ):
     """Buat tahun anggaran baru + 12 bulan otomatis."""
-    downstream = await post_api_python(f"/api/budget/parameter/periods?year={year}", json_body={})
+    downstream = await post_api_python(
+        "/api/finance/budget/parameter/periods", json_body={}, params={"year": year}
+    )
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -348,9 +350,11 @@ async def revise_batch(
         force_branch=request.session.get("branch_access") != "all",
     )
 
+    # api-python: POST /api/finance/budget/revise?user_id=... (dulu /api/budget/revise → 404).
     downstream = await post_api_python(
-        "/api/budget/revise",
+        "/api/finance/budget/revise",
         json_body=body,
+        params={"user_id": s["user_id"]},
     )
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 

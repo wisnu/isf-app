@@ -5,7 +5,7 @@ from fastapi.responses import JSONResponse, Response
 
 from app.services.auth import require_menu
 from app.services.proxy import get_api_python, stream_api_python
-from app.services.session_ctx import branch_scope, session_user_id
+from app.services.session_ctx import branch_scope, resolve_branch, session_user_id
 from app.modules.finance._forward import forward_scoped
 
 router = APIRouter(prefix='/api/finance/inquiry/transaction-history', tags=['transaction-history'])
@@ -18,7 +18,8 @@ _XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 # Definisi "SPV" histori transaksi (S7): user yang session `roles`-nya memuat salah satu
 # role di bawah (kode role dari login, snapshot session). Efek SPV di api-python:
 #   - search/export: melihat transaksi semua inputer (non-SPV hanya `userinput` = dirinya);
-#   - delete/repost: boleh memproses transaksi cabang lain (non-SPV hanya cabangnya).
+#   - delete/repost: boleh memproses transaksi cabang lain (non-SPV hanya cabang yang dikirim
+#     BFF = `resolve_branch`: single → primary_branch, all-access → branch transaksi).
 # Keputusan ini HANYA diambil di sini dari session — `is_spv`/`user_id` dari client
 # tidak pernah dibaca/diteruskan. Hak aksi menu (`hapus`/`edit`) tetap lewat require_menu.
 # Keputusan 2026-12-04: SPVACC juga termasuk SPV (SPVADM tidak).
@@ -122,23 +123,44 @@ async def get_detail(
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
+async def _action_branch(request: Request, transaction_id: int) -> str | JSONResponse:
+    """Branch yang dikirim ke api-python untuk delete/repost (bukan lagi string kosong).
+
+    `resolve_branch(request, <branch transaksi>)` — nilai `branch_code` dari client diabaikan:
+    - single-access → `primary_branch` (transaksi cabang lain tetap 404 lewat `scope_branch`);
+    - all-access    → branch transaksi itu sendiri, dibaca lewat detail api-python. Dulu
+      all-access mengirim `''` sehingga api-python selalu 403 untuk non-SPV.
+    api-python tetap menegakkan scope (`scope_branch`) dan aturan non-SPV
+    (branch transaksi harus = `branch_code`).
+    """
+    tx_branch: str | None = None
+    if request.session.get('branch_access', 'single') == 'all':
+        detail = await get_api_python(f'{_TX_BASE}/{transaction_id}', params=branch_scope(request))
+        if detail.status_code != 200:
+            return JSONResponse(status_code=detail.status_code, content=detail.json())
+        tx_branch = ((detail.json() or {}).get('data') or {}).get('branch_code') or None
+    return resolve_branch(request, tx_branch)
+
+
+async def _action_body(request: Request, transaction_id: int) -> dict | JSONResponse:
+    """Body delete/repost: identitas, SPV, dan branch — seluruhnya dari session/BFF."""
+    inj = _inject(request)
+    branch = await _action_branch(request, transaction_id)
+    if isinstance(branch, JSONResponse):
+        return branch
+    return {'user_id': inj['user_id'], 'branch_code': branch, 'is_spv': inj['is_spv']}
+
+
 @router.post('/transactions/{transaction_id}/delete')
 async def do_delete(
     request: Request,
     transaction_id: int,
     _: str = Depends(require_menu(_MENU, action='hapus')),
 ):
-    inj = _inject(request)
-    return await forward_scoped(
-        request,
-        'POST',
-        f'{_TX_BASE}/{transaction_id}/delete',
-        json={
-            'user_id': inj['user_id'],
-            'branch_code': inj['branch'],
-            'is_spv': inj['is_spv'],
-        },
-    )
+    body = await _action_body(request, transaction_id)
+    if isinstance(body, JSONResponse):
+        return body
+    return await forward_scoped(request, 'POST', f'{_TX_BASE}/{transaction_id}/delete', json=body)
 
 
 @router.post('/transactions/{transaction_id}/repost')
@@ -147,17 +169,10 @@ async def do_repost(
     transaction_id: int,
     _: str = Depends(require_menu(_MENU, action='edit')),
 ):
-    inj = _inject(request)
-    return await forward_scoped(
-        request,
-        'POST',
-        f'{_TX_BASE}/{transaction_id}/repost',
-        json={
-            'user_id': inj['user_id'],
-            'branch_code': inj['branch'],
-            'is_spv': inj['is_spv'],
-        },
-    )
+    body = await _action_body(request, transaction_id)
+    if isinstance(body, JSONResponse):
+        return body
+    return await forward_scoped(request, 'POST', f'{_TX_BASE}/{transaction_id}/repost', json=body)
 
 
 # ── Cash Advance Inquiry ─────────────────────────────────────────────────────

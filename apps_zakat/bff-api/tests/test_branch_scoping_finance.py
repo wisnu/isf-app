@@ -149,8 +149,7 @@ def test_single_branch_without_primary_is_denied_before_downstream():
 # ── S16: tidak ada '001' hard-coded untuk all-access ─────────────────────────
 
 S16_CREATE = [
-    ("POST", f"{B}/transaction/fund-collection/", {}),
-    ("POST", f"{B}/transaction/fund-distribution/", {}),
+    # POST fund-collection/ & fund-distribution/ dihapus (FINANCE-FIX): create lewat otorisasi.
     ("POST", f"{B}/transaction/cash-advance/", {}),
     ("POST", f"{B}/transaction/cash-advance-settlement/", {}),
     ("POST", f"{B}/transaction/inter-account-transfer/", {}),
