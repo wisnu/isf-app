@@ -27,6 +27,8 @@ COR = "fundraising.donor.corporate"
 APPROVER = "fundraising.approval.master"
 MON = "finance.monitoring.authorization"
 DENY = ["donor_individual", "donor_corporate"]
+# [FUND-MIGRATION 009] entity target ikut daftar deny untuk approver tanpa menu approver-nya
+DENY_ALL = DENY + ["collection_target"]
 BASE = "/api/finance/monitoring/authorization"
 _FULL = ("view", "tambah", "edit", "hapus", "detail")
 
@@ -192,7 +194,7 @@ def test_approver_without_fund_menu_gets_deny_list_on_all_decision_routes():
                        ("/bulk/approve", {"ids": [1]}), ("/bulk/reject", {"ids": [1], "notes": "x"})]:
         r, p = _post(c, path, body)
         assert r.status_code == 200, path
-        assert p.call_args.kwargs["params"]["deny_entity_type"] == DENY, path
+        assert p.call_args.kwargs["params"]["deny_entity_type"] == DENY_ALL, path
         assert p.call_args.kwargs["params"]["authorizer_id"] == "U1"
 
 
@@ -202,13 +204,14 @@ def test_spvphp_with_approver_menu_has_no_deny_list():
                        ("/bulk/approve", {"ids": [1]}), ("/bulk/reject", {"ids": [1], "notes": "x"})]:
         r, p = _post(c, path, body)
         assert r.status_code == 200
-        assert "deny_entity_type" not in p.call_args.kwargs["params"], path
+        # hanya entity target (approver-nya SPVADM) yang tetap ditolak; donor tidak
+        assert p.call_args.kwargs["params"]["deny_entity_type"] == ["collection_target"], path
 
 
 def test_approver_view_only_still_denied_for_decision():
     c = _full_client(_menus(**{MON: ("view", "edit"), APPROVER: ("view",)}), _SINGLE)
     _, p = _post(c, "/submission/1/approve")
-    assert p.call_args.kwargs["params"]["deny_entity_type"] == DENY
+    assert p.call_args.kwargs["params"]["deny_entity_type"] == DENY_ALL
 
 
 _DECISIONS = [("/submission/1/approve", {}), ("/submission/1/reject", {"notes": "x"}),
@@ -243,7 +246,7 @@ def test_finance_approver_unchanged_no_allow_list():
         r, p = _post(c, path, body)
         assert r.status_code == 200
         assert "allow_entity_type" not in p.call_args.kwargs["params"]
-        assert p.call_args.kwargs["params"]["deny_entity_type"] == DENY
+        assert p.call_args.kwargs["params"]["deny_entity_type"] == DENY_ALL
 
 
 def test_pending_list_visibility_by_role():
@@ -253,7 +256,7 @@ def test_pending_list_visibility_by_role():
         # SPVACC/SPVKEU: lihat finance, donor disaring
         r = _full_client(_menus(**{MON: ("view", "edit")}), _SINGLE).get(f"{BASE}/pending/")
         assert r.status_code == 200
-        assert mock.await_args.kwargs["params"]["exclude_entity_type"] == DENY
+        assert mock.await_args.kwargs["params"]["exclude_entity_type"] == DENY_ALL
         assert "include_entity_type" not in mock.await_args.kwargs["params"]
         mock.reset_mock()
         # SPVPHP: tanpa MON edit → hanya entity donor (include), finance tak terlihat

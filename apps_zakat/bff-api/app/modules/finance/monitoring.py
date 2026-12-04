@@ -25,6 +25,8 @@ _ENTITY_MENU: dict[str, str] = {
     # ── Fund / Penghimpunan (grup FUND-011): menu inputer (maker) ──
     'donor_individual':    'fundraising.donor.individual',
     'donor_corporate':     'fundraising.donor.corporate',
+    # [FUND-MIGRATION 009] Target Penghimpunan: maker = ADM (edit)
+    'collection_target':   'fundraising.target.collection',
 }
 
 # Gate approver per-entity (grup FUND-011). Entity yang terdaftar di sini hanya boleh
@@ -35,9 +37,12 @@ _ENTITY_MENU: dict[str, str] = {
 # Entity fund baru: tambahkan di sini + `_ENTITY_MENU` + registry api-python + seed
 # (lihat docs/todos/2026-12-04-011-fund-otorisasi-parity/README.md).
 _APPROVER_MENU_FUND_MASTER = 'fundraising.approval.master'  # SPVPHP — donor, marketer
+# [FUND-MIGRATION 009] approver Target Penghimpunan = SPVADM (menu izin tanpa halaman)
+_APPROVER_MENU_FUND_TARGET = 'fundraising.approval.target'
 _ENTITY_APPROVER_MENU: dict[str, str] = {
     'donor_individual': _APPROVER_MENU_FUND_MASTER,
     'donor_corporate':  _APPROVER_MENU_FUND_MASTER,
+    'collection_target': _APPROVER_MENU_FUND_TARGET,
 }
 _MENU_MONITORING = 'finance.monitoring.authorization'
 
