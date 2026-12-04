@@ -447,3 +447,52 @@ async def test_guard_canonicalizes_donor_id_in_payload(monkeypatch):
     async with donor_auth.individual_submit_guard(payload, "001"):
         pass
     assert payload["donor_id"] == 5
+
+
+@pytest.mark.asyncio
+async def test_update_individual_writes_donorgroup_and_lowercases_email(monkeypatch):
+    class Conn:
+        def __init__(self):
+            self.stmts = []
+
+        def transaction(self):
+            @asynccontextmanager
+            async def tx():
+                yield
+
+            return tx()
+
+        async def execute(self, sql, *a):
+            self.stmts.append((sql, a))
+            return "OK 1"
+
+        async def fetch(self, *a):
+            return []
+
+    conn = Conn()
+
+    class Acq:
+        async def __aenter__(self):
+            return conn
+
+        async def __aexit__(self, *a):
+            return False
+
+    class Pool:
+        def acquire(self):
+            return Acq()
+
+    monkeypatch.setattr(donor_svc, "get_pool", lambda: Pool())
+    async def fo(sql, *a, **k):
+        return None if "workidentitynumber" in sql else {"donorid": 3}
+
+    monkeypatch.setattr(donor_svc, "fetch_one", fo)
+    from app.modules.fundraising.donors.schema import CreateUpdateIndividualBody
+
+    body = CreateUpdateIndividualBody(
+        donor_name="a", email="Budi@X.COM", is_internal_employee="T", work_identity_number="9",
+    )
+    await donor_svc.update_individual(3, body)
+    sql, args = next(s for s in conn.stmts if "UPDATE fund.individualdonor" in s[0])
+    assert "donorgroup" in sql and "WHERE donorid = $30" in sql
+    assert args[6] == "budi@x.com" and args[28] == "R" and args[29] == 3

@@ -1045,8 +1045,9 @@ async def update_individual(donor_id: int, body: CreateUpdateIndividualBody) -> 
                     corporatename    = $25,
                     jobposition      = $26,
                     couplename       = $27,
-                    child            = $28
-                WHERE donorid = $29
+                    child            = $28,
+                    donorgroup       = $29
+                WHERE donorid = $30
                 """,
                 body.gender or '',
                 body.birth_place or '',
@@ -1054,7 +1055,7 @@ async def update_individual(donor_id: int, body: CreateUpdateIndividualBody) -> 
                 body.identity_number or '',
                 body.religion,
                 body.marital_state or '',
-                body.email or '',
+                (body.email or '').lower(),
                 body.mobile_phone or '',
                 body.status_rumah or '',
                 body.is_internal_employee or 'F',
@@ -1076,6 +1077,7 @@ async def update_individual(donor_id: int, body: CreateUpdateIndividualBody) -> 
                 body.job_position or '',
                 body.couple_name or '',
                 body.child,
+                body.donor_group or ('R' if body.is_internal_employee == 'T' else 'N'),
                 donor_id,
             )
             await _replace_bank_accounts(conn, donor_id, body.bank_accounts)
