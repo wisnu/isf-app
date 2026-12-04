@@ -852,8 +852,8 @@ async def lookup_donor(
     _: str = Depends(require_menu(_MENU)),
     search: str = Query(default=''),
 ):
-    """Proxy lookup donor ke api-python."""
-    params: dict = {}
+    """Proxy lookup donor ke api-python (S1: single-branch → donatur cabangnya)."""
+    params: dict = {**branch_scope(request)}
     if search:
         params['search'] = search
     downstream = await get_api_python('/api/transaction/general/lookup/donor', params=params)

@@ -39,6 +39,7 @@ async def list_donation_transactions(
     description: str | None = Query(default=None),
     limit: int = Query(default=25, ge=1, le=500),
     page: int = Query(default=1, ge=1),
+    scope_branch: ScopeBranch = None,
 ):
     if not await ping():
         return JSONResponse(status_code=503, content=err("DB_UNAVAILABLE", "Database not ready"))
@@ -56,6 +57,7 @@ async def list_donation_transactions(
             description=description,
             limit=limit,
             page=page,
+            scope_branch=scope_branch,
         )
         return ok({
             "rows": [r.model_dump() for r in result.rows],

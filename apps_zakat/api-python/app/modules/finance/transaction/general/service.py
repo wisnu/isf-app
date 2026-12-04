@@ -456,8 +456,12 @@ async def lookup_penyaluran(search: str = '') -> list[dict]:
     return [dict(r) for r in rows]
 
 
-async def lookup_donor(search: str = '') -> list[dict]:
-    """Search donor."""
+async def lookup_donor(search: str = '', scope_branch: str | None = None) -> list[dict]:
+    """Search donor.
+
+    S1: `scope_branch` terisi (user single-branch) → hanya donatur cabang itu
+    (`fund.donor.branchcode`); kosong (all-access) → tanpa filter.
+    """
     pool = get_pool()
     params: list = []
     idx = 1
@@ -469,6 +473,11 @@ async def lookup_donor(search: str = '') -> list[dict]:
             f"(LOWER(donorname) LIKE ${idx} OR LOWER(donorno) LIKE ${idx})"
         )
         params.append(f'%{search.lower()}%')
+        idx += 1
+
+    if scope_branch:
+        where_parts.append(f"branchcode = ${idx}")
+        params.append(scope_branch)
         idx += 1
 
     where = ' AND '.join(where_parts) if where_parts else '1=1'
