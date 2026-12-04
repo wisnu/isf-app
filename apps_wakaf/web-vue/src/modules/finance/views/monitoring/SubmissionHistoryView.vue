@@ -118,6 +118,7 @@ const REVISE_MENU: Record<string, string> = {
 function isRejectedOwner(row: SubmissionRow): boolean {
   return row.status === 'REJECTED' && row.entity_type === 'budget_owner'
 }
+// BFF mensyaratkan menu yang sama (sesuai payload.action tersimpan) untuk revisi & hapus.
 function canRevise(row: SubmissionRow): boolean {
   const key = REVISE_MENU[actionOf(row)]
   return isRejectedOwner(row) && !!key && auth.hasMenu(key)
@@ -298,7 +299,7 @@ async function confirmDeleteSubmission() {
                     @click="openRevise(row)"
                   >{{ actionOf(row) === 'delete' ? 'Kirim Ulang' : 'Ubah & Kirim Ulang' }}</button>
                   <button
-                    v-if="isRejectedOwner(row)"
+                    v-if="canRevise(row)"
                     type="button"
                     class="text-xs font-medium text-red-600 hover:underline"
                     @click="deleteTarget = row"
