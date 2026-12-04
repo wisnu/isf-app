@@ -1,7 +1,11 @@
-"""Budget owner (wakaf) — pelaku wajib dari BFF, transaksi atomik (fake conn, tanpa DB)."""
+"""Budget owner (wakaf) — dispatcher otorisasi (maker = userpengubah, atomik) dan router read-only.
+
+Fake conn, tanpa DB. Tulis langsung (create_owner/update_owner/delete_owner) sudah dihapus:
+satu-satunya jalur tulis = dispatcher `create_from_payload` via otorisasi maker-checker.
+"""
 from __future__ import annotations
 
-from contextlib import asynccontextmanager
+import asyncio
 
 import pytest
 from fastapi import HTTPException
@@ -10,167 +14,156 @@ from fastapi.testclient import TestClient
 from app import main as api_main
 from app.modules.finance.master.parameter import router as param_router
 from app.modules.finance.master.parameter import service
+from tests.fake_db import install_fake_pool
 
-
-class FakeConn:
-    def __init__(self, handler, log):
-        self.handler, self.log, self.outcome = handler, log, None
-
-    @asynccontextmanager
-    async def transaction(self):
-        try:
-            yield
-        except BaseException:
-            self.outcome = "rollback"
-            raise
-        self.outcome = "commit"
-
-    async def fetchrow(self, sql, *a):
-        self.log.append((sql, a))
-        return self.handler("fetchrow", sql, a)
-
-    async def fetch(self, sql, *a):
-        self.log.append((sql, a))
-        return self.handler("fetch", sql, a) or []
-
-    async def execute(self, sql, *a):
-        self.log.append((sql, a))
-        r = self.handler("execute", sql, a)
-        if isinstance(r, Exception):
-            raise r
-        return "OK"
+BASE = "/api/finance/master/parameter"
 
 
 @pytest.fixture
 def db(monkeypatch):
-    log: list = []
-    conns: list[FakeConn] = []
-    state = {"handler": lambda k, s, a: None}
-
-    class Pool:
-        @asynccontextmanager
-        async def acquire(self):
-            c = FakeConn(lambda k, s, a: state["handler"](k, s, a), log)
-            conns.append(c)
-            yield c
-
-    import app.shared.db as dbmod
-    monkeypatch.setattr(dbmod, "get_pool", lambda: Pool())
-
-    class D:
-        pass
-
-    d = D()
-    d.log, d.conns, d.state = log, conns, state
-    return d
+    return install_fake_pool(monkeypatch)
 
 
-@pytest.mark.asyncio
-async def test_create_owner_writes_actor_in_one_transaction(db):
+def _parent(is_detail="F", level=1):
+    return {"ownerid": 3, "ownercode": "P", "ownername": "Induk", "level": level,
+            "is_detail": is_detail, "status": "A"}
+
+
+def test_direct_write_functions_removed():
+    for name in ("create_owner", "update_owner", "delete_owner"):
+        assert not hasattr(service, name)
+
+
+def test_dispatcher_create_writes_maker_in_one_transaction(db):
     def handler(kind, sql, args):
-        if "WHERE ownercode" in sql:
+        if "UPPER(ownercode)" in sql:
             return None
-        if "INSERT INTO transaction.budgetowner " in sql or "INSERT INTO transaction.budgetowner\n" in sql:
+        if "FROM transaction.budgetowner WHERE ownerid" in sql:
+            return _parent()
+        if "INSERT INTO transaction.budgetowner\n" in sql:
             return {"ownerid": 7}
         return None
 
-    db.state["handler"] = handler
-    ownerid = await service.create_owner(
-        {"ownercode": "X1", "ownername": "X", "is_detail": "F"}, "BUDI", "001"
-    )
-    assert ownerid == 7
+    db.handler = handler
+    owner_id = asyncio.run(service.create_from_payload(
+        {"action": "create", "owner_code": "X1", "owner_name": "X", "is_detail": "T",
+         "parent_owner_id": 3}, "BUDI", "001"))
+    assert owner_id == 7
     assert len(db.conns) == 1 and db.conns[0].outcome == "commit"
-    insert = next(a for s, a in db.log if "INSERT INTO transaction.budgetowner\n" in s or "INSERT INTO transaction.budgetowner " in s)
-    assert "BUDI" in insert and "001" in insert and "system" not in insert
-    assert any("budgetownerhierarchy" in s for s, _ in db.log)
+    insert = next(a for s, a in db.log if "INSERT INTO transaction.budgetowner\n" in s)
+    assert insert[6] == "BUDI" and insert[7] == "001"      # userpengubah = maker, terminalubah = cabang
+    assert insert[2] == 2                                    # level = parent + 1
+    assert any("budgetownerhierarchy" in s for s in db.sqls())
+    # parent dikunci FOR UPDATE di dalam transaksi
+    assert any("FOR UPDATE" in s and "ownerid = $1" in s for s in db.sqls())
 
 
-@pytest.mark.asyncio
-async def test_create_owner_rolls_back_when_hierarchy_fails(db):
+def test_dispatcher_rolls_back_when_hierarchy_fails(db):
     def handler(kind, sql, args):
-        if "WHERE ownercode" in sql:
+        if "UPPER(ownercode)" in sql:
             return None
         if "budgetownerhierarchy" in sql and kind == "execute":
             return RuntimeError("boom")
-        if "INSERT INTO transaction.budgetowner" in sql:
+        if "INSERT INTO transaction.budgetowner\n" in sql:
             return {"ownerid": 9}
 
-    db.state["handler"] = handler
+    db.handler = handler
     with pytest.raises(RuntimeError):
-        await service.create_owner({"ownercode": "X1", "ownername": "X", "is_detail": "F"}, "BUDI", "001")
+        asyncio.run(service.create_from_payload(
+            {"action": "create", "owner_code": "X1", "owner_name": "X", "is_detail": "F"}, "BUDI", "001"))
     assert len(db.conns) == 1 and db.conns[0].outcome == "rollback"
 
 
-@pytest.mark.asyncio
-async def test_delete_owner_single_transaction(db):
+def test_dispatcher_edit_uses_maker_and_locks_row(db):
+    def handler(kind, sql, args):
+        if "FROM transaction.budgetowner WHERE ownerid" in sql:
+            return {"ownerid": 5, "ownercode": "A", "ownername": "Lama", "level": 1,
+                    "is_detail": "T", "status": "A"}
+
+    db.handler = handler
+    assert asyncio.run(service.create_from_payload(
+        {"action": "edit", "owner_id": 5, "owner_name": "Baru", "status": "N"}, "BUDI", "002")) is None
+    upd = next(a for s, a in db.log if "UPDATE transaction.budgetowner" in s)
+    assert upd[:5] == ("Baru", "N", "BUDI", "002", 5)
+    assert any("FOR UPDATE" in s for s in db.sqls())
+    assert db.conns[0].outcome == "commit"
+
+
+def test_dispatcher_delete_single_transaction(db):
     def handler(kind, sql, args):
         if "EXISTS" in sql:
             return {"x": False}
+        if "FROM transaction.budgetowner WHERE ownerid" in sql:
+            return {"ownerid": 5, "ownercode": "A", "ownername": "N", "level": 2,
+                    "is_detail": "T", "status": "A"}
 
-    db.state["handler"] = handler
-    await service.delete_owner(5)
+    db.handler = handler
+    asyncio.run(service.create_from_payload({"action": "delete", "owner_id": 5}, "BUDI", "001"))
     assert len(db.conns) == 1 and db.conns[0].outcome == "commit"
-    sqls = [s for s, _ in db.log]
+    sqls = db.sqls()
     assert any("DELETE FROM transaction.budgetownerhierarchy" in s for s in sqls)
     assert any("DELETE FROM transaction.budgetowner " in s for s in sqls)
 
 
-@pytest.mark.asyncio
-async def test_delete_owner_blocked_by_children_rolls_back(db):
-    db.state["handler"] = lambda k, s, a: {"x": True} if "EXISTS" in s else None
+def test_dispatcher_delete_blocked_by_budget_uses_real_column(db):
+    """T2: cek memakai transaction.budget.ownerid dan tidak menelan error."""
+    def handler(kind, sql, args):
+        if "FROM transaction.budget WHERE ownerid" in sql:
+            return {"x": True}
+        if "parentownerid = $1" in sql:
+            return {"x": False}
+        if "FROM transaction.budgetowner WHERE ownerid" in sql:
+            return {"ownerid": 5, "ownercode": "A", "ownername": "N", "level": 2,
+                    "is_detail": "T", "status": "A"}
+
+    db.handler = handler
     with pytest.raises(HTTPException) as e:
-        await service.delete_owner(5)
+        asyncio.run(service.create_from_payload({"action": "delete", "owner_id": 5}, "BUDI", "001"))
+    assert e.value.status_code == 409
+    assert db.conns[0].outcome == "rollback"
+    assert not any("DELETE FROM" in s for s in db.sqls())
+    assert not any("budgetownerid" in s for s in db.sqls())
+
+
+def test_dispatcher_delete_blocked_by_children_rolls_back(db):
+    def handler(kind, sql, args):
+        if "parentownerid = $1" in sql:
+            return {"x": True}
+        if "FROM transaction.budgetowner WHERE ownerid" in sql:
+            return {"ownerid": 5, "ownercode": "A", "ownername": "N", "level": 1,
+                    "is_detail": "F", "status": "A"}
+
+    db.handler = handler
+    with pytest.raises(HTTPException) as e:
+        asyncio.run(service.create_from_payload({"action": "delete", "owner_id": 5}, "BUDI", "001"))
     assert e.value.status_code == 409
     assert db.conns[0].outcome == "rollback"
 
 
-# ── router: pelaku wajib ─────────────────────────────────────────────────────
+# ── router: read-only ────────────────────────────────────────────────────────
 
 @pytest.fixture
 def client(monkeypatch):
     async def ping():
         return True
 
-    calls: list = []
-
-    async def create(payload, user_id, branch_code):
-        calls.append(("create", user_id, branch_code))
-        return 1
-
-    async def update(ownerid, payload, user_id, branch_code):
-        calls.append(("update", user_id, branch_code))
-
-    async def delete(ownerid):
-        calls.append(("delete",))
-
     monkeypatch.setattr(param_router, "ping", ping)
-    monkeypatch.setattr(service, "create_owner", create)
-    monkeypatch.setattr(service, "update_owner", update)
-    monkeypatch.setattr(service, "delete_owner", delete)
-    c = TestClient(api_main.app)
-    c.calls = calls
-    return c
+    return TestClient(api_main.app)
 
 
-@pytest.mark.parametrize("method,kwargs", [
-    ("post", {"json": {"ownercode": "A", "ownername": "A"}}),
-    ("put", {"json": {"ownername": "A"}}),
-    ("delete", {}),
+@pytest.mark.parametrize("method,url", [
+    ("post", f"{BASE}/budget-owner"),
+    ("put", f"{BASE}/budget-owner/1"),
+    ("delete", f"{BASE}/budget-owner/1"),
+    ("patch", f"{BASE}/budget-owner/1"),
 ])
-def test_actor_missing_is_422(client, method, kwargs):
-    url = "/api/finance/master/parameter/pemilik-anggaran" + ("" if method == "post" else "/1")
-    r = getattr(client, method)(url, **kwargs)
-    assert r.status_code == 422
-    assert client.calls == []
+def test_write_methods_not_allowed(client, method, url):
+    r = client.request(method.upper(), url, json={"owner_code": "A", "owner_name": "A", "updated_by": "X"})
+    assert r.status_code == 405
 
 
-def test_actor_passed_through(client):
-    r = client.post(
-        "/api/finance/master/parameter/pemilik-anggaran",
-        json={"ownercode": "A", "ownername": "A", "updated_by": " BUDI ", "branch_code": "001"},
-    )
-    assert r.status_code == 200
-    assert client.calls == [("create", "BUDI", "001")]
+def test_old_indonesian_path_gone(client):
+    assert client.get(f"{BASE}/pemilik-anggaran").status_code == 404
 
 
 def test_db_unavailable_returns_503(monkeypatch):
@@ -179,6 +172,6 @@ def test_db_unavailable_returns_503(monkeypatch):
         return False
 
     monkeypatch.setattr(param_router, "ping", ping)
-    r = TestClient(api_main.app).get("/api/finance/master/parameter/pemilik-anggaran")
+    r = TestClient(api_main.app).get(f"{BASE}/budget-owner")
     assert r.status_code == 503
     assert r.json()["error"]["code"] == "DB_UNAVAILABLE"
