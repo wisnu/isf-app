@@ -1,3 +1,4 @@
+-- APPLY TO: mziss_laz, mziss_wakaf (idempoten)
 CREATE TABLE IF NOT EXISTS otorisasi.submission (
     id              SERIAL PRIMARY KEY,
     entity_type     VARCHAR(50)  NOT NULL,
