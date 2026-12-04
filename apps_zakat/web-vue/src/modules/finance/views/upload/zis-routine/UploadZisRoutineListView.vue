@@ -280,8 +280,8 @@ async function submitDelete() {
             <tr
               v-for="row in rows"
               :key="row.id"
-              class="hover:bg-muted/30 transition-colors cursor-pointer"
-              @click="openDetail(row)"
+              class="focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary hover:bg-muted/30 transition-colors cursor-pointer"
+              tabindex="0" @keydown.enter.self="openDetail(row)" @click="openDetail(row)"
             >
               <td class="px-4 py-2 text-xs font-medium">{{ row.batch_period_desc }}</td>
               <td class="px-4 py-2 text-xs">{{ dmy(row.tanggal_transaksi) }}</td>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Pencil, Plus, Search, Trash2, X } from 'lucide-vue-next'
-import { computed, onMounted, onUnmounted, reactive, ref, shallowRef, watch } from 'vue'
+import { computed, onMounted, onUnmounted, reactive, ref, shallowRef, useId, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
 import Button from '@/shared/components/Button.vue'
@@ -14,6 +14,8 @@ import Tooltip from '@/shared/components/Tooltip.vue'
 import { api, ApiError } from '@/shared/api/client'
 import { formatIdr } from '@/shared/utils/format'
 import { useToast } from '@/shared/composables/useToast'
+
+const dialogTitleId1 = useId()
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -497,11 +499,11 @@ onUnmounted(() => { if (searchTimer) clearTimeout(searchTimer) })
         class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
         @click.self="closeDrawer"
       >
-        <div class="w-full max-w-2xl rounded-xl border border-border bg-surface shadow-xl flex flex-col max-h-[90vh]">
+        <div role="dialog" aria-modal="true" :aria-labelledby="dialogTitleId1" class="w-full max-w-2xl rounded-xl border border-border bg-surface shadow-xl flex flex-col max-h-[90vh]">
           <!-- Modal header -->
           <div class="flex items-center justify-between border-b border-border px-6 py-4 shrink-0">
             <div>
-              <h2 class="text-base font-semibold" :class="drawerMode === 'delete' ? 'text-red-700 dark:text-red-300' : ''">
+              <h2 :id="dialogTitleId1" class="text-base font-semibold" :class="drawerMode === 'delete' ? 'text-red-700 dark:text-red-300' : ''">
                 {{ drawerMode === 'edit' ? `Edit Rekening — ${editingAccountNo}` : `Konfirmasi Hapus — ${editingAccountNo}` }}
               </h2>
               <p class="text-xs mt-0.5" :class="drawerMode === 'delete' ? 'text-red-500' : 'text-muted'">

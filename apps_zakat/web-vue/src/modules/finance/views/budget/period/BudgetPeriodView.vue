@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { Plus, X } from 'lucide-vue-next'
-import { onMounted, reactive, ref, shallowRef } from 'vue'
+import { onMounted, reactive, ref, shallowRef, useId } from 'vue'
 
 import Button from '@/shared/components/Button.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
 import { api, ApiError } from '@/shared/api/client'
 import { useToast } from '@/shared/composables/useToast'
+
+const dialogTitleId1 = useId()
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -143,11 +145,11 @@ onMounted(loadPeriods)
         class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
         @click.self="closeModal"
       >
-        <div class="w-full max-w-sm rounded-xl border border-border bg-surface shadow-xl flex flex-col">
+        <div role="dialog" aria-modal="true" :aria-labelledby="dialogTitleId1" class="w-full max-w-sm rounded-xl border border-border bg-surface shadow-xl flex flex-col">
           <!-- Header -->
           <div class="flex items-center justify-between border-b border-border px-6 py-4">
             <div>
-              <h2 class="text-base font-semibold">Tambah Periode Baru</h2>
+              <h2 :id="dialogTitleId1" class="text-base font-semibold">Tambah Periode Baru</h2>
               <p class="text-xs mt-0.5 text-muted">
                 Akan otomatis membuat 12 bulan untuk tahun tersebut
               </p>

@@ -35,11 +35,12 @@ const typeStyles = computed(() => ({
 </script>
 
 <template>
-  <div class="fixed top-4 right-4 z-[9999] flex flex-col gap-2 max-w-sm">
+  <div class="fixed top-4 right-4 z-[9999] flex flex-col gap-2 max-w-sm" role="status" aria-live="polite">
     <transition-group name="toast">
       <div
         v-for="t in toasts"
         :key="t.id"
+        :role="t.type === 'error' ? 'alert' : undefined"
         :class="[
           'flex items-start gap-3 rounded-md bg-surface shadow-lg border border-border border-l-4 p-3',
           typeStyles[t.type].border,
@@ -51,7 +52,7 @@ const typeStyles = computed(() => ({
             typeStyles[t.type].iconBox,
           ]"
         >
-          <component :is="typeIcon[t.type]" class="h-5 w-5" />
+          <component :is="typeIcon[t.type]" class="h-5 w-5" aria-hidden="true" />
         </div>
         <p class="flex-1 text-sm text-foreground whitespace-pre-line pt-1">
           {{ t.message }}
@@ -59,7 +60,7 @@ const typeStyles = computed(() => ({
         <button
           type="button"
           class="text-subtle hover:text-secondary transition-colors"
-          aria-label="Dismiss"
+          aria-label="Tutup notifikasi"
           @click="dismiss(t.id)"
         >
           <X aria-hidden="true" class="h-4 w-4" />

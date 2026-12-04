@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { shallowRef } from 'vue'
+import { shallowRef, useId } from 'vue'
 import { AlertTriangle, X } from 'lucide-vue-next'
 
 import Button from '@/shared/components/Button.vue'
 import { api, ApiError } from '@/shared/api/client'
 import { useToast } from '@/shared/composables/useToast'
+
+const dialogTitleId1 = useId()
 
 interface OwnerRow {
   owner_id: number
@@ -49,10 +51,10 @@ async function confirmDelete() {
 
 <template>
   <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-    <div class="w-full max-w-sm bg-background rounded-xl shadow-xl border border-border">
+    <div role="dialog" aria-modal="true" :aria-labelledby="dialogTitleId1" class="w-full max-w-sm bg-background rounded-xl shadow-xl border border-border">
       <!-- Header -->
       <div class="flex items-center justify-between px-6 py-4 border-b border-border">
-        <h2 class="text-sm font-semibold text-red-600 dark:text-red-400 flex items-center gap-1.5">
+        <h2 :id="dialogTitleId1" class="text-sm font-semibold text-red-600 dark:text-red-400 flex items-center gap-1.5">
           <AlertTriangle class="w-4 h-4" />
           Hapus Pemilik Anggaran
         </h2>

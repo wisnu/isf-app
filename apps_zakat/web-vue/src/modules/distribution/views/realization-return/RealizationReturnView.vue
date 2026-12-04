@@ -873,8 +873,8 @@ const realizationTypeOptions = [
             <tr
               v-for="r in realizationRows"
               :key="r.realization_id"
-              class="cursor-pointer hover:bg-blue-50 dark:hover:bg-blue-900/30"
-              @click="selectRealization(r)"
+              class="focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary cursor-pointer hover:bg-blue-50 dark:hover:bg-blue-900/30"
+              tabindex="0" @keydown.enter.self="selectRealization(r)" @click="selectRealization(r)"
             >
               <td class="border px-3 py-2 font-medium text-blue-700 dark:text-blue-400">{{ r.memo_number || '-' }}</td>
               <td class="border px-3 py-2">{{ dmy(r.realization_date) }}</td>

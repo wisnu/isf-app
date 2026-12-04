@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Pencil, Plus, Search, Trash2, Wallet, X } from 'lucide-vue-next'
-import { onMounted, reactive, ref, shallowRef, watch } from 'vue'
+import { onMounted, reactive, ref, shallowRef, useId, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
 import PageHeader from '@/shared/components/PageHeader.vue'
@@ -15,6 +15,8 @@ import { api, ApiError } from '@/shared/api/client'
 import { dmy } from '@/shared/utils/date'
 import { formatIdr } from '@/shared/utils/format'
 import { useToast } from '@/shared/composables/useToast'
+
+const dialogTitleId1 = useId()
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -426,12 +428,12 @@ onMounted(loadAccounts)
         class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
         @click.self="closeModal"
       >
-        <div class="w-full max-w-xl rounded-xl border border-border bg-surface shadow-xl flex flex-col max-h-[90vh]">
+        <div role="dialog" aria-modal="true" :aria-labelledby="dialogTitleId1" class="w-full max-w-xl rounded-xl border border-border bg-surface shadow-xl flex flex-col max-h-[90vh]">
 
           <!-- Header -->
           <div class="flex items-center justify-between border-b border-border px-6 py-4 shrink-0">
             <div>
-              <h2 class="text-base font-semibold" :class="modalMode === 'delete' ? 'text-red-700 dark:text-red-300' : ''">
+              <h2 :id="dialogTitleId1" class="text-base font-semibold" :class="modalMode === 'delete' ? 'text-red-700 dark:text-red-300' : ''">
                 <template v-if="modalMode === 'edit'">
                   <Wallet class="inline w-4 h-4 mr-1.5 align-text-bottom text-primary" />
                   Edit Rekening — {{ editingAccountNo }}

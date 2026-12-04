@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ArrowLeft, Pencil, RefreshCw, Search, Trash2, X } from 'lucide-vue-next'
-import { computed, ref, shallowRef, watch } from 'vue'
+import { computed, ref, shallowRef, useId, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
 import Alert from '@/shared/components/Alert.vue'
@@ -11,6 +11,8 @@ import SearchSelect from '@/shared/components/SearchSelect.vue'
 import { api } from '@/shared/api/client'
 import { useToast } from '@/shared/composables/useToast'
 import { todayIso } from '@/shared/utils/date'
+
+const dialogTitleId1 = useId()
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 interface ItemBase {
@@ -826,10 +828,10 @@ async function submitForm() {
         class="fixed inset-0 z-50 flex justify-end bg-black/40"
         @click.self="closeDrawer"
       >
-        <aside class="relative flex h-full w-full max-w-[960px] flex-col bg-surface shadow-2xl">
+        <aside role="dialog" aria-modal="true" :aria-labelledby="dialogTitleId1" class="relative flex h-full w-full max-w-[960px] flex-col bg-surface shadow-2xl">
           <!-- Drawer header -->
           <div class="flex items-center justify-between border-b border-border px-4 py-3">
-            <h2 class="text-sm font-semibold text-foreground">{{ drawerTitle }}</h2>
+            <h2 :id="dialogTitleId1" class="text-sm font-semibold text-foreground">{{ drawerTitle }}</h2>
             <button aria-label="Tutup"
               class="rounded-lg p-1 text-subtle hover:bg-surface-muted hover:text-foreground"
               @click="closeDrawer"

@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { onMounted, reactive, ref, shallowRef } from 'vue'
+import { onMounted, reactive, ref, shallowRef, useId } from 'vue'
 import { X } from 'lucide-vue-next'
 
 import SearchSelect from '@/shared/components/SearchSelect.vue'
 import { api, ApiError } from '@/shared/api/client'
 import { useToast } from '@/shared/composables/useToast'
+
+const dialogTitleId1 = useId()
 
 interface OwnerRow {
   owner_id: number
@@ -129,10 +131,10 @@ async function submit() {
 
 <template>
   <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-    <div class="w-full max-w-2xl bg-background rounded-xl shadow-xl border border-border flex flex-col max-h-[90vh]">
+    <div role="dialog" aria-modal="true" :aria-labelledby="dialogTitleId1" class="w-full max-w-2xl bg-background rounded-xl shadow-xl border border-border flex flex-col max-h-[90vh]">
       <!-- Header -->
       <div class="flex items-center justify-between px-6 py-4 border-b border-border shrink-0">
-        <h2 class="text-sm font-semibold text-foreground">
+        <h2 :id="dialogTitleId1" class="text-sm font-semibold text-foreground">
           {{ mode === 'create' ? 'Tambah Pemilik Anggaran' : 'Ubah Pemilik Anggaran' }}
         </h2>
         <button aria-label="Tutup" class="text-muted-foreground hover:text-foreground" @click="emit('close')">
