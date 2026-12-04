@@ -318,7 +318,7 @@ List Uang Muka, Realisasi Memo, Piutang Realisasi.
 
 **Schema:** `otorisasi` di business DB (`mziss_laz` / `mziss_wakaf`)
 **Files:** `apps_{portal}/api-python/app/modules/otorisasi/`
-**Menu key:** `keuangan.monitoring.otorisasi`
+**Menu key:** `finance.monitoring.authorization`
 
 ### Konsep
 
