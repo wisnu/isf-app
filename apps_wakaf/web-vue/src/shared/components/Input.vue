@@ -1,4 +1,4 @@
-<script setup lang="ts" generic="T extends string | number | null">
+<script setup lang="ts" generic="T extends string | number | null | undefined">
 import { cn } from '@/shared/utils/utils'
 
 // Generik: tipe model mengikuti field yang di-bind (string | null, number | null, …).
