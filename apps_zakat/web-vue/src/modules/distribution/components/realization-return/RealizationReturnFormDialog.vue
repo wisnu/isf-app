@@ -59,13 +59,14 @@ const header = computed(() =>
       : 'Detail Pengembalian Realisasi',
 )
 
-// Siapkan form saat dialog dibuka. Mode view tidak menyentuh state form (perilaku asli).
+// Siapkan form saat dialog dibuka. Mode view diisi dari detail yang sama dengan edit
+// (sebelumnya tidak menyentuh form → menampilkan isi kosong / data baris sebelumnya).
 watch(visible, (open) => {
   if (!open) return
   if (props.mode === 'create') {
     resetForm()
     loadCostItems()
-  } else if (props.mode === 'edit' && props.detail) {
+  } else if ((props.mode === 'edit' || props.mode === 'view') && props.detail) {
     loadCostItems()
     populateFormFromDetail(props.detail)
   }
