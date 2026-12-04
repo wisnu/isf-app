@@ -26,7 +26,19 @@ END
 $$;
 
 -- 2) Sequence + default untuk targetid (setval dari MAX; idempoten).
-CREATE SEQUENCE IF NOT EXISTS fund.colltarget_targetid_seq AS INTEGER OWNED BY fund.colltarget.targetid;
+-- OWNED BY mensyaratkan owner sequence = owner tabel (di dev owner tabel = role `fund`,
+-- bukan role yang menjalankan migrasi) → samakan owner secara dinamis dulu.
+CREATE SEQUENCE IF NOT EXISTS fund.colltarget_targetid_seq AS INTEGER;
+DO $$
+DECLARE
+  tbl_owner TEXT;
+BEGIN
+  SELECT tableowner INTO tbl_owner FROM pg_tables
+  WHERE schemaname = 'fund' AND tablename = 'colltarget';
+  EXECUTE format('ALTER SEQUENCE fund.colltarget_targetid_seq OWNER TO %I', tbl_owner);
+END
+$$;
+ALTER SEQUENCE fund.colltarget_targetid_seq OWNED BY fund.colltarget.targetid;
 
 SELECT setval(
   'fund.colltarget_targetid_seq',
