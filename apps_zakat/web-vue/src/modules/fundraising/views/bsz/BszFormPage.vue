@@ -6,6 +6,7 @@ import { useRouter } from 'vue-router'
 import Button from '@/shared/components/Button.vue'
 import DateField from '@/shared/components/DateField.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
+import Input from '@/shared/components/Input.vue'
 import { api, ApiError } from '@/shared/api/client'
 import { dmy } from '@/shared/utils/date'
 import { useToast } from '@/shared/composables/useToast'
@@ -375,12 +376,12 @@ async function save() {
                   <td class="px-3 py-2 text-muted">{{ d.item }}</td>
                   <td class="px-3 py-2">{{ d.zakat_object }}</td>
                   <td class="px-3 py-2 text-center">
-                    <input
+                    <Input class="w-16 text-center"
                       v-model.number="d.year"
                       type="number"
                       min="2000"
                       max="2099"
-                      class="w-16 rounded border border-border px-2 py-0.5 text-center text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                     
                     />
                   </td>
                   <td class="px-3 py-2 text-center">{{ d.percentage }}</td>
