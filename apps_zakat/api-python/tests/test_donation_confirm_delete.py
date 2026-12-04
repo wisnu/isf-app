@@ -27,6 +27,10 @@ class Conn:
         self.fetchrow_args = args
         return self.row
 
+    async def fetch(self, sql, *args):
+        self.sql.append(sql)
+        return []
+
     async def fetchval(self, sql, *args):
         self.sql.append(sql)
         return 99

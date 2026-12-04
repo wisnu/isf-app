@@ -73,7 +73,7 @@ async def list_transactions(
         param_idx = len(params)
         if search_category == 1:
             # Search by donor_no
-            conds.append(f"ati.donorid ILIKE ${param_idx}")
+            conds.append(f"d.donorno ILIKE ${param_idx}")
         elif search_category == 2:
             # Search by donor_name
             conds.append(f"d.donorname ILIKE ${param_idx}")
@@ -115,7 +115,7 @@ async def list_transactions(
             a.transactionid AS transaction_id,
             a.transactionno AS transaction_no,
             CAST(a.actualdate AS TEXT) AS actual_date,
-            CAST(ati.donorid AS TEXT) AS donor_no,
+            d.donorno AS donor_no,
             d.donorname AS donor_name,
             d2.amount AS amount,
             a.description AS description,
@@ -233,6 +233,18 @@ async def delete_transaction(
                     "Transaksi (Keuangan) untuk pembatalan",
                 )
 
+            # D6: kurangi donortotalfund donor terkait (hanya bila barisnya ada).
+            credits = await conn.fetch(
+                """
+                SELECT ati.donorid, ati.fundentity, CAST(ti.amount AS float) AS amount
+                FROM transaction.transactionitem ti
+                JOIN transaction.accounttransactionitem ati ON ati.transactionitemid = ti.transactionitemid
+                WHERE ti.transactionid = $1 AND ti.mutationtype = 'C' AND ati.donorid IS NOT NULL
+                """,
+                transaction_id,
+            )
+            for c in credits:
+                await _shift_donor_total(conn, c["donorid"], None, c["fundentity"], float(c["amount"] or 0))
             await conn.execute(
                 """
                 DELETE FROM transaction.accounttransactionitem
@@ -345,7 +357,7 @@ async def get_detail(transaction_id: int, scope_branch: str | None = None) -> di
 # ── Update Donor ──────────────────────────────────────────────────────────────
 
 async def _shift_donor_total(
-    conn, old_donor_id: int | None, new_donor_id: int, fund_entity: int | None, amount: float,
+    conn, old_donor_id: int | None, new_donor_id: int | None, fund_entity: int | None, amount: float,
 ) -> None:
     """D6: `fund.donortotalfund` hanya dipelihara bila barisnya sudah ada.
 

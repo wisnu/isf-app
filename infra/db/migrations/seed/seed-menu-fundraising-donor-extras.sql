@@ -39,6 +39,16 @@ VALUES
   ('SPVPHP', 'fundraising.donor.history', 'view'),
   ('SPVADM', 'fundraising.donor.history', 'view'),
 
+  -- Konfirmasi Donasi (menu sudah ada): lengkapi aksi utk ADM & SPVADM (K1). ADM sebelumnya hanya 'view'.
+  ('ADM',    'fundraising.donation.confirm', 'view'),
+  ('ADM',    'fundraising.donation.confirm', 'detail'),
+  ('ADM',    'fundraising.donation.confirm', 'edit'),
+  ('ADM',    'fundraising.donation.confirm', 'hapus'),
+  ('SPVADM', 'fundraising.donation.confirm', 'view'),
+  ('SPVADM', 'fundraising.donation.confirm', 'detail'),
+  ('SPVADM', 'fundraising.donation.confirm', 'edit'),
+  ('SPVADM', 'fundraising.donation.confirm', 'hapus'),
+
   -- Non Aktivasi Donatur: operasi massal → ADM + SPVPHP (D4). PHP tidak diberi akses.
   ('ADM',    'fundraising.donor.inactivation', 'view'),
   ('ADM',    'fundraising.donor.inactivation', 'edit'),

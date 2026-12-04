@@ -26,6 +26,10 @@ class FakeConn:
         self.args.append(args)
         return self.rows.pop(0) if self.rows else None
 
+    async def fetch(self, sql, *args):
+        self.sql.append(sql)
+        return []
+
     async def fetchval(self, sql, *args):
         self.sql.append(sql)
         self.args.append(args)
