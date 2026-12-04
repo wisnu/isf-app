@@ -154,17 +154,17 @@ Scope: `apps_zakat/api-python/app/modules/finance/monitoring/authorization/`, `.
       Hapus fallback `'SYSTEM'` untuk `user_id` di jalur tulis → 400 bila tidak ada.
 - [x] **S8** Exception handler global di api-python, report-api, BFF: log detail di server (dengan
       `request_id`), kirim pesan generik ke client. Ganti 157 `str(e)`. Tambah handler
-      `RequestValidationError` → `VALIDATION_ERROR` dengan envelope standar. — branch `fix/fase5-errors`
+      `RequestValidationError` → `VALIDATION_ERROR` dengan envelope standar. — `a542d21`
       (`app/shared/errors.py`: `safe_error`, `install_error_handling`; ±170 `str(e)` api-python zakat
       diganti `safe_error(e)` termasuk `dispatch_error`, batch gagal, error import anggaran)
 - [x] Satukan kode error: `MENU_DENIED` vs `MENU_FORBIDDEN`, `BRANCH_DENIED` (sesuai CLAUDE.md);
-      `meta.request_id` = `X-Request-ID`. — branch `fix/fase5-errors` (`NO_BRANCH`/`BRANCH_FORBIDDEN`/
+      `meta.request_id` = `X-Request-ID`. — `a542d21` (`NO_BRANCH`/`BRANCH_FORBIDDEN`/
       `MENU_FORBIDDEN` → `BRANCH_DENIED`/`MENU_DENIED`; FE tidak bergantung pada kode lama; BFF meneruskan
       `X-Request-ID` lewat `services/proxy.py` + `_forward.py` — klien httpx langsung di modul finance belum)
 - [x] **S9** `sslmode` dari env (default `prefer`, prod sesuai lokasi DB) alih-alih memaksa `disable`.
-      — branch `fix/fase5-errors` (`DB_SSLMODE`, `with_sslmode()` di semua `shared/db.py`)
+      — `a542d21` (`DB_SSLMODE`, `with_sslmode()` di semua `shared/db.py`)
 - [x] Tambahkan logging terstruktur minimal (error + audit) di api-python (saat ini 0 log statement).
-      — branch `fix/fase5-errors` (`setup_logging()`, format key=value + `request_id`, level `LOG_LEVEL`;
+      — `a542d21` (`setup_logging()`, format key=value + `request_id`, level `LOG_LEVEL`;
       audit belum)
 
 ## Fase 6 — Hardening rendah · S10, S11, S13
