@@ -246,7 +246,7 @@ onMounted(async () => {
           </div>
           <div>
             <label class="block text-xs font-medium mb-1">Tanggal Lahir</label>
-            <DateField v-model="form.birth_date" />
+            <DateField v-model="form.birth_date" class="w-full" />
           </div>
           <div>
             <label class="block text-xs font-medium mb-1">Jenis Identitas</label>
