@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { computed, ref, shallowRef, watch } from 'vue'
-import { CheckCircle, XCircle, X } from 'lucide-vue-next'
+import { AlertTriangle, CheckCircle, XCircle, X } from 'lucide-vue-next'
 import { api } from '@/shared/api/client'
 import { dmyt, dmy } from '@/shared/utils/date'
 import { useToast } from '@/shared/composables/useToast'
 import StatusBadge from '@/modules/finance/components/authorization/StatusBadge.vue'
+import Alert from '@/shared/components/Alert.vue'
+import { needsManualCheck } from '@/types/authorization'
 import type { SubmissionItem, SubmissionRow } from '@/types/authorization'
 
 const props = defineProps<{ submission: SubmissionRow | null; open: boolean; readonly?: boolean }>()
@@ -15,6 +17,7 @@ const emit = defineEmits<{
 }>()
 
 const toast = useToast()
+const manualCheck = computed(() => needsManualCheck(props.submission))
 const rejectNotes = ref('')
 const showRejectForm = ref(false)
 const loading = shallowRef(false)
@@ -270,7 +273,7 @@ const hasDesc   = computed(() => items.value.some(i => i.description))
                   <span class="rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-medium text-zinc-600">
                     {{ submission.entity_label }}
                   </span>
-                  <StatusBadge :status="(submission.status as any)" />
+                  <StatusBadge :status="submission.status" :manual-check="manualCheck" />
                 </div>
                 <h2 class="text-lg font-bold text-zinc-900">Submission #{{ submission.id }}</h2>
               </div>
@@ -301,6 +304,28 @@ const hasDesc   = computed(() => items.value.some(i => i.description))
 
           <!-- ── Scrollable body ──────────────────────────────────────── -->
           <div class="flex-1 overflow-y-auto divide-y divide-zinc-100">
+
+            <!-- Dispatch: perlu cek manual (PROCESSING + PERLU_CEK_MANUAL) / error dispatcher -->
+            <div v-if="manualCheck || submission.dispatch_error" class="px-6 py-4">
+              <Alert :variant="manualCheck ? 'destructive' : 'default'">
+                <AlertTriangle class="mt-0.5 w-4 h-4 shrink-0" />
+                <div class="min-w-0 space-y-1">
+                  <p class="font-semibold">
+                    {{ manualCheck ? 'Perlu cek manual' : 'Dispatcher gagal' }}
+                  </p>
+                  <p v-if="manualCheck" class="text-xs">
+                    Dispatcher sudah dimulai tetapi tidak tercatat selesai. Status tidak akan berubah
+                    otomatis — periksa apakah transaksi sudah terposting sebelum tindakan lanjutan.
+                  </p>
+                  <p class="text-xs break-words font-mono">{{ submission.dispatch_error }}</p>
+                  <p v-if="submission.dispatch_started_at || submission.dispatched_at" class="text-xs opacity-80">
+                    <span v-if="submission.dispatch_started_at">Dispatch dimulai: {{ dmyt(submission.dispatch_started_at) }}</span>
+                    <span v-if="submission.dispatch_started_at && submission.dispatched_at"> · </span>
+                    <span v-if="submission.dispatched_at">Dispatch selesai: {{ dmyt(submission.dispatched_at) }}</span>
+                  </p>
+                </div>
+              </Alert>
+            </div>
 
             <!-- Sections (entity-specific fields) -->
             <div v-for="sec in sections" :key="sec.title" class="px-6 py-5">

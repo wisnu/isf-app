@@ -409,15 +409,47 @@ Status batch: `'P'`=pending, `'Q'`=processing, `'A'`=authorized, `'F'`=failed
 
 ### Recovery Manual (jika server restart saat PROCESSING)
 
-```sql
--- Reset submission stuck di PROCESSING
-UPDATE otorisasi.submission
-SET status = 'PENDING', dispatch_error = 'Manual reset — server restart'
-WHERE status = 'PROCESSING';
+> ⚠️ **JANGAN** lagi menjalankan `UPDATE ... SET status='PENDING' WHERE status='PROCESSING'`
+> atau `UPDATE transaction.batchupload SET authstatus='P' WHERE authstatus='Q'` massal.
+> Reset buta mengabaikan `dispatch_started_at` → submission yang dispatcher-nya sudah
+> memposting bisa di-approve ulang = **posting ganda**. Sumber kebenaran:
+> header `infra/db/migrations/otorisasi/006_dispatch_idempotency_and_batch_sweeper.sql`.
 
--- Reset batch stuck di processing ('Q')
-UPDATE transaction.batchupload SET authstatus = 'P' WHERE authstatus = 'Q';
+**Submission `PROCESSING` — biarkan sweeper bekerja dulu.** api-python menjalankan sweeper
+saat startup lalu tiap 5 menit, untuk baris `PROCESSING` yang `updated_at`-nya > 15 menit:
+
+| Kondisi | Aksi sweeper otomatis |
+|---|---|
+| `dispatched_at` / `result_entity_id` terisi, atau `dispatch_error` berawalan `DISPATCHED_OK` | → `AUTHORIZED` |
+| `dispatch_started_at` **dan** `dispatched_at` kosong (dispatcher belum mulai) | → `PENDING` + `dispatch_error` (aman di-approve ulang) |
+| `dispatch_started_at` terisi, `dispatched_at` kosong (hasil tidak diketahui) | tetap `PROCESSING` + `dispatch_error` `PERLU_CEK_MANUAL: ...` (UI: badge "Perlu cek manual") |
+
+Hanya baris `PERLU_CEK_MANUAL` yang butuh tindakan manusia, **satu per satu** setelah
+memeriksa apakah transaksi target (jurnal/transaksi untuk submission itu) sudah tercatat:
+
+```sql
+-- Lihat kandidat
+SELECT id, entity_type, branch_code, dispatch_started_at, dispatch_error
+FROM otorisasi.submission
+WHERE status = 'PROCESSING' AND dispatch_error LIKE 'PERLU_CEK_MANUAL%';
+
+-- (a) Transaksi SUDAH tercatat → tandai selesai; sweeper berikutnya → AUTHORIZED
+UPDATE otorisasi.submission
+SET dispatched_at = NOW(), result_entity_id = <id_entitas_hasil>
+WHERE id = <submission_id> AND status = 'PROCESSING';
+
+-- (b) Transaksi BELUM tercatat → buka klaim; sweeper berikutnya → PENDING (boleh approve ulang)
+UPDATE otorisasi.submission
+SET dispatch_started_at = NULL
+WHERE id = <submission_id> AND status = 'PROCESSING' AND dispatched_at IS NULL;
 ```
+
+Jangan ubah `updated_at` / `status` langsung — biarkan sweeper yang memfinalisasi.
+
+**Batch upload `'Q'` — tidak perlu SQL manual.** Sweeper batch (startup + tiap 5 menit) menandai
+batch `'Q'` yang heartbeat-nya di `otorisasi.batch_processing` > 30 menit menjadi `'F'` + pesan
+error. Batch yang masih berjalan terus memperbarui heartbeat sehingga tidak tersentuh. Batch `'F'`
+cukup di-approve ulang dari UI: item yang sudah `'A'` dilewati, hanya sisanya yang diproses.
 
 ---
 

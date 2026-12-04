@@ -146,7 +146,7 @@ def test_report_export_route_streams(monkeypatch):
     assert r.content == payload
     assert r.headers["content-type"] == XLSX_MIME
     assert r.headers["content-disposition"] == 'attachment; filename="j.xlsx"'
-    assert seen[0].url.path == "/api/report/journal-daily/export.xlsx"
+    assert seen[0].url.path == "/api/finance/report/journal-daily/export.xlsx"
     assert seen[0].url.params["branch"] == "001"
     assert all(c.is_closed for c in created)
 

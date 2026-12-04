@@ -187,6 +187,18 @@ Scope: `apps_zakat/api-python/app/modules/finance/monitoring/authorization/`, `.
       ke aturan `require_menu(menu_key, action)` + `session_ctx`.
 - [ ] Bersihkan test usang (BFF 12 + 1, api-python 23, wakaf) atau tandai `xfail` dengan alasan.
 - [ ] Hapus kode mati: `finance/zakat|waqf/*`, `apps_*/api-go`, `apps_wakaf/bff-api/app/routers/*`.
+- [x] Wakaf: laporan & dashboard 404 — BFF memanggil `/api/report/*` & `/api/dashboard/*`, report-api
+      melayani `/api/finance/{report,dashboard}/*` (sama dengan zakat). BFF wakaf diselaraskan (31 path);
+      `apps_wakaf/report-api/tests/test_bff_path_parity.py` membandingkan path BFF (AST) dengan `app.openapi()`.
+      (branch `fix/wakaf-report-ui`)
+- [x] UI otorisasi zakat: `PROCESSING` + `PERLU_CEK_MANUAL` → badge/alert "Perlu cek manual" + `dispatch_error`
+      di drawer; auto-refresh 5 detik mengabaikan baris tersebut; BFF meneruskan `dispatch_*` (test).
+      (branch `fix/wakaf-report-ui`)
+- [ ] Keputusan: list `/pending/` (AuthorizationView) hanya `status=PENDING`, sehingga baris `PROCESSING`
+      (termasuk `PERLU_CEK_MANUAL`) tidak pernah tampil di halaman Otorisasi; Riwayat Submission juga tidak
+      punya opsi filter `PROCESSING`.
+- [x] CLAUDE.md "Recovery Manual": SQL reset massal diganti prosedur aman per-submission (sesuai 006) +
+      batch `'Q'` diserahkan ke sweeper. (branch `fix/wakaf-report-ui`)
 
 ---
 
