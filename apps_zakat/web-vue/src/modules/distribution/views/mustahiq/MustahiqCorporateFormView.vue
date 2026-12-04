@@ -207,15 +207,15 @@ onMounted(async () => {
             </div>
               <div class="md:col-span-2 xl:col-span-3">
                 <label class="block text-xs font-medium mb-1">Alamat</label>
-                <Input :model-value="form.address ?? ''" @update:model-value="form.address = $event" />
+                <Input v-model="form.address" />
               </div>
               <div>
                 <label class="block text-xs font-medium mb-1">Kelurahan</label>
-                <Input :model-value="form.address_kelurahan ?? ''" @update:model-value="form.address_kelurahan = $event" />
+                <Input v-model="form.address_kelurahan" />
               </div>
               <div>
                 <label class="block text-xs font-medium mb-1">Kecamatan</label>
-                <Input :model-value="form.address_kecamatan ?? ''" @update:model-value="form.address_kecamatan = $event" />
+                <Input v-model="form.address_kecamatan" />
               </div>
               <div>
                 <label class="block text-xs font-medium mb-1">Provinsi</label>
@@ -228,15 +228,15 @@ onMounted(async () => {
               </div>
               <div>
                 <label class="block text-xs font-medium mb-1">Kode Pos</label>
-                <Input :model-value="form.postal_code ?? ''" @update:model-value="form.postal_code = $event" />
+                <Input v-model="form.postal_code" />
               </div>
               <div>
                 <label class="block text-xs font-medium mb-1">Telepon</label>
-                <Input :model-value="form.phone_number ?? ''" @update:model-value="form.phone_number = $event" />
+                <Input v-model="form.phone_number" />
               </div>
               <div class="md:col-span-2 xl:col-span-3">
                 <label class="block text-xs font-medium mb-1">Referensi</label>
-                <Input :model-value="form.reference_by ?? ''" @update:model-value="form.reference_by = $event" />
+                <Input v-model="form.reference_by" />
               </div>
           </div>
         </div>
@@ -249,15 +249,15 @@ onMounted(async () => {
           <div class="px-5 py-4 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
             <div>
               <label class="block text-xs font-medium mb-1">Nama Kontak</label>
-              <Input :model-value="form.cp_name ?? ''" @update:model-value="form.cp_name = $event" />
+              <Input v-model="form.cp_name" />
             </div>
             <div>
               <label class="block text-xs font-medium mb-1">Telepon Kontak</label>
-              <Input :model-value="form.cp_phone_number ?? ''" @update:model-value="form.cp_phone_number = $event" />
+              <Input v-model="form.cp_phone_number" />
             </div>
             <div>
               <label class="block text-xs font-medium mb-1">HP Kontak</label>
-              <Input :model-value="form.cp_mobile_number ?? ''" @update:model-value="form.cp_mobile_number = $event" />
+              <Input v-model="form.cp_mobile_number" />
             </div>
           </div>
         </div>

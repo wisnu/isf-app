@@ -1,9 +1,8 @@
 <script setup lang="ts">
-import { Building2, Pencil, Plus, Power, PowerOff, Search, X } from 'lucide-vue-next'
-import { onMounted, reactive, ref, shallowRef, watch } from 'vue'
+import { Pencil, Plus, Power, PowerOff, Search } from 'lucide-vue-next'
+import { onMounted, ref, shallowRef, watch } from 'vue'
 
 import Button from '@/shared/components/Button.vue'
-import Modal from '@/shared/components/Modal.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
 import Input from '@/shared/components/Input.vue'
@@ -13,33 +12,10 @@ import { useToast } from '@/shared/composables/useToast'
 import { useAuthStore } from '@/app/stores/auth.store'
 import type { MenuKey } from '@/shared/constants/menu-keys'
 
-interface BranchListItem {
-  branch_code: string
-  branch_name: string
-  branch_type: string
-  branch_status: string
-  parent_branch_code: string | null
-  parent_branch_name: string | null
-  is_active: boolean
-}
-
-interface BranchDetail extends BranchListItem {
-  office_name: string | null
-  office_npwp: string | null
-  office_address: string | null
-  office_postal_code: string | null
-  office_phone1: string | null
-  office_phone2: string | null
-  office_phone3: string | null
-  access_status: string | null
-  created_by: string | null
-  created_at: string | null
-}
-
-interface ParentBranchItem {
-  branch_code: string
-  branch_name: string
-}
+import BranchFormModal from '../../components/branches/BranchFormModal.vue'
+import BranchStatusModal from '../../components/branches/BranchStatusModal.vue'
+import { getBranchTypeLabel } from '../../components/branches/types'
+import type { BranchDetail, BranchListItem } from '../../components/branches/types'
 
 interface ListResponse {
   rows: BranchListItem[]
@@ -97,81 +73,21 @@ onMounted(loadData)
 // Modal state
 const showForm = shallowRef(false)
 const formMode = shallowRef<'create' | 'edit'>('create')
-const showConfirmDeactivate = shallowRef(false)
-const showConfirmActivate = shallowRef(false)
+const formDetail = ref<BranchDetail | null>(null)
+const statusAction = shallowRef<'activate' | 'deactivate' | null>(null)
 const selectedRow = ref<BranchListItem | null>(null)
-const formData = reactive<Partial<BranchDetail>>({})
-const parentBranches = ref<ParentBranchItem[]>([])
-const formLoading = shallowRef(false)
-const loadingParents = shallowRef(false)
-
-const branchTypeOptions = [
-  { value: 'CP', label: 'Cabang Pembantu' },
-  { value: 'CU', label: 'Cabang Umum' },
-  { value: 'GM', label: 'Gerai' },
-  { value: 'KS', label: 'Kantor Kas' },
-  { value: 'NO', label: 'Pusat Non Operasional' },
-  { value: 'PO', label: 'Pusat Operasional' },
-]
-
-const requiresParentBranch = () => {
-  return ['CP', 'GM', 'KS'].includes(formData.branch_type || '')
-}
-
-async function loadParentBranches() {
-  loadingParents.value = true
-  try {
-    const res = await api.get<{ rows: ParentBranchItem[] }>('/api/appadmin/branches/parents')
-    parentBranches.value = res.rows
-  } catch (e) {
-    toast.add({
-      severity: 'error',
-      summary: 'Error',
-      detail: 'Gagal memuat daftar cabang induk',
-      life: 3000,
-    })
-  } finally {
-    loadingParents.value = false
-  }
-}
 
 function openAdd() {
   formMode.value = 'create'
-  selectedRow.value = null
-  formData.branch_code = ''
-  formData.branch_name = ''
-  formData.branch_type = 'CU'
-  formData.parent_branch_code = null
-  formData.office_name = ''
-  formData.office_npwp = ''
-  formData.office_address = ''
-  formData.office_postal_code = ''
-  formData.office_phone1 = ''
-  formData.office_phone2 = ''
-  formData.office_phone3 = ''
+  formDetail.value = null
   showForm.value = true
-  loadParentBranches()
 }
 
 async function openEdit(row: BranchListItem) {
-  formMode.value = 'edit'
-  selectedRow.value = row
-  formLoading.value = true
   try {
-    const detail = await api.get<BranchDetail>(`/api/appadmin/branches/${row.branch_code}`)
-    formData.branch_code = detail.branch_code
-    formData.branch_name = detail.branch_name
-    formData.branch_type = detail.branch_type
-    formData.parent_branch_code = detail.parent_branch_code
-    formData.office_name = detail.office_name
-    formData.office_npwp = detail.office_npwp
-    formData.office_address = detail.office_address
-    formData.office_postal_code = detail.office_postal_code
-    formData.office_phone1 = detail.office_phone1
-    formData.office_phone2 = detail.office_phone2
-    formData.office_phone3 = detail.office_phone3
+    formDetail.value = await api.get<BranchDetail>(`/api/appadmin/branches/${row.branch_code}`)
+    formMode.value = 'edit'
     showForm.value = true
-    loadParentBranches()
   } catch (e) {
     toast.add({
       severity: 'error',
@@ -179,151 +95,16 @@ async function openEdit(row: BranchListItem) {
       detail: 'Gagal memuat detail cabang',
       life: 3000,
     })
-  } finally {
-    formLoading.value = false
   }
 }
 
-function openDeactivateConfirm(row: BranchListItem) {
+function openStatusConfirm(row: BranchListItem, action: 'activate' | 'deactivate') {
   selectedRow.value = row
-  showConfirmDeactivate.value = true
+  statusAction.value = action
 }
 
-function openActivateConfirm(row: BranchListItem) {
-  selectedRow.value = row
-  showConfirmActivate.value = true
-}
-
-async function submitForm() {
-  if (!formData.branch_code || !formData.branch_name || !formData.branch_type) {
-    toast.add({
-      severity: 'warning',
-      summary: 'Validasi',
-      detail: 'Kode cabang, nama cabang, dan tipe cabang harus diisi',
-      life: 3000,
-    })
-    return
-  }
-
-  if (requiresParentBranch() && !formData.parent_branch_code) {
-    toast.add({
-      severity: 'warning',
-      summary: 'Validasi',
-      detail: 'Cabang induk harus diisi untuk tipe cabang ini',
-      life: 3000,
-    })
-    return
-  }
-
-  formLoading.value = true
-  try {
-    if (formMode.value === 'create') {
-      await api.post('/api/appadmin/branches', {
-        branch_code: formData.branch_code,
-        branch_name: formData.branch_name,
-        branch_type: formData.branch_type,
-        parent_branch_code: requiresParentBranch() ? formData.parent_branch_code : null,
-        office_name: formData.office_name,
-        office_npwp: formData.office_npwp,
-        office_address: formData.office_address,
-        office_postal_code: formData.office_postal_code,
-        office_phone1: formData.office_phone1,
-        office_phone2: formData.office_phone2,
-        office_phone3: formData.office_phone3,
-      })
-      toast.add({
-        severity: 'success',
-        summary: 'Berhasil',
-        detail: 'Cabang baru berhasil ditambahkan',
-        life: 3000,
-      })
-    } else {
-      await api.put(`/api/appadmin/branches/${formData.branch_code}`, {
-        branch_name: formData.branch_name,
-        branch_type: formData.branch_type,
-        parent_branch_code: requiresParentBranch() ? formData.parent_branch_code : null,
-        office_name: formData.office_name,
-        office_npwp: formData.office_npwp,
-        office_address: formData.office_address,
-        office_postal_code: formData.office_postal_code,
-        office_phone1: formData.office_phone1,
-        office_phone2: formData.office_phone2,
-        office_phone3: formData.office_phone3,
-      })
-      toast.add({
-        severity: 'success',
-        summary: 'Berhasil',
-        detail: 'Cabang berhasil diubah',
-        life: 3000,
-      })
-    }
-    showForm.value = false
-    loadData()
-  } catch (e) {
-    toast.add({
-      severity: 'error',
-      summary: 'Error',
-      detail: e instanceof Error ? e.message : 'Gagal menyimpan cabang',
-      life: 3000,
-    })
-  } finally {
-    formLoading.value = false
-  }
-}
-
-async function confirmDeactivate() {
-  if (!selectedRow.value) return
-  formLoading.value = true
-  try {
-    await api.patch(`/api/appadmin/branches/${selectedRow.value.branch_code}/deactivate`, {})
-    toast.add({
-      severity: 'success',
-      summary: 'Berhasil',
-      detail: 'Cabang berhasil dinonaktifkan',
-      life: 3000,
-    })
-    showConfirmDeactivate.value = false
-    loadData()
-  } catch (e) {
-    toast.add({
-      severity: 'error',
-      summary: 'Error',
-      detail: e instanceof Error ? e.message : 'Gagal menonaktifkan cabang',
-      life: 3000,
-    })
-  } finally {
-    formLoading.value = false
-  }
-}
-
-async function confirmActivate() {
-  if (!selectedRow.value) return
-  formLoading.value = true
-  try {
-    await api.patch(`/api/appadmin/branches/${selectedRow.value.branch_code}/activate`, {})
-    toast.add({
-      severity: 'success',
-      summary: 'Berhasil',
-      detail: 'Cabang berhasil diaktifkan',
-      life: 3000,
-    })
-    showConfirmActivate.value = false
-    loadData()
-  } catch (e) {
-    toast.add({
-      severity: 'error',
-      summary: 'Error',
-      detail: e instanceof Error ? e.message : 'Gagal mengaktifkan cabang',
-      life: 3000,
-    })
-  } finally {
-    formLoading.value = false
-  }
-}
-
-function getBranchTypeLabel(type: string): string {
-  return branchTypeOptions.find(o => o.value === type)?.label || type
-}
+function onFormSaved() { showForm.value = false; loadData() }
+function onStatusSaved() { statusAction.value = null; loadData() }
 </script>
 
 <template>
@@ -457,7 +238,7 @@ function getBranchTypeLabel(type: string): string {
                         : 'hover:bg-emerald-100 dark:hover:bg-emerald-500/20'
                     ]"
                     :title="row.is_active ? 'Nonaktifkan' : 'Aktifkan'"
-                    @click="row.is_active ? openDeactivateConfirm(row) : openActivateConfirm(row)"
+                    @click="openStatusConfirm(row, row.is_active ? 'deactivate' : 'activate')"
                   >
                     <PowerOff aria-hidden="true" v-if="row.is_active" class="w-3.5 h-3.5 text-red-500" />
                     <Power aria-hidden="true" v-else class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
@@ -470,232 +251,20 @@ function getBranchTypeLabel(type: string): string {
       </div>
     </div>
 
-    <!-- Form Modal (Tambah/Edit) -->
-    <Modal
+    <BranchFormModal
       v-if="showForm"
-      class="max-w-2xl"
+      :mode="formMode"
+      :detail="formDetail"
       @close="showForm = false"
-    >
-      <template #header>
-        <div class="flex items-center gap-2">
-          <Building2 class="w-5 h-5" />
-          <span>{{ formMode === 'create' ? 'Tambah Cabang Baru' : 'Edit Cabang' }}</span>
-        </div>
-      </template>
+      @saved="onFormSaved"
+    />
 
-      <template #content>
-        <div class="space-y-5">
-          <!-- Section: Data Cabang -->
-          <div class="space-y-3">
-            <h4 class="text-sm font-semibold text-foreground">Data Cabang</h4>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div class="flex flex-col gap-1">
-                <label class="text-xs font-medium">Kode Cabang *</label>
-                <Input size="sm"
-                  v-model="formData.branch_code"
-                  :disabled="formMode === 'edit'"
-                  type="text"
-                  placeholder="Contoh: 001"
-                 
-                />
-              </div>
-              <div class="flex flex-col gap-1">
-                <label class="text-xs font-medium">Nama Cabang *</label>
-                <Input size="sm"
-                  v-model="formData.branch_name"
-                  type="text"
-                  placeholder="Contoh: Cabang Jakarta Pusat"
-                 
-                />
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div class="flex flex-col gap-1">
-                <label class="text-xs font-medium">Tipe Cabang *</label>
-                <Select size="sm"
-                  v-model="formData.branch_type"
-                 
-                >
-                  <option value="">-- Pilih Tipe Cabang --</option>
-                  <option v-for="opt in branchTypeOptions" :key="opt.value" :value="opt.value">
-                    {{ opt.label }}
-                  </option>
-                </Select>
-              </div>
-              <div v-if="requiresParentBranch()" class="flex flex-col gap-1">
-                <label class="text-xs font-medium">Cabang Induk *</label>
-                <Select size="sm"
-                  v-model="formData.parent_branch_code"
-                  :disabled="loadingParents"
-                 
-                >
-                  <option value="">-- Pilih Cabang Induk --</option>
-                  <option v-for="pb in parentBranches" :key="pb.branch_code" :value="pb.branch_code">
-                    {{ pb.branch_name }}
-                  </option>
-                </Select>
-              </div>
-            </div>
-          </div>
-
-          <!-- Section: Data Kantor -->
-          <div class="space-y-3">
-            <h4 class="text-sm font-semibold text-foreground">Data Kantor</h4>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div class="flex flex-col gap-1">
-                <label class="text-xs font-medium">Nama Kantor</label>
-                <Input size="sm"
-                  v-model="formData.office_name"
-                  type="text"
-                  placeholder="Nama kantor"
-                 
-                />
-              </div>
-              <div class="flex flex-col gap-1">
-                <label class="text-xs font-medium">NPWP</label>
-                <Input size="sm"
-                  v-model="formData.office_npwp"
-                  type="text"
-                  placeholder="Nomor NPWP"
-                 
-                />
-              </div>
-            </div>
-
-            <div class="flex flex-col gap-1">
-              <label class="text-xs font-medium">Alamat</label>
-              <Input size="sm"
-                v-model="formData.office_address"
-                type="text"
-                placeholder="Alamat lengkap"
-               
-              />
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div class="flex flex-col gap-1">
-                <label class="text-xs font-medium">Kode Pos</label>
-                <Input size="sm"
-                  v-model="formData.office_postal_code"
-                  type="text"
-                  placeholder="Kode pos"
-                 
-                />
-              </div>
-              <div class="flex flex-col gap-1">
-                <label class="text-xs font-medium">Telepon 1</label>
-                <Input size="sm"
-                  v-model="formData.office_phone1"
-                  type="text"
-                  placeholder="Nomor telepon"
-                 
-                />
-              </div>
-              <div class="flex flex-col gap-1">
-                <label class="text-xs font-medium">Telepon 2</label>
-                <Input size="sm"
-                  v-model="formData.office_phone2"
-                  type="text"
-                  placeholder="Nomor telepon"
-                 
-                />
-              </div>
-            </div>
-
-            <div class="flex flex-col gap-1">
-              <label class="text-xs font-medium">Telepon 3</label>
-              <Input size="sm"
-                v-model="formData.office_phone3"
-                type="text"
-                placeholder="Nomor telepon"
-               
-              />
-            </div>
-          </div>
-        </div>
-      </template>
-
-      <template #footer>
-        <div class="flex items-center justify-end gap-2">
-          <Button variant="outline" @click="showForm = false">Batal</Button>
-          <Button
-            :loading="formLoading"
-            @click="submitForm"
-          >
-            {{ formMode === 'create' ? 'Tambah' : 'Simpan' }}
-          </Button>
-        </div>
-      </template>
-    </Modal>
-
-    <!-- Deactivate Confirmation Modal -->
-    <Modal
-      v-if="showConfirmDeactivate && selectedRow"
-      class="max-w-sm"
-      @close="showConfirmDeactivate = false"
-    >
-      <template #header>
-        <span>Konfirmasi Nonaktifkan Cabang</span>
-      </template>
-
-      <template #content>
-        <div class="space-y-3">
-          <p class="text-sm">
-            Apakah Anda yakin ingin menonaktifkan cabang <span class="font-semibold">{{ selectedRow.branch_name }}</span> ({{ selectedRow.branch_code }})?
-          </p>
-          <p class="text-xs text-muted-foreground">
-            Cabang yang tidak aktif tidak akan muncul di menu pilihan cabang.
-          </p>
-        </div>
-      </template>
-
-      <template #footer>
-        <div class="flex items-center justify-end gap-2">
-          <Button variant="outline" @click="showConfirmDeactivate = false">Batal</Button>
-          <Button
-            variant="destructive"
-            :loading="formLoading"
-            @click="confirmDeactivate"
-          >
-            Nonaktifkan
-          </Button>
-        </div>
-      </template>
-    </Modal>
-
-    <!-- Activate Confirmation Modal -->
-    <Modal
-      v-if="showConfirmActivate && selectedRow"
-      class="max-w-sm"
-      @close="showConfirmActivate = false"
-    >
-      <template #header>
-        <span>Konfirmasi Aktifkan Cabang</span>
-      </template>
-
-      <template #content>
-        <div class="space-y-3">
-          <p class="text-sm">
-            Apakah Anda yakin ingin mengaktifkan cabang <span class="font-semibold">{{ selectedRow.branch_name }}</span> ({{ selectedRow.branch_code }})?
-          </p>
-          <p class="text-xs text-muted-foreground">
-            Cabang yang aktif akan tersedia di menu pilihan cabang.
-          </p>
-        </div>
-      </template>
-
-      <template #footer>
-        <div class="flex items-center justify-end gap-2">
-          <Button variant="outline" @click="showConfirmActivate = false">Batal</Button>
-          <Button
-            :loading="formLoading"
-            @click="confirmActivate"
-          >
-            Aktifkan
-          </Button>
-        </div>
-      </template>
-    </Modal>
+    <BranchStatusModal
+      v-if="statusAction && selectedRow"
+      :action="statusAction"
+      :target="selectedRow"
+      @close="statusAction = null"
+      @saved="onStatusSaved"
+    />
   </div>
 </template>

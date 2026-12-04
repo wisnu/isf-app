@@ -1,45 +1,72 @@
 <script setup lang="ts">
 import { X } from 'lucide-vue-next'
-import { useId } from 'vue'
+import { computed, useId } from 'vue'
 
-defineProps<{
+// Dua pola pemakaian (keduanya didukung):
+// 1. Lama — pemanggil mengontrol dengan v-if, menutup lewat @close; header lewat slot #header.
+// 2. v-model:open + title + size — modal hanya tampil saat open=true; tombol tutup men-set open=false
+//    (dan tetap memancarkan close).
+const open = defineModel<boolean | undefined>('open', { default: undefined })
+
+const props = defineProps<{
   maxWidth?: string
+  title?: string
+  size?: 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl'
 }>()
 
-defineEmits<{ close: [] }>()
+const emit = defineEmits<{ close: [] }>()
+
+const SIZE_CLASS: Record<NonNullable<typeof props.size>, string> = {
+  sm: 'max-w-md',
+  md: 'max-w-lg',
+  lg: 'max-w-2xl',
+  xl: 'max-w-4xl',
+  '2xl': 'max-w-5xl',
+  '3xl': 'max-w-6xl',
+}
+
+const visible = computed(() => open.value !== false)
+const widthClass = computed(() => props.maxWidth || (props.size ? SIZE_CLASS[props.size] : 'max-w-2xl'))
+
+function close() {
+  emit('close')
+  if (open.value !== undefined) open.value = false
+}
 
 const titleId = useId()
 </script>
 
 <template>
-  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+  <div v-if="visible" class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
     <div
       role="dialog"
       aria-modal="true"
       :aria-labelledby="titleId"
-      :class="['w-full bg-background rounded-xl shadow-xl border border-border overflow-hidden', maxWidth || 'max-w-2xl']"
+      :class="['flex max-h-[90vh] w-full flex-col overflow-hidden rounded-xl border border-border bg-surface shadow-xl', widthClass]"
     >
       <!-- Header -->
-      <div class="flex items-center justify-between px-6 py-4 border-b border-border">
+      <div class="flex shrink-0 items-center justify-between border-b border-border px-6 py-4">
         <div :id="titleId" class="flex-1">
-          <slot name="header" />
+          <slot name="header">
+            <h2 v-if="title" class="text-base font-semibold text-foreground">{{ title }}</h2>
+          </slot>
         </div>
         <button aria-label="Tutup"
           type="button"
-          class="text-muted-foreground hover:text-foreground transition-colors ml-4"
-          @click="$emit('close')"
+          class="ml-4 text-muted-foreground transition-colors hover:text-foreground"
+          @click="close"
         >
           <X aria-hidden="true" class="w-4 h-4" />
         </button>
       </div>
 
       <!-- Body -->
-      <div class="px-6 py-5">
+      <div class="min-h-0 flex-1 overflow-y-auto px-6 py-5">
         <slot />
       </div>
 
       <!-- Footer -->
-      <div v-if="$slots.footer" class="px-6 py-3 border-t border-border bg-muted/30">
+      <div v-if="$slots.footer" class="shrink-0 border-t border-border bg-surface-muted px-6 py-3">
         <slot name="footer" />
       </div>
     </div>

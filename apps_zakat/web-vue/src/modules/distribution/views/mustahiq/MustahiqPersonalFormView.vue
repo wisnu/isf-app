@@ -242,11 +242,11 @@ onMounted(async () => {
           </div>
           <div>
             <label class="block text-xs font-medium mb-1">Tempat Lahir</label>
-            <Input :model-value="form.birth_place ?? ''" @update:model-value="form.birth_place = $event" />
+            <Input v-model="form.birth_place" />
           </div>
           <div>
             <label class="block text-xs font-medium mb-1">Tanggal Lahir</label>
-            <DateField v-model="form.birth_date" />
+            <DateField v-model="form.birth_date" class="w-full" />
           </div>
           <div>
             <label class="block text-xs font-medium mb-1">Jenis Identitas</label>
@@ -255,7 +255,7 @@ onMounted(async () => {
           </div>
           <div>
             <label class="block text-xs font-medium mb-1">No. Identitas</label>
-            <Input :model-value="form.identity_number ?? ''" @update:model-value="form.identity_number = $event" />
+            <Input v-model="form.identity_number" />
           </div>
           <div>
             <label class="block text-xs font-medium mb-1">Agama</label>
@@ -299,15 +299,15 @@ onMounted(async () => {
         <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           <div class="md:col-span-2 xl:col-span-3">
             <label class="block text-xs font-medium mb-1">Alamat</label>
-            <Input :model-value="form.address ?? ''" @update:model-value="form.address = $event" />
+            <Input v-model="form.address" />
           </div>
           <div>
             <label class="block text-xs font-medium mb-1">Kelurahan</label>
-            <Input :model-value="form.address_kelurahan ?? ''" @update:model-value="form.address_kelurahan = $event" />
+            <Input v-model="form.address_kelurahan" />
           </div>
           <div>
             <label class="block text-xs font-medium mb-1">Kecamatan</label>
-            <Input :model-value="form.address_kecamatan ?? ''" @update:model-value="form.address_kecamatan = $event" />
+            <Input v-model="form.address_kecamatan" />
           </div>
           <div>
             <label class="block text-xs font-medium mb-1">Provinsi</label>
@@ -319,15 +319,15 @@ onMounted(async () => {
           </div>
           <div>
             <label class="block text-xs font-medium mb-1">Kode Pos</label>
-            <Input :model-value="form.postal_code ?? ''" @update:model-value="form.postal_code = $event" />
+            <Input v-model="form.postal_code" />
           </div>
           <div>
             <label class="block text-xs font-medium mb-1">Telepon</label>
-            <Input :model-value="form.phone_number ?? ''" @update:model-value="form.phone_number = $event" />
+            <Input v-model="form.phone_number" />
           </div>
           <div class="md:col-span-2 xl:col-span-3">
             <label class="block text-xs font-medium mb-1">Referensi</label>
-            <Input :model-value="form.reference_by ?? ''" @update:model-value="form.reference_by = $event" />
+            <Input v-model="form.reference_by" />
           </div>
         </div>
       </div>

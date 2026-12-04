@@ -87,7 +87,7 @@ onMounted(load)
         <h1 class="text-xl font-bold uppercase tracking-widest">KWITANSI</h1>
         <p class="text-xs text-muted mt-1">
           No. {{ receipt.transaction_no }}
-          <span v-if="receipt.auth_status !== 'T'" class="ml-2 font-semibold text-amber-600">(Belum diotorisasi)</span>
+          <span v-if="receipt.auth_status !== 'T'" class="ml-2 font-semibold text-amber-600 dark:text-amber-400">(Belum diotorisasi)</span>
         </p>
       </div>
 
