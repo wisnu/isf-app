@@ -14,6 +14,7 @@ from app.modules.finance.master.petty_cash.service import (
 )
 from app.shared.db import ping
 from app.shared.response import err, ok
+from app.shared.scope import ScopeBranch
 
 router = APIRouter(prefix="/finance/master/petty-cash", tags=["petty-cash"])
 
@@ -34,15 +35,15 @@ async def accounts(
 
 
 @router.get("/accounts/{account_no}")
-async def get_account(account_no: str):
+async def get_account(account_no: str, scope_branch: ScopeBranch = None):
     if not await ping():
         return JSONResponse(
             status_code=503,
             content=err("DB_UNAVAILABLE", "Database connection not ready"),
         )
-    detail = await get_petty_cash_detail(account_no)
+    detail = await get_petty_cash_detail(account_no, scope_branch=scope_branch)
     if detail is None:
-        raise HTTPException(status_code=404, detail="Rekening kas kecil tidak ditemukan")
+        return JSONResponse(status_code=404, content=err("NOT_FOUND", "Rekening kas kecil tidak ditemukan"))
     return ok(detail.model_dump())
 
 
@@ -58,29 +59,29 @@ async def create_account(payload: PettyCashCreate):
 
 
 @router.put("/accounts/{account_no}")
-async def update_account(account_no: str, payload: PettyCashUpdate):
+async def update_account(account_no: str, payload: PettyCashUpdate, scope_branch: ScopeBranch = None):
     if not await ping():
         return JSONResponse(
             status_code=503,
             content=err("DB_UNAVAILABLE", "Database connection not ready"),
         )
-    existing = await get_petty_cash_detail(account_no)
+    existing = await get_petty_cash_detail(account_no, scope_branch=scope_branch)
     if existing is None:
-        raise HTTPException(status_code=404, detail="Rekening kas kecil tidak ditemukan")
+        return JSONResponse(status_code=404, content=err("NOT_FOUND", "Rekening kas kecil tidak ditemukan"))
     await update_petty_cash(account_no, payload)
     return ok({})
 
 
 @router.delete("/accounts/{account_no}")
-async def delete_account(account_no: str):
+async def delete_account(account_no: str, scope_branch: ScopeBranch = None):
     if not await ping():
         return JSONResponse(
             status_code=503,
             content=err("DB_UNAVAILABLE", "Database connection not ready"),
         )
-    existing = await get_petty_cash_detail(account_no)
+    existing = await get_petty_cash_detail(account_no, scope_branch=scope_branch)
     if existing is None:
-        raise HTTPException(status_code=404, detail="Rekening kas kecil tidak ditemukan")
+        return JSONResponse(status_code=404, content=err("NOT_FOUND", "Rekening kas kecil tidak ditemukan"))
     await delete_petty_cash(account_no)
     return ok({})
 

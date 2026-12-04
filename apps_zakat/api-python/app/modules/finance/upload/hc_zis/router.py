@@ -5,6 +5,7 @@ from fastapi import APIRouter, File, Query, UploadFile, BackgroundTasks
 from fastapi.responses import JSONResponse
 
 from app.shared.response import ok, err
+from app.shared.scope import ScopeBranch
 from . import service as hc_zis_service
 from .schema import HCZisSubmitRequest, HCZisUpdateDateRequest
 
@@ -123,7 +124,7 @@ async def list_batches(
 
 
 @router.get("/upload/hc-zis/batches/{batch_id}")
-async def get_batch_detail(batch_id: int):
+async def get_batch_detail(batch_id: int, scope_branch: ScopeBranch = None):
     """Get batch detail with all items.
 
     GET /api/transaksi/upload/hc-zis/batches/{batch_id}
@@ -131,7 +132,7 @@ async def get_batch_detail(batch_id: int):
     Returns: {batch_id, batch_period_desc, items: [...], totals: {...}}
     """
     try:
-        detail = await hc_zis_service.get_batch_detail(batch_id)
+        detail = await hc_zis_service.get_batch_detail(batch_id, scope_branch=scope_branch)
         if not detail:
             return JSONResponse(
                 status_code=404,
@@ -153,11 +154,12 @@ async def update_batch_date(
     req: HCZisUpdateDateRequest,
     user_id: str = Query(default=''),
     branch_code: str = Query(default=''),
+    scope_branch: ScopeBranch = None,
 ):
 
     try:
         result = await hc_zis_service.submit_update_date(
-            batch_id, req, user_id, branch_code
+            batch_id, req, user_id, branch_code, scope_branch=scope_branch
         )
 
         return ok({
@@ -184,10 +186,13 @@ async def delete_batch(
     batch_id: int,
     user_id: str = Query(default=''),
     branch_code: str = Query(default=''),
+    scope_branch: ScopeBranch = None,
 ):
 
     try:
-        result = await hc_zis_service.submit_delete(batch_id, user_id, branch_code)
+        result = await hc_zis_service.submit_delete(
+            batch_id, user_id, branch_code, scope_branch=scope_branch
+        )
 
         return ok({
             "submission_id": result["id"],

@@ -69,8 +69,8 @@ async def search(
     )
 
 
-async def detail(transaction_id: int) -> TransactionDetail | None:
-    row = await repo.get_transaction(transaction_id)
+async def detail(transaction_id: int, scope_branch: str | None = None) -> TransactionDetail | None:
+    row = await repo.get_transaction(transaction_id, scope_branch=scope_branch)
     if not row:
         return None
     journal_no = row.get('journalno')
@@ -98,6 +98,7 @@ async def repost_journal(
     user_id: str,
     branch_code: str,
     is_spv: bool,
+    scope_branch: str | None = None,
 ) -> RepostResult:
     pool = get_pool()
     async with pool.acquire() as conn:
@@ -107,7 +108,8 @@ async def repost_journal(
                FROM transaction.transaction WHERE transactionid = $1""",
             transaction_id,
         )
-        if not tx:
+        # Scope branch (user single-branch): cabang lain = tidak ada, termasuk untuk SPV.
+        if not tx or (scope_branch and (tx['branchcode'] or '').strip() != scope_branch):
             raise LookupError(f'Transaksi {transaction_id} tidak ditemukan')
         if not is_spv and (tx['branchcode'] or '').strip() != (branch_code or '').strip():
             raise PermissionError('BRANCH_FORBIDDEN')

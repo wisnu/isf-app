@@ -6,6 +6,7 @@ from datetime import date, datetime, timezone
 from asyncpg import Connection
 
 from app.shared.db import get_pool
+from app.shared.scope import add_branch_filter
 
 
 # ── List ──────────────────────────────────────────────────────────────────────
@@ -78,7 +79,9 @@ async def list_transfers(
     return [dict(r) for r in rows], int(total or 0)
 
 
-async def get_transfer_detail(db: Connection, transaction_id: int) -> dict | None:
+async def get_transfer_detail(
+    db: Connection, transaction_id: int, scope_branch: str | None = None
+) -> dict | None:
     # Inject the two extra columns into the SELECT list (before FROM), then append WHERE.
     # _LIST_SELECT already carries the full FROM + JOINs (incl. ti_src/ti_dst).
     detail_select = _LIST_SELECT.replace(
@@ -87,10 +90,13 @@ async def get_transfer_detail(db: Connection, transaction_id: int) -> dict | Non
         "        ti_src.refaccountno AS source_account_no,\n"
         "        ti_dst.refaccountno AS dest_account_no\n",
     )
-    row = await db.fetchrow(
+    sql, params = add_branch_filter(
         f"{detail_select} WHERE t.transactioncode = 'TI' AND t.transactionid = $1",
-        transaction_id,
+        [transaction_id],
+        't.branchcode',
+        scope_branch,
     )
+    row = await db.fetchrow(sql, *params)
     return dict(row) if row else None
 
 

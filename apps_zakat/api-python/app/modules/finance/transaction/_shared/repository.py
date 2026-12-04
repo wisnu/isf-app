@@ -1,5 +1,6 @@
 from __future__ import annotations
 from app.shared.db import execute, fetch_all, fetch_one, get_pool
+from app.shared.scope import add_branch_filter
 
 
 async def get_bank_accounts() -> set[str]:
@@ -108,8 +109,9 @@ async def list_batches(
     return rows
 
 
-async def get_batch(batch_id: int) -> dict | None:
-    return await fetch_one(
+async def get_batch(batch_id: int, scope_branch: str | None = None) -> dict | None:
+    """Header batch; `scope_branch` terisi → batch cabang lain = None."""
+    sql, params = add_branch_filter(
         """SELECT batchid, filename, uploaddate, uploaduser, branchcode,
                   COALESCE(totalrecord,0) AS totalrecord,
                   COALESCE(totalamount,0) AS totalamount,
@@ -117,16 +119,25 @@ async def get_batch(batch_id: int) -> dict | None:
                   authorizeduser
            FROM transaction.batchupload
            WHERE batchid = $1""",
-        batch_id,
+        [batch_id],
+        'branchcode',
+        scope_branch,
     )
+    return await fetch_one(sql, *params)
 
 
-async def get_batch_header(batch_id: int) -> dict | None:
-    """Ambil header batch untuk validasi cepat sebelum approve."""
-    return await fetch_one(
+async def get_batch_header(batch_id: int, scope_branch: str | None = None) -> dict | None:
+    """Ambil header batch untuk validasi cepat sebelum approve.
+
+    `scope_branch` terisi → batch cabang lain = None (404 di router).
+    """
+    sql, params = add_branch_filter(
         "SELECT batchid, authstatus FROM transaction.batchupload WHERE batchid = $1",
-        batch_id,
+        [batch_id],
+        'branchcode',
+        scope_branch,
     )
+    return await fetch_one(sql, *params)
 
 
 async def claim_batch_processing(batch_id: int) -> bool:

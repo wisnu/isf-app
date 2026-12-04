@@ -61,8 +61,8 @@ async def list_batches(
     ]
 
 
-async def get_batch_detail(batch_id: int) -> BatchDetail | None:
-    batch = await repo.get_batch(batch_id)
+async def get_batch_detail(batch_id: int, scope_branch: str | None = None) -> BatchDetail | None:
+    batch = await repo.get_batch(batch_id, scope_branch=scope_branch)
     if not batch:
         return None
     items_raw = await repo.get_batch_items(batch_id)

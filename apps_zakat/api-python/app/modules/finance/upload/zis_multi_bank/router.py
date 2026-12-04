@@ -4,6 +4,7 @@ from fastapi import APIRouter, File, Query, UploadFile
 from fastapi.responses import JSONResponse, Response
 
 from app.shared.response import err, ok
+from app.shared.scope import ScopeBranch
 
 from . import service
 from .schema import SubmitRequest
@@ -95,8 +96,8 @@ async def list_batches(
 
 
 @router.get('/batches/{batch_id}')
-async def get_batch_detail(batch_id: int):
-    detail = await service.get_batch_detail(batch_id)
+async def get_batch_detail(batch_id: int, scope_branch: ScopeBranch = None):
+    detail = await service.get_batch_detail(batch_id, scope_branch=scope_branch)
     if not detail:
         return JSONResponse(
             status_code=404,
@@ -110,9 +111,10 @@ async def delete_batch(
     batch_id: int,
     user_id: str = Query(default=''),
     branch_code: str = Query(default=''),
+    scope_branch: ScopeBranch = None,
 ):
     try:
-        res = await service.submit_delete(batch_id, user_id, branch_code)
+        res = await service.submit_delete(batch_id, user_id, branch_code, scope_branch=scope_branch)
         return ok({
             'submission_id': res.get('submission_id') or res.get('id'),
             'status': res.get('status', 'PENDING'),

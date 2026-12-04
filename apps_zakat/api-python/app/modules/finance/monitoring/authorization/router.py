@@ -4,6 +4,7 @@ from datetime import datetime, date
 from fastapi import APIRouter, BackgroundTasks, HTTPException, Query
 from fastapi.responses import JSONResponse
 from app.shared.response import ok, err
+from app.shared.scope import ScopeBranch
 from .schema import SubmissionIn, UpdatePayloadIn, ApproveIn, RejectIn, BulkApproveIn, BulkRejectIn, SaveAndSubmitIn, UpdateAndSubmitIn
 from . import repo, service
 
@@ -27,6 +28,33 @@ def _serialize(obj: dict) -> dict:
 
 router = APIRouter(prefix='/finance/monitoring/authorization', tags=['authorization'])
 
+_NOT_FOUND_MSG = 'Submission tidak ditemukan'
+
+
+def _not_found() -> JSONResponse:
+    """Tidak ada ATAU di luar scope branch — sama-sama 404 (tidak bocorkan keberadaan)."""
+    return JSONResponse(err('NOT_FOUND', _NOT_FOUND_MSG), status_code=404)
+
+
+async def _out_of_scope(submission_id: int, scope_branch: str | None) -> bool:
+    """True bila `scope_branch` terisi dan submission tidak ada / milik cabang lain."""
+    if not scope_branch:
+        return False
+    return await repo.get_submission(submission_id, scope_branch=scope_branch) is None
+
+
+async def _split_scope(ids: list[int], scope_branch: str | None) -> tuple[list[int], list[dict]]:
+    """Pisahkan ids bulk: (dalam scope, hasil error untuk yang di luar scope)."""
+    if not scope_branch:
+        return list(ids), []
+    allowed = await repo.submission_ids_in_scope(ids, scope_branch)
+    keep = [i for i in ids if i in allowed]
+    denied = [
+        {'id': i, 'error': _NOT_FOUND_MSG, 'needs_dispatch': False}
+        for i in dict.fromkeys(ids) if i not in allowed
+    ]
+    return keep, denied
+
 
 @router.post('/submission/')
 async def create_submission(
@@ -42,10 +70,10 @@ async def create_submission(
 
 
 @router.get('/submission/{submission_id}')
-async def get_submission(submission_id: int):
-    sub = await repo.get_submission(submission_id)
+async def get_submission(submission_id: int, scope_branch: ScopeBranch = None):
+    sub = await repo.get_submission(submission_id, scope_branch=scope_branch)
     if not sub:
-        return JSONResponse(err('NOT_FOUND', 'Submission tidak ditemukan'), status_code=404)
+        return _not_found()
     log = await repo.get_approval_log(submission_id)
     data = _serialize(dict(sub))
     data['approval_log'] = [_serialize(dict(l)) for l in log]
@@ -53,10 +81,15 @@ async def get_submission(submission_id: int):
 
 
 @router.put('/submission/{submission_id}')
-async def update_submission(submission_id: int, body: UpdatePayloadIn, user_id: str = Query(...)):
-    sub = await repo.get_submission(submission_id)
+async def update_submission(
+    submission_id: int,
+    body: UpdatePayloadIn,
+    user_id: str = Query(...),
+    scope_branch: ScopeBranch = None,
+):
+    sub = await repo.get_submission(submission_id, scope_branch=scope_branch)
     if not sub:
-        return JSONResponse(err('NOT_FOUND', 'Submission tidak ditemukan'), status_code=404)
+        return _not_found()
     if sub['submitted_by'] != user_id:
         return JSONResponse(err('FORBIDDEN', 'Bukan submission Anda'), status_code=403)
     if sub['status'] not in ('DRAFT', 'REJECTED'):
@@ -66,10 +99,14 @@ async def update_submission(submission_id: int, body: UpdatePayloadIn, user_id: 
 
 
 @router.delete('/submission/{submission_id}')
-async def delete_submission(submission_id: int, user_id: str = Query(...)):
-    sub = await repo.get_submission(submission_id)
+async def delete_submission(
+    submission_id: int,
+    user_id: str = Query(...),
+    scope_branch: ScopeBranch = None,
+):
+    sub = await repo.get_submission(submission_id, scope_branch=scope_branch)
     if not sub:
-        return JSONResponse(err('NOT_FOUND', 'Submission tidak ditemukan'), status_code=404)
+        return _not_found()
     if sub['submitted_by'] != user_id:
         return JSONResponse(err('FORBIDDEN', 'Bukan submission Anda'), status_code=403)
     if sub['status'] not in ('DRAFT', 'REJECTED'):
@@ -79,7 +116,13 @@ async def delete_submission(submission_id: int, user_id: str = Query(...)):
 
 
 @router.post('/submission/{submission_id}/submit')
-async def submit_submission(submission_id: int, user_id: str = Query(...)):
+async def submit_submission(
+    submission_id: int,
+    user_id: str = Query(...),
+    scope_branch: ScopeBranch = None,
+):
+    if await _out_of_scope(submission_id, scope_branch):
+        return _not_found()
     try:
         result = await service.submit_for_auth(submission_id, user_id)
         return JSONResponse(ok(result))
@@ -119,7 +162,10 @@ async def approve_submission(
     background_tasks: BackgroundTasks,
     authorizer_id: str = Query(...),
     branch_access: str = Query('single'),
+    scope_branch: ScopeBranch = None,
 ):
+    if await _out_of_scope(submission_id, scope_branch):
+        return _not_found()
     try:
         result = await service.start_approve(submission_id, authorizer_id, branch_access, body.notes)
         if result.get('needs_dispatch'):
@@ -137,7 +183,14 @@ async def approve_submission(
 
 
 @router.post('/submission/{submission_id}/reject')
-async def reject_submission(submission_id: int, body: RejectIn, authorizer_id: str = Query(...)):
+async def reject_submission(
+    submission_id: int,
+    body: RejectIn,
+    authorizer_id: str = Query(...),
+    scope_branch: ScopeBranch = None,
+):
+    if await _out_of_scope(submission_id, scope_branch):
+        return _not_found()
     try:
         result = await service.reject(submission_id, authorizer_id, body.notes)
         return JSONResponse(ok(result))
@@ -151,8 +204,10 @@ async def bulk_approve(
     background_tasks: BackgroundTasks,
     authorizer_id: str = Query(...),
     branch_access: str = Query('single'),
+    scope_branch: ScopeBranch = None,
 ):
-    results = await service.bulk_approve(body.ids, authorizer_id, branch_access)
+    ids, denied = await _split_scope(body.ids, scope_branch)
+    results = (await service.bulk_approve(ids, authorizer_id, branch_access) if ids else []) + denied
     for r in results:
         if r.get('needs_dispatch'):
             background_tasks.add_task(
@@ -172,8 +227,14 @@ async def bulk_approve(
 
 
 @router.post('/bulk/reject')
-async def bulk_reject(body: BulkRejectIn, authorizer_id: str = Query(...)):
-    results = await service.bulk_reject(body.ids, authorizer_id, body.notes)
+async def bulk_reject(
+    body: BulkRejectIn,
+    authorizer_id: str = Query(...),
+    scope_branch: ScopeBranch = None,
+):
+    ids, denied = await _split_scope(body.ids, scope_branch)
+    results = await service.bulk_reject(ids, authorizer_id, body.notes) if ids else []
+    results += [{'id': d['id'], 'error': d['error']} for d in denied]
     return JSONResponse(ok(results))
 
 
@@ -203,7 +264,10 @@ async def update_and_submit_endpoint(
     submission_id: int,
     body: UpdateAndSubmitIn,
     user_id: str = Query(...),
+    scope_branch: ScopeBranch = None,
 ):
+    if await _out_of_scope(submission_id, scope_branch):
+        return _not_found()
     try:
         result = await service.update_and_submit(submission_id, body.payload, user_id)
         return JSONResponse(ok(result))

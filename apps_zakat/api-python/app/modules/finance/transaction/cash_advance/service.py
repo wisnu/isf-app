@@ -5,6 +5,7 @@ from datetime import date, datetime, timezone
 from asyncpg import Connection
 
 from app.shared.db import get_pool
+from app.shared.scope import add_branch_filter
 from .schema import CashAdvanceCreate, CashAdvanceUpdate
 
 
@@ -109,9 +110,10 @@ async def list_uang_muka(
 async def get_uang_muka_detail(
     db: Connection,
     transaction_id: int,
+    scope_branch: str | None = None,
 ) -> dict | None:
     """Get full detail of Uang Muka transaction including has_return_trans flag."""
-    row = await db.fetchrow(
+    sql, params = add_branch_filter(
         """
         SELECT
             t.transactionid,
@@ -146,10 +148,12 @@ async def get_uang_muka_detail(
           AND ati.accounttitype = 'C'
           AND ati.cattype = 'D'
           AND ar.accountreceivabletype = 'C'
-        LIMIT 1
         """,
-        transaction_id
+        [transaction_id],
+        't.branchcode',
+        scope_branch,
     )
+    row = await db.fetchrow(sql + " LIMIT 1", *params)
 
     return dict(row) if row else None
 

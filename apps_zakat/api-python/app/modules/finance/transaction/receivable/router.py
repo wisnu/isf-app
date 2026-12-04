@@ -2,14 +2,21 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, HTTPException, Query
+from fastapi.responses import JSONResponse
 
 from app.shared.db import get_pool
-from app.shared.response import ok
+from app.shared.response import err, ok
+from app.shared.scope import ScopeBranch
 from . import service as receivable_service
 from .schema import ReceivableCreate, ReceivableUpdate, _ReceivablePayloadBase
 
 
 router = APIRouter(prefix='/transaction/receivable', tags=['receivable'])
+
+
+def _scope(scope_branch: str | None, legacy_branch_code: str = '') -> str | None:
+    """Scope branch efektif: `scope_branch` (BFF baru) atau `branch_code` (kontrak lama)."""
+    return (scope_branch or '').strip() or (legacy_branch_code or '').strip() or None
 
 
 def _pagination(page: int, limit: int, total: int) -> dict:
@@ -33,11 +40,12 @@ async def _submit_receivable(
 
     async with get_pool().acquire() as db:
         if original_transaction_id is not None:
-            existing = await receivable_service.get_receivable_detail(db, original_transaction_id)
+            # enforce_branch = scope branch: transaksi cabang lain → 404 (tidak bocorkan keberadaan).
+            existing = await receivable_service.get_receivable_detail(
+                db, original_transaction_id, scope_branch=enforce_branch or None
+            )
             if not existing:
                 raise HTTPException(status_code=404, detail='Transaksi piutang tidak ditemukan')
-            if enforce_branch and (existing.get('branch_code') or '').strip() != enforce_branch:
-                raise HTTPException(status_code=403, detail='Akses cabang tidak diizinkan untuk transaksi ini')
             if (existing.get('auth_status') or '') == 'C':
                 raise HTTPException(status_code=400, detail='Transaksi piutang sudah dibatalkan')
 
@@ -206,15 +214,18 @@ async def lookup_gl_accounts(
 @router.get('/{transaction_id}')
 async def get_receivable(
     transaction_id: int,
+    scope_branch: ScopeBranch = None,
     branch_code: str = '',
 ):
-    """Get Receivable detail by transaction ID."""
+    """Get Receivable detail by transaction ID.
+
+    `scope_branch` (atau `branch_code` lama) terisi → transaksi cabang lain = 404.
+    """
+    scope = _scope(scope_branch, branch_code)
     async with get_pool().acquire() as db:
-        row = await receivable_service.get_receivable_detail(db, transaction_id)
+        row = await receivable_service.get_receivable_detail(db, transaction_id, scope_branch=scope)
     if not row:
-        raise HTTPException(status_code=404, detail='Data tidak ditemukan')
-    if branch_code and (row.get('branch_code') or '').strip() != branch_code.strip():
-        raise HTTPException(status_code=403, detail='Akses cabang tidak diizinkan untuk transaksi ini')
+        return JSONResponse(status_code=404, content=err('NOT_FOUND', 'Data tidak ditemukan'))
     return ok(row)
 
 
@@ -230,12 +241,21 @@ async def create_receivable(payload: ReceivableCreate):
 async def update_receivable(
     transaction_id: int,
     payload: ReceivableUpdate,
+    scope_branch: ScopeBranch = None,
     branch_code: str = '',
 ):
-    """Update Receivable (cancel existing + create replacement via otorisasi)."""
+    """Update Receivable (cancel existing + create replacement via otorisasi).
+
+    `scope_branch` (atau `branch_code` lama) terisi → transaksi cabang lain = 404.
+    """
+    scope = _scope(scope_branch, branch_code)
+    async with get_pool().acquire() as db:
+        existing = await receivable_service.get_receivable_detail(db, transaction_id, scope_branch=scope)
+    if not existing:
+        return JSONResponse(status_code=404, content=err('NOT_FOUND', 'Transaksi piutang tidak ditemukan'))
     result = await _submit_receivable(
         payload,
         original_transaction_id=transaction_id,
-        enforce_branch=branch_code.strip(),
+        enforce_branch=scope or '',
     )
     return ok(result)

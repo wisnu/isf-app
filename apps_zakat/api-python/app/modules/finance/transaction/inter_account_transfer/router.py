@@ -2,9 +2,11 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, HTTPException, Query, Request
+from fastapi.responses import JSONResponse
 
 from app.shared.db import get_pool
-from app.shared.response import ok
+from app.shared.response import err, ok
+from app.shared.scope import ScopeBranch
 from . import service as svc
 from .schema import InterAccountTransferCreate
 
@@ -59,11 +61,12 @@ async def lookup_cash_accounts(
 @router.get('/{transaction_id}')
 async def get_transfer(
     transaction_id: int,
+    scope_branch: ScopeBranch = None,
 ):
     async with get_pool().acquire() as db:
-        row = await svc.get_transfer_detail(db, transaction_id)
+        row = await svc.get_transfer_detail(db, transaction_id, scope_branch=scope_branch)
     if not row:
-        raise HTTPException(status_code=404, detail='Data tidak ditemukan')
+        return JSONResponse(status_code=404, content=err('NOT_FOUND', 'Data tidak ditemukan'))
     return ok(row)
 
 

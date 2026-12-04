@@ -18,6 +18,7 @@ from app.modules.finance.transaction.fund_collection import service as phsvc
 from app.modules.finance.transaction.fund_collection.schema import PenghimpunanCreate
 from app.shared.db import fetch_all, fetch_one
 from app.shared.response import err, ok
+from app.shared.scope import ScopeBranch, add_branch_filter
 
 router = APIRouter(prefix='/finance', tags=['transaction'])
 
@@ -89,8 +90,8 @@ async def batches_endpoint(
 
 
 @router.get('/upload/fund-collection/batches/{batch_id}')
-async def batch_detail_endpoint(batch_id: int):
-    detail = await service.get_batch_detail(batch_id)
+async def batch_detail_endpoint(batch_id: int, scope_branch: ScopeBranch = None):
+    detail = await service.get_batch_detail(batch_id, scope_branch=scope_branch)
     if not detail:
         return JSONResponse(
             status_code=404,
@@ -100,8 +101,13 @@ async def batch_detail_endpoint(batch_id: int):
 
 
 @router.post('/upload/fund-collection/batches/{batch_id}/approve')
-async def approve_endpoint(batch_id: int, req: ApproveRequest, background_tasks: BackgroundTasks):
-    batch = await txrepo.get_batch_header(batch_id)
+async def approve_endpoint(
+    batch_id: int,
+    req: ApproveRequest,
+    background_tasks: BackgroundTasks,
+    scope_branch: ScopeBranch = None,
+):
+    batch = await txrepo.get_batch_header(batch_id, scope_branch=scope_branch)
     if not batch:
         return JSONResponse(status_code=404, content=err('NOT_FOUND', f'Batch {batch_id} tidak ditemukan'))
     if not await txrepo.claim_batch_processing(batch_id):
@@ -174,8 +180,8 @@ async def fund_distribution_list(
 
 
 @router.get('/fund-distribution/{transaction_id}')
-async def fund_distribution_detail(transaction_id: int):
-    row = await fetch_one(
+async def fund_distribution_detail(transaction_id: int, scope_branch: ScopeBranch = None):
+    sql, params = add_branch_filter(
         """SELECT t.transactionid, t.transactionno,
               to_char(t.actualdate,'YYYY-MM-DD') AS actual_date,
               t.description, t.amount::float, t.channelcode,
@@ -186,8 +192,11 @@ async def fund_distribution_detail(transaction_id: int):
            FROM transaction.transaction t
            LEFT JOIN transaction.financialaccount fa ON fa.accountno = t.channelaccountno
            WHERE t.transactionid = $1 AND t.transactioncode = 'DD001'""",
-        transaction_id,
+        [transaction_id],
+        't.branchcode',
+        scope_branch,
     )
+    row = await fetch_one(sql, *params)
     if not row:
         return JSONResponse(status_code=404, content=err('NOT_FOUND', 'Transaksi tidak ditemukan'))
     items = await fetch_all(
@@ -272,8 +281,8 @@ async def fund_collection_list(
 
 
 @router.get('/fund-collection/{transaction_id}')
-async def fund_collection_detail(transaction_id: int):
-    row = await fetch_one(
+async def fund_collection_detail(transaction_id: int, scope_branch: ScopeBranch = None):
+    sql, params = add_branch_filter(
         """SELECT t.transactionid, t.transactionno,
               to_char(t.actualdate,'YYYY-MM-DD') AS actual_date,
               t.description, CAST(t.amount AS float) AS amount, t.channelcode,
@@ -285,8 +294,11 @@ async def fund_collection_detail(transaction_id: int):
            FROM transaction.transaction t
            LEFT JOIN transaction.financialaccount fa ON fa.accountno = t.channelaccountno
            WHERE t.transactionid = $1 AND t.transactioncode = 'SD001'""",
-        transaction_id,
+        [transaction_id],
+        't.branchcode',
+        scope_branch,
     )
+    row = await fetch_one(sql, *params)
     if not row:
         return JSONResponse(status_code=404, content=err('NOT_FOUND', 'Transaksi tidak ditemukan'))
     items = await fetch_all(

@@ -5,7 +5,8 @@ from fastapi import APIRouter, Depends, File, Query, Request, UploadFile
 from fastapi.responses import JSONResponse
 
 from app.services.auth import require_menu
-from app.services.session_ctx import session_json
+from app.services.session_ctx import branch_scope, resolve_branch, session_json
+from app.modules.finance._forward import forward_scoped
 from app.services.proxy import (
     get_api_python,
     post_api_python,
@@ -68,7 +69,7 @@ async def get_periods_by_owner(
     params: dict = {}
     if s["branch"]:
         params["branch_code"] = s["branch"]
-    downstream = await get_api_python(f"/api/budget/periods/{owner_id}", params=params or None)
+    downstream = await get_api_python(f"/api/finance/budget/periods/{owner_id}", params=params or None)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -137,8 +138,8 @@ async def update_parameter_item(
 ):
     """Update BudgetItem."""
     body = await session_json(request)
-    downstream = await post_api_python(f"/api/budget/parameter/items/{item_id}", json_body=body, method="PUT")
-    return JSONResponse(status_code=downstream.status_code, content=downstream.json())
+    # Item cabang lain → 404 (api-python memfilter via scope_branch).
+    return await forward_scoped(request, "PUT", f"/api/finance/budget/parameter/items/{item_id}", json=body)
 
 
 @router.delete("/parameter/items/{item_id}")
@@ -148,8 +149,7 @@ async def delete_parameter_item(
     _: str = Depends(require_menu(_MENU_PARAM)),
 ):
     """Hapus BudgetItem."""
-    downstream = await post_api_python(f"/api/budget/parameter/items/{item_id}", json_body={}, method="DELETE")
-    return JSONResponse(status_code=downstream.status_code, content=downstream.json())
+    return await forward_scoped(request, "DELETE", f"/api/finance/budget/parameter/items/{item_id}")
 
 
 @router.get("/parameter/periods")
@@ -227,7 +227,7 @@ async def get_budget(
     _: str = Depends(require_menu(_MENU_INQUIRY)),
 ):
     """Detail satu anggaran (BudgetYear + items)."""
-    downstream = await get_api_python(f"/api/budget/{budget_id}")
+    downstream = await get_api_python(f"/api/finance/budget/{budget_id}", params=branch_scope(request))
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -238,7 +238,9 @@ async def get_budget_transactions(
     _: str = Depends(require_menu(_MENU_INQUIRY)),
 ):
     """Histori transaksi yang meng-reference anggaran ini."""
-    downstream = await get_api_python(f"/api/budget/{budget_id}/transactions")
+    downstream = await get_api_python(
+        f"/api/finance/budget/{budget_id}/transactions", params=branch_scope(request)
+    )
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -257,7 +259,7 @@ async def create_budget(
     body = await session_json(request, identity=("inputer_id",), force_branch=True)
 
     # Submit via otorisasi save-and-submit
-    params = {"user_id": s["user_id"], "branch_code": s["branch"] or "001"}
+    params = {"user_id": s["user_id"], "branch_code": resolve_branch(request, body.get("branch_code"))}
     url = f"{settings.api_python_base_url}/api/finance/monitoring/authorization/save-and-submit/"
     async with httpx.AsyncClient(timeout=30.0) as client:
         resp = await client.post(
@@ -293,7 +295,8 @@ async def update_budget(
     )
 
     # Submit via otorisasi save-and-submit (update existing submission)
-    params = {"user_id": s["user_id"]}
+    # PUT ke save-and-submit/{id}: submission cabang lain → 404 (scope_branch).
+    params = {**branch_scope(request), "user_id": s["user_id"]}
     url = f"{settings.api_python_base_url}/api/finance/monitoring/authorization/save-and-submit/{budget_id}"
     async with httpx.AsyncClient(timeout=30.0) as client:
         resp = await client.put(
@@ -319,12 +322,8 @@ async def delete_budget(
     _: str = Depends(require_menu(_MENU_REVISI)),
 ):
     """Hapus anggaran. Langsung ke api-python (tidak via otorisasi)."""
-    downstream = await post_api_python(
-        f"/api/budget/{budget_id}",
-        json_body={},
-        method="DELETE",
-    )
-    return JSONResponse(status_code=downstream.status_code, content=downstream.json())
+    # Budget cabang lain → 404 (api-python memfilter via scope_branch).
+    return await forward_scoped(request, "DELETE", f"/api/finance/budget/{budget_id}")
 
 
 # ---------------------------------------------------------------------------

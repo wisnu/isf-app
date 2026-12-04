@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, File, Query, Request, UploadFile
 from fastapi.responses import JSONResponse
 from fastapi.responses import JSONResponse, Response
 from app.services.auth import require_menu
-from app.services.session_ctx import session_json
+from app.services.session_ctx import branch_scope, session_json
 from app.services.proxy import get_api_python, post_multipart_api_python
 from app.shared.config import settings
 from app.shared.response import err
@@ -101,7 +101,7 @@ async def batch_detail(
     _: str = Depends(require_menu(_APPROVE_MENU)),
 ):
     downstream = await get_api_python(
-        f'/api/finance/upload/fund-collection/batches/{batch_id}'
+        f'/api/finance/upload/fund-collection/batches/{batch_id}', params=branch_scope(request)
     )
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
@@ -120,7 +120,7 @@ async def approve(
             'authorized_user': user_id,
             'branch_code': branch_code,
             'inputer': user_id,
-        })
+        }, params=branch_scope(request))
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 hc_zis_router = APIRouter(prefix='/api/finance', tags=['transaction-hc-zis'])
@@ -213,7 +213,7 @@ async def get_hc_zis_batch(
 ):
     """Ambil detail batch HC ZIS + rows."""
     downstream = await get_api_python(
-        f'/api/finance/upload/hc-zis/batches/{batch_id}'
+        f'/api/finance/upload/hc-zis/batches/{batch_id}', params=branch_scope(request)
     )
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
@@ -234,7 +234,7 @@ async def update_hc_zis_batch_date(
         downstream = await client.put(
             url,
             json=body,
-            params={'user_id': user_id, 'branch_code': branch_code}
+            params={**branch_scope(request), 'user_id': user_id, 'branch_code': branch_code}
         )
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
@@ -253,7 +253,7 @@ async def delete_hc_zis_batch(
     async with httpx.AsyncClient(timeout=30.0) as client:
         downstream = await client.delete(
             url,
-            params={'user_id': user_id, 'branch_code': branch_code}
+            params={**branch_scope(request), 'user_id': user_id, 'branch_code': branch_code}
         )
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
@@ -358,7 +358,7 @@ async def zmb_get_batch_detail(
     _: str = Depends(require_menu(_ZMB_LIST_MENU)),
 ):
     downstream = await get_api_python(
-        f'/api/finance/upload/zis-multi-bank/batches/{batch_id}'
+        f'/api/finance/upload/zis-multi-bank/batches/{batch_id}', params=branch_scope(request)
     )
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
@@ -375,6 +375,6 @@ async def zmb_delete_batch(
     async with httpx.AsyncClient(timeout=30.0) as client:
         downstream = await client.delete(
             url,
-            params={'user_id': user_id, 'branch_code': branch_code},
+            params={**branch_scope(request), 'user_id': user_id, 'branch_code': branch_code},
         )
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())

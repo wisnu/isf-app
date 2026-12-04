@@ -14,6 +14,13 @@ from app.modules.finance.budget.schema import (
 
 from app.shared.db import ping
 from app.shared.response import err, ok
+from app.shared.scope import ScopeBranch
+
+
+def _not_found(what: str = "Budget") -> JSONResponse:
+    """Data tidak ada ATAU di luar scope branch — sama-sama 404 (tidak bocorkan keberadaan)."""
+    return JSONResponse(status_code=404, content=err("NOT_FOUND", f"{what} tidak ditemukan"))
+
 
 router = APIRouter(prefix="/finance/budget", tags=["budget"])
 
@@ -99,15 +106,15 @@ async def list_budgets(
 # ── Detail ────────────────────────────────────────────────────────────────────
 
 @router.get("/{budget_id}")
-async def get_budget_detail(budget_id: int):
+async def get_budget_detail(budget_id: int, scope_branch: ScopeBranch = None):
     if not await ping():
         return JSONResponse(
             status_code=503,
             content=err("DB_UNAVAILABLE", "Database connection not ready"),
         )
-    data = await service.get_budget_detail(budget_id)
+    data = await service.get_budget_detail(budget_id, scope_branch=scope_branch)
     if data is None:
-        raise HTTPException(status_code=404, detail="Budget not found")
+        return _not_found()
     return ok(data.model_dump())
 
 
@@ -138,12 +145,15 @@ async def edit_budget(
     budget_id: int,
     payload: BudgetEditRequest,
     user_id: str = Query(...),
+    scope_branch: ScopeBranch = None,
 ):
     if not await ping():
         return JSONResponse(
             status_code=503,
             content=err("DB_UNAVAILABLE", "Database connection not ready"),
         )
+    if scope_branch and not await service.budget_in_scope(budget_id, scope_branch):
+        return _not_found()
     try:
         result = await service.edit_budget(
             budget_id,
@@ -161,12 +171,14 @@ async def edit_budget(
 # ── Delete ────────────────────────────────────────────────────────────────────
 
 @router.delete("/{budget_id}")
-async def delete_budget(budget_id: int):
+async def delete_budget(budget_id: int, scope_branch: ScopeBranch = None):
     if not await ping():
         return JSONResponse(
             status_code=503,
             content=err("DB_UNAVAILABLE", "Database connection not ready"),
         )
+    if scope_branch and not await service.budget_in_scope(budget_id, scope_branch):
+        return _not_found()
     await service.delete_budget(budget_id)
     return ok({"budget_id": budget_id, "deleted": True})
 
@@ -213,12 +225,15 @@ async def get_budget_transactions(
     limit: int = Query(default=25, ge=1, le=100),
     begin_date: str | None = Query(default=None),
     end_date: str | None = Query(default=None),
+    scope_branch: ScopeBranch = None,
 ):
     if not await ping():
         return JSONResponse(
             status_code=503,
             content=err("DB_UNAVAILABLE", "Database connection not ready"),
         )
+    if scope_branch and not await service.budget_in_scope(budget_id, scope_branch):
+        return _not_found()
     data = await service.get_budget_transactions(
         budget_id,
         page=page,
@@ -253,9 +268,13 @@ async def create_parameter_item(payload: BudgetMasterItemRequest):
 
 
 @router.put("/parameter/items/{item_id}")
-async def update_parameter_item(item_id: int, payload: BudgetMasterItemRequest):
+async def update_parameter_item(
+    item_id: int, payload: BudgetMasterItemRequest, scope_branch: ScopeBranch = None
+):
     if not await ping():
         return JSONResponse(status_code=503, content=err("DB_UNAVAILABLE", "Database not ready"))
+    if scope_branch and not await service.budget_item_in_scope(item_id, scope_branch):
+        return _not_found("Budget item")
     try:
         result = await service.update_master_item(item_id, payload)
         return ok(result)
@@ -264,9 +283,11 @@ async def update_parameter_item(item_id: int, payload: BudgetMasterItemRequest):
 
 
 @router.delete("/parameter/items/{item_id}")
-async def delete_parameter_item(item_id: int):
+async def delete_parameter_item(item_id: int, scope_branch: ScopeBranch = None):
     if not await ping():
         return JSONResponse(status_code=503, content=err("DB_UNAVAILABLE", "Database not ready"))
+    if scope_branch and not await service.budget_item_in_scope(item_id, scope_branch):
+        return _not_found("Budget item")
     try:
         await service.delete_master_item(item_id)
         return ok({"item_id": item_id, "deleted": True})

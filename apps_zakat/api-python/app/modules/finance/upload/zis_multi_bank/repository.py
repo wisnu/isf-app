@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from app.shared.db import fetch_all, fetch_one
+from app.shared.scope import add_branch_filter
 
 
 async def get_known_bank_accounts() -> set[str]:
@@ -121,9 +122,12 @@ async def list_batches(
     return rows, total
 
 
-async def get_batch_by_id(batch_id: int) -> dict | None:
-    """Ambil header batch Upload ZIS Multi Bank (batchuploadtype='M')."""
-    return await fetch_one(
+async def get_batch_by_id(batch_id: int, scope_branch: str | None = None) -> dict | None:
+    """Ambil header batch Upload ZIS Multi Bank (batchuploadtype='M').
+
+    `scope_branch` terisi → batch cabang lain = None.
+    """
+    sql, params = add_branch_filter(
         """SELECT b.batchid,
                   COALESCE(b.filename, '') AS filename,
                   COALESCE(b.description, '') AS description,
@@ -137,8 +141,11 @@ async def get_batch_by_id(batch_id: int) -> dict | None:
            FROM transaction.batchupload b
            WHERE b.batchid = $1
              AND b.batchuploadtype = 'M'""",
-        batch_id,
+        [batch_id],
+        'b.branchcode',
+        scope_branch,
     )
+    return await fetch_one(sql, *params)
 
 
 async def get_batch_items(batch_id: int) -> list[dict]:

@@ -3,6 +3,7 @@ import json
 from contextlib import asynccontextmanager
 from typing import Any, AsyncIterator
 from app.shared.db import fetch_all, fetch_one, get_pool
+from app.shared.scope import add_branch_filter
 
 
 async def create_submission(
@@ -22,20 +23,37 @@ async def create_submission(
         return int(row['id'])
 
 
-async def get_submission(submission_id: int) -> dict | None:
-    row = await fetch_one(
+async def get_submission(submission_id: int, scope_branch: str | None = None) -> dict | None:
+    """Detail submission; `scope_branch` terisi → submission cabang lain = None."""
+    sql, params = add_branch_filter(
         """SELECT s.*, ec.label AS entity_label, ec.level_required, ec.menu_key
            FROM otorisasi.submission s
            LEFT JOIN otorisasi.entity_config ec ON ec.entity_type = s.entity_type
            WHERE s.id = $1""",
-        submission_id,
+        [submission_id],
+        "s.branch_code",
+        scope_branch,
     )
+    row = await fetch_one(sql, *params)
     if row is None:
         return None
     r = dict(row)
     if isinstance(r.get('payload'), str):
         r['payload'] = json.loads(r['payload'])
     return r
+
+
+async def submission_ids_in_scope(ids: list[int], scope_branch: str) -> set[int]:
+    """Subset `ids` yang submission-nya milik `scope_branch` (untuk bulk approve/reject)."""
+    if not ids:
+        return set()
+    rows = await fetch_all(
+        """SELECT id FROM otorisasi.submission
+           WHERE id = ANY(CAST($1 AS INTEGER[])) AND branch_code = $2""",
+        [int(i) for i in ids],
+        scope_branch,
+    )
+    return {int(r['id']) for r in rows}
 
 
 async def get_approval_log(submission_id: int) -> list[dict]:

@@ -6,6 +6,7 @@ from fastapi.responses import JSONResponse
 
 from app.modules.finance.monitoring.authorization import service as otorisasi_service
 from app.shared.response import err, ok
+from app.shared.scope import ScopeBranch
 from . import service as general_service
 from .schema import GeneralCreate
 
@@ -79,8 +80,8 @@ async def list_transaksi_umum(
 
 
 @router.get('/{transaction_id}')
-async def get_transaksi_umum(transaction_id: int):
-    row = await general_service.get_transaksi_umum(transaction_id)
+async def get_transaksi_umum(transaction_id: int, scope_branch: ScopeBranch = None):
+    row = await general_service.get_transaksi_umum(transaction_id, scope_branch=scope_branch)
     if not row:
         return JSONResponse(
             status_code=404,

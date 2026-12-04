@@ -6,6 +6,7 @@ from fastapi.responses import JSONResponse
 
 from app.modules.finance.monitoring.authorization import service as otorisasi_service
 from app.shared.response import err, ok
+from app.shared.scope import ScopeBranch
 from . import service as amil_income_service
 from .schema import AmilIncomeCreate
 
@@ -82,9 +83,9 @@ async def list_amil_income(
 
 
 @router.get('/{transaction_id}')
-async def get_amil_income(transaction_id: int):
+async def get_amil_income(transaction_id: int, scope_branch: ScopeBranch = None):
     """Get CI transaction detail with items."""
-    row = await amil_income_service.get_amil_income(transaction_id)
+    row = await amil_income_service.get_amil_income(transaction_id, scope_branch=scope_branch)
     if not row:
         return JSONResponse(
             status_code=404,
