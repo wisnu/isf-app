@@ -401,11 +401,22 @@ Status batch: `'P'`=pending, `'Q'`=processing, `'A'`=authorized, `'F'`=failed
 
 ### UI — Halaman Otorisasi
 
-- Route: `/keuangan/monitoring/otorisasi` — `OtorisasiView.vue`
-- Komponen badge: `components/otorisasi/StatusBadge.vue`
-- **Auto-refresh 5 detik** aktif selama ada rows dengan status `PROCESSING`
-- Bulk approve: centang multiple rows → tombol "Otorisasi (N)"
-- Detail: klik baris → `SubmissionDetailDrawer.vue` (slide dari kanan)
+- Route: `/finance/monitoring/authorization` (name `finance-monitoring-authorization`, menu key
+  `finance.monitoring.authorization`) — `modules/finance/views/monitoring/AuthorizationView.vue`
+- Riwayat Submission: `/finance/monitoring/history` (menu key `finance.monitoring.history`) —
+  `modules/finance/views/monitoring/SubmissionHistoryView.vue`; filter status termasuk "Diproses" (`PROCESSING`)
+- Komponen: `modules/finance/components/authorization/StatusBadge.vue` dan `SubmissionDetailDrawer.vue`;
+  helper `needsManualCheck()` / `isActivelyProcessing()` di `types/authorization.ts`
+- Data: BFF `GET /api/finance/monitoring/authorization/pending/` → api-python
+  `submissions/?status=PENDING,PROCESSING` (api-python menerima daftar status, koma atau param berulang,
+  dengan allowlist DRAFT/PENDING/PROCESSING/AUTHORIZED/REJECTED; status lain → 422 `VALIDATION_ERROR`)
+- Baris `PENDING` dan `PROCESSING` tampil. `PROCESSING` → badge "Diproses"; bila `dispatch_error` berawalan
+  `PERLU_CEK_MANUAL` → badge "Perlu cek manual" (+ alert `dispatch_error` di drawer). Baris `PROCESSING`
+  **tidak bisa dicentang** untuk approve/tolak (checkbox nonaktif; tombol approve di drawer hanya untuk `PENDING`)
+- **Auto-refresh 5 detik** aktif selama ada baris `PROCESSING` yang **bukan** `PERLU_CEK_MANUAL`
+  (`isActivelyProcessing`); refresh otomatis mempertahankan centang baris `PENDING`
+- Bulk approve: centang baris `PENDING` → tombol "Otorisasi (N)" / "Tolak (N)"
+- Detail: tombol "Lihat Detail" → `SubmissionDetailDrawer.vue` (slide dari kanan)
 
 ### Recovery Manual (jika server restart saat PROCESSING)
 

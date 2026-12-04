@@ -152,8 +152,16 @@ function summaryFor(row: SubmissionRow & { _parsed?: Record<string, any> }): Sum
   return items.filter((x): x is SummaryItem => x !== null)
 }
 
-const selectedRows = computed(() => rows.value.filter(r => selectedIds.value.has(r.id)))
-const allSelected = computed(() => rows.value.length > 0 && rows.value.every(r => selectedIds.value.has(r.id)))
+// Hanya PENDING yang bisa diotorisasi/ditolak; PROCESSING tampil sebagai informasi saja.
+function isSelectable(row: SubmissionRow): boolean {
+  return row.status === 'PENDING'
+}
+
+const selectableRows = computed(() => rows.value.filter(isSelectable))
+const selectedRows = computed(() => selectableRows.value.filter(r => selectedIds.value.has(r.id)))
+const allSelected = computed(() =>
+  selectableRows.value.length > 0 && selectableRows.value.every(r => selectedIds.value.has(r.id))
+)
 const someSelected = computed(() => selectedIds.value.size > 0 && !allSelected.value)
 
 const parsedRows = computed(() =>
@@ -163,18 +171,20 @@ const parsedRows = computed(() =>
 const showCount = computed(() => {
   const from = (page.value - 1) * pageSize.value + 1
   const to = Math.min(page.value * pageSize.value, total.value)
-  return total.value > 0 ? `Showing ${from}–${to} of ${total.value} submission` : 'Tidak ada submission pending'
+  return total.value > 0 ? `Showing ${from}–${to} of ${total.value} submission` : 'Tidak ada submission menunggu atau diproses'
 })
 
 function toggleAll() {
   if (allSelected.value) {
     selectedIds.value = new Set()
   } else {
-    selectedIds.value = new Set(rows.value.map(r => r.id))
+    selectedIds.value = new Set(selectableRows.value.map(r => r.id))
   }
 }
 
 function toggleRow(id: number) {
+  const row = rows.value.find(r => r.id === id)
+  if (!row || !isSelectable(row)) return
   const next = new Set(selectedIds.value)
   next.has(id) ? next.delete(id) : next.add(id)
   selectedIds.value = next
@@ -185,10 +195,16 @@ function goto(target: number) {
   load()
 }
 
-async function load() {
+/**
+ * `silent` = auto-refresh: pilihan checkbox & input alasan tolak dipertahankan
+ * (hanya id yang masih PENDING di halaman ini), agar refresh 5 detik tidak mengganggu.
+ */
+async function load(opts: { silent?: boolean } = {}) {
   loading.value = true
-  selectedIds.value = new Set()
-  showBulkRejectInput.value = false
+  if (!opts.silent) {
+    selectedIds.value = new Set()
+    showBulkRejectInput.value = false
+  }
   try {
     const params = new URLSearchParams({
       page: String(page.value),
@@ -199,6 +215,10 @@ async function load() {
     if (filterDateTo.value) params.set('date_to', filterDateTo.value)
     const res = await api.get<ListResponse>(`/api/finance/monitoring/authorization/pending/?${params}`)
     rows.value = res.rows
+    if (opts.silent && selectedIds.value.size) {
+      const stillSelectable = new Set(res.rows.filter(isSelectable).map(r => r.id))
+      selectedIds.value = new Set([...selectedIds.value].filter(id => stillSelectable.has(id)))
+    }
     total.value = res.pagination.total
     totalPages.value = res.pagination.total_pages
     hasLoaded.value = true
@@ -219,7 +239,9 @@ let refreshTimer: ReturnType<typeof setInterval> | null = null
 
 watch(hasProcessing, (val) => {
   if (val && !refreshTimer) {
-    refreshTimer = setInterval(() => load(), 5000)
+    refreshTimer = setInterval(() => {
+      if (!loading.value) load({ silent: true })
+    }, 5000)
   } else if (!val && refreshTimer) {
     clearInterval(refreshTimer)
     refreshTimer = null
@@ -285,7 +307,7 @@ function onRejected() { drawerOpen.value = false; load() }
 
 <template>
   <div class="space-y-0">
-    <PageHeader title="Otorisasi" subtitle="Daftar submission menunggu persetujuan">
+    <PageHeader title="Otorisasi" subtitle="Daftar submission menunggu persetujuan atau sedang diproses">
       <template #actions>
         <Button variant="outline" size="sm" class="gap-1.5 h-8 text-xs" :disabled="loading" @click="load()">
           <RefreshCw class="w-3.5 h-3.5" :class="{ 'animate-spin': loading }" />
@@ -376,7 +398,8 @@ function onRejected() { drawerOpen.value = false; load() }
                 type="checkbox"
                 :checked="allSelected"
                 :indeterminate="someSelected"
-                class="cursor-pointer rounded border-zinc-300"
+                :disabled="!selectableRows.length"
+                class="cursor-pointer rounded border-zinc-300 disabled:cursor-not-allowed disabled:opacity-40"
                 @change="toggleAll"
               />
             </th>
@@ -398,7 +421,7 @@ function onRejected() { drawerOpen.value = false; load() }
           </tr>
           <tr v-else-if="hasLoaded && rows.length === 0">
             <td colspan="11" class="px-4 py-8 text-center text-zinc-400">
-              Tidak ada submission pending.
+              Tidak ada submission menunggu atau diproses.
             </td>
           </tr>
           <tr
@@ -408,10 +431,18 @@ function onRejected() { drawerOpen.value = false; load() }
           >
             <td class="px-4 py-2">
               <input
+                v-if="isSelectable(row)"
                 type="checkbox"
                 :checked="selectedIds.has(row.id)"
                 class="cursor-pointer rounded border-zinc-300"
                 @change="toggleRow(row.id)"
+              />
+              <input
+                v-else
+                type="checkbox"
+                disabled
+                class="cursor-not-allowed rounded border-zinc-200 opacity-40"
+                :title="needsManualCheck(row) ? 'Perlu cek manual — tidak bisa diotorisasi ulang' : 'Sedang diproses'"
               />
             </td>
             <td class="px-4 py-2 font-medium">{{ row.entity_label }}</td>

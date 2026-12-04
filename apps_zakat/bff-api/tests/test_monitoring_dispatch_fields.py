@@ -44,3 +44,56 @@ def test_submission_detail_forwards_dispatch_fields():
     data = r.json()["data"]
     for f in _DISPATCH_FIELDS:
         assert f in data and data[f] == _ROW[f]
+
+
+def _empty_list():
+    return httpx.Response(
+        200, json={"data": [], "pagination": {"page": 1, "limit": 25, "total": 0, "total_pages": 0}}
+    )
+
+
+def test_pending_list_requests_pending_and_processing():
+    mock = AsyncMock(return_value=_empty_list())
+    with patch("app.modules.finance.monitoring.get_api_python", new=mock):
+        r = _full_client(_MENU, _SINGLE).get("/api/finance/monitoring/authorization/pending/")
+    assert r.status_code == 200
+    params = mock.await_args.kwargs["params"]
+    assert params["status"] == "PENDING,PROCESSING"
+    # scoping branch sesi tetap diteruskan
+    assert params["branch"] == _SINGLE["primary_branch"]
+    assert params["branch_access"] == "single"
+
+
+def test_pending_list_ignores_client_status_param():
+    """Klien tidak bisa memperluas list Otorisasi ke status lain lewat query."""
+    mock = AsyncMock(return_value=_empty_list())
+    with patch("app.modules.finance.monitoring.get_api_python", new=mock):
+        r = _full_client(_MENU, _SINGLE).get(
+            "/api/finance/monitoring/authorization/pending/?status=AUTHORIZED"
+        )
+    assert r.status_code == 200
+    assert mock.await_args.kwargs["params"]["status"] == "PENDING,PROCESSING"
+
+
+def test_history_accepts_processing_filter():
+    mock = AsyncMock(return_value=_empty_list())
+    with patch("app.modules.finance.monitoring.get_api_python", new=mock):
+        r = _full_client(_MENU, _SINGLE).get(
+            "/api/finance/monitoring/authorization/my-submissions/?status=PROCESSING"
+        )
+    assert r.status_code == 200
+    params = mock.await_args.kwargs["params"]
+    assert params["status"] == "PROCESSING"
+    assert params["submitted_by"]
+
+
+def test_history_invalid_status_422_forwarded():
+    downstream = httpx.Response(
+        422, json={"error": {"code": "VALIDATION_ERROR", "message": "Status tidak valid", "details": None}}
+    )
+    with patch("app.modules.finance.monitoring.get_api_python", new=AsyncMock(return_value=downstream)):
+        r = _full_client(_MENU, _SINGLE).get(
+            "/api/finance/monitoring/authorization/my-submissions/?status=BOGUS"
+        )
+    assert r.status_code == 422
+    assert r.json()["error"]["code"] == "VALIDATION_ERROR"

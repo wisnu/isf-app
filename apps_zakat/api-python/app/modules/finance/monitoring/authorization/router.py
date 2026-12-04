@@ -130,11 +130,35 @@ async def submit_submission(
         return JSONResponse(err('ERROR', e.detail), status_code=e.status_code)
 
 
+# Status yang boleh dipakai sebagai filter list (allowlist — nilai lain → 422).
+SUBMISSION_STATUSES = frozenset({'DRAFT', 'PENDING', 'PROCESSING', 'AUTHORIZED', 'REJECTED'})
+
+
+def _parse_statuses(values: list[str] | None) -> list[str] | None:
+    """`status=PENDING,PROCESSING` dan/atau `status=PENDING&status=PROCESSING` → daftar unik.
+
+    Mengembalikan None bila tidak ada filter; melempar ValueError bila ada status di luar allowlist.
+    """
+    if not values:
+        return None
+    out: list[str] = []
+    for v in values:
+        for part in v.split(','):
+            st = part.strip().upper()
+            if not st:
+                continue
+            if st not in SUBMISSION_STATUSES:
+                raise ValueError(st)
+            if st not in out:
+                out.append(st)
+    return out or None
+
+
 @router.get('/submissions/')
 async def list_submissions(
     module: str | None = Query(None),
     entity_type: str | None = Query(None),
-    status: str | None = Query(None),
+    status: list[str] | None = Query(None),
     submitted_by: str | None = Query(None),
     branch: str | None = Query(None),
     branch_access: str = Query('single'),
@@ -143,8 +167,15 @@ async def list_submissions(
     page: int = Query(1, ge=1),
     page_size: int = Query(25, ge=1, le=200),
 ):
+    try:
+        statuses = _parse_statuses(status)
+    except ValueError:
+        return JSONResponse(
+            err('VALIDATION_ERROR', 'Status tidak valid', details={'allowed': sorted(SUBMISSION_STATUSES)}),
+            status_code=422,
+        )
     rows, total = await repo.list_submissions(
-        module=module, entity_type=entity_type, status=status,
+        module=module, entity_type=entity_type, status=statuses,
         submitted_by=submitted_by, branch=branch, branch_access=branch_access,
         date_from=date_from, date_to=date_to,
         page=page, page_size=page_size,

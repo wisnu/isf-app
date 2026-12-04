@@ -215,9 +215,12 @@ Scope: `apps_zakat/api-python/app/modules/finance/monitoring/authorization/`, `.
 - [x] UI otorisasi zakat: `PROCESSING` + `PERLU_CEK_MANUAL` → badge/alert "Perlu cek manual" + `dispatch_error`
       di drawer; auto-refresh 5 detik mengabaikan baris tersebut; BFF meneruskan `dispatch_*` (test).
       (branch `fix/wakaf-report-ui`)
-- [ ] Keputusan: list `/pending/` (AuthorizationView) hanya `status=PENDING`, sehingga baris `PROCESSING`
+- [x] Keputusan: list `/pending/` (AuthorizationView) hanya `status=PENDING`, sehingga baris `PROCESSING`
       (termasuk `PERLU_CEK_MANUAL`) tidak pernah tampil di halaman Otorisasi; Riwayat Submission juga tidak
-      punya opsi filter `PROCESSING`.
+      punya opsi filter `PROCESSING`. → Diputuskan: tampilkan `PENDING`+`PROCESSING`. api-python
+      `submissions/` menerima daftar status (koma/berulang) + allowlist (lainnya 422); BFF `/pending/`
+      mengirim `PENDING,PROCESSING`; baris PROCESSING tak bisa dicentang, auto-refresh kini terpicu;
+      Riwayat punya filter "Diproses". (branch `fix/otorisasi-processing`)
 - [x] CLAUDE.md "Recovery Manual": SQL reset massal diganti prosedur aman per-submission (sesuai 006) +
       batch `'Q'` diserahkan ke sweeper. (branch `fix/wakaf-report-ui`)
 
