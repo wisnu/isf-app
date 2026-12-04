@@ -256,3 +256,25 @@ mustahiq, proposal, laporan daftar mustahiq, form donatur.
   `RealizationReturnView` dan `BszFormPage`.
 - Backend (di luar cakupan FE): `GET /api/distribution/program/lookup` (dipanggil `LaporanMustahiqListView`) belum ada di BFF → 404;
   wakaf `/api/coa/accounts` 404 — keduanya sudah ada sebelum perubahan ini.
+
+## 8. Progres putaran 3 — D7 & sisa (merge ke `dev`, 2026-12-05)
+
+| Item | Hasil | Merge |
+|---|---|---|
+| **D7** `GeneralTransactionCreateView` | 1.121 → 336 baris; drawer + panel per tipe (GL, Kas/Bank, Penghimpunan, Penyaluran) di `finance/components/general-transaction/` | `96ba99d` |
+| **D7** `UsersView` / `BranchesView` | 794 → 228 / 701 → 270; modal form/limit/status/password/force-logout di `appadmin/components/` | `44ff29c` |
+| **D7** realisasi & memo distribusi | Rutin/Non Rutin digabung jadi `RealizationPage` / `MemoPage` (view tinggal wrapper ±12 baris); −1.100 baris bersih. Program Rutin/Non Rutin dibiarkan terpisah (validasi, payload `date_end`, kolom berbeda) | `cacc359` |
+| **D7** `MonitoringVisitView` / `RealizationReturnView` | 1.002 → 281 / 963 → 216 | `d4169e7` |
+| Sisa kontrol mentah | mustahiq `:model-value` → `v-model`; Bsz donor search + select objek zakat → primitif | `3276b46` |
+| **Bug** `Modal` | 5 view distribusi memakai `v-model:open/title/size` yang tak dikenal → modal kosong selalu tampil & menutupi halaman. `Modal` kini mendukung pola itu (kompatibel dengan pola `v-if` lama) | `50ea4fa` |
+| **Bug** token tak terdefinisi | `text-muted-foreground` (500×), `ring-ring`, `border-input` tak menghasilkan CSS; `bg-muted` memakai warna teks sebagai latar → alias di `@theme` | `50ea4fa` |
+| **Bug** Pengembalian Realisasi mode lihat | form tidak diisi (kosong / data baris sebelumnya) → diisi dari detail | `d4169e7` |
+
+**Verifikasi paritas perilaku** (Playwright, versi lama vs baru pada data/mock yang sama, request tulis dicegat — tidak ada yang sampai ke DB):
+- Transaksi umum: payload `POST` identik (item GL + Kas/Bank, alur edit).
+- Appadmin (mock API + menu): 18 skenario dialog — teks, nilai terisi, tombol, 18 request tulis identik.
+- Realisasi/memo (data nyata HADI): 20 + 16 skenario identik; monitoring/pengembalian (fixture): 16 skenario identik.
+- `vue-tsc` lulus (zakat + wakaf), codemod `--check` = 0.
+
+**Catatan**: D7 tidak diport ke wakaf — view tersebut tidak ada di wakaf (Users/Branches wakaf sudah menyimpang jauh).
+View 600–770 baris lain (`DonationConfirmPage`, `BankListView`, `ProposalListView`, …) tidak termasuk temuan audit; pecah saat disentuh.
