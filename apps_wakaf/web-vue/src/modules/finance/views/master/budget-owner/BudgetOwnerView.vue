@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Pencil, Plus, Search, Trash2, X } from 'lucide-vue-next'
+import { Info, Pencil, Plus, Search, Trash2, X } from 'lucide-vue-next'
 import { onMounted, ref, shallowRef, watch } from 'vue'
 
 import Button from '@/shared/components/Button.vue'
@@ -7,27 +7,16 @@ import PageHeader from '@/shared/components/PageHeader.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
 import Tooltip from '@/shared/components/Tooltip.vue'
 import { api, ApiError } from '@/shared/api/client'
-import { useToast } from '@/shared/composables/useToast'
 import { useAuthStore } from '@/app/stores/auth.store'
-import PemilikAnggaranFormModal from '@/modules/finance/components/parameter/PemilikAnggaranFormModal.vue'
-import PemilikAnggaranDeleteModal from '@/modules/finance/components/parameter/PemilikAnggaranDeleteModal.vue'
-
-interface OwnerRow {
-  ownerid: number
-  ownercode: string
-  ownername: string
-  level: number
-  is_detail: string
-  parentownerid: number | null
-  status: string
-}
+import BudgetOwnerFormModal from '@/modules/finance/components/parameter/BudgetOwnerFormModal.vue'
+import BudgetOwnerDeleteModal from '@/modules/finance/components/parameter/BudgetOwnerDeleteModal.vue'
+import type { OwnerRow } from '@/types/budget-owner'
 
 interface ListResponse {
   rows: OwnerRow[]
   pagination: { page: number; limit: number; total: number; total_pages: number }
 }
 
-const toast  = useToast()
 const auth   = useAuthStore()
 
 const rows       = ref<OwnerRow[]>([])
@@ -51,7 +40,7 @@ async function loadData() {
   try {
     const params = new URLSearchParams({ page: String(page.value), limit: String(pageSize.value) })
     if (searchInput.value.trim()) params.set('q', searchInput.value.trim())
-    const res = await api.get<ListResponse>(`/api/parameter/pemilik-anggaran?${params}`)
+    const res = await api.get<ListResponse>(`/api/finance/master/parameter/budget-owner?${params}`)
     rows.value       = res.rows
     totalPages.value = res.pagination.total_pages || 1
     totalRec.value   = res.pagination.total
@@ -75,8 +64,15 @@ const selectedRow = ref<OwnerRow | null>(null)
 function openCreate() { modalMode.value = 'create'; selectedRow.value = null; formOpen.value = true }
 function openEdit(row: OwnerRow) { modalMode.value = 'edit'; selectedRow.value = row; formOpen.value = true }
 function openDelete(row: OwnerRow) { selectedRow.value = row; deleteOpen.value = true }
+// Permintaan hanya dikirim untuk otorisasi — data di tabel belum berubah, muat ulang sekadar menyegarkan.
 function onSaved() { formOpen.value = false; loadData() }
 function onDeleted() { deleteOpen.value = false; loadData() }
+
+// Indentasi hierarki (kelas literal agar terdeteksi Tailwind; tanpa inline style).
+const INDENT = ['', 'ml-3', 'ml-6', 'ml-9', 'ml-12']
+function indentClass(level: number): string {
+  return INDENT[Math.min(Math.max(level - 1, 0), INDENT.length - 1)]
+}
 
 onMounted(loadData)
 </script>
@@ -96,6 +92,12 @@ onMounted(loadData)
         </Button>
       </template>
     </PageHeader>
+
+    <!-- Info otorisasi -->
+    <div class="flex items-start gap-2 rounded-lg border border-blue-200 bg-blue-50 dark:bg-blue-900/10 dark:border-blue-800 px-4 py-2.5 text-xs text-blue-700 dark:text-blue-300">
+      <Info class="w-3.5 h-3.5 mt-px shrink-0" />
+      <span>Perubahan Pemilik Anggaran memerlukan otorisasi supervisor. Data baru berlaku setelah permintaan disetujui di halaman Otorisasi.</span>
+    </div>
 
     <!-- Error -->
     <div v-if="errorMsg" class="rounded-lg border border-red-200 bg-red-50 dark:bg-red-900/10 dark:border-red-800 px-4 py-3 text-sm text-red-700 dark:text-red-400">{{ errorMsg }}</div>
@@ -159,11 +161,11 @@ onMounted(loadData)
             <tr v-else-if="rows.length === 0">
               <td colspan="6" class="px-4 py-8 text-center text-muted-foreground text-xs italic">Tidak ada pemilik anggaran yang ditemukan.</td>
             </tr>
-            <tr v-for="row in rows" :key="row.ownerid" class="border-b border-border last:border-0 hover:bg-background/60">
-              <td class="px-4 py-1 font-mono">{{ row.ownercode }}</td>
+            <tr v-for="row in rows" :key="row.owner_id" class="border-b border-border last:border-0 hover:bg-background/60">
+              <td class="px-4 py-1 font-mono">{{ row.owner_code }}</td>
               <td class="px-4 py-1">
-                <span v-if="row.level > 1" class="inline-block mr-1 text-muted-foreground" :style="{ marginLeft: `${(row.level - 1) * 12}px` }">↳</span>
-                {{ row.ownername }}
+                <span v-if="row.level > 1" class="inline-block mr-1 text-muted-foreground" :class="indentClass(row.level)">↳</span>
+                {{ row.owner_name }}
               </td>
               <td class="px-4 py-1 text-center tabular-nums text-muted-foreground">{{ row.level }}</td>
               <td class="px-4 py-1 text-center">
@@ -218,9 +220,9 @@ onMounted(loadData)
       </div>
     </div>
 
-    <PemilikAnggaranFormModal v-if="formOpen" :mode="modalMode" :initial-data="selectedRow"
+    <BudgetOwnerFormModal v-if="formOpen" :mode="modalMode" :initial-data="selectedRow"
       @close="formOpen = false" @saved="onSaved" />
-    <PemilikAnggaranDeleteModal v-if="deleteOpen" :row="selectedRow!"
+    <BudgetOwnerDeleteModal v-if="deleteOpen" :row="selectedRow!"
       @close="deleteOpen = false" @deleted="onDeleted" />
   </div>
 </template>

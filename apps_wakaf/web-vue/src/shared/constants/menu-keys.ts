@@ -26,6 +26,9 @@ export const MENU_KEYS = [
   'finance.parameter.budget_owner.create',
   'finance.parameter.budget_owner.edit',
   'finance.parameter.budget_owner.delete',
+  'finance.monitoring',
+  'finance.monitoring.authorization',
+  'finance.monitoring.history',
 ] as const
 
 export type MenuKey = typeof MENU_KEYS[number]

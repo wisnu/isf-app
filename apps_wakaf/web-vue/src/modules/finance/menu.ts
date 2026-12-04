@@ -3,6 +3,7 @@ import {
   BookOpen,
   FileText,
   Coins,
+  ShieldCheck,
 } from 'lucide-vue-next'
 import type { DomainConfig } from '@/shared/constants/domains'
 
@@ -34,6 +35,15 @@ export const financeMenu: DomainConfig = {
         { label: 'Kas',               to: '/finance/cash',               menu_key: 'finance.cash' },
         { label: 'Bank',              to: '/finance/bank',               menu_key: 'finance.bank' },
         { label: 'Pemilik Anggaran',  to: '/finance/master/budget-owner', menu_key: 'finance.parameter.budget_owner' },
+      ],
+    },
+    {
+      id: 'monitoring',
+      label: 'Monitoring',
+      icon: ShieldCheck,
+      items: [
+        { label: 'Otorisasi',          to: '/finance/monitoring/authorization', menu_key: 'finance.monitoring.authorization' },
+        { label: 'Riwayat Submission', to: '/finance/monitoring/history',       menu_key: 'finance.monitoring.history' },
       ],
     },
     {
