@@ -9,7 +9,7 @@ from starlette.middleware.sessions import SessionMiddleware
 
 from app.modules.core.auth_google import _safe_post_login_redirect
 from app.services import auth as auth_mod
-from app.services.auth import register_exception_handlers, require_menu
+from app.services.auth import establish_session, register_exception_handlers, require_menu
 
 
 class _FakeDB:
@@ -17,23 +17,33 @@ class _FakeDB:
         self._menus = menus
 
     async def get_user_by_id(self, user_id):
-        return {"id": user_id}
+        return {"id": user_id, "session_version": 0}
 
     async def get_menus_by_roles(self, roles):
         return self._menus
 
 
+class _FakeRoleIdentity:
+    async def fetch_profile(self, key):
+        return {"roles": [{"id_peran": "R1"}], "branches": [], "menus": []}
+
+
 def _make_client(menus: list[dict]) -> TestClient:
     auth_mod._menu_cache.clear()
+    auth_mod.invalidate_profile_cache()
     app = FastAPI()
     register_exception_handlers(app)
     app.add_middleware(SessionMiddleware, secret_key="test-secret-12345")
     app.state.auth_db = _FakeDB(menus)
+    app.state.identity_client = _FakeRoleIdentity()
 
     @app.post("/_login")
     async def _login(request: Request):
-        request.session["user_id"] = "U1"
-        request.session["roles"] = ["R1"]
+        establish_session(
+            request, user_id="U1", identity_key="U1",
+            profile={"roles": [{"id_peran": "R1"}], "branches": []},
+            session_version=0, active_tenant_id=None,
+        )
         return {}
 
     @app.get("/x")
@@ -157,6 +167,18 @@ class _FakeIdentity:
 class _FakeTenantDB:
     async def get_user_tenants(self, user_id):
         return [{"id": "T1", "is_default": True}]
+
+    async def get_user_by_id(self, user_id):
+        return {"id": user_id, "session_version": 0}
+
+    async def count_login_failures(self, username, ip, since):
+        return 0
+
+    async def record_login_failure(self, username, ip, at, prune_before):
+        return None
+
+    async def clear_login_failures(self, username, ip):
+        return None
 
 
 def _google_client(captured: dict) -> TestClient:

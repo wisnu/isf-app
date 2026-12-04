@@ -5,7 +5,14 @@ from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
-from app.services.auth import build_user_public, current_user_id_or_401, get_menus_for_roles
+from app.modules.core import login_rate_limit
+from app.services.auth import (
+    build_user_public,
+    current_user_id_or_401,
+    establish_session,
+    get_menus_for_roles,
+    invalidate_profile_cache,
+)
 from app.services.auth_db import normalize_username
 from app.services.identity_client import IdentityTimeout, IdentityUnavailable, IdentityUserNotFound
 from app.shared.response import err, ok
@@ -52,8 +59,21 @@ async def login(payload: LoginPayload, request: Request):
     audit = request.app.state.audit
     username = normalize_username(payload.username)
 
+    if await login_rate_limit.is_limited(request, username):
+        await audit.log(
+            "login_rate_limited",
+            payload={"username": username, "provider": "password"},
+            ip=_client_ip(request),
+            ua=_user_agent(request),
+        )
+        return JSONResponse(
+            status_code=429,
+            content=err(login_rate_limit.RATE_LIMIT_CODE, login_rate_limit.RATE_LIMIT_MSG),
+        )
+
     result = await password_provider.authenticate(username, payload.password)
     if result is None:
+        await login_rate_limit.record_failure(request, username)
         await audit.log(
             "login_failed",
             payload={"username": username, "provider": "password"},
@@ -64,6 +84,7 @@ async def login(payload: LoginPayload, request: Request):
             status_code=401,
             content=err("INVALID_CREDENTIALS", "Username or password is incorrect"),
         )
+    await login_rate_limit.clear_failures(request, username)
 
     memberships = await db.get_user_tenants(result.user_id)
     if not memberships:
@@ -115,23 +136,25 @@ async def login(payload: LoginPayload, request: Request):
             content=err("IDENTITY_UNAVAILABLE", "Identity service tidak tersedia"),
         )
 
-    request.session["user_id"] = result.user_id
-    request.session["active_tenant_id"] = default["id"]
-    request.session["roles"] = [r["id_peran"] for r in profile["roles"]]
-    request.session["branches"] = [b["kode_cabang"] for b in profile["branches"]]
-    primary = profile.get("primary_branch") or next(
-        (b["kode_cabang"] for b in profile["branches"] if b.get("is_primary")), None
+    user_row = await db.get_user_by_id(result.user_id) or {}
+    # establish_session membuang state session lama (anti session-fixation,
+    # tidak mewarisi branch_access/roles dari user sebelumnya di browser yang sama).
+    fields = establish_session(
+        request,
+        user_id=result.user_id,
+        identity_key=username,
+        profile=profile,
+        session_version=user_row.get("session_version") or 0,
+        active_tenant_id=default["id"],
     )
-    request.session["primary_branch"] = primary
-    request.session["branch_access"] = profile.get("branch_access", "single")
 
     user_public = await build_user_public(
         db, result.user_id,
-        roles=[r["id_peran"] for r in profile["roles"]],
-        branches=[b["kode_cabang"] for b in profile["branches"]],
-        primary_branch=primary,
+        roles=fields["roles"],
+        branches=fields["branches"],
+        primary_branch=fields["primary_branch"],
         menus=list(profile["menus"]),
-        branch_access=profile.get("branch_access", "single"),
+        branch_access=fields["branch_access"],
     )
     await audit.log(
         "login_success",
@@ -163,62 +186,28 @@ async def logout(request: Request):
 
 @router.post("/refresh-profile")
 async def refresh_profile(request: Request):
+    # Paksa ambil ulang profil identity (lewati cache TTL), lalu tulis ke session
+    # lewat current_user_id_or_401.
+    user_id = request.session.get("user_id")
+    if user_id:
+        invalidate_profile_cache(user_id)
     user_id, error_response = await current_user_id_or_401(request)
     if error_response is not None:
         return error_response
     db = request.app.state.auth_db
-    user = await db.get_user_by_id(user_id)
-    if not user:
-        request.session.clear()
-        return JSONResponse(status_code=401, content=err("UNAUTHORIZED", "Session invalid"))
-    identity = request.app.state.identity_client
     audit = request.app.state.audit
-    try:
-        profile = await identity.fetch_profile(user["username"])
-    except IdentityUserNotFound:
-        await audit.log(
-            "profile_fetch_failed",
-            user_id=user_id,
-            payload={"reason": "unknown_user", "context": "refresh"},
-        )
-        return JSONResponse(
-            status_code=403, content=err("UNKNOWN_IDENTITY", "User tidak ditemukan")
-        )
-    except IdentityTimeout:
-        await audit.log(
-            "profile_fetch_failed",
-            user_id=user_id,
-            payload={"reason": "timeout", "context": "refresh"},
-        )
-        return JSONResponse(
-            status_code=503, content=err("IDENTITY_TIMEOUT", "Identity timeout")
-        )
-    except IdentityUnavailable:
-        await audit.log(
-            "profile_fetch_failed",
-            user_id=user_id,
-            payload={"reason": "unreachable", "context": "refresh"},
-        )
-        return JSONResponse(
-            status_code=503, content=err("IDENTITY_UNAVAILABLE", "Identity unavailable")
-        )
-
-    request.session["roles"] = [r["id_peran"] for r in profile["roles"]]
-    request.session["branches"] = [b["kode_cabang"] for b in profile["branches"]]
-    request.session["primary_branch"] = next(
-        (b["kode_cabang"] for b in profile["branches"] if b.get("is_primary")), None
-    )
-
+    roles = request.session.get("roles") or []
+    menus = await get_menus_for_roles(roles, db)
     await audit.log(
         "profile_refreshed",
         user_id=user_id,
         payload={
-            "role_count": len(profile["roles"]),
-            "menu_count": len(profile["menus"]),
-            "branch_count": len(profile["branches"]),
+            "role_count": len(roles),
+            "menu_count": len(menus),
+            "branch_count": len(request.session.get("branches") or []),
         },
     )
-    return ok({"refreshed": True, "menu_count": len(profile["menus"])})
+    return ok({"refreshed": True, "menu_count": len(menus)})
 
 
 @router.post("/change-password")
@@ -265,6 +254,9 @@ async def change_password(payload: ChangePasswordPayload, request: Request):
 
     new_hash = bcrypt.hashpw(payload.new_password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
     await db.set_password(user_id, new_hash)
+    # Semua session lain milik user ini (perangkat/browser lain) jadi tidak berlaku.
+    await db.bump_session_version(user_id)
+    invalidate_profile_cache(user_id)
     await audit.log(
         "password_changed",
         user_id=user_id,

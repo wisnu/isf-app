@@ -75,6 +75,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         session_cookie="isf_session",
         same_site="lax",
         https_only=is_prod,
+        max_age=cfg.session_max_age_seconds,
     )
     app.add_middleware(
         CORSMiddleware,

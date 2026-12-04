@@ -5,6 +5,8 @@ import secrets
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse, RedirectResponse
 
+from app.modules.core import login_rate_limit
+from app.services.auth import establish_session
 from app.services.auth_providers.google import make_pkce
 from app.services.identity_client import IdentityTimeout, IdentityUnavailable, IdentityUserNotFound
 from app.shared.response import err
@@ -20,19 +22,35 @@ def _user_agent(request: Request) -> str | None:
     return request.headers.get("user-agent")
 
 
-def _safe_post_login_redirect(value: str | None) -> str:
-    """Hanya izinkan path relatif same-origin (cegah open redirect).
+def mask_email(email: str | None) -> str | None:
+    """Samarkan email untuk audit (S12): `wisnu@domain` → `w***@domain`."""
+    if not email:
+        return email
+    local, sep, domain = email.partition("@")
+    if not sep:
+        return (local[:1] + "***") if local else "***"
+    return f"{local[:1]}***@{domain}"
 
-    Valid: diawali satu "/" (bukan "//" atau "/\\"), tanpa backslash / karakter
-    kontrol. Selain itu → "/".
+
+def safe_post_login_path(redirect: str | None) -> str:
+    """Validasi target redirect pasca-login: hanya path relatif same-origin.
+
+    Harus diawali '/', bukan '//' atau '/\\' (protocol-relative), tanpa skema/
+    host, tanpa karakter kontrol / backslash. Selain itu → '/'.
     """
-    if not isinstance(value, str) or not value.startswith("/"):
+    if not redirect or not isinstance(redirect, str):
         return "/"
-    if value.startswith("//") or value.startswith("/\\"):
+    if not redirect.startswith("/") or redirect.startswith("//"):
         return "/"
-    if "\\" in value or any(ord(c) < 0x20 or ord(c) == 0x7F for c in value):
+    if "\\" in redirect:
         return "/"
-    return value
+    if any(ord(c) < 0x20 or ord(c) == 0x7F for c in redirect):
+        return "/"
+    return redirect
+
+
+# Nama lama (dipakai test wakaf).
+_safe_post_login_redirect = safe_post_login_path
 
 
 def _redirect_with_error(frontend_base: str, code: str) -> RedirectResponse:
@@ -53,7 +71,7 @@ async def google_start(request: Request, redirect: str = "/"):
 
     request.session["google_state"] = state
     request.session["google_pkce_verifier"] = verifier
-    request.session["google_post_login_redirect"] = _safe_post_login_redirect(redirect)
+    request.session["google_post_login_redirect"] = safe_post_login_path(redirect)
 
     url = provider.authorization_url(state, challenge)
     return RedirectResponse(url, status_code=302)
@@ -74,7 +92,7 @@ async def google_callback(
 
     expected_state = request.session.pop("google_state", None)
     verifier = request.session.pop("google_pkce_verifier", None)
-    post_login = _safe_post_login_redirect(
+    post_login = safe_post_login_path(
         request.session.pop("google_post_login_redirect", "/")
     )
 
@@ -109,10 +127,23 @@ async def google_callback(
         return _redirect_with_error(frontend_base, "verification_failed")
 
     email = (claims.get("email") or "").lower()
+    # Rate limit per (email, IP) — hanya kegagalan yang terkait email (email tidak
+    # diizinkan / tidak dikenal identity) yang dihitung.
+    rl_key = f"google:{email}"
+    if await login_rate_limit.is_limited(request, rl_key):
+        await audit.log(
+            "login_rate_limited",
+            payload={"email": mask_email(email), "provider": "google"},
+            ip=_client_ip(request),
+            ua=_user_agent(request),
+        )
+        return _redirect_with_error(frontend_base, "too_many_attempts")
+
     if not provider.email_allowed(email):
+        await login_rate_limit.record_failure(request, rl_key)
         await audit.log(
             "sso_login_blocked",
-            payload={"email": email, "reason": "email_not_allowed"},
+            payload={"email": mask_email(email), "reason": "email_not_allowed"},
             ip=_client_ip(request),
         )
         return _redirect_with_error(frontend_base, "email_not_allowed")
@@ -122,7 +153,7 @@ async def google_callback(
         await audit.log(
             "sso_jit_provisioned",
             user_id=user_id,
-            payload={"email": email},
+            payload={"email": mask_email(email)},
             ip=_client_ip(request),
             ua=_user_agent(request),
         )
@@ -135,6 +166,7 @@ async def google_callback(
     try:
         profile = await identity.fetch_profile(email)
     except IdentityUserNotFound:
+        await login_rate_limit.record_failure(request, rl_key)
         await audit.log(
             "profile_fetch_failed",
             user_id=user_id,
@@ -159,20 +191,24 @@ async def google_callback(
         )
         return _redirect_with_error(frontend_base, "identity_unavailable")
 
-    # Buang sisa session lama (cegah session fixation / sisa data user lain)
-    request.session.clear()
-    request.session["user_id"] = user_id
-    request.session["roles"] = [r["id_peran"] for r in profile["roles"]]
-    request.session["branches"] = [b["kode_cabang"] for b in profile["branches"]]
-    primary = profile.get("primary_branch") or next(
-        (b["kode_cabang"] for b in profile["branches"] if b.get("is_primary")), None
+    await login_rate_limit.clear_failures(request, rl_key)
+    user_row = await db.get_user_by_id(user_id) or {}
+    default = (
+        next((t for t in memberships if t.get("is_default")), memberships[0])
+        if memberships else None
     )
-    request.session["primary_branch"] = primary
-    request.session["branch_access"] = profile.get("branch_access", "single")
+    # Samakan dengan login password: establish_session membuang semua state
+    # session lama (anti session-fixation & tidak mewarisi roles user sebelumnya).
+    establish_session(
+        request,
+        user_id=user_id,
+        identity_key=email,
+        profile=profile,
+        session_version=user_row.get("session_version") or 0,
+        active_tenant_id=default["id"] if default else None,
+    )
 
-    if memberships:
-        default = next((t for t in memberships if t.get("is_default")), memberships[0])
-        request.session["active_tenant_id"] = default["id"]
+    if default is not None:
         await audit.log(
             "login_success",
             user_id=user_id,
@@ -188,7 +224,6 @@ async def google_callback(
         )
         return RedirectResponse(f"{frontend_base}{post_login}", status_code=302)
 
-    request.session["active_tenant_id"] = None
     await audit.log(
         "login_success_no_tenant",
         user_id=user_id,

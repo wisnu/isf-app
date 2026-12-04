@@ -15,6 +15,16 @@ class Settings(BaseSettings):
     # Session & CORS
     session_secret: str = "dev-secret-change-me"
     cors_origin: str = "http://localhost:5173"
+    # Umur maksimum session sejak login (absolut) — env SESSION_MAX_AGE_SECONDS
+    session_max_age_seconds: int = 8 * 3600
+    # Idle timeout — env SESSION_IDLE_TIMEOUT_SECONDS
+    session_idle_timeout_seconds: int = 30 * 60
+    # TTL cache roles/branch per user sebelum dibaca ulang dari identity store
+    session_profile_ttl_seconds: int = 60
+
+    # Rate limit login gagal per (username, IP)
+    login_rate_limit_max: int = 5
+    login_rate_limit_window_seconds: int = 15 * 60
 
     # Auth
     auth_providers: str = "password,google"

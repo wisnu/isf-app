@@ -75,7 +75,7 @@ async def test_google_callback_blocks_disallowed_email(app, client, google_provi
 
     # Prime the session with state+verifier (must do via two-step flow)
     with patch(
-        "app.routers.auth_google.RedirectResponse",
+        "app.modules.core.auth_google.RedirectResponse",
         wraps=__import__("fastapi.responses", fromlist=["RedirectResponse"]).RedirectResponse,
     ):
         start_resp = client.get("/api/auth/google/start", follow_redirects=False)
