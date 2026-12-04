@@ -28,6 +28,7 @@ services:
       - "host.containers.internal:host-gateway"
     environment:
       APP_ENV: development
+      INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN_ZAKAT:-}  # S7: X-Internal-Token BFF→api-python/report-api (kosong = nonaktif di dev)
       DOMAIN: zakat
       DATABASE_URL: ${DATABASE_URL_ZAKAT:-postgresql://transaction:CHANGE_ME@host.containers.internal:5432/mziss_laz}
       ISF_AUTH_DATABASE_URL: ${ISF_AUTH_DATABASE_URL_ZAKAT:-postgresql://postgres:CHANGE_ME@host.containers.internal:5432/isf_auth_zakat}
@@ -55,6 +56,7 @@ services:
       - "host.containers.internal:host-gateway"
     environment:
       APP_ENV: development
+      INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN_ZAKAT:-}  # S7: X-Internal-Token BFF→api-python/report-api (kosong = nonaktif di dev)
       DOMAIN: zakat
       # business read (dashboard): dashboard.v_*, transaction.*, program.*
       DATABASE_URL: ${DATABASE_URL_ZAKAT:-postgresql://transaction:CHANGE_ME@host.containers.internal:5432/mziss_laz}
@@ -87,6 +89,7 @@ services:
         required: false
     environment:
       APP_ENV: development
+      INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN_ZAKAT:-}  # S7: X-Internal-Token BFF→api-python/report-api (kosong = nonaktif di dev)
       DOMAIN: zakat
       API_PYTHON_BASE_URL: http://api-python:8000
       REPORT_API_BASE_URL: http://report-api:8000

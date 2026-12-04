@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+source "$(dirname "${BASH_SOURCE[0]}")/_internal-token.sh"  # S7: X-Internal-Token ke :8000/:8010
 # E2E Test: Penerimaan Amil (CI - Cash In Amil)
 # Flow: login → lookups → save-and-submit → list → detail → verify discriminators
 # Prereqs:

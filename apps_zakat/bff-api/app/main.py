@@ -92,6 +92,7 @@ from app.services.auth_providers.google import GoogleOAuthProvider
 from app.services.auth_providers.password import PasswordProvider
 from app.services.auth_seed import seed_defaults
 from app.shared import db as auth_pool
+from app.services.proxy import validate_internal_token
 from app.shared.config import Settings, settings as default_settings
 from app.shared.request_id import RequestIDMiddleware
 from app.shared.response import ok
@@ -111,6 +112,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         raise RuntimeError(
             "SESSION_SECRET tidak aman untuk production — set secret acak minimal 16 karakter"
         )
+    validate_internal_token(getattr(cfg, "app_env", "development"), getattr(cfg, "internal_api_token", ""))
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -130,7 +132,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.google_provider = GoogleOAuthProvider(db, cfg)
         from app.services.identity_client import IdentityClient
         app.state.identity_client = IdentityClient(
-            cfg.api_python_base_url, timeout=cfg.identity_timeout
+            cfg.api_python_base_url,
+            timeout=cfg.identity_timeout,
+            internal_token=cfg.internal_api_token,
         )
         try:
             yield

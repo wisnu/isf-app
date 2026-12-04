@@ -4,6 +4,7 @@ from __future__ import annotations
 from datetime import date
 from asyncpg import Connection
 
+from app.shared.actor import require_actor
 from app.shared.db import get_pool
 from app.shared.scope import add_branch_filter
 from . import posting
@@ -544,7 +545,7 @@ async def create_from_payload(
     normalized = dict(payload)
     normalized['debtor_id'] = int(normalized['debtor_id'])
 
-    uid = (user_id or '').strip() or 'SYSTEM'
+    uid = require_actor(user_id, 'user_id')
     branch = (branch_code or '').strip() or '001'
 
     pool = get_pool()

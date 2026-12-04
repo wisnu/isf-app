@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+source "$(dirname "${BASH_SOURCE[0]}")/_internal-token.sh"  # S7: X-Internal-Token ke :8000/:8010
 # E2E smoke test — Program Non Rutin (distribution domain)
 # Portal: Zakat | BFF: http://localhost:7000 | API: http://localhost:8000
 # Auth : session cookie required (use HADI/test1234 — DIST/SPVDIST)

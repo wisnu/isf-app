@@ -78,6 +78,9 @@ from app.modules.generalaffair.document.router import router as ga_document_rout
 
 # ── Shared ────────────────────────────────────────────────────────────────────
 from app.shared.db import close_pool, init_isf_auth_pool, init_pool, ping
+from app.shared.actor import MissingIdentityError
+from app.shared.config import settings
+from app.shared.internal_auth import install_internal_auth
 from app.shared.response import err, ok
 
 
@@ -111,11 +114,18 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="isf-app api-python", version="0.2.0", lifespan=lifespan)
+install_internal_auth(app, settings.app_env, settings.internal_api_token)
 
 
 @app.exception_handler(HTTPException)
 async def http_exception_handler(request: Request, exc: HTTPException) -> JSONResponse:
     return JSONResponse(status_code=exc.status_code, content=err('HTTP_ERROR', exc.detail))
+
+
+@app.exception_handler(MissingIdentityError)
+async def missing_identity_handler(request: Request, exc: MissingIdentityError) -> JSONResponse:
+    # S7: jalur tulis tanpa identitas user → 400 (dulu fallback 'SYSTEM').
+    return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', str(exc)))
 
 
 @app.exception_handler(ValueError)

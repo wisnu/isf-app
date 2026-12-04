@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+source "$(dirname "${BASH_SOURCE[0]}")/_internal-token.sh"  # S7: X-Internal-Token ke :8000/:8010
 # testing/e2e-rekening-kas-kecil.sh
 # E2E smoke tests untuk Rekening Kas Kecil (Petty Cash)
 # Jalankan saat stack zakat running: cd infra && podman-compose -f docker-compose.zakat.yml up -d

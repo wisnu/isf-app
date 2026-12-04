@@ -7,6 +7,7 @@ from app.services.session_ctx import branch_scope, resolve_branch, session_json
 from app.services.proxy import get_api_python
 from app.shared.config import settings
 import httpx
+from app.services.proxy import internal_client  # S7: header X-Internal-Token
 
 fund_collection_router = APIRouter(prefix='/api/finance/transaction/fund-collection', tags=['fund-collection'])
 
@@ -104,7 +105,7 @@ async def create_fund_collection(
     body = await session_json(request)
     params = {'user_id': s['user_id'], 'branch_code': resolve_branch(request, body.get('branch_code'))}
     url = f"{settings.api_python_base_url}/api/finance/transaction/fund-collection/"
-    async with httpx.AsyncClient(timeout=30.0) as client:
+    async with internal_client(timeout=30.0) as client:
         resp = await client.post(url, json=body, params=params)
     return JSONResponse(status_code=resp.status_code, content=resp.json())
 
@@ -210,7 +211,7 @@ async def create_fund_distribution(
     body = await session_json(request)
     params = {'user_id': s['user_id'], 'branch_code': resolve_branch(request, body.get('branch_code'))}
     url = f"{settings.api_python_base_url}/api/finance/transaction/fund-distribution/"
-    async with httpx.AsyncClient(timeout=30.0) as client:
+    async with internal_client(timeout=30.0) as client:
         resp = await client.post(url, json=body, params=params)
     return JSONResponse(status_code=resp.status_code, content=resp.json())
 
@@ -333,7 +334,7 @@ async def create_amil_income(
     body = await session_json(request, identity=('inputer_id',), force_branch=True)
 
     url = f"{settings.api_python_base_url}{_BASE}/save-and-submit"
-    async with httpx.AsyncClient(timeout=30.0) as client:
+    async with internal_client(timeout=30.0) as client:
         resp = await client.post(url, json=body)
     return JSONResponse(status_code=resp.status_code, content=resp.json())
 
@@ -492,7 +493,7 @@ async def create_amil_expense(
     body = await session_json(request, identity=('inputer_id',), force_branch=True)
 
     url = f"{settings.api_python_base_url}{_BASE}/save-and-submit"
-    async with httpx.AsyncClient(timeout=30.0) as client:
+    async with internal_client(timeout=30.0) as client:
         resp = await client.post(url, json=body)
     return JSONResponse(status_code=resp.status_code, content=resp.json())
 
@@ -600,7 +601,7 @@ async def create_cash_advance(
     body = await session_json(request)
     params = {'user_id': s['user_id'], 'branch_code': resolve_branch(request, body.get('branch_code'))}
     url = f"{settings.api_python_base_url}/api/finance/transaction/cash-advance"
-    async with httpx.AsyncClient(timeout=30.0) as client:
+    async with internal_client(timeout=30.0) as client:
         resp = await client.post(url, json=body, params=params)
     return JSONResponse(status_code=resp.status_code, content=resp.json())
 
@@ -664,7 +665,7 @@ async def create_pengembalian(
     body = await session_json(request)
     params = {'user_id': s['user_id'], 'branch_code': resolve_branch(request, body.get('branch_code'))}
     url = f"{settings.api_python_base_url}/api/finance/transaction/cash-advance-settlement"
-    async with httpx.AsyncClient(timeout=30.0) as client:
+    async with internal_client(timeout=30.0) as client:
         resp = await client.post(url, json=body, params=params)
     return JSONResponse(status_code=resp.status_code, content=resp.json())
 
@@ -740,7 +741,7 @@ async def create_transfer(
     s = _session(request)
     body = await session_json(request)
     url = f"{settings.api_python_base_url}/api/transaction/inter-account-transfer"
-    async with httpx.AsyncClient(timeout=30.0) as client:
+    async with internal_client(timeout=30.0) as client:
         resp = await client.post(url, json=body, params={
             'user_id': s['user_id'],
             'branch_code': resolve_branch(request, body.get('branch_code')),
@@ -881,7 +882,7 @@ async def create_general_transaction(
     body = await session_json(request, identity=('inputer_id',), force_branch=True)
 
     url = f"{settings.api_python_base_url}/api/transaction/general"
-    async with httpx.AsyncClient(timeout=30.0) as client:
+    async with internal_client(timeout=30.0) as client:
         resp = await client.post(url, json=body)
     return JSONResponse(status_code=resp.status_code, content=resp.json())
 
@@ -919,7 +920,7 @@ async def _forward_receivable_write(
     # (branch lain → 403 BRANCH_DENIED); all-access boleh memilih branch.
     body = await session_json(request, identity=('inputer_id',), force_branch=True)
     url = f"{settings.api_python_base_url}{path}"
-    async with httpx.AsyncClient(timeout=30.0) as client:
+    async with internal_client(timeout=30.0) as client:
         resp = await client.request(method, url, json=body, params=params)
     return JSONResponse(status_code=resp.status_code, content=resp.json())
 

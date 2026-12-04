@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+source "$(dirname "${BASH_SOURCE[0]}")/_internal-token.sh"  # S7: X-Internal-Token ke :8000/:8010
 # E2E smoke test: Cetak Bukti Setor Zakat (BSZ)
 # Portal: Zakat | api-python :8000 | bff-api :7000
 # Domain: fundraising / Penghimpunan

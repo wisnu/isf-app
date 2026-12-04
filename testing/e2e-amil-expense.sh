@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+source "$(dirname "${BASH_SOURCE[0]}")/_internal-token.sh"  # S7: X-Internal-Token ke :8000/:8010
 # E2E Test: Pengeluaran Amil (CO - Cash Out Amil)
 # Flow: login → lookups → save-and-submit → list → detail → verify discriminators
 # Mirror of e2e-amil-income.sh but with REVERSED journal direction and account_type='X'

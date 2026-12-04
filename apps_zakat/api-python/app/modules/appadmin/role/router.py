@@ -9,6 +9,7 @@ from app.modules.appadmin.role.schema import (
     RoleStatusRequest,
     RoleUpdateRequest,
 )
+from app.shared.actor import require_actor
 from app.shared.response import err, ok
 
 router = APIRouter(prefix="/roles", tags=["roles"])
@@ -30,6 +31,7 @@ async def list_roles(
 
 @router.post("")
 async def create_role(payload: RoleCreateRequest):
+    payload.created_by = require_actor(payload.created_by, "created_by")
     try:
         result = await service.create_role(payload)
         return ok(result.model_dump())
@@ -47,6 +49,7 @@ async def get_role(role_id: str):
 
 @router.put("/{role_id}")
 async def update_role(role_id: str, payload: RoleUpdateRequest):
+    payload.updated_by = require_actor(payload.updated_by, "updated_by")
     existing = await service.get_role(role_id.upper())
     if existing is None:
         return JSONResponse(status_code=404, content=err("NOT_FOUND", f"Role '{role_id}' tidak ditemukan"))
@@ -56,6 +59,7 @@ async def update_role(role_id: str, payload: RoleUpdateRequest):
 
 @router.patch("/{role_id}/status")
 async def update_status(role_id: str, payload: RoleStatusRequest):
+    payload.updated_by = require_actor(payload.updated_by, "updated_by")
     existing = await service.get_role(role_id.upper())
     if existing is None:
         return JSONResponse(status_code=404, content=err("NOT_FOUND", f"Role '{role_id}' tidak ditemukan"))

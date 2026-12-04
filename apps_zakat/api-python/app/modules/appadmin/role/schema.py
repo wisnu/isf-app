@@ -24,15 +24,15 @@ class RoleCreateRequest(BaseModel):
     role_id: str
     role_name: str
     description: str | None = None
-    created_by: str = "SYSTEM"
+    created_by: str | None = None  # wajib — dicek require_actor di router
 
 
 class RoleUpdateRequest(BaseModel):
     role_name: str
     description: str | None = None
-    updated_by: str = "SYSTEM"
+    updated_by: str | None = None  # wajib — dicek require_actor di router
 
 
 class RoleStatusRequest(BaseModel):
     status: str   # 'active' | 'inactive'
-    updated_by: str = "SYSTEM"
+    updated_by: str | None = None  # wajib — dicek require_actor di router

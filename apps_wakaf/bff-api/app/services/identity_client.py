@@ -22,15 +22,27 @@ class IdentityUserNotFound(IdentityError):
 
 
 class IdentityClient:
-    def __init__(self, base_url: str, *, timeout: float = 3.0, transport: httpx.AsyncBaseTransport | None = None):
+    def __init__(
+        self,
+        base_url: str,
+        *,
+        timeout: float = 3.0,
+        transport: httpx.AsyncBaseTransport | None = None,
+        internal_token: str = "",
+    ):
         self._base_url = base_url.rstrip("/")
+        # S7: header X-Internal-Token ke api-python (kosong = tidak dikirim, dev)
+        token = (internal_token or "").strip()
+        self._headers = {"X-Internal-Token": token} if token else {}
         self._timeout = timeout
         self._transport = transport
 
     async def fetch_profile(self, user_id: str) -> dict:
         url = f"{self._base_url}/api/identity/{user_id}/profile"
         try:
-            async with httpx.AsyncClient(timeout=self._timeout, transport=self._transport) as client:
+            async with httpx.AsyncClient(
+                timeout=self._timeout, transport=self._transport, headers=self._headers
+            ) as client:
                 response = await client.get(url)
         except httpx.TimeoutException as exc:
             raise IdentityTimeout(str(exc)) from exc

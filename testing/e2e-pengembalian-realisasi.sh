@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+source "$(dirname "${BASH_SOURCE[0]}")/_internal-token.sh"  # S7: X-Internal-Token ke :8000/:8010
 # E2E Smoke Test: Pengembalian Realisasi Program
 # Portal: Zakat | Domain: Distribution
 # Menu: distribution.realization-return.list

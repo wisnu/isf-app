@@ -13,6 +13,7 @@ from app.modules.appadmin.user.schema import (
     UserStatusRequest,
     UserUpdateRequest,
 )
+from app.shared.actor import require_actor
 from app.shared.response import err, ok
 
 router = APIRouter(prefix="/users", tags=["users"])
@@ -37,6 +38,7 @@ async def list_users(
 
 @router.post("")
 async def create_user(payload: UserCreateRequest):
+    payload.created_by = require_actor(payload.created_by, "created_by")
     try:
         result = await service.create_user(payload)
         return ok(result.model_dump())
@@ -54,6 +56,7 @@ async def get_user(user_id: str):
 
 @router.put("/{user_id}")
 async def update_user(user_id: str, payload: UserUpdateRequest):
+    payload.updated_by = require_actor(payload.updated_by, "updated_by")
     existing = await service.get_user(user_id.upper())
     if existing is None:
         return JSONResponse(status_code=404, content=err("NOT_FOUND", f"User '{user_id}' tidak ditemukan"))
@@ -63,6 +66,7 @@ async def update_user(user_id: str, payload: UserUpdateRequest):
 
 @router.patch("/{user_id}/status")
 async def update_status(user_id: str, payload: UserStatusRequest):
+    payload.updated_by = require_actor(payload.updated_by, "updated_by")
     existing = await service.get_user(user_id.upper())
     if existing is None:
         return JSONResponse(status_code=404, content=err("NOT_FOUND", f"User '{user_id}' tidak ditemukan"))
@@ -81,6 +85,7 @@ async def reset_password(user_id: str, payload: UserPasswordRequest):
 
 @router.put("/{user_id}/roles")
 async def update_roles(user_id: str, payload: UserRolesRequest):
+    payload.updated_by = require_actor(payload.updated_by, "updated_by")
     existing = await service.get_user(user_id.upper())
     if existing is None:
         return JSONResponse(status_code=404, content=err("NOT_FOUND", f"User '{user_id}' tidak ditemukan"))
@@ -90,6 +95,7 @@ async def update_roles(user_id: str, payload: UserRolesRequest):
 
 @router.put("/{user_id}/branches")
 async def update_branches(user_id: str, payload: UserBranchesRequest):
+    payload.updated_by = require_actor(payload.updated_by, "updated_by")
     existing = await service.get_user(user_id.upper())
     if existing is None:
         return JSONResponse(status_code=404, content=err("NOT_FOUND", f"User '{user_id}' tidak ditemukan"))
@@ -108,6 +114,7 @@ async def get_limits(user_id: str):
 
 @router.put("/{user_id}/limits")
 async def update_limits(user_id: str, payload: UserLimitsUpdateRequest):
+    payload.updated_by = require_actor(payload.updated_by, "updated_by")
     existing = await service.get_user(user_id.upper())
     if existing is None:
         return JSONResponse(status_code=404, content=err("NOT_FOUND", f"User '{user_id}' tidak ditemukan"))

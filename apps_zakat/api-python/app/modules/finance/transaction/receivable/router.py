@@ -4,6 +4,7 @@ from __future__ import annotations
 from fastapi import APIRouter, HTTPException, Query
 from fastapi.responses import JSONResponse
 
+from app.shared.actor import require_actor
 from app.shared.db import get_pool
 from app.shared.response import err, ok
 from app.shared.scope import ScopeBranch
@@ -35,7 +36,7 @@ async def _submit_receivable(
 ) -> dict:
     from app.modules.finance.monitoring.authorization import service as otorisasi_svc
 
-    user_id = (payload.inputer_id or '').strip() or 'SYSTEM'
+    user_id = require_actor(payload.inputer_id, 'inputer_id')
     branch_code = (payload.branch_code or '').strip() or '001'
 
     async with get_pool().acquire() as db:
