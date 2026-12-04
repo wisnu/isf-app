@@ -25,6 +25,11 @@ function hasMenu(key: string | undefined): boolean {
   return auth.hasMenu(key as MenuKey)
 }
 
+function canSee(item: NavItem): boolean {
+  if (item.branch_access === 'all' && auth.user?.branch_access !== 'all') return false
+  return hasMenu(item.menu_key)
+}
+
 function visibleItems(items: (NavItem | NavSection)[]): (NavItem | NavSection)[] {
   const out: (NavItem | NavSection)[] = []
   let pendingSection: NavSection | null = null
@@ -32,7 +37,7 @@ function visibleItems(items: (NavItem | NavSection)[]): (NavItem | NavSection)[]
     if ('section' in item) {
       pendingSection = item
     } else {
-      if (hasMenu(item.menu_key)) {
+      if (canSee(item)) {
         if (pendingSection) { out.push(pendingSection); pendingSection = null }
         out.push(item)
       }

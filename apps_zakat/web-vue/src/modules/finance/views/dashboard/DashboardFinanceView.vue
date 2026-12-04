@@ -2,6 +2,8 @@
 import { Info } from 'lucide-vue-next'
 import { computed, onMounted, shallowRef, watch } from 'vue'
 import PeriodFilter from '@/shared/components/PeriodFilter.vue'
+import DashboardBranchFilter from '@/modules/finance/components/widgets/DashboardBranchFilter.vue'
+import { useDashboardBranch } from '@/modules/finance/composables/useDashboardBranch'
 import BudgetProgress from '@/modules/finance/components/widgets/BudgetProgressWidget.vue'
 import KpiCard from '@/modules/finance/components/widgets/KpiCardWidget.vue'
 import RekeningList from '@/modules/finance/components/widgets/RekeningListWidget.vue'
@@ -17,6 +19,7 @@ interface KpiCardData {
 
 interface KpisBundle {
   period: string
+  branch?: string
   kpis: {
     collection: KpiCardData
     distribution: KpiCardData
@@ -61,23 +64,24 @@ interface RekeningBundle {
 
 const bulan = shallowRef(new Date().getMonth() + 1)
 const tahun = shallowRef(new Date().getFullYear())
+const { branch, branchQuery } = useDashboardBranch()
 
 // Per-chart fetchers — masing-masing independen.
 const kpisQ = useFetch<KpisBundle>(() =>
   api.get<KpisBundle>(
-    `/api/finance/dashboard/finance/kpis?month=${bulan.value}&year=${tahun.value}`,
+    `/api/finance/dashboard/finance/kpis?month=${bulan.value}&year=${tahun.value}${branchQuery()}`,
   ),
 )
 const trendQ = useFetch<TrendBundle>(() =>
   api.get<TrendBundle>(
-    `/api/finance/dashboard/finance/trend?month=${bulan.value}&year=${tahun.value}`,
+    `/api/finance/dashboard/finance/trend?month=${bulan.value}&year=${tahun.value}${branchQuery()}`,
   ),
 )
 const budgetQ = useFetch<AnggaranBundle>(() =>
-  api.get<AnggaranBundle>(`/api/finance/dashboard/finance/budget?year=${tahun.value}`),
+  api.get<AnggaranBundle>(`/api/finance/dashboard/finance/budget?year=${tahun.value}${branchQuery()}`),
 )
 const accountQ = useFetch<RekeningBundle>(() =>
-  api.get<RekeningBundle>('/api/finance/dashboard/finance/account'),
+  api.get<RekeningBundle>(`/api/finance/dashboard/finance/account?${branchQuery().slice(1)}`),
 )
 
 const isPeriodEmpty = computed(
@@ -98,7 +102,7 @@ function loadAll() {
 }
 
 onMounted(loadAll)
-watch([bulan, tahun], loadAll)
+watch([bulan, tahun, branch], loadAll)
 </script>
 
 <template>
@@ -113,9 +117,13 @@ watch([bulan, tahun], loadAll)
               ? `Periode ${kpisQ.data.value.period}`
               : `Periode ${tahun}-${String(bulan).padStart(2, '0')}`
           }}
+          <template v-if="kpisQ.data.value?.branch"> · Cabang {{ kpisQ.data.value.branch }}</template>
         </p>
       </div>
-      <PeriodFilter v-model:bulan="bulan" v-model:tahun="tahun" />
+      <div class="flex flex-wrap items-center gap-4">
+        <DashboardBranchFilter v-model="branch" />
+        <PeriodFilter v-model:bulan="bulan" v-model:tahun="tahun" />
+      </div>
     </div>
 
     <!-- Info Banner saat periode dipilih belum memiliki transaksi -->
@@ -153,7 +161,7 @@ watch([bulan, tahun], loadAll)
         label="Saldo Kas/Bank"
         :amount="kpisQ.data.value?.kpis.balance.total ?? 0"
         :show-delta="false"
-        subtitle="Total saldo rekening aktif"
+        subtitle="Total saldo rekening aktif cabang"
         :loading="kpisQ.loading.value"
         :error="!!kpisQ.error.value"
         :error-message="kpisQ.error.value ?? undefined"

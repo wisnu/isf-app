@@ -188,7 +188,8 @@ async def branches(request: Request, _gate: str = Depends(_ANY_DASHBOARD)):
         status_code=200,
         content={
             "data": {
-                "branches": [
+                # Kunci `data` = kontrak shared/components/BranchSelect.vue.
+                "data": [
                     {"branch_code": r["branch_code"], "branch_name": r.get("branch_name")}
                     for r in rows
                 ],

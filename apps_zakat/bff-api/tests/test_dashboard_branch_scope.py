@@ -156,7 +156,7 @@ def test_branches_single_only_primary():
                new=AsyncMock(return_value=_BRANCHES)):
         c = _full_client(_DASH, _SINGLE)
         data = c.get(f"{B}/branches").json()["data"]
-    assert [b["branch_code"] for b in data["branches"]] == ["001"]
+    assert [b["branch_code"] for b in data["data"]] == ["001"]
     assert data["default_branch"] == "001" and data["branch_access"] == "single"
 
 
@@ -165,7 +165,7 @@ def test_branches_all_access_lists_all():
                new=AsyncMock(return_value=_BRANCHES)):
         c = _full_client(_DASH, _ALL)
         data = c.get(f"{B}/branches").json()["data"]
-    assert [b["branch_code"] for b in data["branches"]] == ["001", "002"]
+    assert [b["branch_code"] for b in data["data"]] == ["001", "002"]
     assert data["default_branch"] == "001" and data["branch_access"] == "all"
 
 
