@@ -1,0 +1,167 @@
+# Plan: Security Hardening Lanjutan
+**Dibuat**: 2026-12-04
+**Analisis**: [`analysis.md`](analysis.md) (ID temuan `S1`–`S16` merujuk ke sana)
+**Target**: portal zakat dulu, lalu wakaf
+**Status**: Fase 0 tersisa deploy prod; Fase 1–6 belum mulai
+
+## Cara melanjutkan
+
+1. Kerjakan per fase. Setiap item punya **kriteria selesai**; centang `[x]` hanya bila kriteria terpenuhi
+   dan test lulus.
+2. Paralel aman: satu agent per fase/layer di git worktree terpisah
+   (`git worktree add ../isf-app-wt/<nama> -b fix/<nama> dev`), lalu merge ke `dev` setelah test.
+3. Setelah tiap fase: jalankan test (lihat §Verifikasi), bandingkan dengan baseline, tulis commit hash di
+   kolom item.
+4. Commit: `[SECURITY] fix(<scope>): ...` (lihat Commit Convention di CLAUDE.md).
+
+**Baseline test (2026-12-03, `dev` @ `78626ec`)**
+- api-python zakat: 100 lulus, 23 gagal (test lama: `test_branch`, `test_budget`, `test_dashboard`, `test_histori_transaksi`)
+- BFF zakat: 80 lulus, 12 gagal, 1 error (test lama dengan path usang)
+- BFF wakaf `test_security_fixes.py`: 21 lulus
+
+---
+
+## Fase 0 — Perbaikan kritis (selesai di dev)
+
+- [x] Approve atomik, maker ≠ checker, limit fail-closed, sweeper PROCESSING — `2336d10`
+- [x] Extractor nominal `zis_multi_bank_upload` — `78626ec`
+- [x] `require_menu` per aksi + session-injected identity/branch + dashboard gating + open redirect — `603a899`
+- [x] Wakaf: build web-vue, path BFF ↔ api-python, hardening BFF — `c1b5e82`
+- [x] Port dev api-python/report-api bind `127.0.0.1` — `603a899`
+- [x] Backfill `role_menu_permission` di `isf_auth_zakat` & `isf_auth_wakaf` **dev**
+- [ ] **Deploy prod**: jalankan `infra/db/migrations/seed/backfill-role-menu-actions.sql` ke `isf_auth_zakat`
+      dan `isf_auth_wakaf` prod **sebelum** BFF baru jalan.
+      *Selesai bila*: jumlah row `tambah/edit/hapus/detail` = jumlah row `view`; endpoint tulis tidak 403.
+- [ ] **Uji manual**: approve batch upload penghimpunan di UI berakhir `A`, bukan `F`.
+- [ ] **Uji manual**: smoke test approve/reject/bulk approve/sweeper terhadap DB dev (approve dua tab
+      bersamaan → satu sukses, satu 409).
+- [ ] Review keputusan: menu key admin ber-suffix aksi (`appadmin.roles.create`, dll.) kini juga butuh aksi
+      turunan method. Pertahankan atau sederhanakan ke key induk + aksi.
+
+---
+
+## Fase 1 — Session & login (BFF) · S2, S4, S12
+
+Scope: `apps_{zakat,wakaf}/bff-api/app/`
+
+- [ ] **S2a** Set `max_age` session (usul 8 jam) di `SessionMiddleware` (`app/main.py`), dikonfigurasi via env.
+      *Selesai bila*: cookie punya `Max-Age`; test memverifikasi.
+- [ ] **S2b** Idle timeout: simpan `last_seen` di session, tolak (401) bila idle > N menit (usul 30), perbarui per request.
+- [ ] **S2c** Roles dibaca ulang dari auth DB per request (lewat cache singkat ≤ 60 dtk), bukan dari cookie,
+      sehingga pencabutan role/branch berlaku tanpa logout. Termasuk `branch_access` & `primary_branch`.
+      *Selesai bila*: test mencabut role di DB → request berikutnya (setelah TTL) 403.
+- [ ] **S2d** Session versioning: kolom/nilai `session_version` per user di `isf_auth.users`; naik saat
+      password diubah, role diubah, atau admin klik "force logout"; session dengan versi lama → 401.
+      (Butuh migrasi `infra/db/migrations/` — koordinasikan dengan `nuwis-db-migrator`.)
+- [ ] **S4** Rate limit login: maksimal 5 gagal per username + IP per 15 menit → 429 dengan pesan Indonesia;
+      catat `login_rate_limited` di audit. Penyimpanan: tabel `isf_auth` atau in-memory per proses (pilih
+      dan tulis alasannya). Berlaku juga untuk callback Google.
+- [ ] **S12** Hapus/mask email dari payload audit login Google.
+- [ ] Wakaf: `session.clear()` di login password (`apps_wakaf/bff-api/app/modules/core/auth.py`).
+
+## Fase 2 — Scoping branch untuk route `/{id}` · S1, S16
+
+Scope: `apps_zakat/bff-api/` + `apps_zakat/api-python/` (urut: api-python dulu, lalu BFF)
+
+- [ ] Inventaris semua route `/{id}` BFF (GET/PUT/PATCH/DELETE + POST `.../{id}/...`) beserta tabel target
+      dan kolom branch-nya; simpan sebagai tabel di file ini atau `scoping-inventory.md`.
+- [ ] api-python: setiap endpoint by-id menerima `branch_code` (opsional = all) dan menambahkan
+      `AND <kolom_branch> = $n` pada SELECT/UPDATE/DELETE; data cabang lain → 404 (jangan bocorkan keberadaan).
+      Mulai dari `finance/transaction/*`, lalu `distribution/*`, `fundraising/donors`, `generalaffair/document`.
+- [ ] BFF: semua route `/{id}` meneruskan branch hasil `session_ctx.resolve_branch` (single → `primary_branch`,
+      all → kosong). Gunakan satu dependency bersama, bukan salinan `_resolve_branch`.
+- [ ] **S16** Ganti default `'001'` hard-coded untuk user all-access dengan `primary_branch` session atau
+      pilihan eksplisit dari request.
+- [ ] Hapus salinan `_resolve_branch` / `_session` yang tidak dipakai lagi.
+      *Selesai bila*: test E2E user single-branch (`RAIS`, branch 001) mengakses ID milik cabang lain →
+      404 di semua modul; `testing/e2e-branch-scoping.sh` dibuat.
+
+## Fase 3 — Otorisasi lanjutan (api-python) · S3, S14, S15
+
+Scope: `apps_zakat/api-python/app/modules/finance/monitoring/authorization/`, `.../transaction/_shared/`
+
+- [ ] **S3** Tolak approver yang sudah menyetujui level sebelumnya pada submission yang sama
+      (cek `otorisasi.approval_log`). *Selesai bila*: test multi-level user sama → 403.
+- [ ] **S14** Kolom idempotency `dispatched_at` (atau `dispatch_key`) di `otorisasi.submission`, ditulis oleh
+      dispatcher dalam transaksi yang sama dengan posting; sweeper hanya me-reset bila kolom kosong.
+      (Migrasi `infra/db/migrations/otorisasi/`.)
+- [ ] **S15** Sweeper untuk `transaction.batchupload.authstatus='Q'` lebih tua dari N menit → `'F'` + pesan.
+- [ ] Perbarui `tests/otorisasi/*` ke path modul baru (`app.modules.finance.monitoring.authorization`)
+      agar bisa di-collect lagi.
+
+## Fase 4 — Upload & beban server · S5, S6
+
+- [ ] **S5** Batas ukuran upload (usul 10 MB, konfigurasi env) di BFF sebelum `file.read()`: baca bertahap,
+      tolak 413 bila melebihi. Validasi ekstensi/MIME (`.xlsx`, `.xls`, `.csv` sesuai endpoint).
+      Terapkan di zakat & wakaf.
+- [ ] **S6** Bungkus pembuatan/parse workbook dengan `await asyncio.to_thread(...)` di report-api
+      (`reports/service.py`, `distribution/service.py`) dan parse upload api-python (`hc_zis/parse.py`,
+      `_shared/parse.py`, `zis_multi_bank/parse.py`).
+      *Selesai bila*: dua export 50 ribu baris bersamaan tidak menghambat `/health`.
+- [ ] BFF: stream response xlsx (`StreamingResponse`) alih-alih memuat penuh ke memori.
+
+## Fase 5 — Autentikasi antar-service & error handling · S7, S8, S9
+
+- [ ] **S7** Shared secret header (`X-Internal-Token`, dari env, wajib di prod) dikirim BFF ke api-python &
+      report-api; middleware di kedua service menolak (401) tanpa token yang valid (kecuali `/health`).
+      Hapus fallback `'SYSTEM'` untuk `user_id` di jalur tulis → 400 bila tidak ada.
+- [ ] **S8** Exception handler global di api-python, report-api, BFF: log detail di server (dengan
+      `request_id`), kirim pesan generik ke client. Ganti 157 `str(e)`. Tambah handler
+      `RequestValidationError` → `VALIDATION_ERROR` dengan envelope standar.
+- [ ] Satukan kode error: `MENU_DENIED` vs `MENU_FORBIDDEN`, `BRANCH_DENIED` (sesuai CLAUDE.md);
+      `meta.request_id` = `X-Request-ID`.
+- [ ] **S9** `sslmode` dari env (default `prefer`, prod sesuai lokasi DB) alih-alih memaksa `disable`.
+- [ ] Tambahkan logging terstruktur minimal (error + audit) di api-python (saat ini 0 log statement).
+
+## Fase 6 — Hardening rendah · S10, S11, S13
+
+- [ ] **S11** `docs_url=None, redoc_url=None, openapi_url=None` bila `APP_ENV=production` (BFF, api-python, report-api).
+- [ ] **S10** CSRF: tolak request mutasi tanpa header `X-Requested-With`/custom header yang dikirim
+      `shared/api/client.ts`, atau token double-submit. Batasi `allow_methods`/`allow_headers` ke yang dipakai.
+- [ ] **S13** Invalidasi cache menu lintas worker (TTL lebih pendek atau versi di DB).
+
+---
+
+## Lanjutan non-keamanan (backlog, dari analysis.md §4)
+
+- [ ] Transaksi DB untuk tulis multi-tabel: `budget/service.py`, `distribution/realization/service.py`,
+      `realization_memo`, `petty_cash`, `bank`, `parameter`, `appadmin/branch`.
+- [ ] Perbaiki path tanpa `/api` di `bff-api/.../distribution/mustahiq.py` (update/delete/status).
+- [ ] Wakaf: port modul appadmin branch/user/role ke api-python wakaf.
+- [ ] FE: helper tanggal lokal (ganti 55 `toISOString().slice`), page size 25 + opsi 25 di `TablePagination`,
+      link rusak `UploadCollectionView.vue:281`, route berbahasa Indonesia.
+- [ ] Perbarui `.claude/skills/nuwis-skill-bff-proxy.md` (dan salinan di `docs/nuwis-agents/claude/skills/`)
+      ke aturan `require_menu(menu_key, action)` + `session_ctx`.
+- [ ] Bersihkan test usang (BFF 12 + 1, api-python 23, wakaf) atau tandai `xfail` dengan alasan.
+- [ ] Hapus kode mati: `finance/zakat|waqf/*`, `apps_*/api-go`, `apps_wakaf/bff-api/app/routers/*`.
+
+---
+
+## Verifikasi
+
+Kredensial hanya dibaca runtime dari `infra/.env` (jangan ditulis ke file/log). Bila proses belum punya
+grup `docker` aktif, jalankan perintah dengan `sg docker -c "<perintah>"`.
+
+```bash
+# api-python zakat (pakai container dev yang berjalan)
+docker exec isf-zakat-api-python python -m pytest -q --ignore=tests/otorisasi --ignore=tests/test_identity.py
+
+# BFF zakat — butuh DB test; jalankan di container sekali pakai
+bash -c 'set -a && source infra/.env && set +a && BASE="${ISF_AUTH_DATABASE_URL_ZAKAT/host.containers.internal/localhost}" && \
+  docker run --rm --network host \
+    -e ISF_AUTH_TEST_DATABASE_URL="${BASE%/*}/isf_auth_test_zakat" -e PG_ADMIN_DATABASE_URL="${BASE%/*}/postgres" \
+    -v "$PWD/apps_zakat/bff-api:/app" -w /app isf-zakat-bff-api:dev python -m pytest -q'
+
+# BFF wakaf (tanpa DB)
+docker run --rm --network none -v "$PWD/apps_wakaf/bff-api:/app" -w /app isf-zakat-bff-api:dev \
+  python -m pytest -q tests/test_security_fixes.py
+
+# web-vue type-check
+docker exec isf-zakat-web-vue npx vue-tsc --noEmit
+```
+
+## Log progres
+
+| Tanggal | Fase/Item | Commit | Catatan |
+|---|---|---|---|
+| 2026-12-03 | Fase 0 | `2336d10`, `603a899`, `c1b5e82`, `78626ec` | Merge ke `dev`, test sama dengan baseline |
