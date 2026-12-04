@@ -6,6 +6,7 @@ from typing import Optional
 from app.modules.finance.budget.schema import (
     BudgetCodeSearchRow,
     BudgetDetailResponse,
+    BudgetEditRequest,
     BudgetImportRow,
     BudgetImportRequest,
     BudgetItemRow,
@@ -534,17 +535,41 @@ async def edit_budget(
     item_name: str,
     amount: Decimal,
     user_id: str,
+    *,
+    branch_code: str | None = None,
 ) -> dict:
-    """Edit budget (via otorisasi submission)."""
+    """Edit anggaran tahunan (dispatcher otorisasi `budget_update`, TRANS037).
+
+    `branch_code` terisi → budget WAJIB milik cabang tsb (cabang submission), selain itu
+    ValueError (tidak ada yang ditulis). Kode budget baru tidak boleh bentrok dengan budget
+    lain di periode + pemilik + cabang yang sama."""
     async with transaction() as conn:
-        # Get current budget to find itemid
-        budget_row = await fetch_one(
-            "SELECT itemid FROM transaction.budget WHERE budgetid = $1",
+        sql, params = add_branch_filter(
+            "SELECT itemid, periodid, ownerid, branchcode FROM transaction.budget "
+            "WHERE budgetid = $1 AND budgettype = 'Y'",
+            [budget_id],
+            "branchcode",
+            branch_code,
+        )
+        budget_row = await fetch_one(sql + " FOR UPDATE", *params, conn=conn)
+        if not budget_row:
+            raise ValueError(f"Budget {budget_id} not found")
+
+        dup = await fetch_one(
+            """
+            SELECT COUNT(*) AS c FROM transaction.budget
+            WHERE budgettype = 'Y' AND periodid = $1 AND ownerid = $2
+              AND branchcode = $3 AND LOWER(budgetcode) = LOWER($4) AND budgetid <> $5
+            """,
+            budget_row.get("periodid"),
+            budget_row.get("ownerid"),
+            budget_row.get("branchcode") or branch_code or "",
+            budget_code,
             budget_id,
             conn=conn,
         )
-        if not budget_row:
-            raise ValueError(f"Budget {budget_id} not found")
+        if dup and int(dup.get("c", 0)) > 0:
+            raise ValueError(f"Budget code '{budget_code}' already exists for this owner/period/branch")
 
         item_id = budget_row["itemid"]
 
@@ -963,6 +988,200 @@ async def import_from_payload(payload: dict, user_id: str, branch_code: str) -> 
         detail = "; ".join(f"baris {e['row']}: {e['error']}" for e in result["errors"][:5])
         raise ValueError(f"Import anggaran dibatalkan ({len(result['errors'])} baris gagal): {detail}")
     return None
+
+
+# ── Anggaran tunggal: buat (TRANS038) & edit (TRANS037) lewat otorisasi ────────
+# Tidak ada endpoint tulis langsung: submit → submission otorisasi (PENDING) →
+# dispatcher `create_from_payload` / `update_from_payload` setelah disetujui supervisor.
+# Dispatcher memvalidasi ULANG seluruh payload (payload submission bisa diubah lewat
+# revisi submission REJECTED / save-and-submit generik) dan menegakkan cabang submission.
+
+CREATE_ENTITY_TYPE = "budget"
+UPDATE_ENTITY_TYPE = "budget_update"
+
+
+def _field_errors(budget_code: str, item_group: str, item_name: str, amount: Decimal | None) -> list[str]:
+    """Aturan wajib-isi + panjang kolom SAMA dengan import (parse.COLUMNS)."""
+    row = PreviewRow(
+        row_number=1, owner_code="-", item_group=item_group or "",
+        item_name=item_name or "", budget_code=budget_code or "", amount=amount,
+    )
+    validate_rows([row])
+    if amount is None or amount <= 0:
+        row.errors.append("Nilai Anggaran harus lebih dari 0")
+    return row.errors
+
+
+async def _owner_is_detail(owner_id: int) -> bool:
+    row = await fetch_one(
+        "SELECT 1 AS ok FROM transaction.budgetowner WHERE ownerid = $1 AND is_detail = 'T'",
+        owner_id,
+    )
+    return row is not None
+
+
+async def _budget_code_taken(
+    period_id: int, owner_id: int, branch_code: str, budget_code: str, exclude_id: int | None = None
+) -> bool:
+    sql = (
+        "SELECT COUNT(*) AS c FROM transaction.budget WHERE budgettype = 'Y' AND periodid = $1 "
+        "AND ownerid = $2 AND branchcode = $3 AND LOWER(budgetcode) = LOWER($4)"
+    )
+    params: list = [period_id, owner_id, branch_code, budget_code]
+    if exclude_id is not None:
+        params.append(exclude_id)
+        sql += f" AND budgetid <> ${len(params)}"
+    row = await fetch_one(sql, *params)
+    return int((row or {}).get("c") or 0) > 0
+
+
+async def _validate_new(data: BudgetNewRequest, branch_code: str) -> tuple[BudgetNewRequest, int]:
+    """Normalisasi + validasi anggaran baru. Return (data ter-trim, period_value). ValueError bila tidak valid."""
+    data = data.model_copy(update={
+        "budget_code": data.budget_code.strip(),
+        "item_group": data.item_group.strip(),
+        "item_name": data.item_name.strip(),
+    })
+    errors = _field_errors(data.budget_code, data.item_group, data.item_name, data.amount)
+    if errors:
+        raise ValueError("; ".join(errors))
+    if not branch_code:
+        raise ValueError("Cabang wajib diisi")
+    period_value, period_err = await _validate_period(data.period_id)
+    if period_err:
+        raise ValueError(period_err)
+    if not await _owner_is_detail(data.owner_id):
+        raise ValueError("Pemilik anggaran tidak ditemukan atau bukan pemilik level detail")
+    if await _budget_code_taken(data.period_id, data.owner_id, branch_code, data.budget_code):
+        raise ValueError(f"Kode Budget '{data.budget_code}' sudah ada di tahun anggaran ini")
+    return data, int(period_value or 0)
+
+
+async def _load_budget(budget_id: int, scope_branch: str | None) -> dict | None:
+    sql, params = add_branch_filter(
+        """
+        SELECT b.budgetid, b.periodid, b.ownerid, b.branchcode, b.budgetcode, b.amount,
+               bi.budgetitemdescription AS item_name, bp.budgetitemdescription AS item_group
+        FROM transaction.budget b
+        LEFT JOIN transaction.budgetitem bi ON bi.itemid = b.itemid
+        LEFT JOIN transaction.budgetitem bp ON bp.itemid = bi.parentitemid
+        WHERE b.budgetid = $1 AND b.budgettype = 'Y'
+        """,
+        [budget_id],
+        "b.branchcode",
+        scope_branch,
+    )
+    return await fetch_one(sql, *params)
+
+
+async def submit_create(data: BudgetNewRequest, branch_code: str, user_id: str) -> dict:
+    """Validasi lalu buat submission otorisasi `budget` (TRANS038). Tidak menulis anggaran."""
+    data, period_value = await _validate_new(data, branch_code)
+    from app.modules.finance.monitoring.authorization import service as authorization_service
+
+    payload = {
+        "owner_id": data.owner_id,
+        "period_id": data.period_id,
+        "period_value": period_value,
+        "budget_code": data.budget_code,
+        "item_group": data.item_group,
+        "item_name": data.item_name,
+        "amount": str(data.amount),
+    }
+    return await authorization_service.save_and_submit(
+        entity_type=CREATE_ENTITY_TYPE,
+        module="keuangan",
+        payload=payload,
+        user_id=user_id,
+        branch_code=branch_code,
+    )
+
+
+async def submit_update(
+    budget_id: int, data: BudgetEditRequest, user_id: str, scope_branch: str | None
+) -> dict | None:
+    """Validasi lalu buat submission otorisasi `budget_update` (TRANS037).
+
+    None → budget tidak ada / di luar scope cabang (router → 404). Cabang submission =
+    cabang budget (bukan input client), sehingga supervisor cabang itu yang mengotorisasi."""
+    current = await _load_budget(budget_id, scope_branch)
+    if not current:
+        return None
+    budget_code = data.budget_code.strip()
+    item_group = data.item_group.strip()
+    item_name = data.item_name.strip()
+    errors = _field_errors(budget_code, item_group, item_name, data.amount)
+    if errors:
+        raise ValueError("; ".join(errors))
+    branch_code = current.get("branchcode") or ""
+    if await _budget_code_taken(
+        int(current["periodid"]), int(current["ownerid"]), branch_code, budget_code, exclude_id=budget_id
+    ):
+        raise ValueError(f"Kode Budget '{budget_code}' sudah ada di tahun anggaran ini")
+
+    from app.modules.finance.monitoring.authorization import service as authorization_service
+
+    payload = {
+        "budget_id": budget_id,
+        "owner_id": int(current["ownerid"]),
+        "period_id": int(current["periodid"]),
+        "budget_code": budget_code,
+        "item_group": item_group,
+        "item_name": item_name,
+        "amount": str(data.amount),
+        "previous": {
+            "budget_code": current.get("budgetcode"),
+            "item_group": current.get("item_group"),
+            "item_name": current.get("item_name"),
+            "amount": str(current.get("amount")) if current.get("amount") is not None else None,
+        },
+    }
+    return await authorization_service.save_and_submit(
+        entity_type=UPDATE_ENTITY_TYPE,
+        module="keuangan",
+        payload=payload,
+        user_id=user_id,
+        branch_code=branch_code,
+    )
+
+
+async def create_from_payload(payload: dict, user_id: str, branch_code: str) -> int:
+    """Dispatcher otorisasi `budget`: validasi ulang lalu `create_budget` (atomik).
+
+    Idempoten: dispatch ulang setelah anggaran tercatat ditolak oleh cek duplikat kode
+    budget (periode + pemilik + cabang) → tidak ada posting ganda."""
+    data = BudgetNewRequest.model_validate({
+        k: payload.get(k)
+        for k in ("owner_id", "period_id", "budget_code", "item_group", "item_name", "amount")
+    })
+    data, _ = await _validate_new(data, branch_code)
+    result = await create_budget(data, branch_code, user_id)
+    return int(result["budget_id"])
+
+
+async def update_from_payload(payload: dict, user_id: str, branch_code: str) -> int:
+    """Dispatcher otorisasi `budget_update`: budget WAJIB milik cabang submission.
+
+    Idempoten: menulis nilai yang sama berulang kali menghasilkan state yang sama."""
+    raw_id = payload.get("budget_id")
+    if raw_id is None:
+        raise ValueError("Payload edit anggaran tanpa budget_id")
+    budget_id = int(raw_id)
+    if not branch_code:
+        raise ValueError("Submission edit anggaran tanpa cabang")
+    data = BudgetEditRequest.model_validate({
+        k: payload.get(k) for k in ("budget_code", "item_group", "item_name", "amount")
+    })
+    budget_code = data.budget_code.strip()
+    item_group = data.item_group.strip()
+    item_name = data.item_name.strip()
+    errors = _field_errors(budget_code, item_group, item_name, data.amount)
+    if errors:
+        raise ValueError("; ".join(errors))
+    await edit_budget(
+        budget_id, budget_code, item_group, item_name, data.amount, user_id, branch_code=branch_code,
+    )
+    return budget_id
 
 
 # ── Transactions (Realisasi) ───────────────────────────────────────────────────

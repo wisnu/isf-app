@@ -122,54 +122,51 @@ async def get_budget_detail(budget_id: int, scope_branch: ScopeBranch = None):
     return ok(data.model_dump())
 
 
-# ── Create ────────────────────────────────────────────────────────────────────
+# ── Create / Edit (maker-checker) ─────────────────────────────────────────────
+# Tidak ada endpoint tulis langsung: anggaran baru (TRANS038) & edit (TRANS037) menjadi
+# submission otorisasi `budget` / `budget_update`; data ditulis dispatcher setelah approve.
 
-@router.post("")
-async def create_budget(
+
+def _submit_error(e: Exception) -> JSONResponse:
+    if isinstance(e, HTTPException):
+        return JSONResponse(status_code=e.status_code, content=err("ERROR", str(e.detail)))
+    return JSONResponse(status_code=422, content=err("VALIDATION_ERROR", safe_error(e)))
+
+
+@router.post("/submit")
+async def submit_create_budget(
     payload: BudgetNewRequest,
     branch_code: str = Query(...),
     user_id: str = Query(...),
 ):
+    """Validasi lalu buat submission otorisasi `budget` (PENDING)."""
     if not await ping():
-        return JSONResponse(
-            status_code=503,
-            content=err("DB_UNAVAILABLE", "Database connection not ready"),
-        )
+        return JSONResponse(status_code=503, content=err("DB_UNAVAILABLE", "Database connection not ready"))
     try:
-        result = await service.create_budget(payload, branch_code, user_id)
-        return ok(result)
-    except ValueError as e:
-        raise HTTPException(status_code=409, detail=safe_error(e))
+        result = await service.submit_create(payload, branch_code, user_id)
+    except (ValueError, HTTPException) as e:
+        return _submit_error(e)
+    return ok({**result, "entity_type": service.CREATE_ENTITY_TYPE})
 
 
-# ── Edit ───────────────────────────────────────────────────────────────────────
-
-@router.put("/{budget_id}")
-async def edit_budget(
+@router.post("/{budget_id}/submit-edit")
+async def submit_edit_budget(
     budget_id: int,
     payload: BudgetEditRequest,
     user_id: str = Query(...),
     scope_branch: ScopeBranch = None,
 ):
+    """Validasi lalu buat submission otorisasi `budget_update` (PENDING).
+    Budget di luar scope cabang → 404; cabang submission = cabang budget."""
     if not await ping():
-        return JSONResponse(
-            status_code=503,
-            content=err("DB_UNAVAILABLE", "Database connection not ready"),
-        )
-    if scope_branch and not await service.budget_in_scope(budget_id, scope_branch):
-        return _not_found()
+        return JSONResponse(status_code=503, content=err("DB_UNAVAILABLE", "Database connection not ready"))
     try:
-        result = await service.edit_budget(
-            budget_id,
-            payload.budget_code,
-            payload.item_group,
-            payload.item_name,
-            payload.amount,
-            user_id,
-        )
-        return ok(result)
-    except ValueError as e:
-        raise HTTPException(status_code=404, detail=safe_error(e))
+        result = await service.submit_update(budget_id, payload, user_id, scope_branch)
+    except (ValueError, HTTPException) as e:
+        return _submit_error(e)
+    if result is None:
+        return _not_found()
+    return ok({**result, "entity_type": service.UPDATE_ENTITY_TYPE})
 
 
 # ── Delete ────────────────────────────────────────────────────────────────────

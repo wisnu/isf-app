@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeft } from 'lucide-vue-next'
+import { ArrowLeft, CheckCircle2 } from 'lucide-vue-next'
 import { onMounted, ref, shallowRef, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
@@ -10,6 +10,8 @@ import { useToast } from '@/shared/composables/useToast'
 interface BudgetOwner { owner_id: string; owner_name: string }
 interface Period { period_id: number; period_value: number }
 interface SelectOption { value: string; label: string }
+/** Hasil save-and-submit otorisasi (entity `budget`). */
+interface SubmitResponse { submission_id: number; status: string; entity_type?: string }
 
 const router = useRouter()
 const toast = useToast()
@@ -26,6 +28,15 @@ const itemGroup = shallowRef('')
 const itemName = shallowRef('')
 const amount = shallowRef(0)
 const saving = shallowRef(false)
+const submission = ref<(SubmitResponse & { budget_code: string }) | null>(null)
+
+function resetForm() {
+  budgetCode.value = ''
+  itemGroup.value = ''
+  itemName.value = ''
+  amount.value = 0
+  submission.value = null
+}
 
 async function loadOwners() {
   ownersLoading.value = true
@@ -66,7 +77,8 @@ async function submit() {
 
   saving.value = true
   try {
-    await api.post('/api/finance/budget/', {
+    // Anggaran baru lewat otorisasi (TRANS038): data tercatat setelah disetujui supervisor.
+    const res = await api.post<SubmitResponse>('/api/finance/budget/', {
       owner_id: Number(selectedOwner.value),
       period_id: Number(selectedPeriod.value),
       budget_code: budgetCode.value.trim(),
@@ -74,10 +86,10 @@ async function submit() {
       item_name: itemName.value.trim(),
       amount: amount.value,
     })
-    toast.success('Anggaran baru berhasil disimpan. Silahkan diotorisasi.')
-    void router.push({ name: 'finance-budget-revise' })
+    submission.value = { ...res, budget_code: budgetCode.value.trim() }
+    toast.success(`Anggaran baru diajukan (submission #${res.submission_id}). Silakan diotorisasi.`)
   } catch (e) {
-    toast.error(e instanceof ApiError ? e.message : 'Gagal menyimpan anggaran')
+    toast.error(e instanceof ApiError ? e.message : 'Gagal mengajukan anggaran')
   } finally {
     saving.value = false
   }
@@ -100,8 +112,45 @@ onMounted(loadOwners)
       <span class="text-xs text-slate-400">Tambah item anggaran baru untuk diotorisasi</span>
     </div>
 
+    <!-- Sudah diajukan → menunggu otorisasi -->
+    <div
+      v-if="submission"
+      class="max-w-2xl rounded-lg border border-emerald-200 bg-emerald-50 p-4 space-y-3"
+    >
+      <div class="flex items-center gap-2 text-sm font-semibold text-emerald-800">
+        <CheckCircle2 class="h-5 w-5 text-emerald-600" />
+        Anggaran baru berhasil diajukan ke antrian otorisasi
+      </div>
+      <p class="text-xs text-emerald-700">
+        Submission ID: <span class="font-mono font-bold">#{{ submission.submission_id }}</span> ·
+        Status: <span class="font-semibold">{{ submission.status }}</span> ·
+        Kode Budget <span class="font-mono font-semibold">{{ submission.budget_code }}</span>.
+        Anggaran tercatat setelah disetujui supervisor.
+      </p>
+      <div class="flex flex-wrap gap-2">
+        <button
+          class="rounded bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
+          @click="router.push({ name: 'finance-monitoring-authorization' })"
+        >
+          Lihat Otorisasi
+        </button>
+        <button
+          class="rounded border border-emerald-300 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
+          @click="resetForm"
+        >
+          Tambah Anggaran Lain
+        </button>
+        <button
+          class="rounded border border-slate-300 px-3 py-1.5 text-xs text-slate-600 hover:bg-slate-50"
+          @click="router.push({ name: 'finance-budget-revise' })"
+        >
+          Kembali ke Revisi Anggaran
+        </button>
+      </div>
+    </div>
+
     <!-- Form card -->
-    <div class="rounded-lg border border-slate-200 bg-white dark:bg-zinc-900 overflow-hidden max-w-2xl">
+    <div v-if="!submission" class="rounded-lg border border-slate-200 bg-white dark:bg-zinc-900 overflow-hidden max-w-2xl">
       <!-- Card header bar -->
       <div class="flex items-center justify-between bg-slate-800 px-4 py-2">
         <h2 class="font-bold text-xs tracking-widest text-white uppercase">Tambah Anggaran</h2>
@@ -198,7 +247,7 @@ onMounted(loadOwners)
             :disabled="saving"
             @click="submit"
           >
-            {{ saving ? 'Menyimpan...' : 'Simpan Anggaran' }}
+            {{ saving ? 'Mengajukan...' : 'Ajukan Anggaran' }}
           </button>
         </div>
       </div>

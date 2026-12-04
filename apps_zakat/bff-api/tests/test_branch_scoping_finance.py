@@ -80,7 +80,8 @@ BY_ID = [
      "/api/finance/inquiry/transaction-history/transactions/5/repost"),
     ("GET", f"{B}/budget/5", None, "/api/finance/budget/5"),
     ("GET", f"{B}/budget/5/transactions", None, "/api/finance/budget/5/transactions"),
-    ("PUT", f"{B}/budget/5", {"amount": 1}, "/save-and-submit/5"),
+    # Edit anggaran → submission otorisasi `budget_update` (bukan save-and-submit/{budget_id}).
+    ("PUT", f"{B}/budget/5", {"amount": 1}, "/api/finance/budget/5/submit-edit"),
     ("DELETE", f"{B}/budget/5", None, "/api/finance/budget/5"),
     ("PUT", f"{B}/budget/parameter/items/5", {"item_code": "I"}, "/api/finance/budget/parameter/items/5"),
     ("DELETE", f"{B}/budget/parameter/items/5", None, "/api/finance/budget/parameter/items/5"),

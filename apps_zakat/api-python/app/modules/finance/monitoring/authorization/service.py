@@ -58,6 +58,9 @@ def _register_defaults() -> None:
     # Import anggaran dari Excel (TRANS036) — all-or-nothing via budget.import_budgets
     from app.modules.finance.budget import service as budget_service
     register_dispatcher('budget_import', budget_service.import_from_payload)
+    # Anggaran tunggal: buat (TRANS038) & edit (TRANS037) — validasi ulang + cabang submission
+    register_dispatcher('budget', budget_service.create_from_payload)
+    register_dispatcher('budget_update', budget_service.update_from_payload)
     # coa, kas dispatcher ditambahkan saat modul master tersedia
 
 
@@ -362,6 +365,9 @@ ENTITY_AMOUNT_EXTRACTOR: dict[str, Callable[[dict], float | None]] = {
     'zis_multi_bank_upload': lambda p: _sum_items_amount({'items': p.get('rows')}),
     # Import anggaran: Σ rows[*].amount (jangan percaya total_amount)
     'budget_import': lambda p: _sum_items_amount({'items': p.get('rows')}),
+    # Anggaran tunggal (buat / edit): nilai anggaran (baru) di payload['amount']
+    'budget':        _top_level_amount,
+    'budget_update': _top_level_amount,
 }
 
 

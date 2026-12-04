@@ -157,7 +157,8 @@ BY_ID = [
      {'user_id': 'U1', 'branch_code': '001', 'is_spv': True}),
     ('GET', '/api/finance/budget/5', None),
     ('GET', '/api/finance/budget/5/transactions', None),
-    ('PUT', '/api/finance/budget/5?user_id=U1',
+    # Edit anggaran = submission otorisasi `budget_update` (branch `fix/budget-single`).
+    ('POST', '/api/finance/budget/5/submit-edit?user_id=U1',
      {'budget_code': 'B', 'item_group': 'G', 'item_name': 'N', 'amount': '10'}),
     ('DELETE', '/api/finance/budget/5', None),
     ('PUT', '/api/finance/budget/parameter/items/5', {'item_code': 'I', 'item_description': 'D'}),
