@@ -14,6 +14,7 @@ from app.modules.finance.budget.schema import (
 
 from app.shared.db import ping
 from app.shared.response import err, ok
+from app.shared.errors import safe_error
 from app.shared.scope import ScopeBranch
 
 
@@ -135,7 +136,7 @@ async def create_budget(
         result = await service.create_budget(payload, branch_code, user_id)
         return ok(result)
     except ValueError as e:
-        raise HTTPException(status_code=409, detail=str(e))
+        raise HTTPException(status_code=409, detail=safe_error(e))
 
 
 # ── Edit ───────────────────────────────────────────────────────────────────────
@@ -165,7 +166,7 @@ async def edit_budget(
         )
         return ok(result)
     except ValueError as e:
-        raise HTTPException(status_code=404, detail=str(e))
+        raise HTTPException(status_code=404, detail=safe_error(e))
 
 
 # ── Delete ────────────────────────────────────────────────────────────────────
@@ -279,7 +280,7 @@ async def update_parameter_item(
         result = await service.update_master_item(item_id, payload)
         return ok(result)
     except ValueError as e:
-        raise HTTPException(status_code=404, detail=str(e))
+        raise HTTPException(status_code=404, detail=safe_error(e))
 
 
 @router.delete("/parameter/items/{item_id}")
@@ -292,7 +293,7 @@ async def delete_parameter_item(item_id: int, scope_branch: ScopeBranch = None):
         await service.delete_master_item(item_id)
         return ok({"item_id": item_id, "deleted": True})
     except ValueError as e:
-        raise HTTPException(status_code=409, detail=str(e))
+        raise HTTPException(status_code=409, detail=safe_error(e))
 
 
 # ── Parameter: BudgetPeriod master ────────────────────────────────────────────
@@ -313,7 +314,7 @@ async def create_parameter_period(year: int = Query(...)):
         result = await service.create_master_period(year)
         return ok(result)
     except ValueError as e:
-        raise HTTPException(status_code=409, detail=str(e))
+        raise HTTPException(status_code=409, detail=safe_error(e))
 
 
 # ── Search ────────────────────────────────────────────────────────────────────

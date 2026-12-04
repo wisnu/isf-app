@@ -13,6 +13,7 @@ from app.modules.distribution.parameter.work_sector.service import (
 )
 from app.shared.db import ping
 from app.shared.response import err, ok
+from app.shared.errors import safe_error
 
 router = APIRouter(prefix='/distribution/parameter/work-sector', tags=['distribution-parameter'])
 
@@ -47,9 +48,9 @@ async def create_work_sector_endpoint(body: CreateUpdateWorkSectorBody):
         work_sector_id = await create_work_sector(body)
         return ok({'work_sector_id': work_sector_id})
     except ValueError as e:
-        return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', str(e)))
+        return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', safe_error(e)))
     except Exception as e:
-        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', str(e)))
+        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', safe_error(e)))
 
 
 @router.put('/{work_sector_id}')
@@ -60,9 +61,9 @@ async def update_work_sector_endpoint(work_sector_id: int, body: CreateUpdateWor
         await update_work_sector(work_sector_id, body)
         return ok({'work_sector_id': work_sector_id})
     except ValueError as e:
-        return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', str(e)))
+        return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', safe_error(e)))
     except Exception as e:
-        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', str(e)))
+        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', safe_error(e)))
 
 
 @router.delete('/{work_sector_id}')
@@ -73,6 +74,6 @@ async def delete_work_sector_endpoint(work_sector_id: int):
         await delete_work_sector(work_sector_id)
         return ok({'work_sector_id': work_sector_id})
     except ValueError as e:
-        return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', str(e)))
+        return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', safe_error(e)))
     except Exception as e:
-        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', str(e)))
+        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', safe_error(e)))

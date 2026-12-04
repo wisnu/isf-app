@@ -78,7 +78,10 @@ from app.modules.generalaffair.document.router import router as ga_document_rout
 
 # ── Shared ────────────────────────────────────────────────────────────────────
 from app.shared.db import close_pool, init_isf_auth_pool, init_pool, ping
+from app.shared.errors import install_error_handling, safe_error, setup_logging
 from app.shared.response import err, ok
+
+setup_logging()
 
 
 @asynccontextmanager
@@ -111,6 +114,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="isf-app api-python", version="0.2.0", lifespan=lifespan)
+install_error_handling(app)  # S8: request_id + 422 VALIDATION_ERROR + 500 generik
 
 
 @app.exception_handler(HTTPException)
@@ -120,12 +124,7 @@ async def http_exception_handler(request: Request, exc: HTTPException) -> JSONRe
 
 @app.exception_handler(ValueError)
 async def value_error_handler(request: Request, exc: ValueError) -> JSONResponse:
-    return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', str(exc)))
-
-
-@app.exception_handler(Exception)
-async def generic_error_handler(request: Request, exc: Exception) -> JSONResponse:
-    return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', 'Internal server error'))
+    return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', safe_error(exc)))
 
 
 @app.get("/health")

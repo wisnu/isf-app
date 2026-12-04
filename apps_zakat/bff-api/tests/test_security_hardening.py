@@ -180,7 +180,7 @@ def test_view_only_role_cannot_write():
     for m in ("post", "put", "patch", "delete"):
         r = getattr(c, m)("/r")
         assert r.status_code == 403, m
-        assert r.json()["error"]["code"] == "MENU_FORBIDDEN"
+        assert r.json()["error"]["code"] == "MENU_DENIED"
     # POST read-only dengan action eksplisit 'view' tetap lolos
     assert c.post("/preview").status_code == 200
 

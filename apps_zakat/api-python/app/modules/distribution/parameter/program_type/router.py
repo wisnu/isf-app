@@ -14,6 +14,7 @@ from app.modules.distribution.parameter.program_type.service import (
 )
 from app.shared.db import ping
 from app.shared.response import err, ok
+from app.shared.errors import safe_error
 
 router = APIRouter(prefix='/distribution/parameter/program-type', tags=['distribution-parameter'])
 
@@ -56,9 +57,9 @@ async def create_program_type_endpoint(body: CreateUpdateProgramTypeBody):
         program_type_id = await create_program_type(body)
         return ok({'program_type_id': program_type_id})
     except ValueError as e:
-        return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', str(e)))
+        return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', safe_error(e)))
     except Exception as e:
-        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', str(e)))
+        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', safe_error(e)))
 
 
 @router.put('/{program_type_id}')
@@ -69,9 +70,9 @@ async def update_program_type_endpoint(program_type_id: int, body: CreateUpdateP
         await update_program_type(program_type_id, body)
         return ok({'program_type_id': program_type_id})
     except ValueError as e:
-        return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', str(e)))
+        return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', safe_error(e)))
     except Exception as e:
-        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', str(e)))
+        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', safe_error(e)))
 
 
 @router.delete('/{program_type_id}')
@@ -82,6 +83,6 @@ async def delete_program_type_endpoint(program_type_id: int):
         await delete_program_type(program_type_id)
         return ok({'program_type_id': program_type_id})
     except ValueError as e:
-        return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', str(e)))
+        return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', safe_error(e)))
     except Exception as e:
-        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', str(e)))
+        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', safe_error(e)))

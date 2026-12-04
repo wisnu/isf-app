@@ -10,7 +10,7 @@ def test_coa_accounts_denied_when_menu_not_in_session(client, mock_identity):
     client.post("/api/auth/login", json={"username": "finance.a", "password": "finance123"})
     response = client.get("/api/coa/accounts")
     assert response.status_code == 403
-    assert response.json()["error"]["code"] == "MENU_FORBIDDEN"
+    assert response.json()["error"]["code"] == "MENU_DENIED"
 
 
 def test_coa_accounts_xlsx_denied_when_menu_not_in_session(client, mock_identity):
@@ -18,7 +18,7 @@ def test_coa_accounts_xlsx_denied_when_menu_not_in_session(client, mock_identity
     client.post("/api/auth/login", json={"username": "finance.a", "password": "finance123"})
     response = client.get("/api/coa/accounts.xlsx")
     assert response.status_code == 403
-    assert response.json()["error"]["code"] == "MENU_FORBIDDEN"
+    assert response.json()["error"]["code"] == "MENU_DENIED"
 
 
 def test_coa_accounts_requires_auth(client):

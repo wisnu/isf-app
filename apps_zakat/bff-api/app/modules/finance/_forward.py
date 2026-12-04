@@ -17,6 +17,7 @@ from fastapi.responses import JSONResponse
 
 from app.services.session_ctx import branch_scope
 from app.shared.config import settings
+from app.shared.request_id import forward_headers
 
 
 def scoped_params(request: Request, **params: Any) -> dict:
@@ -37,6 +38,7 @@ async def forward_scoped(
     query = scoped_params(request, **(params or {}))
     async with httpx.AsyncClient(timeout=timeout) as client:
         resp = await client.request(
-            method, f"{settings.api_python_base_url}{path}", json=json, params=query
+            method, f"{settings.api_python_base_url}{path}", json=json, params=query,
+            headers=forward_headers(),
         )
     return JSONResponse(status_code=resp.status_code, content=resp.json())

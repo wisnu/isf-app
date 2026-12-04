@@ -13,6 +13,7 @@ from app.modules.fundraising.donation_confirm_service import (
 )
 from app.shared.db import ping
 from app.shared.response import err, ok
+from app.shared.errors import safe_error
 from app.modules.distribution.scope_guard import (
     TRANSACTION,
     TRANSACTION_ITEM,
@@ -62,9 +63,9 @@ async def list_donation_transactions(
             "pagination": result.pagination.model_dump(),
         })
     except ValueError as e:
-        return JSONResponse(status_code=400, content=err("VALIDATION_ERROR", str(e)))
+        return JSONResponse(status_code=400, content=err("VALIDATION_ERROR", safe_error(e)))
     except Exception as e:
-        return JSONResponse(status_code=500, content=err("INTERNAL_ERROR", str(e)))
+        return JSONResponse(status_code=500, content=err("INTERNAL_ERROR", safe_error(e)))
 
 
 # ── Delete Transaction ────────────────────────────────────────────────────────
@@ -95,7 +96,7 @@ async def delete_donation_transaction(
     except HTTPException as e:
         return JSONResponse(status_code=e.status_code, content=err("HTTP_ERROR", e.detail))
     except Exception as e:
-        return JSONResponse(status_code=500, content=err("INTERNAL_ERROR", str(e)))
+        return JSONResponse(status_code=500, content=err("INTERNAL_ERROR", safe_error(e)))
 
 
 # ── Update Donor ──────────────────────────────────────────────────────────────
@@ -121,7 +122,7 @@ async def update_donation_donor(
     except HTTPException as e:
         return JSONResponse(status_code=e.status_code, content=err("HTTP_ERROR", e.detail))
     except Exception as e:
-        return JSONResponse(status_code=500, content=err("INTERNAL_ERROR", str(e)))
+        return JSONResponse(status_code=500, content=err("INTERNAL_ERROR", safe_error(e)))
 
 
 # ── Post Journal (Placeholder) ────────────────────────────────────────────────
@@ -142,7 +143,7 @@ async def post_donation_journal(transaction_id: int, scope_branch: ScopeBranch =
             content=err("NOT_IMPLEMENTED", "Fitur post_journal belum diimplementasi"),
         )
     except Exception as e:
-        return JSONResponse(status_code=500, content=err("INTERNAL_ERROR", str(e)))
+        return JSONResponse(status_code=500, content=err("INTERNAL_ERROR", safe_error(e)))
 
 
 # ── Receipt (Placeholder) ─────────────────────────────────────────────────────
@@ -163,4 +164,4 @@ async def get_donation_receipt(transaction_id: int, scope_branch: ScopeBranch = 
             content=err("NOT_IMPLEMENTED", "Fitur receipt belum diimplementasi"),
         )
     except Exception as e:
-        return JSONResponse(status_code=500, content=err("INTERNAL_ERROR", str(e)))
+        return JSONResponse(status_code=500, content=err("INTERNAL_ERROR", safe_error(e)))

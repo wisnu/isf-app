@@ -10,6 +10,7 @@ from app.modules.appadmin.role.schema import (
     RoleUpdateRequest,
 )
 from app.shared.response import err, ok
+from app.shared.errors import safe_error
 
 router = APIRouter(prefix="/roles", tags=["roles"])
 
@@ -34,7 +35,7 @@ async def create_role(payload: RoleCreateRequest):
         result = await service.create_role(payload)
         return ok(result.model_dump())
     except ValueError as e:
-        return JSONResponse(status_code=409, content=err("DUPLICATE_ROLE", str(e)))
+        return JSONResponse(status_code=409, content=err("DUPLICATE_ROLE", safe_error(e)))
 
 
 @router.get("/{role_id}")

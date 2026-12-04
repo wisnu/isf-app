@@ -3,6 +3,7 @@ from fastapi.responses import JSONResponse, Response, StreamingResponse
 from starlette.background import BackgroundTask
 
 from app.shared.config import settings
+from app.shared.request_id import forward_headers
 from app.shared.response import err
 
 XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
@@ -12,7 +13,7 @@ _EXPORT_TIMEOUT = 60.0
 async def get_api_python(path: str, params: dict | None = None) -> httpx.Response:
     url = f"{settings.api_python_base_url}{path}"
     async with httpx.AsyncClient(timeout=10.0) as client:
-        return await client.get(url, params=params)
+        return await client.get(url, params=params, headers=forward_headers())
 
 
 async def get_report_api(path: str, params: dict | None = None) -> httpx.Response:
@@ -20,7 +21,7 @@ async def get_report_api(path: str, params: dict | None = None) -> httpx.Respons
     karena query agregasi/reporting lebih berat dari CRUD."""
     url = f"{settings.report_api_base_url}{path}"
     async with httpx.AsyncClient(timeout=15.0) as client:
-        return await client.get(url, params=params)
+        return await client.get(url, params=params, headers=forward_headers())
 
 
 async def stream_report_api(path: str, params: dict | None = None) -> httpx.Response:
@@ -28,7 +29,7 @@ async def stream_report_api(path: str, params: dict | None = None) -> httpx.Resp
     generate file. Caller meneruskan content + headers (Content-Type/Disposition)."""
     url = f"{settings.report_api_base_url}{path}"
     async with httpx.AsyncClient(timeout=60.0) as client:
-        return await client.get(url, params=params)
+        return await client.get(url, params=params, headers=forward_headers())
 
 
 async def stream_report_export(
@@ -46,7 +47,7 @@ async def stream_report_export(
     url = f"{settings.report_api_base_url}{path}"
     client = httpx.AsyncClient(timeout=_EXPORT_TIMEOUT)
     try:
-        upstream = await client.send(client.build_request("GET", url, params=params), stream=True)
+        upstream = await client.send(client.build_request("GET", url, params=params, headers=forward_headers()), stream=True)
     except BaseException:
         await client.aclose()
         raise
@@ -95,14 +96,16 @@ async def post_api_python(
     jangan disusun manual ke `path`."""
     url = f"{settings.api_python_base_url}{path}"
     async with httpx.AsyncClient(timeout=10.0) as client:
-        return await client.request(method, url, json=json_body, params=params)
+        return await client.request(
+            method, url, json=json_body, params=params, headers=forward_headers()
+        )
 
 
 async def stream_api_python(path: str, params: dict | None = None) -> httpx.Response:
     """GET biner ke api-python (mis. export .xlsx). Timeout lebih longgar untuk generate file."""
     url = f"{settings.api_python_base_url}{path}"
     async with httpx.AsyncClient(timeout=60.0) as client:
-        return await client.get(url, params=params)
+        return await client.get(url, params=params, headers=forward_headers())
 
 
 async def post_multipart_api_python(
@@ -122,4 +125,6 @@ async def post_multipart_api_python(
     url = f"{settings.api_python_base_url}{path}"
     files = {file_field: (filename, file_content, content_type)}
     async with httpx.AsyncClient(timeout=30.0) as client:
-        return await client.post(url, data=data, files=files, params=params)
+        return await client.post(
+            url, data=data, files=files, params=params, headers=forward_headers()
+        )

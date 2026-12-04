@@ -18,6 +18,7 @@ from app.modules.distribution.realization.service import (
 )
 from app.shared.db import ping
 from app.shared.response import err, ok
+from app.shared.errors import safe_error
 from app.modules.distribution.scope_guard import (
     REALIZATION,
     REALIZATION_MEMO,
@@ -97,9 +98,9 @@ def _make_routes(router: APIRouter, realization_type: str) -> None:
             realization_id = await create_realization(realization_type=realization_type, body=body)
             return ok({'realization_id': realization_id})
         except ValueError as e:
-            return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', str(e)))
+            return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', safe_error(e)))
         except Exception as e:
-            return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', str(e)))
+            return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', safe_error(e)))
 
     @router.put('/{realization_id}')
     async def _update(realization_id: int, body: UpdateRealizationBody, scope_branch: ScopeBranch = None):
@@ -111,9 +112,9 @@ def _make_routes(router: APIRouter, realization_type: str) -> None:
             await update_realization(realization_id=realization_id, realization_type=realization_type, body=body)
             return ok({'realization_id': realization_id})
         except ValueError as e:
-            return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', str(e)))
+            return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', safe_error(e)))
         except Exception as e:
-            return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', str(e)))
+            return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', safe_error(e)))
 
     @router.delete('/{realization_id}')
     async def _delete(realization_id: int, scope_branch: ScopeBranch = None):
@@ -125,9 +126,9 @@ def _make_routes(router: APIRouter, realization_type: str) -> None:
             await delete_realization(realization_id=realization_id, realization_type=realization_type)
             return ok({'realization_id': realization_id})
         except ValueError as e:
-            return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', str(e)))
+            return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', safe_error(e)))
         except Exception as e:
-            return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', str(e)))
+            return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', safe_error(e)))
 
 
 _make_routes(regular_router, _REGULAR_TYPE)

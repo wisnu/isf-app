@@ -93,6 +93,7 @@ from app.services.auth_providers.password import PasswordProvider
 from app.services.auth_seed import seed_defaults
 from app.shared import db as auth_pool
 from app.shared.config import Settings, settings as default_settings
+from app.shared.errors import install_error_handling
 from app.shared.request_id import RequestIDMiddleware
 from app.shared.response import ok
 
@@ -140,6 +141,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app = FastAPI(title="isf-app bff-api", version="0.2.0", lifespan=lifespan)
 
     register_exception_handlers(app)
+    # S8: 422 VALIDATION_ERROR + 500 generik (middleware request_id dipasang di bawah).
+    install_error_handling(app, request_id_middleware=False)
 
     app.add_middleware(RequestIDMiddleware)
     app.add_middleware(

@@ -14,6 +14,7 @@ from app.shared.db import (
     ping,
     ping_dwh,
 )
+from app.shared.errors import install_error_handling
 from app.shared.response import ok
 
 
@@ -27,6 +28,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="isf-app report-api", version="0.2.0", lifespan=lifespan)
+install_error_handling(app)  # S8: request_id + 422 VALIDATION_ERROR + 500 generik
 
 
 @app.get("/health")

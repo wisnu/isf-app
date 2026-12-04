@@ -14,6 +14,7 @@ from app.modules.appadmin.user.schema import (
     UserUpdateRequest,
 )
 from app.shared.response import err, ok
+from app.shared.errors import safe_error
 
 router = APIRouter(prefix="/users", tags=["users"])
 
@@ -41,7 +42,7 @@ async def create_user(payload: UserCreateRequest):
         result = await service.create_user(payload)
         return ok(result.model_dump())
     except ValueError as e:
-        return JSONResponse(status_code=409, content=err("DUPLICATE_USER", str(e)))
+        return JSONResponse(status_code=409, content=err("DUPLICATE_USER", safe_error(e)))
 
 
 @router.get("/{user_id}")

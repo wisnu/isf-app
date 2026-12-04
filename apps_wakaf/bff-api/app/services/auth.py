@@ -277,7 +277,7 @@ def require_menu(menu_key: str, action: str | None = None):
 
     Returns dependency yang:
       - 401 kalau user tidak login (delegate ke current_user_id_or_401)
-      - 403 MENU_FORBIDDEN kalau menu_key + action tidak ada di cache/DB menus
+      - 403 MENU_DENIED kalau menu_key + action tidak ada di cache/DB menus
         for session roles (audit_log: menu_denied)
       - else return user_id
     """
@@ -306,7 +306,7 @@ def require_menu(menu_key: str, action: str | None = None):
                 )
             raise AppHTTPError(
                 status_code=403,
-                content=err("MENU_FORBIDDEN", f"Menu '{menu_key}' tidak diizinkan"),
+                content=err("MENU_DENIED", f"Menu '{menu_key}' tidak diizinkan"),
             )
         return user_id
 

@@ -19,6 +19,7 @@ from app.modules.distribution.proposal.service import (
 )
 from app.shared.db import ping
 from app.shared.response import err, ok
+from app.shared.errors import safe_error
 from app.modules.distribution.scope_guard import (
     PROPOSAL,
     in_scope,
@@ -60,7 +61,7 @@ async def get_total_by_mustahiq_endpoint(mustahiq_id: int = Query(..., gt=0)):
         total = await get_total_by_mustahiq(mustahiq_id)
         return ok({'total': total})
     except Exception as e:
-        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', str(e)))
+        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', safe_error(e)))
 
 
 # ── List ──────────────────────────────────────────────────────────────────────
@@ -117,9 +118,9 @@ async def create_proposal_endpoint(body: CreateProposalBody):
         proposal_id = await create_proposal(body)
         return ok({'proposal_id': proposal_id})
     except ValueError as e:
-        return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', str(e)))
+        return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', safe_error(e)))
     except Exception as e:
-        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', str(e)))
+        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', safe_error(e)))
 
 
 # ── Update ────────────────────────────────────────────────────────────────────
@@ -134,9 +135,9 @@ async def update_proposal_endpoint(proposal_id: int, body: UpdateProposalBody, s
         await update_proposal(proposal_id, body)
         return ok({'proposal_id': proposal_id})
     except ValueError as e:
-        return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', str(e)))
+        return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', safe_error(e)))
     except Exception as e:
-        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', str(e)))
+        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', safe_error(e)))
 
 
 # ── Delete ────────────────────────────────────────────────────────────────────
@@ -151,6 +152,6 @@ async def delete_proposal_endpoint(proposal_id: int, scope_branch: ScopeBranch =
         await delete_proposal(proposal_id)
         return ok({'proposal_id': proposal_id})
     except ValueError as e:
-        return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', str(e)))
+        return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', safe_error(e)))
     except Exception as e:
-        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', str(e)))
+        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', safe_error(e)))

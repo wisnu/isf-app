@@ -4,6 +4,7 @@ from fastapi import APIRouter, File, Query, UploadFile
 from fastapi.responses import JSONResponse, Response
 
 from app.shared.response import err, ok
+from app.shared.errors import safe_error
 from app.shared.scope import ScopeBranch
 
 from . import service
@@ -44,9 +45,9 @@ async def parse_upload(file: UploadFile = File(...)):
         res = await service.parse_upload(filename, data)
         return ok(res.model_dump())
     except ValueError as exc:
-        return JSONResponse(status_code=400, content=err('PARSE_ERROR', str(exc)))
+        return JSONResponse(status_code=400, content=err('PARSE_ERROR', safe_error(exc)))
     except Exception as exc:
-        return JSONResponse(status_code=500, content=err('SERVER_ERROR', str(exc)))
+        return JSONResponse(status_code=500, content=err('SERVER_ERROR', safe_error(exc)))
 
 
 @router.post('/submit')
@@ -64,7 +65,7 @@ async def submit_upload(
             'entity_type': 'zis_multi_bank_upload',
         })
     except ValueError as exc:
-        return JSONResponse(status_code=400, content=err('SUBMIT_ERROR', str(exc)))
+        return JSONResponse(status_code=400, content=err('SUBMIT_ERROR', safe_error(exc)))
 
 
 @router.get('/batches')
@@ -122,6 +123,6 @@ async def delete_batch(
             'entity_type': 'zis_multi_bank_delete',
         })
     except LookupError as exc:
-        return JSONResponse(status_code=404, content=err('NOT_FOUND', str(exc)))
+        return JSONResponse(status_code=404, content=err('NOT_FOUND', safe_error(exc)))
     except ValueError as exc:
-        return JSONResponse(status_code=409, content=err('DELETE_CONFLICT', str(exc)))
+        return JSONResponse(status_code=409, content=err('DELETE_CONFLICT', safe_error(exc)))

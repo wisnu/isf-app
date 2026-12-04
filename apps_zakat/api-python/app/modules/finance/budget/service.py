@@ -26,6 +26,7 @@ from app.modules.finance.budget.schema import (
 )
 from app.shared.db import execute, fetch_all, fetch_one
 from app.shared.scope import add_branch_filter
+from app.shared.errors import safe_error
 
 
 # ── Lookups ───────────────────────────────────────────────────────────────────
@@ -724,7 +725,7 @@ async def import_budgets(
             errors.append(
                 {
                     "row": row.row_number,
-                    "error": str(e),
+                    "error": safe_error(e),
                 }
             )
 

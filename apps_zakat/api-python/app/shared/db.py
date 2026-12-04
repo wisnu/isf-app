@@ -13,15 +13,33 @@ _pool: asyncpg.Pool | None = None
 _isf_auth_pool: asyncpg.Pool | None = None
 
 
+# ── S9: sslmode dari env ─────────────────────────────────────────────────────
+# Jangan paksa `sslmode=disable`. `DB_SSLMODE` (default `prefer`: coba TLS, jatuh
+# ke non-TLS bila server tidak mendukung — dev lokal tetap jalan). Prod set
+# `require`/`verify-full` sesuai lokasi DB. sslmode yang sudah ada di DSN menang.
+DEFAULT_SSLMODE = "prefer"
+_VALID_SSLMODES = {"disable", "allow", "prefer", "require", "verify-ca", "verify-full"}
+
+
+def with_sslmode(dsn: str) -> str:
+    """Tambahkan `sslmode=<DB_SSLMODE>` ke DSN bila belum ada."""
+    query = dsn.split("?", 1)[1] if "?" in dsn else ""
+    if any(part.split("=", 1)[0] == "sslmode" for part in query.split("&")):
+        return dsn
+    mode = (os.getenv("DB_SSLMODE") or DEFAULT_SSLMODE).strip().lower()
+    if mode not in _VALID_SSLMODES:
+        raise RuntimeError(f"DB_SSLMODE tidak valid: {mode!r}")
+    sep = "&" if "?" in dsn else "?"
+    return f"{dsn}{sep}sslmode={mode}"
+
+
 async def init_pool() -> asyncpg.Pool | None:
     """Create pool from DATABASE_URL env. Returns None if unset."""
     global _pool
     dsn = os.getenv("DATABASE_URL", "").strip()
     if not dsn:
         return None
-    if "sslmode" not in dsn:
-        sep = "&" if "?" in dsn else "?"
-        dsn = f"{dsn}{sep}sslmode=disable"
+    dsn = with_sslmode(dsn)
     last_exc: Exception | None = None
     for attempt in range(10):
         try:
@@ -86,9 +104,7 @@ async def init_isf_auth_pool() -> asyncpg.Pool | None:
     dsn = os.getenv("ISF_AUTH_DATABASE_URL", "").strip()
     if not dsn:
         return None
-    if "sslmode" not in dsn:
-        sep = "&" if "?" in dsn else "?"
-        dsn = f"{dsn}{sep}sslmode=disable"
+    dsn = with_sslmode(dsn)
     last_exc: Exception | None = None
     for attempt in range(10):
         try:

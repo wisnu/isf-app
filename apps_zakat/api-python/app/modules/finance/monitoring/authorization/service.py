@@ -4,6 +4,7 @@ import logging
 from typing import Callable
 from fastapi import HTTPException
 from . import repo
+from app.shared.errors import safe_error
 
 logger = logging.getLogger(__name__)
 
@@ -217,7 +218,7 @@ async def execute_dispatch(
             branch_code=branch_code,
         )
     except Exception as exc:  # noqa: BLE001
-        await repo.revert_processing(submission_id, 'PENDING', str(exc)[:500])
+        await repo.revert_processing(submission_id, 'PENDING', safe_error(exc)[:500])
         return
     await _finalize_after_dispatch(submission_id, result_entity_id)
 
