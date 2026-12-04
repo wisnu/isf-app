@@ -7,6 +7,7 @@ import Button from '@/shared/components/Button.vue'
 import DateField from '@/shared/components/DateField.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
 import Input from '@/shared/components/Input.vue'
+import Select from '@/shared/components/Select.vue'
 import { api, ApiError } from '@/shared/api/client'
 import { dmy } from '@/shared/utils/date'
 import { useToast } from '@/shared/composables/useToast'
@@ -214,13 +215,14 @@ async function save() {
             <div v-else>
               <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Cari Donatur</label>
               <div class="relative">
-                <input
+                <Input
                   v-model="donorSearch"
+                  aria-label="Cari donatur"
                   placeholder="Ketik nama atau no. donatur..."
-                  class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 pr-8"
+                  class="pr-8"
                   @input="searchDonors"
                 />
-                <Search class="absolute right-2 top-1.5 w-4 h-4 text-subtle" />
+                <Search aria-hidden="true" class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-subtle" />
                 <div v-if="donorOptions.length" class="absolute z-20 mt-1 w-full rounded border border-border bg-surface shadow-lg max-h-48 overflow-y-auto">
                   <button
                     v-for="d in donorOptions"
@@ -331,15 +333,16 @@ async function save() {
                   <td class="px-3 py-2 text-secondary truncate max-w-[140px]" :title="t.account_name">{{ t.account_name }}</td>
                   <td class="px-3 py-2 text-right tabular-nums font-semibold">{{ fmtRp(t.amount) }}</td>
                   <td class="px-3 py-2">
-                    <select
-                      :value="t.zakah_object"
-                      class="rounded border border-border px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500"
-                      @change="updateTransactionZakahObject(t, ($event.target as HTMLSelectElement).value)"
+                    <Select
+                      size="sm"
+                      aria-label="Objek zakat"
+                      :model-value="t.zakah_object"
+                      @update:model-value="(v) => updateTransactionZakahObject(t, String(v))"
                     >
                       <option v-for="zo in zakatObjects" :key="zo.code" :value="zo.code">
                         {{ zo.id }}. {{ zo.name }}
                       </option>
-                    </select>
+                    </Select>
                   </td>
                 </tr>
               </tbody>
