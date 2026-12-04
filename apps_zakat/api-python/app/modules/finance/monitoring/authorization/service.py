@@ -365,6 +365,25 @@ def _sum_items_amount(payload: dict) -> float | None:
     return total
 
 
+def _sum_zis_multi_bank_products(payload: dict) -> float | None:
+    """Σ semua field produk (PRODUCT_COLUMN_MAP) di rows[*]. Fail-closed (None) bila
+    tidak ada baris / ada nilai negatif, NaN, inf, atau non-numerik."""
+    from app.modules.finance.upload.zis_multi_bank.schema import row_products_total
+
+    rows = payload.get('rows')
+    if not isinstance(rows, list) or not rows:
+        return None
+    total = 0.0
+    for r in rows:
+        if not isinstance(r, dict):
+            return None
+        sub = row_products_total(r)
+        if sub is None:
+            return None
+        total += sub
+    return total
+
+
 def _top_level_amount(payload: dict) -> float | None:
     """payload['amount'] (uang muka, piutang). None jika tidak ada / tak valid."""
     raw = payload.get('amount')
@@ -389,7 +408,9 @@ ENTITY_AMOUNT_EXTRACTOR: dict[str, Callable[[dict], float | None]] = {
     'uang_muka':    _top_level_amount,
     'piutang':      _top_level_amount,
     # Upload ZIS Multi Bank: hitung ulang dari rows[*].amount (jangan percaya total_amount)
-    'zis_multi_bank_upload': lambda p: _sum_items_amount({'items': p.get('rows')}),
+    # H2: total = Σ field produk per baris (sama dengan yang diposting dispatcher),
+    # BUKAN rows[*].amount dari client.
+    'zis_multi_bank_upload': lambda p: _sum_zis_multi_bank_products(p),
     # Import anggaran: Σ rows[*].amount (jangan percaya total_amount)
     'budget_import': lambda p: _sum_items_amount({'items': p.get('rows')}),
     # Anggaran tunggal (buat / edit): nilai anggaran (baru) di payload['amount']
