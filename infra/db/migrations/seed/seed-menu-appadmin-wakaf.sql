@@ -32,11 +32,13 @@ ON CONFLICT (menu_key) DO UPDATE SET
   sort_order  = EXCLUDED.sort_order,
   status      = EXCLUDED.status;
 
--- Grant ADM: semua aksi (pola sama dengan backfill-role-menu-actions.sql).
+-- Grant ADM + SPVADM (keputusan 2026-12-04): semua aksi (pola sama dengan
+-- backfill-role-menu-actions.sql). `appadmin.users` disertakan agar SPVADM bisa membuka List User.
 INSERT INTO isf_auth.role_menu_permission (role_id, menu_key, action, updated_by)
-SELECT 'ADM', m.menu_key, a.action, 'seed-appadmin-wakaf'
-FROM (VALUES
-  ('appadmin.users.create'), ('appadmin.users.edit'),
+SELECT r.role_id, m.menu_key, a.action, 'seed-appadmin-wakaf'
+FROM (VALUES ('ADM'), ('SPVADM')) AS r(role_id)
+CROSS JOIN (VALUES
+  ('appadmin.users'), ('appadmin.users.create'), ('appadmin.users.edit'),
   ('appadmin.roles'), ('appadmin.roles.create'), ('appadmin.roles.edit'),
   ('appadmin.branch.list'), ('appadmin.branch.create'), ('appadmin.branch.edit'), ('appadmin.branch.detail')
 ) AS m(menu_key)
