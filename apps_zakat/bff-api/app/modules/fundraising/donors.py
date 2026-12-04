@@ -6,6 +6,8 @@ from fastapi.responses import JSONResponse
 from app.services.auth import current_user_id_or_401, require_menu
 from app.services.session_ctx import session_json
 from app.services.proxy import get_api_python, post_api_python
+from app.services.session_ctx import branch_scope
+from app.modules.distribution.scope import scoped_path
 
 _CORP_MENU = 'fundraising.donor.corporate'
 _IND_MENU = 'fundraising.donor.individual'
@@ -24,13 +26,6 @@ lookup_router = APIRouter(
     prefix='/api/fundraising/donors',
     tags=['fundraising-donor-lookup'],
 )
-
-
-def _resolve_branch(request: Request) -> str | None:
-    access = request.session.get('branch_access', 'single')
-    if access == 'all':
-        return None
-    return request.session.get('primary_branch') or ''
 
 
 # ── Lookups ───────────────────────────────────────────────────────────────────
@@ -115,7 +110,7 @@ async def get_corporate(
     _, err_resp = await current_user_id_or_401(request)
     if err_resp:
         return err_resp
-    downstream = await get_api_python(f'/api/fundraising/donors/corporate/{donor_id}')
+    downstream = await get_api_python(f'/api/fundraising/donors/corporate/{donor_id}', params=branch_scope(request))
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -143,7 +138,7 @@ async def update_corporate(
         return err_resp
     body = await session_json(request)
     downstream = await post_api_python(
-        f'/api/fundraising/donors/corporate/{donor_id}',
+        scoped_path(request, f'/api/fundraising/donors/corporate/{donor_id}'),
         json_body=body,
         method='PUT',
     )
@@ -161,7 +156,7 @@ async def toggle_corporate_status(
         return err_resp
     body = await session_json(request)
     downstream = await post_api_python(
-        f'/api/fundraising/donors/corporate/{donor_id}/status',
+        scoped_path(request, f'/api/fundraising/donors/corporate/{donor_id}/status'),
         json_body=body,
         method='PATCH',
     )
@@ -203,7 +198,7 @@ async def get_individual(
     _, err_resp = await current_user_id_or_401(request)
     if err_resp:
         return err_resp
-    downstream = await get_api_python(f'/api/fundraising/donors/individual/{donor_id}')
+    downstream = await get_api_python(f'/api/fundraising/donors/individual/{donor_id}', params=branch_scope(request))
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -231,7 +226,7 @@ async def update_individual(
         return err_resp
     body = await session_json(request)
     downstream = await post_api_python(
-        f'/api/fundraising/donors/individual/{donor_id}',
+        scoped_path(request, f'/api/fundraising/donors/individual/{donor_id}'),
         json_body=body,
         method='PUT',
     )
@@ -249,7 +244,7 @@ async def toggle_individual_status(
         return err_resp
     body = await session_json(request)
     downstream = await post_api_python(
-        f'/api/fundraising/donors/individual/{donor_id}/status',
+        scoped_path(request, f'/api/fundraising/donors/individual/{donor_id}/status'),
         json_body=body,
         method='PATCH',
     )

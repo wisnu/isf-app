@@ -6,6 +6,8 @@ from fastapi.responses import JSONResponse
 from app.services.auth import current_user_id_or_401, require_menu
 from app.services.session_ctx import session_json
 from app.services.proxy import get_api_python, post_api_python
+from app.services.session_ctx import branch_scope
+from app.modules.distribution.scope import scoped_path
 
 regular_router = APIRouter(
     prefix='/api/distribution/realization/regular',
@@ -53,7 +55,7 @@ def _make_routes(router: APIRouter, api_prefix: str, menu_key: str) -> None:
         _, err_resp = await current_user_id_or_401(request)
         if err_resp:
             return err_resp
-        downstream = await get_api_python(f'/api/{api_prefix}/lookup/memo-detail/{memo_id}')
+        downstream = await get_api_python(f'/api/{api_prefix}/lookup/memo-detail/{memo_id}', params=branch_scope(request))
         return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
     @router.get('')
@@ -88,7 +90,7 @@ def _make_routes(router: APIRouter, api_prefix: str, menu_key: str) -> None:
         _, err_resp = await current_user_id_or_401(request)
         if err_resp:
             return err_resp
-        downstream = await get_api_python(f'/api/{api_prefix}/{realization_id}')
+        downstream = await get_api_python(f'/api/{api_prefix}/{realization_id}', params=branch_scope(request))
         return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
     @router.post('', status_code=201)
@@ -114,7 +116,7 @@ def _make_routes(router: APIRouter, api_prefix: str, menu_key: str) -> None:
             return err_resp
         body = await session_json(request)
         downstream = await post_api_python(
-            f'/api/{api_prefix}/{realization_id}',
+            scoped_path(request, f'/api/{api_prefix}/{realization_id}'),
             json_body=body,
             method='PUT',
         )
@@ -130,7 +132,7 @@ def _make_routes(router: APIRouter, api_prefix: str, menu_key: str) -> None:
         if err_resp:
             return err_resp
         downstream = await post_api_python(
-            f'/api/{api_prefix}/{realization_id}',
+            scoped_path(request, f'/api/{api_prefix}/{realization_id}'),
             json_body={},
             method='DELETE',
         )

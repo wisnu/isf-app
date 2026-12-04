@@ -134,8 +134,8 @@ async def create_partner(body: CreateUpdatePartnerBody) -> int:
                 """
                 INSERT INTO program.customer
                     (customerid, customername, addressstreet, addresskelurahan, addresskecamatan,
-                     addresscity, phonenumber, email, customertype, customerstatus)
-                VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'PT', 'A')
+                     addresscity, phonenumber, email, customertype, customerstatus, branchcode)
+                VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'PT', 'A', $9)
                 """,
                 customer_id,
                 body.name,
@@ -145,14 +145,15 @@ async def create_partner(body: CreateUpdatePartnerBody) -> int:
                 body.address_city or '',
                 body.phone_number or '',
                 body.email or '',
+                body.branch_code,
             )
             partner_id = await conn.fetchval("SELECT nextval('program.seq_partner')")
             await conn.execute(
                 """
                 INSERT INTO program.partner
                     (partnerid, customerid, partnername, partnercpname, partnercpaddress,
-                     partnercpmobilephone, partnercpemail)
-                VALUES ($1, $2, $3, $4, $5, $6, $7)
+                     partnercpmobilephone, partnercpemail, branchcode)
+                VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
                 """,
                 partner_id,
                 customer_id,
@@ -161,6 +162,7 @@ async def create_partner(body: CreateUpdatePartnerBody) -> int:
                 body.cp_address or '',
                 body.cp_mobile_phone or '',
                 body.cp_email or '',
+                body.branch_code,
             )
             return partner_id
 

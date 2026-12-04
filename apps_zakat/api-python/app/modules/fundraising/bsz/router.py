@@ -15,6 +15,12 @@ from app.modules.fundraising.bsz.service import (
 )
 from app.shared.db import ping
 from app.shared.response import err, ok
+from app.modules.distribution.scope_guard import (
+    BSZ,
+    in_scope,
+    not_found,
+)
+from app.shared.scope import ScopeBranch
 
 router = APIRouter(prefix='/fundraising/bsz', tags=['fundraising-bsz'])
 
@@ -74,9 +80,11 @@ async def list_bsz_endpoint(
 
 
 @router.get('/{bsz_id}')
-async def get_bsz(bsz_id: int):
+async def get_bsz(bsz_id: int, scope_branch: ScopeBranch = None):
     if not await ping():
         return JSONResponse(status_code=503, content=err('DB_UNAVAILABLE', 'Database not ready'))
+    if not await in_scope(BSZ, bsz_id, scope_branch):
+        return not_found('BSZ tidak ditemukan')
     try:
         detail = await get_bsz_detail(bsz_id)
         if detail is None:
@@ -100,9 +108,11 @@ async def create_bsz_endpoint(body: CreateBszBody):
 
 
 @router.delete('/{bsz_id}')
-async def delete_bsz_endpoint(bsz_id: int):
+async def delete_bsz_endpoint(bsz_id: int, scope_branch: ScopeBranch = None):
     if not await ping():
         return JSONResponse(status_code=503, content=err('DB_UNAVAILABLE', 'Database not ready'))
+    if not await in_scope(BSZ, bsz_id, scope_branch):
+        return not_found('BSZ tidak ditemukan')
     try:
         await delete_bsz(bsz_id)
         return ok({'status': 'deleted', 'bsz_id': bsz_id})

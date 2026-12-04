@@ -27,6 +27,12 @@ from app.modules.generalaffair.document.service import (
 )
 from app.shared.db import ping
 from app.shared.response import err, ok
+from app.modules.distribution.scope_guard import (
+    DOCUMENT,
+    in_scope,
+    not_found,
+)
+from app.shared.scope import ScopeBranch
 
 router = APIRouter(prefix='/generalaffair', tags=['generalaffair'])
 
@@ -121,9 +127,11 @@ async def list_incoming_endpoint(
 
 
 @router.get('/document/incoming/{doc_id}')
-async def get_incoming_endpoint(doc_id: int):
+async def get_incoming_endpoint(doc_id: int, scope_branch: ScopeBranch = None):
     if not await ping():
         return JSONResponse(status_code=503, content=err('DB_UNAVAILABLE', 'Database not ready'))
+    if not await in_scope(DOCUMENT, doc_id, scope_branch):
+        return not_found('Dokumen masuk tidak ditemukan')
     detail = await get_incoming_detail(doc_id)
     if detail is None:
         raise HTTPException(status_code=404, detail='Dokumen masuk tidak ditemukan')
@@ -144,9 +152,11 @@ async def create_incoming_endpoint(body: CreateIncomingBody):
 
 
 @router.put('/document/incoming/{doc_id}')
-async def update_incoming_endpoint(doc_id: int, body: UpdateIncomingBody):
+async def update_incoming_endpoint(doc_id: int, body: UpdateIncomingBody, scope_branch: ScopeBranch = None):
     if not await ping():
         return JSONResponse(status_code=503, content=err('DB_UNAVAILABLE', 'Database not ready'))
+    if not await in_scope(DOCUMENT, doc_id, scope_branch):
+        return not_found('Dokumen masuk tidak ditemukan')
     try:
         result = await update_incoming(doc_id, body, body.user_input)
         return ok(result)
@@ -183,9 +193,11 @@ async def list_outgoing_endpoint(
 
 
 @router.get('/document/outgoing/{doc_id}')
-async def get_outgoing_endpoint(doc_id: int):
+async def get_outgoing_endpoint(doc_id: int, scope_branch: ScopeBranch = None):
     if not await ping():
         return JSONResponse(status_code=503, content=err('DB_UNAVAILABLE', 'Database not ready'))
+    if not await in_scope(DOCUMENT, doc_id, scope_branch):
+        return not_found('Dokumen keluar tidak ditemukan')
     detail = await get_outgoing_detail(doc_id)
     if detail is None:
         raise HTTPException(status_code=404, detail='Dokumen keluar tidak ditemukan')
@@ -206,9 +218,11 @@ async def create_outgoing_endpoint(body: CreateOutgoingBody):
 
 
 @router.put('/document/outgoing/{doc_id}')
-async def update_outgoing_endpoint(doc_id: int, body: UpdateOutgoingBody):
+async def update_outgoing_endpoint(doc_id: int, body: UpdateOutgoingBody, scope_branch: ScopeBranch = None):
     if not await ping():
         return JSONResponse(status_code=503, content=err('DB_UNAVAILABLE', 'Database not ready'))
+    if not await in_scope(DOCUMENT, doc_id, scope_branch):
+        return not_found('Dokumen keluar tidak ditemukan')
     try:
         result = await update_outgoing(doc_id, body, body.user_input)
         return ok(result)

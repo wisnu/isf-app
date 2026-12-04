@@ -18,6 +18,12 @@ from app.modules.distribution.monitoring.service import (
 )
 from app.shared.db import ping
 from app.shared.response import err, ok
+from app.modules.distribution.scope_guard import (
+    VISIT,
+    in_scope,
+    not_found,
+)
+from app.shared.scope import ScopeBranch
 
 router = APIRouter(
     prefix='/distribution/monitoring-visits',
@@ -68,9 +74,11 @@ async def _list(
 
 
 @router.get('/{visit_id}')
-async def _get(visit_id: int):
+async def _get(visit_id: int, scope_branch: ScopeBranch = None):
     if not await ping():
         return JSONResponse(status_code=503, content=err('DB_UNAVAILABLE', 'Database not ready'))
+    if not await in_scope(VISIT, visit_id, scope_branch):
+        return not_found('Kunjungan monitoring tidak ditemukan')
     detail = await get_visit(visit_id)
     if detail is None:
         raise HTTPException(status_code=404, detail='Kunjungan tidak ditemukan')
@@ -91,9 +99,11 @@ async def _create(body: CreateVisitBody):
 
 
 @router.put('/{visit_id}')
-async def _update(visit_id: int, body: UpdateVisitBody):
+async def _update(visit_id: int, body: UpdateVisitBody, scope_branch: ScopeBranch = None):
     if not await ping():
         return JSONResponse(status_code=503, content=err('DB_UNAVAILABLE', 'Database not ready'))
+    if not await in_scope(VISIT, visit_id, scope_branch):
+        return not_found('Kunjungan monitoring tidak ditemukan')
     try:
         await update_visit(visit_id=visit_id, body=body)
         return ok({'visit_id': visit_id})
@@ -104,9 +114,11 @@ async def _update(visit_id: int, body: UpdateVisitBody):
 
 
 @router.delete('/{visit_id}')
-async def _delete(visit_id: int):
+async def _delete(visit_id: int, scope_branch: ScopeBranch = None):
     if not await ping():
         return JSONResponse(status_code=503, content=err('DB_UNAVAILABLE', 'Database not ready'))
+    if not await in_scope(VISIT, visit_id, scope_branch):
+        return not_found('Kunjungan monitoring tidak ditemukan')
     try:
         await delete_visit(visit_id=visit_id)
         return ok({'visit_id': visit_id})

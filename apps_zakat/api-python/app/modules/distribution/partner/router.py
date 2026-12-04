@@ -13,6 +13,12 @@ from app.modules.distribution.partner.service import (
 )
 from app.shared.db import ping
 from app.shared.response import err, ok
+from app.modules.distribution.scope_guard import (
+    PARTNER,
+    in_scope,
+    not_found,
+)
+from app.shared.scope import ScopeBranch
 
 router = APIRouter(prefix='/distribution/partner', tags=['partner'])
 
@@ -30,9 +36,11 @@ async def list_partners_endpoint(
 
 
 @router.get('/{partner_id}')
-async def get_partner_endpoint(partner_id: int):
+async def get_partner_endpoint(partner_id: int, scope_branch: ScopeBranch = None):
     if not await ping():
         return JSONResponse(status_code=503, content=err('DB_UNAVAILABLE', 'Database not ready'))
+    if not await in_scope(PARTNER, partner_id, scope_branch):
+        return not_found('Mitra tidak ditemukan')
     detail = await get_partner(partner_id)
     if detail is None:
         raise HTTPException(status_code=404, detail='Mitra tidak ditemukan')
@@ -53,9 +61,11 @@ async def create_partner_endpoint(body: CreateUpdatePartnerBody):
 
 
 @router.put('/{partner_id}')
-async def update_partner_endpoint(partner_id: int, body: CreateUpdatePartnerBody):
+async def update_partner_endpoint(partner_id: int, body: CreateUpdatePartnerBody, scope_branch: ScopeBranch = None):
     if not await ping():
         return JSONResponse(status_code=503, content=err('DB_UNAVAILABLE', 'Database not ready'))
+    if not await in_scope(PARTNER, partner_id, scope_branch):
+        return not_found('Mitra tidak ditemukan')
     try:
         await update_partner(partner_id, body)
         return ok({'partner_id': partner_id})
@@ -66,9 +76,11 @@ async def update_partner_endpoint(partner_id: int, body: CreateUpdatePartnerBody
 
 
 @router.delete('/{partner_id}')
-async def delete_partner_endpoint(partner_id: int):
+async def delete_partner_endpoint(partner_id: int, scope_branch: ScopeBranch = None):
     if not await ping():
         return JSONResponse(status_code=503, content=err('DB_UNAVAILABLE', 'Database not ready'))
+    if not await in_scope(PARTNER, partner_id, scope_branch):
+        return not_found('Mitra tidak ditemukan')
     try:
         await delete_partner(partner_id)
         return ok({'partner_id': partner_id})

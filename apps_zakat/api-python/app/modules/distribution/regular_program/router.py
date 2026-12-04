@@ -18,6 +18,12 @@ from app.modules.distribution.regular_program.service import (
 )
 from app.shared.db import ping
 from app.shared.response import err, ok
+from app.modules.distribution.scope_guard import (
+    MUSTAHIQ_PRODUCT,
+    in_scope,
+    not_found,
+)
+from app.shared.scope import ScopeBranch
 
 router = APIRouter(prefix='/distribution/regular-program', tags=['regular-program'])
 
@@ -69,9 +75,11 @@ async def list_regular_programs_endpoint(
 # ── Detail ────────────────────────────────────────────────────────────────────
 
 @router.get('/{program_id}')
-async def get_regular_program_endpoint(program_id: int):
+async def get_regular_program_endpoint(program_id: int, scope_branch: ScopeBranch = None):
     if not await ping():
         return JSONResponse(status_code=503, content=err('DB_UNAVAILABLE', 'Database not ready'))
+    if not await in_scope(MUSTAHIQ_PRODUCT, program_id, scope_branch):
+        return not_found('Program rutin tidak ditemukan')
     detail = await get_regular_program(program_id)
     if detail is None:
         raise HTTPException(status_code=404, detail='Program rutin tidak ditemukan')
@@ -96,9 +104,11 @@ async def create_regular_program_endpoint(body: CreateRegularProgramBody):
 # ── Update ────────────────────────────────────────────────────────────────────
 
 @router.put('/{program_id}')
-async def update_regular_program_endpoint(program_id: int, body: UpdateRegularProgramBody):
+async def update_regular_program_endpoint(program_id: int, body: UpdateRegularProgramBody, scope_branch: ScopeBranch = None):
     if not await ping():
         return JSONResponse(status_code=503, content=err('DB_UNAVAILABLE', 'Database not ready'))
+    if not await in_scope(MUSTAHIQ_PRODUCT, program_id, scope_branch):
+        return not_found('Program rutin tidak ditemukan')
     try:
         await update_regular_program(program_id, body)
         return ok({'program_id': program_id})
@@ -111,9 +121,11 @@ async def update_regular_program_endpoint(program_id: int, body: UpdateRegularPr
 # ── Delete ────────────────────────────────────────────────────────────────────
 
 @router.delete('/{program_id}')
-async def delete_regular_program_endpoint(program_id: int):
+async def delete_regular_program_endpoint(program_id: int, scope_branch: ScopeBranch = None):
     if not await ping():
         return JSONResponse(status_code=503, content=err('DB_UNAVAILABLE', 'Database not ready'))
+    if not await in_scope(MUSTAHIQ_PRODUCT, program_id, scope_branch):
+        return not_found('Program rutin tidak ditemukan')
     try:
         await delete_regular_program(program_id)
         return ok({'program_id': program_id})

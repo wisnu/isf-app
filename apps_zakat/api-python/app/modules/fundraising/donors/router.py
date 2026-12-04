@@ -26,6 +26,12 @@ from app.modules.fundraising.donors.service import (
 )
 from app.shared.db import ping
 from app.shared.response import err, ok
+from app.modules.distribution.scope_guard import (
+    DONOR,
+    in_scope,
+    not_found,
+)
+from app.shared.scope import ScopeBranch
 
 router = APIRouter(prefix='/fundraising/donors', tags=['fundraising-donors'])
 
@@ -89,9 +95,11 @@ async def list_corporate_donors(
 
 
 @router.get('/corporate/{donor_id}')
-async def get_corporate_donor(donor_id: int):
+async def get_corporate_donor(donor_id: int, scope_branch: ScopeBranch = None):
     if not await ping():
         return JSONResponse(status_code=503, content=err('DB_UNAVAILABLE', 'Database not ready'))
+    if not await in_scope(DONOR, donor_id, scope_branch):
+        return not_found('Donatur lembaga tidak ditemukan')
     item = await get_corporate(donor_id)
     if not item:
         raise HTTPException(status_code=404, detail='Donatur Korporat tidak ditemukan')
@@ -107,17 +115,21 @@ async def create_corporate_donor(body: CreateUpdateCorporateBody):
 
 
 @router.put('/corporate/{donor_id}')
-async def update_corporate_donor(donor_id: int, body: CreateUpdateCorporateBody):
+async def update_corporate_donor(donor_id: int, body: CreateUpdateCorporateBody, scope_branch: ScopeBranch = None):
     if not await ping():
         return JSONResponse(status_code=503, content=err('DB_UNAVAILABLE', 'Database not ready'))
+    if not await in_scope(DONOR, donor_id, scope_branch):
+        return not_found('Donatur lembaga tidak ditemukan')
     await update_corporate(donor_id, body)
     return ok({'donor_id': donor_id})
 
 
 @router.patch('/corporate/{donor_id}/status')
-async def toggle_corporate_status(donor_id: int, body: ToggleStatusBody):
+async def toggle_corporate_status(donor_id: int, body: ToggleStatusBody, scope_branch: ScopeBranch = None):
     if not await ping():
         return JSONResponse(status_code=503, content=err('DB_UNAVAILABLE', 'Database not ready'))
+    if not await in_scope(DONOR, donor_id, scope_branch):
+        return not_found('Donatur lembaga tidak ditemukan')
     await toggle_status(donor_id, body.status)
     return ok({'donor_id': donor_id, 'status': body.status})
 
@@ -139,9 +151,11 @@ async def list_individual_donors(
 
 
 @router.get('/individual/{donor_id}')
-async def get_individual_donor(donor_id: int):
+async def get_individual_donor(donor_id: int, scope_branch: ScopeBranch = None):
     if not await ping():
         return JSONResponse(status_code=503, content=err('DB_UNAVAILABLE', 'Database not ready'))
+    if not await in_scope(DONOR, donor_id, scope_branch):
+        return not_found('Donatur individu tidak ditemukan')
     item = await get_individual(donor_id)
     if not item:
         raise HTTPException(status_code=404, detail='Donatur Individu tidak ditemukan')
@@ -157,16 +171,20 @@ async def create_individual_donor(body: CreateUpdateIndividualBody):
 
 
 @router.put('/individual/{donor_id}')
-async def update_individual_donor(donor_id: int, body: CreateUpdateIndividualBody):
+async def update_individual_donor(donor_id: int, body: CreateUpdateIndividualBody, scope_branch: ScopeBranch = None):
     if not await ping():
         return JSONResponse(status_code=503, content=err('DB_UNAVAILABLE', 'Database not ready'))
+    if not await in_scope(DONOR, donor_id, scope_branch):
+        return not_found('Donatur individu tidak ditemukan')
     await update_individual(donor_id, body)
     return ok({'donor_id': donor_id})
 
 
 @router.patch('/individual/{donor_id}/status')
-async def toggle_individual_status(donor_id: int, body: ToggleStatusBody):
+async def toggle_individual_status(donor_id: int, body: ToggleStatusBody, scope_branch: ScopeBranch = None):
     if not await ping():
         return JSONResponse(status_code=503, content=err('DB_UNAVAILABLE', 'Database not ready'))
+    if not await in_scope(DONOR, donor_id, scope_branch):
+        return not_found('Donatur individu tidak ditemukan')
     await toggle_status(donor_id, body.status)
     return ok({'donor_id': donor_id, 'status': body.status})

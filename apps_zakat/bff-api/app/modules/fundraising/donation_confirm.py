@@ -6,10 +6,11 @@ from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import JSONResponse, StreamingResponse
 
 from app.services.auth import current_user_id_or_401, require_menu
-from app.services.session_ctx import session_json
+from app.services.session_ctx import branch_scope, session_json
 from app.services.proxy import (
     get_api_python, post_api_python, stream_api_python,
 )
+from app.modules.distribution.scope import scoped_path
 
 _MENU = 'fundraising.donation.confirm'
 
@@ -106,6 +107,7 @@ async def delete_donation_confirm(
         qs_params['user_branch_code'] = branch_code
     if roles:
         qs_params['user_roles'] = ','.join(roles)
+    qs_params.update(branch_scope(request))  # S1: data cabang lain → 404
 
     qs = urllib.parse.urlencode(qs_params)
     downstream = await post_api_python(
@@ -132,7 +134,7 @@ async def post_journal_donation_confirm(
     body = await session_json(request) if await request.body() else {}
 
     downstream = await post_api_python(
-        f'/api/fundraising/donation-confirm/{transaction_id}/post-journal',
+        scoped_path(request, f'/api/fundraising/donation-confirm/{transaction_id}/post-journal'),
         json_body=body,
     )
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
@@ -153,6 +155,7 @@ async def receipt_donation_confirm(
     # Stream binary response from api-python
     downstream = await stream_api_python(
         f'/api/fundraising/donation-confirm/{transaction_id}/receipt',
+        params=branch_scope(request),
     )
 
     if downstream.status_code >= 400:
@@ -187,7 +190,7 @@ async def update_donor_donation_confirm(
     body = await session_json(request)
 
     downstream = await post_api_python(
-        f'/api/fundraising/donation-confirm/{transaction_item_id}/donor',
+        scoped_path(request, f'/api/fundraising/donation-confirm/{transaction_item_id}/donor'),
         json_body=body,
         method='PUT',
     )

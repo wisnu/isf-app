@@ -1,0 +1,71 @@
+# Inventaris scoping branch route by-id — distribution, fundraising, generalaffair (S1)
+
+**Dibuat**: 2026-12-04 · branch `fix/fase2-other` · portal zakat
+**Pola**: BFF meneruskan `branch_scope(request)` (`scope_branch=<primary_branch>` untuk user single-branch,
+kosong untuk all-access). api-python memeriksa kepemilikan lewat
+`app/modules/distribution/scope_guard.py::in_scope()` sebelum memanggil service. Data cabang lain → **404 `NOT_FOUND`**
+(tidak membocorkan keberadaan).
+
+- BFF GET → `get_api_python(path, params=branch_scope(request))`
+- BFF tulis → `post_api_python(scoped_path(request, path), ...)` (`app/modules/distribution/scope.py`;
+  `post_api_python` belum menerima `params=`)
+- Kolom branch dicek di DB dev (`information_schema`, read-only).
+
+## Route yang di-scope (57 route BFF / 50 endpoint api-python)
+
+| Route BFF (`/api/...`) | Method | Endpoint api-python | Tabel → kolom branch | Status |
+|---|---|---|---|---|
+| `distribution/mustahiq/corporate/{id}` | GET PUT DELETE | sama | `program.mustahiq` → JOIN `program.customer.branchcode` | ✅ |
+| `distribution/mustahiq/corporate/{id}/status` | PUT | sama | idem | ✅ |
+| `distribution/mustahiq/personal/{id}` | GET PUT DELETE | sama | idem | ✅ |
+| `distribution/mustahiq/personal/{id}/status` | PUT | sama | idem | ✅ |
+| `distribution/monitoring-visits/{id}` | GET PUT DELETE | sama | `program.visit` → `COALESCE(mustahiqproduct.branchcode, customer.branchcode)` | ✅ |
+| `distribution/regular-program/{id}` | GET PUT DELETE | sama | `program.mustahiqproduct.branchcode` | ✅ |
+| `distribution/non-regular-program/{id}` | GET PUT DELETE | sama | `program.mustahiqproduct.branchcode` | ✅ |
+| `distribution/partner/{id}` | GET PUT DELETE | sama | `program.partner.branchcode` | ✅ |
+| `distribution/proposal/{id}` | GET PUT DELETE | sama | `program.proposal.branchcode` | ✅ |
+| `distribution/realization/{regular,non-regular}/{id}` | GET PUT DELETE | sama | `program.realization.branchcode` | ✅ |
+| `distribution/realization/{regular,non-regular}/lookup/memo-detail/{memo_id}` | GET | sama | `program.realizationmemo.branchcode` | ✅ |
+| `distribution/realization-memo/{regular,non-regular}/{id}` | GET PUT DELETE | sama | `program.realizationmemo.branchcode` | ✅ |
+| `distribution/realization-return/{id}` | GET PUT DELETE | sama | `program.realizationreturn.branchcode` | ✅ |
+| `distribution/realization-return/realization/{id}/details` | GET | sama | `program.realization.branchcode` | ✅ |
+| `fundraising/donors/corporate/{id}` | GET PUT | sama | `fund.donor.branchcode` | ✅ |
+| `fundraising/donors/corporate/{id}/status` | PATCH | sama | idem | ✅ |
+| `fundraising/donors/individual/{id}` | GET PUT | sama | idem | ✅ |
+| `fundraising/donors/individual/{id}/status` | PATCH | sama | idem | ✅ |
+| `fundraising/bsz/{id}` | GET DELETE | sama | `fund.bsz` → JOIN `fund.donor.branchcode` | ✅ |
+| `fundraising/donation-confirm/{transaction_id}` | DELETE | sama | `transaction.transaction.branchcode` | ✅ (sebelumnya 403, kini 404 untuk single-branch) |
+| `fundraising/donation-confirm/{transaction_id}/post-journal` | POST | sama | idem | ✅ (endpoint masih placeholder 501) |
+| `fundraising/donation-confirm/{transaction_id}/receipt` | GET | sama | idem | ✅ (placeholder 501) |
+| `fundraising/donation-confirm/{transaction_item_id}/donor` | PUT | sama | `transaction.transactionitem` → JOIN `transaction.transaction.branchcode` | ✅ |
+| `generalaffair/document/incoming/{id}` | GET PUT | sama | `personalia.dokumen.branchcode` | ✅ |
+| `generalaffair/document/outgoing/{id}` | GET PUT | sama | `personalia.dokumen.branchcode` | ✅ |
+
+## Route by-id yang sengaja TIDAK di-scope (14 route)
+
+| Route BFF | Tabel | Alasan |
+|---|---|---|
+| `distribution/parameter/program-type/{id}` GET PUT DELETE | `program.productgroup` | Master nasional, tidak ada kolom branch |
+| `distribution/parameter/program/{id}` GET PUT DELETE | `program.product` | idem |
+| `distribution/parameter/work-sector/{id}` GET PUT DELETE | `program.worksector` | idem |
+| `distribution/parameter/cost-item/{id}` GET PUT DELETE | `program.costitem` | idem |
+| `generalaffair/document-types/{id}` PUT DELETE | `personalia.jenisdokumen` | idem |
+
+Akses tulis ke master ini dibatasi lewat `require_menu(...)` (aksi edit/hapus), bukan branch.
+
+## Keputusan master mustahiq / donatur / mitra
+
+`program.customer` (mustahiq, mitra), `program.partner` dan `fund.donor` **punya** kolom `branchcode`
+(DB dev: semua baris legacy terisi `001`), jadi diperlakukan sebagai data milik cabang dan di-scope by-id.
+Konsekuensi yang perlu diputuskan: endpoint **list** mustahiq/donatur/mitra/monitoring saat ini tidak
+memfilter branch, sehingga user single-branch melihat baris cabang lain di list tetapi mendapat 404 saat
+membuka detail. Lookup donatur/mustahiq untuk transaksi tidak terdampak (endpoint lookup bukan by-id).
+
+## Perbaikan terkait
+
+- Create mustahiq (corporate/personal) & mitra kini menyimpan `branchcode` (BFF `session_json(force_branch=True)`
+  → `program.customer.branchcode`, `program.partner.branchcode`). Sebelumnya NULL sehingga data baru tidak bisa
+  di-scope. DB dev: 7 baris `program.partner` dengan `branchcode` NULL → 404 untuk user single-branch
+  (perlu backfill bila dibutuhkan).
+- Path downstream tanpa `/api`: `distribution/mustahiq.py` update/delete/status (6 call) dan seluruh
+  `generalaffair/document.py` (13 call) — api-python memasang router di `/api`, jadi call lama 404.
