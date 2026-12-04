@@ -306,6 +306,28 @@ def test_force_logout_404_and_requires_edit(clock):
     assert c.post("/api/appadmin/users/WISNU/force-logout").status_code == 403
 
 
+def test_reset_password_forwards_actor_and_revokes(clock, monkeypatch):
+    """api-python wakaf mewajibkan `updated_by` di PUT /users/{id}/password (require_actor)."""
+    import app.modules.appadmin.admin as admin_mod
+
+    sent = {}
+
+    async def fake_post(path, *, json_body, method="POST", params=None):
+        sent.update(path=path, body=json_body, method=method)
+        return SimpleNamespace(status_code=200, json=lambda: {"data": {"reset": True}, "meta": {}})
+
+    monkeypatch.setattr(admin_mod, "post_api_python", fake_post)
+    c, st = _setup()
+    st.identity_client.roles = ["ADM"]
+    _login(c)
+    r = c.put("/api/appadmin/users/wisnu/password", json={"new_password": "rahasia-baru-123"})
+    assert r.status_code == 200, r.text
+    assert sent["path"] == "/api/appadmin/users/WISNU/password" and sent["method"] == "PUT"
+    assert sent["body"]["updated_by"] == "U1"
+    assert sent["body"]["password_hash"].startswith("$2")
+    assert st.auth_db.users["U1"]["session_version"] == 1
+
+
 def test_login_rate_limit_then_success_after_window(clock):
     c, st = _setup()
     for _ in range(5):
