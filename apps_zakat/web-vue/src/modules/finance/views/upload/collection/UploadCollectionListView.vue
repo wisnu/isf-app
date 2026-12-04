@@ -136,8 +136,8 @@ async function load() {
           <tr
             v-for="b in batches"
             :key="b.batch_id"
-            class="cursor-pointer border-t border-border hover:bg-background"
-            @click="router.push({ name: 'finance-upload-collection-detail', params: { id: b.batch_id } })"
+            class="focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary cursor-pointer border-t border-border hover:bg-background"
+            tabindex="0" @keydown.enter.self="router.push({ name: 'finance-upload-collection-detail', params: { id: b.batch_id } })" @click="router.push({ name: 'finance-upload-collection-detail', params: { id: b.batch_id } })"
           >
             <td class="px-3 py-1 font-mono text-xs">#{{ b.batch_id }}</td>
             <td class="px-3 py-1 text-xs">{{ b.filename }}</td>

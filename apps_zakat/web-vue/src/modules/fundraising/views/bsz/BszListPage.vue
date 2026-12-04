@@ -258,20 +258,20 @@ onMounted(loadData)
               <td class="px-4 py-3 text-right font-semibold tabular-nums">{{ fmtRp(row.total) }}</td>
               <td class="px-4 py-3">
                 <div class="flex items-center justify-center gap-2">
-                  <button
+                  <button aria-label="Cetak BSZ"
                     class="rounded p-1.5 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-500/15"
                     title="Cetak BSZ"
                     @click="openPrint(row)"
                   >
-                    <Printer class="w-4 h-4" />
+                    <Printer aria-hidden="true" class="w-4 h-4" />
                   </button>
-                  <button
+                  <button aria-label="Hapus BSZ"
                     v-if="perm.canDelete"
                     class="rounded p-1.5 text-red-500 hover:bg-red-50 dark:hover:bg-red-500/15"
                     title="Hapus BSZ"
                     @click="openDelete(row)"
                   >
-                    <Trash2 class="w-4 h-4" />
+                    <Trash2 aria-hidden="true" class="w-4 h-4" />
                   </button>
                 </div>
               </td>

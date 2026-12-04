@@ -160,8 +160,8 @@ onMounted(loadCashAccounts)
   <Modal :open="true" class="max-w-2xl" @close="emit('close')">
     <div class="flex items-center justify-between border-b border-border px-6 py-4">
       <h2 class="text-sm font-semibold text-foreground">Input Pengembalian / LPJ Uang Muka</h2>
-      <button class="rounded p-1 hover:bg-muted transition-colors" @click="emit('close')">
-        <X class="w-4 h-4" />
+      <button aria-label="Tutup" class="rounded p-1 hover:bg-muted transition-colors" @click="emit('close')">
+        <X aria-hidden="true" class="w-4 h-4" />
       </button>
     </div>
 

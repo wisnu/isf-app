@@ -269,8 +269,8 @@ onMounted(load)
           <tr
             v-for="row in rows"
             :key="row.id"
-            class="cursor-pointer border-b border-border last:border-0 hover:bg-background/60"
-            @click="openDetail(row)"
+            class="focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary cursor-pointer border-b border-border last:border-0 hover:bg-background/60"
+            tabindex="0" @keydown.enter.self="openDetail(row)" @click="openDetail(row)"
           >
             <td class="px-4 py-2 font-mono text-xs text-subtle">#{{ row.id }}</td>
             <td class="px-4 py-2 font-medium text-sm">{{ row.entity_label ?? row.entity_type }}</td>

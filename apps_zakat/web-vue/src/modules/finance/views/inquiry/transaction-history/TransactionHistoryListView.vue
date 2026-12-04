@@ -388,8 +388,8 @@ async function confirmDelete() {
                 <tr
                   v-for="row in rows"
                   :key="row.transaction_id"
-                  class="border-b border-border/40 transition-colors hover:bg-muted/5 cursor-pointer"
-                  @click="goToDetail(row.transaction_id)"
+                  class="focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary border-b border-border/40 transition-colors hover:bg-muted/5 cursor-pointer"
+                  tabindex="0" @keydown.enter.self="goToDetail(row.transaction_id)" @click="goToDetail(row.transaction_id)"
                 >
                   <td class="px-3 py-1 font-mono text-2xs text-muted">{{ row.transaction_no ?? '—' }}</td>
                   <td class="px-3 py-1 max-w-[110px] truncate" :title="row.channel_name ?? ''">{{ row.channel_name ?? '—' }}</td>

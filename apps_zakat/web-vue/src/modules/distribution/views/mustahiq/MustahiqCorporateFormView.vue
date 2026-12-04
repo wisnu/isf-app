@@ -300,8 +300,8 @@ onMounted(async () => {
                     <input type="checkbox" :checked="ba.is_default === 'T'" @change="setDefaultBank(i)" class="accent-primary" />
                   </td>
                   <td class="px-3 py-2">
-                    <button type="button" @click="removeBankRow(i)" class="text-muted-foreground hover:text-red-600 dark:hover:text-red-400 transition-colors">
-                      <X class="w-3.5 h-3.5" />
+                    <button aria-label="Hapus baris" type="button" @click="removeBankRow(i)" class="text-muted-foreground hover:text-red-600 dark:hover:text-red-400 transition-colors">
+                      <X aria-hidden="true" class="w-3.5 h-3.5" />
                     </button>
                   </td>
                 </tr>

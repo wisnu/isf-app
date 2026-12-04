@@ -128,7 +128,7 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick, tru
     <!-- LEFT: hamburger + breadcrumb (static, not flex-1) -->
     <div class="flex items-center gap-3 shrink-0">
       <!-- Sidebar toggle -->
-      <button
+      <button :aria-label="sidebar.collapsed ? 'Buka sidebar' : 'Tutup sidebar'"
         v-if="auth.user"
         type="button"
         class="w-8 h-8 grid place-items-center rounded-[9px] border border-border bg-surface text-muted
@@ -136,7 +136,7 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick, tru
         :title="sidebar.collapsed ? 'Buka sidebar' : 'Tutup sidebar'"
         @click="sidebar.toggle"
       >
-        <Menu class="w-4 h-4" />
+        <Menu aria-hidden="true" class="w-4 h-4" />
       </button>
 
       <!-- Breadcrumb -->

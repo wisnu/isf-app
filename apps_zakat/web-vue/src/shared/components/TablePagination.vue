@@ -40,22 +40,22 @@ const sizes = props.pageSizeOptions ?? [25, 50, 100]
     </div>
 
     <div class="flex items-center rounded-lg border border-border overflow-hidden text-xs">
-      <button
+      <button aria-label="Halaman sebelumnya"
         :disabled="page <= 1 || loading"
         class="px-2 py-1.5 border-r border-border text-muted disabled:opacity-30 hover:bg-muted/10 transition-colors"
         @click="emit('prev')"
       >
-        <ChevronLeft class="w-3.5 h-3.5" />
+        <ChevronLeft aria-hidden="true" class="w-3.5 h-3.5" />
       </button>
       <span class="px-3 py-1.5 tabular-nums select-none bg-background/50">
         {{ page }} / {{ totalPages }}
       </span>
-      <button
+      <button aria-label="Halaman berikutnya"
         :disabled="page >= totalPages || loading"
         class="px-2 py-1.5 border-l border-border text-muted disabled:opacity-30 hover:bg-muted/10 transition-colors"
         @click="emit('next')"
       >
-        <ChevronRight class="w-3.5 h-3.5" />
+        <ChevronRight aria-hidden="true" class="w-3.5 h-3.5" />
       </button>
     </div>
   </div>

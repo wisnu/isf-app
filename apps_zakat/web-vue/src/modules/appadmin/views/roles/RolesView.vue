@@ -250,23 +250,23 @@ onMounted(loadData)
               </td>
               <td class="px-4 py-2">
                 <div class="flex items-center gap-1">
-                  <button
+                  <button aria-label="Edit"
                     v-if="auth.hasMenu('appadmin.roles.edit')"
                     class="rounded border border-border p-1 text-muted hover:border-primary hover:text-primary transition"
                     title="Edit"
                     @click="openEdit(row)"
                   >
-                    <Pencil class="w-3.5 h-3.5" />
+                    <Pencil aria-hidden="true" class="w-3.5 h-3.5" />
                   </button>
-                  <button
+                  <button :aria-label="row.status === 'active' ? 'Nonaktifkan' : 'Aktifkan'"
                     v-if="auth.hasMenu('appadmin.roles.edit')"
                     :class="row.status === 'active' ? 'hover:border-red-400 hover:text-red-500' : 'hover:border-green-500 hover:text-green-600 dark:hover:text-green-400'"
                     class="rounded border border-border p-1 text-muted transition"
                     :title="row.status === 'active' ? 'Nonaktifkan' : 'Aktifkan'"
                     @click="openStatusToggle(row)"
                   >
-                    <ShieldOff v-if="row.status === 'active'" class="w-3.5 h-3.5" />
-                    <ShieldCheck v-else class="w-3.5 h-3.5" />
+                    <ShieldOff aria-hidden="true" v-if="row.status === 'active'" class="w-3.5 h-3.5" />
+                    <ShieldCheck aria-hidden="true" v-else class="w-3.5 h-3.5" />
                   </button>
                 </div>
               </td>

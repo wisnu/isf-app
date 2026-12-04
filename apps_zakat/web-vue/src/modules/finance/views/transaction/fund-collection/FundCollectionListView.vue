@@ -334,8 +334,8 @@ onMounted(load)
           <tr
             v-for="row in txRows"
             :key="`tx-${row.transaction_id}`"
-            class="cursor-pointer border-b border-border last:border-0 hover:bg-background/60"
-            @click="openDetail(row)"
+            class="focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary cursor-pointer border-b border-border last:border-0 hover:bg-background/60"
+            tabindex="0" @keydown.enter.self="openDetail(row)" @click="openDetail(row)"
           >
             <td class="px-4 py-2 font-mono text-xs">{{ row.transaction_no ?? '-' }}</td>
             <td class="px-4 py-2">{{ dmy(row.actual_date) }}</td>
