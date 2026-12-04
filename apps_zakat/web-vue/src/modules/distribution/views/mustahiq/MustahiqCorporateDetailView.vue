@@ -60,7 +60,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="max-w-3xl mx-auto space-y-4">
+  <div class="space-y-4">
     <PageHeader title="Detail Mustahiq Lembaga" subtitle="Informasi penerima manfaat — organisasi / institusi">
       <template #actions>
         <div class="flex items-center gap-2">
@@ -88,7 +88,7 @@ onMounted(async () => {
         <div class="px-5 py-3 border-b border-border bg-muted/30">
           <h3 class="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Info Lembaga</h3>
         </div>
-        <div class="px-5 py-4 grid grid-cols-2 gap-x-8 gap-y-3 text-sm">
+        <div class="px-5 py-4 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-x-8 gap-y-3 text-sm">
           <div>
             <p class="text-xs text-muted-foreground mb-0.5">No. Mustahiq</p>
             <p class="font-mono">{{ detail.no_mustahiq || '—' }}</p>
@@ -102,11 +102,11 @@ onMounted(async () => {
                 : 'bg-surface-muted text-muted'"
             >{{ detail.status === 'A' ? 'Aktif' : 'NonAktif' }}</span>
           </div>
-          <div class="col-span-2">
+          <div class="md:col-span-2 xl:col-span-3">
             <p class="text-xs text-muted-foreground mb-0.5">Nama Lembaga</p>
             <p class="font-semibold text-base">{{ detail.name }}</p>
           </div>
-          <div>
+          <div class="md:col-span-2 xl:col-span-3">
             <p class="text-xs text-muted-foreground mb-0.5">Alamat</p>
             <p>{{ detail.address || '—' }}</p>
           </div>
@@ -140,7 +140,7 @@ onMounted(async () => {
         </div>
         <div class="px-5 py-4 text-sm">
           <p v-if="!hasCP(detail)" class="text-muted-foreground italic text-xs">Tidak ada kontak person.</p>
-          <div v-else class="grid grid-cols-3 gap-x-8 gap-y-3">
+          <div v-else class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-x-8 gap-y-3">
             <div>
               <p class="text-xs text-muted-foreground mb-0.5">Nama Kontak</p>
               <p>{{ detail.cp_name || '—' }}</p>

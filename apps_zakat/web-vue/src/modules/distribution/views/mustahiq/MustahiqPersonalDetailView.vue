@@ -106,7 +106,7 @@ onMounted(load)
       </template>
     </PageHeader>
 
-    <div class="max-w-4xl mx-auto space-y-4">
+    <div class="space-y-4">
       <!-- Loading -->
       <div v-if="loading" class="rounded-xl border border-border bg-surface px-6 py-12 text-center text-sm text-muted-foreground">
         Memuat data...
@@ -123,7 +123,7 @@ onMounted(load)
           <div class="px-5 py-3 border-b border-border bg-muted/30">
             <h3 class="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Data Identitas</h3>
           </div>
-          <div class="px-5 py-4 grid grid-cols-2 gap-x-8 gap-y-3">
+          <div class="px-5 py-4 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-x-8 gap-y-3">
             <div>
               <p class="text-xs text-muted-foreground">No. Mustahiq</p>
               <p class="text-sm font-mono font-medium mt-0.5">{{ detail.no_mustahiq || '—' }}</p>
@@ -137,7 +137,7 @@ onMounted(load)
                   : 'bg-surface-muted text-muted'"
               >{{ detail.status === 'A' ? 'Aktif' : 'NonAktif' }}</span>
             </div>
-            <div class="col-span-2">
+            <div class="md:col-span-2 xl:col-span-3">
               <p class="text-xs text-muted-foreground">Nama</p>
               <p class="text-sm font-medium mt-0.5">{{ detail.name }}</p>
             </div>
@@ -197,8 +197,8 @@ onMounted(load)
           <div class="px-5 py-3 border-b border-border bg-muted/30">
             <h3 class="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Alamat & Kontak</h3>
           </div>
-          <div class="px-5 py-4 grid grid-cols-2 gap-x-8 gap-y-3">
-            <div class="col-span-2">
+          <div class="px-5 py-4 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-x-8 gap-y-3">
+            <div class="md:col-span-2 xl:col-span-3">
               <p class="text-xs text-muted-foreground">Alamat</p>
               <p class="text-sm mt-0.5">{{ detail.address || '—' }}</p>
             </div>
@@ -218,7 +218,7 @@ onMounted(load)
               <p class="text-xs text-muted-foreground">Telepon</p>
               <p class="text-sm mt-0.5">{{ detail.phone_number || '—' }}</p>
             </div>
-            <div class="col-span-2">
+            <div class="md:col-span-2 xl:col-span-3">
               <p class="text-xs text-muted-foreground">Referensi</p>
               <p class="text-sm mt-0.5">{{ detail.reference_by || '—' }}</p>
             </div>
