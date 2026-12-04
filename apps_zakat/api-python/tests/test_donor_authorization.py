@@ -433,3 +433,17 @@ async def test_create_individual_passes_input_user_to_insert(monkeypatch):
     insert = next(s for s in conn.stmts if "INSERT INTO fund.donor\n" in s[0] or "INSERT INTO fund.donor " in s[0])
     assert "input_user" in insert[0] and "input_date" in insert[0]
     assert insert[1][-1] == "MAKER9"
+
+
+@pytest.mark.asyncio
+async def test_guard_canonicalizes_donor_id_in_payload(monkeypatch):
+    _install_tx(monkeypatch)
+
+    async def fake_fetch_one(sql, *args, **kw):
+        return {"donorid": 5, "status": "A"} if "FROM fund.donor" in sql else None
+
+    monkeypatch.setattr(donor_auth, "fetch_one", fake_fetch_one)
+    payload = {"action": "update", "donor_id": "05", "donor_name": "x"}
+    async with donor_auth.individual_submit_guard(payload, "001"):
+        pass
+    assert payload["donor_id"] == 5

@@ -160,6 +160,8 @@ async def _submit_guard(
     try:
         action = payload_action(payload)
         donor_id = payload_donor_id(payload) if action == 'update' else None
+        if donor_id is not None:
+            payload['donor_id'] = donor_id  # kanonik (int) agar hold tidak lolos via '05'/5.0
         await _validate(entity_type, payload, exclude_donor_id=donor_id)
     except HTTPException:
         raise
