@@ -150,22 +150,23 @@ async def lookup_employees(
     params.append(max(1, min(int(limit), 50)))
     rows = await fetch_all(
         'SELECT e.employeeid AS employee_id, i.individuname AS name, '
-        'i.addressstreet AS address, i.mobilenumberpersonal AS mobile_phone '
+        # Minimisasi PII (review keamanan M1): alamat/HP pribadi TIDAK dikembalikan; validitas HP
+        # dihitung di SQL. Server membaca ulang identitas karyawan saat guard & dispatcher.
+        'CASE WHEN length(trim(COALESCE(i.mobilenumberpersonal, \'\'))) BETWEEN 1 AND 14 '
+        'THEN TRUE ELSE FALSE END AS mobile_phone_valid '
         'FROM personalia.employee e JOIN personalia.individu i ON i.individuid = e.individuid '
         f'{where} ORDER BY i.individuname, e.employeeid LIMIT ${len(params)}',
         *params,
     )
-    out = []
-    for r in rows:
-        phone = (r.get('mobile_phone') or '').strip()
-        out.append({
+    out = [
+        {
             'employee_id': r['employee_id'],
             'name': r.get('name'),
-            'address': r.get('address'),
-            'mobile_phone': phone,
-            # HP kosong / >14 karakter ditolak server (Q11) — beri petunjuk ke UI.
-            'mobile_phone_valid': 0 < len(phone) <= 14,
-        })
+            # HP kosong / >14 karakter ditolak server (Q11) — petunjuk untuk UI.
+            'mobile_phone_valid': bool(r.get('mobile_phone_valid')),
+        }
+        for r in rows
+    ]
     return out
 
 

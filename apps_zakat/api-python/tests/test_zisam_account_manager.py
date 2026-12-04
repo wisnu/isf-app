@@ -5,6 +5,8 @@ from __future__ import annotations
 from contextlib import asynccontextmanager
 from decimal import Decimal
 
+import asyncio
+
 import pytest
 from fastapi import FastAPI, HTTPException
 from fastapi.testclient import TestClient
@@ -503,3 +505,18 @@ def test_router_status_scope_404(monkeypatch):
     c = _client(monkeypatch)
     r = c.patch("/fundraising/account-managers/internal/1/status?user_id=U1&scope_branch=002", json={"status": "N"})
     assert r.status_code == 404
+
+
+def test_lookup_employees_tidak_membocorkan_pii(monkeypatch):
+    """Review keamanan M1: lookup karyawan hanya id/nama/flag validitas HP (tanpa alamat/HP)."""
+    captured: dict = {}
+
+    async def fake_fetch_all(sql, *params, **kw):
+        captured['sql'] = sql
+        return [{'employee_id': 'E1', 'name': 'Budi', 'mobile_phone_valid': True}]
+
+    monkeypatch.setattr(am_svc, 'fetch_all', fake_fetch_all)
+    out = asyncio.run(am_svc.lookup_employees(search='b', limit=10))
+    assert out == [{'employee_id': 'E1', 'name': 'Budi', 'mobile_phone_valid': True}]
+    assert 'addressstreet' not in captured['sql']
+    assert 'AS mobile_phone ' not in captured['sql']

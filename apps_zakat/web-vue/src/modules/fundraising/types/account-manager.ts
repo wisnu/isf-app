@@ -49,8 +49,6 @@ export interface AccountManagerPendingItem {
 export interface EmployeeLookup {
   employee_id: string | number
   name: string | null
-  address: string | null
-  mobile_phone: string | null
   mobile_phone_valid: boolean
 }
 

@@ -109,8 +109,9 @@ function onEmployeeChange(v: string) {
   form.employee_id = v
   const e = employees.value.find(x => String(x.employee_id) === v)
   form.name = e?.name ?? ''
-  form.address = e?.address ?? ''
-  form.mobile_phone = e?.mobile_phone ?? ''
+  // Alamat/HP pribadi karyawan tidak dikirim lookup (minimisasi PII); server mengisinya saat guard/dispatch.
+  form.address = ''
+  form.mobile_phone = ''
 }
 
 // ── Lookup supervisor ─────────────────────────────────────────────────────────
@@ -167,8 +168,7 @@ async function loadData() {
     if (!isExternal.value && form.employee_id) {
       // Sertakan karyawan saat ini sebagai opsi agar SearchSelect menampilkan labelnya.
       employees.value = [{
-        employee_id: form.employee_id, name: form.name, address: form.address,
-        mobile_phone: form.mobile_phone, mobile_phone_valid: true,
+        employee_id: form.employee_id, name: form.name, mobile_phone_valid: true,
       }]
     }
   } catch (e) {
@@ -325,11 +325,11 @@ onMounted(() => {
               <label class="text-xs font-medium text-muted-foreground mb-1 block">Nama</label>
               <Input :model-value="form.name" size="sm" class="w-full" disabled @update:model-value="() => {}" />
             </div>
-            <div>
+            <div v-if="form.mobile_phone">
               <label class="text-xs font-medium text-muted-foreground mb-1 block">No HP</label>
               <Input :model-value="form.mobile_phone" size="sm" class="w-full" disabled @update:model-value="() => {}" />
             </div>
-            <div class="sm:col-span-2">
+            <div v-if="form.address" class="sm:col-span-2">
               <label class="text-xs font-medium text-muted-foreground mb-1 block">Alamat</label>
               <Input :model-value="form.address" size="sm" class="w-full" disabled @update:model-value="() => {}" />
             </div>
