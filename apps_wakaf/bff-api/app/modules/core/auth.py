@@ -245,9 +245,27 @@ async def change_password(payload: ChangePasswordPayload, request: Request):
         request.session.clear()
         return JSONResponse(status_code=401, content=err("UNAUTHORIZED", "Session invalid"))
 
+    # L-f: verifikasi password lama dibatasi seperti login (kunci per user).
+    rl_key = f"change_password:{user_id}"
+    if await login_rate_limit.is_limited(request, rl_key):
+        await audit.log(
+            "password_change_rate_limited",
+            user_id=user_id,
+            ip=_client_ip(request),
+            ua=_user_agent(request),
+        )
+        return JSONResponse(
+            status_code=429,
+            content=err(
+                login_rate_limit.RATE_LIMIT_CODE,
+                "Terlalu banyak percobaan ganti password gagal. Silakan coba lagi dalam 15 menit.",
+            ),
+        )
+
     password_provider = request.app.state.password_provider
     verified = await password_provider.authenticate(user["username"], payload.current_password)
     if verified is None:
+        await login_rate_limit.record_failure(request, rl_key)
         await audit.log(
             "password_change_failed",
             user_id=user_id,
@@ -259,6 +277,8 @@ async def change_password(payload: ChangePasswordPayload, request: Request):
             status_code=401,
             content=err("INVALID_CURRENT_PASSWORD", "Password lama tidak sesuai"),
         )
+
+    await login_rate_limit.clear_failures(request, rl_key)
 
     if len(payload.new_password) < MIN_PASSWORD_LENGTH:
         return JSONResponse(
