@@ -175,24 +175,45 @@ def _histori(session, action, detail: httpx.Response | None = None, body=None):
     return r, posted, detail_mock
 
 
+_ALL_SPV = {**_ALL, "user_id": "S2", "roles": ["R1", "SPVKEU"]}
+
+
 @pytest.mark.parametrize("action", ["delete", "repost"])
-def test_all_access_non_spv_sends_transaction_branch(action):
+def test_all_access_non_spv_locked_to_primary_branch(action):
+    # Keputusan 2026-12-04: hanya SPV yang boleh hapus/repost lintas cabang.
     r, posted, detail = _histori(_ALL, action)
+    assert r.status_code == 200, r.text
+    detail.assert_not_awaited()
+    (call,) = posted
+    assert call["url"].endswith(f"{_TX}/5/{action}")
+    assert call["json"] == {"user_id": "U2", "branch_code": "007", "is_spv": False}
+
+
+@pytest.mark.parametrize("action", ["delete", "repost"])
+def test_all_access_non_spv_without_primary_denied(action):
+    r, posted, _ = _histori({**_ALL, "primary_branch": None}, action)
+    assert r.status_code == 403
+    assert r.json()["error"]["code"] == "BRANCH_DENIED"
+    assert posted == []
+
+
+@pytest.mark.parametrize("action", ["delete", "repost"])
+def test_all_access_spv_sends_transaction_branch(action):
+    r, posted, detail = _histori(_ALL_SPV, action)
     assert r.status_code == 200, r.text
     detail.assert_awaited_once()
     assert detail.await_args.args[0] == f"{_TX}/5"
     assert detail.await_args.kwargs["params"] == {}
     (call,) = posted
-    assert call["url"].endswith(f"{_TX}/5/{action}")
-    assert call["json"] == {"user_id": "U2", "branch_code": "009", "is_spv": False}
+    assert call["json"] == {"user_id": "S2", "branch_code": "009", "is_spv": True}
     assert call["params"] == {}
 
 
 @pytest.mark.parametrize("action", ["delete", "repost"])
 def test_all_access_ignores_client_branch(action):
-    r, posted, _ = _histori(_ALL, action, body={"branch_code": "777", "is_spv": True})
+    r, posted, _ = _histori(_ALL_SPV, action, body={"branch_code": "777", "is_spv": False})
     assert r.status_code == 200, r.text
-    assert posted[0]["json"] == {"user_id": "U2", "branch_code": "009", "is_spv": False}
+    assert posted[0]["json"] == {"user_id": "S2", "branch_code": "009", "is_spv": True}
 
 
 @pytest.mark.parametrize("action", ["delete", "repost"])
@@ -207,6 +228,6 @@ def test_single_branch_uses_primary_without_detail_fetch(action):
 @pytest.mark.parametrize("action", ["delete", "repost"])
 def test_all_access_missing_transaction_is_404_without_mutation(action):
     nf = httpx.Response(404, json={"error": {"code": "NOT_FOUND", "message": "x", "details": None}, "meta": {}})
-    r, posted, _ = _histori(_ALL, action, detail=nf)
+    r, posted, _ = _histori(_ALL_SPV, action, detail=nf)
     assert r.status_code == 404
     assert posted == []

@@ -224,11 +224,13 @@ Scope: `apps_zakat/api-python/app/modules/finance/monitoring/authorization/`, `.
       `POST /api/finance/fund-collection/`, `POST /api/finance/fund-distribution/`,
       `POST /api/finance/transaction/fund-collection/save-and-submit`.
 - [ ] Lookup amil (`next-number`, `kas-account`) untuk all-access tidak mengirim `branch_code` → `resolve_branch`.
-- [ ] Keputusan: all-access non-SPV kini boleh hapus/repost histori lintas cabang — batasi ke SPV?
-- [ ] Keputusan: `parameter._delete` cek `budgetownerid` (kolom tidak ada; nyata `ownerid`) → cek "owner punya
-      anggaran" tidak pernah jalan. Perbaiki (delete owner yang punya anggaran → 409)?
-- [ ] Keputusan: import anggaran per baris (sekarang) vs all-or-nothing; import anggaran BFF (multipart → path
-      tidak ada) butuh parser Excel.
+- [x] Keputusan: hanya SPV yang boleh hapus/repost histori lintas cabang; non-SPV (termasuk all-access) dikunci ke
+      `primary_branch` (BFF `finance/inquiry.py::_action_branch`).
+- [x] Keputusan: diperbaiki — `parameter._delete` memakai `transaction.budget.ownerid`; owner yang masih punya
+      anggaran → 409.
+- [x] Keputusan: import anggaran all-or-nothing — satu baris error → seluruh file batal (`budget/service.py::import_budgets`,
+      respons `rolled_back`; semua baris error tetap dilaporkan).
+- [ ] Import anggaran BFF (multipart → path tidak ada) butuh parser Excel.
 - [ ] Seed `infra/db/migrations/seed/update-menu-route-path-english.sql` → `isf_auth_zakat` (dev lalu prod), user
       logout + login.
 - [ ] Wakaf: port modul appadmin branch/user/role ke api-python wakaf (ditunda dari putaran 6).
@@ -345,6 +347,7 @@ docker exec isf-zakat-web-vue npx vue-tsc --noEmit
 | 2026-12-04 | Keputusan | — | SPVACC termasuk SPV histori transaksi (`e75faba`) |
 | 2026-12-04 | Backlog putaran 6 | `1b52387`, `5a6ad08`, `b5719f9`, `8b16b8a` | DB-TX, endpoint finance rusak, FE cleanup, test usang + kode mati + skill docs |
 | 2026-12-04 | Merge putaran 6 ke `dev` | `a4717fd` | **Semua hijau**: api-python zakat 476/0 (14 skip), wakaf 42/0; BFF zakat 401/0, wakaf 139/0; report-api 42 + 40 (1 skip); vue-tsc zakat 227 (dari 245) |
+| 2026-12-04 | Keputusan histori/owner/import | lihat git log | non-SPV hapus/repost hanya cabang utama; delete owner cek `ownerid` (409); import anggaran all-or-nothing. api-python 479/0, BFF zakat 405/0 |
 | 2026-12-04 | Celah scoping sisa (S1) | branch `fix/scope-gaps` | api-python 274/23/13 skip (+17), BFF zakat 287/11/1 (+14); gagal = baseline |
 | 2026-12-04 | Celah terbuka putaran 5 (S1, S7) | branch `fix/open-gaps` | api-python 358/23/13 skip (+12), BFF zakat 321/11/1 (+15); gagal = baseline |
 | 2026-12-04 | Endpoint finance rusak (FINANCE-FIX) | branch `fix/finance-broken` | api-python 397/23/14 skip (+24), BFF zakat 387/11/1 (+40); gagal = baseline |

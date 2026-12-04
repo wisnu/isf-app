@@ -15,6 +15,7 @@ from contextlib import asynccontextmanager
 from decimal import Decimal
 
 import pytest
+from fastapi import HTTPException
 
 from app.shared import db
 from app.modules.finance.budget import service as budget_service
@@ -265,41 +266,86 @@ async def test_failure_at_each_statement_rolls_back(monkeypatch, name, factory, 
 
 # ── Kasus khusus ─────────────────────────────────────────────────────────────
 
-@pytest.mark.asyncio
-async def test_import_budgets_rolls_back_failed_row_only(monkeypatch):
-    """Satu transaksi per baris: baris gagal di INSERT ke-3 → INSERT 1–2 baris itu di-rollback,
-    baris lain tetap di-commit (semantik import parsial tidak berubah)."""
-    req = BudgetImportRequest(period_id=2, rows=[
+def _import_req():
+    return BudgetImportRequest(period_id=2, rows=[
         BudgetImportRow(row_number=1, owner_code="O", item_group="G", item_name="N",
                         budget_code="A", amount=Decimal("1")),
         BudgetImportRow(row_number=2, owner_code="O", item_group="G", item_name="N",
                         budget_code="B", amount=Decimal("2")),
     ])
+
+
+@pytest.mark.asyncio
+async def test_import_budgets_any_row_error_rolls_back_whole_file(monkeypatch):
+    """Keputusan 2026-12-04: all-or-nothing. Baris 1 gagal di INSERT budget → baris 2 tetap
+    divalidasi/dicoba (SAVEPOINT), lalu transaksi luar ROLLBACK: tidak ada data yang masuk."""
     # Per baris: SELECT owner, SELECT dup, INSERT item grp, INSERT item detail, INSERT budget.
     conn = FakeConn(fail_at=5)  # baris 1, INSERT budget
     pool = _install(monkeypatch, conn)
-    res = await budget_service.import_budgets(req, "001", "U")
+    res = await budget_service.import_budgets(_import_req(), "001", "U")
 
     assert pool.acquires == 1
-    assert res["imported_count"] == 1
+    assert res["imported_count"] == 0
+    assert res["rolled_back"] is True
     assert [e["row"] for e in res["errors"]] == [1]
-    assert conn.tx_log == [(0, "rollback"), (0, "commit")]
+    assert conn.tx_log == [(1, "rollback"), (1, "commit"), (0, "rollback")]
+    assert conn.outer_outcome == ["rollback"]
     assert all(in_tx for _, _, in_tx in conn.statements)
 
 
 @pytest.mark.asyncio
-async def test_parameter_delete_missing_column_uses_savepoint(monkeypatch):
-    """Cek `budgetownerid` yang gagal "does not exist" tetap diabaikan, tapi di SAVEPOINT agar
-    transaksi luar tidak ter-abort; DELETE sesudahnya jalan dan transaksi luar COMMIT."""
-    rules = [
-        ("budgetownerid", RuntimeError('column "budgetownerid" does not exist')),
-        ("EXISTS(", {"x": False}),
-    ]
-    conn = FakeConn(rules)
+async def test_import_budgets_validation_error_rolls_back_whole_file(monkeypatch):
+    """Error validasi (kode owner tidak ditemukan) di satu baris juga membatalkan seluruh file."""
+    calls = {"n": 0}
+
+    class OwnerMissingOnRow2(FakeConn):
+        async def fetchrow(self, query, *args):
+            if "FROM transaction.budgetowner WHERE ownercode" in query:
+                calls["n"] += 1
+                if calls["n"] == 2:
+                    self.statements.append(("fetchrow", query, self.depth > 0))
+                    return None
+            return await super().fetchrow(query, *args)
+
+    conn = OwnerMissingOnRow2()
+    _install(monkeypatch, conn)
+    res = await budget_service.import_budgets(_import_req(), "001", "U")
+
+    assert res["imported_count"] == 0
+    assert res["rolled_back"] is True
+    assert [e["row"] for e in res["errors"]] == [2]
+    assert conn.outer_outcome == ["rollback"]
+
+
+@pytest.mark.asyncio
+async def test_import_budgets_all_rows_ok_commits_once(monkeypatch):
+    conn = FakeConn()
+    _install(monkeypatch, conn)
+    res = await budget_service.import_budgets(_import_req(), "001", "U")
+
+    assert res == {"imported_count": 2, "errors": [], "rolled_back": False}
+    assert conn.outer_outcome == ["commit"]
+
+
+@pytest.mark.asyncio
+async def test_parameter_delete_checks_budget_ownerid_column(monkeypatch):
+    """Keputusan 2026-12-04: cek "owner masih punya anggaran" memakai kolom nyata `ownerid`
+    (dulu `budgetownerid` yang tidak ada → cek tak pernah jalan)."""
+    conn = FakeConn([("FROM transaction.budget WHERE ownerid", {"x": True}), ("EXISTS(", {"x": False})])
+    _install(monkeypatch, conn)
+    with pytest.raises(HTTPException) as ei:
+        await parameter_service.create_from_payload({"action": "delete", "owner_id": 4}, "U", "001")
+    assert ei.value.status_code == 409
+    assert conn.outer_outcome == ["rollback"]
+    assert not any(q.lstrip().startswith("DELETE") for _, q, _ in conn.statements)
+    assert not any("budgetownerid" in q for _, q, _ in conn.statements)
+
+
+@pytest.mark.asyncio
+async def test_parameter_delete_without_budget_deletes(monkeypatch):
+    conn = FakeConn([("EXISTS(", {"x": False})])
     _install(monkeypatch, conn)
     await parameter_service.create_from_payload({"action": "delete", "owner_id": 4}, "U", "001")
-
-    assert (1, "rollback") in conn.tx_log  # savepoint dibatalkan
     assert conn.outer_outcome == ["commit"]
     assert sum(q.lstrip().startswith("DELETE") for _, q, _ in conn.statements) == 2
 

@@ -231,22 +231,15 @@ async def _delete(payload: dict, conn=None) -> None:
     if has_children and has_children["x"]:
         raise HTTPException(409, "Tidak bisa dihapus — ada pemilik anggaran child")
 
-    try:
-        # Savepoint: query ini bisa gagal "does not exist" (lalu diabaikan); tanpa savepoint
-        # kegagalan itu membatalkan seluruh transaksi luar ("current transaction is aborted").
-        async with _savepoint(conn):
-            has_budget = await fetch_one(
-                "SELECT EXISTS(SELECT 1 FROM transaction.budget WHERE budgetownerid = $1) AS x",
-                ownerid,
-                conn=conn,
-            )
-        if has_budget and has_budget["x"]:
-            raise HTTPException(409, "Tidak bisa dihapus — ada data anggaran yang merujuk record ini")
-    except HTTPException:
-        raise
-    except Exception as exc:
-        if "does not exist" not in str(exc).lower():
-            raise
+    # Keputusan 2026-12-04: cek ini dulu memakai kolom `budgetownerid` yang tidak ada
+    # (error diabaikan → cek tidak pernah jalan). Kolom nyata: transaction.budget.ownerid.
+    has_budget = await fetch_one(
+        "SELECT EXISTS(SELECT 1 FROM transaction.budget WHERE ownerid = $1) AS x",
+        ownerid,
+        conn=conn,
+    )
+    if has_budget and has_budget["x"]:
+        raise HTTPException(409, "Tidak bisa dihapus — ada data anggaran yang merujuk record ini")
 
     await execute(
         "DELETE FROM transaction.budgetownerhierarchy WHERE childownerid = $1", ownerid, conn=conn

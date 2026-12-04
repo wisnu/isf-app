@@ -6,6 +6,7 @@ from fastapi.responses import JSONResponse, Response
 from app.services.auth import require_menu
 from app.services.proxy import get_api_python, stream_api_python
 from app.services.session_ctx import branch_scope, resolve_branch, session_user_id
+from app.shared.response import err
 from app.modules.finance._forward import forward_scoped
 
 router = APIRouter(prefix='/api/finance/inquiry/transaction-history', tags=['transaction-history'])
@@ -128,11 +129,23 @@ async def _action_branch(request: Request, transaction_id: int) -> str | JSONRes
 
     `resolve_branch(request, <branch transaksi>)` — nilai `branch_code` dari client diabaikan:
     - single-access → `primary_branch` (transaksi cabang lain tetap 404 lewat `scope_branch`);
-    - all-access    → branch transaksi itu sendiri, dibaca lewat detail api-python. Dulu
-      all-access mengirim `''` sehingga api-python selalu 403 untuk non-SPV.
+    - non-SPV (single maupun all-access) → `primary_branch` (keputusan 2026-12-04: hanya SPV
+      yang boleh lintas cabang); transaksi cabang lain ditolak api-python;
+    - SPV all-access → branch transaksi itu sendiri, dibaca lewat detail api-python.
     api-python tetap menegakkan scope (`scope_branch`) dan aturan non-SPV
     (branch transaksi harus = `branch_code`).
     """
+    # Keputusan 2026-12-04: hanya SPV yang boleh hapus/repost lintas cabang.
+    # Non-SPV (termasuk all-access) dikunci ke primary_branch session → api-python
+    # menolak (403) transaksi cabang lain karena branch transaksi ≠ branch_code.
+    if not is_finance_spv(request):
+        primary = (request.session.get('primary_branch') or '').strip()
+        if not primary:
+            return JSONResponse(
+                status_code=403,
+                content=err('BRANCH_DENIED', 'User tidak memiliki cabang utama'),
+            )
+        return primary
     tx_branch: str | None = None
     if request.session.get('branch_access', 'single') == 'all':
         detail = await get_api_python(f'{_TX_BASE}/{transaction_id}', params=branch_scope(request))
