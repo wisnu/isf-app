@@ -79,6 +79,11 @@ from app.modules.fundraising.donation_confirm import router as fundraising_donat
 from app.modules.fundraising.bsz import router as fundraising_bsz_router
 from app.modules.fundraising.export import router as fundraising_export_router
 from app.modules.fundraising.notification import router as fundraising_notification_router  # FUND-GATEWAY
+# [FUND-MIGRATION 007] parameter master: Kantor Wilayah & Bidang Pekerjaan
+from app.modules.fundraising.parameter import (
+    work_area_router as fundraising_param_work_area_router,
+    field_of_work_router as fundraising_param_field_of_work_router,
+)
 
 # ── Administration ────────────────────────────────────────────────────────────
 from app.modules.appadmin.admin import router as admin_router
@@ -240,6 +245,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(fundraising_bsz_router)
     app.include_router(fundraising_export_router)
     app.include_router(fundraising_notification_router)  # FUND-GATEWAY
+    # [FUND-MIGRATION 007] parameter master
+    app.include_router(fundraising_param_work_area_router)
+    app.include_router(fundraising_param_field_of_work_router)
 
     # Appadmin — router carries full /api/appadmin/... prefix
     app.include_router(admin_router)

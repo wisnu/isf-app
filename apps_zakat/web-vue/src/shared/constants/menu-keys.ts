@@ -115,6 +115,9 @@ export const MENU_KEYS = [
   'fundraising.email.sender-setting',
   'fundraising.sms.log',
   'fundraising.sms.log-deleted',
+  // [FUND-MIGRATION 007] Fundraising — Parameter master
+  'fundraising.parameter.work-area',
+  'fundraising.parameter.field-of-work',
 ] as const
 
 export type MenuKey = typeof MENU_KEYS[number]
