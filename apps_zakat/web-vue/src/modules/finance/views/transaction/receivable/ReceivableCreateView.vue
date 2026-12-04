@@ -8,6 +8,7 @@ import DateField from '@/shared/components/DateField.vue'
 import SearchSelect from '@/shared/components/SearchSelect.vue'
 import { api } from '@/shared/api/client'
 import { useToast } from '@/shared/composables/useToast'
+import { todayIso } from '@/shared/utils/date'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 interface DebtorOption {
@@ -73,7 +74,7 @@ interface SubmitResponse {
 const route = useRoute()
 const router = useRouter()
 const toast = useToast()
-const today = new Date().toISOString().slice(0, 10)
+const today = todayIso()
 
 const editId = computed<number | null>(() => {
   const raw = route.params.id

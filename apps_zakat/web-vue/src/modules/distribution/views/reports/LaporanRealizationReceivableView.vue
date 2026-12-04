@@ -7,7 +7,7 @@ import Button from '@/shared/components/Button.vue'
 import DateField from '@/shared/components/DateField.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
 import { api, ApiError } from '@/shared/api/client'
-import { dmy } from '@/shared/utils/date'
+import { dmy, toIsoDate } from '@/shared/utils/date'
 
 interface ReceivableRow {
   id: number
@@ -35,8 +35,8 @@ const exporting = shallowRef(false)
 const errorMsg = shallowRef<string | null>(null)
 
 const today = new Date()
-const dateFrom = shallowRef(today.toISOString().split('T')[0])
-const dateTo = shallowRef(today.toISOString().split('T')[0])
+const dateFrom = shallowRef(toIsoDate(today))
+const dateTo = shallowRef(toIsoDate(today))
 
 const rows = ref<ReceivableRow[]>([])
 const total = ref(0)

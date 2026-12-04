@@ -32,7 +32,7 @@ const branch = shallowRef(auth.user?.primary_branch ?? '')
 const lpj = shallowRef('')
 const branches = ref<BranchOption[]>([])
 const page = shallowRef(1)
-const pageSize = 50
+const pageSize = 25
 
 const lpjOptions = [{ v: '', label: 'Semua Status' }, { v: 'B', label: 'Belum ada LPJ' }, { v: 'S', label: 'Sudah ada LPJ' }]
 

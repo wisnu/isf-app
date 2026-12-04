@@ -6,6 +6,7 @@ import Alert from '@/shared/components/Alert.vue'
 import Button from '@/shared/components/Button.vue'
 import { api, ApiError } from '@/shared/api/client'
 import { useAuthStore } from '@/app/stores/auth.store'
+import { toIsoDate } from '@/shared/utils/date'
 
 interface CashRow {
   actualdate: string | null
@@ -38,7 +39,7 @@ const canPickBranch = computed(() => auth.user?.branch_access === 'all')
 
 const now = new Date()
 const firstOfMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`
-const today = now.toISOString().slice(0, 10)
+const today = toIsoDate(now)
 const begin = ref(firstOfMonth)
 const end = ref(today)
 
@@ -48,7 +49,7 @@ const account = ref<string>('')
 const accounts = ref<AccountOption[]>([])
 
 const page = ref(1)
-const pageSize = ref(50)
+const pageSize = ref(25)
 const data = ref<CashPage | null>(null)
 const loading = ref(false)
 const exporting = ref(false)

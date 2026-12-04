@@ -146,7 +146,7 @@ async function save() {
       await api.post('/api/generalaffair/document/incoming', payload)
       toast.add({ severity: 'success', summary: 'Berhasil', detail: 'Dokumen berhasil dibuat', life: 3000 })
     }
-    router.push({ name: 'generalaffair-dokumen-masuk-list' })
+    router.push({ name: 'generalaffair-incoming-document-list' })
   } catch (e) {
     toast.add({ severity: 'error', summary: 'Error', detail: e instanceof ApiError ? e.message : 'Gagal menyimpan', life: 3000 })
   } finally {
@@ -179,7 +179,7 @@ onMounted(() => {
     <!-- Header with back button -->
     <div class="flex items-center gap-3 mb-6">
       <button
-        @click="() => router.push({ name: 'generalaffair-dokumen-masuk-list' })"
+        @click="() => router.push({ name: 'generalaffair-incoming-document-list' })"
         class="p-2 rounded hover:bg-muted transition-colors"
         title="Kembali"
       >
@@ -351,7 +351,7 @@ onMounted(() => {
       <div class="flex items-center justify-between">
         <Button
           variant="outline"
-          @click="() => router.push({ name: 'generalaffair-dokumen-masuk-list' })"
+          @click="() => router.push({ name: 'generalaffair-incoming-document-list' })"
         >
           Batal
         </Button>

@@ -10,6 +10,7 @@ import PageHeader from '@/shared/components/PageHeader.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
 import { api, ApiError } from '@/shared/api/client'
 import { useToast } from '@/shared/composables/useToast'
+import { todayIso } from '@/shared/utils/date'
 
 interface CoaRow {
   code: string
@@ -134,7 +135,7 @@ const filteredRows = computed(() => {
 })
 
 // ── Pagination client-side ─────────────────────────────────────────────────────
-const pageSize = shallowRef(20)
+const pageSize = shallowRef(25)
 const currentPage = shallowRef(1)
 
 const totalPages = computed(() => Math.max(1, Math.ceil(filteredRows.value.length / pageSize.value)))
@@ -169,7 +170,7 @@ async function exportXlsx() {
   exporting.value = true
   errorMsg.value = null
   try {
-    const today = new Date().toISOString().slice(0, 10).replace(/-/g, '')
+    const today = todayIso().replace(/-/g, '')
     const domain = (import.meta.env.VITE_PORTAL_DOMAIN as string | undefined) ?? ''
     const suggested = domain ? `coa-${domain}-${today}.xlsx` : `coa-${today}.xlsx`
     await api.downloadBlob('/api/finance/master/coa/accounts.xlsx', suggested)

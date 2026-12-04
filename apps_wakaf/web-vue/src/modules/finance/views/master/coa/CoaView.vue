@@ -28,6 +28,7 @@ import FilterGroup from '@/shared/components/FilterGroup.vue'
 import FilterPanel from '@/shared/components/FilterPanel.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
 import { api, ApiError } from '@/shared/api/client'
+import { todayIso } from '@/shared/utils/date'
 
 interface CoaRow {
   code: string
@@ -60,7 +61,7 @@ const exporting = ref(false)
 const errorMsg = ref<string | null>(null)
 const search = ref('')
 const page = ref(1)
-const pageSize = ref(20)
+const pageSize = ref(25)
 const tipsOpen = ref(false)
 const compactMode = ref(true)
 
@@ -211,7 +212,7 @@ async function exportXlsx() {
   errorMsg.value = null
   try {
     const params = buildQueryParams(false)
-    const today = new Date().toISOString().slice(0, 10).replace(/-/g, '')
+    const today = todayIso().replace(/-/g, '')
     const domain = (import.meta.env.VITE_PORTAL_DOMAIN as string | undefined) ?? ''
     const suggested = domain ? `coa-${domain}-${today}.xlsx` : `coa-${today}.xlsx`
     const path = '/api/finance/master/coa/accounts.xlsx' + (params.toString() ? '?' + params.toString() : '')

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { CalendarDays } from 'lucide-vue-next'
 import { shallowRef, useTemplateRef, watch } from 'vue'
+import { toIsoDate } from '@/shared/utils/date'
 
 // Input tanggal DD-MM-YYYY (tampilan) ↔ YYYY-MM-DD ISO (v-model).
 //
@@ -43,7 +44,7 @@ function displayToIso(s: string): string | null {
   const iso = `${m[3]}-${m[2]}-${m[1]}`
   const d = new Date(iso + 'T00:00:00')
   if (isNaN(d.getTime())) return null
-  if (d.toISOString().slice(0, 10) !== iso) return null
+  if (toIsoDate(d) !== iso) return null
   if (props.min && iso < props.min) return null
   if (props.max && iso > props.max) return null
   return iso

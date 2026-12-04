@@ -6,7 +6,7 @@ import Button from '@/shared/components/Button.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
 import DateField from '@/shared/components/DateField.vue'
 import { api, ApiError } from '@/shared/api/client'
-import { dmy } from '@/shared/utils/date'
+import { dmy, todayIso } from '@/shared/utils/date'
 import { formatIdr } from '@/shared/utils/format'
 import { useToast } from '@/shared/composables/useToast'
 
@@ -47,7 +47,7 @@ const itemName = String(route.query.item_name ?? '')
 // Default filter: 1 Jan tahun anggaran → hari ini
 const year = periodValue || String(new Date().getFullYear())
 const defaultBegin = `${year}-01-01`
-const defaultEnd = new Date().toISOString().slice(0, 10)
+const defaultEnd = todayIso()
 
 // ── State ─────────────────────────────────────────────────────────────────────
 

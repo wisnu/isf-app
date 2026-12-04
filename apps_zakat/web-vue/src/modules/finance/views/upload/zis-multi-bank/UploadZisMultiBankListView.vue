@@ -11,7 +11,7 @@ import Modal from '@/shared/components/Modal.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
 import { usePermission } from '@/shared/composables/usePermission'
 import { useToast } from '@/shared/composables/useToast'
-import { dmy } from '@/shared/utils/date'
+import { dmy, todayIso, toIsoDate } from '@/shared/utils/date'
 
 interface BatchSummary {
   batch_id: number
@@ -45,11 +45,11 @@ const { canDelete } = usePermission('finance.upload.zis_multi_bank_list')
 function defaultBeginIso(): string {
   const d = new Date()
   d.setDate(d.getDate() - 60)
-  return d.toISOString().slice(0, 10)
+  return toIsoDate(d)
 }
 
 const begin = shallowRef(defaultBeginIso())
-const end = shallowRef(new Date().toISOString().slice(0, 10))
+const end = shallowRef(todayIso())
 const search = ref('')
 const page = shallowRef(1)
 const pageSize = shallowRef(25)

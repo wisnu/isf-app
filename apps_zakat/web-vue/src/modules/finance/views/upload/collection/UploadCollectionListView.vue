@@ -7,7 +7,7 @@ import Alert from '@/shared/components/Alert.vue'
 import Button from '@/shared/components/Button.vue'
 import DateField from '@/shared/components/DateField.vue'
 import { api, ApiError } from '@/shared/api/client'
-import { dmy } from '@/shared/utils/date'
+import { dmy, todayIso } from '@/shared/utils/date'
 
 interface Batch {
   batch_id: number
@@ -21,7 +21,7 @@ interface Batch {
 }
 
 const router = useRouter()
-const today = new Date().toISOString().slice(0, 10)
+const today = todayIso()
 const begin = shallowRef(today.slice(0, 8) + '01')
 const end = shallowRef(today)
 const statusFilter = shallowRef('')

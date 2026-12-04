@@ -34,7 +34,7 @@ const branch = shallowRef<string>(auth.user?.primary_branch ?? '')
 const fund = shallowRef<string>('')
 const branches = ref<BranchOption[]>([])
 const page = shallowRef(1)
-const pageSize = 50
+const pageSize = 25
 
 const fundOptions = [
   { v: '', label: 'Semua Dana' }, { v: '1', label: 'Zakat' }, { v: '2', label: 'Infaq' },

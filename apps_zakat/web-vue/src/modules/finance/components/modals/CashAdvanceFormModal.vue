@@ -8,6 +8,7 @@ import SearchSelect from '@/shared/components/SearchSelect.vue'
 import AmountInput from '@/shared/components/AmountInput.vue'
 import { api } from '@/shared/api/client'
 import { useToast } from '@/shared/composables/useToast'
+import { todayIso } from '@/shared/utils/date'
 
 interface EmployeeLookup {
   employee_id: number
@@ -37,7 +38,7 @@ const emit = defineEmits<{
 }>()
 
 const toast = useToast()
-const today = new Date().toISOString().slice(0, 10)
+const today = todayIso()
 
 const form = ref<FormData>({
   actual_date: today,

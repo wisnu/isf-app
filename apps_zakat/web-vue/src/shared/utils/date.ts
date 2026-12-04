@@ -17,3 +17,18 @@ export function dmyt(v?: string | null): string {
   const min = String(d.getMinutes()).padStart(2, '0')
   return `${dd}-${mm}-${yyyy} ${hh}:${min}`
 }
+
+// Date → 'YYYY-MM-DD' berdasarkan tanggal KALENDER LOKAL (bukan UTC).
+// Jangan pakai `d.toISOString().slice(0, 10)` untuk tanggal kalender: di WIB (UTC+7)
+// antara 00:00–06:59 hasilnya mundur satu hari.
+export function toIsoDate(d: Date): string {
+  const yyyy = d.getFullYear()
+  const mm = String(d.getMonth() + 1).padStart(2, '0')
+  const dd = String(d.getDate()).padStart(2, '0')
+  return `${yyyy}-${mm}-${dd}`
+}
+
+// Tanggal hari ini (lokal) dalam format ISO 'YYYY-MM-DD'.
+export function todayIso(): string {
+  return toIsoDate(new Date())
+}

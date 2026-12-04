@@ -136,7 +136,7 @@ const selected = ref<DokumenMasukRow | null>(null)
 const deleteLoading = shallowRef(false)
 
 function openEdit(row: DokumenMasukRow) {
-  router.push({ name: 'generalaffair-dokumen-masuk-edit', params: { id: row.dokumen_id } })
+  router.push({ name: 'generalaffair-incoming-document-edit', params: { id: row.dokumen_id } })
 }
 
 function openDeleteConfirm(row: DokumenMasukRow) {
@@ -181,7 +181,7 @@ function openDeleteConfirm(row: DokumenMasukRow) {
           <Button
             v-if="auth.menus.includes('generalaffair.document.incoming')"
             size="sm"
-            @click="() => router.push({ name: 'generalaffair-dokumen-masuk-create' })"
+            @click="() => router.push({ name: 'generalaffair-incoming-document-create' })"
           >
             <Plus class="w-3.5 h-3.5 mr-1" /> Tambah
           </Button>

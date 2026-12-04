@@ -9,7 +9,7 @@ import SubmissionDetailDrawer from '@/modules/finance/components/authorization/S
 import DateField from '@/shared/components/DateField.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
 import { api } from '@/shared/api/client'
-import { dmyt } from '@/shared/utils/date'
+import { dmyt, todayIso, toIsoDate } from '@/shared/utils/date'
 import { useToast } from '@/shared/composables/useToast'
 import { isActivelyProcessing, needsManualCheck } from '@/types/authorization'
 import type { SubmissionRow } from '@/types/authorization'
@@ -34,10 +34,10 @@ const filterEntityType = shallowRef<string | null>(null)
 function defaultDateFrom(): string {
   const d = new Date()
   d.setMonth(d.getMonth() - 1)
-  return d.toISOString().slice(0, 10)
+  return toIsoDate(d)
 }
 const filterDateFrom = shallowRef(defaultDateFrom())
-const filterDateTo = shallowRef(new Date().toISOString().slice(0, 10))
+const filterDateTo = shallowRef(todayIso())
 const drawerOpen = ref(false)
 const drawerSubmission = ref<SubmissionRow | null>(null)
 const bulkLoading = shallowRef(false)

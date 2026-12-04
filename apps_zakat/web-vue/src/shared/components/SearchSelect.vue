@@ -1,18 +1,37 @@
 <script setup lang="ts">
 import { ChevronDown, X } from 'lucide-vue-next'
-import { computed, nextTick, onUnmounted, shallowRef, useTemplateRef } from 'vue'
+import { computed, nextTick, onUnmounted, shallowRef, useTemplateRef, watch } from 'vue'
 
 // Combobox dropdown yang bisa diketik untuk search. Bind value via v-model.
 // Dropdown di-teleport ke body dengan position:fixed agar tidak terpotong
 // oleh parent yang punya overflow:hidden/auto (mis. modal dengan scroll).
+//
+// Mode `remote`: komponen TIDAK memfilter `options` secara lokal; setiap ketikan
+// meng-emit `search` (debounce `debounceMs`, default 300 ms) dan parent mengganti
+// `options` dengan hasil dari server. Saat dropdown dibuka, `search('')` di-emit segera.
+// Parent sebaiknya tetap menyertakan opsi terpilih di `options` agar label tetap tampil.
 interface Option { value: string; label: string }
 const props = defineProps<{
   modelValue: string
   options: Option[]
   allLabel?: string // teks opsi "semua" (value '')
   placeholder?: string
+  remote?: boolean
+  loading?: boolean
+  debounceMs?: number
 }>()
-const emit = defineEmits<{ 'update:modelValue': [string] }>()
+const emit = defineEmits<{ 'update:modelValue': [string]; search: [string] }>()
+
+let searchTimer: ReturnType<typeof setTimeout> | null = null
+function emitSearch(q: string, immediate = false) {
+  if (!props.remote) return
+  if (searchTimer) clearTimeout(searchTimer)
+  if (immediate) { emit('search', q); return }
+  searchTimer = setTimeout(() => {
+    searchTimer = null
+    emit('search', q)
+  }, props.debounceMs ?? 300)
+}
 
 const open = shallowRef(false)
 const query = shallowRef('')
@@ -49,7 +68,7 @@ const selectedLabel = computed(() => {
 // daftar opsi terfilter (+ opsi "semua" di atas bila ada)
 const items = computed<Option[]>(() => {
   const q = query.value.trim().toLowerCase()
-  const base = props.options.filter(
+  const base = props.remote ? props.options : props.options.filter(
     (o) => !q || o.label.toLowerCase().includes(q) || o.value.toLowerCase().includes(q),
   )
   return props.allLabel !== undefined ? [{ value: '', label: props.allLabel }, ...base] : base
@@ -59,6 +78,7 @@ function openList() {
   open.value = true
   query.value = ''
   activeIdx.value = 0
+  emitSearch('', true)
   nextTick(calcDropPosition)
 }
 function pick(v: string) {
@@ -68,6 +88,7 @@ function pick(v: string) {
 }
 function onInput(e: Event) {
   query.value = (e.target as HTMLInputElement).value
+  emitSearch(query.value.trim())
   if (!open.value) {
     open.value = true
     nextTick(calcDropPosition)
@@ -93,11 +114,18 @@ async function clearSel() {
   inputEl.value?.focus()
 }
 
+// hasil remote berubah → posisi/tinggi dropdown dihitung ulang
+watch(items, () => {
+  if (activeIdx.value >= items.value.length) activeIdx.value = 0
+  if (open.value) nextTick(calcDropPosition)
+})
+
 // tutup dropdown saat scroll/resize
 function closeOnScroll() { if (open.value) open.value = false }
 window.addEventListener('scroll', closeOnScroll, true)
 window.addEventListener('resize', closeOnScroll)
 onUnmounted(() => {
+  if (searchTimer) clearTimeout(searchTimer)
   window.removeEventListener('scroll', closeOnScroll, true)
   window.removeEventListener('resize', closeOnScroll)
 })
@@ -149,7 +177,8 @@ onUnmounted(() => {
           @mousedown.prevent="pick(o.value)"
           @mousemove="activeIdx = i"
         >{{ o.label }}</li>
-        <li v-if="!items.length" class="px-3 py-1.5 text-muted italic">Tidak ada hasil</li>
+        <li v-if="loading && !items.length" class="px-3 py-1.5 text-muted italic">Mencari…</li>
+        <li v-else-if="!items.length" class="px-3 py-1.5 text-muted italic">Tidak ada hasil</li>
       </ul>
     </Teleport>
   </div>

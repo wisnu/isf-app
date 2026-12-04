@@ -11,7 +11,7 @@ import Modal from '@/shared/components/Modal.vue'
 import StatusBadge from '@/modules/finance/components/authorization/StatusBadge.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
 import { api } from '@/shared/api/client'
-import { dmy } from '@/shared/utils/date'
+import { dmy, todayIso } from '@/shared/utils/date'
 
 interface AmilIncomeRow {
   id: number
@@ -30,7 +30,7 @@ interface ListResponse {
 }
 
 const router = useRouter()
-const today = new Date().toISOString().slice(0, 10)
+const today = todayIso()
 
 const rows = ref<AmilIncomeRow[]>([])
 const loading = shallowRef(false)

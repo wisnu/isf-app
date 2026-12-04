@@ -35,7 +35,7 @@ const branch = shallowRef<string>(auth.user?.primary_branch ?? '')
 const fund = shallowRef<string>('')
 const branches = ref<BranchOption[]>([])
 const page = shallowRef(1)
-const pageSize = 50
+const pageSize = shallowRef(25)
 
 const fundOptions = [
   { v: '', label: 'Semua Dana' }, { v: '1', label: 'Zakat' }, { v: '2', label: 'Infaq' },
@@ -58,7 +58,15 @@ const rekapRows = computed<RekapFund[]>(() => {
 
 const idr = new Intl.NumberFormat('id-ID', { minimumFractionDigits: 0, maximumFractionDigits: 0 })
 const fmt = (n: number) => idr.format(Math.round(n ?? 0))
-const totalPages = computed(() => (data.value ? Math.max(1, Math.ceil(data.value.total / pageSize)) : 1))
+const totalPages = computed(() => (data.value ? Math.max(1, Math.ceil(data.value.total / pageSize.value)) : 1))
+
+const showCount = computed(() => {
+  const total = data.value?.total ?? 0
+  if (!total) return '0 data'
+  const from = (page.value - 1) * pageSize.value + 1
+  const to = Math.min(page.value * pageSize.value, total)
+  return `Menampilkan ${from.toLocaleString('id-ID')}–${to.toLocaleString('id-ID')} dari ${total.toLocaleString('id-ID')} transaksi`
+})
 
 const qs = () => {
   let s = `begin=${begin.value}&end=${end.value}`
@@ -78,7 +86,7 @@ async function load() {
   loading.value = true; errorMsg.value = null
   try {
     const [d, rk] = await Promise.all([
-      api.get<CollPayload>(`/api/finance/report/collection?${qs()}&page=${page.value}&page_size=${pageSize}`),
+      api.get<CollPayload>(`/api/finance/report/collection?${qs()}&page=${page.value}&page_size=${pageSize.value}`),
       api.get<RekapPayload>(`/api/finance/report/collection/rekap?begin=${begin.value}&end=${end.value}${branch.value ? `&branch=${encodeURIComponent(branch.value)}` : ''}`),
     ])
     data.value = d; rekap.value = rk
@@ -89,7 +97,7 @@ async function load() {
 
 async function loadPage(pp: number) {
   page.value = pp; loading.value = true
-  try { data.value = await api.get<CollPayload>(`/api/finance/report/collection?${qs()}&page=${page.value}&page_size=${pageSize}`) }
+  try { data.value = await api.get<CollPayload>(`/api/finance/report/collection?${qs()}&page=${page.value}&page_size=${pageSize.value}`) }
   catch (e) { errorMsg.value = e instanceof ApiError ? e.message : 'Gagal' }
   finally { loading.value = false }
 }
@@ -175,15 +183,17 @@ onMounted(async () => { await loadBranches() })
       </AppDataTable>
 
       <div v-if="data" class="text-sm text-muted">Detail transaksi — total <span class="font-medium text-foreground">{{ data.total }}</span>, nominal <span class="font-medium text-foreground tabular-nums">{{ fmt(data.total_amount) }}</span></div>
-      <div v-if="data && data.total > 0" class="px-4 py-2 border-b border-border flex items-center justify-end">
+      <!-- Paginator TOP -->
+      <div v-if="data && data.total > 0" class="flex items-center justify-between rounded-t-lg border border-b-0 border-border bg-surface px-4 py-2">
+        <span class="text-xs text-muted">{{ showCount }}</span>
         <TablePagination
           :page="page"
           :total-pages="totalPages"
-          :total="data.total"
           :loading="loading"
-          unit="transaksi"
+          :page-size="pageSize"
           @prev="loadPage(page - 1)"
           @next="loadPage(page + 1)"
+          @update:page-size="pageSize = $event; loadPage(1)"
         />
       </div>
       <AppDataTable :value="data?.rows ?? []" :loading="loading">

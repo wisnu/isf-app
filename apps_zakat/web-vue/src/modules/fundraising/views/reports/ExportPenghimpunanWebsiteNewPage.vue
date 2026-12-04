@@ -6,9 +6,10 @@ import Alert from '@/shared/components/Alert.vue'
 import Button from '@/shared/components/Button.vue'
 import DateField from '@/shared/components/DateField.vue'
 import { api, ApiError } from '@/shared/api/client'
+import { todayIso } from '@/shared/utils/date'
 
 // Get today's date in ISO format
-const today = new Date().toISOString().slice(0, 10)
+const today = todayIso()
 
 const dateFrom = shallowRef(today)
 const dateTo = shallowRef(today)

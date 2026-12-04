@@ -13,6 +13,7 @@ import Alert from '@/shared/components/Alert.vue'
 import Button from '@/shared/components/Button.vue'
 import { api, ApiError } from '@/shared/api/client'
 import { useAuthStore } from '@/app/stores/auth.store'
+import { todayIso } from '@/shared/utils/date'
 
 interface JournalRow {
   journal_date: string | null
@@ -43,14 +44,14 @@ interface BranchOption {
 const auth = useAuthStore()
 const canAll = computed(() => auth.user?.branch_access === 'all')
 
-const today = new Date().toISOString().slice(0, 10)
+const today = todayIso()
 const begin = ref(today)
 const end = ref(today)
 const branch = ref<string>(auth.user?.primary_branch ?? '')
 const branches = ref<BranchOption[]>([])
 
 const page = ref(1)
-const pageSize = ref(50)
+const pageSize = ref(25)
 const data = ref<JournalPage | null>(null)
 const loading = ref(false)
 const exporting = ref(false)

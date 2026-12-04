@@ -9,7 +9,7 @@ import DateField from '@/shared/components/DateField.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
 import { api } from '@/shared/api/client'
-import { dmy, dmyt } from '@/shared/utils/date'
+import { dmy, dmyt, todayIso, toIsoDate } from '@/shared/utils/date'
 import { needsManualCheck } from '@/types/authorization'
 import type { SubmissionRow } from '@/types/authorization'
 
@@ -23,10 +23,7 @@ interface ListResponse {
 function defaultDateFrom(): string {
   const d = new Date()
   d.setMonth(d.getMonth() - 1)
-  return d.toISOString().slice(0, 10)
-}
-function todayIso(): string {
-  return new Date().toISOString().slice(0, 10)
+  return toIsoDate(d)
 }
 
 const filterDateFrom = shallowRef(defaultDateFrom())
