@@ -214,6 +214,26 @@ Scope: `apps_zakat/api-python/app/modules/finance/monitoring/authorization/`, `.
 
 ---
 
+## Temuan baru (putaran 6) — belum dikerjakan
+
+- [ ] **Keamanan**: BFF `finance/inquiry.py` `ca_history` & `ar_history` meneruskan `account_no` dari client tanpa
+      `branch_scope`/`resolve_branch` → user single-branch berpotensi melihat mutasi rekening uang muka/piutang
+      cabang lain; `/accounts` masih `_branch_from_session` lokal. Cek api-python, terapkan `scope_branch`.
+- [ ] **Keamanan**: `POST /api/finance/budget/revise` api-python tidak cek scope cabang per `budget_id`.
+- [ ] Hapus endpoint api-python yang memposting langsung tanpa maker-checker (tidak dipanggil BFF):
+      `POST /api/finance/fund-collection/`, `POST /api/finance/fund-distribution/`,
+      `POST /api/finance/transaction/fund-collection/save-and-submit`.
+- [ ] Lookup amil (`next-number`, `kas-account`) untuk all-access tidak mengirim `branch_code` → `resolve_branch`.
+- [ ] Keputusan: all-access non-SPV kini boleh hapus/repost histori lintas cabang — batasi ke SPV?
+- [ ] Keputusan: `parameter._delete` cek `budgetownerid` (kolom tidak ada; nyata `ownerid`) → cek "owner punya
+      anggaran" tidak pernah jalan. Perbaiki (delete owner yang punya anggaran → 409)?
+- [ ] Keputusan: import anggaran per baris (sekarang) vs all-or-nothing; import anggaran BFF (multipart → path
+      tidak ada) butuh parser Excel.
+- [ ] Seed `infra/db/migrations/seed/update-menu-route-path-english.sql` → `isf_auth_zakat` (dev lalu prod), user
+      logout + login.
+- [ ] Wakaf: port modul appadmin branch/user/role ke api-python wakaf (ditunda dari putaran 6).
+- [ ] Sisa 227 error vue-tsc zakat (mis. tipe `useToast().add`, variant Button/Alert).
+
 ## Lanjutan non-keamanan (backlog, dari analysis.md §4)
 
 - [x] Transaksi DB untuk tulis multi-tabel: `budget/service.py`, `distribution/realization/service.py`,
@@ -322,6 +342,9 @@ docker exec isf-zakat-web-vue npx vue-tsc --noEmit
 | 2026-12-04 | Otorisasi PROCESSING tampil | `bc1e737` | list pending PENDING+PROCESSING, filter "Diproses", CLAUDE.md UI Otorisasi |
 | 2026-12-04 | Celah terbuka | `680e57a` | lookup donatur penghimpunan (500 → jalan, scoped), BSZ create scoped, histori transaksi is_spv/user_id dari session |
 | 2026-12-04 | Merge putaran 5 ke `dev` | lihat git log | api-python 373/23/14 skip, BFF zakat 347/11/1, BFF wakaf 91, report-api 39+37; gagal = baseline |
+| 2026-12-04 | Keputusan | — | SPVACC termasuk SPV histori transaksi (`e75faba`) |
+| 2026-12-04 | Backlog putaran 6 | `1b52387`, `5a6ad08`, `b5719f9`, `8b16b8a` | DB-TX, endpoint finance rusak, FE cleanup, test usang + kode mati + skill docs |
+| 2026-12-04 | Merge putaran 6 ke `dev` | `a4717fd` | **Semua hijau**: api-python zakat 476/0 (14 skip), wakaf 42/0; BFF zakat 401/0, wakaf 139/0; report-api 42 + 40 (1 skip); vue-tsc zakat 227 (dari 245) |
 | 2026-12-04 | Celah scoping sisa (S1) | branch `fix/scope-gaps` | api-python 274/23/13 skip (+17), BFF zakat 287/11/1 (+14); gagal = baseline |
 | 2026-12-04 | Celah terbuka putaran 5 (S1, S7) | branch `fix/open-gaps` | api-python 358/23/13 skip (+12), BFF zakat 321/11/1 (+15); gagal = baseline |
 | 2026-12-04 | Endpoint finance rusak (FINANCE-FIX) | branch `fix/finance-broken` | api-python 397/23/14 skip (+24), BFF zakat 387/11/1 (+40); gagal = baseline |
