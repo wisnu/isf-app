@@ -253,10 +253,11 @@ async def fund_collection_lookup_produk(
 
 @router.get('/fund-collection/lookup/donor')
 async def fund_collection_lookup_donor(
-    q: str = Query(...),
-    branch: str | None = Query(default=None),
+    q: str = Query(default=''),
+    scope_branch: ScopeBranch = None,
 ):
-    rows = await phrp.search_donors(q, branch)
+    # S1: filter cabang hanya dari `scope_branch` (BFF/session), bukan `branch` client.
+    rows = await phsvc.lookup_donor(search=q, scope_branch=scope_branch)
     return ok(rows)
 
 

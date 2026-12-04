@@ -5,6 +5,7 @@ from fastapi import APIRouter, Query
 from fastapi.responses import JSONResponse
 
 from app.shared.response import err, ok
+from app.shared.scope import ScopeBranch
 from .schema import PenghimpunanCreate
 from . import service
 
@@ -24,9 +25,14 @@ async def lookup_product(branch_code: str = Query(default=''), search: str = Que
 
 
 @router.get('/lookup/donor')
-async def lookup_donor(branch_code: str = Query(default=''), search: str = Query(default='')):
-    rows = await service.lookup_donor(branch_code=branch_code, search=search)
-    return ok({'rows': rows})
+async def lookup_donor(search: str = Query(default=''), scope_branch: ScopeBranch = None):
+    """Cari donatur untuk form penghimpunan.
+
+    S1: `scope_branch` (diisi BFF untuk user single-branch) → hanya donatur cabang itu.
+    Respons berupa list datar (FE `FundCollectionCreateView` memakai `DonorOption[]`).
+    """
+    rows = await service.lookup_donor(search=search, scope_branch=scope_branch)
+    return ok(rows)
 
 
 @router.get('')

@@ -73,11 +73,11 @@ def calls(monkeypatch):
         rec.append({"path": path, "params": dict(params or {})})
         return _Resp()
 
-    async def fake_post(path, *, json_body, method="POST"):
+    async def fake_post(path, *, json_body, method="POST", params=None):
         q = parse_qs(urlsplit(path).query)
         rec.append({
             "path": urlsplit(path).path,
-            "params": {k: v[0] for k, v in q.items()},
+            "params": {**{k: v[0] for k, v in q.items()}, **dict(params or {})},
             "body": json_body,
         })
         return _Resp()

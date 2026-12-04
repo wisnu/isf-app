@@ -5,7 +5,13 @@ from app.modules.finance.transaction.fund_distribution.repo import get_cashaccou
 from app.modules.finance.transaction.fund_collection.schema import (
     CHANNEL_CODE_MAP, PenghimpunanCreate, PenghimpunanCreateResult,
 )
+from app.modules.finance.transaction.fund_collection.repo import search_donors
 from app.shared.db import get_pool
+
+
+async def lookup_donor(search: str = '', scope_branch: str | None = None) -> list[dict]:
+    """Lookup donatur form penghimpunan (S1: single-branch → donatur cabangnya saja)."""
+    return await search_donors((search or '').strip(), branch=scope_branch or None)
 
 
 async def _get_or_create_batch(

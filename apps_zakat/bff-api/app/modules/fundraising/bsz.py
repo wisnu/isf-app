@@ -119,7 +119,10 @@ async def create_bsz(
     if err_resp:
         return err_resp
     body = await session_json(request)
-    downstream = await post_api_python('/api/fundraising/bsz', json_body=body)
+    downstream = await post_api_python(
+        '/api/fundraising/bsz', json_body=body,
+        params=branch_scope(request),  # S1: donatur/transaksi cabang lain → 404
+    )
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 

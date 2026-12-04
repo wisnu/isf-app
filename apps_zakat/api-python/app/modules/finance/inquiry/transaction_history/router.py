@@ -1,7 +1,7 @@
 from __future__ import annotations
 from fastapi import APIRouter, Query
 from fastapi.responses import JSONResponse, Response
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app.modules.finance.inquiry.transaction_history import service
 from app.modules.finance.inquiry.transaction_history.delete import delete_transaction
@@ -15,14 +15,18 @@ router = APIRouter(prefix='/finance/inquiry/transaction-history', tags=['transac
 _XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 
 
+# S7: `user_id`/`is_spv` hanya diisi BFF dari session (lihat bff-api
+# `modules/finance/inquiry.py::is_finance_spv`); endpoint ini hanya bisa dipanggil
+# dengan X-Internal-Token. `user_id` wajib non-kosong agar filter inputer non-SPV
+# tidak bisa dilewati dengan user_id kosong.
 class DeleteRequest(BaseModel):
-    user_id: str
+    user_id: str = Field(min_length=1)
     branch_code: str
     is_spv: bool = False
 
 
 class RepostRequest(BaseModel):
-    user_id: str
+    user_id: str = Field(min_length=1)
     branch_code: str
     is_spv: bool = False
 
@@ -39,8 +43,8 @@ async def search(
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=50, ge=1, le=200),
     branch: str | None = Query(default=None),
-    is_spv: bool = Query(default=False),
-    user_id: str = Query(default=''),
+    is_spv: bool = Query(default=False, description='Diisi BFF dari session (role SPV)'),
+    user_id: str = Query(..., min_length=1, description='Diisi BFF dari session'),
 ):
     if not await ping():
         return JSONResponse(status_code=503, content=err('DB_UNAVAILABLE', 'Database not ready'))
@@ -63,8 +67,8 @@ async def search_export(
     search_text: str | None = Query(default=None),
     cash_account_no: str | None = Query(default=None),
     branch: str | None = Query(default=None),
-    is_spv: bool = Query(default=False),
-    user_id: str = Query(default=''),
+    is_spv: bool = Query(default=False, description='Diisi BFF dari session (role SPV)'),
+    user_id: str = Query(..., min_length=1, description='Diisi BFF dari session'),
 ):
     if not await ping():
         return JSONResponse(status_code=503, content=err('DB_UNAVAILABLE', 'Database not ready'))
