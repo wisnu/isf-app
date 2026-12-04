@@ -89,6 +89,7 @@ services:
         required: false
     environment:
       APP_ENV: development
+      SEED_DEV_USERS: ${SEED_DEV_USERS:-false}
       INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN_ZAKAT:-}  # S7: X-Internal-Token BFF→api-python/report-api (kosong = nonaktif di dev)
       DOMAIN: zakat
       API_PYTHON_BASE_URL: http://api-python:8000

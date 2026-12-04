@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import logging
+
 import bcrypt
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
@@ -16,6 +18,8 @@ from app.services.auth import (
 from app.services.auth_db import normalize_username
 from app.services.identity_client import IdentityTimeout, IdentityUnavailable, IdentityUserNotFound
 from app.shared.response import err, ok
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -176,10 +180,28 @@ async def login(payload: LoginPayload, request: Request):
 async def logout(request: Request):
     user_id = request.session.get("user_id")
     audit = request.app.state.audit
+    revoked = False
+    if user_id:
+        # L-b: logout harus membatalkan session di SERVER, bukan hanya menghapus
+        # cookie — cookie yang sudah dicuri tetap valid sampai timeout bila tidak.
+        # Naikkan session_version (mekanisme yang sama dengan force-logout/ganti
+        # password). Konsekuensi: logout mengakhiri SEMUA session user itu di semua
+        # perangkat/browser.
+        try:
+            revoked = (
+                await request.app.state.auth_db.bump_session_version(user_id)
+            ) is not None
+            invalidate_profile_cache(user_id)
+        except Exception:  # noqa: BLE001 — cookie tetap dibersihkan walau DB gagal
+            logger.exception("logout: gagal menaikkan session_version")
     request.session.clear()
     if user_id:
         await audit.log(
-            "logout", user_id=user_id, ip=_client_ip(request), ua=_user_agent(request)
+            "logout",
+            user_id=user_id,
+            payload={"sessions_revoked": revoked},
+            ip=_client_ip(request),
+            ua=_user_agent(request),
         )
     return ok({"logged_out": True})
 
@@ -223,9 +245,27 @@ async def change_password(payload: ChangePasswordPayload, request: Request):
         request.session.clear()
         return JSONResponse(status_code=401, content=err("UNAUTHORIZED", "Session invalid"))
 
+    # L-f: verifikasi password lama dibatasi seperti login (kunci per user).
+    rl_key = f"change_password:{user_id}"
+    if await login_rate_limit.is_limited(request, rl_key):
+        await audit.log(
+            "password_change_rate_limited",
+            user_id=user_id,
+            ip=_client_ip(request),
+            ua=_user_agent(request),
+        )
+        return JSONResponse(
+            status_code=429,
+            content=err(
+                login_rate_limit.RATE_LIMIT_CODE,
+                "Terlalu banyak percobaan ganti password gagal. Silakan coba lagi dalam 15 menit.",
+            ),
+        )
+
     password_provider = request.app.state.password_provider
     verified = await password_provider.authenticate(user["username"], payload.current_password)
     if verified is None:
+        await login_rate_limit.record_failure(request, rl_key)
         await audit.log(
             "password_change_failed",
             user_id=user_id,
@@ -237,6 +277,8 @@ async def change_password(payload: ChangePasswordPayload, request: Request):
             status_code=401,
             content=err("INVALID_CURRENT_PASSWORD", "Password lama tidak sesuai"),
         )
+
+    await login_rate_limit.clear_failures(request, rl_key)
 
     if len(payload.new_password) < MIN_PASSWORD_LENGTH:
         return JSONResponse(

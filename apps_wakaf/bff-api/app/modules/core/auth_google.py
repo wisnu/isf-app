@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import secrets
+from urllib.parse import quote
 
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse, RedirectResponse
@@ -53,8 +54,30 @@ def safe_post_login_path(redirect: str | None) -> str:
 _safe_post_login_redirect = safe_post_login_path
 
 
+# L-d: kode error OAuth standar (RFC 6749 §4.1.2.1 + OIDC) yang boleh
+# direfleksikan ke UI. Nilai lain dari query (tanpa auth) → "provider_error".
+_KNOWN_PROVIDER_ERRORS = frozenset(
+    {
+        "access_denied",
+        "invalid_request",
+        "unauthorized_client",
+        "unsupported_response_type",
+        "invalid_scope",
+        "server_error",
+        "temporarily_unavailable",
+        "interaction_required",
+        "login_required",
+        "account_selection_required",
+        "consent_required",
+    }
+)
+_AUDIT_ERROR_MAX = 64
+
+
 def _redirect_with_error(frontend_base: str, code: str) -> RedirectResponse:
-    return RedirectResponse(f"{frontend_base}/login?sso_error={code}", status_code=302)
+    return RedirectResponse(
+        f"{frontend_base}/login?sso_error={quote(code, safe='')}", status_code=302
+    )
 
 
 @router.get("/start")
@@ -99,10 +122,12 @@ async def google_callback(
     if error:
         await audit.log(
             "sso_login_failed",
-            payload={"reason": f"provider_error:{error}"},
+            payload={"reason": f"provider_error:{error[:_AUDIT_ERROR_MAX]}"},
             ip=_client_ip(request),
         )
-        return _redirect_with_error(frontend_base, error)
+        return _redirect_with_error(
+            frontend_base, error if error in _KNOWN_PROVIDER_ERRORS else "provider_error"
+        )
 
     if not state or state != expected_state or not verifier or not code:
         await audit.log(
@@ -138,6 +163,17 @@ async def google_callback(
             ua=_user_agent(request),
         )
         return _redirect_with_error(frontend_base, "too_many_attempts")
+
+    # L-d: email yang belum diverifikasi Google tidak boleh dipakai untuk login /
+    # menautkan akun (account takeover via email milik orang lain).
+    if claims.get("email_verified") is not True:
+        await login_rate_limit.record_failure(request, rl_key)
+        await audit.log(
+            "sso_login_blocked",
+            payload={"email": mask_email(email), "reason": "email_not_verified"},
+            ip=_client_ip(request),
+        )
+        return _redirect_with_error(frontend_base, "email_not_verified")
 
     if not provider.email_allowed(email):
         await login_rate_limit.record_failure(request, rl_key)

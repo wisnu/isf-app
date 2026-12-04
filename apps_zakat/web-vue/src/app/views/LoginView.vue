@@ -46,6 +46,8 @@ const ssoErrorMessages: Record<string, string> = {
   invalid_state: 'Sesi SSO tidak valid. Silakan coba lagi.',
   verification_failed: 'Verifikasi token Google gagal.',
   email_not_allowed: 'Email Anda tidak diizinkan akses portal.',
+  email_not_verified: 'Email akun Google Anda belum terverifikasi.',
+  provider_error: 'Login Google gagal. Silakan coba lagi.',
   access_denied: 'Permintaan login Google dibatalkan.',
   too_many_attempts: TOO_MANY_ATTEMPTS_MSG,
   no_tenant: 'Akun Anda belum terdaftar pada tenant manapun. Hubungi administrator.',
