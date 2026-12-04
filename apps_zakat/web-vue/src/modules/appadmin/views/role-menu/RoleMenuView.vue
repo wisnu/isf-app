@@ -7,6 +7,7 @@ import { api, ApiError } from '@/shared/api/client'
 import Alert from '@/shared/components/Alert.vue'
 import Button from '@/shared/components/Button.vue'
 import Modal from '@/shared/components/Modal.vue'
+import Select from '@/shared/components/Select.vue'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -340,29 +341,27 @@ loadAll()
         <label class="block text-xs font-medium text-secondary dark:text-muted mb-1">
           Domain / Modul Aplikasi
         </label>
-        <select
+        <Select class="w-full"
           v-model="pendingDomain"
-          class="w-full rounded-md border border-border-strong bg-surface dark:bg-surface-muted
-                 px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-emerald-500"
+         
         >
           <option value="">Semua Domain</option>
           <option v-for="d in domains" :key="d.id" :value="d.id">{{ d.label }}</option>
-        </select>
+        </Select>
       </div>
       <div class="flex-1 max-w-sm">
         <label class="block text-xs font-medium text-secondary dark:text-muted mb-1">
           Filter Role (Tampilan Kolom)
         </label>
-        <select
+        <Select class="w-full"
           v-model="pendingRole"
-          class="w-full rounded-md border border-border-strong bg-surface dark:bg-surface-muted
-                 px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-emerald-500"
+         
         >
           <option value="">Semua Role</option>
           <option v-for="r in allRoles" :key="r.role_id" :value="r.role_id">
             {{ r.role_name }} ({{ r.role_id }})
           </option>
-        </select>
+        </Select>
       </div>
       <Button variant="outline" @click="applyFilter">Terapkan Filter</Button>
     </div>

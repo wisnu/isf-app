@@ -6,6 +6,8 @@ import Button from '@/shared/components/Button.vue'
 import Modal from '@/shared/components/Modal.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
+import Input from '@/shared/components/Input.vue'
+import Select from '@/shared/components/Select.vue'
 import { api } from '@/shared/api/client'
 import { useToast } from '@/shared/composables/useToast'
 import { useAuthStore } from '@/app/stores/auth.store'
@@ -342,22 +344,20 @@ function getBranchTypeLabel(type: string): string {
         <div class="flex items-center gap-3 flex-1 min-w-0">
           <div class="relative flex-1 max-w-xs">
             <Search class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
-            <input
+            <Input size="sm" class="w-full pl-8"
               v-model="searchInput"
               placeholder="Cari kode/nama cabang..."
-              class="h-8 w-full rounded pl-8 pr-3 text-xs border border-border bg-background
-                     focus:outline-none focus:ring-1 focus:ring-ring"
+             
             />
           </div>
-          <select
+          <Select size="sm"
             v-model="statusFilter"
-            class="h-8 rounded px-3 text-xs border border-border bg-background
-                   focus:outline-none focus:ring-1 focus:ring-ring"
+           
           >
             <option value="all">Semua</option>
             <option value="active">Aktif</option>
             <option value="inactive">Tidak Aktif</option>
-          </select>
+          </Select>
         </div>
         <Button
           v-if="auth.menus.includes('appadmin.branch.create' as MenuKey)"
@@ -491,23 +491,21 @@ function getBranchTypeLabel(type: string): string {
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div class="flex flex-col gap-1">
                 <label class="text-xs font-medium">Kode Cabang *</label>
-                <input
+                <Input size="sm"
                   v-model="formData.branch_code"
                   :disabled="formMode === 'edit'"
                   type="text"
                   placeholder="Contoh: 001"
-                  class="h-9 rounded-lg px-2.5 text-xs border border-border bg-background
-                         focus:outline-none focus:ring-1 focus:ring-ring disabled:opacity-50 disabled:cursor-not-allowed"
+                 
                 />
               </div>
               <div class="flex flex-col gap-1">
                 <label class="text-xs font-medium">Nama Cabang *</label>
-                <input
+                <Input size="sm"
                   v-model="formData.branch_name"
                   type="text"
                   placeholder="Contoh: Cabang Jakarta Pusat"
-                  class="h-9 rounded-lg px-2.5 text-xs border border-border bg-background
-                         focus:outline-none focus:ring-1 focus:ring-ring"
+                 
                 />
               </div>
             </div>
@@ -515,30 +513,28 @@ function getBranchTypeLabel(type: string): string {
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div class="flex flex-col gap-1">
                 <label class="text-xs font-medium">Tipe Cabang *</label>
-                <select
+                <Select size="sm"
                   v-model="formData.branch_type"
-                  class="h-9 rounded-lg px-2.5 text-xs border border-border bg-background
-                         focus:outline-none focus:ring-1 focus:ring-ring"
+                 
                 >
                   <option value="">-- Pilih Tipe Cabang --</option>
                   <option v-for="opt in branchTypeOptions" :key="opt.value" :value="opt.value">
                     {{ opt.label }}
                   </option>
-                </select>
+                </Select>
               </div>
               <div v-if="requiresParentBranch()" class="flex flex-col gap-1">
                 <label class="text-xs font-medium">Cabang Induk *</label>
-                <select
+                <Select size="sm"
                   v-model="formData.parent_branch_code"
                   :disabled="loadingParents"
-                  class="h-9 rounded-lg px-2.5 text-xs border border-border bg-background
-                         focus:outline-none focus:ring-1 focus:ring-ring disabled:opacity-50"
+                 
                 >
                   <option value="">-- Pilih Cabang Induk --</option>
                   <option v-for="pb in parentBranches" :key="pb.branch_code" :value="pb.branch_code">
                     {{ pb.branch_name }}
                   </option>
-                </select>
+                </Select>
               </div>
             </div>
           </div>
@@ -549,78 +545,71 @@ function getBranchTypeLabel(type: string): string {
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div class="flex flex-col gap-1">
                 <label class="text-xs font-medium">Nama Kantor</label>
-                <input
+                <Input size="sm"
                   v-model="formData.office_name"
                   type="text"
                   placeholder="Nama kantor"
-                  class="h-9 rounded-lg px-2.5 text-xs border border-border bg-background
-                         focus:outline-none focus:ring-1 focus:ring-ring"
+                 
                 />
               </div>
               <div class="flex flex-col gap-1">
                 <label class="text-xs font-medium">NPWP</label>
-                <input
+                <Input size="sm"
                   v-model="formData.office_npwp"
                   type="text"
                   placeholder="Nomor NPWP"
-                  class="h-9 rounded-lg px-2.5 text-xs border border-border bg-background
-                         focus:outline-none focus:ring-1 focus:ring-ring"
+                 
                 />
               </div>
             </div>
 
             <div class="flex flex-col gap-1">
               <label class="text-xs font-medium">Alamat</label>
-              <input
+              <Input size="sm"
                 v-model="formData.office_address"
                 type="text"
                 placeholder="Alamat lengkap"
-                class="h-9 rounded-lg px-2.5 text-xs border border-border bg-background
-                       focus:outline-none focus:ring-1 focus:ring-ring"
+               
               />
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div class="flex flex-col gap-1">
                 <label class="text-xs font-medium">Kode Pos</label>
-                <input
+                <Input size="sm"
                   v-model="formData.office_postal_code"
                   type="text"
                   placeholder="Kode pos"
-                  class="h-9 rounded-lg px-2.5 text-xs border border-border bg-background
-                         focus:outline-none focus:ring-1 focus:ring-ring"
+                 
                 />
               </div>
               <div class="flex flex-col gap-1">
                 <label class="text-xs font-medium">Telepon 1</label>
-                <input
+                <Input size="sm"
                   v-model="formData.office_phone1"
                   type="text"
                   placeholder="Nomor telepon"
-                  class="h-9 rounded-lg px-2.5 text-xs border border-border bg-background
-                         focus:outline-none focus:ring-1 focus:ring-ring"
+                 
                 />
               </div>
               <div class="flex flex-col gap-1">
                 <label class="text-xs font-medium">Telepon 2</label>
-                <input
+                <Input size="sm"
                   v-model="formData.office_phone2"
                   type="text"
                   placeholder="Nomor telepon"
-                  class="h-9 rounded-lg px-2.5 text-xs border border-border bg-background
-                         focus:outline-none focus:ring-1 focus:ring-ring"
+                 
                 />
               </div>
             </div>
 
             <div class="flex flex-col gap-1">
               <label class="text-xs font-medium">Telepon 3</label>
-              <input
+              <Input size="sm"
                 v-model="formData.office_phone3"
                 type="text"
                 placeholder="Nomor telepon"
-                class="h-9 rounded-lg px-2.5 text-xs border border-border bg-background
-                       focus:outline-none focus:ring-1 focus:ring-ring"
+               
               />
             </div>
           </div>

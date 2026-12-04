@@ -6,6 +6,8 @@ import Button from '@/shared/components/Button.vue'
 import Modal from '@/shared/components/Modal.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
+import Input from '@/shared/components/Input.vue'
+import Select from '@/shared/components/Select.vue'
 import { api, ApiError } from '@/shared/api/client'
 import { useToast } from '@/shared/composables/useToast'
 import { useAuthStore } from '@/app/stores/auth.store'
@@ -159,21 +161,21 @@ onMounted(loadData)
       <div class="flex flex-wrap items-center gap-2 rounded-t border-b border-border bg-surface px-4 py-3">
         <div class="relative flex-1 min-w-[180px]">
           <Search class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted" />
-          <input
+          <Input size="sm" class="w-full pl-8"
             v-model="searchInput"
             placeholder="Cari ID / nama role..."
-            class="h-9 w-full rounded border border-border pl-8 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+           
           />
         </div>
 
-        <select
+        <Select size="sm"
           v-model="statusFilter"
-          class="h-9 rounded border border-border px-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+         
         >
           <option value="">Semua Status</option>
           <option value="active">Aktif</option>
           <option value="inactive">Tidak Aktif</option>
-        </select>
+        </Select>
 
         <Button
           v-if="auth.hasMenu('appadmin.roles.create')"
@@ -288,11 +290,11 @@ onMounted(loadData)
         <!-- ID Role (create only) -->
         <div v-if="!isEdit">
           <label class="mb-1 block text-xs font-medium text-muted">ID Role <span class="text-red-500">*</span></label>
-          <input
+          <Input size="sm" class="w-full uppercase"
             v-model="form.role_id"
             placeholder="Contoh: SPVDIST"
             :class="formErrors.role_id ? 'border-red-400' : 'border-border'"
-            class="h-9 w-full rounded border px-3 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-primary"
+           
           />
           <p v-if="formErrors.role_id" class="mt-0.5 text-xs text-red-500">{{ formErrors.role_id }}</p>
         </div>
@@ -303,21 +305,21 @@ onMounted(loadData)
 
         <div>
           <label class="mb-1 block text-xs font-medium text-muted">Nama Role <span class="text-red-500">*</span></label>
-          <input
+          <Input size="sm" class="w-full"
             v-model="form.role_name"
             placeholder="Nama role / peran"
             :class="formErrors.role_name ? 'border-red-400' : 'border-border'"
-            class="h-9 w-full rounded border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+           
           />
           <p v-if="formErrors.role_name" class="mt-0.5 text-xs text-red-500">{{ formErrors.role_name }}</p>
         </div>
 
         <div>
           <label class="mb-1 block text-xs font-medium text-muted">Deskripsi</label>
-          <input
+          <Input size="sm" class="w-full"
             v-model="form.description"
             placeholder="Deskripsi singkat (opsional)"
-            class="h-9 w-full rounded border border-border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+           
           />
         </div>
       </div>
