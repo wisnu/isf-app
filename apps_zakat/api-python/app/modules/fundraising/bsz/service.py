@@ -96,6 +96,7 @@ async def list_bsz(
     end_date: str | None,
     limit: int,
     page: int,
+    scope_branch: str | None = None,
 ) -> BszList:
     offset = (page - 1) * limit
 
@@ -114,6 +115,11 @@ async def list_bsz(
     if end_date:
         conditions.append(f"CAST(b.bszdate AS date) <= ${p}")
         params.append(datetime.date.fromisoformat(end_date))
+        p += 1
+    # S1: fund.bsz tidak punya kolom branch → ikut cabang donatur (= guard BSZ).
+    if scope_branch:
+        conditions.append(f'd.branchcode = ${p}')
+        params.append(scope_branch)
         p += 1
 
     where = ' AND '.join(conditions)

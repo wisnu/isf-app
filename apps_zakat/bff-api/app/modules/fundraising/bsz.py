@@ -62,7 +62,10 @@ async def get_available_transactions(
         return err_resp
     downstream = await get_api_python(
         '/api/fundraising/bsz/available-transactions',
-        params={'donor_id': donor_id, 'begin_date': begin_date, 'end_date': end_date},
+        params={
+            **branch_scope(request),  # S1: donatur cabang lain → 404
+            'donor_id': donor_id, 'begin_date': begin_date, 'end_date': end_date,
+        },
     )
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
@@ -81,7 +84,7 @@ async def list_bsz(
     _, err_resp = await current_user_id_or_401(request)
     if err_resp:
         return err_resp
-    raw_params: dict = {'page': page, 'limit': limit}
+    raw_params: dict = {**branch_scope(request), 'page': page, 'limit': limit}  # S1
     if donor_id is not None:
         raw_params['donor_id'] = donor_id
     if begin_date:

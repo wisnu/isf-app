@@ -110,6 +110,11 @@ Scope: `apps_zakat/bff-api/` + `apps_zakat/api-python/` (urut: api-python dulu, 
   - [x] List & lookup mustahiq/donatur/mitra/monitoring difilter branch untuk user single-branch
         (SELECT + COUNT; NULL tidak terlihat; 12 route). Branch `fix/list-scope`; detail & sisa terbuka di
         [`scoping-inventory-distribution.md`](scoping-inventory-distribution.md#list--lookup-branch-fixlist-scope).
+  - [x] Celah sisa (branch `fix/scope-gaps`): donation-confirm list (scope dari session, `is_all_branch`
+        client tidak diteruskan), list BSZ, lookup donatur form transaksi umum, ID lewat query param
+        (`bsz/available-transactions?donor_id=`, `proposal/total-by-mustahiq?mustahiq_id=` → 404).
+        Test `tests/test_scope_gaps.py` (api-python & BFF). Detail di
+        [`scoping-inventory-distribution.md`](scoping-inventory-distribution.md#celah-sisa-branch-fixscope-gaps).
   - [x] Finance: `testing/e2e-branch-scoping-finance.sh` (RAIS; lulus terhadap kode branch ini).
         Salinan `_session`/`_resolve_receivable_branch` finance masih dipakai route list — belum dihapus.
 
@@ -222,3 +227,4 @@ docker exec isf-zakat-web-vue npx vue-tsc --noEmit
 | 2026-12-04 | List scoping distribution/fundraising | `a2c5587` | 12 route list/lookup; 7 `program.partner` NULL branch di dev |
 | 2026-12-04 | Tindak lanjut Fase 1 | `af2f89c` | IP asli via `FORWARDED_ALLOW_IPS`, limit per username 20/15 mnt, FE 401/429/Paksa Logout |
 | 2026-12-04 | Merge putaran 3 ke `dev` | lihat git log | api-python 257/23/13 skip, BFF zakat 273/11/1, BFF wakaf 47, report-api 7+5; gagal = baseline |
+| 2026-12-04 | Celah scoping sisa (S1) | branch `fix/scope-gaps` | api-python 274/23/13 skip (+17), BFF zakat 287/11/1 (+14); gagal = baseline |

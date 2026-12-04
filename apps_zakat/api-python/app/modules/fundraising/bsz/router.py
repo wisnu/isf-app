@@ -17,6 +17,7 @@ from app.shared.db import ping
 from app.shared.response import err, ok
 from app.modules.distribution.scope_guard import (
     BSZ,
+    DONOR,
     in_scope,
     not_found,
 )
@@ -46,9 +47,12 @@ async def fetch_available_transactions(
     donor_id: int = Query(...),
     begin_date: str = Query(..., description='ISO YYYY-MM-DD'),
     end_date: str = Query(..., description='ISO YYYY-MM-DD'),
+    scope_branch: ScopeBranch = None,
 ):
     if not await ping():
         return JSONResponse(status_code=503, content=err('DB_UNAVAILABLE', 'Database not ready'))
+    if not await in_scope(DONOR, donor_id, scope_branch):
+        return not_found('Donatur tidak ditemukan')
     try:
         rows = await get_available_transactions(donor_id, begin_date, end_date)
         return ok([r.model_dump() for r in rows])
@@ -63,6 +67,7 @@ async def list_bsz_endpoint(
     end_date: str | None = Query(default=None),
     limit: int = Query(default=25, ge=1, le=200),
     page: int = Query(default=1, ge=1),
+    scope_branch: ScopeBranch = None,
 ):
     if not await ping():
         return JSONResponse(status_code=503, content=err('DB_UNAVAILABLE', 'Database not ready'))
@@ -73,6 +78,7 @@ async def list_bsz_endpoint(
             end_date=end_date,
             limit=limit,
             page=page,
+            scope_branch=scope_branch,
         )
         return ok({'rows': [r.model_dump() for r in result.rows], 'pagination': result.pagination.model_dump()})
     except Exception as e:

@@ -25,13 +25,18 @@ async def list_transactions(
     description: str | None = None,
     limit: int = 25,
     page: int = 1,
-    user_branch_code: str | None = None,
-    user_branch_access: str | None = None,
+    scope_branch: str | None = None,
 ) -> DonationTransactionListResponse:
     """
     List donation transactions with DISCRIMINATOR:
     - mutationtype = 'C' (donation)
     - transactioncode IN ('SD001', 'SD002')
+
+    Branch (S1):
+    - `scope_branch` terisi (BFF, user single-branch) → selalu difilter ke cabang itu;
+      `branch_code` / `is_all_branch` dari client diabaikan.
+    - tanpa `scope_branch` (all-access) → filter opsional `branch_code` kecuali
+      `is_all_branch`.
     """
     page = max(1, page)
     limit = max(1, min(500, limit))
@@ -48,9 +53,10 @@ async def list_transactions(
     params.append(date.fromisoformat(end_date))
     conds.append("CAST(a.actualdate AS DATE) BETWEEN $1 AND $2")
 
-    # Branch access
-    if not is_all_branch and user_branch_code:
-        params.append(user_branch_code)
+    # Branch: scope dari session (BFF) menang atas filter client.
+    effective_branch = scope_branch or (None if is_all_branch else branch_code)
+    if effective_branch:
+        params.append(effective_branch)
         conds.append(f"a.branchcode = ${len(params)}")
 
     # Search by donor_no or donor_name

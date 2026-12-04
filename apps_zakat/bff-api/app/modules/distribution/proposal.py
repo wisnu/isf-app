@@ -63,7 +63,7 @@ async def total_by_mustahiq(
         return err_resp
     downstream = await get_api_python(
         '/api/distribution/proposal/total-by-mustahiq',
-        params={'mustahiq_id': mustahiq_id},
+        params={**branch_scope(request), 'mustahiq_id': mustahiq_id},  # S1: di luar scope → 404
     )
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 

@@ -20,6 +20,7 @@ from app.modules.distribution.proposal.service import (
 from app.shared.db import ping
 from app.shared.response import err, ok
 from app.modules.distribution.scope_guard import (
+    MUSTAHIQ,
     PROPOSAL,
     in_scope,
     not_found,
@@ -53,9 +54,13 @@ async def get_lookup_mustahiq(
 # ── Total by Mustahiq ─────────────────────────────────────────────────────────
 
 @router.get('/total-by-mustahiq')
-async def get_total_by_mustahiq_endpoint(mustahiq_id: int = Query(..., gt=0)):
+async def get_total_by_mustahiq_endpoint(
+    mustahiq_id: int = Query(..., gt=0), scope_branch: ScopeBranch = None
+):
     if not await ping():
         return JSONResponse(status_code=503, content=err('DB_UNAVAILABLE', 'Database not ready'))
+    if not await in_scope(MUSTAHIQ, mustahiq_id, scope_branch):
+        return not_found('Mustahiq tidak ditemukan')
     try:
         total = await get_total_by_mustahiq(mustahiq_id)
         return ok({'total': total})

@@ -53,14 +53,13 @@ async def list_donation_confirm(
     if err_resp:
         return err_resp
 
-    # Build params dict
-    params: dict = {'page': page, 'limit': limit}
-
-    # Inject branch_code dari session jika single-branch access
-    resolved_branch = _resolve_branch(request)
-    if resolved_branch is not None:
-        params['branch_code'] = resolved_branch
-    elif branch_code:
+    # S1: hak lintas cabang ditentukan session, BUKAN `is_all_branch` dari client.
+    # - single-access → `scope_branch=primary_branch` (api-python memfilter SELECT + COUNT);
+    #   `branch_code`/`is_all_branch` dari client diabaikan.
+    # - all-access    → filter cabang opsional dari client; `is_all_branch` hanya berarti
+    #   "jangan kirim branch_code" dan tidak pernah diteruskan.
+    params: dict = {'page': page, 'limit': limit, **branch_scope(request)}
+    if 'scope_branch' not in params and branch_code and not is_all_branch:
         params['branch_code'] = branch_code
 
     # Add filter params if provided
@@ -68,8 +67,6 @@ async def list_donation_confirm(
         params['begin_date'] = begin_date
     if end_date:
         params['end_date'] = end_date
-    if is_all_branch is not None:
-        params['is_all_branch'] = is_all_branch
     if search_category:
         params['search_category'] = search_category
     if search_text:

@@ -45,9 +45,9 @@ async def lookup_penyaluran(search: str = Query(default='')):
 
 
 @router.get('/lookup/donor')
-async def lookup_donor(search: str = Query(default='')):
-    """Search donors."""
-    rows = await general_service.lookup_donor(search=search)
+async def lookup_donor(search: str = Query(default=''), scope_branch: ScopeBranch = None):
+    """Search donors (S1: single-branch → donatur cabangnya saja)."""
+    rows = await general_service.lookup_donor(search=search, scope_branch=scope_branch)
     return ok({'rows': rows})
 
 

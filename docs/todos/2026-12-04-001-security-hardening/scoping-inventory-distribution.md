@@ -108,7 +108,7 @@ branch, all-access tanpa filter, router meneruskan `scope_branch`), `apps_zakat/
 | `program.visit` (via COALESCE) | 0 | 1 | — |
 | `program.mustahiqproduct` | 0 | 16 754 | — |
 
-### Masih terbuka (di luar scope branch ini)
+### Masih terbuka (di luar scope branch ini) — ditutup di `fix/scope-gaps`, lihat bagian berikut
 
 - Lookup donatur di form transaksi finance (`finance/transaction/general/service.py`, `FROM fund.donor`) belum difilter.
 - List BSZ (`fundraising/bsz` GET) menampilkan nama donatur, belum difilter branch.
@@ -118,3 +118,23 @@ branch, all-access tanpa filter, router meneruskan `scope_branch`), `apps_zakat/
   api-python `donation_confirm_service.list_transactions` hanya memfilter lewat `user_branch_code` (tidak pernah diisi
   router) dan `branch_code` diabaikan; `is_all_branch` dari client juga diteruskan. Perlu perbaikan terpisah
   (pola `scope_branch` + abaikan `is_all_branch` untuk single-branch).
+
+## Celah sisa (branch `fix/scope-gaps`)
+
+| Route BFF (`/api/...`) | Perbaikan | Kolom / guard |
+|---|---|---|
+| `fundraising/donation-confirm` GET (list) | BFF kirim `branch_scope(request)`; `is_all_branch` client **tidak** diteruskan. Single-branch: `branch_code` client dibuang. All-access: `branch_code` client diteruskan kecuali `is_all_branch`. api-python: `scope_branch` mengalahkan `branch_code`/`is_all_branch` (SELECT + COUNT). Param mati `user_branch_code`/`user_branch_access` dihapus dari `list_transactions`. | `transaction.transaction.branchcode` |
+| `fundraising/bsz` GET (list) | `scope_branch` → SELECT + COUNT | `fund.donor.branchcode` (BSZ tanpa kolom branch, = guard `BSZ`) |
+| `fundraising/bsz/available-transactions?donor_id=` | `in_scope(DONOR, donor_id)` → 404 `NOT_FOUND` | guard `DONOR` |
+| `distribution/proposal/total-by-mustahiq?mustahiq_id=` | `in_scope(MUSTAHIQ, mustahiq_id)` → 404 `NOT_FOUND` | guard `MUSTAHIQ` |
+| `finance/transaction/general/lookup/donor` | `scope_branch` → `branchcode = $n` | `fund.donor.branchcode` |
+
+Test: `apps_zakat/api-python/tests/test_scope_gaps.py`, `apps_zakat/bff-api/tests/test_scope_gaps.py`.
+
+Masih terbuka:
+
+- `finance/transaction/fund-collection/lookup/donor`: api-python memanggil `service.lookup_donor` yang **tidak
+  ada** (route selalu 500, tidak membocorkan data) dan BFF mengirim `q`/`branch` sedangkan api-python
+  mengharap `search`/`branch_code`. Bila diimplementasi, wajib pakai `scope_branch` + `fund.donor.branchcode`.
+- `fundraising/bsz` POST (create): `donor_id` di body belum dicek scope (user single-branch bisa membuat BSZ
+  untuk donatur cabang lain bila tahu ID-nya).
