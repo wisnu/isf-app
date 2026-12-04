@@ -284,12 +284,11 @@ onMounted(() => {
           <!-- Keterangan -->
           <div class="flex flex-col gap-1">
             <label class="text-sm font-medium">Keterangan</label>
-            <textarea
+            <textarea class="w-full rounded-md border border-border-strong bg-surface px-3 py-2 text-sm text-foreground placeholder:text-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary h-24"
               v-model="formData.keterangan"
               placeholder="Informasi tambahan atau catatan"
               rows="3"
-              class="h-24 rounded-lg border border-border bg-background px-2.5 py-2 text-xs
-                     focus:outline-none focus:ring-1 focus:ring-ring"
+             
             ></textarea>
           </div>
         </div>
