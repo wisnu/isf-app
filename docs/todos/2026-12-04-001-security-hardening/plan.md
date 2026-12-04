@@ -334,6 +334,13 @@ Scope: `apps_zakat/api-python/app/modules/finance/monitoring/authorization/`, `.
 - [ ] Opsional: kode limit `budget`/`budget_update` (TRANS038/037); tampilan drawer otorisasi lama → baru (`previous`).
 - [ ] Cek `role_menu_permission`: tambah anggaran tunggal kini butuh `finance.budget.revise` + `tambah`.
 
+## Tindak lanjut hapus anggaran + hold (`ce14b78`)
+
+- [ ] Seed `seed-entity-config-budget.sql` (kini juga `budget_delete`) → `mziss_laz(_dev)` setelah kode jalan; opsional
+      migrasi `otorisasi/007_submission_budget_hold_index.sql`.
+- [ ] Konfirmasi: budget yang sudah punya realisasi/`budgettransaction` tidak boleh dihapus (aturan baru, legacy tidak cek).
+- [ ] Keputusan: `transaction.budgetrevision` milik budget yang dihapus ikut dihapus? (sekarang tidak, sama dengan legacy)
+
 ## Lanjutan non-keamanan (backlog, dari analysis.md §4)
 
 - [x] Transaksi DB untuk tulis multi-tabel: `budget/service.py`, `distribution/realization/service.py`,
@@ -455,6 +462,7 @@ docker exec isf-zakat-web-vue npx vue-tsc --noEmit
 | 2026-12-04 | Merge putaran 8 ke `dev` | lihat git log | **Semua hijau**: api-python zakat 527/0, wakaf 79/0; BFF zakat 449/0, wakaf 140/0; report-api 42 + 40; vue-tsc zakat 0, wakaf 0; vite build OK |
 | 2026-12-04 | Seed menu appadmin wakaf (ulang) | — | route_path `/appadmin/branches`, `/appadmin/roles` di `isf_auth_wakaf` dev |
 | 2026-12-04 | Anggaran tunggal | `9e259bc` | create = entity `budget`, edit = entity `budget_update` (legacy TRANS037, bukan revisi); kontrak PUT diperbaiki; seed `seed-entity-config-budget.sql` belum dijalankan. api-python 556/0, BFF zakat 458/0, vue-tsc 0 |
+| 2026-12-04 | Hapus anggaran via otorisasi + hold | `ce14b78` | entity `budget_delete`; revisi/edit/hapus ditolak 409 `BUDGET_ON_HOLD` selama ada `budget_update`/`budget_delete` PENDING/PROCESSING. api-python 590/0, BFF zakat 463/0, vue-tsc 0 |
 | 2026-12-04 | Celah scoping sisa (S1) | branch `fix/scope-gaps` | api-python 274/23/13 skip (+17), BFF zakat 287/11/1 (+14); gagal = baseline |
 | 2026-12-04 | Celah terbuka putaran 5 (S1, S7) | branch `fix/open-gaps` | api-python 358/23/13 skip (+12), BFF zakat 321/11/1 (+15); gagal = baseline |
 | 2026-12-04 | Endpoint finance rusak (FINANCE-FIX) | branch `fix/finance-broken` | api-python 397/23/14 skip (+24), BFF zakat 387/11/1 (+40); gagal = baseline |
