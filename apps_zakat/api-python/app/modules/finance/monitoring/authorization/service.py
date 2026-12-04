@@ -69,6 +69,11 @@ def _register_defaults() -> None:
     from app.modules.fundraising.donors import authorization as donor_authorization
     register_dispatcher('donor_individual', donor_authorization.create_individual_from_payload)
     register_dispatcher('donor_corporate', donor_authorization.create_corporate_from_payload)
+    # [FUND-MIGRATION 009] Target Penghimpunan: upsert fund.colltarget, approver SPVADM, tanpa limit.
+    from app.modules.fundraising.collection_target import authorization as collection_target_authorization
+    register_dispatcher(
+        'collection_target', collection_target_authorization.create_collection_target_from_payload,
+    )
     # coa, kas dispatcher ditambahkan saat modul master tersedia
 
 
@@ -85,6 +90,8 @@ _HOLD_GUARD_PROVIDERS: dict[str, str] = {
     'budget_delete':    'app.modules.finance.budget.service:hold_guard',
     'donor_individual': 'app.modules.fundraising.donors.authorization:individual_submit_guard',
     'donor_corporate':  'app.modules.fundraising.donors.authorization:corporate_submit_guard',
+    # [FUND-MIGRATION 009]
+    'collection_target': 'app.modules.fundraising.collection_target.authorization:collection_target_submit_guard',
 }
 HOLD_GUARDED_ENTITIES = frozenset(_HOLD_GUARD_PROVIDERS)
 

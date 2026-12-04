@@ -260,3 +260,46 @@ def test_router_forwards_allow_and_include_entity_type():
         assert approve.await_args.kwargs["allow_entity_types"] == ["donor_individual"]
         c.post(f"{base}/submission/1/approve?authorizer_id=SPV", json={})
         assert approve.await_args.kwargs["allow_entity_types"] is None
+
+
+# ── [FUND-MIGRATION 009] entity collection_target (approver SPVADM) ──────────
+
+TARGET = "collection_target"
+
+
+@pytest.mark.asyncio
+async def test_collection_target_denied_for_finance_approver_without_target_menu():
+    """SPVACC/SPVKEU (deny list memuat collection_target) tidak bisa approve; tak ada jejak."""
+    res, m = await _approve(TARGET, DENY + [TARGET], approver="SPVACC")
+    assert isinstance(res, HTTPException) and res.status_code == 403
+    m["log"].assert_not_called()
+    m["transition"].assert_not_called()
+    m["authorize"].assert_not_called()
+
+
+@pytest.mark.asyncio
+async def test_collection_target_approvable_by_target_approver_but_not_maker():
+    # SPVADM (BFF tidak mengirim deny untuk entity ini) → PROCESSING; maker sendiri tetap ditolak.
+    res, _ = await _approve(TARGET, DENY, approver="SPVADM")
+    assert not isinstance(res, HTTPException) and res["status"] == "PROCESSING"
+    res, _ = await _approve(TARGET, None, approver="maker")
+    assert isinstance(res, HTTPException) and res.status_code == 403
+
+
+@pytest.mark.asyncio
+async def test_collection_target_allow_list_permits_only_when_listed():
+    res, m = await _approve_allow(TARGET, [TARGET])
+    assert not isinstance(res, HTTPException)
+    m["log"].assert_called()
+    # approver fund lain (allow-list donor saja, mis. SPVPHP) tidak boleh memutuskan target
+    res, m = await _approve_allow(TARGET, DENY)
+    assert isinstance(res, HTTPException) and res.status_code == 403
+    m["log"].assert_not_called()
+    m["transition"].assert_not_called()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("entity", FINANCE)
+async def test_finance_entities_blocked_for_target_only_approver(entity):
+    res, _ = await _approve_allow(entity, [TARGET])
+    assert isinstance(res, HTTPException) and res.status_code == 403
