@@ -260,4 +260,9 @@ docker exec isf-zakat-web-vue npx vue-tsc --noEmit
 | 2026-12-04 | List scoping distribution/fundraising | `a2c5587` | 12 route list/lookup; 7 `program.partner` NULL branch di dev |
 | 2026-12-04 | Tindak lanjut Fase 1 | `af2f89c` | IP asli via `FORWARDED_ALLOW_IPS`, limit per username 20/15 mnt, FE 401/429/Paksa Logout |
 | 2026-12-04 | Merge putaran 3 ke `dev` | lihat git log | api-python 257/23/13 skip, BFF zakat 273/11/1, BFF wakaf 47, report-api 7+5; gagal = baseline |
+| 2026-12-04 | Celah scoping tersisa (S1) | `852e003` | donation-confirm list, lookup donatur finance, list BSZ, cek ID total-by-mustahiq/available-transactions |
+| 2026-12-04 | Laporan wakaf + PERLU_CEK_MANUAL UI | `c0a1938` | 31 path BFF wakaf → `/api/finance/{report,dashboard}`; CLAUDE.md Recovery Manual aman |
+| 2026-12-04 | Fase 5 S8, S9 | `a542d21` | handler error global, `safe_error`, `MENU_DENIED`/`BRANCH_DENIED`, `DB_SSLMODE` (default prefer) |
+| 2026-12-04 | Fase 5 S7 | `82c90c4` | `X-Internal-Token` (wajib prod), identitas wajib di jalur tulis; `internal_client()` juga meneruskan `X-Request-ID` |
+| 2026-12-04 | Merge putaran 4 ke `dev` | `07f6466` | api-python 346/23/13 skip, BFF zakat 306/11/1, BFF wakaf 69, report-api 35+33; gagal = baseline |
 | 2026-12-04 | Celah scoping sisa (S1) | branch `fix/scope-gaps` | api-python 274/23/13 skip (+17), BFF zakat 287/11/1 (+14); gagal = baseline |
