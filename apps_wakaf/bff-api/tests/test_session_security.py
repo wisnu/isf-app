@@ -318,14 +318,15 @@ def test_reset_password_forwards_actor_and_revokes(clock, monkeypatch):
 
     monkeypatch.setattr(admin_mod, "post_api_python", fake_post)
     c, st = _setup()
+    st.auth_db.users["U2"] = {"id": "U2", "username": "BUDI", "display_name": "B", "session_version": 0}
     st.identity_client.roles = ["ADM"]
     _login(c)
-    r = c.put("/api/appadmin/users/wisnu/password", json={"new_password": "rahasia-baru-123"})
+    r = c.put("/api/appadmin/users/budi/password", json={"new_password": "rahasia-baru-123"})
     assert r.status_code == 200, r.text
-    assert sent["path"] == "/api/appadmin/users/WISNU/password" and sent["method"] == "PUT"
+    assert sent["path"] == "/api/appadmin/users/BUDI/password" and sent["method"] == "PUT"
     assert sent["body"]["updated_by"] == "U1"
     assert sent["body"]["password_hash"].startswith("$2")
-    assert st.auth_db.users["U1"]["session_version"] == 1
+    assert st.auth_db.users["U2"]["session_version"] == 1
 
 
 def test_login_rate_limit_then_success_after_window(clock):
