@@ -391,7 +391,7 @@ async def reset_user_password(
             content={"error": {"code": "WEAK_PASSWORD", "message": f"Password minimal {MIN_PASSWORD_LENGTH} karakter"}, "meta": {}},
         )
     password_hash = bcrypt.hashpw(payload.new_password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
-    body = {"password_hash": password_hash}
+    body = {"password_hash": password_hash, "updated_by": user_id}
     return await _proxy_and_revoke(
         request, target_user_id, f"/api/appadmin/users/{target_user_id.upper()}/password", body, "PUT"
     )

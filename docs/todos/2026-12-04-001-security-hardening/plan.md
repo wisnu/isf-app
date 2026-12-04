@@ -243,7 +243,21 @@ Scope: `apps_zakat/api-python/app/modules/finance/monitoring/authorization/`, `.
 - [ ] Import anggaran BFF (multipart → path tidak ada) butuh parser Excel.
 - [ ] Seed `infra/db/migrations/seed/update-menu-route-path-english.sql` → `isf_auth_zakat` (dev lalu prod), user
       logout + login.
-- [ ] Wakaf: port modul appadmin branch/user/role ke api-python wakaf (ditunda dari putaran 6).
+- [x] Wakaf: port modul appadmin branch/user/role ke api-python wakaf (ditunda dari putaran 6).
+      → `apps_wakaf/api-python/app/modules/appadmin/{branch,user,role}` + `app/shared/actor.py` + handler
+        `MissingIdentityError`→400 di `main.py`. Skema `mziss_wakaf` = zakat kecuali
+        `transaction.transactiontype.jenis_limit` (tidak ada → `entity_labels=[]`). Tak ada endpoint 501.
+        Tulis multi-tabel/dua-DB dalam transaksi (isf_auth bersarang di transaksi enterprise); isf_auth
+        dicari via `username`; role/cabang tak dikenal → 400. BFF reset password kini kirim `updated_by`.
+        Test: `tests/test_appadmin_admin.py`, paritas `tests/test_bff_appadmin_path_parity.py`. UI List User
+        wakaf di-port (tanpa Limit Transaksi). Seed `seed-menu-appadmin-wakaf.sql` → **belum diterapkan**.
+        (branch `fix/wakaf-appadmin`)
+- [ ] Terapkan `infra/db/migrations/seed/seed-menu-appadmin-wakaf.sql` ke `isf_auth_wakaf` (dev lalu prod) +
+      logout/login — tanpa ini tombol tulis List User wakaf tersembunyi / BFF 403.
+- [ ] **Bug zakat**: `user/service.py` INSERT `enterprise.limittransaksi` tanpa `id_limit_transaksi` (NOT NULL,
+      tanpa default) → create user & simpan limit baru gagal (500). Wakaf memakai
+      `nextval('enterprise.seq_limittransaksi')`. Juga zakat `isf_auth.users` di-update `WHERE id=$user_id`
+      (seed ADMIN/FINANCE.A/FINANCE.B punya id `usr_…` → reset password FK violation 500, update display_name/status no-op).
 - [ ] Sisa 227 error vue-tsc zakat (mis. tipe `useToast().add`, variant Button/Alert).
 
 ## Lanjutan non-keamanan (backlog, dari analysis.md §4)
@@ -265,7 +279,7 @@ Scope: `apps_zakat/api-python/app/modules/finance/monitoring/authorization/`, `.
       membaca `request.state.session`, amil-expense detail `ti.accountname`, histori delete/repost all-access
       mengirim branch transaksi. Sisa: import anggaran (multipart vs JSON) butuh keputusan.
       (branch `fix/finance-broken`)
-- [ ] Wakaf: port modul appadmin branch/user/role ke api-python wakaf.
+- [x] Wakaf: port modul appadmin branch/user/role ke api-python wakaf. (lihat putaran 6, branch `fix/wakaf-appadmin`)
 - [x] FE: helper tanggal lokal (ganti 55 `toISOString().slice`), page size 25 + opsi 25 di `TablePagination`,
       link rusak `UploadCollectionView.vue:281`, route berbahasa Indonesia (branch `fix/fe-cleanup`):
       `todayIso()`/`toIsoDate()` di `shared/utils/date.ts` (zakat+wakaf, 62 tempat; termasuk bug `DateField`

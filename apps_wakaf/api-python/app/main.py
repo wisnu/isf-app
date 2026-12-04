@@ -1,6 +1,7 @@
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 
 from app.modules.finance.master.coa.router import router as coa_router
 from app.modules.finance.master.parameter.router import router as parameter_router
@@ -10,7 +11,8 @@ from app.shared.db import close_pool, init_isf_auth_pool, init_pool, ping
 from app.shared.errors import install_error_handling, setup_logging
 from app.shared.config import settings
 from app.shared.internal_auth import install_internal_auth
-from app.shared.response import ok
+from app.shared.actor import MissingIdentityError
+from app.shared.response import err, ok
 
 setup_logging()
 
@@ -35,6 +37,12 @@ def docs_kwargs(app_env: str) -> dict:
 app = FastAPI(title="isf-app api-python (wakaf)", version="0.2.0", lifespan=lifespan, **docs_kwargs(settings.app_env))
 install_internal_auth(app, settings.app_env, settings.internal_api_token)
 install_error_handling(app)  # S8: request_id + 422 VALIDATION_ERROR + 500 generik
+
+
+@app.exception_handler(MissingIdentityError)
+async def missing_identity_handler(request: Request, exc: MissingIdentityError) -> JSONResponse:
+    # S7: jalur tulis tanpa identitas user → 400 (sama dengan zakat).
+    return JSONResponse(status_code=400, content=err("VALIDATION_ERROR", str(exc)))
 
 
 @app.get("/health")
