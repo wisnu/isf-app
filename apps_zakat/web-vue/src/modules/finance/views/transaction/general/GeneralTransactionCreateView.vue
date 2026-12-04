@@ -7,7 +7,9 @@ import Alert from '@/shared/components/Alert.vue'
 import AmountInput from '@/shared/components/AmountInput.vue'
 import Button from '@/shared/components/Button.vue'
 import DateField from '@/shared/components/DateField.vue'
+import Input from '@/shared/components/Input.vue'
 import SearchSelect from '@/shared/components/SearchSelect.vue'
+import Select from '@/shared/components/Select.vue'
 import { api } from '@/shared/api/client'
 import { useToast } from '@/shared/composables/useToast'
 import { todayIso } from '@/shared/utils/date'
@@ -639,15 +641,14 @@ async function submitForm() {
                 v-model="formDescription"
                 placeholder="Keterangan transaksi..."
                 rows="3"
-                class="w-full border border-border rounded px-3 py-1.5 text-sm text-foreground placeholder:text-subtle focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 resize-y min-h-[72px]"
+                class="w-full rounded-md border border-border-strong bg-surface px-3 py-2 text-sm text-foreground placeholder:text-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary resize-y min-h-[72px]"
               />
             </div>
             <div>
               <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">No. Referensi / Cek / Kwitansi</label>
-              <input
+              <Input
                 v-model="formReferenceNo"
                 placeholder="Opsional"
-                class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
           </div>
@@ -867,18 +868,16 @@ async function submitForm() {
                 <div class="grid grid-cols-2 gap-3">
                   <div>
                     <label class="mb-1 block text-xs font-medium text-muted uppercase tracking-wide">Kode Anggaran</label>
-                    <input
+                    <Input
                       v-model="glKodeAnggaran"
                       placeholder="Opsional"
-                      class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                     />
                   </div>
                   <div>
                     <label class="mb-1 block text-xs font-medium text-muted uppercase tracking-wide">Ket. Anggaran</label>
-                    <input
+                    <Input
                       v-model="glKetAnggaran"
                       placeholder="Opsional"
-                      class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                     />
                   </div>
                 </div>
@@ -909,10 +908,10 @@ async function submitForm() {
                 <div>
                   <label class="mb-1 block text-xs font-medium text-muted uppercase tracking-wide">Donatur</label>
                   <div class="flex gap-2">
-                    <input
+                    <Input
                       v-model="phDonorSearch"
                       placeholder="Cari nama donatur..."
-                      class="flex-1 rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      class="flex-1"
                       @keyup.enter="searchDonor"
                     />
                     <Button size="sm" variant="outline" :disabled="phDonorLoading" @click="searchDonor">
@@ -933,10 +932,10 @@ async function submitForm() {
                   <div class="mt-1.5 grid grid-cols-[100px_1fr] gap-2">
                     <div>
                       <label class="mb-0.5 block text-2xs text-subtle uppercase tracking-wide">Kode Donatur</label>
-                      <input
+                      <Input
+                        size="sm"
                         v-model="phDonorNo"
                         placeholder="—"
-                        class="w-full rounded border border-border px-3 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500"
                       />
                     </div>
                     <div>
@@ -970,9 +969,9 @@ async function submitForm() {
 
                 <div>
                   <label class="mb-1 block text-xs font-medium text-muted uppercase tracking-wide">Jenis Dana</label>
-                  <select v-model="phFundEntity" class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  <Select v-model="phFundEntity">
                     <option v-for="o in FUND_ENTITY_PENGHIMPUNAN" :key="o.value" :value="o.value">{{ o.label }}</option>
-                  </select>
+                  </Select>
                 </div>
               </template>
 
@@ -1013,15 +1012,15 @@ async function submitForm() {
                 <div class="grid grid-cols-2 gap-3">
                   <div>
                     <label class="mb-1 block text-xs font-medium text-muted uppercase tracking-wide">Jenis Dana</label>
-                    <select v-model="pyFundEntity" class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <Select v-model="pyFundEntity">
                       <option v-for="o in FUND_ENTITY_ALL" :key="o.value" :value="o.value">{{ o.label }}</option>
-                    </select>
+                    </Select>
                   </div>
                   <div>
                     <label class="mb-1 block text-xs font-medium text-muted uppercase tracking-wide">Ashnaf</label>
-                    <select v-model="pyAshnaf" class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <Select v-model="pyAshnaf">
                       <option v-for="o in ASHNAF_OPTIONS" :key="o.value" :value="o.value">{{ o.label }}</option>
-                    </select>
+                    </Select>
                   </div>
                 </div>
               </template>
@@ -1034,24 +1033,22 @@ async function submitForm() {
 
               <div>
                 <label class="mb-1 block text-xs font-medium text-muted uppercase tracking-wide">Jenis Mutasi</label>
-                <select
+                <Select
                   v-model="drawerMutationType"
-                  class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 >
                   <option v-for="opt in mutationOptions" :key="opt.value" :value="opt.value">
                     {{ opt.label }}
                   </option>
-                </select>
+                </Select>
               </div>
 
               <div>
                 <label class="mb-1 block text-xs font-medium text-muted uppercase tracking-wide">Valuta</label>
-                <select
+                <Select
                   v-model="drawerValuta"
-                  class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 >
                   <option v-for="v in VALUTA_OPTIONS" :key="v.value" :value="v.value">{{ v.label }}</option>
-                </select>
+                </Select>
               </div>
 
               <div>
@@ -1065,13 +1062,12 @@ async function submitForm() {
               <template v-if="drawerValuta !== 'IDR'">
                 <div>
                   <label class="mb-1 block text-xs font-medium text-muted uppercase tracking-wide">Kurs (ke IDR)</label>
-                  <input
+                  <Input
                     v-model.number="drawerKurs"
                     type="number"
                     min="1"
                     step="1"
                     placeholder="Contoh: 15000"
-                    class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                   />
                 </div>
 
@@ -1088,10 +1084,9 @@ async function submitForm() {
 
               <div>
                 <label class="mb-1 block text-xs font-medium text-muted uppercase tracking-wide">Keterangan</label>
-                <input
+                <Input
                   v-model="drawerDescription"
                   placeholder="Opsional"
-                  class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
 

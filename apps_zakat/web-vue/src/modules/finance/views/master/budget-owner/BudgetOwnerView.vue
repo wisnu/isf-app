@@ -3,6 +3,7 @@ import { Pencil, Plus, Search, Trash2, X } from 'lucide-vue-next'
 import { onMounted, reactive, ref, shallowRef, watch } from 'vue'
 
 import Button from '@/shared/components/Button.vue'
+import Input from '@/shared/components/Input.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
 import Tooltip from '@/shared/components/Tooltip.vue'
@@ -135,11 +136,12 @@ onMounted(loadData)
       <div class="px-4 py-2.5 border-b border-border flex items-center gap-3">
         <div class="relative flex-1 max-w-xs">
           <Search class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
-          <input
+          <Input
+            size="sm"
             v-model="searchInput"
             type="text"
             placeholder="Cari kode / nama..."
-            class="w-full h-8 pl-8 pr-8 text-xs border border-border rounded bg-background focus:outline-none focus:ring-1 focus:ring-ring"
+            class="pl-8 pr-8"
           />
           <button aria-label="Hapus pencarian"
             v-if="searchInput"

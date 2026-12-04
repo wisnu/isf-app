@@ -8,6 +8,7 @@ import PageHeader from '@/shared/components/PageHeader.vue'
 import Card from '@/shared/components/Card.vue'
 import CardContent from '@/shared/components/CardContent.vue'
 import DateField from '@/shared/components/DateField.vue'
+import Input from '@/shared/components/Input.vue'
 import SearchSelect from '@/shared/components/SearchSelect.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
 import Tooltip from '@/shared/components/Tooltip.vue'
@@ -373,10 +374,11 @@ onUnmounted(() => { if (searchTimer) clearTimeout(searchTimer) })
       <div class="px-4 py-2.5 border-b border-border flex items-center gap-3">
         <div class="relative">
           <Search class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted pointer-events-none" />
-          <input
+          <Input
+            size="sm"
             v-model="searchInput"
             placeholder="Cari kode, nama rekening, bank..."
-            class="h-8 pl-8 pr-3 rounded border border-border bg-background text-xs w-64 focus:outline-none focus:ring-1 focus:ring-primary"
+            class="pl-8 pr-3 w-64"
           />
         </div>
       </div>
@@ -542,20 +544,19 @@ onUnmounted(() => { if (searchTimer) clearTimeout(searchTimer) })
                 <label class="mb-1 block text-xs font-medium">
                   Nama Rekening <span class="text-red-500">*</span>
                 </label>
-                <input
+                <Input
                   v-model="form.account_name"
                   placeholder="mis. ZAKAT FITRAH"
-                  class="h-9 w-full rounded-lg border border-border bg-surface px-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
                 />
               </div>
               <div>
                 <label class="mb-1 block text-xs font-medium">
                   No Rekening Bank <span class="text-red-500">*</span>
                 </label>
-                <input
+                <Input
                   v-model="form.bank_account_no"
                   placeholder="min. 8 karakter"
-                  class="h-9 w-full rounded-lg border border-border bg-surface px-2.5 text-sm font-mono focus:outline-none focus:ring-1 focus:ring-primary"
+                  class="font-mono"
                 />
               </div>
             </div>
@@ -648,10 +649,10 @@ onUnmounted(() => { if (searchTimer) clearTimeout(searchTimer) })
                 <label class="mb-1 block text-xs font-medium text-muted">
                   Kode Kas <span class="text-muted">(opsional)</span>
                 </label>
-                <input
+                <Input
                   v-model="form.cash_code"
                   placeholder="Kode kas unik (opsional)"
-                  class="h-9 w-full rounded-lg border border-border bg-surface px-2.5 text-sm font-mono focus:outline-none focus:ring-1 focus:ring-primary"
+                  class="font-mono"
                 />
               </div>
             </div>

@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import { reactive, shallowRef } from 'vue'
 
 import Alert from '@/shared/components/Alert.vue'
+import Input from '@/shared/components/Input.vue'
 import { api } from '@/shared/api/client'
 import { useToast } from '@/shared/composables/useToast'
 
@@ -70,30 +71,27 @@ async function submit() {
           <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
             Kode Kas <span class="text-red-500">*</span>
           </label>
-          <input
+          <Input
             v-model="form.code"
             placeholder="mis. 1-1600"
-            class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
           />
         </div>
         <div>
           <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
             Nama Kas <span class="text-red-500">*</span>
           </label>
-          <input
+          <Input
             v-model="form.name"
             placeholder="Nama kas / brankas"
-            class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
           />
         </div>
         <div>
           <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
             Pemegang Kas
           </label>
-          <input
+          <Input
             v-model="form.holder"
             placeholder="Nama pemegang (opsional)"
-            class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
           />
         </div>
 

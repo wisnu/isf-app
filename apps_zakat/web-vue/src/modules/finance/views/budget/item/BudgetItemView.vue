@@ -3,6 +3,7 @@ import { Pencil, Plus, Search, Trash2, X } from 'lucide-vue-next'
 import { onMounted, reactive, ref, shallowRef, useId, watch } from 'vue'
 
 import Button from '@/shared/components/Button.vue'
+import Input from '@/shared/components/Input.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
 import Tooltip from '@/shared/components/Tooltip.vue'
@@ -188,10 +189,11 @@ onMounted(loadItems)
       <div class="px-4 py-2.5 border-b border-border flex items-center justify-between gap-3">
         <div class="relative flex-1 max-w-xs">
           <Search class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground pointer-events-none" />
-          <input
+          <Input
+            size="sm"
             v-model="searchInput"
             placeholder="Cari kode atau nama..."
-            class="h-8 w-full rounded pl-8 pr-3 text-xs border border-border bg-background focus:outline-none focus:ring-1 focus:ring-primary"
+            class="pl-8 pr-3"
           />
         </div>
         <Button size="sm" @click="openCreate">
@@ -330,10 +332,9 @@ onMounted(loadItems)
               <label class="mb-1 block text-xs font-medium">
                 Kode Item <span class="text-red-500">*</span>
               </label>
-              <input
+              <Input
                 v-model="form.item_code"
                 placeholder="mis. KEL-001"
-                class="h-9 w-full rounded-lg border border-border px-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
               />
             </div>
 
@@ -341,10 +342,9 @@ onMounted(loadItems)
               <label class="mb-1 block text-xs font-medium">
                 Nama Item <span class="text-red-500">*</span>
               </label>
-              <input
+              <Input
                 v-model="form.item_name"
                 placeholder="mis. Kelompok Program Zakat"
-                class="h-9 w-full rounded-lg border border-border px-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
               />
             </div>
 

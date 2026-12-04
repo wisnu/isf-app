@@ -7,6 +7,7 @@ import DateField from '@/shared/components/DateField.vue'
 import SearchSelect from '@/shared/components/SearchSelect.vue'
 import { findSelected, toSelectOptions } from '@/shared/utils/select-options'
 import AmountInput from '@/shared/components/AmountInput.vue'
+import Input from '@/shared/components/Input.vue'
 import { api } from '@/shared/api/client'
 import { dmy, todayIso } from '@/shared/utils/date'
 import { useToast } from '@/shared/composables/useToast'
@@ -243,20 +244,18 @@ onMounted(loadCashAccounts)
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">No. Referensi</label>
-          <input
+          <Input
             v-model="referenceNo"
             type="text"
             placeholder="No. kwitansi / bukti setor..."
-            class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
           />
         </div>
         <div>
           <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Keterangan</label>
-          <input
+          <Input
             v-model="description"
             type="text"
             placeholder="Deskripsi singkat..."
-            class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
           />
         </div>
       </div>

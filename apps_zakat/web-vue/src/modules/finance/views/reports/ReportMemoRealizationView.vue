@@ -8,6 +8,7 @@ import AppDataTable from '@/shared/components/AppDataTable.vue'
 import Button from '@/shared/components/Button.vue'
 import DateField from '@/shared/components/DateField.vue'
 import Input from '@/shared/components/Input.vue'
+import Select from '@/shared/components/Select.vue'
 import { api, ApiError } from '@/shared/api/client'
 import { dmy } from '@/shared/utils/date'
 import { useAuthStore } from '@/app/stores/auth.store'
@@ -68,10 +69,10 @@ onMounted(async () => { await loadBranches() })
     <div class="rounded-xl border border-border bg-surface p-4 flex flex-wrap items-end gap-4">
       <div class="flex flex-col gap-1">
         <label class="text-xs font-medium text-muted">Cabang</label>
-        <select v-model="branch" :disabled="!canPickBranch" class="h-9 rounded-lg border border-border bg-surface px-2 text-sm min-w-[14rem] disabled:opacity-60 focus:outline-none focus:ring-1 focus:ring-primary">
+        <Select size="sm" v-model="branch" :disabled="!canPickBranch" class="min-w-[14rem]">
           <option v-if="canPickBranch" value="">Konsolidasi (Semua Cabang)</option>
           <option v-for="b in branches" :key="b.code" :value="b.code">{{ b.code }} — {{ b.name }}</option>
-        </select>
+        </Select>
       </div>
       <div class="flex flex-col gap-1"><label class="text-xs font-medium text-muted">Cari No/Subjek Memo</label><Input v-model="q" placeholder="mis. DPNY / kegiatan" class="h-9 w-56" /></div>
       <div class="flex flex-col gap-1"><label class="text-xs font-medium text-muted">Tanggal Awal</label><DateField v-model="begin" /></div>

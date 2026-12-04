@@ -4,6 +4,7 @@ import { computed, onMounted, ref, shallowRef, watch } from 'vue'
 
 import Alert from '@/shared/components/Alert.vue'
 import Button from '@/shared/components/Button.vue'
+import Select from '@/shared/components/Select.vue'
 import { api, ApiError } from '@/shared/api/client'
 import { useAuthStore } from '@/app/stores/auth.store'
 
@@ -88,15 +89,15 @@ onMounted(async () => {
     <div class="rounded-xl border border-border bg-surface p-4 flex flex-wrap items-end gap-4">
       <div class="flex flex-col gap-1">
         <label class="text-xs font-medium text-muted">Cabang</label>
-        <select v-model="branch" :disabled="!canPickBranch" class="h-9 rounded-lg border border-border bg-surface px-2 text-sm min-w-[14rem] disabled:opacity-60 focus:outline-none focus:ring-1 focus:ring-primary">
+        <Select size="sm" v-model="branch" :disabled="!canPickBranch" class="min-w-[14rem]">
           <option v-for="b in branches" :key="b.code" :value="b.code">{{ b.code }} — {{ b.name }}</option>
-        </select>
+        </Select>
       </div>
       <div class="flex flex-col gap-1">
         <label class="text-xs font-medium text-muted">Tahun</label>
-        <select v-model.number="year" class="h-9 rounded-lg border border-border bg-surface px-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary">
+        <Select size="sm" v-model.number="year">
           <option v-for="y in yearOptions" :key="y" :value="y">{{ y }}</option>
-        </select>
+        </Select>
       </div>
       <Button size="sm" class="gap-1.5 h-9" :disabled="loading || !branch" @click="load">
         <Search class="w-4 h-4" :class="{ 'animate-pulse': loading }" /> Tampilkan

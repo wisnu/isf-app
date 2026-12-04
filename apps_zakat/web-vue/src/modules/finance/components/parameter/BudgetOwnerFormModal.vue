@@ -2,7 +2,9 @@
 import { onMounted, reactive, ref, shallowRef, useId } from 'vue'
 import { X } from 'lucide-vue-next'
 
+import Input from '@/shared/components/Input.vue'
 import SearchSelect from '@/shared/components/SearchSelect.vue'
+import Select from '@/shared/components/Select.vue'
 import { api, ApiError } from '@/shared/api/client'
 import { useToast } from '@/shared/composables/useToast'
 
@@ -148,23 +150,22 @@ async function submit() {
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div class="flex flex-col gap-1">
             <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Kode Pemilik <span class="text-red-500">*</span></label>
-            <input
+            <Input
               v-model="form.owner_code"
               :disabled="mode === 'edit'"
               type="text"
               maxlength="10"
-              class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 uppercase disabled:opacity-50 disabled:cursor-not-allowed"
+              class="uppercase"
               placeholder="mis. PRD"
             />
           </div>
 
           <div class="flex flex-col gap-1">
             <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Nama Pemilik <span class="text-red-500">*</span></label>
-            <input
+            <Input
               v-model="form.owner_name"
               type="text"
               maxlength="100"
-              class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
               placeholder="Nama lengkap pemilik anggaran"
             />
           </div>
@@ -216,13 +217,12 @@ async function submit() {
         <!-- Status -->
         <div class="flex flex-col gap-1">
           <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Status</label>
-          <select
+          <Select
             v-model="form.status"
-            class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
           >
             <option value="A">Aktif</option>
             <option value="N">Tidak Aktif</option>
-          </select>
+          </Select>
         </div>
 
         <!-- Error -->

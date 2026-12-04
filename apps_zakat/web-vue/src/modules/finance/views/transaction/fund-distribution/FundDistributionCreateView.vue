@@ -7,7 +7,9 @@ import Alert from '@/shared/components/Alert.vue'
 import AmountInput from '@/shared/components/AmountInput.vue'
 import Button from '@/shared/components/Button.vue'
 import DateField from '@/shared/components/DateField.vue'
+import Input from '@/shared/components/Input.vue'
 import SearchSelect from '@/shared/components/SearchSelect.vue'
+import Select from '@/shared/components/Select.vue'
 import { api } from '@/shared/api/client'
 import { useAuthStore } from '@/app/stores/auth.store'
 import { useToast } from '@/shared/composables/useToast'
@@ -372,10 +374,9 @@ onUnmounted(() => {
               </div>
               <div>
                 <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">No. Referensi</label>
-                <input
+                <Input
                   v-model="referenceNo"
                   placeholder="Opsional"
-                  class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
               <div class="col-span-2">
@@ -386,21 +387,19 @@ onUnmounted(() => {
                   v-model="description"
                   rows="3"
                   placeholder="Keterangan transaksi"
-                  class="w-full rounded border border-border px-3 py-1.5 text-sm text-foreground placeholder:text-subtle focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 resize-y min-h-[72px]"
+                  class="w-full rounded-md border border-border-strong bg-surface px-3 py-2 text-sm text-foreground placeholder:text-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary resize-y min-h-[72px]"
                 />
               </div>
               <div>
                 <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Dibayarkan Kepada</label>
-                <input
+                <Input
                   v-model="paidTo"
-                  class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
               <div>
                 <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Diterima Dari</label>
-                <input
+                <Input
                   v-model="receivedFrom"
-                  class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
             </div>
@@ -475,9 +474,8 @@ onUnmounted(() => {
             <!-- Cabang Produk -->
             <div>
               <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Cabang Produk</label>
-              <input
+              <Input
                 v-model="productBranchCode"
-                class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
           </div>
@@ -580,14 +578,13 @@ onUnmounted(() => {
 
               <!-- Ashnaf (hanya untuk Zakat) -->
               <div>
-                <select
+                <Select
                   v-if="item.fund_entity === 1"
                   v-model="item.ashnaf"
-                  class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 >
                   <option value="">-- Pilih --</option>
                   <option v-for="a in ashnafOptions" :key="a.code" :value="a.code">{{ a.name }}</option>
-                </select>
+                </Select>
                 <span v-else class="flex h-9 items-center text-xs text-subtle">—</span>
               </div>
 
@@ -601,10 +598,9 @@ onUnmounted(() => {
 
               <!-- Keterangan -->
               <div>
-                <input
+                <Input
                   v-model="item.description"
                   placeholder="Opsional"
-                  class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
 

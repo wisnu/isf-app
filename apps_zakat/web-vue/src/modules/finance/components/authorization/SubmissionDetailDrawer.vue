@@ -450,7 +450,7 @@ const hasDesc   = computed(() => items.value.some(i => i.description))
             </div>
             <div v-else class="space-y-2">
               <textarea v-model="rejectNotes" rows="3" placeholder="Alasan penolakan (wajib)"
-                        class="w-full rounded-lg border px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-red-400" />
+                        class="w-full rounded-md border border-border-strong bg-surface px-3 py-2 text-sm text-foreground placeholder:text-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary resize-none" />
               <div class="flex gap-2">
                 <button @click="reject" :disabled="loading || !rejectNotes.trim()"
                         class="flex-1 rounded-lg bg-red-600 py-2.5 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50 transition">

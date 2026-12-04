@@ -7,6 +7,7 @@ import Button from '@/shared/components/Button.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
 import Card from '@/shared/components/Card.vue'
 import CardContent from '@/shared/components/CardContent.vue'
+import Input from '@/shared/components/Input.vue'
 import SearchSelect from '@/shared/components/SearchSelect.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
 import Tooltip from '@/shared/components/Tooltip.vue'
@@ -495,10 +496,9 @@ onMounted(loadOwners)
               <label class="mb-1 block text-xs font-medium">
                 Kode Budget <span class="text-red-500">*</span>
               </label>
-              <input
+              <Input
                 v-model="form.budget_code"
                 placeholder="mis. BUD-001"
-                class="h-9 w-full rounded-lg border border-border px-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
               />
             </div>
 
@@ -507,20 +507,18 @@ onMounted(loadOwners)
                 <label class="mb-1 block text-xs font-medium">
                   Kelompok Kegiatan <span class="text-red-500">*</span>
                 </label>
-                <input
+                <Input
                   v-model="form.item_group"
                   placeholder="mis. Program Zakat"
-                  class="h-9 w-full rounded-lg border border-border px-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
                 />
               </div>
               <div>
                 <label class="mb-1 block text-xs font-medium">
                   Rincian Kebutuhan <span class="text-red-500">*</span>
                 </label>
-                <input
+                <Input
                   v-model="form.item_name"
                   placeholder="mis. Operasional Kantor"
-                  class="h-9 w-full rounded-lg border border-border px-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
                 />
               </div>
             </div>
@@ -529,11 +527,11 @@ onMounted(loadOwners)
               <label class="mb-1 block text-xs font-medium">
                 Nilai Anggaran <span class="text-red-500">*</span>
               </label>
-              <input
+              <Input
                 v-model.number="form.amount"
                 type="number"
                 placeholder="0"
-                class="h-9 w-full rounded-lg border border-border px-2.5 text-sm tabular-nums focus:outline-none focus:ring-1 focus:ring-primary"
+                class="tabular-nums"
               />
             </div>
           </div>

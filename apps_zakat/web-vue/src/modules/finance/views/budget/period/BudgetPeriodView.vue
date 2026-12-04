@@ -3,6 +3,7 @@ import { Plus, X } from 'lucide-vue-next'
 import { onMounted, reactive, ref, shallowRef, useId } from 'vue'
 
 import Button from '@/shared/components/Button.vue'
+import Input from '@/shared/components/Input.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
 import { api, ApiError } from '@/shared/api/client'
 import { useToast } from '@/shared/composables/useToast'
@@ -169,13 +170,13 @@ onMounted(loadPeriods)
               <label class="mb-1.5 block text-sm font-medium">
                 Tahun <span class="text-red-500">*</span>
               </label>
-              <input
+              <Input
                 v-model.number="form.period_year"
                 type="number"
                 min="2000"
                 max="2099"
                 placeholder="mis. 2025"
-                class="h-9 w-full rounded-lg border border-border px-2.5 text-sm tabular-nums focus:outline-none focus:ring-1 focus:ring-primary"
+                class="tabular-nums"
               />
             </div>
           </div>

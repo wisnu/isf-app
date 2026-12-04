@@ -5,6 +5,7 @@ import { reactive, ref, shallowRef } from 'vue'
 
 import Alert from '@/shared/components/Alert.vue'
 import DateField from '@/shared/components/DateField.vue'
+import Input from '@/shared/components/Input.vue'
 import SearchSelect from '@/shared/components/SearchSelect.vue'
 import { api } from '@/shared/api/client'
 import { useToast } from '@/shared/composables/useToast'
@@ -170,20 +171,19 @@ loadLookups()
               <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
                 Nama Rekening <span class="text-red-500">*</span>
               </label>
-              <input
+              <Input
                 v-model="form.account_name"
                 placeholder="mis. ZAKAT FITRAH"
-                class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
             <div>
               <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
                 No Rekening Bank <span class="text-red-500">*</span>
               </label>
-              <input
+              <Input
                 v-model="form.bank_account_no"
                 placeholder="min. 8 karakter"
-                class="w-full rounded border border-border px-3 py-1.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                class="font-mono"
               />
             </div>
           </div>
@@ -253,10 +253,10 @@ loadLookups()
               <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
                 Kode Kas <span class="text-subtle normal-case">(opsional)</span>
               </label>
-              <input
+              <Input
                 v-model="form.cash_code"
                 placeholder="Kode kas unik (opsional)"
-                class="w-full rounded border border-border px-3 py-1.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                class="font-mono"
               />
             </div>
           </div>

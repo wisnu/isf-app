@@ -7,7 +7,9 @@ import TablePagination from '@/shared/components/TablePagination.vue'
 import StatusBadge from '@/modules/finance/components/authorization/StatusBadge.vue'
 import SubmissionDetailDrawer from '@/modules/finance/components/authorization/SubmissionDetailDrawer.vue'
 import DateField from '@/shared/components/DateField.vue'
+import Input from '@/shared/components/Input.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
+import Select from '@/shared/components/Select.vue'
 import { api } from '@/shared/api/client'
 import { dmyt, todayIso, toIsoDate } from '@/shared/utils/date'
 import { useToast } from '@/shared/composables/useToast'
@@ -331,15 +333,15 @@ function onRejected() { drawerOpen.value = false; load() }
       <!-- Entity type filter dropdown -->
       <div>
         <label class="mb-1 block text-xs font-medium text-muted">Jenis Input</label>
-        <select
+        <Select
+          size="sm"
           v-model="filterEntityType"
-          class="h-9 rounded border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary dark:bg-surface-muted"
           @change="page = 1; load()"
         >
           <option v-for="et in entityTypes" :key="String(et.value)" :value="et.value">
             {{ et.label }}
           </option>
-        </select>
+        </Select>
       </div>
 
       <!-- Bulk actions (contextual — only when rows selected) -->
@@ -356,10 +358,11 @@ function onRejected() { drawerOpen.value = false; load() }
             @click="showBulkRejectInput = !showBulkRejectInput"
           >Tolak ({{ selectedRows.length }})</button>
           <template v-if="showBulkRejectInput">
-            <input
+            <Input
+              size="sm"
               v-model="bulkRejectNotes"
               placeholder="Alasan penolakan"
-              class="h-7 rounded border px-2 text-xs focus:outline-none focus:ring-1 focus:ring-primary dark:bg-surface-muted"
+              class="w-auto"
             />
             <button
               class="rounded border border-red-600 bg-red-600 px-3 py-1 text-xs font-medium text-white hover:bg-red-700 transition disabled:opacity-50"

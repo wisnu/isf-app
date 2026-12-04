@@ -7,6 +7,7 @@ import SubmissionDetailDrawer from '@/modules/finance/components/authorization/S
 import Button from '@/shared/components/Button.vue'
 import DateField from '@/shared/components/DateField.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
+import Select from '@/shared/components/Select.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
 import { api } from '@/shared/api/client'
 import { dmy, dmyt, todayIso, toIsoDate } from '@/shared/utils/date'
@@ -183,25 +184,25 @@ onMounted(load)
       </div>
       <div>
         <label class="mb-1 block text-xs font-medium text-muted">Jenis Input</label>
-        <select
+        <Select
+          size="sm"
           v-model="filterEntityType"
-          class="h-9 rounded border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary dark:bg-surface-muted"
         >
           <option v-for="et in entityTypes" :key="String(et.value)" :value="et.value">
             {{ et.label }}
           </option>
-        </select>
+        </Select>
       </div>
       <div>
         <label class="mb-1 block text-xs font-medium text-muted">Status</label>
-        <select
+        <Select
+          size="sm"
           v-model="filterStatus"
-          class="h-9 rounded border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary dark:bg-surface-muted"
         >
           <option v-for="s in statusOptions" :key="String(s.value)" :value="s.value">
             {{ s.label }}
           </option>
-        </select>
+        </Select>
       </div>
       <button
         type="button"

@@ -7,6 +7,7 @@ import Alert from '@/shared/components/Alert.vue'
 import AppDataTable from '@/shared/components/AppDataTable.vue'
 import Button from '@/shared/components/Button.vue'
 import DateField from '@/shared/components/DateField.vue'
+import Select from '@/shared/components/Select.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
 import { api, ApiError } from '@/shared/api/client'
 import { dmy } from '@/shared/utils/date'
@@ -100,16 +101,16 @@ onMounted(async () => { await loadBranches() })
     <div class="rounded-xl border border-border bg-surface p-4 flex flex-wrap items-end gap-4">
       <div class="flex flex-col gap-1">
         <label class="text-xs font-medium text-muted">Cabang</label>
-        <select v-model="branch" :disabled="!canPickBranch" class="h-9 rounded-lg border border-border bg-surface px-2 text-sm min-w-[14rem] disabled:opacity-60 focus:outline-none focus:ring-1 focus:ring-primary">
+        <Select size="sm" v-model="branch" :disabled="!canPickBranch" class="min-w-[14rem]">
           <option v-if="canPickBranch" value="">Konsolidasi (Semua Cabang)</option>
           <option v-for="b in branches" :key="b.code" :value="b.code">{{ b.code }} — {{ b.name }}</option>
-        </select>
+        </Select>
       </div>
       <div class="flex flex-col gap-1">
         <label class="text-xs font-medium text-muted">Jenis Dana</label>
-        <select v-model="fund" class="h-9 rounded-lg border border-border bg-surface px-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary">
+        <Select size="sm" v-model="fund">
           <option v-for="o in fundOptions" :key="o.v" :value="o.v">{{ o.label }}</option>
-        </select>
+        </Select>
       </div>
       <div class="flex flex-col gap-1">
         <label class="text-xs font-medium text-muted">Tanggal Awal</label>

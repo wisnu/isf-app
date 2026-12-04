@@ -6,6 +6,7 @@ import { useRouter } from 'vue-router'
 import Alert from '@/shared/components/Alert.vue'
 import Button from '@/shared/components/Button.vue'
 import DateField from '@/shared/components/DateField.vue'
+import Input from '@/shared/components/Input.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
 import SearchSelect from '@/shared/components/SearchSelect.vue'
 import { api } from '@/shared/api/client'
@@ -176,24 +177,22 @@ async function submit() {
       <!-- Keterangan -->
       <div>
         <label class="mb-1 block text-xs font-medium text-muted-foreground">Keterangan</label>
-        <input
+        <Input
           v-model="formDescription"
           type="text"
           maxlength="100"
           placeholder="Deskripsi transfer (opsional)"
-          class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
         />
       </div>
 
       <!-- No. Referensi -->
       <div>
         <label class="mb-1 block text-xs font-medium text-muted-foreground">No. Referensi</label>
-        <input
+        <Input
           v-model="formRefNo"
           type="text"
           maxlength="30"
           placeholder="Nomor referensi (opsional)"
-          class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
         />
       </div>
 
