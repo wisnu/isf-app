@@ -1,0 +1,79 @@
+site_name: Panduan isf-app ZISWAF
+site_description: Panduan penggunaan aplikasi ZISWAF untuk operator lembaga zakat
+site_author: Tim ISF
+docs_dir: docs
+site_dir: site
+
+theme:
+  name: material
+  language: id
+  palette:
+    - scheme: default
+      primary: teal
+      accent: teal
+      toggle:
+        icon: material/brightness-7
+        name: Mode gelap
+    - scheme: slate
+      primary: teal
+      accent: teal
+      toggle:
+        icon: material/brightness-4
+        name: Mode terang
+  font:
+    text: Inter
+    code: JetBrains Mono
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.expand
+    - navigation.top
+    - search.highlight
+    - search.suggest
+    - content.code.copy
+    - toc.follow
+
+plugins:
+  - search:
+      lang: id
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+
+nav:
+  - Beranda: index.md
+  - Memulai:
+    - Login: memulai/login.md
+    - Navigasi Aplikasi: memulai/navigasi.md
+  - Penghimpunan:
+    - Peta Menu & Hak Akses: penghimpunan/index.md
+    - Donatur Individu & Korporat: penghimpunan/donatur.md
+    - Histori Transaksi Donatur: penghimpunan/histori-transaksi-donatur.md
+    - Non Aktivasi Donatur (Autodebet): penghimpunan/non-aktivasi-autodebet.md
+    - Kwitansi dari Konfirmasi Donasi: penghimpunan/konfirmasi-donasi-kwitansi.md
+    - ZIS Account Manager: penghimpunan/zis-account-manager.md
+    - Target Penghimpunan: penghimpunan/target-penghimpunan.md
+    - Otorisasi Data Penghimpunan: penghimpunan/otorisasi-data-penghimpunan.md
+    - Parameter: penghimpunan/parameter.md
+    - Notifikasi SMS & Email: penghimpunan/notifikasi.md
+    - Laporan:
+      - Ringkasan Laporan: penghimpunan/laporan/index.md
+      - Data Donatur: penghimpunan/laporan/data-donatur.md
+      - Top Donatur: penghimpunan/laporan/top-donatur.md
+      - Transaksi Per Donatur: penghimpunan/laporan/transaksi-per-donatur.md
+      - Target Penghimpunan: penghimpunan/laporan/target-penghimpunan.md
+      - Upload Data Human Capital: penghimpunan/laporan/upload-hc.md
+      - Rekap Data Human Capital: penghimpunan/laporan/rekap-hc.md
+      - Data ZIS Account Manager: penghimpunan/laporan/data-zis-am.md
+      - Target ZIS Account Manager: penghimpunan/laporan/target-zis-am.md
+  - Keuangan:
+    - Laporan: keuangan/laporan/index.md

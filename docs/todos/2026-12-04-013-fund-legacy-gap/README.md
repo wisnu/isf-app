@@ -109,3 +109,5 @@ SPVPHP di `finance.monitoring.authorization` (K6).
 dibiarkan (tanpa halaman di kode produksi). `isf_auth_zakat_dev` tetap K6 (SPVPHP hanya `view`).
 **Saat rilis grup 011 ke produksi:** jalankan ulang `seed-menu-fund-otorisasi.sql` ke `isf_auth_zakat` (DELETE di dalamnya mencabut lagi hak tsb.) bersamaan deploy kode.
 Migrasi V002 diperbaiki (`fce7193`): owner sequence disamakan dengan owner tabel `fund.colltarget`.
+
+**Panduan operator (2026-12-05):** `docs/panduan/` (MkDocs) memuat panduan Penghimpunan grup 007–012 — branch `docs/userguide-fund`.
