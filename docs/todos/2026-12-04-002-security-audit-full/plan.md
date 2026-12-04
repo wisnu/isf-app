@@ -3,7 +3,7 @@
 **Sumber**: audit `nuwis-security-reviewer` × 4 (BFF zakat, api-python zakat, web-vue + report-api + infra, portal wakaf)
 **Branch**: `fix/security-audit-full` (dari `dev`)
 **Terkait**: [`../2026-12-04-001-security-hardening/plan.md`](../2026-12-04-001-security-hardening/plan.md) (S1–S16; ID di sini H/M/L agar tidak bentrok)
-**Status**: DIKERJAKAN
+**Status**: H1–H5, M1–M7 SELESAI di branch (dev); migrasi M2 ke `mziss_laz_dev` menunggu; LOW backlog
 
 ## Cara melanjutkan
 
@@ -15,7 +15,7 @@
 
 ## Tahap 1 — Infra: session secret server dev publik
 
-- [ ] **H1** Cookie session bisa dipalsukan di `isf-zakat.ekyqmp.easypanel.host`: `SESSION_SECRET` jatuh ke default
+- [x] **H1** Cookie session bisa dipalsukan di `isf-zakat.ekyqmp.easypanel.host`: `SESSION_SECRET` jatuh ke default
   ter-commit (`infra/docker-compose.zakat.yml:96`), `APP_ENV=development` mematikan guard secret lemah,
   `INTERNAL_API_TOKEN` kosong.
   - Isi `SESSION_SECRET_ZAKAT/WAKAF` + `INTERNAL_API_TOKEN_ZAKAT/WAKAF` acak di `infra/.env` (tidak ditampilkan).
@@ -27,45 +27,49 @@
 
 ## Tahap 2 — Integritas keuangan & maker-checker (api-python zakat)
 
-- [ ] **H2** Limit otorisasi ZIS Multi Bank: extractor menjumlah `rows[*].amount`, dispatcher memposting Σ field produk.
+- [x] **H2** Limit otorisasi ZIS Multi Bank: extractor menjumlah `rows[*].amount`, dispatcher memposting Σ field produk.
   - Extractor = Σ field produk per baris; `submit_upload` + awal `create_from_payload` wajib `|amount − Σ produk| < 0.005`,
     produk negatif/non-finite ditolak, `is_valid` dari client diabaikan.
   - File: `finance/monitoring/authorization/service.py:365`, `finance/upload/zis_multi_bank/{service,commit,schema}.py`.
   - Kriteria: test `amount=1, zakat_maal=5e9` → 422 / tidak bypass.
-- [ ] **H3** `DELETE /api/fundraising/donation-confirm/{id}` hard-delete transaksi apa pun.
+- [x] **H3** `DELETE /api/fundraising/donation-confirm/{id}` hard-delete transaksi apa pun.
   - Batasi `transactioncode IN ('SD001','SD002')`, tolak `authstatus='A'` / `isposted='T'`, `FOR UPDATE`, `require_actor`.
   - File: `fundraising/donation_confirm_service.py:165-226`.
   - Kriteria: test transaksi AUTHORIZED / transactioncode lain → ditolak.
-- [ ] **H4** Batch upload penghimpunan bisa di-approve pembuatnya (self-approve) + `inputer` tertimpa approver.
+- [x] **H4** Batch upload penghimpunan bisa di-approve pembuatnya (self-approve) + `inputer` tertimpa approver.
   - Tolak 403 bila `uploaduser == authorized_user` (normalisasi upper/trim); `inputer` transaksi = `uploaduser`.
   - File: `finance/upload/collection/router.py:102-120`, `.../commit.py approve_batch`.
   - Keputusan: self-approve dilarang (selaras jalur otorisasi).
-- [ ] **M7** `dispatch_error` memuat `str(exc)` mentah → `type(exc).__name__` (`authorization/service.py:178`).
+- [x] **M7** `dispatch_error` memuat `str(exc)` mentah → `type(exc).__name__` (`authorization/service.py:178`).
 
 ## Tahap 3 — Kebocoran data lintas cabang
 
-- [ ] **H5** `/cash-mutation` + `/export.xlsx` tanpa `_resolve_branch` (zakat `bff-api/.../finance/reports.py:208-235`, wakaf `:191-217`).
+- [x] **H5** `/cash-mutation` + `/export.xlsx` tanpa `_resolve_branch` (zakat `bff-api/.../finance/reports.py:208-235`, wakaf `:191-217`).
   - BFF: `_resolve_branch` → teruskan `branch`; report-api: filter `branch_code` di `_cash_where`,
     `_cash_begin_balance`, `cash_mutation_*`, `cash_account_label`.
   - `/dashboard/keuangan/rekening` di-scope ke cabang user single.
   - Kriteria: user single-branch + rekening cabang lain → 403 / kosong. Zakat + wakaf.
-- [ ] **M2** 5 laporan penyaluran tanpa scope cabang (PII mustahiq): `proposal-incoming`, `mustahiq-list`,
+- [x] **M2** 5 laporan penyaluran tanpa scope cabang (PII mustahiq): `proposal-incoming`, `mustahiq-list`,
   `realization-regular`, `realization-receivable`, `realization-return` (+ export) — `bff-api/.../distribution/reports.py`.
   - DWH view + report-api terima `branch`; BFF `_resolve_branch`.
-- [ ] **M3** List batch upload penghimpunan tidak ter-scope cabang (BFF `finance/upload.py:76-91`, api-python
+  - [ ] **Terapkan** `infra/db/migrations/dwh/v_distribution_reports_branch.sql` ke `mziss_laz_dev` (sudah diuji dalam
+    transaksi + ROLLBACK: lolos), lalu prod saat deploy (sebelum/bersamaan report-api baru). Tanpa migrasi user
+    single-branch error di mustahiq-list / realization-regular / realization-return.
+  - [ ] Tindak lanjut UX: filter cabang di halaman Vue laporan penyaluran (saat ini BFF mengunci single ke primary_branch).
+- [x] **M3** List batch upload penghimpunan tidak ter-scope cabang (BFF `finance/upload.py:76-91`, api-python
   `upload/collection/router.py:81-90` + `repository.list_batches`).
 
 ## Tahap 4 — Auth, admin, export, wakaf
 
-- [ ] **M1** Eskalasi hak admin (zakat + wakaf `appadmin/admin.py`): tolak ubah roles/branches/branch_access/status
+- [x] **M1** Eskalasi hak admin (zakat + wakaf `appadmin/admin.py`): tolak ubah roles/branches/branch_access/status
   untuk diri sendiri; role `ADM` hanya bisa diberikan oleh pemegang `ADM`; reset password user ber-role lebih tinggi
   ditolak; `put_role_menu_permission` tidak boleh untuk role milik sendiri; audit `create_user`,
   `update_user_roles`, `update_user_branches`, `reset_user_password`.
-- [ ] **M4** Callback Google membuat session sebelum cek tenant (zakat + wakaf `core/auth_google.py`): tanpa membership →
+- [x] **M4** Callback Google membuat session sebelum cek tenant (zakat + wakaf `core/auth_google.py`): tanpa membership →
   jangan `establish_session`, redirect `sso_error=no_tenant`, audit `login_blocked_no_tenant`.
-- [ ] **M5** Formula injection export xlsx: helper `safe_cell()` (prefix `'` untuk string berawalan `= + - @ \t \r`)
+- [x] **M5** Formula injection export xlsx: helper `safe_cell()` (prefix `'` untuk string berawalan `= + - @ \t \r`)
   di report-api zakat + wakaf dan export api-python zakat.
-- [ ] **M6** Budget owner wakaf: pelaku dari session (`require_actor`, bukan `'system'`), tulis multi-statement dalam
+- [x] **M6** Budget owner wakaf: pelaku dari session (`require_actor`, bukan `'system'`), tulis multi-statement dalam
   transaksi, audit log. Keputusan maker-checker penuh untuk wakaf → ADR terpisah (belum dikerjakan).
 
 ## LOW (backlog, dikerjakan bila sempat)
@@ -78,9 +82,22 @@
 - [ ] L-f Rate limit verifikasi password lama di `/auth/change-password`; bcrypt dummy untuk user tak dikenal.
 - [ ] L-g Dashboard tidak di-scope cabang — keputusan bisnis (konsolidasi atau per cabang).
 - [ ] L-h FE: validasi `route.query.redirect` (string, awalan `/`, bukan `//`).
+- [ ] L-j Wakaf FE `ReportCashDailyView.vue` memanggil `/api/report/*` sedangkan BFF `/api/finance/report/*` (path mismatch lama).
+- [ ] L-k KPI saldo/total dashboard keuangan masih lintas cabang (`_balance_total`/`_saldo_total`).
+- [ ] L-l Wakaf api-python `JSONResponse(503, content=...)` argumen posisional terbalik (bug lama).
+- [ ] L-m ADR: maker-checker penuh untuk master budget owner wakaf (M6 hanya actor + transaksi + audit).
 - [ ] L-i Transisi submission tidak atomik (`authorization/repo.py update_payload/delete/submit`).
 
 ## Log progres
 
 | Tanggal | Item | Commit | Catatan |
 |---|---|---|---|
+| 2026-12-04 | H1 | `7feefe6` | Overlay easypanel `APP_ENV=production` + secret/token wajib; `infra/.env` diisi; stack dev zakat di-restart; uji 401 tanpa token, login publik OK |
+| 2026-12-04 | Agents/skill | `df44b93` | Ketentuan keamanan di 13 agent nuwis + checklist A11–A12, B12–B16, C6–C9, E5–E6; rule herdr |
+| 2026-12-04 | H2, H4, M7, M3 | merge `fix/sec-h2-h4-upload` | Extractor Σ produk + validasi server; self-approve batch 403; dispatch_error nama kelas; list batch di-scope |
+| 2026-12-04 | H3, M5 | merge `fix/sec-h3-m5-delete-xlsx` | Delete donasi: diskriminator + 409 terotorisasi + FOR UPDATE + history; `safe_cell` di semua export (zakat+wakaf) |
+| 2026-12-04 | H5 | merge `fix/sec-h5-cash-mutation` | cash-mutation + dashboard rekening di-scope cabang (zakat+wakaf), FE kirim `branch` |
+| 2026-12-04 | M2 | merge `fix/sec-m2-dist-reports` | 5 laporan penyaluran di-scope; migrasi DWH baru (belum diterapkan) |
+| 2026-12-04 | M1, M4 | merge `fix/sec-m1-m4-auth-admin` + `53169c5` | Guard self-change/ADM + audit admin; Google tanpa tenant tidak dapat session (zakat+wakaf) |
+| 2026-12-04 | M6 | merge `fix/sec-m6-wakaf-budget-owner` | Actor dari session, transaksi, audit (tanpa maker-checker) |
+| 2026-12-04 | Test gabungan | — | api-python zakat 640/16 skip, report-api zakat 98, BFF zakat (DB) 561 lulus, api-python wakaf 102, report-api wakaf 60, BFF wakaf (DB) 168, vue-tsc zakat 0 error |
