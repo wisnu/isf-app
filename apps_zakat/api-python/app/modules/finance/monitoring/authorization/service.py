@@ -198,7 +198,11 @@ async def _finalize_after_dispatch(submission_id: int, result_entity_id: int | N
             last_exc = exc
             if attempt + 1 < _FINALIZE_ATTEMPTS:
                 await asyncio.sleep(_FINALIZE_RETRY_DELAY_S)
-    msg = f'{DISPATCHED_MARKER}: transaksi tercatat (id={result_entity_id}), finalisasi gagal: {last_exc}'
+    # M7: jangan bocorkan pesan exception mentah ke dispatch_error (terlihat di UI);
+    # detail lengkap sudah di-log lewat logger.exception di atas.
+    exc_name = type(last_exc).__name__ if last_exc is not None else 'Error'
+    logger.error('submission %s: finalisasi gagal setelah dispatch sukses: %r', submission_id, last_exc)
+    msg = f'{DISPATCHED_MARKER}: transaksi tercatat (id={result_entity_id}), finalisasi gagal: {exc_name}'
     try:
         await repo.mark_dispatched_unfinalized(submission_id, result_entity_id, msg)
     except Exception:  # noqa: BLE001
