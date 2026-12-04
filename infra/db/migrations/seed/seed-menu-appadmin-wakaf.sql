@@ -10,6 +10,9 @@
 -- isf_auth_wakaf baru punya appadmin.users + appadmin.role_menu → tanpa seed ini semua
 -- tombol tulis di List User tersembunyi (UI) / 403 (BFF).
 --
+-- route_path = path route web-vue wakaf (modules/appadmin/routes.ts): List Role
+-- `/appadmin/roles`, List Cabang `/appadmin/branches` (fix/wakaf-admin-ui); key aksi = NULL.
+--
 -- Idempoten. Terapkan ke isf_auth_wakaf (dev lalu prod), lalu user logout + login
 -- (menus[] adalah snapshot sesi). JANGAN terapkan ke isf_auth_zakat (sudah ada di sana
 -- lewat seed-menu-user-management.sql + cabang-appadmin-seed.sql, skema role_menu lama).
@@ -19,16 +22,17 @@ BEGIN;
 INSERT INTO isf_auth.menu (menu_key, label, group_label, route_path, sort_order, status) VALUES
   ('appadmin.users.create',  'Input User Baru',        'Manajemen User',   NULL,                 921, 'A'),
   ('appadmin.users.edit',    'Koreksi Data User',      'Manajemen User',   NULL,                 922, 'A'),
-  ('appadmin.roles',         'Inquiry Role',           'Manajemen User',   NULL,                 923, 'A'),
+  ('appadmin.roles',         'Inquiry Role',           'Manajemen User',   '/appadmin/roles',    923, 'A'),
   ('appadmin.roles.create',  'Input Role Baru',        'Manajemen User',   NULL,                 924, 'A'),
   ('appadmin.roles.edit',    'Koreksi Data Role',      'Manajemen User',   NULL,                 925, 'A'),
-  ('appadmin.branch.list',   'List Cabang',            'Manajemen Cabang', NULL,                 930, 'A'),
+  ('appadmin.branch.list',   'List Cabang',            'Manajemen Cabang', '/appadmin/branches', 930, 'A'),
   ('appadmin.branch.create', 'Input Data Cabang Baru', 'Manajemen Cabang', NULL,                 931, 'A'),
   ('appadmin.branch.edit',   'Koreksi Data Cabang',    'Manajemen Cabang', NULL,                 932, 'A'),
   ('appadmin.branch.detail', 'Lihat Data Cabang',      'Manajemen Cabang', NULL,                 933, 'A')
 ON CONFLICT (menu_key) DO UPDATE SET
   label       = EXCLUDED.label,
   group_label = EXCLUDED.group_label,
+  route_path  = EXCLUDED.route_path,
   sort_order  = EXCLUDED.sort_order,
   status      = EXCLUDED.status;
 

@@ -14,4 +14,16 @@ export const appadminRoutes: RouteRecordRaw[] = [
     component: () => import('./views/users/UsersView.vue'),
     meta: { title: 'List User', menu_key: 'appadmin.users' as MenuKey, domain: 'appadmin' },
   },
+  {
+    path: '/appadmin/branches',
+    name: 'appadmin-branches',
+    component: () => import('./views/branches/BranchesView.vue'),
+    meta: { title: 'List Cabang', menu_key: 'appadmin.branch.list' as MenuKey, domain: 'appadmin' },
+  },
+  {
+    path: '/appadmin/roles',
+    name: 'appadmin-roles',
+    component: () => import('./views/roles/RolesView.vue'),
+    meta: { title: 'List Role', menu_key: 'appadmin.roles' as MenuKey, domain: 'appadmin' },
+  },
 ]
