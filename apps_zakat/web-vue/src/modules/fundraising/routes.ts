@@ -158,6 +158,55 @@ export const fundraisingRoutes: RouteRecordRaw[] = [
     component: () => import('@/modules/fundraising/views/donor/DonorInactivationView.vue'),
     meta: { domain: 'fundraising', menu_key: 'fundraising.donor.inactivation' },
   },
+  // ── [FUND-MIGRATION 009] laporan ─────────────────────────────────────────
+  {
+    path: '/fundraising/report/donor-data',
+    name: 'fundraising-report-donor-data',
+    component: () => import('@/modules/fundraising/views/reports/DonorDataReportPage.vue'),
+    meta: { domain: 'fundraising', menu_key: 'fundraising.report.donor-data' },
+  },
+  {
+    path: '/fundraising/report/top-donor',
+    name: 'fundraising-report-top-donor',
+    component: () => import('@/modules/fundraising/views/reports/TopDonorReportPage.vue'),
+    meta: { domain: 'fundraising', menu_key: 'fundraising.report.top-donor' },
+  },
+  {
+    path: '/fundraising/report/donor-transaction',
+    name: 'fundraising-report-donor-transaction',
+    component: () => import('@/modules/fundraising/views/reports/DonorTransactionReportPage.vue'),
+    meta: { domain: 'fundraising', menu_key: 'fundraising.report.donor-transaction' },
+  },
+  {
+    path: '/fundraising/report/collection-target',
+    name: 'fundraising-report-collection-target',
+    component: () => import('@/modules/fundraising/views/reports/CollectionTargetReportPage.vue'),
+    meta: { domain: 'fundraising', menu_key: 'fundraising.report.collection-target' },
+  },
+  {
+    path: '/fundraising/report/hc-upload',
+    name: 'fundraising-report-hc-upload',
+    component: () => import('@/modules/fundraising/views/reports/HcUploadReportPage.vue'),
+    meta: { domain: 'fundraising', menu_key: 'fundraising.report.hc-upload' },
+  },
+  {
+    path: '/fundraising/report/hc-recap',
+    name: 'fundraising-report-hc-recap',
+    component: () => import('@/modules/fundraising/views/reports/HcRecapReportPage.vue'),
+    meta: { domain: 'fundraising', menu_key: 'fundraising.report.hc-recap' },
+  },
+  {
+    path: '/fundraising/report/marketer-data',
+    name: 'fundraising-report-marketer-data',
+    component: () => import('@/modules/fundraising/views/reports/MarketerDataReportPage.vue'),
+    meta: { domain: 'fundraising', menu_key: 'fundraising.report.marketer-data' },
+  },
+  {
+    path: '/fundraising/report/marketer-target',
+    name: 'fundraising-report-marketer-target',
+    component: () => import('@/modules/fundraising/views/reports/MarketerTargetReportPage.vue'),
+    meta: { domain: 'fundraising', menu_key: 'fundraising.report.marketer-target' },
+  },
   // Path lama (Indonesia) → redirect agar bookmark tidak rusak.
   { path: '/fundraising/report/export-penghimpunan-website-hc-batch', redirect: { name: 'fundraising-report-export-hc-batch' } },
   { path: '/fundraising/report/export-penghimpunan-website-new', redirect: { name: 'fundraising-report-export-website-new' } },

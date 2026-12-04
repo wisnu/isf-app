@@ -45,6 +45,15 @@ export const fundraisingMenu: DomainConfig = {
       items: [
         { label: 'Export Donasi HC Batch', to: '/fundraising/report/export-collection-website-hc-batch', menu_key: 'fundraising.report.export-penghimpunan-website-hc-batch' },
         { label: 'Export Donasi Website (Baru)', to: '/fundraising/report/export-collection-website-new', menu_key: 'fundraising.report.export-penghimpunan-website-new' },
+        // [FUND-MIGRATION 009] laporan
+        { label: 'Laporan Data Donatur', to: '/fundraising/report/donor-data', menu_key: 'fundraising.report.donor-data' },
+        { label: 'Laporan Top Donatur', to: '/fundraising/report/top-donor', menu_key: 'fundraising.report.top-donor' },
+        { label: 'Laporan Transaksi Per Donatur', to: '/fundraising/report/donor-transaction', menu_key: 'fundraising.report.donor-transaction' },
+        { label: 'Laporan Target Penghimpunan', to: '/fundraising/report/collection-target', menu_key: 'fundraising.report.collection-target' },
+        { label: 'Laporan Upload Data Human Capital', to: '/fundraising/report/hc-upload', menu_key: 'fundraising.report.hc-upload' },
+        { label: 'Laporan Rekap Data Human Capital', to: '/fundraising/report/hc-recap', menu_key: 'fundraising.report.hc-recap' },
+        { label: 'Laporan Data ZIS Account Manager', to: '/fundraising/report/marketer-data', menu_key: 'fundraising.report.marketer-data' },
+        { label: 'Laporan Target ZIS Account Manager', to: '/fundraising/report/marketer-target', menu_key: 'fundraising.report.marketer-target' },
       ],
     },
     // [FUND-MIGRATION 007] grup Parameter (grup fund lain: tambahkan item ke grup ini, jangan buat grup ganda)
