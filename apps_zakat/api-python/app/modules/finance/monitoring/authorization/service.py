@@ -134,11 +134,21 @@ def _norm_user(u: str | None) -> str:
     return (u or '').strip().upper()
 
 
+def _assert_may_decide(sub: dict, deny_entity_types: list[str] | None) -> None:
+    """Gate approver per-entity. BFF mengirim daftar entity_type yang TIDAK boleh diputuskan
+    pemanggil (mis. SPVACC/SPVKEU tidak boleh menyetujui entity fund). Dicek di dalam transaksi
+    yang mengunci baris submission → tidak ada celah check-then-act. Daftar kosong/None =
+    perilaku lama (entity finance tidak terdampak)."""
+    if deny_entity_types and sub.get('entity_type') in set(deny_entity_types):
+        raise HTTPException(403, 'Anda tidak berwenang mengotorisasi jenis submission ini')
+
+
 async def start_approve(
     submission_id: int,
     authorizer_id: str,
     branch_access: str = 'single',
     notes: str | None = None,
+    deny_entity_types: list[str] | None = None,
 ) -> dict:
     """Validate, log approval, set PROCESSING jika dispatcher ada. Returns dict dengan 'needs_dispatch' flag.
     Tidak memanggil dispatcher — caller (router) yang menjadwalkan BackgroundTask.
@@ -151,6 +161,7 @@ async def start_approve(
         sub = await repo.lock_submission(conn, submission_id)
         if not sub:
             raise HTTPException(404, 'Submission tidak ditemukan')
+        _assert_may_decide(sub, deny_entity_types)
         if sub['status'] != 'PENDING':
             raise HTTPException(409, f"Submission sudah diproses (status '{sub['status']}')")
         if _norm_user(sub.get('submitted_by')) == _norm_user(authorizer_id):
@@ -274,11 +285,15 @@ async def execute_dispatch(
     await _finalize_after_dispatch(submission_id, result_entity_id)
 
 
-async def reject(submission_id: int, authorizer_id: str, notes: str) -> dict:
+async def reject(
+    submission_id: int, authorizer_id: str, notes: str,
+    deny_entity_types: list[str] | None = None,
+) -> dict:
     async with repo.transaction() as conn:
         sub = await repo.lock_submission(conn, submission_id)
         if not sub:
             raise HTTPException(404, 'Submission tidak ditemukan')
+        _assert_may_decide(sub, deny_entity_types)
         if sub['status'] != 'PENDING':
             raise HTTPException(409, f"Submission sudah diproses (status '{sub['status']}')")
         await repo.insert_approval_log_tx(
@@ -293,22 +308,30 @@ def _dedupe(ids: list[int]) -> list[int]:
     return list(dict.fromkeys(ids))
 
 
-async def bulk_approve(ids: list[int], authorizer_id: str, branch_access: str) -> list[dict]:
+async def bulk_approve(
+    ids: list[int], authorizer_id: str, branch_access: str,
+    deny_entity_types: list[str] | None = None,
+) -> list[dict]:
     """Returns list of start_approve results. Router menjadwalkan BackgroundTask untuk setiap needs_dispatch=True."""
     results = []
     for sid in _dedupe(ids):
         try:
-            results.append(await start_approve(sid, authorizer_id, branch_access))
+            results.append(await start_approve(
+                sid, authorizer_id, branch_access, deny_entity_types=deny_entity_types,
+            ))
         except HTTPException as e:
             results.append({'id': sid, 'error': e.detail, 'needs_dispatch': False})
     return results
 
 
-async def bulk_reject(ids: list[int], authorizer_id: str, notes: str) -> list[dict]:
+async def bulk_reject(
+    ids: list[int], authorizer_id: str, notes: str,
+    deny_entity_types: list[str] | None = None,
+) -> list[dict]:
     results = []
     for sid in _dedupe(ids):
         try:
-            results.append(await reject(sid, authorizer_id, notes))
+            results.append(await reject(sid, authorizer_id, notes, deny_entity_types=deny_entity_types))
         except HTTPException as e:
             results.append({'id': sid, 'error': e.detail})
     return results

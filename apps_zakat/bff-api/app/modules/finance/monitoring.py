@@ -22,6 +22,22 @@ _ENTITY_MENU: dict[str, str] = {
     'bank':                'finance.bank',
     'transaksi_umum':      'finance.transactions.general',
     'budget_owner':        'finance.parameter.budget_owner',
+    # ── Fund / Penghimpunan (grup FUND-011): menu inputer (maker) ──
+    'donor_individual':    'fundraising.donor.individual',
+    'donor_corporate':     'fundraising.donor.corporate',
+}
+
+# Gate approver per-entity (grup FUND-011). Entity yang terdaftar di sini hanya boleh
+# di-approve/ditolak — dan dilihat di daftar/detail otorisasi — oleh pemegang menu approver-nya
+# (aksi `edit` untuk memutuskan, `view` untuk melihat), BUKAN sekadar pemegang
+# `finance.monitoring.authorization` (SPVACC/SPVKEU/SPVGA tidak boleh menyetujui donor).
+# Entity yang TIDAK terdaftar (semua entity finance) berperilaku seperti sebelumnya.
+# Entity fund baru: tambahkan di sini + `_ENTITY_MENU` + registry api-python + seed
+# (lihat docs/todos/2026-12-04-011-fund-otorisasi-parity/README.md).
+_APPROVER_MENU_FUND_MASTER = 'fundraising.approval.master'  # SPVPHP — donor, marketer
+_ENTITY_APPROVER_MENU: dict[str, str] = {
+    'donor_individual': _APPROVER_MENU_FUND_MASTER,
+    'donor_corporate':  _APPROVER_MENU_FUND_MASTER,
 }
 _MENU_MONITORING = 'finance.monitoring.authorization'
 
@@ -66,6 +82,36 @@ async def _check_dynamic_menu(request: Request, entity_type: str, action: str) -
             content=err('MENU_DENIED', f"entity_type tidak diizinkan: '{entity_type}'"),
         )
     await require_menu(menu_key, action=action)(request)
+
+
+async def _denied_entity_types(request: Request) -> list[str]:
+    """Entity_type yang TIDAK boleh diputuskan (approve/reject) user ini — dikirim ke
+    api-python sebagai `deny_entity_type` dan ditegakkan di dalam transaksi terkunci."""
+    denied: list[str] = []
+    for entity_type, menu_key in _ENTITY_APPROVER_MENU.items():
+        if not await has_menu(request, menu_key, 'edit'):
+            denied.append(entity_type)
+    return denied
+
+
+async def _hidden_entity_types(request: Request) -> list[str]:
+    """Entity_type bergate yang TIDAK boleh dilihat user ini (payload memuat PII donor):
+    butuh `view` di menu approver ATAU di menu entity-nya sendiri."""
+    hidden: list[str] = []
+    for entity_type, approver_menu in _ENTITY_APPROVER_MENU.items():
+        if await has_menu(request, approver_menu, 'view'):
+            continue
+        own = _ENTITY_MENU.get(entity_type)
+        if own and await has_menu(request, own, 'view'):
+            continue
+        hidden.append(entity_type)
+    return hidden
+
+
+def _with_denied(params: dict, denied: list[str]) -> dict:
+    if denied:
+        params = {**params, 'deny_entity_type': denied}
+    return params
 
 
 async def _require_login(request: Request) -> None:
@@ -124,6 +170,9 @@ async def list_pending(
         params['branch'] = s['branch']
     if s['branch_access']:
         params['branch_access'] = s['branch_access']
+    hidden = await _hidden_entity_types(request)
+    if hidden:
+        params['exclude_entity_type'] = hidden
     downstream = await get_api_python('/api/finance/monitoring/authorization/submissions/', params=params)
     if downstream.status_code != 200:
         return JSONResponse(status_code=downstream.status_code, content=downstream.json())
@@ -144,7 +193,10 @@ async def approve_submission(
 ):
     s = _session(request)
     body = await request.json() if await _has_body(request) else {}
-    params = {**branch_scope(request), 'authorizer_id': s['user_id'], 'branch_access': s['branch_access']}
+    params = _with_denied(
+        {**branch_scope(request), 'authorizer_id': s['user_id'], 'branch_access': s['branch_access']},
+        await _denied_entity_types(request),
+    )
     url = f"{settings.api_python_base_url}/api/finance/monitoring/authorization/submission/{submission_id}/approve"
     async with internal_client(timeout=30.0) as client:
         resp = await client.post(url, json=body, params=params)
@@ -159,7 +211,10 @@ async def reject_submission(
 ):
     s = _session(request)
     body = await request.json() if await _has_body(request) else {}
-    params = {**branch_scope(request), 'authorizer_id': s['user_id']}
+    params = _with_denied(
+        {**branch_scope(request), 'authorizer_id': s['user_id']},
+        await _denied_entity_types(request),
+    )
     url = f"{settings.api_python_base_url}/api/finance/monitoring/authorization/submission/{submission_id}/reject"
     async with internal_client(timeout=30.0) as client:
         resp = await client.post(url, json=body, params=params)
@@ -173,7 +228,10 @@ async def bulk_approve(
 ):
     s = _session(request)
     body = await request.json()
-    params = {**branch_scope(request), 'authorizer_id': s['user_id'], 'branch_access': s['branch_access']}
+    params = _with_denied(
+        {**branch_scope(request), 'authorizer_id': s['user_id'], 'branch_access': s['branch_access']},
+        await _denied_entity_types(request),
+    )
     url = f"{settings.api_python_base_url}/api/finance/monitoring/authorization/bulk/approve"
     async with internal_client(timeout=30.0) as client:
         resp = await client.post(url, json=body, params=params)
@@ -187,7 +245,10 @@ async def bulk_reject(
 ):
     s = _session(request)
     body = await request.json()
-    params = {**branch_scope(request), 'authorizer_id': s['user_id']}
+    params = _with_denied(
+        {**branch_scope(request), 'authorizer_id': s['user_id']},
+        await _denied_entity_types(request),
+    )
     url = f"{settings.api_python_base_url}/api/finance/monitoring/authorization/bulk/reject"
     async with internal_client(timeout=30.0) as client:
         resp = await client.post(url, json=body, params=params)
@@ -293,6 +354,13 @@ async def get_submission(submission_id: int, request: Request):
         return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
     entity_type = (downstream.json().get('data') or {}).get('entity_type', '')
+
+    # Entity bergate (donor: memuat PII) — hanya approver/pemegang menu entity-nya.
+    if entity_type in await _hidden_entity_types(request):
+        return JSONResponse(
+            status_code=403,
+            content=err('MENU_DENIED', 'Submission ini tidak boleh dilihat oleh role Anda'),
+        )
 
     # Allow if user has monitoring menu (otorisator)
     try:

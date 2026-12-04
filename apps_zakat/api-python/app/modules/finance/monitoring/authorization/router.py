@@ -168,6 +168,7 @@ async def list_submissions(
     date_to: str | None = Query(None),
     page: int = Query(1, ge=1),
     page_size: int = Query(25, ge=1, le=200),
+    exclude_entity_type: list[str] | None = Query(None),
 ):
     try:
         statuses = _parse_statuses(status)
@@ -181,6 +182,7 @@ async def list_submissions(
         submitted_by=submitted_by, branch=branch, branch_access=branch_access,
         date_from=date_from, date_to=date_to,
         page=page, page_size=page_size,
+        exclude_entity_types=exclude_entity_type,
     )
     return JSONResponse(ok({
         'rows': [_serialize(dict(r)) for r in rows],
@@ -195,12 +197,16 @@ async def approve_submission(
     background_tasks: BackgroundTasks,
     authorizer_id: str = Query(...),
     branch_access: str = Query('single'),
+    deny_entity_type: list[str] | None = Query(None),
     scope_branch: ScopeBranch = None,
 ):
     if await _out_of_scope(submission_id, scope_branch):
         return _not_found()
     try:
-        result = await service.start_approve(submission_id, authorizer_id, branch_access, body.notes)
+        result = await service.start_approve(
+            submission_id, authorizer_id, branch_access, body.notes,
+            deny_entity_types=deny_entity_type,
+        )
         if result.get('needs_dispatch'):
             background_tasks.add_task(
                 service.execute_dispatch,
@@ -220,12 +226,15 @@ async def reject_submission(
     submission_id: int,
     body: RejectIn,
     authorizer_id: str = Query(...),
+    deny_entity_type: list[str] | None = Query(None),
     scope_branch: ScopeBranch = None,
 ):
     if await _out_of_scope(submission_id, scope_branch):
         return _not_found()
     try:
-        result = await service.reject(submission_id, authorizer_id, body.notes)
+        result = await service.reject(
+            submission_id, authorizer_id, body.notes, deny_entity_types=deny_entity_type,
+        )
         return JSONResponse(ok(result))
     except HTTPException as e:
         return JSONResponse(err(getattr(e, 'code', None) or 'ERROR', e.detail), status_code=e.status_code)
@@ -237,10 +246,14 @@ async def bulk_approve(
     background_tasks: BackgroundTasks,
     authorizer_id: str = Query(...),
     branch_access: str = Query('single'),
+    deny_entity_type: list[str] | None = Query(None),
     scope_branch: ScopeBranch = None,
 ):
     ids, denied = await _split_scope(body.ids, scope_branch)
-    results = (await service.bulk_approve(ids, authorizer_id, branch_access) if ids else []) + denied
+    results = (
+        await service.bulk_approve(ids, authorizer_id, branch_access, deny_entity_types=deny_entity_type)
+        if ids else []
+    ) + denied
     for r in results:
         if r.get('needs_dispatch'):
             background_tasks.add_task(
@@ -263,10 +276,14 @@ async def bulk_approve(
 async def bulk_reject(
     body: BulkRejectIn,
     authorizer_id: str = Query(...),
+    deny_entity_type: list[str] | None = Query(None),
     scope_branch: ScopeBranch = None,
 ):
     ids, denied = await _split_scope(body.ids, scope_branch)
-    results = await service.bulk_reject(ids, authorizer_id, body.notes) if ids else []
+    results = (
+        await service.bulk_reject(ids, authorizer_id, body.notes, deny_entity_types=deny_entity_type)
+        if ids else []
+    )
     results += [{'id': d['id'], 'error': d['error']} for d in denied]
     return JSONResponse(ok(results))
 
