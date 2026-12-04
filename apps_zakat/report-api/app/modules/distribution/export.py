@@ -7,6 +7,7 @@ from io import BytesIO
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
+from app.shared.xlsx import safe_cell
 
 
 def _dmy(iso) -> str:
@@ -19,18 +20,18 @@ def _dmy(iso) -> str:
 
 def _header_row(ws, row_idx, title, branch_label, period_label):
     """Tulis header standar: judul + cabang + periode."""
-    ws.cell(row=row_idx, column=1, value=title).font = Font(bold=True, size=14)
+    ws.cell(row=row_idx, column=1, value=safe_cell(title)).font = Font(bold=True, size=14)
     ws.cell(row=row_idx + 1, column=1, value="Cabang").font = Font(bold=True)
-    ws.cell(row=row_idx + 1, column=2, value=branch_label)
+    ws.cell(row=row_idx + 1, column=2, value=safe_cell(branch_label))
     ws.cell(row=row_idx + 2, column=1, value="Periode").font = Font(bold=True)
-    ws.cell(row=row_idx + 2, column=2, value=period_label)
+    ws.cell(row=row_idx + 2, column=2, value=safe_cell(period_label))
     return row_idx + 4
 
 
 def _setup_columns(ws, header_row, cols: list[tuple[str, int, str | None]]):
     """Tulis header kolom dan set lebar."""
     for col_idx, (title, width, _fmt) in enumerate(cols, 1):
-        c = ws.cell(row=header_row, column=col_idx, value=title)
+        c = ws.cell(row=header_row, column=col_idx, value=safe_cell(title))
         c.font = Font(bold=True, color="FFFF00")
         c.fill = PatternFill(start_color="0000FF", end_color="0000FF", fill_type="solid")
         c.alignment = Alignment(horizontal="center", vertical="center")
@@ -83,7 +84,7 @@ def build_proposal_incoming_xlsx(rows: list[dict], period_label: str) -> bytes:
             " - ".join(p for p in [r.get("fund_source_no"), r.get("fund_source_name")] if p),
         ]
         for col_idx, val in enumerate(values, 1):
-            cell = ws.cell(row=i, column=col_idx, value=val)
+            cell = ws.cell(row=i, column=col_idx, value=safe_cell(val))
             if col_idx in [6, 11]:
                 cell.number_format = "#,##0.00"
 
@@ -141,7 +142,7 @@ def build_mustahiq_list_xlsx(rows: list[dict], period_label: str) -> bytes:
             float(r.get("distribution_amount") or 0),
         ]
         for col_idx, val in enumerate(values, 1):
-            cell = ws.cell(row=i, column=col_idx, value=val)
+            cell = ws.cell(row=i, column=col_idx, value=safe_cell(val))
             if col_idx == 15:
                 cell.number_format = "#,##0.00"
 
@@ -191,7 +192,7 @@ def build_realization_regular_xlsx(rows: list[dict], period_label: str) -> bytes
             " - ".join(p for p in [r.get("budget_code"), r.get("budget_item_description")] if p),
         ]
         for col_idx, val in enumerate(values, 1):
-            cell = ws.cell(row=i, column=col_idx, value=val)
+            cell = ws.cell(row=i, column=col_idx, value=safe_cell(val))
             if col_idx in [7, 10]:
                 cell.number_format = "#,##0.00"
 
@@ -213,8 +214,8 @@ def build_realization_regular_xlsx(rows: list[dict], period_label: str) -> bytes
     ws_rekap.column_dimensions["B"].width = 18
 
     for i, (group, total) in enumerate(sorted(by_group.items()), start=rekap_row + 1):
-        ws_rekap.cell(row=i, column=1, value=group)
-        c = ws_rekap.cell(row=i, column=2, value=total)
+        ws_rekap.cell(row=i, column=1, value=safe_cell(group))
+        c = ws_rekap.cell(row=i, column=2, value=safe_cell(total))
         c.number_format = "#,##0.00"
 
     # Sheet 3: Rekap Anggaran
@@ -235,8 +236,8 @@ def build_realization_regular_xlsx(rows: list[dict], period_label: str) -> bytes
     ws_anggaran.column_dimensions["B"].width = 18
 
     for i, (budget, total) in enumerate(sorted(by_budget.items()), start=anggaran_row + 1):
-        ws_anggaran.cell(row=i, column=1, value=budget)
-        c = ws_anggaran.cell(row=i, column=2, value=total)
+        ws_anggaran.cell(row=i, column=1, value=safe_cell(budget))
+        c = ws_anggaran.cell(row=i, column=2, value=safe_cell(total))
         c.number_format = "#,##0.00"
 
     buf = BytesIO()
@@ -291,7 +292,7 @@ def build_realization_non_regular_xlsx(rows: list[dict], period_label: str) -> b
             " - ".join(p for p in [r.get("budget_code"), r.get("budget_item_description")] if p),
         ]
         for col_idx, val in enumerate(values, 1):
-            cell = ws.cell(row=i, column=col_idx, value=val)
+            cell = ws.cell(row=i, column=col_idx, value=safe_cell(val))
             if col_idx in [7, 11]:
                 cell.number_format = "#,##0.00"
 
@@ -313,8 +314,8 @@ def build_realization_non_regular_xlsx(rows: list[dict], period_label: str) -> b
     ws_rekap.column_dimensions["B"].width = 18
 
     for i, (group, total) in enumerate(sorted(by_group.items()), start=rekap_row + 1):
-        ws_rekap.cell(row=i, column=1, value=group)
-        c = ws_rekap.cell(row=i, column=2, value=total)
+        ws_rekap.cell(row=i, column=1, value=safe_cell(group))
+        c = ws_rekap.cell(row=i, column=2, value=safe_cell(total))
         c.number_format = "#,##0.00"
 
     # Sheet 3: Rekap Anggaran
@@ -335,8 +336,8 @@ def build_realization_non_regular_xlsx(rows: list[dict], period_label: str) -> b
     ws_anggaran.column_dimensions["B"].width = 18
 
     for i, (budget, total) in enumerate(sorted(by_budget.items()), start=anggaran_row + 1):
-        ws_anggaran.cell(row=i, column=1, value=budget)
-        c = ws_anggaran.cell(row=i, column=2, value=total)
+        ws_anggaran.cell(row=i, column=1, value=safe_cell(budget))
+        c = ws_anggaran.cell(row=i, column=2, value=safe_cell(total))
         c.number_format = "#,##0.00"
 
     buf = BytesIO()
@@ -388,7 +389,7 @@ def build_realization_receivable_xlsx(rows: list[dict], period_label: str) -> by
             r.get("report_user"),
         ]
         for col_idx, val in enumerate(values, 1):
-            cell = ws.cell(row=i, column=col_idx, value=val)
+            cell = ws.cell(row=i, column=col_idx, value=safe_cell(val))
             if col_idx in [6, 7, 8]:
                 cell.number_format = "#,##0.00"
 
@@ -444,7 +445,7 @@ def build_realization_return_xlsx(rows: list[dict], period_label: str) -> bytes:
             r.get("input_user"),
         ]
         for col_idx, val in enumerate(values, 1):
-            cell = ws.cell(row=header_row + row_num, column=col_idx, value=val)
+            cell = ws.cell(row=header_row + row_num, column=col_idx, value=safe_cell(val))
             if col_idx in [3, 4]:
                 cell.number_format = "#,##0.00"
 
@@ -461,7 +462,7 @@ def build_realization_return_xlsx(rows: list[dict], period_label: str) -> bytes:
                 "",
             ]
             for col_idx, val in enumerate(cost_values, 1):
-                ws.cell(row=header_row + row_num, column=col_idx, value=val)
+                ws.cell(row=header_row + row_num, column=col_idx, value=safe_cell(val))
 
     buf = BytesIO()
     wb.save(buf)
@@ -515,7 +516,7 @@ def build_realization_by_mustahiq_xlsx(rows: list[dict], period_label: str) -> b
             " - ".join(p for p in [r.get("budget_code"), r.get("budget_item_description")] if p),
         ]
         for col_idx, val in enumerate(values, 1):
-            cell = ws.cell(row=i, column=col_idx, value=val)
+            cell = ws.cell(row=i, column=col_idx, value=safe_cell(val))
             if col_idx in [7, 11]:
                 cell.number_format = "#,##0.00"
 
@@ -537,8 +538,8 @@ def build_realization_by_mustahiq_xlsx(rows: list[dict], period_label: str) -> b
     ws_rekap.column_dimensions["B"].width = 18
 
     for i, (customer, total) in enumerate(sorted(by_customer.items()), start=rekap_row + 1):
-        ws_rekap.cell(row=i, column=1, value=customer)
-        c = ws_rekap.cell(row=i, column=2, value=total)
+        ws_rekap.cell(row=i, column=1, value=safe_cell(customer))
+        c = ws_rekap.cell(row=i, column=2, value=safe_cell(total))
         c.number_format = "#,##0.00"
 
     buf = BytesIO()

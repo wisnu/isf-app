@@ -7,6 +7,7 @@ from io import BytesIO
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
+from app.shared.xlsx import safe_cell
 
 
 def _dmy(iso: str | None) -> str:
@@ -17,15 +18,15 @@ def _dmy(iso: str | None) -> str:
 
 
 def _header_row(ws, row_idx: int, title: str, period_label: str) -> int:
-    ws.cell(row=row_idx, column=1, value=title).font = Font(bold=True, size=14)
+    ws.cell(row=row_idx, column=1, value=safe_cell(title)).font = Font(bold=True, size=14)
     ws.cell(row=row_idx + 1, column=1, value="Periode").font = Font(bold=True)
-    ws.cell(row=row_idx + 1, column=2, value=period_label)
+    ws.cell(row=row_idx + 1, column=2, value=safe_cell(period_label))
     return row_idx + 3
 
 
 def _setup_columns(ws, header_row: int, cols: list[tuple[str, int]]):
     for col_idx, (title, width) in enumerate(cols, 1):
-        c = ws.cell(row=header_row, column=col_idx, value=title)
+        c = ws.cell(row=header_row, column=col_idx, value=safe_cell(title))
         c.font = Font(bold=True, color="FFFFFF")
         c.fill = PatternFill(start_color="366092", end_color="366092", fill_type="solid")
         c.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
@@ -63,7 +64,7 @@ def build_incoming_document_xlsx(rows: list[dict], period_label: str) -> bytes:
             r.get("keterangan"),
         ]
         for col_idx, val in enumerate(values, 1):
-            ws.cell(row=i, column=col_idx, value=val)
+            ws.cell(row=i, column=col_idx, value=safe_cell(val))
 
     buf = BytesIO()
     wb.save(buf)
@@ -102,7 +103,7 @@ def build_outgoing_document_xlsx(rows: list[dict], period_label: str) -> bytes:
             r.get("keterangan"),
         ]
         for col_idx, val in enumerate(values, 1):
-            ws.cell(row=i, column=col_idx, value=val)
+            ws.cell(row=i, column=col_idx, value=safe_cell(val))
 
     buf = BytesIO()
     wb.save(buf)

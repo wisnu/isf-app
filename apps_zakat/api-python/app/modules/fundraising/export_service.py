@@ -15,6 +15,7 @@ from fastapi import HTTPException
 
 from app.modules.fundraising.export_schema import HCBatchOption
 from app.shared.db import fetch_all, fetch_one, get_pool
+from app.shared.xlsx import safe_cell
 
 
 # ── HC Batch Dropdown ──────────────────────────────────────────────────────────
@@ -90,7 +91,7 @@ async def export_hc_batch(batch_id: int) -> bytes:
         "Donation Amount",
         "Donation Date"
     ]
-    ws.append(headers)
+    ws.append([safe_cell(_v) for _v in headers])
 
     # Header styling
     header_fill = PatternFill(start_color="4472C4", end_color="4472C4", fill_type="solid")
@@ -103,15 +104,15 @@ async def export_hc_batch(batch_id: int) -> bytes:
     # Data rows
     for row in rows:
         ws.append([
-            row["batch_id"],
-            row["batch_name"],
-            row["batch_date"],
-            row["donor_number"],
-            row["donor_name"],
-            row["product_code"],
-            row["product_name"],
-            float(row["donation_amount"]) if row["donation_amount"] else 0,
-            row["donation_date"]
+            safe_cell(row["batch_id"]),
+            safe_cell(row["batch_name"]),
+            safe_cell(row["batch_date"]),
+            safe_cell(row["donor_number"]),
+            safe_cell(row["donor_name"]),
+            safe_cell(row["product_code"]),
+            safe_cell(row["product_name"]),
+            safe_cell(float(row["donation_amount"]) if row["donation_amount"] else 0),
+            safe_cell(row["donation_date"])
         ])
 
     # Column widths
@@ -277,7 +278,7 @@ async def export_website_new(date_from: date, date_to: date) -> bytes:
         "Qurban Amount",
         "Qurban Count",
     ]
-    ws.append(headers)
+    ws.append([safe_cell(_v) for _v in headers])
 
     # Header styling
     header_fill = PatternFill(start_color="4472C4", end_color="4472C4", fill_type="solid")
@@ -290,37 +291,37 @@ async def export_website_new(date_from: date, date_to: date) -> bytes:
     # Data rows
     for row in rows:
         ws.append([
-            row["donor_number"],
-            row["donor_name"],
-            row["gender"] or "",
-            row["gender_display"],
-            row["marital_state"] or "",
-            row["marital_display"],
-            row["address"],
-            row["phone_number"],
-            row["email"],
-            row["organization_name"],
-            row["is_internal_employee"] or "",
-            row["employee_display"],
-            float(row["total_donation"]) if row["total_donation"] else 0,
-            row["first_donation_date"],
-            row["last_donation_date"],
-            float(row["nominal_zakat"]) if row["nominal_zakat"] else 0,
-            int(row["nominal_zakat_count"]) if row["nominal_zakat_count"] else 0,
-            float(row["nominal_fitrah"]) if row["nominal_fitrah"] else 0,
-            int(row["nominal_fitrah_count"]) if row["nominal_fitrah_count"] else 0,
-            float(row["nominal_infak_sedekah"]) if row["nominal_infak_sedekah"] else 0,
-            int(row["nominal_infak_sedekah_count"]) if row["nominal_infak_sedekah_count"] else 0,
-            float(row["nominal_anak_asuh"]) if row["nominal_anak_asuh"] else 0,
-            int(row["nominal_anak_asuh_count"]) if row["nominal_anak_asuh_count"] else 0,
-            float(row["nominal_anak_yatim"]) if row["nominal_anak_yatim"] else 0,
-            int(row["nominal_anak_yatim_count"]) if row["nominal_anak_yatim_count"] else 0,
-            float(row["nominal_dpu"]) if row["nominal_dpu"] else 0,
-            int(row["nominal_dpu_count"]) if row["nominal_dpu_count"] else 0,
-            float(row["nominal_wakaf"]) if row["nominal_wakaf"] else 0,
-            int(row["nominal_wakaf_count"]) if row["nominal_wakaf_count"] else 0,
-            float(row["nominal_qurban"]) if row["nominal_qurban"] else 0,
-            int(row["nominal_qurban_count"]) if row["nominal_qurban_count"] else 0,
+            safe_cell(row["donor_number"]),
+            safe_cell(row["donor_name"]),
+            safe_cell(row["gender"] or ""),
+            safe_cell(row["gender_display"]),
+            safe_cell(row["marital_state"] or ""),
+            safe_cell(row["marital_display"]),
+            safe_cell(row["address"]),
+            safe_cell(row["phone_number"]),
+            safe_cell(row["email"]),
+            safe_cell(row["organization_name"]),
+            safe_cell(row["is_internal_employee"] or ""),
+            safe_cell(row["employee_display"]),
+            safe_cell(float(row["total_donation"]) if row["total_donation"] else 0),
+            safe_cell(row["first_donation_date"]),
+            safe_cell(row["last_donation_date"]),
+            safe_cell(float(row["nominal_zakat"]) if row["nominal_zakat"] else 0),
+            safe_cell(int(row["nominal_zakat_count"]) if row["nominal_zakat_count"] else 0),
+            safe_cell(float(row["nominal_fitrah"]) if row["nominal_fitrah"] else 0),
+            safe_cell(int(row["nominal_fitrah_count"]) if row["nominal_fitrah_count"] else 0),
+            safe_cell(float(row["nominal_infak_sedekah"]) if row["nominal_infak_sedekah"] else 0),
+            safe_cell(int(row["nominal_infak_sedekah_count"]) if row["nominal_infak_sedekah_count"] else 0),
+            safe_cell(float(row["nominal_anak_asuh"]) if row["nominal_anak_asuh"] else 0),
+            safe_cell(int(row["nominal_anak_asuh_count"]) if row["nominal_anak_asuh_count"] else 0),
+            safe_cell(float(row["nominal_anak_yatim"]) if row["nominal_anak_yatim"] else 0),
+            safe_cell(int(row["nominal_anak_yatim_count"]) if row["nominal_anak_yatim_count"] else 0),
+            safe_cell(float(row["nominal_dpu"]) if row["nominal_dpu"] else 0),
+            safe_cell(int(row["nominal_dpu_count"]) if row["nominal_dpu_count"] else 0),
+            safe_cell(float(row["nominal_wakaf"]) if row["nominal_wakaf"] else 0),
+            safe_cell(int(row["nominal_wakaf_count"]) if row["nominal_wakaf_count"] else 0),
+            safe_cell(float(row["nominal_qurban"]) if row["nominal_qurban"] else 0),
+            safe_cell(int(row["nominal_qurban_count"]) if row["nominal_qurban_count"] else 0),
         ])
 
     # Column widths
