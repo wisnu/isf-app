@@ -143,7 +143,7 @@ class _FakeGoogle:
         return {"id_token": "tok"}
 
     def verify_id_token(self, tok):
-        return {"email": "a@ihsansolusi.co.id"}
+        return {"email": "a@ihsansolusi.co.id", "email_verified": True}
 
     def email_allowed(self, email):
         return True
