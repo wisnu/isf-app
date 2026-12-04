@@ -1,4 +1,4 @@
-import { Inbox, BookOpen, FileDown } from 'lucide-vue-next'
+import { Inbox, BookOpen, FileDown, MessageSquare } from 'lucide-vue-next'
 import type { DomainConfig } from '@/shared/constants/domains'
 
 export const fundraisingMenu: DomainConfig = {
@@ -18,6 +18,21 @@ export const fundraisingMenu: DomainConfig = {
         { label: 'Data Donatur Individu', to: '/fundraising/donors/individual', menu_key: 'fundraising.donor.individual' },
         { label: 'Konfirmasi Donasi', to: '/fundraising/donation-confirm', menu_key: 'fundraising.donation.confirm' },
         { label: 'Cetak Bukti Setor Zakat', to: '/fundraising/bsz', menu_key: 'fundraising.donation.bsz' },
+      ],
+    },
+    // FUND-GATEWAY: Notifikasi (Opsi A — template + log read-only)
+    {
+      id: 'notifikasi',
+      label: 'Notifikasi',
+      icon: MessageSquare,
+      items: [
+        { label: 'Pesan SMS Notifikasi', to: '/fundraising/notification/sms/template-donation', menu_key: 'fundraising.sms.template-donation' },
+        { label: 'Pesan SMS Ulang Tahun', to: '/fundraising/notification/sms/template-birthday', menu_key: 'fundraising.sms.template-birthday' },
+        { label: 'Pesan Email Notifikasi', to: '/fundraising/notification/email/template-donation', menu_key: 'fundraising.email.template-donation' },
+        { label: 'Pesan Email Ulang Tahun', to: '/fundraising/notification/email/template-birthday', menu_key: 'fundraising.email.template-birthday' },
+        { label: 'Pengaturan Pengirim Email', to: '/fundraising/notification/email/sender', menu_key: 'fundraising.email.sender-setting' },
+        { label: 'SMS Log', to: '/fundraising/notification/sms/log', menu_key: 'fundraising.sms.log' },
+        { label: 'SMS Log Dihapus', to: '/fundraising/notification/sms/log-deleted', menu_key: 'fundraising.sms.log-deleted' },
       ],
     },
     {
