@@ -5,6 +5,7 @@ import { useRoute, useRouter } from 'vue-router'
 
 import { useAuthStore } from '@/app/stores/auth.store'
 import { useSidebarStore } from '@/app/stores/sidebar.store'
+import { dmyShort } from '@/shared/utils/date'
 
 const auth = useAuthStore()
 const sidebar = useSidebarStore()
@@ -16,7 +17,7 @@ const router = useRouter()
 // Fallback: derive from meta.title split by parent inference.
 
 const breadcrumbs = computed<string[]>(() => {
-  const explicit = route.meta.breadcrumb as string[] | undefined
+  const explicit = route.meta.breadcrumb
   if (explicit?.length) return explicit
 
   const title = (route.meta.title as string | undefined) ?? ''
@@ -57,10 +58,7 @@ const breadcrumbs = computed<string[]>(() => {
 
 // ── Today's date ──────────────────────────────────────────────────────────────
 
-const todayLabel = computed(() => {
-  const now = new Date()
-  return now.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' })
-})
+const todayLabel = computed(() => dmyShort())
 
 // ── User info ─────────────────────────────────────────────────────────────────
 
