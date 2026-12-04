@@ -90,7 +90,18 @@ Contoh nyata: `donor_individual` / `donor_corporate`. `entity_type` English snak
 Titik konflik antar-worktree (tambahan aditif saja, blok bergrup): `_HOLD_GUARD_PROVIDERS`, `_register_defaults`,
 `_ENTITY_MENU`, `_ENTITY_APPROVER_MENU`, `PAYLOAD_RENDERERS`, `ENTITY_APPROVER_MENU`, `menu-keys.ts`, `summaryFor`.
 
+## Hasil review in-process
+
+- **Security (nuwis-security-reviewer)**: tidak ada HIGH/MEDIUM. LOW #1 (hold lolos via `donor_id` non-kanonik `"05"`) diperbaiki
+  (guard mengkanonikkan `donor_id`, ada test). LOW #2 (revisi submission REJECTED lewat `PUT save-and-submit/{id}` bisa mengubah
+  `action` ke `create` hanya dengan `edit`; maker-checker tetap utuh) **belum diperbaiki** → TODO.
+- **Parity (nuwis-validator)**: PARTIAL, tanpa CRITICAL. MEDIUM-1 (`donorgroup` tidak ditulis saat edit individu) dan LOW-2 (email
+  `lower()` saat edit, FUND008) **diperbaiki**. LOW-1 (default status legacy `'N'` bila kosong; baru `'A'`) dibiarkan: form selalu
+  mengirim status eksplisit — keputusan sadar. Prospek donatur (`DonorProspective`) di legacy tidak dibawa (di luar grup 011; konfirmasi).
+
 ## Sisa TODO / catatan
+
+- Revisi REJECTED (`PUT /save-and-submit/{id}` BFF): validasi ulang `_submission_action(payload)` terhadap menu entity (LOW security).
 
 - **Maker (PHP) tanpa menu histori**: `finance.monitoring.history` hanya SPVPHP; maker melihat status lewat badge di list dan toast.
   Bila perlu, izinkan `my-submissions` untuk pemegang menu entity (butuh perubahan BFF `my_submissions` + seed).
