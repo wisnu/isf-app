@@ -145,8 +145,10 @@ Before building anything new, check `components/ui/` for:
 | Any date input | `DateField.vue` |
 | Currency / amount input (with thousand separator) | `AmountInput.vue` — `v-model` = `number \| null`, displays `1.500.000` format |
 | Long dropdown / combobox | `SearchSelect.vue` (keyboard nav + clear) |
-| Short dropdown (≤ ±15 opsi: status, bulan, valuta) | `Select.vue` — slot `<option>`, `size="sm"` untuk toolbar |
-| Text input | `Input.vue` — `size="sm"` (h-9) untuk toolbar/filter, default h-10 untuk form |
+| Short dropdown (≤ ±15 opsi: status, bulan, valuta) | `Select.vue` — slot `<option>`, `v-model` boleh number/null |
+| Text input | `Input.vue` — `v-model` menerima `string \| number \| null` (+ `.number`/`.trim`) |
+
+> Semua kontrol form setinggi **h-9** (`Input`, `Select`, `SearchSelect`, `DateField`, `AmountInput`) agar sejajar dalam satu baris.
 | Pagination display | `TablePagination.vue` |
 | Modal / dialog | `Modal.vue` |
 | Button, Card, Input, Alert | `components/ui/` primitives |

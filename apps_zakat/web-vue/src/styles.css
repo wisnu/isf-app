@@ -53,7 +53,12 @@
   --color-destructive: #b91c1c;
   --color-destructive-foreground: #ffffff;
 
-  /* Palet chart kategorikal — dipakai lewat useChartTheme(), bukan class Tailwind */
+  --radius: 0.5rem;
+}
+
+/* Palet chart kategorikal — dibaca JS lewat useChartTheme(). Sengaja di :root, BUKAN @theme:
+ * Tailwind v4 membuang variabel @theme yang tidak dipakai kelas mana pun (mode terang jadi hitam). */
+:root {
   --color-chart-1: #1f6fb2;
   --color-chart-2: #0f766e;
   --color-chart-3: #d97706;
@@ -62,8 +67,6 @@
   --color-chart-6: #db2777;
   --color-chart-7: #0891b2;
   --color-chart-8: #ca8a04;
-
-  --radius: 0.5rem;
 }
 
 .dark {
