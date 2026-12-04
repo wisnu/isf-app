@@ -150,7 +150,7 @@ Before building anything new, check `components/ui/` for:
 
 > Semua kontrol form setinggi **h-9** (`Input`, `Select`, `SearchSelect`, `DateField`, `AmountInput`) agar sejajar dalam satu baris.
 | Pagination display | `TablePagination.vue` |
-| Modal / dialog | `Modal.vue` |
+| Modal / dialog | `Modal.vue` — dua pola: (a) `<Modal v-if="show" @close=…>` + slot `#header`; (b) `<Modal v-model:open="show" title="…" size="sm\|md\|lg\|xl\|2xl\|3xl">`. Slot `#footer` opsional; body scroll otomatis (max 90vh) |
 | Button, Card, Input, Alert | `components/ui/` primitives |
 
 Only create a new `components/ui/` file if nothing fits.
@@ -648,6 +648,8 @@ jadi pakai token dan **jangan** menulis pasangan `dark:` untuk warna netral.
 - **Judul halaman**: `<h1 class="text-2xl font-bold tracking-tight">` (atau `PageHeader.vue`).
 - **Padding halaman** sudah diberikan `App.vue` (`<main>`); wrapper view cukup `space-y-4`. Tanpa `max-w-*` di wrapper halaman.
 - **Inline `style`** dilarang — `<Column class="min-w-[9rem] text-right">`, bukan `style="min-width:9rem"`.
+- **Alias shadcn** (`text-muted-foreground`, `bg-muted`, `ring-ring`, `border-input`) terdefinisi sebagai alias agar kode lama
+  tampil benar (`bg-muted` = `bg-surface-muted`, bukan warna teks). Kode baru: pakai token kanonik di tabel atas.
 
 Cek otomatis (jalankan dari `apps_zakat/web-vue`, harus `cek: 0 file`):
 ```bash
