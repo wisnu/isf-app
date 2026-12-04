@@ -190,12 +190,19 @@ async def delete_budget(budget_id: int, scope_branch: ScopeBranch = None):
 async def revise_budget(
     payload: BudgetReviseRequest,
     user_id: str = Query(...),
+    scope_branch: ScopeBranch = None,
 ):
     if not await ping():
         return JSONResponse(
             status_code=503,
             content=err("DB_UNAVAILABLE", "Database connection not ready"),
         )
+    # SECURITY: setiap budget_id di body wajib ada & dalam scope cabang (single-branch).
+    # Satu saja di luar scope → 404 untuk seluruh batch (tidak ada revisi yang ditulis).
+    if not await service.budgets_in_scope(
+        [i.budget_id for i in payload.items], scope_branch
+    ):
+        return _not_found()
     result = await service.revise_budget(payload, user_id)
     return ok(result)
 
@@ -261,9 +268,16 @@ async def list_parameter_items(
 
 
 @router.post("/parameter/items")
-async def create_parameter_item(payload: BudgetMasterItemRequest):
+async def create_parameter_item(
+    payload: BudgetMasterItemRequest, scope_branch: ScopeBranch = None
+):
     if not await ping():
         return JSONResponse(status_code=503, content=err("DB_UNAVAILABLE", "Database not ready"))
+    # SECURITY: induk item (ID di body) milik cabang lain → 404.
+    if payload.parent_item_id and not await service.budget_item_in_scope(
+        payload.parent_item_id, scope_branch
+    ):
+        return _not_found("Budget item induk")
     result = await service.create_master_item(payload)
     return ok(result)
 
@@ -276,6 +290,12 @@ async def update_parameter_item(
         return JSONResponse(status_code=503, content=err("DB_UNAVAILABLE", "Database not ready"))
     if scope_branch and not await service.budget_item_in_scope(item_id, scope_branch):
         return _not_found("Budget item")
+    if (
+        scope_branch
+        and payload.parent_item_id
+        and not await service.budget_item_in_scope(payload.parent_item_id, scope_branch)
+    ):
+        return _not_found("Budget item induk")
     try:
         result = await service.update_master_item(item_id, payload)
         return ok(result)

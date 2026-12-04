@@ -195,10 +195,9 @@ ca_router = APIRouter(prefix='/api/finance/inquiry/cash-advance', tags=['cash-ad
 _CA_MENU = 'finance.inquiry.cash_advance'
 
 
-def _branch_from_session(request: Request) -> str:
-    access = request.session.get('branch_access', 'single')
-    primary = request.session.get('primary_branch') or ''
-    return '' if access == 'all' else primary
+# Scope cabang rekening uang muka/piutang (SECURITY): single-access → `scope_branch` =
+# primary_branch (api-python memfilter list akun & menolak mutasi rekening cabang lain
+# dengan 404); all-access → tanpa filter. `account_no` dari client tidak pernah cukup.
 
 
 @ca_router.get('/accounts')
@@ -206,10 +205,9 @@ async def ca_accounts(
     request: Request,
     _: str = Depends(require_menu(_CA_MENU)),
 ):
-    branch = _branch_from_session(request)
     downstream = await get_api_python(
         '/api/finance/inquiry/cash-advance/accounts',
-        params={'branch': branch},
+        params=branch_scope(request),
     )
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
@@ -224,7 +222,7 @@ async def ca_history(
 ):
     downstream = await get_api_python(
         '/api/finance/inquiry/cash-advance/history',
-        params={'account_no': account_no, 'begin': begin, 'end': end},
+        params={**branch_scope(request), 'account_no': account_no, 'begin': begin, 'end': end},
     )
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
@@ -239,7 +237,7 @@ async def ca_history_export(
 ):
     downstream = await stream_api_python(
         '/api/finance/inquiry/cash-advance/history/export.xlsx',
-        params={'account_no': account_no, 'begin': begin, 'end': end},
+        params={**branch_scope(request), 'account_no': account_no, 'begin': begin, 'end': end},
     )
     if downstream.status_code != 200:
         return JSONResponse(status_code=downstream.status_code, content=downstream.json())
@@ -264,10 +262,9 @@ async def ar_accounts(
     request: Request,
     _: str = Depends(require_menu(_AR_MENU)),
 ):
-    branch = _branch_from_session(request)
     downstream = await get_api_python(
         '/api/finance/inquiry/receivable/accounts',
-        params={'branch': branch},
+        params=branch_scope(request),
     )
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
@@ -282,7 +279,7 @@ async def ar_history(
 ):
     downstream = await get_api_python(
         '/api/finance/inquiry/receivable/history',
-        params={'account_no': account_no, 'begin': begin, 'end': end},
+        params={**branch_scope(request), 'account_no': account_no, 'begin': begin, 'end': end},
     )
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
@@ -297,7 +294,7 @@ async def ar_history_export(
 ):
     downstream = await stream_api_python(
         '/api/finance/inquiry/receivable/history/export.xlsx',
-        params={'account_no': account_no, 'begin': begin, 'end': end},
+        params={**branch_scope(request), 'account_no': account_no, 'begin': begin, 'end': end},
     )
     if downstream.status_code != 200:
         return JSONResponse(status_code=downstream.status_code, content=downstream.json())

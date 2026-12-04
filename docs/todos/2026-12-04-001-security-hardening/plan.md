@@ -216,14 +216,24 @@ Scope: `apps_zakat/api-python/app/modules/finance/monitoring/authorization/`, `.
 
 ## Temuan baru (putaran 6) — belum dikerjakan
 
-- [ ] **Keamanan**: BFF `finance/inquiry.py` `ca_history` & `ar_history` meneruskan `account_no` dari client tanpa
+- [x] **Keamanan**: BFF `finance/inquiry.py` `ca_history` & `ar_history` meneruskan `account_no` dari client tanpa
       `branch_scope`/`resolve_branch` → user single-branch berpotensi melihat mutasi rekening uang muka/piutang
       cabang lain; `/accounts` masih `_branch_from_session` lokal. Cek api-python, terapkan `scope_branch`.
-- [ ] **Keamanan**: `POST /api/finance/budget/revise` api-python tidak cek scope cabang per `budget_id`.
-- [ ] Hapus endpoint api-python yang memposting langsung tanpa maker-checker (tidak dipanggil BFF):
+      → BFF `/accounts`, `/history`, `/history/export.xlsx` (uang muka + piutang) kirim `branch_scope`; api-python
+        filter `fa.branchcode` (list) + rekening cabang lain → 404; history kini juga dibatasi jenis rekening
+        (uang muka `C`, piutang `E`/`D`). (branch `fix/finance-scope2`)
+- [x] **Keamanan**: `POST /api/finance/budget/revise` api-python tidak cek scope cabang per `budget_id`.
+      → `budgets_in_scope` (semua ID ada & dalam scope, else 404 tanpa tulis); BFF kirim `branch_scope`.
+        Sekalian `parent_item_id` di `POST|PUT /budget/parameter/items` dicek scope. (branch `fix/finance-scope2`)
+- [x] Hapus endpoint api-python yang memposting langsung tanpa maker-checker (tidak dipanggil BFF):
       `POST /api/finance/fund-collection/`, `POST /api/finance/fund-distribution/`,
       `POST /api/finance/transaction/fund-collection/save-and-submit`.
-- [ ] Lookup amil (`next-number`, `kas-account`) untuk all-access tidak mengirim `branch_code` → `resolve_branch`.
+      → dihapus. **Bug ditemukan & diperbaiki**: dispatcher otorisasi `penghimpunan`/`penyaluran`
+        (`create_from_payload`) memanggil `create_penghimpunan`/`create_penyaluran` yang sudah tidak ada sejak
+        rename 10d2894 → NameError, approve selalu gagal. (branch `fix/finance-scope2`)
+- [x] Lookup amil (`next-number`, `kas-account`) untuk all-access tidak mengirim `branch_code` → `resolve_branch`.
+      → 7 lookup amil-income/expense (`next-number`, `kas-account`, `bank-account`, `petty-cash-account`,
+        `gl-account`) terima `branch_code` opsional → `resolve_branch`. (branch `fix/finance-scope2`)
 - [x] Keputusan: hanya SPV yang boleh hapus/repost histori lintas cabang; non-SPV (termasuk all-access) dikunci ke
       `primary_branch` (BFF `finance/inquiry.py::_action_branch`).
 - [x] Keputusan: diperbaiki — `parameter._delete` memakai `transaction.budget.ownerid`; owner yang masih punya
