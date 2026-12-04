@@ -10,6 +10,7 @@ from app.modules.core.auth import router as auth_router
 from app.modules.core.auth_google import router as google_router
 from app.modules.core.tenants import router as tenants_router
 from app.modules.finance.master import coa_router, parameter_router
+from app.modules.finance.monitoring import router as monitoring_router
 from app.modules.finance.dashboard import router as dashboard_router
 from app.modules.finance.reports import router as report_router
 from app.modules.appadmin.admin import router as admin_router
@@ -113,6 +114,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(tenants_router, prefix="/api")
     app.include_router(coa_router)
     app.include_router(parameter_router)
+    app.include_router(monitoring_router)
     app.include_router(dashboard_router)
     app.include_router(report_router)
     app.include_router(admin_router)

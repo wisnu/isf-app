@@ -330,6 +330,27 @@ def _action_for_method(method: str) -> str:
     return _METHOD_ACTION.get(method.upper(), "hapus")
 
 
+# Aksi valid role_menu_permission.
+VALID_ACTIONS = frozenset({"view", "tambah", "edit", "hapus", "detail"})
+
+
+def menus_allow(menus: list[dict], menu_key: str, action: str) -> bool:
+    return any(
+        m.get("menu_key") == menu_key and action in (m.get("actions") or [])
+        for m in menus
+    )
+
+
+async def has_menu(request: Request, menu_key: str, action: str = "view") -> bool:
+    """True jika role session punya `action` untuk `menu_key` (tanpa audit/raise)."""
+    if not request.session.get("user_id"):
+        return False
+    roles = request.session.get("roles") or []
+    db: AuthDB = request.app.state.auth_db
+    menus = await get_menus_for_roles(roles, db)
+    return menus_allow(menus, menu_key, action)
+
+
 def require_menu(menu_key: str, action: str | None = None):
     """FastAPI dependency factory.
 
@@ -344,6 +365,9 @@ def require_menu(menu_key: str, action: str | None = None):
         for session roles (audit_log: menu_denied)
       - else return user_id
     """
+    if action is not None and action not in VALID_ACTIONS:
+        raise ValueError(f"action tidak valid: {action!r}")
+
     async def _check(request: Request):
         user_id, error_response = await current_user_id_or_401(request)
         if error_response is not None:
@@ -355,7 +379,7 @@ def require_menu(menu_key: str, action: str | None = None):
         db: AuthDB = request.app.state.auth_db
         menus = await get_menus_for_roles(roles, db)
         required = action or _action_for_method(request.method)
-        if not any(m["menu_key"] == menu_key and required in m.get("actions", []) for m in menus):
+        if not menus_allow(menus, menu_key, required):
             audit = getattr(request.app.state, "audit", None)
             if audit is not None:
                 await audit.log(

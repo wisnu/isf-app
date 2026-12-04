@@ -2,11 +2,9 @@ from __future__ import annotations
 
 from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import JSONResponse, Response
+
 from app.services.auth import current_user_id_or_401, require_menu
 from app.services.proxy import get_api_python
-from fastapi import APIRouter, Body, Depends, Query, Request
-from fastapi.responses import JSONResponse
-from app.services.proxy import get_api_python, post_api_python
 
 coa_router = APIRouter(prefix="/api/finance/master/coa", tags=["coa"])
 
@@ -92,7 +90,12 @@ async def accounts_xlsx(
 parameter_router = APIRouter(prefix="/api/finance/master/parameter", tags=["parameter"])
 
 
-@parameter_router.get("/pemilik-anggaran")
+# Tulis Pemilik Anggaran HANYA lewat otorisasi (save-and-submit → dispatcher budget_owner);
+# router ini read-only.
+_BASE = "/api/finance/master/parameter/budget-owner"
+
+
+@parameter_router.get("/budget-owner")
 async def list_owners(
     request: Request,
     _:       str       = Depends(require_menu("finance.parameter.budget_owner")),
@@ -106,11 +109,11 @@ async def list_owners(
     params: dict = {"page": page, "limit": limit}
     if q:
         params["q"] = q
-    downstream = await get_api_python("/api/finance/master/parameter/pemilik-anggaran", params=params)
+    downstream = await get_api_python(_BASE, params=params)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
-@parameter_router.get("/pemilik-anggaran/lookup")
+@parameter_router.get("/budget-owner/lookup")
 async def lookup_owners(
     request: Request,
     _:       str       = Depends(require_menu("finance.parameter.budget_owner")),
@@ -122,107 +125,18 @@ async def lookup_owners(
     params: dict = {}
     if q:
         params["q"] = q
-    downstream = await get_api_python("/api/finance/master/parameter/pemilik-anggaran/lookup", params=params)
+    downstream = await get_api_python(f"{_BASE}/lookup", params=params)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
-@parameter_router.get("/pemilik-anggaran/{ownerid}")
+@parameter_router.get("/budget-owner/{owner_id}")
 async def get_owner(
     request: Request,
-    ownerid: int,
+    owner_id: int,
     _:       str = Depends(require_menu("finance.parameter.budget_owner")),
 ):
     _, err = await current_user_id_or_401(request)
     if err:
         return err
-    downstream = await get_api_python(f"/api/finance/master/parameter/pemilik-anggaran/{ownerid}")
-    return JSONResponse(status_code=downstream.status_code, content=downstream.json())
-
-
-def _with_actor(request: Request, user_id: str, payload: dict | None) -> dict:
-    """Body ke api-python + identitas dari SESSION. Nilai `updated_by`/`branch_code`
-    dari client selalu ditimpa (anti-spoofing pelaku)."""
-    body = dict(payload or {})
-    body["updated_by"] = user_id
-    body["branch_code"] = request.session.get("primary_branch") or ""
-    return body
-
-
-async def _audit_owner(
-    request: Request, user_id: str, action: str, downstream, *, ownerid, ownercode=None
-) -> None:
-    """Audit log metadata saja (id, kode, aksi) — tanpa nilai field lain. Gagal audit
-    tidak boleh menggagalkan response."""
-    audit = getattr(request.app.state, "audit", None)
-    if audit is None or downstream.status_code != 200:
-        return
-    try:
-        await audit.log(
-            f"budget_owner_{action}",
-            user_id=user_id,
-            tenant_id=request.session.get("active_tenant_id"),
-            ip=request.client.host if request.client else None,
-            payload={"ownerid": ownerid, "ownercode": ownercode, "action": action},
-        )
-    except Exception:
-        pass
-
-
-@parameter_router.post("/pemilik-anggaran")
-async def create_owner(
-    request: Request,
-    _:       str  = Depends(require_menu("finance.parameter.budget_owner.create")),
-    payload: dict = Body(...),
-):
-    user_id, err = await current_user_id_or_401(request)
-    if err:
-        return err
-    downstream = await post_api_python(
-        "/api/finance/master/parameter/pemilik-anggaran",
-        json_body=_with_actor(request, user_id, payload),
-    )
-    body = downstream.json()
-    ownerid = (body.get("data") or {}).get("ownerid") if isinstance(body, dict) else None
-    await _audit_owner(
-        request, user_id, "create", downstream,
-        ownerid=ownerid, ownercode=(payload.get("ownercode") or "").strip() or None,
-    )
-    return JSONResponse(status_code=downstream.status_code, content=body)
-
-
-@parameter_router.put("/pemilik-anggaran/{ownerid}")
-async def update_owner(
-    request: Request,
-    ownerid: int,
-    _:       str  = Depends(require_menu("finance.parameter.budget_owner.edit")),
-    payload: dict = Body(...),
-):
-    user_id, err = await current_user_id_or_401(request)
-    if err:
-        return err
-    downstream = await post_api_python(
-        f"/api/finance/master/parameter/pemilik-anggaran/{ownerid}",
-        json_body=_with_actor(request, user_id, payload), method="PUT",
-    )
-    await _audit_owner(
-        request, user_id, "update", downstream,
-        ownerid=ownerid, ownercode=(payload.get("ownercode") or "").strip() or None,
-    )
-    return JSONResponse(status_code=downstream.status_code, content=downstream.json())
-
-
-@parameter_router.delete("/pemilik-anggaran/{ownerid}")
-async def delete_owner(
-    request: Request,
-    ownerid: int,
-    _:       str = Depends(require_menu("finance.parameter.budget_owner.delete")),
-):
-    user_id, err = await current_user_id_or_401(request)
-    if err:
-        return err
-    downstream = await post_api_python(
-        f"/api/finance/master/parameter/pemilik-anggaran/{ownerid}",
-        json_body=_with_actor(request, user_id, {}), method="DELETE",
-    )
-    await _audit_owner(request, user_id, "delete", downstream, ownerid=ownerid)
+    downstream = await get_api_python(f"{_BASE}/{owner_id}")
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
