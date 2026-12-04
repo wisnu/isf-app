@@ -7,6 +7,7 @@ import Alert from '@/shared/components/Alert.vue'
 import AmountInput from '@/shared/components/AmountInput.vue'
 import Button from '@/shared/components/Button.vue'
 import DateField from '@/shared/components/DateField.vue'
+import Input from '@/shared/components/Input.vue'
 import SearchSelect from '@/shared/components/SearchSelect.vue'
 import { api } from '@/shared/api/client'
 import { useAuthStore } from '@/app/stores/auth.store'
@@ -390,10 +391,9 @@ onUnmounted(() => {
               </div>
               <div>
                 <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">No. Referensi</label>
-                <input
+                <Input
                   v-model="referenceNo"
                   placeholder="Opsional"
-                  class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
               <div class="col-span-2">
@@ -404,14 +404,13 @@ onUnmounted(() => {
                   v-model="description"
                   rows="3"
                   placeholder="Keterangan transaksi"
-                  class="w-full rounded border border-border px-3 py-1.5 text-sm text-foreground placeholder:text-subtle focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 resize-y min-h-[72px]"
+                  class="w-full rounded-md border border-border-strong bg-surface px-3 py-2 text-sm text-foreground placeholder:text-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary resize-y min-h-[72px]"
                 />
               </div>
               <div class="col-span-2">
                 <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Disetor Oleh</label>
-                <input
+                <Input
                   v-model="paidTo"
-                  class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
             </div>
@@ -439,18 +438,16 @@ onUnmounted(() => {
             <div v-if="!donorSelectedValue" class="grid grid-cols-2 gap-3">
               <div>
                 <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">No. Donatur</label>
-                <input
+                <Input
                   v-model="donorNo"
                   placeholder="Manual"
-                  class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
               <div>
                 <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Nama Donatur</label>
-                <input
+                <Input
                   v-model="donorName"
                   placeholder="Manual"
-                  class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
             </div>
@@ -509,9 +506,8 @@ onUnmounted(() => {
             <!-- Cabang Produk -->
             <div>
               <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Cabang Produk</label>
-              <input
+              <Input
                 v-model="productBranchCode"
-                class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
           </div>
@@ -620,10 +616,9 @@ onUnmounted(() => {
 
               <!-- Keterangan -->
               <div>
-                <input
+                <Input
                   v-model="item.description"
                   placeholder="Opsional"
-                  class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
 

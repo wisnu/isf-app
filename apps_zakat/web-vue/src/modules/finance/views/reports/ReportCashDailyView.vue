@@ -9,6 +9,7 @@ import TablePagination from '@/shared/components/TablePagination.vue'
 import Button from '@/shared/components/Button.vue'
 import DateField from '@/shared/components/DateField.vue'
 import SearchSelect from '@/shared/components/SearchSelect.vue'
+import Select from '@/shared/components/Select.vue'
 import { api, ApiError } from '@/shared/api/client'
 import { dmy, toIsoDate } from '@/shared/utils/date'
 import { useAuthStore } from '@/app/stores/auth.store'
@@ -164,9 +165,9 @@ onMounted(async () => {
     <div class="rounded-xl border border-border bg-surface p-4 flex flex-wrap items-end gap-4">
       <div class="flex flex-col gap-1">
         <label class="text-xs font-medium text-muted">Cabang</label>
-        <select v-model="branch" :disabled="!canPickBranch" class="h-9 rounded-lg border border-border bg-surface px-2 text-sm min-w-[12rem] disabled:opacity-60 focus:outline-none focus:ring-1 focus:ring-primary">
+        <Select size="sm" v-model="branch" :disabled="!canPickBranch" class="min-w-[12rem]">
           <option v-for="b in branches" :key="b.code" :value="b.code">{{ b.code }} — {{ b.name }}</option>
-        </select>
+        </Select>
       </div>
       <div class="flex flex-col gap-1">
         <label class="text-xs font-medium text-muted">Rekening</label>

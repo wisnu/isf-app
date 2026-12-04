@@ -11,6 +11,7 @@ import Alert from '@/shared/components/Alert.vue'
 import AppDataTable from '@/shared/components/AppDataTable.vue'
 import Button from '@/shared/components/Button.vue'
 import DateField from '@/shared/components/DateField.vue'
+import Select from '@/shared/components/Select.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
 import { api, ApiError } from '@/shared/api/client'
 import { dmy, toIsoDate } from '@/shared/utils/date'
@@ -152,14 +153,15 @@ onMounted(async () => {
     <div class="rounded-xl border border-border bg-surface p-4 flex flex-wrap items-end gap-4">
       <div class="flex flex-col gap-1">
         <label class="text-xs font-medium text-muted">Cabang</label>
-        <select
+        <Select
+          size="sm"
           v-model="branch"
           :disabled="!canAll"
-          class="h-9 rounded-lg border border-border bg-surface px-2 text-sm min-w-[14rem] disabled:opacity-60 disabled:cursor-not-allowed focus:outline-none focus:ring-1 focus:ring-primary"
+          class="min-w-[14rem]"
         >
           <option v-if="canAll" value="ALL">Semua cabang</option>
           <option v-for="b in branches" :key="b.code" :value="b.code">{{ b.code }} — {{ b.name }}</option>
-        </select>
+        </Select>
       </div>
       <div class="flex flex-col gap-1">
         <label class="text-xs font-medium text-muted">Dari Tanggal</label>

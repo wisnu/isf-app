@@ -3,6 +3,7 @@ import { ArrowLeft, CheckCircle2 } from 'lucide-vue-next'
 import { onMounted, ref, shallowRef, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
+import Input from '@/shared/components/Input.vue'
 import SearchSelect from '@/shared/components/SearchSelect.vue'
 import { api, ApiError } from '@/shared/api/client'
 import { useToast } from '@/shared/composables/useToast'
@@ -189,10 +190,9 @@ onMounted(loadOwners)
           <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
             Kode Budget <span class="text-red-500">*</span>
           </label>
-          <input
+          <Input
             v-model="budgetCode"
             placeholder="mis. BUD-001"
-            class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
           />
         </div>
 
@@ -202,20 +202,18 @@ onMounted(loadOwners)
             <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
               Kelompok Kegiatan <span class="text-red-500">*</span>
             </label>
-            <input
+            <Input
               v-model="itemGroup"
               placeholder="mis. Program Zakat"
-              class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
           </div>
           <div>
             <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
               Rincian Kebutuhan <span class="text-red-500">*</span>
             </label>
-            <input
+            <Input
               v-model="itemName"
               placeholder="mis. Operasional Kantor"
-              class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
           </div>
         </div>
@@ -225,11 +223,11 @@ onMounted(loadOwners)
           <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
             Nilai Anggaran <span class="text-red-500">*</span>
           </label>
-          <input
+          <Input
             v-model.number="amount"
             type="number"
             placeholder="0"
-            class="w-full rounded border border-border px-3 py-1.5 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            class="tabular-nums"
           />
         </div>
 

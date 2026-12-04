@@ -7,6 +7,7 @@ import { api, ApiError } from '@/shared/api/client'
 import Alert from '@/shared/components/Alert.vue'
 import Button from '@/shared/components/Button.vue'
 import DateField from '@/shared/components/DateField.vue'
+import Input from '@/shared/components/Input.vue'
 import Modal from '@/shared/components/Modal.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
 import { usePermission } from '@/shared/composables/usePermission'
@@ -165,11 +166,12 @@ async function confirmDelete() {
           <label class="text-xs font-medium text-muted">Cari File / Keterangan</label>
           <div class="relative">
             <Search class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
-            <input
+            <Input
+              size="sm"
               v-model="search"
               type="text"
               placeholder="Cari filename / keterangan..."
-              class="h-8 w-full rounded pl-8 pr-3 text-xs border border-border bg-background focus:outline-none focus:ring-1 focus:ring-ring"
+              class="pl-8 pr-3"
               @keyup.enter="applyFilter"
             />
           </div>

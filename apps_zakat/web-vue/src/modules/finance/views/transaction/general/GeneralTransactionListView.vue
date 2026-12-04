@@ -7,7 +7,9 @@ import Alert from '@/shared/components/Alert.vue'
 import AppTable from '@/shared/components/AppTable.vue'
 import Button from '@/shared/components/Button.vue'
 import DateField from '@/shared/components/DateField.vue'
+import Input from '@/shared/components/Input.vue'
 import Modal from '@/shared/components/Modal.vue'
+import Select from '@/shared/components/Select.vue'
 import StatusBadge from '@/modules/finance/components/authorization/StatusBadge.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
 import { api } from '@/shared/api/client'
@@ -207,21 +209,22 @@ onMounted(load)
         </div>
         <div>
           <label class="mb-1 block text-2xs font-medium uppercase tracking-wide text-muted">Status</label>
-          <select
+          <Select
+            size="sm"
             v-model="statusFilter"
-            class="h-9 rounded border border-border px-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:bg-surface-muted"
           >
             <option value="all">Semua</option>
             <option value="posted">Posted</option>
             <option value="draft">Draft / Pending</option>
-          </select>
+          </Select>
         </div>
         <div>
           <label class="mb-1 block text-2xs font-medium uppercase tracking-wide text-muted">Cari</label>
-          <input
+          <Input
+            size="sm"
             v-model="search"
             placeholder="No. transaksi / deskripsi..."
-            class="h-9 rounded border border-border px-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:bg-surface-muted"
+            class="w-auto"
             @keyup.enter="searchAndReset"
           />
         </div>

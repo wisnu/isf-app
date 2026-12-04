@@ -10,6 +10,7 @@ import Alert from '@/shared/components/Alert.vue'
 import Button from '@/shared/components/Button.vue'
 import DateField from '@/shared/components/DateField.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
+import Select from '@/shared/components/Select.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
 import { useToast } from '@/shared/composables/useToast'
 import { dmy, todayIso } from '@/shared/utils/date'
@@ -238,25 +239,23 @@ onMounted(load)
         </div>
         <div>
           <label class="mb-1 block text-xs font-medium text-muted">Jenis Transaksi</label>
-          <select
+          <Select
             v-model="transactionType"
-            class="h-9 rounded-lg border border-border bg-surface px-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
           >
             <option value="">Semua</option>
             <option value="P">Pinjam (EAR)</option>
             <option value="B">Bayar (PEAR)</option>
-          </select>
+          </Select>
         </div>
         <div>
           <label class="mb-1 block text-xs font-medium text-muted">Tipe Debitur</label>
-          <select
+          <Select
             v-model="debtorType"
-            class="h-9 rounded-lg border border-border bg-surface px-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
           >
             <option value="">Semua</option>
             <option value="E">Karyawan</option>
             <option value="X">Non-Karyawan</option>
-          </select>
+          </Select>
         </div>
         <Button size="sm" class="gap-1.5 h-9 text-xs" :disabled="loading" @click="searchAndReset">
           <Search class="w-3.5 h-3.5" />

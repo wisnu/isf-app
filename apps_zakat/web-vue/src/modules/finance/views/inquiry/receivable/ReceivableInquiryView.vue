@@ -7,6 +7,7 @@ import DataTable from 'primevue/datatable'
 import Alert from '@/shared/components/Alert.vue'
 import Button from '@/shared/components/Button.vue'
 import DateField from '@/shared/components/DateField.vue'
+import Select from '@/shared/components/Select.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
 import { api, ApiError } from '@/shared/api/client'
 import { dmy, todayIso } from '@/shared/utils/date'
@@ -154,9 +155,9 @@ onMounted(() => loadAccounts())
     <div class="rounded-xl border border-border bg-surface p-4 flex flex-wrap items-end gap-4">
       <div class="flex flex-col gap-1 min-w-[20rem] flex-1">
         <label class="text-xs font-medium text-muted">Rekening Piutang</label>
-        <select
+        <Select
+          size="sm"
           v-model="selectedAccount"
-          class="h-9 rounded-lg border border-border bg-surface px-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
         >
           <option value="">— Pilih rekening —</option>
           <optgroup v-if="employeeAccounts.length" label="Karyawan">
@@ -169,7 +170,7 @@ onMounted(() => loadAccounts())
               {{ a.account_no }} — {{ a.account_name }}
             </option>
           </optgroup>
-        </select>
+        </Select>
       </div>
       <div class="flex flex-col gap-1">
         <label class="text-xs font-medium text-muted">Tanggal Awal</label>

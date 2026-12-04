@@ -5,7 +5,9 @@ import { useRoute, useRouter } from 'vue-router'
 
 import Alert from '@/shared/components/Alert.vue'
 import DateField from '@/shared/components/DateField.vue'
+import Input from '@/shared/components/Input.vue'
 import SearchSelect from '@/shared/components/SearchSelect.vue'
+import Select from '@/shared/components/Select.vue'
 import { api } from '@/shared/api/client'
 import { useToast } from '@/shared/composables/useToast'
 import { todayIso } from '@/shared/utils/date'
@@ -356,14 +358,13 @@ async function submit() {
             <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
               Jenis Transaksi <span class="text-red-500">*</span>
             </label>
-            <select
+            <Select
               v-model="transactionType"
               :disabled="isCancelled"
-              class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:bg-surface-muted disabled:cursor-not-allowed"
             >
               <option value="P">Pinjam (EAR)</option>
               <option value="B">Bayar (PEAR)</option>
-            </select>
+            </Select>
           </div>
           <div>
             <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
@@ -378,14 +379,13 @@ async function submit() {
             <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
               Channel <span class="text-red-500">*</span>
             </label>
-            <select
+            <Select
               v-model="channelType"
               :disabled="isCancelled"
-              class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:bg-surface-muted disabled:cursor-not-allowed"
             >
               <option value="C">Kas/Bank</option>
               <option value="G">Rekening Ledger</option>
-            </select>
+            </Select>
           </div>
           <div>
             <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
@@ -462,13 +462,12 @@ async function submit() {
           </div>
           <div>
             <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">No. Referensi</label>
-            <input
+            <Input
               v-model="refNo"
               type="text"
               maxlength="30"
               :disabled="isCancelled"
               placeholder="Nomor referensi (opsional)"
-              class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:bg-surface-muted disabled:cursor-not-allowed"
             />
           </div>
         </div>
@@ -476,24 +475,22 @@ async function submit() {
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Kasir</label>
-            <input
+            <Input
               v-model="casher"
               type="text"
               maxlength="50"
               :disabled="isCancelled"
               placeholder="Nama kasir (opsional)"
-              class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:bg-surface-muted disabled:cursor-not-allowed"
             />
           </div>
           <div>
             <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Keterangan</label>
-            <input
+            <Input
               v-model="description"
               type="text"
               maxlength="100"
               :disabled="isCancelled"
               placeholder="Deskripsi (opsional)"
-              class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:bg-surface-muted disabled:cursor-not-allowed"
             />
           </div>
         </div>

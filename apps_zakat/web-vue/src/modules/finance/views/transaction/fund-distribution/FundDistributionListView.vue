@@ -7,6 +7,7 @@ import Alert from '@/shared/components/Alert.vue'
 import Button from '@/shared/components/Button.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
 import DateField from '@/shared/components/DateField.vue'
+import Input from '@/shared/components/Input.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
 import StatusBadge from '@/modules/finance/components/authorization/StatusBadge.vue'
 import { api } from '@/shared/api/client'
@@ -219,10 +220,11 @@ onMounted(load)
       </div>
       <div>
         <label class="mb-1 block text-xs font-medium text-muted">No. Transaksi</label>
-        <input
+        <Input
+          size="sm"
           v-model="search"
           placeholder="Cari no. transaksi..."
-          class="h-9 rounded border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary dark:bg-surface-muted"
+          class="w-auto"
           @keyup.enter="() => { page = 1; load() }"
         />
       </div>

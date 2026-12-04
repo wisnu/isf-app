@@ -13,6 +13,7 @@ import { useRouter } from 'vue-router'
 import { api, ApiError } from '@/shared/api/client'
 import Alert from '@/shared/components/Alert.vue'
 import Button from '@/shared/components/Button.vue'
+import Input from '@/shared/components/Input.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
 import { useToast } from '@/shared/composables/useToast'
 import { dmy } from '@/shared/utils/date'
@@ -264,13 +265,13 @@ async function submitBatch() {
             <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
               Keterangan Batch <span class="text-red-500">*</span>
             </label>
-            <input
+            <Input
               v-model="description"
               type="text"
               maxlength="200"
               :disabled="phase === 'submitted'"
               placeholder="Contoh: UPLOAD MUTASI MULTI BANK DESEMBER 2026"
-              class="w-full rounded border border-border px-3 py-1.5 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              class="uppercase"
             />
           </div>
         </div>

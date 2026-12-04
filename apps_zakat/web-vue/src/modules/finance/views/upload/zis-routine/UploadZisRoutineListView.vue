@@ -6,6 +6,7 @@ import { useRouter } from 'vue-router'
 import Alert from '@/shared/components/Alert.vue'
 import Button from '@/shared/components/Button.vue'
 import DateField from '@/shared/components/DateField.vue'
+import Input from '@/shared/components/Input.vue'
 import Modal from '@/shared/components/Modal.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
 import { api, ApiError } from '@/shared/api/client'
@@ -222,10 +223,11 @@ async function submitDelete() {
         </div>
         <div class="flex flex-col gap-1 flex-1 max-w-xs">
           <label class="text-xs font-medium text-muted">Periode</label>
-          <input
+          <Input
+            size="sm"
             v-model="batchPeriodSearch"
             placeholder="Cari periode..."
-            class="h-9 rounded-lg px-3 text-xs border border-border bg-background focus:outline-none focus:ring-1 focus:ring-ring"
+            class="w-auto"
           />
         </div>
         <Button size="sm" :disabled="loading" @click="() => { page = 1; loadData() }">

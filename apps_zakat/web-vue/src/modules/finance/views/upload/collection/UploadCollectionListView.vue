@@ -6,6 +6,7 @@ import { useRouter } from 'vue-router'
 import Alert from '@/shared/components/Alert.vue'
 import Button from '@/shared/components/Button.vue'
 import DateField from '@/shared/components/DateField.vue'
+import Select from '@/shared/components/Select.vue'
 import { api, ApiError } from '@/shared/api/client'
 import { dmy, todayIso } from '@/shared/utils/date'
 
@@ -103,14 +104,13 @@ async function load() {
       </div>
       <div class="flex flex-col gap-1">
         <label class="text-xs text-muted">Status</label>
-        <select
+        <Select
           v-model="statusFilter"
-          class="rounded border border-border bg-background px-2 py-1.5 text-sm"
         >
           <option value="">Semua</option>
           <option value="P">Pending</option>
           <option value="A">Approved</option>
-        </select>
+        </Select>
       </div>
       <Button :disabled="loading" @click="load">
         {{ loading ? 'Memuat...' : 'Tampilkan' }}
