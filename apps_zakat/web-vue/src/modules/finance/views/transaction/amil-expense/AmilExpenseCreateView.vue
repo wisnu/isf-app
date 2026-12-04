@@ -5,6 +5,7 @@ import { useRouter } from 'vue-router'
 
 import Alert from '@/shared/components/Alert.vue'
 import AmountInput from '@/shared/components/AmountInput.vue'
+import BranchSelect from '@/shared/components/BranchSelect.vue'
 import Button from '@/shared/components/Button.vue'
 import DateField from '@/shared/components/DateField.vue'
 import SearchSelect from '@/shared/components/SearchSelect.vue'
@@ -58,6 +59,10 @@ const saving = shallowRef(false)
 const formError = shallowRef<string | null>(null)
 
 const formDate = shallowRef(today)
+// Cabang transaksi: all-access boleh memilih (default primary_branch); single dikunci di BFF.
+const primaryBranch = auth.user?.primary_branch ?? ''
+const canPickBranch = computed(() => auth.user?.branch_access === 'all')
+const formBranch = shallowRef(primaryBranch)
 const formPaymentType = shallowRef<'K' | 'C' | 'B'>('K') // Delta: default = Kas, NOT Bank
 const formBankAccountNo = shallowRef('')
 const formBankAccountName = shallowRef('')
@@ -131,12 +136,40 @@ watch(pettyCashAccountSelectedValue, (val) => {
   formPettyCashAccountName.value = found?.account_name ?? ''
 })
 
+// ── Ganti cabang → muat ulang lookup & reset field bergantung cabang ─────────
+watch(formBranch, (val) => {
+  if (!val) {
+    formBranch.value = primaryBranch // clear di SearchSelect → kembali ke cabang utama
+    return
+  }
+  bankAccountSelectedValue.value = ''
+  formBankAccountNo.value = ''
+  formBankAccountName.value = ''
+  pettyCashAccountSelectedValue.value = ''
+  formPettyCashAccountNo.value = ''
+  formPettyCashAccountName.value = ''
+  bankAccountResults.value = []
+  pettyCashAccountResults.value = []
+  glAccountSearchInput.value = ''
+  glAccountResults.value = []
+  for (const item of formItems.value) {
+    item.account_code = ''
+    item.account_name = ''
+  }
+  loadBankAccounts()
+  loadPettyCashAccounts()
+})
+
+function branchParam(): string {
+  return formBranch.value ? `&branch_code=${encodeURIComponent(formBranch.value)}` : ''
+}
+
 // ── Load data ──────────────────────────────────────────────────────────────
 async function loadBankAccounts() {
   bankAccountLoading.value = true
   try {
     const res = await api.get<{ rows: LookupBankAccount[] }>(
-      `/api/finance/transaction/amil-expense/lookup/bank-account?search=`
+      `/api/finance/transaction/amil-expense/lookup/bank-account?search=${branchParam()}`
     )
     bankAccountResults.value = res?.rows ?? []
   } catch (e: unknown) {
@@ -150,7 +183,7 @@ async function loadPettyCashAccounts() {
   pettyCashAccountLoading.value = true
   try {
     const res = await api.get<{ rows: LookupPettyCashAccount[] }>(
-      `/api/finance/transaction/amil-expense/lookup/petty-cash-account?search=`
+      `/api/finance/transaction/amil-expense/lookup/petty-cash-account?search=${branchParam()}`
     )
     pettyCashAccountResults.value = res?.rows ?? []
   } catch (e: unknown) {
@@ -168,7 +201,7 @@ async function searchGlAccounts(searchText: string) {
   glAccountLoading.value = true
   try {
     const res = await api.get<{ rows: LookupGlAccount[] }>(
-      `/api/finance/transaction/amil-expense/lookup/gl-account?search=${encodeURIComponent(searchText)}`
+      `/api/finance/transaction/amil-expense/lookup/gl-account?search=${encodeURIComponent(searchText)}${branchParam()}`
     )
     glAccountResults.value = res?.rows ?? []
   } catch (e: unknown) {
@@ -280,6 +313,7 @@ async function submitForm() {
   try {
     const payload = {
       actual_date: formDate.value,
+      ...(formBranch.value ? { branch_code: formBranch.value } : {}),
       payment_type: formPaymentType.value,
       bank_account_no: formPaymentType.value === 'B' ? formBankAccountNo.value : null,
       cash_type: formPaymentType.value !== 'B' ? formCashType.value : null,
@@ -352,6 +386,14 @@ onMounted(() => {
           </div>
           <!-- Card body -->
           <div class="p-4 space-y-3">
+            <div v-if="canPickBranch">
+              <label class="mb-1 block text-xs font-semibold text-slate-500 uppercase tracking-wide">Cabang <span class="text-red-500">*</span></label>
+              <BranchSelect
+                v-model="formBranch"
+                endpoint="/api/finance/transaction/amil-expense/lookup/branches"
+              />
+            </div>
+
             <div>
               <label class="mb-1 block text-xs font-semibold text-slate-500 uppercase tracking-wide">Tanggal Transaksi <span class="text-red-500">*</span></label>
               <DateField v-model="formDate" />
