@@ -1,10 +1,10 @@
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, Query, Request, Response
+from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import JSONResponse
 
 from app.services.auth import current_user_id_or_401, require_menu
-from app.services.proxy import get_report_api, stream_report_api
+from app.services.proxy import get_report_api, stream_report_export
 from app.shared.response import err
 
 router = APIRouter(prefix="/api/finance/report", tags=["report"])
@@ -31,7 +31,6 @@ _CA_LIST_MENU = "finance.reports.cash_advance_list"
 _PROG_AR_MENU = "finance.reports.receivable_realization"
 _MEMO_MENU = "finance.reports.memo_realization"
 _UPZ_MENU = "finance.reports.upz"
-_XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
 
 @router.get("/ping")
@@ -112,18 +111,9 @@ async def journal_daily_export(
     params: dict = {"begin": begin, "end": end}
     if resolved:
         params["branch"] = resolved
-    downstream = await stream_report_api("/api/finance/report/journal-daily/export.xlsx", params=params)
-    if downstream.status_code != 200:
-        # error JSON dari report-api (mis. 422 REPORT_TOO_LARGE / 503) — teruskan apa adanya
-        return JSONResponse(status_code=downstream.status_code, content=downstream.json())
-    return Response(
-        content=downstream.content,
-        media_type=_XLSX_MIME,
-        headers={
-            "Content-Disposition": downstream.headers.get(
-                "content-disposition", 'attachment; filename="jurnal-harian.xlsx"'
-            )
-        },
+    return await stream_report_export(
+        "/api/finance/report/journal-daily/export.xlsx", params=params,
+        default_disposition='attachment; filename="jurnal-harian.xlsx"',
     )
 
 
@@ -180,17 +170,9 @@ async def general_transaction_export(
     params: dict = {"begin": begin, "end": end}
     if resolved:
         params["branch"] = resolved
-    downstream = await stream_report_api("/api/finance/report/general-transaction/export.xlsx", params=params)
-    if downstream.status_code != 200:
-        return JSONResponse(status_code=downstream.status_code, content=downstream.json())
-    return Response(
-        content=downstream.content,
-        media_type=_XLSX_MIME,
-        headers={
-            "Content-Disposition": downstream.headers.get(
-                "content-disposition", 'attachment; filename="generaltransaction.xlsx"'
-            )
-        },
+    return await stream_report_export(
+        "/api/finance/report/general-transaction/export.xlsx", params=params,
+        default_disposition='attachment; filename="generaltransaction.xlsx"',
     )
 
 
@@ -247,17 +229,9 @@ async def cash_mutation_export(
     end: str = Query(...),
 ):
     params = {"account": account, "begin": begin, "end": end}
-    downstream = await stream_report_api("/api/finance/report/cash-mutation/export.xlsx", params=params)
-    if downstream.status_code != 200:
-        return JSONResponse(status_code=downstream.status_code, content=downstream.json())
-    return Response(
-        content=downstream.content,
-        media_type=_XLSX_MIME,
-        headers={
-            "Content-Disposition": downstream.headers.get(
-                "content-disposition", 'attachment; filename="cashdaily.xlsx"'
-            )
-        },
+    return await stream_report_export(
+        "/api/finance/report/cash-mutation/export.xlsx", params=params,
+        default_disposition='attachment; filename="cashdaily.xlsx"',
     )
 
 
@@ -304,19 +278,9 @@ async def cash_summary_export(
         return error
     if not resolved:
         return JSONResponse(status_code=400, content=err("BRANCH_REQUIRED", "Pilih satu cabang dulu"))
-    downstream = await stream_report_api(
-        "/api/finance/report/cash-summary/export.xlsx", params={"branch": resolved, "begin": begin, "end": end}
-    )
-    if downstream.status_code != 200:
-        return JSONResponse(status_code=downstream.status_code, content=downstream.json())
-    return Response(
-        content=downstream.content,
-        media_type=_XLSX_MIME,
-        headers={
-            "Content-Disposition": downstream.headers.get(
-                "content-disposition", 'attachment; filename="cashsummary.xlsx"'
-            )
-        },
+    return await stream_report_export(
+        "/api/finance/report/cash-summary/export.xlsx", params={"branch": resolved, "begin": begin, "end": end},
+        default_disposition='attachment; filename="cashsummary.xlsx"',
     )
 
 
@@ -361,19 +325,9 @@ async def cash_monthly_export(
         return error
     if not resolved:
         return JSONResponse(status_code=400, content=err("BRANCH_REQUIRED", "Pilih satu cabang dulu"))
-    downstream = await stream_report_api(
-        "/api/finance/report/cash-monthly/export.xlsx", params={"branch": resolved, "year": year}
-    )
-    if downstream.status_code != 200:
-        return JSONResponse(status_code=downstream.status_code, content=downstream.json())
-    return Response(
-        content=downstream.content,
-        media_type=_XLSX_MIME,
-        headers={
-            "Content-Disposition": downstream.headers.get(
-                "content-disposition", 'attachment; filename="cashmonthly.xlsx"'
-            )
-        },
+    return await stream_report_export(
+        "/api/finance/report/cash-monthly/export.xlsx", params={"branch": resolved, "year": year},
+        default_disposition='attachment; filename="cashmonthly.xlsx"',
     )
 
 
@@ -425,19 +379,9 @@ async def trial_balance_export(
     resolved, error = _resolve_branch(request, branch)
     if error is not None:
         return error
-    downstream = await stream_report_api(
-        "/api/finance/report/trial-balance/export.xlsx", params=_tb_params(resolved, begin, end)
-    )
-    if downstream.status_code != 200:
-        return JSONResponse(status_code=downstream.status_code, content=downstream.json())
-    return Response(
-        content=downstream.content,
-        media_type=_XLSX_MIME,
-        headers={
-            "Content-Disposition": downstream.headers.get(
-                "content-disposition", 'attachment; filename="trialbalance.xlsx"'
-            )
-        },
+    return await stream_report_export(
+        "/api/finance/report/trial-balance/export.xlsx", params=_tb_params(resolved, begin, end),
+        default_disposition='attachment; filename="trialbalance.xlsx"',
     )
 
 
@@ -491,20 +435,10 @@ async def balance_sheet_export(
     resolved, error = _resolve_branch(request, branch)
     if error is not None:
         return error
-    downstream = await stream_report_api(
+    return await stream_report_export(
         "/api/finance/report/balance-sheet/export.xlsx",
         params=_balance_sheet_params(resolved, date, period_type, level),
-    )
-    if downstream.status_code != 200:
-        return JSONResponse(status_code=downstream.status_code, content=downstream.json())
-    return Response(
-        content=downstream.content,
-        media_type=_XLSX_MIME,
-        headers={
-            "Content-Disposition": downstream.headers.get(
-                "content-disposition", 'attachment; filename="neraca.xlsx"'
-            )
-        },
+        default_disposition='attachment; filename="neraca.xlsx"',
     )
 
 
@@ -553,19 +487,9 @@ async def cash_flow_export(
     resolved, error = _resolve_branch(request, branch)
     if error is not None:
         return error
-    downstream = await stream_report_api(
-        "/api/finance/report/cash-flow/export.xlsx", params=_ak_params(resolved, begin, end)
-    )
-    if downstream.status_code != 200:
-        return JSONResponse(status_code=downstream.status_code, content=downstream.json())
-    return Response(
-        content=downstream.content,
-        media_type=_XLSX_MIME,
-        headers={
-            "Content-Disposition": downstream.headers.get(
-                "content-disposition", 'attachment; filename="aruskas.xlsx"'
-            )
-        },
+    return await stream_report_export(
+        "/api/finance/report/cash-flow/export.xlsx", params=_ak_params(resolved, begin, end),
+        default_disposition='attachment; filename="aruskas.xlsx"',
     )
 
 
@@ -634,20 +558,10 @@ async def general_ledger_export(
     resolved, error = _resolve_branch(request, branch)
     if error is not None:
         return error
-    downstream = await stream_report_api(
+    return await stream_report_export(
         "/api/finance/report/general-ledger/export.xlsx",
         params=_gl_params(resolved, begin, end, account),
-    )
-    if downstream.status_code != 200:
-        return JSONResponse(status_code=downstream.status_code, content=downstream.json())
-    return Response(
-        content=downstream.content,
-        media_type=_XLSX_MIME,
-        headers={
-            "Content-Disposition": downstream.headers.get(
-                "content-disposition", 'attachment; filename="bukubesar.xlsx"'
-            )
-        },
+        default_disposition='attachment; filename="bukubesar.xlsx"',
     )
 
 
@@ -691,19 +605,9 @@ async def fund_changes_export(
     resolved, error = _resolve_branch(request, branch)
     if error is not None:
         return error
-    downstream = await stream_report_api(
-        "/api/finance/report/fund-changes/export.xlsx", params=_tb_params(resolved, begin, end)
-    )
-    if downstream.status_code != 200:
-        return JSONResponse(status_code=downstream.status_code, content=downstream.json())
-    return Response(
-        content=downstream.content,
-        media_type=_XLSX_MIME,
-        headers={
-            "Content-Disposition": downstream.headers.get(
-                "content-disposition", 'attachment; filename="perubahandana.xlsx"'
-            )
-        },
+    return await stream_report_export(
+        "/api/finance/report/fund-changes/export.xlsx", params=_tb_params(resolved, begin, end),
+        default_disposition='attachment; filename="perubahandana.xlsx"',
     )
 
 
@@ -747,19 +651,9 @@ async def fund_changes_detail_export(
     resolved, error = _resolve_branch(request, branch)
     if error is not None:
         return error
-    downstream = await stream_report_api(
-        "/api/finance/report/fund-changes-detail/export.xlsx", params=_tb_params(resolved, begin, end)
-    )
-    if downstream.status_code != 200:
-        return JSONResponse(status_code=downstream.status_code, content=downstream.json())
-    return Response(
-        content=downstream.content,
-        media_type=_XLSX_MIME,
-        headers={
-            "Content-Disposition": downstream.headers.get(
-                "content-disposition", 'attachment; filename="perubahandanadetail.xlsx"'
-            )
-        },
+    return await stream_report_export(
+        "/api/finance/report/fund-changes-detail/export.xlsx", params=_tb_params(resolved, begin, end),
+        default_disposition='attachment; filename="perubahandanadetail.xlsx"',
     )
 
 
@@ -799,11 +693,8 @@ async def amil_cashin_export(
     params = {"begin": begin, "end": end}
     if resolved:
         params["branch"] = resolved
-    downstream = await stream_report_api("/api/finance/report/amil-cashin/export.xlsx", params=params)
-    if downstream.status_code != 200:
-        return JSONResponse(status_code=downstream.status_code, content=downstream.json())
-    return Response(content=downstream.content, media_type=_XLSX_MIME,
-                    headers={"Content-Disposition": downstream.headers.get("content-disposition", 'attachment; filename="penerimaanamil.xlsx"')})
+    return await stream_report_export("/api/finance/report/amil-cashin/export.xlsx", params=params,
+                                       default_disposition='attachment; filename="penerimaanamil.xlsx"')
 
 
 @router.get("/amil-cashout/branches")
@@ -839,11 +730,8 @@ async def amil_cashout_export(
     params = {"begin": begin, "end": end}
     if resolved:
         params["branch"] = resolved
-    downstream = await stream_report_api("/api/finance/report/amil-cashout/export.xlsx", params=params)
-    if downstream.status_code != 200:
-        return JSONResponse(status_code=downstream.status_code, content=downstream.json())
-    return Response(content=downstream.content, media_type=_XLSX_MIME,
-                    headers={"Content-Disposition": downstream.headers.get("content-disposition", 'attachment; filename="pengeluaranamil.xlsx"')})
+    return await stream_report_export("/api/finance/report/amil-cashout/export.xlsx", params=params,
+                                       default_disposition='attachment; filename="pengeluaranamil.xlsx"')
 
 
 # ── Penyaluran Dana ──────────────────────────────────────────────────────────
@@ -886,11 +774,8 @@ async def distribution_export(
         params["branch"] = resolved
     if fund:
         params["fund"] = fund
-    downstream = await stream_report_api("/api/finance/report/distribution/export.xlsx", params=params)
-    if downstream.status_code != 200:
-        return JSONResponse(status_code=downstream.status_code, content=downstream.json())
-    return Response(content=downstream.content, media_type=_XLSX_MIME,
-                    headers={"Content-Disposition": downstream.headers.get("content-disposition", 'attachment; filename="penyalurandana.xlsx"')})
+    return await stream_report_export("/api/finance/report/distribution/export.xlsx", params=params,
+                                       default_disposition='attachment; filename="penyalurandana.xlsx"')
 
 
 # ── Penghimpunan Dana ────────────────────────────────────────────────────────
@@ -948,11 +833,8 @@ async def collection_export(
         params["branch"] = resolved
     if fund:
         params["fund"] = fund
-    downstream = await stream_report_api("/api/finance/report/collection/export.xlsx", params=params)
-    if downstream.status_code != 200:
-        return JSONResponse(status_code=downstream.status_code, content=downstream.json())
-    return Response(content=downstream.content, media_type=_XLSX_MIME,
-                    headers={"Content-Disposition": downstream.headers.get("content-disposition", 'attachment; filename="penghimpunandana.xlsx"')})
+    return await stream_report_export("/api/finance/report/collection/export.xlsx", params=params,
+                                       default_disposition='attachment; filename="penghimpunandana.xlsx"')
 
 
 # ── Ringkasan Piutang / Uang Muka ────────────────────────────────────────────
@@ -977,11 +859,8 @@ async def _ar_proxy_export(request, ep, begin, end, branch, fallback):
     params = {"begin": begin, "end": end}
     if resolved:
         params["branch"] = resolved
-    downstream = await stream_report_api(f"/api/finance/report/{ep}/export.xlsx", params=params)
-    if downstream.status_code != 200:
-        return JSONResponse(status_code=downstream.status_code, content=downstream.json())
-    return Response(content=downstream.content, media_type=_XLSX_MIME,
-                    headers={"Content-Disposition": downstream.headers.get("content-disposition", f'attachment; filename="{fallback}"')})
+    return await stream_report_export(f"/api/finance/report/{ep}/export.xlsx", params=params,
+                                       default_disposition=f'attachment; filename="{fallback}"')
 
 
 @router.get("/employee-ar/branches")
@@ -1074,11 +953,8 @@ async def cashadvance_list_export(request: Request, _: str = Depends(require_men
         params["branch"] = resolved
     if lpj:
         params["lpj"] = lpj
-    downstream = await stream_report_api("/api/finance/report/cashadvance-list/export.xlsx", params=params)
-    if downstream.status_code != 200:
-        return JSONResponse(status_code=downstream.status_code, content=downstream.json())
-    return Response(content=downstream.content, media_type=_XLSX_MIME,
-                    headers={"Content-Disposition": downstream.headers.get("content-disposition", 'attachment; filename="listuangmuka.xlsx"')})
+    return await stream_report_export("/api/finance/report/cashadvance-list/export.xlsx", params=params,
+                                       default_disposition='attachment; filename="listuangmuka.xlsx"')
 
 
 @router.get("/program-realization/branches")
@@ -1131,11 +1007,8 @@ async def realization_memo_export(request: Request, _: str = Depends(require_men
         params["branch"] = resolved
     if q:
         params["q"] = q
-    downstream = await stream_report_api("/api/finance/report/realization-memo/export.xlsx", params=params)
-    if downstream.status_code != 200:
-        return JSONResponse(status_code=downstream.status_code, content=downstream.json())
-    return Response(content=downstream.content, media_type=_XLSX_MIME,
-                    headers={"Content-Disposition": downstream.headers.get("content-disposition", 'attachment; filename="realisasimemo.xlsx"')})
+    return await stream_report_export("/api/finance/report/realization-memo/export.xlsx", params=params,
+                                       default_disposition='attachment; filename="realisasimemo.xlsx"')
 
 
 # ── Grup D: List Transaksi UPZ ───────────────────────────────────────────────

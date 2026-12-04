@@ -1,3 +1,4 @@
+import asyncio
 from datetime import date as _date, datetime
 
 from fastapi import APIRouter, Query, Response
@@ -95,7 +96,7 @@ async def journal_daily_export(
     else:
         branch_label = "Semua Cabang"
 
-    xlsx = build_journal_daily_xlsx(rows, branch_label, _period_label(begin, end))
+    xlsx = await asyncio.to_thread(build_journal_daily_xlsx, rows, branch_label, _period_label(begin, end))
     filename = f"journaldaily-{datetime.now():%Y%m%d-%H%M%S}.xlsx"
     return Response(
         content=xlsx,
@@ -144,7 +145,7 @@ async def general_transaction_export(
     rows = await general_transaction_rows(branch, begin, end)
     if rows is None:
         return JSONResponse(status_code=503, content=_DB_UNAVAILABLE)
-    xlsx = build_general_transaction_xlsx(rows, await _branch_label(branch), _period_label(begin, end))
+    xlsx = await asyncio.to_thread(build_general_transaction_xlsx, rows, await _branch_label(branch), _period_label(begin, end))
     filename = f"generaltransaction-{datetime.now():%Y%m%d-%H%M%S}.xlsx"
     return Response(
         content=xlsx,
@@ -196,7 +197,7 @@ async def cash_mutation_xlsx(
     if summary is None:
         return JSONResponse(status_code=503, content=_DB_UNAVAILABLE)
     label = await cash_account_label(account)
-    xlsx = build_cash_mutation_xlsx(summary, label, _period_label(begin, end))
+    xlsx = await asyncio.to_thread(build_cash_mutation_xlsx, summary, label, _period_label(begin, end))
     filename = f"cashdaily-{datetime.now():%Y%m%d-%H%M%S}.xlsx"
     return Response(
         content=xlsx,
@@ -230,7 +231,7 @@ async def cash_summary_xlsx(
         return JSONResponse(status_code=503, content=_DB_UNAVAILABLE)
     binfo = await list_branches(branch)
     label = f"{branch} - {binfo[0]['name']}" if binfo else branch
-    xlsx = build_cash_summary_xlsx(data, label, _period_label(begin, end))
+    xlsx = await asyncio.to_thread(build_cash_summary_xlsx, data, label, _period_label(begin, end))
     filename = f"cashsummary-{datetime.now():%Y%m%d-%H%M%S}.xlsx"
     return Response(
         content=xlsx,
@@ -262,7 +263,7 @@ async def cash_monthly_xlsx(
         return JSONResponse(status_code=503, content=_DB_UNAVAILABLE)
     binfo = await list_branches(branch)
     label = f"{branch} - {binfo[0]['name']}" if binfo else branch
-    xlsx = build_cash_monthly_xlsx(data, label, year)
+    xlsx = await asyncio.to_thread(build_cash_monthly_xlsx, data, label, year)
     filename = f"cashmonthly-{datetime.now():%Y%m%d-%H%M%S}.xlsx"
     return Response(
         content=xlsx,

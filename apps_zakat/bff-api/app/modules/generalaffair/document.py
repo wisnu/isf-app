@@ -5,7 +5,7 @@ from fastapi.responses import JSONResponse
 
 from app.services.auth import current_user_id_or_401, require_menu
 from app.services.session_ctx import session_json
-from app.services.proxy import get_api_python, post_api_python, get_report_api, stream_report_api
+from app.services.proxy import get_api_python, post_api_python, get_report_api, stream_report_export
 from app.services.session_ctx import branch_scope
 from app.modules.distribution.scope import scoped_path
 from app.shared.response import err
@@ -17,7 +17,6 @@ _INCOMING_MENU = "generalaffair.document.incoming"
 _OUTGOING_MENU = "generalaffair.document.outgoing"
 _REPORT_INCOMING_MENU = "generalaffair.report.incoming-document"
 _REPORT_OUTGOING_MENU = "generalaffair.report.outgoing-document"
-_XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
 
 def _resolve_branch(request: Request, branch: str | None) -> tuple[str | None, JSONResponse | None]:
@@ -339,8 +338,9 @@ async def export_incoming_documents(
     }
     if id_jenis_dokumen:
         params["id_jenis_dokumen"] = id_jenis_dokumen
-    return await stream_report_api(
-        "/api/generalaffair/report/incoming-document/export.xlsx", params=params
+    return await stream_report_export(
+        "/api/generalaffair/report/incoming-document/export.xlsx", params=params,
+        default_disposition='attachment; filename="laporan-dokumen-masuk.xlsx"',
     )
 
 
@@ -396,6 +396,7 @@ async def export_outgoing_documents(
     }
     if id_jenis_dokumen:
         params["id_jenis_dokumen"] = id_jenis_dokumen
-    return await stream_report_api(
-        "/api/generalaffair/report/outgoing-document/export.xlsx", params=params
+    return await stream_report_export(
+        "/api/generalaffair/report/outgoing-document/export.xlsx", params=params,
+        default_disposition='attachment; filename="laporan-dokumen-keluar.xlsx"',
     )

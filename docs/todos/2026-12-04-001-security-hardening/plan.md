@@ -117,14 +117,25 @@ Scope: `apps_zakat/api-python/app/modules/finance/monitoring/authorization/`, `.
 
 ## Fase 4 — Upload & beban server · S5, S6
 
-- [ ] **S5** Batas ukuran upload (usul 10 MB, konfigurasi env) di BFF sebelum `file.read()`: baca bertahap,
+- [x] **S5** Batas ukuran upload (usul 10 MB, konfigurasi env) di BFF sebelum `file.read()`: baca bertahap,
       tolak 413 bila melebihi. Validasi ekstensi/MIME (`.xlsx`, `.xls`, `.csv` sesuai endpoint).
       Terapkan di zakat & wakaf.
+      → `services/upload.py:read_upload` (zakat + wakaf), env `UPLOAD_MAX_BYTES` (default 10 MB);
+      413 `PAYLOAD_TOO_LARGE`, 415 `UNSUPPORTED_MEDIA_TYPE` (ekstensi/MIME/signature), 422 file kosong.
+      5 endpoint zakat (`finance/upload.py` ×4, `finance/budget.py` import); wakaf belum punya endpoint upload.
 - [ ] **S6** Bungkus pembuatan/parse workbook dengan `await asyncio.to_thread(...)` di report-api
       (`reports/service.py`, `distribution/service.py`) dan parse upload api-python (`hc_zis/parse.py`,
       `_shared/parse.py`, `zis_multi_bank/parse.py`).
       *Selesai bila*: dua export 50 ribu baris bersamaan tidak menghambat `/health`.
-- [ ] BFF: stream response xlsx (`StreamingResponse`) alih-alih memuat penuh ke memori.
+      → report-api zakat + wakaf: 33 `build_*_xlsx` di router lewat `asyncio.to_thread` ✔
+        (`tests/test_export_offload.py`: 2 export bersamaan, `/health` & loop gap < ½ durasi build sinkron).
+      → api-python: wrapper `parse_file_async` / `parse_hc_zis_file_async` / `parse_excel_bytes_async` ✔;
+        **sisa**: 3 `upload/*/service.py` masih memanggil versi sinkron — perlu ganti 1 baris masing-masing
+        (di luar scope Fase 4, lihat laporan).
+- [x] BFF: stream response xlsx (`StreamingResponse`) alih-alih memuat penuh ke memori.
+      → `proxy.stream_report_export` dipakai 32 export report-api (zakat finance/distribution/generalaffair,
+      wakaf finance). Export dari api-python (`stream_api_python`) belum di-stream.
+- [x] BFF: `params=` di `post_api_python` (+ `post_multipart_api_python` wakaf) — backward compatible.
 
 ## Fase 5 — Autentikasi antar-service & error handling · S7, S8, S9
 
