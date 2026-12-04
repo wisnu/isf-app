@@ -52,6 +52,19 @@ export const financeRoutes: RouteRecordRaw[] = [
     component: () => import('./views/master/budget-owner/BudgetOwnerView.vue'),
     meta: { title: 'Pemilik Anggaran', menu_key: 'finance.parameter.budget_owner' as MenuKey, domain: 'finance' },
   },
+  // ── Monitoring (otorisasi maker-checker) ──────────────────────────────────
+  {
+    path: '/finance/monitoring/authorization',
+    name: 'finance-monitoring-authorization',
+    component: () => import('./views/monitoring/AuthorizationView.vue'),
+    meta: { title: 'Otorisasi', menu_key: 'finance.monitoring.authorization' as MenuKey, domain: 'finance' },
+  },
+  {
+    path: '/finance/monitoring/history',
+    name: 'finance-monitoring-history',
+    component: () => import('./views/monitoring/SubmissionHistoryView.vue'),
+    meta: { title: 'Riwayat Submission', menu_key: 'finance.monitoring.history' as MenuKey, domain: 'finance' },
+  },
   // ── Reports ───────────────────────────────────────────────────────────────
   {
     path: '/finance/reports/daily-journal',

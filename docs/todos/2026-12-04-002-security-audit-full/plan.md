@@ -85,7 +85,7 @@
 - [x] L-h FE: validasi `route.query.redirect` (string, awalan `/`, bukan `//`).
 - [x] L-j Wakaf FE `ReportCashDailyView.vue` memanggil `/api/report/*` sedangkan BFF `/api/finance/report/*` (path mismatch lama).
 - [x] L-l Wakaf api-python `JSONResponse(503, content=...)` argumen posisional terbalik (bug lama).
-- [ ] L-m **Keputusan user 2026-12-04**: tambah maker-checker penuh untuk budget owner wakaf (port otorisasi ke wakaf). Fitur baru → `/nuwis-build`.
+- [x] L-m **Keputusan user 2026-12-04**: maker-checker penuh budget owner wakaf — selesai di branch `feat/wakaf-maker-checker` (todo `2026-12-04-004-wakaf-budget-owner-maker-checker`, ADR-0001). Migrasi/seed wakaf + deploy belum.
 - [x] L-n Performa: `dwh.v_report_realization_regular` ~30–38 dtk (dengan/tanpa filter cabang) → BFF `ReadTimeout`. Masalah lama, bukan akibat M2; perlu index/materialized view.
 - [x] L-i Transisi submission tidak atomik (`authorization/repo.py update_payload/delete/submit`).
 

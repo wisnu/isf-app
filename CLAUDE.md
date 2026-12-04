@@ -365,6 +365,16 @@ Jika dispatcher gagal → status kembali ke `PENDING` + `dispatch_error` terisi.
 - `dispatch_error VARCHAR(500)` — pesan error jika dispatcher gagal
 - `result_entity_id` — ID entitas yang dibuat setelah AUTHORIZED
 
+### Portal Wakaf (sejak 2026-12-04, ADR `docs/adr/0001-otorisasi-wakaf-port-generik.md`)
+
+- api-python wakaf `finance/monitoring/authorization/`: **core generik** (tanpa import modul entity) +
+  `registry.py` (`register_defaults()`: dispatcher, validator, submit guard per entity). Entity aktif: `budget_owner`.
+- Pemilik Anggaran wakaf **hanya** lewat `save-and-submit` (jalur tulis langsung dihapus). RBAC submit = sub-key
+  `finance.parameter.budget_owner.{create,edit,delete}`; approve = `finance.monitoring.authorization` aksi `edit`.
+- Entity wakaf baru: daftarkan di `registry.py` + `_ENTITY_MENU` BFF wakaf (`modules/finance/monitoring.py`) +
+  seed `otorisasi.entity_config` (mziss_wakaf) + renderer `components/authorization/payload/`.
+- Migrasi wakaf: `otorisasi/001–006` + `008` (lewati 007); lihat `infra/db/migrations/otorisasi/README.md`.
+
 ### Dua Jalur Submit
 
 | Jalur | Endpoint | Kapan | Hasil |
