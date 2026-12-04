@@ -1,12 +1,14 @@
 <script setup lang="ts">
-import { onMounted, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { Info } from 'lucide-vue-next'
+import { computed, onMounted, shallowRef, watch } from 'vue'
 
-import AsnafDonut from '@/modules/finance/components/widgets/AsnafDonut.vue'
-import BudgetProgress from '@/modules/finance/components/widgets/BudgetProgress.vue'
-import KpiCard from '@/modules/finance/components/widgets/KpiCard.vue'
-import TrendChart from '@/modules/finance/components/widgets/TrendChart.vue'
+import AsnafDonut from '@/modules/finance/components/widgets/AsnafDonutWidget.vue'
+import BudgetProgress from '@/modules/finance/components/widgets/BudgetProgressWidget.vue'
+import KpiCard from '@/modules/finance/components/widgets/KpiCardWidget.vue'
+import TrendChart from '@/modules/finance/components/widgets/TrendChartWidget.vue'
 import PeriodFilter from '@/shared/components/PeriodFilter.vue'
+import DashboardBranchFilter from '@/modules/finance/components/widgets/DashboardBranchFilter.vue'
+import { useDashboardBranch } from '@/modules/finance/composables/useDashboardBranch'
 import { api } from '@/shared/api/client'
 import { useFetch } from '@/shared/composables/useFetch'
 import { useAuthStore } from '@/app/stores/auth.store'
@@ -19,15 +21,15 @@ interface KpiCardData {
 
 interface TrendPoint {
   label: string
-  penerimaan: number
-  penyaluran: number
+  collection: number
+  distribution: number
 }
 
 interface AnggaranItem {
   owner_id: number
   owner_name: string
-  anggaran: number
-  realisasi: number
+  budget: number
+  realization: number
   pct: number
 }
 
@@ -37,124 +39,151 @@ interface AsnafItem {
 }
 
 const auth = useAuthStore()
-const route = useRoute()
 
-const bulan = ref(new Date().getMonth() + 1)
-const tahun = ref(new Date().getFullYear())
+const bulan = shallowRef(new Date().getMonth() + 1)
+const tahun = shallowRef(new Date().getFullYear())
+const { branch, branchQuery } = useDashboardBranch()
 
-const kpisQ = useFetch<{ period: string; kpis: Record<string, KpiCardData> }>(
-  () => api.get(`/api/dashboard/keuangan/kpis?bulan=${bulan.value}&tahun=${tahun.value}`),
+// Per-chart fetchers — masing-masing independen. Kegagalan/lambatnya satu
+// widget tidak menggagalkan widget lain.
+const kpisQ = useFetch<{ period: string; branch?: string; kpis: Record<string, KpiCardData> }>(
+  () => api.get(`/api/finance/dashboard/finance/kpis?month=${bulan.value}&year=${tahun.value}${branchQuery()}`),
 )
 const trendQ = useFetch<{ trend: TrendPoint[] }>(
-  () => api.get(`/api/dashboard/keuangan/trend?bulan=${bulan.value}&tahun=${tahun.value}`),
+  () => api.get(`/api/finance/dashboard/finance/trend?month=${bulan.value}&year=${tahun.value}${branchQuery()}`),
 )
 const asnafQ = useFetch<{ asnaf: AsnafItem[] }>(
-  () => api.get(`/api/dashboard/keuangan/asnaf?bulan=${bulan.value}&tahun=${tahun.value}`),
+  () => api.get(`/api/finance/dashboard/finance/asnaf?month=${bulan.value}&year=${tahun.value}${branchQuery()}`),
 )
-const anggaranQ = useFetch<{ anggaran: AnggaranItem[] }>(
-  () => api.get(`/api/dashboard/keuangan/anggaran?tahun=${tahun.value}`),
+const budgetQ = useFetch<{ budget: AnggaranItem[] }>(
+  () => api.get(`/api/finance/dashboard/finance/budget?year=${tahun.value}${branchQuery()}`),
+)
+
+const isPeriodEmpty = computed(
+  () =>
+    !kpisQ.loading.value &&
+    !kpisQ.error.value &&
+    !!kpisQ.data.value &&
+    (kpisQ.data.value.kpis?.collection?.total ?? 0) === 0 &&
+    (kpisQ.data.value.kpis?.distribution?.total ?? 0) === 0,
 )
 
 function loadAll() {
   void kpisQ.load()
   void trendQ.load()
   void asnafQ.load()
-  void anggaranQ.load()
+  void budgetQ.load()
 }
 
-onMounted(() => {
-  const denied = route.query.denied
-  if (denied) {
-    console.warn(`[auth] Akses ke '${denied}' tidak diizinkan.`)
-  }
-  loadAll()
-})
-watch([bulan, tahun], loadAll)
+onMounted(loadAll)
+watch([bulan, tahun, branch], loadAll)
 </script>
 
 <template>
+  <!-- Wakaf: user tanpa menu aktif → pesan konfigurasi akses (dipertahankan dari versi lama) -->
   <div v-if="auth.user && auth.menus.length === 0" class="p-6 text-center">
     <h2 class="text-xl font-semibold mb-2">Akses belum dikonfigurasi</h2>
     <p class="text-muted">
       Akun Anda belum punya menu yang aktif. Hubungi administrator untuk request akses.
     </p>
   </div>
-  <div v-else>
-    <div class="space-y-6">
-      <!-- Header + Period Filter -->
-      <div class="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 class="text-2xl font-bold tracking-tight">Dashboard</h1>
-          <p v-if="kpisQ.data.value" class="text-sm text-muted">
-            Periode {{ kpisQ.data.value.period }}
-          </p>
-        </div>
+  <div v-else class="space-y-6">
+    <!-- Header + Period Filter -->
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h1 class="text-2xl font-bold tracking-tight">Dashboard</h1>
+        <p class="text-sm text-muted">
+          {{
+            kpisQ.data.value?.period
+              ? `Periode ${kpisQ.data.value.period}`
+              : `Periode ${tahun}-${String(bulan).padStart(2, '0')}`
+          }}
+          <template v-if="kpisQ.data.value?.branch"> · Cabang {{ kpisQ.data.value.branch }}</template>
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-4">
+        <DashboardBranchFilter v-model="branch" />
         <PeriodFilter v-model:bulan="bulan" v-model:tahun="tahun" />
       </div>
+    </div>
 
-      <!-- KPI row: 4 cards -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <KpiCard
-          label="Penerimaan"
-          :amount="kpisQ.data.value?.kpis?.penerimaan?.total ?? 0"
-          :delta-pct="kpisQ.data.value?.kpis?.penerimaan?.delta_pct ?? 0"
-          :loading="kpisQ.loading.value"
-          :error="!!kpisQ.error.value"
-          :error-message="kpisQ.error.value ?? undefined"
-        />
-        <KpiCard
-          label="Penyaluran"
-          :amount="kpisQ.data.value?.kpis?.penyaluran?.total ?? 0"
-          :delta-pct="kpisQ.data.value?.kpis?.penyaluran?.delta_pct ?? 0"
-          :loading="kpisQ.loading.value"
-          :error="!!kpisQ.error.value"
-          :error-message="kpisQ.error.value ?? undefined"
-        />
-        <KpiCard
-          label="Saldo Kas/Bank"
-          :amount="kpisQ.data.value?.kpis?.saldo?.total ?? 0"
-          :delta-pct="0"
-          :loading="kpisQ.loading.value"
-          :error="!!kpisQ.error.value"
-          :error-message="kpisQ.error.value ?? undefined"
-        />
-        <KpiCard
-          label="Pending Otorisasi"
-          :amount="kpisQ.data.value?.kpis?.otorisasi_pending?.total ?? 0"
-          :delta-pct="0"
-          format="count"
-          :loading="kpisQ.loading.value"
-          :error="!!kpisQ.error.value"
-          :error-message="kpisQ.error.value ?? undefined"
-        />
-      </div>
+    <!-- Info Banner saat periode dipilih belum memiliki transaksi -->
+    <div
+      v-if="isPeriodEmpty"
+      class="flex items-start gap-2.5 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-xs text-blue-800"
+    >
+      <Info class="w-4 h-4 mt-0.5 shrink-0 text-blue-600" />
+      <span>
+        Belum ada transaksi penerimaan maupun penyaluran pada periode
+        <strong>{{ kpisQ.data.value?.period ?? `${tahun}-${String(bulan).padStart(2, '0')}` }}</strong>.
+        Silakan pilih bulan atau tahun lain di kanan atas untuk melihat data historis.
+      </span>
+    </div>
 
-      <!-- Trend chart full width -->
-      <TrendChart
-        :labels="trendQ.data.value?.trend?.map((t) => t.label) ?? []"
-        :penerimaan="trendQ.data.value?.trend?.map((t) => t.penerimaan) ?? []"
-        :penyaluran="trendQ.data.value?.trend?.map((t) => t.penyaluran) ?? []"
-        :loading="trendQ.loading.value"
-        :error="!!trendQ.error.value"
-        :error-message="trendQ.error.value ?? undefined"
+    <!-- KPI row: 4 cards (1 fetch untuk 4 card) -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <KpiCard
+        label="Penerimaan"
+        :amount="kpisQ.data.value?.kpis?.collection?.total ?? 0"
+        :delta-pct="kpisQ.data.value?.kpis?.collection?.delta_pct ?? null"
+        :loading="kpisQ.loading.value"
+        :error="!!kpisQ.error.value"
+        :error-message="kpisQ.error.value ?? undefined"
       />
+      <KpiCard
+        label="Penyaluran"
+        :amount="kpisQ.data.value?.kpis?.distribution?.total ?? 0"
+        :delta-pct="kpisQ.data.value?.kpis?.distribution?.delta_pct ?? null"
+        :loading="kpisQ.loading.value"
+        :error="!!kpisQ.error.value"
+        :error-message="kpisQ.error.value ?? undefined"
+      />
+      <KpiCard
+        label="Saldo Kas/Bank"
+        :amount="kpisQ.data.value?.kpis?.balance?.total ?? 0"
+        :show-delta="false"
+        subtitle="Total saldo rekening aktif cabang"
+        :loading="kpisQ.loading.value"
+        :error="!!kpisQ.error.value"
+        :error-message="kpisQ.error.value ?? undefined"
+      />
+      <KpiCard
+        label="Pending Otorisasi"
+        :amount="kpisQ.data.value?.kpis?.authorization_pending?.total ?? 0"
+        :show-delta="false"
+        subtitle="Menunggu persetujuan"
+        format="count"
+        :loading="kpisQ.loading.value"
+        :error="!!kpisQ.error.value"
+        :error-message="kpisQ.error.value ?? undefined"
+      />
+    </div>
 
-      <!-- Bottom row: Asnaf donut + Budget progress -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <AsnafDonut
-          :items="(asnafQ.data.value?.asnaf ?? []).map((a) => ({ label: a.label, value: a.count }))"
-          value-format="count"
-          :loading="asnafQ.loading.value"
-          :error="!!asnafQ.error.value"
-          :error-message="asnafQ.error.value ?? undefined"
-        />
-        <BudgetProgress
-          :items="anggaranQ.data.value?.anggaran ?? []"
-          :loading="anggaranQ.loading.value"
-          :error="!!anggaranQ.error.value"
-          :error-message="anggaranQ.error.value ?? undefined"
-        />
-      </div>
+    <!-- Trend chart full width -->
+    <TrendChart
+      :labels="trendQ.data.value?.trend?.map((t) => t.label) ?? []"
+      :collection="trendQ.data.value?.trend?.map((t) => t.collection) ?? []"
+      :distribution="trendQ.data.value?.trend?.map((t) => t.distribution) ?? []"
+      :loading="trendQ.loading.value"
+      :error="!!trendQ.error.value"
+      :error-message="trendQ.error.value ?? undefined"
+    />
+
+    <!-- Bottom row: Asnaf donut + Budget progress -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <AsnafDonut
+        :items="(asnafQ.data.value?.asnaf ?? []).map((a) => ({ label: a.label, value: a.count }))"
+        value-format="count"
+        :loading="asnafQ.loading.value"
+        :error="!!asnafQ.error.value"
+        :error-message="asnafQ.error.value ?? undefined"
+      />
+      <BudgetProgress
+        :items="budgetQ.data.value?.budget ?? []"
+        :loading="budgetQ.loading.value"
+        :error="!!budgetQ.error.value"
+        :error-message="budgetQ.error.value ?? undefined"
+      />
     </div>
   </div>
 </template>

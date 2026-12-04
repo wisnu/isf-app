@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { AlertTriangle, Loader2 } from 'lucide-vue-next'
+import { AlertTriangle, Inbox, Loader2 } from 'lucide-vue-next'
 import Card from '@/shared/components/Card.vue'
 import CardContent from '@/shared/components/CardContent.vue'
 import CardHeader from '@/shared/components/CardHeader.vue'
@@ -8,8 +8,8 @@ import CardTitle from '@/shared/components/CardTitle.vue'
 interface AnggaranItem {
   owner_id: number
   owner_name: string
-  anggaran: number
-  realisasi: number
+  budget: number
+  realization: number
   pct: number
 }
 
@@ -46,15 +46,19 @@ function displayPct(pct: number): string {
     <CardContent class="p-5 pt-0">
       <div v-if="loading" class="flex items-center justify-center gap-2 text-muted text-sm py-8">
         <Loader2 class="w-4 h-4 animate-spin" />
-        Memuat anggaran...
+        Memuat budget...
       </div>
       <div v-else-if="error" class="flex flex-col items-center gap-1 text-destructive text-sm py-8 text-center px-4">
         <AlertTriangle class="w-5 h-5 mb-1" />
-        <span class="font-medium">Gagal memuat anggaran</span>
+        <span class="font-medium">Gagal memuat budget</span>
         <span v-if="errorMessage" class="text-xs text-muted">{{ errorMessage }}</span>
       </div>
-      <div v-else-if="items.length === 0" class="text-sm text-muted text-center py-8 italic">
-        Tidak ada data anggaran periode ini.
+      <div v-else-if="items.length === 0" class="flex flex-col items-center justify-center gap-1.5 text-center py-8 px-4">
+        <Inbox class="w-6 h-6 text-muted/70 mb-1" />
+        <p class="text-sm font-medium text-foreground">Belum ada data realisasi anggaran</p>
+        <p class="text-xs text-muted max-w-xs">
+          Tidak ada data anggaran tercatat pada tahun yang dipilih.
+        </p>
       </div>
       <div v-else class="space-y-3">
         <div v-for="item in items" :key="item.owner_id">

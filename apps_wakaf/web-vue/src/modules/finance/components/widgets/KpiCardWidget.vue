@@ -9,13 +9,15 @@ const props = withDefaults(
   defineProps<{
     label: string
     amount: number
-    deltaPct: number
+    deltaPct?: number | null
+    showDelta?: boolean
+    subtitle?: string
     format?: 'currency' | 'count'
     loading?: boolean
     error?: boolean
     errorMessage?: string
   }>(),
-  { loading: false, error: false },
+  { loading: false, error: false, deltaPct: null, showDelta: true },
 )
 
 const formatted = computed(() => {
@@ -29,7 +31,8 @@ const formatted = computed(() => {
   }).format(props.amount)
 })
 
-const positive = computed(() => props.deltaPct >= 0)
+const hasDelta = computed(() => props.showDelta && props.deltaPct !== null && props.deltaPct !== undefined)
+const positive = computed(() => (props.deltaPct ?? 0) >= 0)
 </script>
 
 <template>
@@ -56,16 +59,22 @@ const positive = computed(() => props.deltaPct >= 0)
       </template>
       <template v-else>
         <div class="text-2xl sm:text-3xl font-bold tabular-nums">{{ formatted }}</div>
-        <div class="flex items-center gap-1 text-xs">
+        <div v-if="hasDelta" class="flex items-center gap-1 text-xs">
           <TrendingUp v-if="positive" class="w-3.5 h-3.5 text-positive" />
           <TrendingDown v-else class="w-3.5 h-3.5 text-destructive" />
           <span
             class="tabular-nums"
             :class="positive ? 'text-positive' : 'text-destructive'"
           >
-            {{ positive ? '+' : '' }}{{ deltaPct.toFixed(1) }}%
+            {{ positive ? '+' : '' }}{{ (deltaPct ?? 0).toFixed(1) }}%
           </span>
           <span class="text-muted">vs bulan lalu</span>
+        </div>
+        <div v-else-if="showDelta" class="text-xs text-muted">
+          {{ amount === 0 ? 'Belum ada transaksi di periode ini' : 'Belum ada pembanding bulan lalu' }}
+        </div>
+        <div v-else-if="subtitle" class="text-xs text-muted">
+          {{ subtitle }}
         </div>
       </template>
     </CardContent>
