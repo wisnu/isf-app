@@ -262,10 +262,10 @@ Scope: `apps_zakat/api-python/app/modules/finance/monitoring/authorization/`, `.
 
 ## Tindak lanjut putaran 7
 
-- [ ] Seed `infra/db/migrations/seed/seed-menu-appadmin-wakaf.sql` → `isf_auth_wakaf` (dev → prod) + logout/login;
-      grant hanya role `ADM` — konfirmasi apakah `SPVADM` juga.
+- [x] Seed `infra/db/migrations/seed/seed-menu-appadmin-wakaf.sql`: keputusan ADM + SPVADM (termasuk `appadmin.users`);
+      diterapkan ke `isf_auth_wakaf` dev. Prod belum; user perlu logout/login.
 - [ ] Wakaf: halaman BranchesView/RolesView (API sudah siap; route/menu belum ada).
-- [ ] **Bug zakat**: `appadmin/user/service.py` INSERT `limittransaksi` tanpa `id_limit_transaksi` (NOT NULL tanpa
+- [x] **Bug zakat** (diperbaiki, `tests/test_user_service_fixes.py`): `appadmin/user/service.py` INSERT `limittransaksi` tanpa `id_limit_transaksi` (NOT NULL tanpa
       default) → create user & simpan limit baru 500; reset password user seed `usr_…` → FK violation. Backport
       perbaikan dari wakaf.
 - [ ] Submission `penghimpunan`/`penyaluran` PENDING dengan `dispatch_error` NameError (sebelum `14e382e`) di prod →

@@ -132,6 +132,28 @@ async def get_user(user_id: str) -> UserDetail | None:
     )
 
 
+async def _ensure_auth_user(conn, username: str, display_name: str, status: str = "active") -> str:
+    """`isf_auth.users.id` untuk `username` (= id_user enterprise, uppercase).
+
+    Beberapa user seed punya `id` acak (`usr_…`), jadi baris dicari lewat `username`, bukan
+    `id`. Bila belum ada, dibuat dengan id = username + membership tenant default
+    (pola sama dengan portal wakaf)."""
+    auth_id = await conn.fetchval("SELECT id FROM isf_auth.users WHERE username = $1", username)
+    if auth_id is None:
+        auth_id = username
+        await conn.execute(
+            "INSERT INTO isf_auth.users (id, username, display_name, status) "
+            "VALUES ($1, $2, $3, $4)",
+            auth_id, username, display_name, status,
+        )
+    await conn.execute(
+        "INSERT INTO isf_auth.tenant_memberships (user_id, tenant_id, is_default) "
+        "VALUES ($1, $2, $3) ON CONFLICT DO NOTHING",
+        auth_id, DEFAULT_TENANT, True,
+    )
+    return auth_id
+
+
 async def create_user(payload: UserCreateRequest) -> UserDetail:
     user_id = payload.user_id.strip().upper()
 
@@ -174,28 +196,19 @@ async def create_user(payload: UserCreateRequest) -> UserDetail:
             if not existing_limit:
                 await conn.execute(
                     "INSERT INTO enterprise.limittransaksi "
-                    "(id_user, jenis_limit, nilai_limit, nilai_limit_akumulasi, jumlah_item_limit) "
-                    "VALUES ($1, 'O', 0, 0, 0)",
+                    "(id_limit_transaksi, id_user, jenis_limit, nilai_limit, nilai_limit_akumulasi, jumlah_item_limit) "
+                    "VALUES (nextval('enterprise.seq_limittransaksi'), $1, 'O', 0, 0, 0)",
                     user_id,
                 )
 
     isf_pool = get_isf_auth_pool()
     async with isf_pool.acquire() as conn:
         async with conn.transaction():
-            await conn.execute(
-                "INSERT INTO isf_auth.users (id, username, display_name, status) "
-                "VALUES ($1, $2, $3, $4) ON CONFLICT (username) DO NOTHING",
-                user_id, user_id, payload.display_name, "active",
-            )
+            auth_id = await _ensure_auth_user(conn, user_id, payload.display_name)
             await conn.execute(
                 "INSERT INTO isf_auth.user_credentials (user_id, password_hash) "
                 "VALUES ($1, $2) ON CONFLICT (user_id) DO UPDATE SET password_hash = EXCLUDED.password_hash",
-                user_id, payload.password_hash,
-            )
-            await conn.execute(
-                "INSERT INTO isf_auth.tenant_memberships (user_id, tenant_id, is_default) "
-                "VALUES ($1, $2, $3) ON CONFLICT DO NOTHING",
-                user_id, DEFAULT_TENANT, True,
+                auth_id, payload.password_hash,
             )
 
     result = await get_user(user_id)
@@ -213,8 +226,8 @@ async def update_user(user_id: str, payload: UserUpdateRequest) -> UserDetail:
     )
     async with get_isf_auth_pool().acquire() as conn:
         await conn.execute(
-            "UPDATE isf_auth.users SET display_name=$1 WHERE id=$2",
-            payload.display_name, user_id,
+            "UPDATE isf_auth.users SET display_name=$1 WHERE username=$2",
+            payload.display_name, user_id.strip().upper(),
         )
     result = await get_user(user_id)
     assert result is not None
@@ -230,20 +243,26 @@ async def update_user_status(user_id: str, payload: UserStatusRequest) -> UserDe
     )
     isf_status = "active" if payload.status == "active" else "inactive"
     async with get_isf_auth_pool().acquire() as conn:
-        await conn.execute("UPDATE isf_auth.users SET status=$1 WHERE id=$2", isf_status, user_id)
+        await conn.execute(
+            "UPDATE isf_auth.users SET status=$1 WHERE username=$2", isf_status, user_id.strip().upper()
+        )
     result = await get_user(user_id)
     assert result is not None
     return result
 
 
 async def reset_user_password(user_id: str, payload: UserPasswordRequest) -> None:
+    username = user_id.strip().upper()
     async with get_isf_auth_pool().acquire() as conn:
-        await conn.execute(
-            "INSERT INTO isf_auth.user_credentials (user_id, password_hash) "
-            "VALUES ($1, $2) ON CONFLICT (user_id) DO UPDATE SET "
-            "password_hash=EXCLUDED.password_hash, updated_at=NOW()",
-            user_id, payload.password_hash,
-        )
+        async with conn.transaction():
+            # User legacy tanpa baris isf_auth dibuatkan; user seed ber-id `usr_…` dipakai id-nya.
+            auth_id = await _ensure_auth_user(conn, username, username)
+            await conn.execute(
+                "INSERT INTO isf_auth.user_credentials (user_id, password_hash) "
+                "VALUES ($1, $2) ON CONFLICT (user_id) DO UPDATE SET "
+                "password_hash=EXCLUDED.password_hash, updated_at=NOW()",
+                auth_id, payload.password_hash,
+            )
 
 
 async def update_user_roles(user_id: str, payload: UserRolesRequest) -> UserDetail:
@@ -321,8 +340,8 @@ async def update_user_limits(user_id: str, payload: UserLimitsUpdateRequest) -> 
                 if updated == "UPDATE 0":
                     await conn.execute(
                         "INSERT INTO enterprise.limittransaksi "
-                        "(id_user, jenis_limit, nilai_limit, nilai_limit_akumulasi, jumlah_item_limit) "
-                        "VALUES ($1, $2, $3, 0, 0)",
+                        "(id_limit_transaksi, id_user, jenis_limit, nilai_limit, nilai_limit_akumulasi, jumlah_item_limit) "
+                        "VALUES (nextval('enterprise.seq_limittransaksi'), $1, $2, $3, 0, 0)",
                         user_id, jenis, nilai,
                     )
     return await get_user_limits(user_id)
