@@ -241,7 +241,7 @@ Scope: `apps_zakat/api-python/app/modules/finance/monitoring/authorization/`, `.
 - [x] Keputusan: import anggaran all-or-nothing — satu baris error → seluruh file batal (`budget/service.py::import_budgets`,
       respons `rolled_back`; semua baris error tetap dilaporkan).
 - [ ] Import anggaran BFF (multipart → path tidak ada) butuh parser Excel.
-- [ ] Seed `infra/db/migrations/seed/update-menu-route-path-english.sql` → `isf_auth_zakat` (dev lalu prod), user
+- [x] Seed `infra/db/migrations/seed/update-menu-route-path-english.sql` (dev sudah; prod belum) → `isf_auth_zakat` (dev lalu prod), user
       logout + login.
 - [x] Wakaf: port modul appadmin branch/user/role ke api-python wakaf (ditunda dari putaran 6).
       → `apps_wakaf/api-python/app/modules/appadmin/{branch,user,role}` + `app/shared/actor.py` + handler
@@ -259,6 +259,18 @@ Scope: `apps_zakat/api-python/app/modules/finance/monitoring/authorization/`, `.
       `nextval('enterprise.seq_limittransaksi')`. Juga zakat `isf_auth.users` di-update `WHERE id=$user_id`
       (seed ADMIN/FINANCE.A/FINANCE.B punya id `usr_…` → reset password FK violation 500, update display_name/status no-op).
 - [ ] Sisa 227 error vue-tsc zakat (mis. tipe `useToast().add`, variant Button/Alert).
+
+## Tindak lanjut putaran 7
+
+- [ ] Seed `infra/db/migrations/seed/seed-menu-appadmin-wakaf.sql` → `isf_auth_wakaf` (dev → prod) + logout/login;
+      grant hanya role `ADM` — konfirmasi apakah `SPVADM` juga.
+- [ ] Wakaf: halaman BranchesView/RolesView (API sudah siap; route/menu belum ada).
+- [ ] **Bug zakat**: `appadmin/user/service.py` INSERT `limittransaksi` tanpa `id_limit_transaksi` (NOT NULL tanpa
+      default) → create user & simpan limit baru 500; reset password user seed `usr_…` → FK violation. Backport
+      perbaikan dari wakaf.
+- [ ] Submission `penghimpunan`/`penyaluran` PENDING dengan `dispatch_error` NameError (sebelum `14e382e`) di prod →
+      boleh di-approve ulang setelah deploy (dispatcher gagal sebelum menulis).
+- [ ] All-access di form amil: FE belum punya pemilih cabang (lookup/create memakai `primary_branch`).
 
 ## Lanjutan non-keamanan (backlog, dari analysis.md §4)
 
@@ -372,6 +384,9 @@ docker exec isf-zakat-web-vue npx vue-tsc --noEmit
 | 2026-12-04 | Backlog putaran 6 | `1b52387`, `5a6ad08`, `b5719f9`, `8b16b8a` | DB-TX, endpoint finance rusak, FE cleanup, test usang + kode mati + skill docs |
 | 2026-12-04 | Merge putaran 6 ke `dev` | `a4717fd` | **Semua hijau**: api-python zakat 476/0 (14 skip), wakaf 42/0; BFF zakat 401/0, wakaf 139/0; report-api 42 + 40 (1 skip); vue-tsc zakat 227 (dari 245) |
 | 2026-12-04 | Keputusan histori/owner/import | lihat git log | non-SPV hapus/repost hanya cabang utama; delete owner cek `ownerid` (409); import anggaran all-or-nothing. api-python 479/0, BFF zakat 405/0 |
+| 2026-12-04 | Seed route path English | — | `update-menu-route-path-english.sql` diterapkan ke `isf_auth_zakat` dev (verifikasi 0 baris path lama); prod belum |
+| 2026-12-04 | Putaran 7 | `14e382e`, `95de239` | finance: scope inquiry uang muka/piutang + budget revise, hapus 3 route posting langsung, lookup amil branch, fix NameError dispatcher penghimpunan/penyaluran; wakaf: appadmin branch/user/role + List User UI |
+| 2026-12-04 | Merge putaran 7 ke `dev` | `8e18987` | **Semua hijau**: api-python zakat 503/0, wakaf 79/0; BFF zakat 430/0, wakaf 140/0; report-api 42 + 40; vue-tsc zakat 227 |
 | 2026-12-04 | Celah scoping sisa (S1) | branch `fix/scope-gaps` | api-python 274/23/13 skip (+17), BFF zakat 287/11/1 (+14); gagal = baseline |
 | 2026-12-04 | Celah terbuka putaran 5 (S1, S7) | branch `fix/open-gaps` | api-python 358/23/13 skip (+12), BFF zakat 321/11/1 (+15); gagal = baseline |
 | 2026-12-04 | Endpoint finance rusak (FINANCE-FIX) | branch `fix/finance-broken` | api-python 397/23/14 skip (+24), BFF zakat 387/11/1 (+40); gagal = baseline |
