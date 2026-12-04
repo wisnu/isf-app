@@ -4,6 +4,7 @@ import { computed, onMounted, reactive, ref, shallowRef } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import Button from '@/shared/components/Button.vue'
+import Input from '@/shared/components/Input.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
 import SearchSelect from '@/shared/components/SearchSelect.vue'
 import { api, ApiError } from '@/shared/api/client'
@@ -188,39 +189,33 @@ onMounted(async () => {
     <div v-if="dataLoading" class="text-center py-12 text-muted-foreground text-sm">Memuat data...</div>
 
     <template v-else>
-      <div v-if="formError" class="max-w-3xl mx-auto rounded-lg border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/15 px-4 py-3 text-sm text-red-700 dark:text-red-300">
+      <div v-if="formError" class="rounded-lg border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/15 px-4 py-3 text-sm text-red-700 dark:text-red-300">
         {{ formError }}
       </div>
 
-      <div class="max-w-3xl mx-auto space-y-4">
+      <div class="space-y-4">
 
         <!-- Data Lembaga -->
         <div class="rounded-xl border border-border bg-surface">
           <div class="px-5 py-3 border-b border-border">
             <h3 class="text-sm font-semibold">Data Lembaga</h3>
           </div>
-          <div class="px-5 py-4 space-y-4">
-            <div>
+          <div class="px-5 py-4 grid grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            <div class="md:col-span-2 xl:col-span-3">
               <label class="block text-xs font-medium mb-1">Nama Lembaga <span class="text-red-500">*</span></label>
-              <input v-model="form.name" type="text"
-                class="w-full h-9 px-3 text-sm border border-border rounded-md bg-background focus:outline-none focus:ring-2 focus:ring-ring"
-                placeholder="Nama lembaga / organisasi" />
+              <Input v-model="form.name" placeholder="Nama lembaga / organisasi" />
             </div>
-            <div class="grid grid-cols-2 gap-4">
-              <div>
+              <div class="md:col-span-2 xl:col-span-3">
                 <label class="block text-xs font-medium mb-1">Alamat</label>
-                <input v-model="form.address" type="text"
-                  class="w-full h-9 px-3 text-sm border border-border rounded-md bg-background focus:outline-none focus:ring-2 focus:ring-ring" />
+                <Input :model-value="form.address ?? ''" @update:model-value="form.address = $event" />
               </div>
               <div>
                 <label class="block text-xs font-medium mb-1">Kelurahan</label>
-                <input v-model="form.address_kelurahan" type="text"
-                  class="w-full h-9 px-3 text-sm border border-border rounded-md bg-background focus:outline-none focus:ring-2 focus:ring-ring" />
+                <Input :model-value="form.address_kelurahan ?? ''" @update:model-value="form.address_kelurahan = $event" />
               </div>
               <div>
                 <label class="block text-xs font-medium mb-1">Kecamatan</label>
-                <input v-model="form.address_kecamatan" type="text"
-                  class="w-full h-9 px-3 text-sm border border-border rounded-md bg-background focus:outline-none focus:ring-2 focus:ring-ring" />
+                <Input :model-value="form.address_kecamatan ?? ''" @update:model-value="form.address_kecamatan = $event" />
               </div>
               <div>
                 <label class="block text-xs font-medium mb-1">Provinsi</label>
@@ -233,20 +228,16 @@ onMounted(async () => {
               </div>
               <div>
                 <label class="block text-xs font-medium mb-1">Kode Pos</label>
-                <input v-model="form.postal_code" type="text"
-                  class="w-full h-9 px-3 text-sm border border-border rounded-md bg-background focus:outline-none focus:ring-2 focus:ring-ring" />
+                <Input :model-value="form.postal_code ?? ''" @update:model-value="form.postal_code = $event" />
               </div>
               <div>
                 <label class="block text-xs font-medium mb-1">Telepon</label>
-                <input v-model="form.phone_number" type="text"
-                  class="w-full h-9 px-3 text-sm border border-border rounded-md bg-background focus:outline-none focus:ring-2 focus:ring-ring" />
+                <Input :model-value="form.phone_number ?? ''" @update:model-value="form.phone_number = $event" />
               </div>
-              <div class="col-span-2">
+              <div class="md:col-span-2 xl:col-span-3">
                 <label class="block text-xs font-medium mb-1">Referensi</label>
-                <input v-model="form.reference_by" type="text"
-                  class="w-full h-9 px-3 text-sm border border-border rounded-md bg-background focus:outline-none focus:ring-2 focus:ring-ring" />
+                <Input :model-value="form.reference_by ?? ''" @update:model-value="form.reference_by = $event" />
               </div>
-            </div>
           </div>
         </div>
 
@@ -255,21 +246,18 @@ onMounted(async () => {
           <div class="px-5 py-3 border-b border-border">
             <h3 class="text-sm font-semibold">Kontak Person</h3>
           </div>
-          <div class="px-5 py-4 grid grid-cols-3 gap-4">
+          <div class="px-5 py-4 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
             <div>
               <label class="block text-xs font-medium mb-1">Nama Kontak</label>
-              <input v-model="form.cp_name" type="text"
-                class="w-full h-9 px-3 text-sm border border-border rounded-md bg-background focus:outline-none focus:ring-2 focus:ring-ring" />
+              <Input :model-value="form.cp_name ?? ''" @update:model-value="form.cp_name = $event" />
             </div>
             <div>
               <label class="block text-xs font-medium mb-1">Telepon Kontak</label>
-              <input v-model="form.cp_phone_number" type="text"
-                class="w-full h-9 px-3 text-sm border border-border rounded-md bg-background focus:outline-none focus:ring-2 focus:ring-ring" />
+              <Input :model-value="form.cp_phone_number ?? ''" @update:model-value="form.cp_phone_number = $event" />
             </div>
             <div>
               <label class="block text-xs font-medium mb-1">HP Kontak</label>
-              <input v-model="form.cp_mobile_number" type="text"
-                class="w-full h-9 px-3 text-sm border border-border rounded-md bg-background focus:outline-none focus:ring-2 focus:ring-ring" />
+              <Input :model-value="form.cp_mobile_number ?? ''" @update:model-value="form.cp_mobile_number = $event" />
             </div>
           </div>
         </div>
@@ -299,12 +287,10 @@ onMounted(async () => {
                 </tr>
                 <tr v-for="(ba, i) in form.bank_accounts" :key="i" class="border-t border-border">
                   <td class="px-3 py-2">
-                    <input v-model="ba.account_no" type="text"
-                      class="w-full h-7 px-2 text-xs border border-border rounded bg-background focus:outline-none focus:ring-1 focus:ring-ring" />
+                    <Input v-model="ba.account_no" size="sm" class="h-8 px-2 text-xs" />
                   </td>
                   <td class="px-3 py-2">
-                    <input v-model="ba.account_name" type="text"
-                      class="w-full h-7 px-2 text-xs border border-border rounded bg-background focus:outline-none focus:ring-1 focus:ring-ring" />
+                    <Input v-model="ba.account_name" size="sm" class="h-8 px-2 text-xs" />
                   </td>
                   <td class="px-3 py-2">
                     <SearchSelect :model-value="ba.bank_code" :options="bankOptions" all-label="— Pilih bank —"
