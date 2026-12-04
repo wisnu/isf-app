@@ -252,68 +252,49 @@ async def get_budget_transactions(
 
 
 # ---------------------------------------------------------------------------
-# Create (POST /) — dengan otorisasi TRANS038
+# Create (POST /) & Edit (PUT /{budget_id}) — maker-checker otorisasi
+#   create → entity `budget` (TRANS038), edit → entity `budget_update` (TRANS037).
+# api-python memvalidasi lalu membuat submission PENDING; data anggaran ditulis
+# dispatcher setelah disetujui supervisor. Identitas & cabang SELALU dari session.
 # ---------------------------------------------------------------------------
+
+_CREATE_FIELDS = ("owner_id", "period_id", "budget_code", "item_group", "item_name", "amount")
+_EDIT_FIELDS = ("budget_code", "item_group", "item_name", "amount")
 
 
 @router.post("/", status_code=201)
 async def create_budget(
     request: Request,
-    _: str = Depends(require_menu(_MENU_IMPORT)),
+    # Form "Tambah Anggaran" ada di halaman Revisi Anggaran (legacy fBudgetNew = sub-dialog
+    # fBudgetEditList) → menu revise, aksi tambah.
+    _: str = Depends(require_menu(_MENU_REVISI, action="tambah")),
 ):
-    """Buat anggaran baru. Menggunakan otorisasi save-and-submit (TRANS038)."""
-    s = _session(request)
-    body = await session_json(request, identity=("inputer_id",), force_branch=True)
-
-    # Submit via otorisasi save-and-submit
-    params = {"user_id": s["user_id"], "branch_code": resolve_branch(request, body.get("branch_code"))}
-    url = f"{settings.api_python_base_url}/api/finance/monitoring/authorization/save-and-submit/"
+    """Ajukan anggaran baru → submission otorisasi `budget` (PENDING)."""
+    body = await session_json(request, force_branch=True)
+    params = {"user_id": session_user_id(request), "branch_code": body.pop("branch_code")}
+    payload = {k: body.get(k) for k in _CREATE_FIELDS}
+    url = f"{settings.api_python_base_url}/api/finance/budget/submit"
     async with internal_client(timeout=30.0) as client:
-        resp = await client.post(
-            url,
-            json={
-                "entity_type": "budget",
-                "payload": body,
-            },
-            params=params,
-        )
+        resp = await client.post(url, json=payload, params=params)
     return JSONResponse(status_code=resp.status_code, content=resp.json())
-
-
-# ---------------------------------------------------------------------------
-# Update (PUT /{budget_id}) — dengan otorisasi TRANS037
-# ---------------------------------------------------------------------------
 
 
 @router.put("/{budget_id}")
 async def update_budget(
     request: Request,
     budget_id: int,
-    _: str = Depends(require_menu(_MENU_REVISI)),
+    _: str = Depends(require_menu(_MENU_REVISI, action="edit")),
 ):
-    """Edit anggaran. Menggunakan otorisasi save-and-submit (TRANS037)."""
-    s = _session(request)
-    # Update: branch hanya dipaksa untuk single-access (perilaku lama); all-access
-    # tidak memindahkan branch kecuali dikirim eksplisit.
-    body = await session_json(
-        request,
-        identity=("inputer_id",),
-        force_branch=request.session.get("branch_access") != "all",
-    )
+    """Ajukan edit anggaran → submission otorisasi `budget_update` (PENDING).
 
-    # Submit via otorisasi save-and-submit (update existing submission)
-    # PUT ke save-and-submit/{id}: submission cabang lain → 404 (scope_branch).
-    params = {**branch_scope(request), "user_id": s["user_id"]}
-    url = f"{settings.api_python_base_url}/api/finance/monitoring/authorization/save-and-submit/{budget_id}"
+    Budget cabang lain → 404 (api-python memfilter via scope_branch). Cabang submission =
+    cabang budget (ditentukan api-python), bukan dari body."""
+    body = await session_json(request, branch_field=None)
+    payload = {k: body.get(k) for k in _EDIT_FIELDS}
+    params = {**branch_scope(request), "user_id": session_user_id(request)}
+    url = f"{settings.api_python_base_url}/api/finance/budget/{budget_id}/submit-edit"
     async with internal_client(timeout=30.0) as client:
-        resp = await client.put(
-            url,
-            json={
-                "entity_type": "budget",
-                "payload": body,
-            },
-            params=params,
-        )
+        resp = await client.post(url, json=payload, params=params)
     return JSONResponse(status_code=resp.status_code, content=resp.json())
 
 

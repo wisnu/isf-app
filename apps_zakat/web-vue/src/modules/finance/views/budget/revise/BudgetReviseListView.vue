@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Pencil, Plus, Trash2, X } from 'lucide-vue-next'
+import { CheckCircle2, Pencil, Plus, Trash2, X } from 'lucide-vue-next'
 import { onMounted, reactive, ref, shallowRef, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
@@ -34,6 +34,9 @@ interface BudgetList {
 
 interface SelectOption { value: string; label: string }
 
+/** Hasil save-and-submit otorisasi (entity `budget_update`). */
+interface SubmitResponse { submission_id: number; status: string; entity_type?: string }
+
 // ── State ─────────────────────────────────────────────────────────────────────
 
 const router = useRouter()
@@ -58,6 +61,8 @@ const changedItems = ref<Set<number>>(new Set())
 const modalOpen = shallowRef(false)
 const modalMode = shallowRef<'edit' | 'delete'>('edit')
 const selectedItem = ref<BudgetItem | null>(null)
+const saving = shallowRef(false)
+const lastSubmission = ref<(SubmitResponse & { budget_code: string }) | null>(null)
 
 const form = reactive({
   budget_code: '',
@@ -180,23 +185,25 @@ async function submitForm() {
   if (!form.item_name.trim()) { toast.error('Rincian Kebutuhan wajib diisi'); return }
   if (form.amount <= 0) { toast.error('Nilai Anggaran harus lebih dari 0'); return }
 
-  loading.value = true
+  if (!selectedItem.value) return
+
+  saving.value = true
   try {
-    await api.put(`/api/finance/budget/${selectedItem.value?.budget_id}`, {
-      owner_id: Number(selectedOwner.value),
-      period_id: Number(selectedPeriod.value),
-      budget_code: form.budget_code.trim(),
+    // Edit lewat otorisasi (TRANS037): data anggaran baru berubah setelah disetujui supervisor.
+    const budgetCode = form.budget_code.trim()
+    const res = await api.put<SubmitResponse>(`/api/finance/budget/${selectedItem.value.budget_id}`, {
+      budget_code: budgetCode,
       item_group: form.item_group.trim(),
       item_name: form.item_name.trim(),
       amount: form.amount,
     })
-    toast.success('Perubahan anggaran berhasil disimpan. Silahkan diotorisasi.')
+    lastSubmission.value = { ...res, budget_code: budgetCode }
+    toast.success(`Perubahan anggaran diajukan (submission #${res.submission_id}). Silakan diotorisasi.`)
     closeModal()
-    loadBudgets()
   } catch (e) {
-    toast.error(e instanceof ApiError ? e.message : 'Gagal menyimpan anggaran')
+    toast.error(e instanceof ApiError ? e.message : 'Gagal mengajukan perubahan anggaran')
   } finally {
-    loading.value = false
+    saving.value = false
   }
 }
 
@@ -294,6 +301,28 @@ onMounted(loadOwners)
     </Card>
 
     <!-- Toolbar + Table card (hanya muncul setelah muat data) -->
+    <!-- Edit anggaran diajukan → menunggu otorisasi -->
+    <div
+      v-if="lastSubmission"
+      class="flex flex-wrap items-center gap-3 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
+    >
+      <CheckCircle2 class="h-4 w-4 shrink-0 text-emerald-600" />
+      <span class="flex-1">
+        Perubahan anggaran <span class="font-mono font-semibold">{{ lastSubmission.budget_code }}</span>
+        diajukan (submission <span class="font-mono font-semibold">#{{ lastSubmission.submission_id }}</span>,
+        status {{ lastSubmission.status }}). Data berubah setelah disetujui supervisor.
+      </span>
+      <Button size="sm" @click="router.push({ name: 'finance-monitoring-authorization' })">Lihat Otorisasi</Button>
+      <button
+        type="button"
+        class="rounded p-1 text-emerald-700 hover:bg-emerald-100"
+        aria-label="Tutup"
+        @click="lastSubmission = null"
+      >
+        <X class="h-4 w-4" />
+      </button>
+    </div>
+
     <template v-if="rows.length > 0 || loading">
       <div class="rounded-xl border border-border bg-surface overflow-hidden">
         <!-- Toolbar -->
@@ -515,7 +544,9 @@ onMounted(loadOwners)
             >
               Hapus & Submit Otorisasi
             </button>
-            <Button v-else size="sm" @click="submitForm">Ubah Anggaran</Button>
+            <Button v-else size="sm" :disabled="saving" @click="submitForm">
+              {{ saving ? 'Mengajukan...' : 'Ajukan Perubahan' }}
+            </Button>
           </div>
         </div>
       </div>
