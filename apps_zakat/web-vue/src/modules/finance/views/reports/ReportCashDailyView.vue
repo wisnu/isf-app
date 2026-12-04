@@ -97,6 +97,7 @@ async function loadAccounts() {
 function qs(): string {
   const p = new URLSearchParams()
   p.set('account', account.value)
+  p.set('branch', branch.value)
   p.set('begin', begin.value)
   p.set('end', end.value)
   return p.toString()

@@ -10,6 +10,22 @@ from app.shared.response import err
 router = APIRouter(prefix="/api/finance/dashboard", tags=["dashboard"])
 
 
+def _account_scope(request: Request) -> tuple[str | None, JSONResponse | None]:
+    """H5: scope cabang daftar rekening kas/bank dashboard — murni dari session.
+
+    - branch_access='all' → (None, None): semua cabang.
+    - single → (primary_branch, None); tanpa cabang default → 403 BRANCH_DENIED.
+    """
+    if request.session.get("branch_access", "single") == "all":
+        return None, None
+    primary = request.session.get("primary_branch")
+    if not primary:
+        return None, JSONResponse(
+            status_code=403, content=err("BRANCH_DENIED", "User tidak punya cabang default")
+        )
+    return primary, None
+
+
 @router.get("/summary")
 async def summary(
     request: Request,
@@ -51,9 +67,13 @@ async def keuangan(
     _, error_response = await current_user_id_or_401(request)
     if error_response is not None:
         return error_response
-    downstream = await get_report_api(
-        "/api/finance/dashboard/keuangan", params=_period_params(bulan, tahun)
-    )
+    branch, branch_error = _account_scope(request)
+    if branch_error is not None:
+        return branch_error
+    params = _period_params(bulan, tahun)
+    if branch:
+        params["branch"] = branch
+    downstream = await get_report_api("/api/finance/dashboard/keuangan", params=params)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -113,7 +133,13 @@ async def keuangan_rekening(
     _, error_response = await current_user_id_or_401(request)
     if error_response is not None:
         return error_response
-    downstream = await get_report_api("/api/finance/dashboard/keuangan/rekening")
+    branch, branch_error = _account_scope(request)
+    if branch_error is not None:
+        return branch_error
+    downstream = await get_report_api(
+        "/api/finance/dashboard/keuangan/rekening",
+        params={"branch": branch} if branch else None,
+    )
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 

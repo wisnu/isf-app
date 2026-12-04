@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, datetime, timezone
 from fastapi import HTTPException
 
 from app.modules.fundraising.donation_confirm_schema import (
@@ -8,6 +8,7 @@ from app.modules.fundraising.donation_confirm_schema import (
     DonationTransactionRow,
     Pagination,
 )
+from app.shared.actor import require_actor
 from app.shared.db import fetch_all, fetch_one, get_pool
 
 
@@ -167,45 +168,71 @@ async def delete_transaction(
     user_branch_code: str | None = None,
     user_branch_access: str | None = None,
     user_roles: list[str] | None = None,
+    scope_branch: str | None = None,
+    user_id: str | None = None,
 ) -> None:
     """
-    Cascade delete transaction (transaction, transactionitem, accounttransactionitem).
+    Hapus transaksi DONASI yang belum terkonfirmasi (cascade transaction,
+    transactionitem, accounttransactionitem) + catat transhistoryofchanges.
 
-    Validasi:
-    - Cross-branch: jika user_branch_access != 'all', cek branch_code
-    - Auth: jika auth_status == 'T' dan 'SPVFUND' not in user_roles → 403
+    Semua dalam SATU transaksi dengan `SELECT ... FOR UPDATE`:
+    - Diskriminator sama dengan list: transactioncode IN (SD001, SD002) dan ada item
+      mutationtype='C'. Bukan donasi → 404.
+    - Cabang: `scope_branch` (BFF) atau, bila user bukan all-access, `user_branch_code`.
+      User non-all tanpa cabang → 403 (tidak dilewati diam-diam). Di luar cabang → 404.
+    - authstatus='A' atau isposted='T' → 409 (jurnal & saldo tidak dibalik di sini;
+      pembatalan lewat Histori Transaksi).
+    - authstatus='T' butuh role SPVFUND.
     """
-    if user_roles is None:
-        user_roles = []
+    actor = require_actor(user_id, "user_id")
+    roles = user_roles or []
 
-    # Fetch transaction
-    row = await fetch_one(
-        """
-        SELECT t.transactionid, t.branchcode, t.authstatus
-        FROM transaction.transaction t
-        WHERE t.transactionid = $1
-        """,
-        transaction_id,
-    )
-    if not row:
-        raise HTTPException(status_code=404, detail="Transaksi tidak ditemukan")
+    branch_filter = (scope_branch or "").strip() or None
+    if branch_filter is None and user_branch_access != "all":
+        branch_filter = (user_branch_code or "").strip() or None
+        if branch_filter is None:
+            raise HTTPException(status_code=403, detail="Cabang pengguna tidak diketahui")
 
-    trans_branch = row["branchcode"]
-    auth_status = row["authstatus"]
-
-    # Cross-branch validation
-    if user_branch_access != "all" and user_branch_code:
-        if trans_branch != user_branch_code:
-            raise HTTPException(status_code=403, detail="Anda tidak memiliki akses ke cabang transaksi ini")
-
-    # Auth validation
-    if auth_status == "T" and "SPVFUND" not in user_roles:
-        raise HTTPException(status_code=403, detail="Hanya supervisor fund yang dapat menghapus transaksi otorisasi")
-
-    # Delete cascade
     async with get_pool().acquire() as conn:
         async with conn.transaction():
-            # Delete accounttransactionitem & transactionitem
+            params: list = [transaction_id]
+            branch_sql = ""
+            if branch_filter:
+                params.append(branch_filter)
+                branch_sql = "AND TRIM(t.branchcode) = $2"
+            row = await conn.fetchrow(
+                f"""
+                SELECT t.transactionid, t.transactionno, t.branchcode,
+                       t.authstatus, t.isposted
+                FROM transaction.transaction t
+                WHERE t.transactionid = $1
+                  AND t.transactioncode IN ('SD001', 'SD002')
+                  AND EXISTS (
+                      SELECT 1 FROM transaction.transactionitem d2
+                      WHERE d2.transactionid = t.transactionid
+                        AND d2.mutationtype = 'C'
+                  )
+                  {branch_sql}
+                FOR UPDATE OF t
+                """,
+                *params,
+            )
+            if not row:
+                raise HTTPException(status_code=404, detail="Transaksi tidak ditemukan")
+
+            auth_status = row["authstatus"] or "F"
+            if auth_status == "A" or (row["isposted"] or "F") == "T":
+                raise HTTPException(
+                    status_code=409,
+                    detail="Transaksi sudah diotorisasi/diposting, gunakan menu Histori "
+                    "Transaksi untuk pembatalan",
+                )
+            if auth_status == "T" and "SPVFUND" not in roles:
+                raise HTTPException(
+                    status_code=403,
+                    detail="Hanya supervisor fund yang dapat menghapus transaksi otorisasi",
+                )
+
             await conn.execute(
                 """
                 DELETE FROM transaction.accounttransactionitem
@@ -220,10 +247,19 @@ async def delete_transaction(
                 "DELETE FROM transaction.transactionitem WHERE transactionid = $1",
                 transaction_id,
             )
-            # Delete transaction
             await conn.execute(
                 "DELETE FROM transaction.transaction WHERE transactionid = $1",
                 transaction_id,
+            )
+            hist_id = await conn.fetchval(
+                "SELECT nextval('transaction.seq_transhistoryofchanges')"
+            )
+            await conn.execute(
+                """INSERT INTO transaction.transhistoryofchanges
+                   (historyid, transactionid, transactionno, userid, processtime, changetype)
+                   VALUES ($1,$2,$3,$4,$5,'D')""",
+                hist_id, transaction_id, row["transactionno"],
+                actor.upper(), datetime.now(timezone.utc),
             )
 
 

@@ -42,8 +42,9 @@ def summary(tenant_id: str):
 async def keuangan(
     bulan: int = _date.today().month,
     tahun: int = _date.today().year,
+    branch: str | None = None,
 ):
-    data = await get_keuangan(bulan, tahun)
+    data = await get_keuangan(bulan, tahun, branch)
     if data is None:
         return JSONResponse(
             status_code=503,
@@ -101,8 +102,8 @@ async def keuangan_anggaran(
 
 
 @router.get("/keuangan/rekening")
-async def keuangan_rekening():
-    data = await get_keuangan_rekening()
+async def keuangan_rekening(branch: str | None = None):
+    data = await get_keuangan_rekening(branch)
     if data is None:
         return JSONResponse(status_code=503, content=_DB_UNAVAILABLE)
     return ok(data)

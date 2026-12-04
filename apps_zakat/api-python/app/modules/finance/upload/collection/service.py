@@ -44,8 +44,9 @@ async def list_batches(
     begin: str | None = None,
     end: str | None = None,
     status: str | None = None,
+    scope_branch: str | None = None,
 ) -> list[BatchSummary]:
-    rows = await repo.list_batches(begin, end, status)
+    rows = await repo.list_batches(begin, end, status, scope_branch=scope_branch)
     return [
         BatchSummary(
             batch_id=r['batchid'],

@@ -227,3 +227,17 @@ def export_xlsx(rows: list[dict]) -> bytes:
 - [ ] `inputer_id` diambil dari session, bukan dari payload
 - [ ] `branch_id` dari `_resolve_branch()` atau session, bukan hardcoded
 - [ ] `async with db.transaction():` untuk semua INSERT/UPDATE multi-step
+
+---
+
+## Ketentuan Keamanan (wajib — hasil audit `/nuwis-security --full` 2026-12-04)
+
+Rujukan lengkap: `.claude/skills/nuwis-skill-security-review.md` (checklist A1–F11). Ringkasan untuk peran ini:
+
+- SQL hanya parameter `$n`; f-string hanya untuk konstanta/whitelist (B1/B2).
+- Endpoint by-id **dan list** menerima `scope_branch: ScopeBranch` + `add_branch_filter` (B3/A11). report-api: laporan & export menerima `branch` dan memfilter `branch_code`; identifier (no. rekening dsb.) divalidasi milik cabang.
+- Jalur tulis memakai `require_actor(...)`; dilarang fallback `'system'`/`'SYSTEM'`/`getattr(request.state, ..., default)` (B5).
+- Transaksi keuangan / master sensitif lewat otorisasi `save-and-submit` (B6). Extractor nominal limit = nominal yang benar-benar diposting dispatcher; validasi konsistensi field client di server, abaikan `is_valid`/`total` dari client (B12).
+- Semua jalur approve (termasuk batch/jalur khusus) menolak maker = checker dan mempertahankan `inputer` asli (B13).
+- Hapus/batal: diskriminator modul + tolak data terotorisasi/terposting + `FOR UPDATE` (B14). Tulis multi-statement dalam `conn.transaction()`; transisi status atomik (B15).
+- Export xlsx: semua nilai teks lewat `safe_cell()` (B16). Error/`dispatch_error`: `safe_error(e)` / `type(exc).__name__`, bukan `str(exc)` (B4/F5).

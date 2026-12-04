@@ -178,3 +178,17 @@ class TestCreate{Resource}:
 - [ ] Pytest test cover: pagination offset, inputer_id injection, transaction usage
 - [ ] Port default: 7000 (zakat) atau 7001 (wakaf)
 - [ ] User default dari env var, bukan hardcoded
+
+---
+
+## Ketentuan Keamanan (wajib — hasil audit `/nuwis-security --full` 2026-12-04)
+
+Rujukan lengkap: `.claude/skills/nuwis-skill-security-review.md` (checklist A1–F11). Ringkasan untuk peran ini:
+
+- Setiap fitur wajib punya test negatif keamanan:
+  - user `branch_access='single'` meminta cabang / identifier cabang lain → 403/404 (by-id, list, laporan, export)
+  - maker meng-approve submission/batch sendiri → 403
+  - nominal limit: payload dengan `amount` tidak konsisten dengan field yang diposting → ditolak / tidak auto-AUTHORIZED
+  - endpoint tanpa menu → 403 `MENU_DENIED`; api-python/report-api tanpa `X-Internal-Token` (mode production) → 401
+  - export xlsx: nilai berawalan `=` tersimpan sebagai teks
+- Script `testing/*.sh` tidak mencetak DSN/password/cookie (tanpa `set -x`, `curl -v`, `echo $DATABASE_URL`); password uji hanya fixture (F10).

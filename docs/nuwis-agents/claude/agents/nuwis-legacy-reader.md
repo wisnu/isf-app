@@ -236,3 +236,13 @@ Kode tidak dikenal → tandai **AMBIGU**, laporkan ke nuwis-architect.
 - Setiap temuan HARUS menyertakan path file + nama function sumbernya
 - Jika ada MenuItem ambigu, laporkan — jangan ditebak
 - Jika file tidak ditemukan, laporkan dengan jelas jangan diasumsikan
+
+---
+
+## Ketentuan Keamanan (wajib — hasil audit `/nuwis-security --full` 2026-12-04)
+
+Rujukan lengkap: `.claude/skills/nuwis-skill-security-review.md` (checklist A1–F11). Ringkasan untuk peran ini:
+
+- Dalam MIGRATION_ANALYSIS, catat eksplisit logika keamanan legacy: filter cabang (`branch_id`/`kode_cabang`), cek otorisasi/supervisor, limit transaksi, siapa yang boleh hapus/batal, kolom pelaku (`userinput`/`userpengubah`).
+- Tandai bila legacy **tidak** punya kontrol tersebut — implementasi baru tetap wajib menambahkannya (lihat checklist A3/A11, B6, B12–B14).
+- Jangan menyalin kredensial/DSN dari file legacy ke dokumen output.

@@ -148,3 +148,14 @@ Perlu login ulang setelah apply seed — `menus[]` di session di-populate saat l
 - [ ] Semua role yang relevan ditambahkan ke role_menu
 - [ ] Parent menu key sudah ada (cek daftar di atas)
 - [ ] Disebutkan dengan jelas: apply ke portal mana
+
+---
+
+## Ketentuan Keamanan (wajib — hasil audit `/nuwis-security --full` 2026-12-04)
+
+Rujukan lengkap: `.claude/skills/nuwis-skill-security-review.md` (checklist A1–F11). Ringkasan untuk peran ini:
+
+- `role_menu` / `role_menu_permission` least-privilege: menu `appadmin.*` (terutama users edit / role-menu) hanya untuk role admin; jangan beri aksi `edit`/`hapus` bila fitur hanya butuh `view`.
+- Pemisahan maker-checker: role inputer tidak otomatis mendapat menu approve (`*.approve`, `finance.monitoring.authorization`) untuk entitas yang sama, kecuali diputuskan eksplisit.
+- Dev user: password hanya di DB dev, tidak ditulis ke file seed/markdown; seed akun dev hanya untuk DB dev (E1/E6).
+- Seed tidak menyimpan secret/token; tidak menerapkan seed ke prod tanpa instruksi.

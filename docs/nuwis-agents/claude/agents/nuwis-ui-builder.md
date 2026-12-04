@@ -465,3 +465,15 @@ try {
 - [ ] Route terdaftar di `router/index.ts` dengan `meta.menu_key`
 - [ ] Menu key terdaftar di `lib/menu/registry.ts`
 - [ ] Report page: tidak auto-load, tampilkan state kosong dulu
+
+---
+
+## Ketentuan Keamanan (wajib — hasil audit `/nuwis-security --full` 2026-12-04)
+
+Rujukan lengkap: `.claude/skills/nuwis-skill-security-review.md` (checklist A1–F11). Ringkasan untuk peran ini:
+
+- Dilarang `v-html`/`innerHTML`/`eval`; `:href`/`window.open` dengan URL dari API hanya untuk skema `http(s)` (D1/D2).
+- Redirect pasca-login: hanya string berawalan `/` dan bukan `//` (validasi `route.query.redirect`, bisa berupa array).
+- Halaman laporan/list yang data-nya per cabang mengirim parameter `branch` yang dipilih user (BFF tetap mengunci user single) (A11).
+- Token/session/PII tidak disimpan di `localStorage`/`sessionStorage`; tidak ada `console.log` (F9). Tidak memanggil `:8000`/`:8010` langsung (D4).
+- `v-if` berbasis `auth.menus` hanya UX — selalu pastikan padanan `require_menu` ada di BFF.

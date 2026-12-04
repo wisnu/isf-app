@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import os
-from typing import Any
+from contextlib import asynccontextmanager
+from typing import Any, AsyncIterator
 
 import asyncpg
 
@@ -61,22 +62,46 @@ def get_pool() -> asyncpg.Pool:
     return _pool
 
 
-async def fetch_all(query: str, *args: Any) -> list[dict]:
+async def fetch_all(query: str, *args: Any, conn: Any = None) -> list[dict]:
+    """`conn` (opsional): pakai koneksi itu (mis. di dalam `transaction()`)."""
+    if conn is not None:
+        return [dict(r) for r in await conn.fetch(query, *args)]
     async with get_pool().acquire() as conn:
         rows = await conn.fetch(query, *args)
         return [dict(r) for r in rows]
 
 
-async def fetch_one(query: str, *args: Any) -> dict | None:
+async def fetch_one(query: str, *args: Any, conn: Any = None) -> dict | None:
+    """`conn` (opsional): pakai koneksi itu (mis. di dalam `transaction()`)."""
+    if conn is not None:
+        row = await conn.fetchrow(query, *args)
+        return dict(row) if row else None
     async with get_pool().acquire() as conn:
         row = await conn.fetchrow(query, *args)
         return dict(row) if row else None
 
 
-async def execute(query: str, *args: Any) -> None:
-    """Execute DML (INSERT/UPDATE/DELETE) without expecting a result row."""
+async def execute(query: str, *args: Any, conn: Any = None) -> None:
+    """Execute DML (INSERT/UPDATE/DELETE) without expecting a result row.
+
+    `conn` (opsional): pakai koneksi itu (mis. di dalam `transaction()`).
+    """
+    if conn is not None:
+        await conn.execute(query, *args)
+        return
     async with get_pool().acquire() as conn:
         await conn.execute(query, *args)
+
+
+@asynccontextmanager
+async def transaction() -> AsyncIterator[Any]:
+    """Satu koneksi + satu transaksi DB untuk tulis multi-statement/multi-tabel.
+
+    Exception di dalam blok -> ROLLBACK seluruh statement; keluar normal -> COMMIT.
+    """
+    async with get_pool().acquire() as conn:
+        async with conn.transaction():
+            yield conn
 
 
 async def ping() -> bool:

@@ -5,7 +5,7 @@ from datetime import date, datetime, timezone
 
 from app.shared.db import get_pool
 
-from .schema import FUND_ENTITY_MAP, PRODUCT_COLUMN_MAP, PRODUCT_ID_MAP
+from .schema import FUND_ENTITY_MAP, PRODUCT_COLUMN_MAP, PRODUCT_ID_MAP, validate_row_amounts
 
 
 async def _get_default_donor(conn) -> tuple[int, str, str]:
@@ -167,14 +167,19 @@ def _parse_iso_date(raw: str | None) -> date:
 
 async def create_from_payload(payload: dict, user_id: str, branch_code: str) -> int:
     """Dispatcher zis_multi_bank_upload (TRANS046) — commit batch + donor + SDMULTI + jurnal."""
-    pool = get_pool()
     eff_branch = branch_code or '001'
     filename = str(payload.get('filename') or 'upload.xlsx')
     description_hdr = str(payload.get('description') or '').upper()
     rows = payload.get('rows') or []
     if not rows:
         raise ValueError('Payload Upload ZIS Multi Bank tidak memiliki baris transaksi')
+    # H2 (defense in depth): validasi ulang nominal sebelum posting apa pun.
+    for r in rows:
+        msg = validate_row_amounts(r if isinstance(r, dict) else {})
+        if msg:
+            raise ValueError(msg)
 
+    pool = get_pool()
     now = datetime.now(timezone.utc)
     now_naive = now.replace(tzinfo=None)
     year = now.year

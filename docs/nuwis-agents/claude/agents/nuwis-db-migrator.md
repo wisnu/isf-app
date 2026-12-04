@@ -182,3 +182,14 @@ psql -U transaction -d mziss_wakaf -f infra/db/migrations/dwh/v_{nama}.sql
 - [ ] Index dibuat untuk FK columns dan kolom yang sering di-filter
 - [ ] DWH view diberi COMMENT
 - [ ] Disebutkan dengan jelas: portal mana yang harus di-apply
+
+---
+
+## Ketentuan Keamanan (wajib — hasil audit `/nuwis-security --full` 2026-12-04)
+
+Rujukan lengkap: `.claude/skills/nuwis-skill-security-review.md` (checklist A1–F11). Ringkasan untuk peran ini:
+
+- Setiap DWH view laporan yang memuat data per cabang wajib mengekspos kolom `branch_code` agar report-api bisa memfilter (A11). `CREATE OR REPLACE VIEW`: kolom baru di akhir.
+- View tidak mengekspos kolom sensitif yang tidak dipakai laporan (password, credential, NIK lengkap) (F6/F8).
+- Migrasi/seed tidak boleh berisi password asli, DSN, atau secret; contoh `psql` membaca DSN dari `infra/.env` saat runtime tanpa `echo` (E1/F10).
+- Constraint integritas (FK, NOT NULL, CHECK nominal ≥ 0) dipertahankan; jangan melonggarkan constraint demi kemudahan dispatcher.

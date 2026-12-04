@@ -48,6 +48,7 @@ const ssoErrorMessages: Record<string, string> = {
   email_not_allowed: 'Email Anda tidak diizinkan akses portal.',
   access_denied: 'Permintaan login Google dibatalkan.',
   too_many_attempts: TOO_MANY_ATTEMPTS_MSG,
+  no_tenant: 'Akun Anda belum terdaftar pada tenant manapun. Hubungi administrator.',
 }
 const ssoError = computed(() => {
   const code = (route.query.sso_error as string) || ''

@@ -391,6 +391,15 @@ def test_force_logout_bumps_session_version(client, monkeypatch):
         return [{"menu_key": "appadmin.users.edit", "actions": ["edit"]}]
 
     monkeypatch.setattr(auth_mod, "get_menus_for_roles", _menus)
+
+    # M1: actor non-ADM memverifikasi role target ke api-python (tidak ada di test) —
+    # target diperlakukan non-ADM; user tak dikenal → None (lanjut ke 404).
+    from app.modules.appadmin import admin as admin_mod
+
+    async def _target_roles(target_user_id):
+        return None if target_user_id.upper() == "NOPE" else set()
+
+    monkeypatch.setattr(admin_mod, "_fetch_target_roles", _target_roles)
     r = _as(client, admin).post("/api/appadmin/users/admin/force-logout")
     assert r.status_code == 200, r.text
     assert r.json()["data"]["session_version"] == 1

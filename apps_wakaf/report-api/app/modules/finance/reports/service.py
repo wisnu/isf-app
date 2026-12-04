@@ -228,22 +228,30 @@ async def list_cash_accounts(branch: str) -> list[dict] | None:
     )
 
 
-def _cash_where(account: str, begin: str, end: str) -> tuple[str, list]:
-    args: list = [account, date.fromisoformat(begin), date.fromisoformat(end)]
+# H5: rekening harus milik cabang yang diminta (sumber kebenaran sama dengan
+# list_cash_accounts: transaction.cashaccountall.branchcode). Rekening cabang lain
+# → tidak ada baris (saldo awal, total, dan rows semuanya kosong).
+_ACCOUNT_IN_BRANCH = (
+    "account_no IN (SELECT accountno FROM transaction.cashaccountall WHERE branchcode = $2)"
+)
+
+
+def _cash_where(account: str, branch: str, begin: str, end: str) -> tuple[str, list]:
+    args: list = [account, branch, date.fromisoformat(begin), date.fromisoformat(end)]
     clause = (
-        "account_no = $1 AND actualdate >= $2::date "
-        "AND actualdate < ($3::date + INTERVAL '1 day')"
+        f"account_no = $1 AND {_ACCOUNT_IN_BRANCH} AND actualdate >= $3::date "
+        "AND actualdate < ($4::date + INTERVAL '1 day')"
     )
     return clause, args
 
 _NET = "CASE WHEN mutationtype = 'D' THEN amount ELSE -amount END"
 
 
-async def _cash_begin_balance(account: str, begin: str) -> float:
+async def _cash_begin_balance(account: str, branch: str, begin: str) -> float:
     row = await fetch_one_dwh(
         f"SELECT COALESCE(SUM({_NET}), 0)::float8 AS bal FROM dwh.v_cash_mutation "
-        "WHERE account_no = $1 AND actualdate < $2::date",
-        account, date.fromisoformat(begin),
+        f"WHERE account_no = $1 AND {_ACCOUNT_IN_BRANCH} AND actualdate < $3::date",
+        account, branch, date.fromisoformat(begin),
     )
     return float(row["bal"]) if row else 0.0
 
@@ -275,12 +283,12 @@ def _attach_running_balance(rows: list[dict], start_balance: float) -> None:
 
 
 async def cash_mutation_page(
-    account: str, begin: str, end: str, page: int, page_size: int
+    account: str, branch: str, begin: str, end: str, page: int, page_size: int
 ) -> dict | None:
     if not await ping_dwh():
         return None
-    clause, args = _cash_where(account, begin, end)
-    begin_balance = await _cash_begin_balance(account, begin)
+    clause, args = _cash_where(account, branch, begin, end)
+    begin_balance = await _cash_begin_balance(account, branch, begin)
     total_debit, total_credit, total = await _cash_sums(clause, args)
 
     offset = (page - 1) * page_size
@@ -315,12 +323,12 @@ async def cash_mutation_page(
     }
 
 
-async def cash_mutation_export(account: str, begin: str, end: str) -> dict | None:
+async def cash_mutation_export(account: str, branch: str, begin: str, end: str) -> dict | None:
     """Semua rows (sampai CAP) + running balance penuh + ringkasan, utk export."""
     if not await ping_dwh():
         return None
-    clause, args = _cash_where(account, begin, end)
-    begin_balance = await _cash_begin_balance(account, begin)
+    clause, args = _cash_where(account, branch, begin, end)
+    begin_balance = await _cash_begin_balance(account, branch, begin)
     total_debit, total_credit, _total = await _cash_sums(clause, args)
     rows = await fetch_all_dwh(
         f"SELECT {_CASH_ITEM_COLS} FROM dwh.v_cash_mutation WHERE {clause} "
@@ -338,17 +346,19 @@ async def cash_mutation_export(account: str, begin: str, end: str) -> dict | Non
     }
 
 
-async def cash_mutation_item_count(account: str, begin: str, end: str) -> int:
-    clause, args = _cash_where(account, begin, end)
+async def cash_mutation_item_count(account: str, branch: str, begin: str, end: str) -> int:
+    clause, args = _cash_where(account, branch, begin, end)
     row = await fetch_one_dwh(
         f"SELECT count(*) AS n FROM dwh.v_cash_mutation WHERE {clause}", *args
     )
     return int(row["n"]) if row else 0
 
 
-async def cash_account_label(account: str) -> str:
+async def cash_account_label(account: str, branch: str) -> str:
     row = await fetch_one_dwh(
-        "SELECT accountname FROM transaction.cashaccountall WHERE accountno = $1", account
+        "SELECT accountname FROM transaction.cashaccountall "
+        "WHERE accountno = $1 AND branchcode = $2",
+        account, branch,
     )
     name = row["accountname"] if row else None
     return f"{account} - {name}" if name else account

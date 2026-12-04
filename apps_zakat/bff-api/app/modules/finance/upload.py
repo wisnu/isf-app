@@ -85,7 +85,8 @@ async def batches(
     end: str | None = Query(default=None),
     status: str | None = Query(default=None),
 ):
-    params: dict = {}
+    # M3: teruskan scope_branch (user single-branch) ke api-python.
+    params: dict = {**branch_scope(request)}
     if begin:
         params['begin'] = begin
     if end:

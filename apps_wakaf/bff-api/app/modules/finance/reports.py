@@ -195,10 +195,22 @@ async def cash_mutation(
     account: str = Query(...),
     begin: str = Query(...),
     end: str = Query(...),
+    branch: str | None = Query(default=None),
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=50, ge=1, le=200),
 ):
-    params = {"account": account, "begin": begin, "end": end, "page": page, "page_size": page_size}
+    resolved, error = _resolve_branch(request, branch)
+    if error is not None:
+        return error
+    if not resolved:
+        # Laporan kas butuh cabang konkret (bukan "semua").
+        return JSONResponse(
+            status_code=400, content=err("BRANCH_REQUIRED", "Pilih satu cabang dulu")
+        )
+    params = {
+        "account": account, "branch": resolved, "begin": begin, "end": end,
+        "page": page, "page_size": page_size,
+    }
     downstream = await get_report_api("/api/finance/report/cash-mutation", params=params)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
@@ -210,8 +222,16 @@ async def cash_mutation_export(
     account: str = Query(...),
     begin: str = Query(...),
     end: str = Query(...),
+    branch: str | None = Query(default=None),
 ):
-    params = {"account": account, "begin": begin, "end": end}
+    resolved, error = _resolve_branch(request, branch)
+    if error is not None:
+        return error
+    if not resolved:
+        return JSONResponse(
+            status_code=400, content=err("BRANCH_REQUIRED", "Pilih satu cabang dulu")
+        )
+    params = {"account": account, "branch": resolved, "begin": begin, "end": end}
     return await stream_report_export(
         "/api/finance/report/cash-mutation/export.xlsx", params=params,
         default_disposition='attachment; filename="cashdaily.xlsx"',

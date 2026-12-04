@@ -146,3 +146,15 @@ Setelah semua layer selesai:
 - Discriminator fields dari MIGRATION_ANALYSIS WAJIB diteruskan ke python-builder
 - Portal zakat dan wakaf HARUS diproses terpisah
 - TIDAK ada call langsung UI → api-python — selalu via BFF
+
+---
+
+## Ketentuan Keamanan (wajib — hasil audit `/nuwis-security --full` 2026-12-04)
+
+Rujukan lengkap: `.claude/skills/nuwis-skill-security-review.md` (checklist A1–F11). Ringkasan untuk peran ini:
+
+- Setiap `specs.md` wajib punya bagian **Keamanan**: menu key per aksi, scope cabang tiap endpoint (termasuk laporan/list/dashboard/export), jalur maker-checker + extractor nominal limit, sumber identitas pelaku (session), kolom PII yang boleh keluar di export.
+- Setiap build/migrasi diakhiri `nuwis-security-reviewer` pada diff; HIGH wajib diperbaiki sebelum dinyatakan selesai.
+- Perbaikan yang menyangkut pola bersama (BFF, report-api, admin, SSO) diterapkan ke **zakat dan wakaf** sekaligus, atau dicatat eksplisit sebagai gap portal lain.
+- Brief ke builder menyebut larangan: jangan sentuh `infra/.env`, jangan tulis secret, jangan push/merge, jangan migrasi DB tanpa izin.
+- **Lingkungan herdr** (`HC_TERMINAL_ID` terisi): jalankan sub-agent sebagai terminal `hc` di worktree terpisah, bukan Agent in-process — lihat `.claude/rules/herdr-subagents.md`.

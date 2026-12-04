@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import math
+
 from pydantic import BaseModel, Field
 
 
@@ -37,6 +39,54 @@ PRODUCT_COLUMN_MAP: list[tuple[str, str, str]] = [
     ('NonHalal',        'non_halal',        'amountnonhalal'),
     ('Fidyah',          'fidyah',           'amountfidyah'),
 ]
+
+def _finite_nonneg(raw) -> float | None:
+    """float(raw) bila numerik, finite, dan >= 0; selain itu None."""
+    if isinstance(raw, bool):
+        return None
+    try:
+        v = float(raw)
+    except (TypeError, ValueError):
+        return None
+    if not math.isfinite(v) or v < 0:
+        return None
+    return v
+
+
+def row_products_total(row: dict) -> float | None:
+    """Σ field produk satu baris (nilai kosong/hilang = 0). None bila ada nilai
+    negatif / NaN / inf / non-numerik (fail-closed)."""
+    total = 0.0
+    for _key, json_field, _col in PRODUCT_COLUMN_MAP:
+        raw = row.get(json_field)
+        if raw is None:
+            continue
+        v = _finite_nonneg(raw)
+        if v is None:
+            return None
+        total += v
+    return total
+
+
+AMOUNT_TOLERANCE = 0.005
+
+
+def validate_row_amounts(row: dict) -> str | None:
+    """Validasi nominal satu baris tanpa DB. Mengembalikan pesan error (Indonesia)
+    atau None bila konsisten: produk tidak negatif/non-finite, amount finite >= 0,
+    dan |amount − Σ produk| < 0.005."""
+    no = row.get('row_no')
+    prefix = f'Transaksi nomor {no}' if no is not None else 'Transaksi'
+    prod_total = row_products_total(row)
+    if prod_total is None:
+        return f'{prefix} memiliki nominal produk negatif atau tidak valid'
+    amount = _finite_nonneg(row.get('amount'))
+    if amount is None:
+        return f'{prefix} memiliki jumlah negatif atau tidak valid'
+    if abs(amount - prod_total) >= AMOUNT_TOLERANCE:
+        return f'{prefix}: jumlah tidak sama dengan total nominal produk'
+    return None
+
 
 FUND_ENTITY_MAP: dict[str, int] = {
     'Z': 1,

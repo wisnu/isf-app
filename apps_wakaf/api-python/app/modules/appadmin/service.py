@@ -23,6 +23,7 @@ from app.modules.appadmin.schema import (
     RoleMenuUpdateResponse,
 )
 from app.shared.db import fetch_all, fetch_all_isf_auth, get_isf_auth_pool
+from app.shared.xlsx import safe_cell
 
 
 class ValidationError(Exception):
@@ -389,7 +390,7 @@ async def export_role_menu_permission_excel(
     cell = ws.cell(row=1, column=1, value="Menu & Hak Akses")
     cell.font = hdr_font; cell.fill = hdr_fill; cell.alignment = left_al; cell.border = thin_bdr
     for ci, role in enumerate(role_rows, start=2):
-        cell = ws.cell(row=1, column=ci, value=role["role_name"].upper())
+        cell = ws.cell(row=1, column=ci, value=safe_cell(role["role_name"].upper()))
         cell.font = hdr_font; cell.fill = hdr_fill; cell.alignment = center_al; cell.border = thin_bdr
 
     ws.freeze_panes = "B2"
@@ -399,7 +400,7 @@ async def export_role_menu_permission_excel(
     for d_key, menus in domain_groups.items():
         # ── Domain section header ──
         ws.merge_cells(start_row=row_num, start_column=1, end_row=row_num, end_column=last_col)
-        cell = ws.cell(row=row_num, column=1, value=_DOMAIN_LABEL.get(d_key, d_key.upper()))
+        cell = ws.cell(row=row_num, column=1, value=safe_cell(_DOMAIN_LABEL.get(d_key, d_key.upper())))
         cell.font = dom_font; cell.fill = dom_fill; cell.alignment = left_al; cell.border = thin_bdr
         ws.row_dimensions[row_num].height = 18
         row_num += 1
@@ -407,18 +408,18 @@ async def export_role_menu_permission_excel(
         for menu in menus:
             # ── Menu sub-header ──
             ws.merge_cells(start_row=row_num, start_column=1, end_row=row_num, end_column=last_col)
-            cell = ws.cell(row=row_num, column=1, value=f"📁  {menu['label']}")
+            cell = ws.cell(row=row_num, column=1, value=safe_cell(f"📁  {menu['label']}"))
             cell.font = menu_font; cell.fill = menu_fill; cell.alignment = left_al; cell.border = thin_bdr
             ws.row_dimensions[row_num].height = 16
             row_num += 1
 
             # ── Action rows ──
             for action_key, action_label in _ACTION_LABELS:
-                cell = ws.cell(row=row_num, column=1, value=f"    ↳  {action_label}")
+                cell = ws.cell(row=row_num, column=1, value=safe_cell(f"    ↳  {action_label}"))
                 cell.font = act_font; cell.alignment = left_al; cell.border = thin_bdr
                 for ci, role in enumerate(role_rows, start=2):
                     has = (role["role_id"], menu["menu_key"], action_key) in perm_set
-                    cell = ws.cell(row=row_num, column=ci, value="✓" if has else "")
+                    cell = ws.cell(row=row_num, column=ci, value=safe_cell("✓" if has else ""))
                     cell.font = chk_font if has else act_font
                     cell.alignment = center_al
                     cell.border = thin_bdr

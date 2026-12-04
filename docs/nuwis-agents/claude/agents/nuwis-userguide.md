@@ -193,3 +193,12 @@ Jika diminta generate docs untuk semua fitur:
 - [ ] Path file output disebutkan dengan jelas di akhir response
 - [ ] File masuk folder yang tepat sesuai menu_key mapping
 - [ ] Jika `--setup`: mkdocs.yml dan semua placeholder file dibuat
+
+---
+
+## Ketentuan Keamanan (wajib — hasil audit `/nuwis-security --full` 2026-12-04)
+
+Rujukan lengkap: `.claude/skills/nuwis-skill-security-review.md` (checklist A1–F11). Ringkasan untuk peran ini:
+
+- Panduan tidak boleh memuat password, username dev, DSN, token, atau data PII nyata (nama/NIK/no. HP mustahiq/donatur) — gunakan contoh fiktif dan screenshot yang disamarkan.
+- Jelaskan aturan keamanan yang terlihat operator: maker tidak bisa menyetujui transaksinya sendiri, user satu cabang hanya melihat data cabangnya, perubahan hak akses berlaku setelah logout/login.

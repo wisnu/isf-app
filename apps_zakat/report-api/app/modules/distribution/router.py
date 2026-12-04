@@ -66,10 +66,11 @@ async def proposal_incoming(
     date_to: str = Query(...),
     mustahiq_id: int | None = Query(default=None),
     product_group_id: int | None = Query(default=None),
+    branch: str | None = Query(default=None),
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=25, ge=1, le=200),
 ):
-    data = await proposal_incoming_page(date_from, date_to, mustahiq_id, product_group_id, page, page_size)
+    data = await proposal_incoming_page(date_from, date_to, mustahiq_id, product_group_id, page, page_size, branch=branch)
     if data is None:
         return JSONResponse(status_code=503, content=_DB_UNAVAILABLE)
     return ok(data)
@@ -81,14 +82,15 @@ async def proposal_incoming_export(
     date_to: str = Query(...),
     mustahiq_id: int | None = Query(default=None),
     product_group_id: int | None = Query(default=None),
+    branch: str | None = Query(default=None),
 ):
-    total = await proposal_incoming_count(date_from, date_to, mustahiq_id, product_group_id)
+    total = await proposal_incoming_count(date_from, date_to, mustahiq_id, product_group_id, branch=branch)
     if total > CAP:
         return JSONResponse(
             status_code=422,
             content=err("REPORT_TOO_LARGE", f"Hasil {total:,} baris melebihi batas {CAP:,}. Persempit rentang tanggal atau filter."),
         )
-    rows = await proposal_incoming_rows(date_from, date_to, mustahiq_id, product_group_id)
+    rows = await proposal_incoming_rows(date_from, date_to, mustahiq_id, product_group_id, branch=branch)
     if rows is None:
         return JSONResponse(status_code=503, content=_DB_UNAVAILABLE)
     xlsx = await asyncio.to_thread(build_proposal_incoming_xlsx, rows, _period_label(date_from, date_to))
@@ -108,10 +110,11 @@ async def mustahiq_list(
     product_id: int | None = Query(default=None),
     date_start_from: str | None = Query(default=None),
     date_start_to: str | None = Query(default=None),
+    branch: str | None = Query(default=None),
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=25, ge=1, le=200),
 ):
-    data = await mustahiq_list_page(mustahiq_type, product_id, date_start_from, date_start_to, page, page_size)
+    data = await mustahiq_list_page(mustahiq_type, product_id, date_start_from, date_start_to, page, page_size, branch=branch)
     if data is None:
         return JSONResponse(status_code=503, content=_DB_UNAVAILABLE)
     return ok(data)
@@ -123,14 +126,15 @@ async def mustahiq_list_export(
     product_id: int | None = Query(default=None),
     date_start_from: str | None = Query(default=None),
     date_start_to: str | None = Query(default=None),
+    branch: str | None = Query(default=None),
 ):
-    total = await mustahiq_list_count(mustahiq_type, product_id, date_start_from, date_start_to)
+    total = await mustahiq_list_count(mustahiq_type, product_id, date_start_from, date_start_to, branch=branch)
     if total > CAP:
         return JSONResponse(
             status_code=422,
             content=err("REPORT_TOO_LARGE", f"Hasil {total:,} baris melebihi batas {CAP:,}. Persempit filter."),
         )
-    rows = await mustahiq_list_rows(mustahiq_type, product_id, date_start_from, date_start_to)
+    rows = await mustahiq_list_rows(mustahiq_type, product_id, date_start_from, date_start_to, branch=branch)
     if rows is None:
         return JSONResponse(status_code=503, content=_DB_UNAVAILABLE)
     xlsx = await asyncio.to_thread(build_mustahiq_list_xlsx, rows, "Laporan Daftar Mustahiq")
@@ -148,10 +152,11 @@ async def mustahiq_list_export(
 async def realization_regular(
     date_from: str = Query(...),
     date_to: str = Query(...),
+    branch: str | None = Query(default=None),
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=25, ge=1, le=200),
 ):
-    data = await realization_regular_page(date_from, date_to, page, page_size)
+    data = await realization_regular_page(date_from, date_to, page, page_size, branch=branch)
     if data is None:
         return JSONResponse(status_code=503, content=_DB_UNAVAILABLE)
     return ok(data)
@@ -161,14 +166,15 @@ async def realization_regular(
 async def realization_regular_export(
     date_from: str = Query(...),
     date_to: str = Query(...),
+    branch: str | None = Query(default=None),
 ):
-    total = await realization_regular_count(date_from, date_to)
+    total = await realization_regular_count(date_from, date_to, branch)
     if total > CAP:
         return JSONResponse(
             status_code=422,
             content=err("REPORT_TOO_LARGE", f"Hasil {total:,} baris melebihi batas {CAP:,}. Persempit rentang tanggal."),
         )
-    rows = await realization_regular_rows(date_from, date_to)
+    rows = await realization_regular_rows(date_from, date_to, branch)
     if rows is None:
         return JSONResponse(status_code=503, content=_DB_UNAVAILABLE)
     xlsx = await asyncio.to_thread(build_realization_regular_xlsx, rows, _period_label(date_from, date_to))
@@ -230,10 +236,11 @@ async def realization_non_regular_export(
 async def realization_receivable(
     date_from: str = Query(...),
     date_to: str = Query(...),
+    branch: str | None = Query(default=None),
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=25, ge=1, le=200),
 ):
-    data = await realization_receivable_page(date_from, date_to, page, page_size)
+    data = await realization_receivable_page(date_from, date_to, page, page_size, branch=branch)
     if data is None:
         return JSONResponse(status_code=503, content=_DB_UNAVAILABLE)
     return ok(data)
@@ -243,14 +250,15 @@ async def realization_receivable(
 async def realization_receivable_export(
     date_from: str = Query(...),
     date_to: str = Query(...),
+    branch: str | None = Query(default=None),
 ):
-    total = await realization_receivable_count(date_from, date_to)
+    total = await realization_receivable_count(date_from, date_to, branch)
     if total > CAP:
         return JSONResponse(
             status_code=422,
             content=err("REPORT_TOO_LARGE", f"Hasil {total:,} baris melebihi batas {CAP:,}. Persempit rentang tanggal."),
         )
-    rows = await realization_receivable_rows(date_from, date_to)
+    rows = await realization_receivable_rows(date_from, date_to, branch)
     if rows is None:
         return JSONResponse(status_code=503, content=_DB_UNAVAILABLE)
     xlsx = await asyncio.to_thread(build_realization_receivable_xlsx, rows, _period_label(date_from, date_to))
@@ -268,10 +276,11 @@ async def realization_receivable_export(
 async def realization_return(
     date_from: str = Query(...),
     date_to: str = Query(...),
+    branch: str | None = Query(default=None),
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=25, ge=1, le=200),
 ):
-    data = await realization_return_page(date_from, date_to, page, page_size)
+    data = await realization_return_page(date_from, date_to, page, page_size, branch=branch)
     if data is None:
         return JSONResponse(status_code=503, content=_DB_UNAVAILABLE)
     return ok(data)
@@ -281,14 +290,15 @@ async def realization_return(
 async def realization_return_export(
     date_from: str = Query(...),
     date_to: str = Query(...),
+    branch: str | None = Query(default=None),
 ):
-    total = await realization_return_count(date_from, date_to)
+    total = await realization_return_count(date_from, date_to, branch)
     if total > CAP:
         return JSONResponse(
             status_code=422,
             content=err("REPORT_TOO_LARGE", f"Hasil {total:,} baris melebihi batas {CAP:,}. Persempit rentang tanggal."),
         )
-    rows = await realization_return_rows(date_from, date_to)
+    rows = await realization_return_rows(date_from, date_to, branch)
     if rows is None:
         return JSONResponse(status_code=503, content=_DB_UNAVAILABLE)
     xlsx = await asyncio.to_thread(build_realization_return_xlsx, rows, _period_label(date_from, date_to))
