@@ -151,6 +151,14 @@ function summaryFor(row: SubmissionRow & { _parsed?: Record<string, any> }): Sum
         p.action === 'update' && p.donor_id ? { label: 'ID Donatur', value: String(p.donor_id) } : null,
       )
       break
+    // [FUND-ZISAM] ZIS Account Manager — nama/karyawan + aksi saja
+    case 'zisam_internal':
+    case 'zisam_external':
+      items.push(
+        p.action ? { label: 'Aksi', value: String(p.action).toUpperCase(), isAction: true } : null,
+        (p.name ?? p.employee_name) ? { label: 'Nama', value: String(p.name ?? p.employee_name).toUpperCase() } : null,
+      )
+      break
     case 'bank':
       items.push(
         p.action ? { label: 'Aksi', value: String(p.action).toUpperCase(), isAction: true } : null,

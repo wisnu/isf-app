@@ -69,6 +69,8 @@ export function isActivelyProcessing(row: ManualCheckRow | null | undefined): bo
 export const ENTITY_APPROVER_MENU: Readonly<Record<string, string>> = {
   donor_individual: 'fundraising.approval.master',
   donor_corporate: 'fundraising.approval.master',
+  zisam_internal: 'fundraising.approval.master', // [FUND-ZISAM]
+  zisam_external: 'fundraising.approval.master', // [FUND-ZISAM]
 }
 
 /** True bila user boleh memutuskan submission `entityType` (`menuActions` = auth.menuActions). */

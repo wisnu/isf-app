@@ -1,4 +1,4 @@
-import { Inbox, BookOpen, FileDown, MessageSquare, Settings2 } from 'lucide-vue-next'
+import { Inbox, BookOpen, FileDown, MessageSquare, Settings2, UserCog } from 'lucide-vue-next'
 import type { DomainConfig } from '@/shared/constants/domains'
 
 export const fundraisingMenu: DomainConfig = {
@@ -21,6 +21,16 @@ export const fundraisingMenu: DomainConfig = {
         // FUND-MIGRATION 010
         { label: 'Histori Transaksi Donatur', to: '/fundraising/donors/history', menu_key: 'fundraising.donor.history' },
         { label: 'Non Aktivasi Donatur', to: '/fundraising/donors/inactivation', menu_key: 'fundraising.donor.inactivation' },
+      ],
+    },
+    // [FUND-ZISAM] ZIS Account Manager
+    {
+      id: 'zisam',
+      label: 'ZIS Account Manager',
+      icon: UserCog,
+      items: [
+        { label: 'Data ZIS Account Manager Internal', to: '/fundraising/account-managers/internal', menu_key: 'fundraising.account-manager.internal' },
+        { label: 'Data ZIS Account Manager Independen', to: '/fundraising/account-managers/external', menu_key: 'fundraising.account-manager.external' },
       ],
     },
     // FUND-GATEWAY: Notifikasi (Opsi A — template + log read-only)

@@ -25,6 +25,9 @@ _ENTITY_MENU: dict[str, str] = {
     # ── Fund / Penghimpunan (grup FUND-011): menu inputer (maker) ──
     'donor_individual':    'fundraising.donor.individual',
     'donor_corporate':     'fundraising.donor.corporate',
+    # [FUND-ZISAM] Account Manager Internal/Independen: menu inputer (maker)
+    'zisam_internal':      'fundraising.account-manager.internal',
+    'zisam_external':      'fundraising.account-manager.external',
 }
 
 # Gate approver per-entity (grup FUND-011). Entity yang terdaftar di sini hanya boleh
@@ -38,6 +41,9 @@ _APPROVER_MENU_FUND_MASTER = 'fundraising.approval.master'  # SPVPHP — donor, 
 _ENTITY_APPROVER_MENU: dict[str, str] = {
     'donor_individual': _APPROVER_MENU_FUND_MASTER,
     'donor_corporate':  _APPROVER_MENU_FUND_MASTER,
+    # [FUND-ZISAM]
+    'zisam_internal':   _APPROVER_MENU_FUND_MASTER,
+    'zisam_external':   _APPROVER_MENU_FUND_MASTER,
 }
 _MENU_MONITORING = 'finance.monitoring.authorization'
 

@@ -78,6 +78,7 @@ from app.modules.fundraising.donors import (
 from app.modules.fundraising.donation_confirm import router as fundraising_donation_confirm_router
 from app.modules.fundraising.donor_extras import router as fundraising_donor_extras_router  # FUND-MIGRATION 010
 from app.modules.fundraising.bsz import router as fundraising_bsz_router
+from app.modules.fundraising.account_manager import router as fundraising_account_manager_router  # FUND-ZISAM
 from app.modules.fundraising.export import router as fundraising_export_router
 from app.modules.fundraising.notification import router as fundraising_notification_router  # FUND-GATEWAY
 # [FUND-MIGRATION 007] parameter master: Kantor Wilayah & Bidang Pekerjaan
@@ -243,6 +244,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(fundraising_ind_router)
     app.include_router(fundraising_lookup_router)
     app.include_router(fundraising_donor_extras_router)  # FUND-MIGRATION 010
+    app.include_router(fundraising_account_manager_router)  # FUND-ZISAM
     app.include_router(fundraising_donation_confirm_router)
     app.include_router(fundraising_bsz_router)
     app.include_router(fundraising_export_router)
