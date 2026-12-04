@@ -4,6 +4,7 @@ import { onMounted, reactive, ref, shallowRef } from 'vue'
 import { useRouter } from 'vue-router'
 
 import Button from '@/shared/components/Button.vue'
+import Input from '@/shared/components/Input.vue'
 import DateField from '@/shared/components/DateField.vue'
 import Modal from '@/shared/components/Modal.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
@@ -164,13 +165,14 @@ onMounted(loadData)
             <button class="text-subtle hover:text-red-500" @click="clearDonor">×</button>
           </div>
           <div v-else class="relative">
-            <input
+            <Input
               v-model="donorSearch"
+              aria-label="Cari donatur"
               placeholder="Ketik nama atau no. donatur..."
-              class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 pr-8"
+              class="pr-8"
               @input="searchDonors"
             />
-            <Search class="absolute right-2 top-1.5 w-4 h-4 text-subtle" />
+            <Search aria-hidden="true" class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-subtle" />
             <!-- Dropdown -->
             <div v-if="donorOptions.length" class="absolute z-20 mt-1 w-full rounded border border-border bg-surface shadow-lg max-h-48 overflow-y-auto">
               <button
