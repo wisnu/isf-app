@@ -203,8 +203,14 @@ def test_single_branch_sends_scope_on_every_by_id_route(calls):
         calls.clear()
         url = _fill(path)
         r = _call(c, method, url)
-        assert r.status_code == 200, (method, path, r.status_code, r.text)
+        # FUND-011: PUT donor = pengajuan otorisasi → 202 (scope dicek di GET detail sebelum submit).
+        ok_codes = (200, 202) if path.startswith("/api/fundraising/donors/") and method == "PUT" else (200,)
+        assert r.status_code in ok_codes, (method, path, r.status_code, r.text)
         assert calls, (method, path, "tidak memanggil downstream")
+        if ok_codes == (200, 202):
+            assert any(x["params"].get("scope_branch") == "001" for x in calls), (method, path, calls)
+            checked += 1
+            continue
         down = calls[-1]
         assert down["path"].startswith("/api/"), (method, path, down["path"])
         if path.startswith(UNSCOPED_PREFIXES):
@@ -220,7 +226,7 @@ def test_all_access_sends_no_scope(calls):
     for method, path in _by_id_routes():
         calls.clear()
         r = _call(c, method, _fill(path))
-        assert r.status_code == 200, (method, path, r.text)
+        assert r.status_code in (200, 202), (method, path, r.text)
         assert "scope_branch" not in calls[-1]["params"], (method, path, calls[-1])
 
 
