@@ -5,19 +5,16 @@ import { AlertTriangle, X } from 'lucide-vue-next'
 import Button from '@/shared/components/Button.vue'
 import { api, ApiError } from '@/shared/api/client'
 import { useToast } from '@/shared/composables/useToast'
+import type { OwnerRow, RevisionContext } from '@/types/budget-owner'
 
-interface OwnerRow {
-  ownerid: number
-  ownercode: string
-  ownername: string
-  level: number
-  is_detail: string
-  parentownerid: number | null
-  status: string
-}
+const props = defineProps<{
+  row: Pick<OwnerRow, 'owner_id' | 'owner_code' | 'owner_name' | 'is_detail'>
+  /** Bila diisi: kirim ulang submission hapus yang ditolak (PUT save-and-submit/{id}). */
+  revision?: RevisionContext | null
+}>()
+const emit = defineEmits<{ close: []; deleted: [] }>()
 
-const props = defineProps<{ row: OwnerRow }>()
-const emit  = defineEmits<{ close: []; deleted: [] }>()
+const SUBMIT = '/api/finance/monitoring/authorization/save-and-submit'
 
 const toast      = useToast()
 const submitting = shallowRef(false)
@@ -27,11 +24,17 @@ async function confirmDelete() {
   submitting.value = true
   errorMsg.value   = null
   try {
-    await api.delete(`/api/parameter/pemilik-anggaran/${props.row.ownerid}`)
-    toast.success('Pemilik anggaran berhasil dihapus')
+    const payload = { action: 'delete', owner_id: props.row.owner_id }
+    if (props.revision) {
+      await api.put(`${SUBMIT}/${props.revision.submissionId}`, { payload })
+    } else {
+      await api.post(`${SUBMIT}/`, { entity_type: 'budget_owner', module: 'keuangan', payload })
+    }
+    toast.success('Permintaan penghapusan pemilik anggaran dikirim untuk otorisasi')
     emit('deleted')
   } catch (e) {
-    const msg = e instanceof ApiError ? e.message : 'Gagal menghapus data'
+    // 409 = masih ada perubahan tertunda untuk owner yang sama → pesan server.
+    const msg = e instanceof ApiError ? e.message : 'Gagal mengirim permintaan penghapusan'
     errorMsg.value = msg
     toast.error(msg)
   } finally {
@@ -47,19 +50,19 @@ async function confirmDelete() {
         <h2 class="text-sm font-semibold text-red-600 flex items-center gap-1.5">
           <AlertTriangle class="w-4 h-4" /> Hapus Pemilik Anggaran
         </h2>
-        <button class="text-muted-foreground hover:text-foreground" @click="emit('close')"><X class="w-4 h-4" /></button>
+        <button type="button" class="text-muted-foreground hover:text-foreground" @click="emit('close')"><X class="w-4 h-4" /></button>
       </div>
 
       <div class="px-6 py-5 space-y-3">
-        <p class="text-xs text-muted-foreground">Data berikut akan dihapus:</p>
+        <p class="text-xs text-muted-foreground">Permintaan penghapusan data berikut akan dikirim untuk otorisasi:</p>
         <dl class="space-y-1.5">
           <div class="flex gap-3">
             <dt class="w-28 text-xs text-muted-foreground shrink-0">Kode</dt>
-            <dd class="font-mono text-xs">{{ row.ownercode }}</dd>
+            <dd class="font-mono text-xs">{{ row.owner_code }}</dd>
           </div>
           <div class="flex gap-3">
             <dt class="w-28 text-xs text-muted-foreground shrink-0">Nama</dt>
-            <dd class="text-xs">{{ row.ownername }}</dd>
+            <dd class="text-xs">{{ row.owner_name }}</dd>
           </div>
           <div class="flex gap-3">
             <dt class="w-28 text-xs text-muted-foreground shrink-0">Tipe</dt>
@@ -75,9 +78,9 @@ async function confirmDelete() {
       </div>
 
       <div class="flex justify-end gap-2 px-6 py-3 border-t border-border">
-        <Button variant="outline" size="sm" @click="emit('close')">Batal</Button>
-        <Button size="sm" class="bg-red-600 hover:bg-red-700 text-white" :disabled="submitting" @click="confirmDelete">
-          {{ submitting ? 'Menghapus…' : 'Hapus' }}
+        <Button variant="outline" size="sm" :disabled="submitting" @click="emit('close')">Batal</Button>
+        <Button variant="destructive" size="sm" :disabled="submitting" @click="confirmDelete">
+          {{ submitting ? 'Mengirim...' : revision ? 'Kirim Ulang' : 'Ajukan Penghapusan' }}
         </Button>
       </div>
     </div>
