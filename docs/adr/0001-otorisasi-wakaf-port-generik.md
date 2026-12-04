@@ -3,7 +3,7 @@
 **Status**: Diterima (user, 2026-12-04 — Q2 sub-key, Q4 cabang sendiri, Q5 rename)
 **Tanggal**: 2026-12-04
 **Portal**: wakaf (berdampak ke zakat di Fase 2)
-**Terkait**: `docs/todos/2026-12-04-004-wakaf-budget-owner-maker-checker/` (specs, plan) ·
+**Terkait**: `docs/todos/2026-12-04-006-wakaf-budget-owner-maker-checker/` (specs, plan) ·
 audit `docs/todos/2026-12-04-002-security-audit-full/plan.md` M6, L-m · checklist B6–B9, B12–B15
 
 ---

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 source "$(dirname "${BASH_SOURCE[0]}")/_internal-token.sh"  # S10 X-Requested-With (+ S7 X-Internal-Token)
 # E2E: Dashboard per cabang + Dashboard Konsolidasi (L-g/L-k, A11)
-# Specs: docs/todos/2026-12-04-003-dashboard-consolidation/specs.md
+# Specs: docs/todos/2026-12-04-005-dashboard-consolidation/specs.md
 #
 # Prasyarat (setelah apply — lihat plan.md Tahap 8):
 #   - dwh/v_dashboard_branch.sql di DB bisnis; seed-menu-dashboard-consolidated.sql di isf_auth_zakat

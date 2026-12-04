@@ -1,6 +1,6 @@
 -- Seed: Dashboard Konsolidasi (dashboard.consolidated)
 -- Portal: Zakat SAJA (isf_auth_zakat). Wakaf = follow-up terpisah (belum ada route/endpoint).
--- Fitur: docs/todos/2026-12-04-003-dashboard-consolidation/specs.md §3.1, §3.7
+-- Fitur: docs/todos/2026-12-04-005-dashboard-consolidation/specs.md §3.1, §3.7
 -- Tanggal: 2026-12-04
 --
 -- 3-Way Consistency Check:

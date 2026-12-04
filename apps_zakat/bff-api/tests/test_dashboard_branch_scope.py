@@ -1,7 +1,7 @@
 """L-g/L-k (A11): dashboard per cabang dari session + Dashboard Konsolidasi (all-access saja).
 
 Tanpa Postgres / report-api: `get_report_api` & `get_api_python` di-mock.
-Specs: docs/todos/2026-12-04-003-dashboard-consolidation/specs.md §3.5
+Specs: docs/todos/2026-12-04-005-dashboard-consolidation/specs.md §3.5
 """
 
 from __future__ import annotations

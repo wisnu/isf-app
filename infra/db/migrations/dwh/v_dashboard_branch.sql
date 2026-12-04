@@ -1,7 +1,7 @@
 -- [DASHBOARD] View dashboard per cabang (L-g/L-k, A11)
 -- Portal: zakat (mziss_laz / mziss_laz_dev). Portal-neutral — bisa diterapkan ke mziss_wakaf (follow-up).
 -- Tanggal: 2026-12-04
--- Specs: docs/todos/2026-12-04-003-dashboard-consolidation/specs.md §3.3
+-- Specs: docs/todos/2026-12-04-005-dashboard-consolidation/specs.md §3.3
 --
 -- Pengganti cabang-aware untuk view legacy dashboard.* (TIDAK diubah, tetap ada):
 --   dwh.v_dashboard_fund_monthly   <- dashboard.v_fund_monthyear_bycash   (accounttitype='D')

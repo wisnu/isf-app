@@ -1,6 +1,6 @@
 """Dashboard BFF routes → report-api.
 
-Scope cabang (L-g/L-k, A11 — docs/todos/2026-12-04-003-dashboard-consolidation/specs.md):
+Scope cabang (L-g/L-k, A11 — docs/todos/2026-12-04-005-dashboard-consolidation/specs.md):
 - Dashboard biasa (overview/finance/distribution) SELALU per cabang. Cabang efektif
   diputuskan dari session (`_dashboard_branch`), lalu dikirim ke report-api sebagai `branch`:
     single → primary_branch; param `branch` lain → 403 BRANCH_DENIED.

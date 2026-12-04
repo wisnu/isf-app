@@ -2,7 +2,7 @@
 # E2E Smoke Test: Maker-Checker Pemilik Anggaran (budget_owner) — Portal WAKAF
 #
 # Portal : wakaf (BFF :7001)
-# Spec   : docs/todos/2026-12-04-004-wakaf-budget-owner-maker-checker/specs.md
+# Spec   : docs/todos/2026-12-04-006-wakaf-budget-owner-maker-checker/specs.md
 # Cakupan: create / edit (+reject +revisi) / delete lewat save-and-submit → PENDING →
 #          approve checker (≠ maker) → PROCESSING → AUTHORIZED; jalur tulis langsung lama
 #          sudah tidak ada; guard 409 (hold), 403 (maker≠checker, entity/action asing),
