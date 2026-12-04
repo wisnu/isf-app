@@ -73,9 +73,9 @@ export const ACTION_LABEL: Record<string, string> = {
 }
 
 export const ACTION_BADGE_CLASS: Record<string, string> = {
-  create: 'bg-emerald-100 text-emerald-700',
-  edit: 'bg-amber-100 text-amber-700',
-  delete: 'bg-red-100 text-red-700',
+  create: 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300',
+  edit: 'bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300',
+  delete: 'bg-red-100 dark:bg-red-500/20 text-red-700 dark:text-red-300',
 }
 
 /** Ringkasan satu baris untuk tabel (teks polos). Entity tanpa aturan → '—'. */

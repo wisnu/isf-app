@@ -295,7 +295,7 @@ loadAll()
     <!-- Confirm modal -->
     <Modal v-if="showConfirmModal" @close="onConfirmCancel">
       <template #header>Ada perubahan belum disimpan</template>
-      <p class="text-sm text-gray-600 dark:text-gray-300">{{ confirmMessage }}</p>
+      <p class="text-sm text-secondary">{{ confirmMessage }}</p>
       <template #footer>
         <Button variant="outline" size="sm" @click="onConfirmCancel">Batal</Button>
         <Button size="sm" @click="onConfirmOk">Lanjutkan</Button>
@@ -305,8 +305,8 @@ loadAll()
     <!-- Header -->
     <div class="flex items-start justify-between">
       <div>
-        <h1 class="text-xl font-bold text-gray-900 dark:text-gray-100">Manajemen Akses & Role</h1>
-        <p class="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
+        <h1 class="text-xl font-bold text-foreground">Manajemen Akses & Role</h1>
+        <p class="text-sm text-muted mt-0.5">
           Atur matriks izin List, CRUD, dan fungsi khusus untuk setiap peran.
         </p>
       </div>
@@ -337,26 +337,26 @@ loadAll()
     <!-- Filters -->
     <div class="flex items-end gap-4">
       <div class="flex-1 max-w-sm">
-        <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
+        <label class="block text-xs font-medium text-secondary dark:text-muted mb-1">
           Domain / Modul Aplikasi
         </label>
         <select
           v-model="pendingDomain"
-          class="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800
-                 px-3 py-2 text-sm text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+          class="w-full rounded-md border border-border-strong bg-surface dark:bg-surface-muted
+                 px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-emerald-500"
         >
           <option value="">Semua Domain</option>
           <option v-for="d in domains" :key="d.id" :value="d.id">{{ d.label }}</option>
         </select>
       </div>
       <div class="flex-1 max-w-sm">
-        <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
+        <label class="block text-xs font-medium text-secondary dark:text-muted mb-1">
           Filter Role (Tampilan Kolom)
         </label>
         <select
           v-model="pendingRole"
-          class="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800
-                 px-3 py-2 text-sm text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+          class="w-full rounded-md border border-border-strong bg-surface dark:bg-surface-muted
+                 px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-emerald-500"
         >
           <option value="">Semua Role</option>
           <option v-for="r in allRoles" :key="r.role_id" :value="r.role_id">
@@ -368,14 +368,14 @@ loadAll()
     </div>
 
     <!-- Loading state -->
-    <div v-if="loading" class="text-sm text-gray-400 italic text-center py-8">Memuat data...</div>
+    <div v-if="loading" class="text-sm text-subtle italic text-center py-8">Memuat data...</div>
 
     <!-- Matrix table -->
-    <div v-else-if="allRoles.length && allMenus.length" class="overflow-x-auto border border-gray-200 dark:border-gray-700 rounded-lg">
+    <div v-else-if="allRoles.length && allMenus.length" class="overflow-x-auto border border-border rounded-lg">
       <table class="w-full text-sm border-collapse">
         <thead>
-          <tr class="bg-gray-800 dark:bg-gray-900 text-white">
-            <th class="px-4 py-3 text-left font-semibold sticky left-0 bg-gray-800 dark:bg-gray-900 min-w-64 w-72">
+          <tr class="bg-gray-800 dark:bg-surface text-white">
+            <th class="px-4 py-3 text-left font-semibold sticky left-0 bg-gray-800 dark:bg-surface min-w-64 w-72">
               Menu & Hak Akses
             </th>
             <th
@@ -390,10 +390,10 @@ loadAll()
         <tbody>
           <template v-for="group in groupedMenus" :key="group.id">
             <!-- Domain section header -->
-            <tr class="bg-gray-800 dark:bg-gray-950 border-t-4 border-gray-600">
+            <tr class="bg-gray-800 dark:bg-surface border-t-4 border-gray-600">
               <td
                 :colspan="visibleRoles.length + 1"
-                class="px-4 py-2 sticky left-0 bg-gray-800 dark:bg-gray-950"
+                class="px-4 py-2 sticky left-0 bg-gray-800 dark:bg-surface"
               >
                 <span class="text-sm font-bold text-white tracking-wide uppercase">
                   {{ group.label }}
@@ -402,12 +402,12 @@ loadAll()
             </tr>
             <template v-for="menu in group.items" :key="menu.menu_key">
               <!-- Menu header row -->
-              <tr class="bg-gray-100 dark:bg-gray-800/60 border-t border-gray-300 dark:border-gray-600">
+              <tr class="bg-surface-muted dark:bg-surface-muted/60 border-t border-border-strong">
                 <td
                   :colspan="visibleRoles.length + 1"
-                  class="px-4 py-2 pl-6 sticky left-0 bg-gray-100 dark:bg-gray-800/60"
+                  class="px-4 py-2 pl-6 sticky left-0 bg-surface-muted dark:bg-surface-muted/60"
                 >
-                  <span class="text-sm font-semibold text-gray-700 dark:text-gray-200">
+                  <span class="text-sm font-semibold text-foreground">
                     📁 {{ menu.label }}
                   </span>
                 </td>
@@ -416,15 +416,15 @@ loadAll()
               <tr
                 v-for="actionRow in ACTION_ROWS"
                 :key="`${menu.menu_key}:${actionRow.key}`"
-                class="border-t border-gray-100 dark:border-gray-700/50 hover:bg-gray-50 dark:hover:bg-gray-800/20"
+                class="border-t border-border dark:border-border/50 hover:bg-surface-muted dark:hover:bg-surface-muted/20"
               >
-                <td class="px-4 py-1.5 pl-12 text-gray-600 dark:text-gray-300 sticky left-0 bg-white dark:bg-gray-900 hover:bg-gray-50 dark:hover:bg-gray-800/20">
-                  <span class="text-gray-400 mr-1.5 text-xs">↳</span>{{ actionRow.label }}
+                <td class="px-4 py-1.5 pl-12 text-secondary sticky left-0 bg-surface hover:bg-surface-muted dark:hover:bg-surface-muted/20">
+                  <span class="text-subtle mr-1.5 text-xs">↳</span>{{ actionRow.label }}
                 </td>
                 <td
                   v-for="role in visibleRoles"
                   :key="role.role_id"
-                  class="py-1.5 text-center border-l border-gray-100 dark:border-gray-700/30"
+                  class="py-1.5 text-center border-l border-border dark:border-border/30"
                   :class="isDirtyCell(role.role_id, menu.menu_key, actionRow.key)
                     ? 'bg-amber-50 dark:bg-amber-900/20'
                     : ''"
@@ -432,7 +432,7 @@ loadAll()
                   <input
                     type="checkbox"
                     :checked="hasAction(role.role_id, menu.menu_key, actionRow.key)"
-                    class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                    class="h-4 w-4 rounded border-border-strong text-blue-600 dark:text-blue-400 focus:ring-blue-500 cursor-pointer"
                     @change="toggleCell(role.role_id, menu.menu_key, actionRow.key as ActionKey, ($event.target as HTMLInputElement).checked)"
                   />
                 </td>

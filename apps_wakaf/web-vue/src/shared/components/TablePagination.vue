@@ -22,16 +22,16 @@ const sizes = props.pageSizeOptions ?? [25, 50, 100]
 
 <template>
   <div class="flex items-center gap-3">
-    <span v-if="total !== undefined" class="text-[11px] text-muted tabular-nums">
+    <span v-if="total !== undefined" class="text-xs text-muted tabular-nums">
       {{ total.toLocaleString('id-ID') }} {{ unit ?? 'baris' }}
     </span>
 
     <!-- Rows per page selector -->
-    <div v-if="pageSize !== undefined" class="flex items-center gap-1.5 text-[11px] text-muted">
+    <div v-if="pageSize !== undefined" class="flex items-center gap-1.5 text-xs text-muted">
       <span>Tampilkan</span>
       <select
         :value="pageSize"
-        class="rounded border border-border bg-surface px-1.5 py-1 text-[11px] focus:outline-none focus:ring-1 focus:ring-primary"
+        class="rounded border border-border bg-surface px-1.5 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-primary"
         :disabled="loading"
         @change="emit('update:pageSize', Number(($event.target as HTMLSelectElement).value))"
       >
@@ -39,7 +39,7 @@ const sizes = props.pageSizeOptions ?? [25, 50, 100]
       </select>
     </div>
 
-    <div class="flex items-center rounded-lg border border-border overflow-hidden text-[11px]">
+    <div class="flex items-center rounded-lg border border-border overflow-hidden text-xs">
       <button
         :disabled="page <= 1 || loading"
         class="px-2 py-1.5 border-r border-border text-muted disabled:opacity-30 hover:bg-muted/10 transition-colors"

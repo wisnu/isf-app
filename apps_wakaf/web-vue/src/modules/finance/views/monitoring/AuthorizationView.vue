@@ -202,21 +202,21 @@ function onDrawerDone() { drawerOpen.value = false; load() }
       </template>
     </PageHeader>
 
-    <div v-if="errorMsg" class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{{ errorMsg }}</div>
+    <div v-if="errorMsg" class="rounded-lg border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/15 px-4 py-3 text-sm text-red-700 dark:text-red-300">{{ errorMsg }}</div>
 
     <div class="rounded-xl border border-border bg-surface overflow-hidden">
       <!-- Toolbar: filter + bulk actions -->
       <div class="px-4 py-2.5 border-b border-border flex flex-wrap items-end gap-3">
         <div class="flex flex-col gap-1">
-          <label class="text-[11px] font-medium text-muted">Dari Tanggal</label>
+          <label class="text-xs font-medium text-muted">Dari Tanggal</label>
           <DateField v-model="filterDateFrom" />
         </div>
         <div class="flex flex-col gap-1">
-          <label class="text-[11px] font-medium text-muted">Sampai Tanggal</label>
+          <label class="text-xs font-medium text-muted">Sampai Tanggal</label>
           <DateField v-model="filterDateTo" />
         </div>
         <div class="flex flex-col gap-1">
-          <label class="text-[11px] font-medium text-muted">Jenis Input</label>
+          <label class="text-xs font-medium text-muted">Jenis Input</label>
           <select
             v-model="filterEntityType"
             class="h-9 rounded-lg px-2.5 text-xs border border-border bg-background focus:outline-none focus:ring-1 focus:ring-ring"
@@ -231,13 +231,13 @@ function onDrawerDone() { drawerOpen.value = false; load() }
           <span class="text-xs font-medium text-muted">{{ selectedRows.length }} dipilih</span>
           <button
             type="button"
-            class="rounded border border-emerald-600 px-3 py-1 text-xs font-medium text-emerald-700 hover:bg-emerald-50 transition disabled:opacity-50"
+            class="rounded border border-emerald-600 px-3 py-1 text-xs font-medium text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-500/15 transition disabled:opacity-50"
             :disabled="bulkLoading"
             @click="bulkApprove"
           >Otorisasi ({{ selectedRows.length }})</button>
           <button
             type="button"
-            class="rounded border border-red-400 px-3 py-1 text-xs font-medium text-red-600 hover:bg-red-50 transition disabled:opacity-50"
+            class="rounded border border-red-400 px-3 py-1 text-xs font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/15 transition disabled:opacity-50"
             :disabled="bulkLoading"
             @click="openRejectModal"
           >Tolak ({{ selectedRows.length }})</button>
@@ -246,7 +246,7 @@ function onDrawerDone() { drawerOpen.value = false; load() }
 
       <!-- Pagination (di ATAS tabel) -->
       <div class="px-4 py-2 border-b border-border flex items-center justify-between">
-        <span class="text-[11px] text-muted tabular-nums">
+        <span class="text-xs text-muted tabular-nums">
           <template v-if="loading && !rows.length">Memuat...</template>
           <template v-else-if="total > 0">
             {{ (page - 1) * pageSize + 1 }}–{{ Math.min(page * pageSize, total) }} dari {{ total }} data
@@ -267,7 +267,7 @@ function onDrawerDone() { drawerOpen.value = false; load() }
 
       <div class="overflow-x-auto">
         <table class="w-full text-sm">
-          <thead class="text-[10px] text-muted uppercase tracking-widest border-b border-border">
+          <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border">
             <tr>
               <th class="w-10 px-4 py-2 text-left">
                 <input
@@ -275,7 +275,7 @@ function onDrawerDone() { drawerOpen.value = false; load() }
                   :checked="allSelected"
                   :indeterminate="someSelected"
                   :disabled="!selectableRows.length"
-                  class="cursor-pointer rounded border-zinc-300 disabled:cursor-not-allowed disabled:opacity-40"
+                  class="cursor-pointer rounded border-border-strong disabled:cursor-not-allowed disabled:opacity-40"
                   @change="toggleAll"
                 />
               </th>
@@ -305,14 +305,14 @@ function onDrawerDone() { drawerOpen.value = false; load() }
                   v-if="isSelectable(row)"
                   type="checkbox"
                   :checked="selectedIds.has(row.id)"
-                  class="cursor-pointer rounded border-zinc-300"
+                  class="cursor-pointer rounded border-border-strong"
                   @change="toggleRow(row.id)"
                 />
                 <input
                   v-else
                   type="checkbox"
                   disabled
-                  class="cursor-not-allowed rounded border-zinc-200 opacity-40"
+                  class="cursor-not-allowed rounded border-border opacity-40"
                   :title="needsManualCheck(row) ? 'Perlu cek manual — tidak bisa diotorisasi ulang' : 'Sedang diproses'"
                 />
               </td>
@@ -320,16 +320,16 @@ function onDrawerDone() { drawerOpen.value = false; load() }
               <td class="px-4 py-1">
                 <span
                   v-if="actionOf(row)"
-                  class="inline-block rounded px-1.5 py-px text-[10px] font-bold uppercase tracking-wide"
-                  :class="ACTION_BADGE_CLASS[actionOf(row)] ?? 'bg-zinc-100 text-zinc-600'"
+                  class="inline-block rounded px-1.5 py-px text-2xs font-bold uppercase tracking-wide"
+                  :class="ACTION_BADGE_CLASS[actionOf(row)] ?? 'bg-surface-muted text-secondary'"
                 >{{ ACTION_LABEL[actionOf(row)] ?? actionOf(row) }}</span>
-                <span v-else class="text-xs text-zinc-300">—</span>
+                <span v-else class="text-xs text-subtle">—</span>
               </td>
               <td class="px-4 py-1 text-xs max-w-[240px] truncate">{{ summaryText(row) }}</td>
-              <td class="px-4 py-1 text-xs text-zinc-600">{{ row.submitted_by }}</td>
-              <td class="px-4 py-1 text-xs text-zinc-600">{{ row.branch_code }}</td>
+              <td class="px-4 py-1 text-xs text-secondary">{{ row.submitted_by }}</td>
+              <td class="px-4 py-1 text-xs text-secondary">{{ row.branch_code }}</td>
               <td class="px-4 py-1 text-xs whitespace-nowrap">{{ row.submitted_at ? dmyt(row.submitted_at) : '—' }}</td>
-              <td class="px-4 py-1 text-center text-xs text-zinc-500">{{ row.level_current }}/{{ row.level_required }}</td>
+              <td class="px-4 py-1 text-center text-xs text-muted">{{ row.level_current }}/{{ row.level_required }}</td>
               <td class="px-4 py-1 text-center">
                 <StatusBadge :status="row.status" :manual-check="needsManualCheck(row)" />
               </td>

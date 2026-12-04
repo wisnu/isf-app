@@ -43,7 +43,7 @@ const tipsOpen = ref(false)
             :class="{ 'rotate-180': tipsOpen }"
           />
         </button>
-        <div v-if="tipsOpen" class="mt-1.5 space-y-1 text-[11px] text-muted">
+        <div v-if="tipsOpen" class="mt-1.5 space-y-1 text-xs text-muted">
           <slot name="tips" />
         </div>
       </div>

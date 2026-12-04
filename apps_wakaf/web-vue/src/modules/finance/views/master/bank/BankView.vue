@@ -151,7 +151,7 @@ const stats = computed(() => {
               <h3 class="font-semibold text-foreground truncate">{{ a.bankName }}</h3>
               <span
                 v-if="a.primary"
-                class="text-[10px] uppercase tracking-wide bg-primary text-primary-foreground px-1.5 py-0.5 rounded font-medium shrink-0"
+                class="text-2xs uppercase tracking-wide bg-primary text-primary-foreground px-1.5 py-0.5 rounded font-medium shrink-0"
               >Utama</span>
             </div>
             <p class="text-xs text-muted truncate">{{ a.branch }}</p>
@@ -159,9 +159,9 @@ const stats = computed(() => {
             <p class="text-xs text-muted truncate">a.n. {{ a.accountHolder }}</p>
           </div>
           <div class="text-right shrink-0">
-            <p class="text-[10px] uppercase tracking-wide text-muted">Saldo</p>
+            <p class="text-2xs uppercase tracking-wide text-muted">Saldo</p>
             <p class="text-base font-bold tabular-nums whitespace-nowrap">{{ formatIdr(a.balance) }}</p>
-            <p class="text-[10px] text-muted mt-1">{{ formatDate(a.updatedAt) }}</p>
+            <p class="text-2xs text-muted mt-1">{{ formatDate(a.updatedAt) }}</p>
           </div>
         </CardContent>
       </Card>

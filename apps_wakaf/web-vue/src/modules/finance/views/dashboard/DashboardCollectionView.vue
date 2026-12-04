@@ -102,7 +102,7 @@ function formatIdr(v: number): string {
                 <td class="py-2 pr-3">
                   <span
                     class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium"
-                    :class="d.jenis === 'Korporat' ? 'bg-purple-100 text-purple-700' : 'bg-blue-100 text-blue-700'"
+                    :class="d.jenis === 'Korporat' ? 'bg-purple-100 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300' : 'bg-blue-100 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300'"
                   >
                     {{ d.jenis }}
                   </span>

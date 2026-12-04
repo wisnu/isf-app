@@ -28,8 +28,8 @@ withDefaults(
 )
 
 function typeBadge(type: string): { label: string; class: string } {
-  if (type === 'R') return { label: 'Rutin', class: 'bg-blue-100 text-blue-700' }
-  return { label: 'Non Rutin', class: 'bg-purple-100 text-purple-700' }
+  if (type === 'R') return { label: 'Rutin', class: 'bg-blue-100 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300' }
+  return { label: 'Non Rutin', class: 'bg-purple-100 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300' }
 }
 
 function formatIdr(v: number): string {

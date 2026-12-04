@@ -163,7 +163,7 @@ onMounted(async () => {
         <div class="px-4 py-2 bg-background/60 border-b border-border text-sm font-semibold">Valuta: {{ grp.currency }}</div>
         <div class="overflow-x-auto">
           <table class="w-full text-sm">
-            <thead class="text-[10px] text-muted uppercase tracking-widest border-b border-border">
+            <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border">
               <tr>
                 <th class="text-left px-3 py-2 font-semibold">Rekening</th>
                 <th class="text-right px-3 py-2 font-semibold">Saldo Awal</th>
@@ -176,7 +176,7 @@ onMounted(async () => {
             <tbody>
               <tr v-for="r in grp.rows" :key="r.account_no" class="border-b border-border/40 hover:bg-muted/5">
                 <td class="px-3 py-1.5">
-                  <span class="font-mono text-[11px] text-muted">{{ r.account_no }}</span>
+                  <span class="font-mono text-xs text-muted">{{ r.account_no }}</span>
                   <span class="ml-1">{{ r.account_name }}</span>
                 </td>
                 <td class="px-3 py-1.5 text-right tabular-nums">{{ fmt(r.begin_balance) }}</td>

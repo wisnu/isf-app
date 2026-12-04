@@ -87,40 +87,40 @@ async function reject() {
     <div v-if="open && submission" class="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div class="absolute inset-0 bg-black/40" @click="emit('close')" />
 
-      <div class="relative flex flex-col w-full max-w-2xl max-h-[90vh] rounded-xl bg-white shadow-2xl">
+      <div class="relative flex flex-col w-full max-w-2xl max-h-[90vh] rounded-xl bg-surface shadow-2xl">
         <!-- Header -->
-        <div class="shrink-0 border-b bg-white px-6 py-4">
+        <div class="shrink-0 border-b bg-surface px-6 py-4">
           <div class="flex items-start justify-between gap-3">
             <div class="min-w-0">
               <div class="flex flex-wrap items-center gap-2 mb-1">
-                <span class="rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-medium text-zinc-600">
+                <span class="rounded-full bg-surface-muted px-2.5 py-0.5 text-xs font-medium text-secondary">
                   {{ submission.entity_label }}
                 </span>
                 <StatusBadge :status="submission.status" :manual-check="manualCheck" />
               </div>
-              <h2 class="text-lg font-bold text-zinc-900">Submission #{{ submission.id }}</h2>
+              <h2 class="text-lg font-bold text-foreground">Submission #{{ submission.id }}</h2>
             </div>
             <button
               type="button"
-              class="shrink-0 rounded-md p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-600 transition"
+              class="shrink-0 rounded-md p-1.5 text-subtle hover:bg-surface-muted hover:text-secondary transition"
               @click="emit('close')"
             >
               <X class="w-5 h-5" />
             </button>
           </div>
 
-          <div class="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-3 rounded-lg bg-zinc-50 px-4 py-3 text-xs">
+          <div class="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-3 rounded-lg bg-surface-muted px-4 py-3 text-xs">
             <div>
-              <p class="text-zinc-400 mb-0.5">Inputer</p>
-              <p class="font-semibold text-zinc-800">{{ submission.submitted_by }}</p>
+              <p class="text-subtle mb-0.5">Inputer</p>
+              <p class="font-semibold text-foreground">{{ submission.submitted_by }}</p>
             </div>
             <div>
-              <p class="text-zinc-400 mb-0.5">Cabang</p>
-              <p class="font-semibold text-zinc-800">{{ submission.branch_code }}</p>
+              <p class="text-subtle mb-0.5">Cabang</p>
+              <p class="font-semibold text-foreground">{{ submission.branch_code }}</p>
             </div>
             <div class="col-span-2">
-              <p class="text-zinc-400 mb-0.5">Disubmit</p>
-              <p class="font-semibold text-zinc-800">
+              <p class="text-subtle mb-0.5">Disubmit</p>
+              <p class="font-semibold text-foreground">
                 {{ submission.submitted_at ? dmyt(submission.submitted_at) : '—' }}
               </p>
             </div>
@@ -128,7 +128,7 @@ async function reject() {
         </div>
 
         <!-- Body -->
-        <div class="flex-1 overflow-y-auto divide-y divide-zinc-100">
+        <div class="flex-1 overflow-y-auto divide-y divide-border">
           <!-- Dispatch: perlu cek manual / error dispatcher -->
           <div v-if="manualCheck || submission.dispatch_error" class="px-6 py-4">
             <Alert :variant="manualCheck ? 'destructive' : 'default'">
@@ -151,26 +151,26 @@ async function reject() {
 
           <!-- Payload -->
           <div class="px-6 py-5">
-            <p class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 mb-3">Data Pengajuan</p>
+            <p class="text-2xs font-semibold uppercase tracking-wider text-subtle mb-3">Data Pengajuan</p>
             <component :is="renderer" v-if="renderer" :payload="payload" />
             <dl v-else class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3">
               <div v-for="f in fallbackFields" :key="f.label">
-                <dt class="text-[11px] text-zinc-400 capitalize mb-0.5">{{ f.label }}</dt>
-                <dd class="text-sm font-medium text-zinc-800 break-words">{{ f.value }}</dd>
+                <dt class="text-xs text-subtle capitalize mb-0.5">{{ f.label }}</dt>
+                <dd class="text-sm font-medium text-foreground break-words">{{ f.value }}</dd>
               </div>
-              <p v-if="!fallbackFields.length" class="text-xs text-zinc-400 italic">Tidak ada data.</p>
+              <p v-if="!fallbackFields.length" class="text-xs text-subtle italic">Tidak ada data.</p>
             </dl>
           </div>
 
           <!-- Approval log -->
           <div v-if="submission.approval_log?.length" class="px-6 py-5">
-            <p class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 mb-3">Riwayat Otorisasi</p>
+            <p class="text-2xs font-semibold uppercase tracking-wider text-subtle mb-3">Riwayat Otorisasi</p>
             <div class="space-y-2">
               <div
                 v-for="(log, i) in submission.approval_log"
                 :key="`${log.level}-${i}`"
                 class="flex items-start gap-3 rounded-lg border px-4 py-3"
-                :class="log.status === 'APPROVED' ? 'border-emerald-100 bg-emerald-50' : 'border-red-100 bg-red-50'"
+                :class="log.status === 'APPROVED' ? 'border-emerald-100 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/15' : 'border-red-100 dark:border-red-500/30 bg-red-50 dark:bg-red-500/15'"
               >
                 <span class="mt-0.5 shrink-0" :class="log.status === 'APPROVED' ? 'text-emerald-500' : 'text-red-500'">
                   <CheckCircle v-if="log.status === 'APPROVED'" class="w-4 h-4" />
@@ -178,13 +178,13 @@ async function reject() {
                 </span>
                 <div class="min-w-0 flex-1">
                   <div class="flex items-center justify-between gap-2 flex-wrap">
-                    <p class="text-sm font-medium text-zinc-800">
+                    <p class="text-sm font-medium text-foreground">
                       {{ log.authorizer_id }}
-                      <span class="ml-1 text-xs text-zinc-400 font-normal">· Level {{ log.level }}</span>
+                      <span class="ml-1 text-xs text-subtle font-normal">· Level {{ log.level }}</span>
                     </p>
-                    <span class="text-xs text-zinc-400 shrink-0">{{ dmyt(log.logged_at) }}</span>
+                    <span class="text-xs text-subtle shrink-0">{{ dmyt(log.logged_at) }}</span>
                   </div>
-                  <p v-if="log.notes" class="mt-0.5 text-xs text-zinc-600 break-words">{{ log.notes }}</p>
+                  <p v-if="log.notes" class="mt-0.5 text-xs text-secondary break-words">{{ log.notes }}</p>
                 </div>
               </div>
             </div>
@@ -192,7 +192,7 @@ async function reject() {
         </div>
 
         <!-- Actions (approve hanya PENDING) -->
-        <div v-if="submission.status === 'PENDING' && !props.readonly" class="shrink-0 border-t bg-white px-6 py-3">
+        <div v-if="submission.status === 'PENDING' && !props.readonly" class="shrink-0 border-t bg-surface px-6 py-3">
           <div v-if="!showRejectForm" class="flex gap-3">
             <button
               type="button"
@@ -202,7 +202,7 @@ async function reject() {
             >{{ loading ? 'Memproses...' : 'Otorisasi' }}</button>
             <button
               type="button"
-              class="flex-1 rounded-lg border border-red-400 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 transition"
+              class="flex-1 rounded-lg border border-red-400 py-2 text-xs font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/15 transition"
               :disabled="loading"
               @click="showRejectForm = true"
             >Tolak</button>
@@ -224,7 +224,7 @@ async function reject() {
               >{{ loading ? 'Memproses...' : 'Konfirmasi Tolak' }}</button>
               <button
                 type="button"
-                class="rounded-lg border border-border px-5 py-2 text-xs text-zinc-600 hover:bg-zinc-50 transition"
+                class="rounded-lg border border-border px-5 py-2 text-xs text-secondary hover:bg-surface-muted transition"
                 :disabled="loading"
                 @click="showRejectForm = false"
               >Batal</button>
