@@ -462,22 +462,22 @@ onUnmounted(() => { if (searchTimer) clearTimeout(searchTimer) })
                 <div class="flex items-center gap-1">
                   <Tooltip side="top">
                     <template #trigger>
-                      <button
+                      <button aria-label="Ubah"
                         class="p-1.5 rounded hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
                         @click="openEdit(r.account_no)"
                       >
-                        <Pencil class="w-3.5 h-3.5" />
+                        <Pencil aria-hidden="true" class="w-3.5 h-3.5" />
                       </button>
                     </template>
                     Ubah
                   </Tooltip>
                   <Tooltip side="top">
                     <template #trigger>
-                      <button
+                      <button aria-label="Hapus"
                         class="p-1.5 rounded hover:bg-red-50 dark:hover:bg-red-500/15 text-muted-foreground hover:text-red-600 dark:hover:text-red-400 transition-colors"
                         @click="openDelete(r.account_no)"
                       >
-                        <Trash2 class="w-3.5 h-3.5" />
+                        <Trash2 aria-hidden="true" class="w-3.5 h-3.5" />
                       </button>
                     </template>
                     Hapus
@@ -508,12 +508,12 @@ onUnmounted(() => { if (searchTimer) clearTimeout(searchTimer) })
                 {{ drawerMode === 'delete' ? 'Periksa data berikut sebelum menghapus' : 'Permintaan akan diproses melalui otorisasi' }}
               </p>
             </div>
-            <button
+            <button aria-label="Tutup"
               type="button"
               class="rounded-lg p-1.5 text-muted hover:bg-background hover:text-foreground transition-colors"
               @click="closeDrawer"
             >
-              <X class="w-4 h-4" />
+              <X aria-hidden="true" class="w-4 h-4" />
             </button>
           </div>
 

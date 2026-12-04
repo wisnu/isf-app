@@ -789,19 +789,19 @@ async function submitForm() {
                 <td class="px-3 py-1.5 max-w-[120px] truncate text-muted">{{ item.description || '—' }}</td>
                 <td class="px-3 py-1.5 text-center">
                   <div class="flex justify-center gap-1">
-                    <button
+                    <button aria-label="Edit"
                       class="rounded p-1.5 text-indigo-500 hover:bg-indigo-50 dark:hover:bg-indigo-500/15 hover:text-indigo-700 dark:hover:text-indigo-300"
                       title="Edit"
                       @click="openDrawer(item.item_type as 'G'|'B'|'C'|'D', idx)"
                     >
-                      <Pencil class="h-4 w-4" />
+                      <Pencil aria-hidden="true" class="h-4 w-4" />
                     </button>
-                    <button
+                    <button aria-label="Hapus"
                       class="rounded p-1.5 text-red-500 hover:bg-red-50 dark:hover:bg-red-500/15 hover:text-red-700 dark:hover:text-red-300"
                       title="Hapus"
                       @click="removeItem(idx)"
                     >
-                      <Trash2 class="h-4 w-4" />
+                      <Trash2 aria-hidden="true" class="h-4 w-4" />
                     </button>
                   </div>
                 </td>
@@ -830,11 +830,11 @@ async function submitForm() {
           <!-- Drawer header -->
           <div class="flex items-center justify-between border-b border-border px-4 py-3">
             <h2 class="text-sm font-semibold text-foreground">{{ drawerTitle }}</h2>
-            <button
+            <button aria-label="Tutup"
               class="rounded-lg p-1 text-subtle hover:bg-surface-muted hover:text-foreground"
               @click="closeDrawer"
             >
-              <X class="h-4 w-4" />
+              <X aria-hidden="true" class="h-4 w-4" />
             </button>
           </div>
 
@@ -941,8 +941,8 @@ async function submitForm() {
                       <label class="mb-0.5 block text-2xs text-subtle uppercase tracking-wide">Nama Donatur</label>
                       <div class="flex items-center gap-2 rounded-lg bg-violet-50 border border-violet-100 dark:border-violet-500/30 px-3 py-1.5 dark:bg-violet-900/20">
                         <span class="flex-1 text-sm font-medium text-violet-800 dark:text-violet-300">{{ phDonorName }}</span>
-                        <button v-if="phDonorId" class="text-subtle hover:text-red-500" @click="clearDonor">
-                          <X class="h-3.5 w-3.5" />
+                        <button aria-label="Hapus donatur" v-if="phDonorId" class="text-subtle hover:text-red-500" @click="clearDonor">
+                          <X aria-hidden="true" class="h-3.5 w-3.5" />
                         </button>
                       </div>
                     </div>

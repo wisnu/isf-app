@@ -152,12 +152,12 @@ onMounted(loadPeriods)
                 Akan otomatis membuat 12 bulan untuk tahun tersebut
               </p>
             </div>
-            <button
+            <button aria-label="Tutup"
               type="button"
               class="rounded-lg p-1.5 text-muted hover:bg-background transition-colors"
               @click="closeModal"
             >
-              <X class="w-4 h-4" />
+              <X aria-hidden="true" class="w-4 h-4" />
             </button>
           </div>
 

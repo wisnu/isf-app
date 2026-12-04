@@ -247,21 +247,21 @@ function openDeleteConfirm(row: DokumenKeluarRow) {
               <td class="px-4 py-1 text-xs">{{ row.status_kirim || '-' }}</td>
               <td class="px-4 py-1 text-right">
                 <div class="flex items-center justify-end gap-1">
-                  <button
+                  <button aria-label="Edit"
                     v-if="auth.menus.includes('generalaffair.document.outgoing')"
                     class="p-1 rounded hover:bg-muted transition-colors"
                     title="Edit"
                     @click="openEdit(row)"
                   >
-                    <Pencil class="w-3.5 h-3.5 text-muted-foreground" />
+                    <Pencil aria-hidden="true" class="w-3.5 h-3.5 text-muted-foreground" />
                   </button>
-                  <button
+                  <button aria-label="Hapus"
                     v-if="auth.menus.includes('generalaffair.document.outgoing')"
                     class="p-1 rounded hover:bg-muted transition-colors"
                     title="Hapus"
                     @click="openDeleteConfirm(row)"
                   >
-                    <Trash2 class="w-3.5 h-3.5 text-red-500" />
+                    <Trash2 aria-hidden="true" class="w-3.5 h-3.5 text-red-500" />
                   </button>
                 </div>
               </td>

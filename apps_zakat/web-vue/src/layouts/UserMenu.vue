@@ -44,8 +44,9 @@ async function logout() {
           )
         "
         :title="displayName"
+        :aria-label="displayName"
       >
-        <UserAvatar :name="displayName" size="sm" />
+        <UserAvatar aria-hidden="true" :name="displayName" size="sm" />
       </button>
     </template>
 

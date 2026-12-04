@@ -406,11 +406,11 @@ async function confirmDelete() {
               <td class="px-4 py-2 text-right font-mono">{{ formatIdr(row.memo_amount ?? 0) }}</td>
               <td class="px-4 py-2 text-center">
                 <div class="flex items-center justify-center gap-1">
-                  <button class="rounded border border-border-strong p-1 hover:bg-surface-muted transition" title="Edit" @click="openEdit(row)">
-                    <Pencil class="w-3 h-3 text-secondary" />
+                  <button aria-label="Edit" class="rounded border border-border-strong p-1 hover:bg-surface-muted transition" title="Edit" @click="openEdit(row)">
+                    <Pencil aria-hidden="true" class="w-3 h-3 text-secondary" />
                   </button>
-                  <button class="rounded border border-red-300 dark:border-red-500/30 p-1 hover:bg-red-50 dark:hover:bg-red-500/15 transition" title="Hapus" @click="openDelete(row)">
-                    <Trash2 class="w-3 h-3 text-red-500" />
+                  <button aria-label="Hapus" class="rounded border border-red-300 dark:border-red-500/30 p-1 hover:bg-red-50 dark:hover:bg-red-500/15 transition" title="Hapus" @click="openDelete(row)">
+                    <Trash2 aria-hidden="true" class="w-3 h-3 text-red-500" />
                   </button>
                 </div>
               </td>
@@ -509,8 +509,8 @@ async function confirmDelete() {
                     <input v-model.number="d.amount" type="number" min="0" class="w-28 rounded border px-2 py-1 text-right text-xs focus:outline-none focus:ring-1 focus:ring-primary" />
                   </td>
                   <td class="px-3 py-2 text-center">
-                    <button class="text-red-400 hover:text-red-600 dark:hover:text-red-400 transition" @click="removeDetail(d._key)">
-                      <X class="w-3.5 h-3.5" />
+                    <button aria-label="Hapus baris" class="text-red-400 hover:text-red-600 dark:hover:text-red-400 transition" @click="removeDetail(d._key)">
+                      <X aria-hidden="true" class="w-3.5 h-3.5" />
                     </button>
                   </td>
                 </tr>

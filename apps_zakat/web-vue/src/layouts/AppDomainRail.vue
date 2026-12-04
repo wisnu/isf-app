@@ -72,9 +72,10 @@ function handleDomainClick(id: DomainId) {
               : 'bg-transparent opacity-45 hover:bg-white/8 hover:opacity-85',
           ]"
           :title="DOMAIN_MAP[id].locked ? `${DOMAIN_MAP[id].label} — ${DOMAIN_MAP[id].lockedBadge}` : ''"
+          :aria-label="DOMAIN_MAP[id].label"
           @click="handleDomainClick(id)"
         >
-          <component :is="DOMAIN_MAP[id].icon" class="w-5 h-5 text-white" :stroke-width="1.8" />
+          <component aria-hidden="true" :is="DOMAIN_MAP[id].icon" class="w-5 h-5 text-white" :stroke-width="1.8" />
         </button>
 
         <!-- Tooltip -->

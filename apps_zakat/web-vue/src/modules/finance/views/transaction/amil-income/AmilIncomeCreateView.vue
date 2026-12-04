@@ -464,13 +464,13 @@ onMounted(() => {
                   <AmountInput v-model="item.amount" />
                 </td>
                 <td class="px-3 py-1.5 text-center">
-                  <button
+                  <button aria-label="Hapus baris"
                     v-if="formItems.length > 1"
                     class="rounded p-1.5 text-red-500 hover:bg-red-50 dark:hover:bg-red-500/15 hover:text-red-700 dark:hover:text-red-300"
                     title="Hapus baris"
                     @click="removeItem(idx)"
                   >
-                    <Trash2 class="h-4 w-4" />
+                    <Trash2 aria-hidden="true" class="h-4 w-4" />
                   </button>
                 </td>
               </tr>

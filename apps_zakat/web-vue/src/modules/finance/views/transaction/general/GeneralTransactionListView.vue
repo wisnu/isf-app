@@ -283,13 +283,13 @@ onMounted(load)
               <span v-else-if="row.status === 'PENDING'" class="text-xs text-subtle">Menunggu otorisasi</span>
             </td>
             <td class="px-3 py-1.5 text-center">
-              <button
+              <button aria-label="Hapus draft"
                 v-if="row.status === 'DRAFT'"
                 class="rounded p-1 text-red-400 hover:bg-red-50 dark:hover:bg-red-500/15 hover:text-red-600 dark:hover:text-red-400"
                 title="Hapus draft"
                 @click.stop="openDeleteModal(row)"
               >
-                <Trash2 class="h-3.5 w-3.5" />
+                <Trash2 aria-hidden="true" class="h-3.5 w-3.5" />
               </button>
             </td>
           </tr>
@@ -310,19 +310,19 @@ onMounted(load)
             <td class="px-3 py-1.5 text-sm text-muted">{{ row.inputer }}</td>
             <td class="px-3 py-1.5 text-center" @click.stop>
               <div class="flex items-center justify-center gap-1">
-                <button
+                <button aria-label="Lihat detail"
                   class="rounded p-1 text-subtle hover:bg-surface-muted hover:text-secondary"
                   title="Lihat detail"
                   @click="openDetail(row as TxRow)"
                 >
-                  <Pencil class="h-3.5 w-3.5" />
+                  <Pencil aria-hidden="true" class="h-3.5 w-3.5" />
                 </button>
-                <button
+                <button aria-label="Hapus transaksi"
                   class="rounded p-1 text-red-400 hover:bg-red-50 dark:hover:bg-red-500/15 hover:text-red-600 dark:hover:text-red-400"
                   title="Hapus transaksi"
                   @click="openDeleteModal(row as TxRow)"
                 >
-                  <Trash2 class="h-3.5 w-3.5" />
+                  <Trash2 aria-hidden="true" class="h-3.5 w-3.5" />
                 </button>
               </div>
             </td>

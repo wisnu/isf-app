@@ -56,8 +56,8 @@ async function confirmDelete() {
           <AlertTriangle class="w-4 h-4" />
           Hapus Pemilik Anggaran
         </h2>
-        <button class="text-muted-foreground hover:text-foreground" @click="emit('close')">
-          <X class="w-4 h-4" />
+        <button aria-label="Tutup" class="text-muted-foreground hover:text-foreground" @click="emit('close')">
+          <X aria-hidden="true" class="w-4 h-4" />
         </button>
       </div>
 

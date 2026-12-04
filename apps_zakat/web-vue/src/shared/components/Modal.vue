@@ -16,12 +16,12 @@ defineEmits<{ close: [] }>()
         <div class="flex-1">
           <slot name="header" />
         </div>
-        <button
+        <button aria-label="Tutup"
           type="button"
           class="text-muted-foreground hover:text-foreground transition-colors ml-4"
           @click="$emit('close')"
         >
-          <X class="w-4 h-4" />
+          <X aria-hidden="true" class="w-4 h-4" />
         </button>
       </div>
 

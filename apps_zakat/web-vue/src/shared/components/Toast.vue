@@ -62,7 +62,7 @@ const typeStyles = computed(() => ({
           aria-label="Dismiss"
           @click="dismiss(t.id)"
         >
-          <X class="h-4 w-4" />
+          <X aria-hidden="true" class="h-4 w-4" />
         </button>
       </div>
     </transition-group>

@@ -118,8 +118,8 @@ async function doRepost() {
 <template>
   <div class="p-6">
     <div class="mb-4 flex items-center gap-3">
-      <button class="text-muted hover:text-foreground" @click="router.back()">
-        <ArrowLeft class="h-4 w-4" />
+      <button aria-label="Kembali" class="text-muted hover:text-foreground" @click="router.back()">
+        <ArrowLeft aria-hidden="true" class="h-4 w-4" />
       </button>
       <h1 class="text-2xl font-bold tracking-tight">Detail Transaksi #{{ txId }}</h1>
     </div>

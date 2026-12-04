@@ -334,12 +334,12 @@ onMounted(() => {
               placeholder="Cari..."
               class="h-9 w-full rounded-lg border border-border bg-background pl-8 pr-2.5 text-xs focus:outline-none focus:ring-1 focus:ring-ring"
             />
-            <button
+            <button aria-label="Hapus pencarian"
               v-if="filters.search_text"
               class="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
               @click="filters.search_text = ''"
             >
-              <X class="w-3 h-3" />
+              <X aria-hidden="true" class="w-3 h-3" />
             </button>
           </div>
         </div>
@@ -485,37 +485,37 @@ onMounted(() => {
               </td>
               <td class="px-4 py-1 text-right">
                 <div class="flex items-center justify-end gap-0.5">
-                  <button
+                  <button aria-label="Hapus"
                     v-if="perm.canDelete.value && (row.auth_status === 'F' || auth.user?.branch_access === 'all')"
                     class="p-1 rounded hover:bg-muted transition-colors"
                     title="Hapus"
                     @click="openDelete(row)"
                   >
-                    <Trash2 class="w-3.5 h-3.5 text-red-500" />
+                    <Trash2 aria-hidden="true" class="w-3.5 h-3.5 text-red-500" />
                   </button>
-                  <button
+                  <button aria-label="Post Jurnal"
                     v-if="perm.canAdd.value && row.auth_status === 'T' && row.is_posted === 'F'"
                     class="p-1 rounded hover:bg-muted transition-colors"
                     title="Post Jurnal"
                     @click="openPostJournal(row)"
                   >
-                    <FileText class="w-3.5 h-3.5 text-blue-500" />
+                    <FileText aria-hidden="true" class="w-3.5 h-3.5 text-blue-500" />
                   </button>
-                  <button
+                  <button aria-label="Unduh Kwitansi"
                     v-if="perm.canDetail.value && row.auth_status === 'T'"
                     class="p-1 rounded hover:bg-muted transition-colors"
                     title="Unduh Kwitansi"
                     @click="downloadReceipt(row)"
                   >
-                    <FileText class="w-3.5 h-3.5 text-green-500" />
+                    <FileText aria-hidden="true" class="w-3.5 h-3.5 text-green-500" />
                   </button>
-                  <button
+                  <button aria-label="Edit Donatur"
                     v-if="perm.canEdit.value"
                     class="p-1 rounded hover:bg-muted transition-colors"
                     title="Edit Donatur"
                     @click="openEditDonor(row)"
                   >
-                    <Pencil class="w-3.5 h-3.5 text-muted-foreground" />
+                    <Pencil aria-hidden="true" class="w-3.5 h-3.5 text-muted-foreground" />
                   </button>
                 </div>
               </td>

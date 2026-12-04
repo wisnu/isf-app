@@ -572,27 +572,27 @@ function onMustahiqChange(mustahiqId: number | null) {
                 <td class="px-4 py-1 text-xs">{{ row.visit_location }}</td>
                 <td class="px-4 py-1 text-right">
                   <div class="flex items-center justify-end gap-1">
-                    <button
+                    <button aria-label="Lihat"
                       class="p-1 rounded hover:bg-muted transition-colors"
                       title="Lihat"
                       @click="openView(row)"
                     >
-                      <Eye class="w-3.5 h-3.5 text-muted-foreground" />
+                      <Eye aria-hidden="true" class="w-3.5 h-3.5 text-muted-foreground" />
                     </button>
-                    <button
+                    <button aria-label="Ubah"
                       v-if="auth.user?.roles?.includes('DIST')"
                       class="p-1 rounded hover:bg-muted transition-colors"
                       title="Ubah"
                       @click="openEdit(row)"
                     >
-                      <Pencil class="w-3.5 h-3.5 text-muted-foreground" />
+                      <Pencil aria-hidden="true" class="w-3.5 h-3.5 text-muted-foreground" />
                     </button>
-                    <button
+                    <button aria-label="Hapus"
                       class="p-1 rounded hover:bg-muted transition-colors"
                       title="Hapus"
                       @click="openDelete(row)"
                     >
-                      <Trash2 class="w-3.5 h-3.5 text-red-500" />
+                      <Trash2 aria-hidden="true" class="w-3.5 h-3.5 text-red-500" />
                     </button>
                   </div>
                 </td>
@@ -745,11 +745,11 @@ function onMustahiqChange(mustahiqId: number | null) {
                           />
                         </td>
                         <td v-if="formMode !== 'view'" class="px-3 py-2 text-right">
-                          <button
+                          <button aria-label="Hapus baris"
                             class="p-1 rounded hover:bg-muted transition-colors"
                             @click="removePersonAmil(idx)"
                           >
-                            <Trash2 class="w-3.5 h-3.5 text-red-500" />
+                            <Trash2 aria-hidden="true" class="w-3.5 h-3.5 text-red-500" />
                           </button>
                         </td>
                       </tr>
@@ -810,11 +810,11 @@ function onMustahiqChange(mustahiqId: number | null) {
                           />
                         </td>
                         <td v-if="formMode !== 'view'" class="px-3 py-2 text-right">
-                          <button
+                          <button aria-label="Hapus baris"
                             class="p-1 rounded hover:bg-muted transition-colors"
                             @click="removePersonMustahiq(idx)"
                           >
-                            <Trash2 class="w-3.5 h-3.5 text-red-500" />
+                            <Trash2 aria-hidden="true" class="w-3.5 h-3.5 text-red-500" />
                           </button>
                         </td>
                       </tr>
@@ -852,12 +852,12 @@ function onMustahiqChange(mustahiqId: number | null) {
                          focus:outline-none focus:ring-1 focus:ring-ring disabled:opacity-50"
                   placeholder="Masukkan tujuan kunjungan..."
                 />
-                <button
+                <button aria-label="Hapus baris"
                   v-if="formMode !== 'view'"
                   class="p-1 rounded hover:bg-muted transition-colors mt-1"
                   @click="removePurpose(idx)"
                 >
-                  <Trash2 class="w-3.5 h-3.5 text-red-500" />
+                  <Trash2 aria-hidden="true" class="w-3.5 h-3.5 text-red-500" />
                 </button>
               </div>
             </div>
@@ -890,12 +890,12 @@ function onMustahiqChange(mustahiqId: number | null) {
                          focus:outline-none focus:ring-1 focus:ring-ring disabled:opacity-50"
                   placeholder="Masukkan hasil kunjungan..."
                 />
-                <button
+                <button aria-label="Hapus baris"
                   v-if="formMode !== 'view'"
                   class="p-1 rounded hover:bg-muted transition-colors mt-1"
                   @click="removeResult(idx)"
                 >
-                  <Trash2 class="w-3.5 h-3.5 text-red-500" />
+                  <Trash2 aria-hidden="true" class="w-3.5 h-3.5 text-red-500" />
                 </button>
               </div>
             </div>
@@ -928,12 +928,12 @@ function onMustahiqChange(mustahiqId: number | null) {
                          focus:outline-none focus:ring-1 focus:ring-ring disabled:opacity-50"
                   placeholder="Masukkan tindak lanjut..."
                 />
-                <button
+                <button aria-label="Hapus baris"
                   v-if="formMode !== 'view'"
                   class="p-1 rounded hover:bg-muted transition-colors mt-1"
                   @click="removeFollowup(idx)"
                 >
-                  <Trash2 class="w-3.5 h-3.5 text-red-500" />
+                  <Trash2 aria-hidden="true" class="w-3.5 h-3.5 text-red-500" />
                 </button>
               </div>
             </div>

@@ -277,9 +277,9 @@ const hasDesc   = computed(() => items.value.some(i => i.description))
                 </div>
                 <h2 class="text-lg font-bold text-foreground">Submission #{{ submission.id }}</h2>
               </div>
-              <button @click="emit('close')"
+              <button aria-label="Tutup" @click="emit('close')"
                       class="shrink-0 rounded-md p-1.5 text-subtle hover:bg-surface-muted hover:text-secondary transition">
-                <X class="w-5 h-5" />
+                <X aria-hidden="true" class="w-5 h-5" />
               </button>
             </div>
 
