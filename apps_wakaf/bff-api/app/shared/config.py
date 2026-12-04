@@ -25,8 +25,10 @@ class Settings(BaseSettings):
     # TTL cache roles/branch per user sebelum dibaca ulang dari identity store
     session_profile_ttl_seconds: int = 60
 
-    # Rate limit login gagal per (username, IP)
+    # Rate limit login gagal per (username, IP) — env LOGIN_RATE_LIMIT_MAX
     login_rate_limit_max: int = 5
+    # Batas kedua per username saja (semua IP) — env LOGIN_RATE_LIMIT_USER_MAX (0 = mati)
+    login_rate_limit_user_max: int = 20
     login_rate_limit_window_seconds: int = 15 * 60
 
     # Auth

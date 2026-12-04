@@ -93,12 +93,17 @@ export const useAuthStore = defineStore('auth', () => {
     activeTenantId.value = result.active_tenant_id
   }
 
+  /** Hapus state login lokal tanpa memanggil BFF (session server sudah tidak valid). */
+  function clearSession() {
+    user.value = null
+    activeTenantId.value = null
+  }
+
   async function logout() {
     try {
       await api.post('/api/auth/logout')
     } finally {
-      user.value = null
-      activeTenantId.value = null
+      clearSession()
     }
   }
 
@@ -131,6 +136,7 @@ export const useAuthStore = defineStore('auth', () => {
     bootstrap,
     login,
     logout,
+    clearSession,
     switchTenant,
     refreshProfile,
   }

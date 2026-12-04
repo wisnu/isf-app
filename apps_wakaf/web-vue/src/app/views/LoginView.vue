@@ -44,11 +44,17 @@ function onUsernameInput(event: Event) {
   username.value = upper
 }
 
+const TOO_MANY_ATTEMPTS_MSG = 'Terlalu banyak percobaan login gagal. Silakan coba lagi dalam 15 menit.'
+
+// Diisi handler 401 global (app/main.ts) saat session berakhir di server.
+const sessionExpired = computed(() => route.query.reason === 'session_expired')
+
 const ssoErrorMessages: Record<string, string> = {
   invalid_state: 'Sesi SSO tidak valid. Silakan coba lagi.',
   verification_failed: 'Verifikasi token Google gagal.',
   email_not_allowed: 'Email Anda tidak diizinkan akses portal.',
   access_denied: 'Permintaan login Google dibatalkan.',
+  too_many_attempts: TOO_MANY_ATTEMPTS_MSG,
 }
 const ssoError = computed(() => {
   const code = (route.query.sso_error as string) || ''
@@ -77,6 +83,8 @@ async function submit() {
         errorMsg.value = 'Akun Anda belum terdaftar di sistem identitas. Hubungi administrator.'
       } else if (e.code === 'NO_TENANT') {
         errorMsg.value = 'Akun Anda belum punya akses ke tenant. Hubungi administrator.'
+      } else if (e.status === 429 || e.code === 'TOO_MANY_ATTEMPTS') {
+        errorMsg.value = TOO_MANY_ATTEMPTS_MSG
       } else if (e.code === 'INVALID_CREDENTIALS') {
         errorMsg.value = 'Username atau password salah.'
       } else {
@@ -110,6 +118,9 @@ function loginWithGoogle() {
       <CardContent>
         <Alert v-if="passwordChangedNotice" variant="default" class="mb-4">
           Password berhasil diganti. Silakan login ulang dengan password baru.
+        </Alert>
+        <Alert v-if="sessionExpired && !ssoError" variant="default" class="mb-4">
+          Sesi berakhir, silakan login kembali.
         </Alert>
         <Alert v-if="ssoError" variant="destructive" class="mb-4">
           {{ ssoError }}
