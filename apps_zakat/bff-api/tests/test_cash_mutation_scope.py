@@ -73,13 +73,15 @@ def test_export_scope():
 def test_dashboard_account_scoped_by_session():
     with patch("app.modules.finance.dashboard.get_report_api", new=AsyncMock(return_value=_OK)) as m:
         single = _full_client(_MENUS, _SINGLE)
-        # param branch dari klien diabaikan — scope murni dari session
-        assert single.get("/api/finance/dashboard/finance/account", params={"branch": "002"}).status_code == 200
+        # single: cabang dari session; meminta cabang lain → 403 (L-g/L-k)
+        assert single.get("/api/finance/dashboard/finance/account", params={"branch": "002"}).status_code == 403
+        assert single.get("/api/finance/dashboard/finance/account").status_code == 200
         assert m.call_args.args[0].endswith("/finance/account")
         assert m.call_args.kwargs["params"] == {"branch": "001"}
-        assert single.get("/api/finance/dashboard/finance").status_code == 200
-        assert m.call_args.kwargs["params"]["branch"] == "001"
 
+        # all-access: default primary_branch (bukan semua cabang); boleh memilih cabang
         allc = _full_client(_MENUS, _ALL)
         assert allc.get("/api/finance/dashboard/finance/account").status_code == 200
-        assert not m.call_args.kwargs["params"]
+        assert m.call_args.kwargs["params"] == {"branch": "007"}
+        assert allc.get("/api/finance/dashboard/finance/account", params={"branch": "002"}).status_code == 200
+        assert m.call_args.kwargs["params"] == {"branch": "002"}
