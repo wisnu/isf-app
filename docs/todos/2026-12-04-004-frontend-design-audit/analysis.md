@@ -230,3 +230,29 @@ dengan run bersih dari `dev` — selisih hanya edit manual yang disengaja.
 - **D5** `<input>/<select>` mentah → primitif, **D6** aksesibilitas, **D7** pecah view besar, **F1** typing `menu_key`.
 - Port ke `apps_wakaf/web-vue`: salin `styles.css` + fonts + `useChartTheme.ts` + script, jalankan codemod, review chrome layout wakaf.
 - Branch lain yang menyentuh web-vue setelah merge ini: jalankan `node scripts/codemod-visual-tokens.mjs` (idempoten) sebelum/ sesudah merge.
+
+## 7. Progres putaran 2 — item terbuka (merge ke `dev`, 2026-12-04)
+
+| Item | Hasil | Merge |
+|---|---|---|
+| **F1** typing `menu_key` | `src/types/router.d.ts` menambah `RouteMeta.menu_key?: MenuKey` (+ `domain`, `title`, …); semua `as MenuKey` di routes/guards/layout dihapus. Typo key kini gagal `vue-tsc` | `5dc1d9f` |
+| **F2** view mustahiq | 4 view personal/corporate (form + detail) → grid responsif, batas `max-w-*` dilepas | `1267ec7` |
+| **F4** `lang="ts"` | false positive: `CrudLayout` hanya template; `DonorDetailView.vue` file 0 byte → dihapus | `5dc1d9f` |
+| **F5** tanggal header | `dmyShort()` di `shared/utils/date.ts` (DD Mmm YYYY, bulan Indonesia) | `5dc1d9f` |
+| **D5** primitif form | `Select.vue` baru; `Input.vue` generik (`T extends string \| number \| null \| undefined`, modifier `.number`/`.trim` bertipe); semua kontrol h-9. Finance 58 file; distribution/fundraising/appadmin/generalaffair: `<input` 193 → 33 (sisa checkbox), `<select` 35 → 2 | `feaf372`, `dc9aaa1` |
+| **D6** aksesibilitas | ±72 file: `aria-label` tombol ikon-saja + ikon `aria-hidden`, modal `role="dialog"` + `aria-labelledby` (`useId`), live region toast, baris tabel klik-able bisa difokus (`tabindex` + Enter) | `40f6430` |
+| `DateField` | input internal `grow` — `class="w-full"` kini benar-benar melebarkan field (sebelumnya ikon kalender mengambang) | `dc9aaa1` |
+| Chart | palet `--color-chart-*` dipindah ke `:root` (variabel `@theme` yang tak dipakai utilitas ikut ter-tree-shake → seri 2–8 hitam di light) | `255a7d7` |
+| **Port wakaf** | `styles.css` + Inter + `useChartTheme` + codemod + router typing + primitif + a11y; aksen wakaf `#65a30d` dipertahankan | `424b410`, `255a7d7` |
+
+**Verifikasi**: `vue-tsc --noEmit` lulus di zakat dan wakaf; codemod `--check` = 0; screenshot light + dark (HADI) halaman
+mustahiq, proposal, laporan daftar mustahiq, form donatur.
+
+**Belum / tindak lanjut**:
+- **D7** pecah view besar (`GeneralTransactionCreateView` ±1.124 baris, `MonitoringVisitView`, `RealizationReturnView`,
+  `UsersView`, `Regular/NonRegularRealizationView`, `BranchesView`) — refactor berisiko perilaku, perlu dikerjakan per view dengan uji manual.
+- Pemakaian `Input` bergaya `:model-value` + `@update:model-value` di 4 view mustahiq bisa disederhanakan ke `v-model`.
+- Sisa kontrol mentah yang sengaja dilewati: `BszFormPage`/`BszListPage` (`donorSearch`), select ber-`@change` di
+  `RealizationReturnView` dan `BszFormPage`.
+- Backend (di luar cakupan FE): `GET /api/distribution/program/lookup` (dipanggil `LaporanMustahiqListView`) belum ada di BFF → 404;
+  wakaf `/api/coa/accounts` 404 — keduanya sudah ada sebelum perubahan ini.
