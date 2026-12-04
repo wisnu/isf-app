@@ -1,6 +1,7 @@
 from __future__ import annotations
 from datetime import date as _date
 from app.shared.db import fetch_all, fetch_one
+from app.shared.scope import add_branch_filter
 
 _SORT_MAP = {
     'actual_date':      't.actualdate',
@@ -123,8 +124,9 @@ async def search_transactions(
     )
 
 
-async def get_transaction(transaction_id: int) -> dict | None:
-    return await fetch_one(
+async def get_transaction(transaction_id: int, scope_branch: str | None = None) -> dict | None:
+    """Header transaksi; `scope_branch` terisi → transaksi cabang lain = None."""
+    sql, params = add_branch_filter(
         """SELECT t.transactionid, t.transactionno, t.journalno,
               to_char(t.transactiondate,'YYYY-MM-DD') AS transactiondate,
               to_char(t.actualdate,'YYYY-MM-DD') AS actualdate,
@@ -138,8 +140,11 @@ async def get_transaction(transaction_id: int) -> dict | None:
             LEFT JOIN transaction.externaltransaction e ON e.transactionid = t.transactionid
             LEFT JOIN transaction.accsubsystem        s ON s.subsystemcode = e.subsystemcode
             WHERE t.transactionid = $1""",
-        transaction_id,
+        [transaction_id],
+        't.branchcode',
+        scope_branch,
     )
+    return await fetch_one(sql, *params)
 
 
 async def get_journal_items(journal_no: str) -> list[dict]:

@@ -25,6 +25,7 @@ from app.modules.finance.budget.schema import (
     Pagination,
 )
 from app.shared.db import execute, fetch_all, fetch_one
+from app.shared.scope import add_branch_filter
 
 
 # ── Lookups ───────────────────────────────────────────────────────────────────
@@ -291,9 +292,41 @@ async def get_budget_owner_summary(period_id: int, branch_code: str = "") -> Bud
 
 # ── Detail ────────────────────────────────────────────────────────────────────
 
-async def get_budget_detail(budget_id: int) -> Optional[BudgetDetailResponse]:
-    """Get budget detail with all related items."""
-    budget_row = await fetch_one(
+async def budget_in_scope(budget_id: int, scope_branch: str | None) -> bool:
+    """True bila budget ada dan (tanpa scope ATAU branchcode = scope_branch)."""
+    sql, params = add_branch_filter(
+        "SELECT 1 FROM transaction.budget b WHERE b.budgetid = $1",
+        [budget_id],
+        "b.branchcode",
+        scope_branch,
+    )
+    return await fetch_one(sql, *params) is not None
+
+
+async def budget_item_in_scope(item_id: int, scope_branch: str | None) -> bool:
+    """True bila budget item ada dan (tanpa scope ATAU milik scope_branch ATAU global).
+
+    Item dengan `branchcode` NULL/kosong = master global (di DB dev seluruh item NULL),
+    jadi tetap boleh diakses user single-branch; item milik cabang lain → False (404).
+    """
+    if not scope_branch:
+        return await fetch_one(
+            "SELECT 1 FROM transaction.budgetitem bi WHERE bi.itemid = $1", item_id
+        ) is not None
+    return await fetch_one(
+        """SELECT 1 FROM transaction.budgetitem bi
+           WHERE bi.itemid = $1
+             AND (COALESCE(bi.branchcode, '') = '' OR bi.branchcode = $2)""",
+        item_id,
+        scope_branch,
+    ) is not None
+
+
+async def get_budget_detail(
+    budget_id: int, scope_branch: str | None = None
+) -> Optional[BudgetDetailResponse]:
+    """Get budget detail with all related items (`scope_branch` → cabang lain = None)."""
+    budget_sql, budget_params = add_branch_filter(
         """
         SELECT
             b.budgetid,
@@ -313,8 +346,11 @@ async def get_budget_detail(budget_id: int) -> Optional[BudgetDetailResponse]:
         LEFT JOIN transaction.budgetperiod bp ON b.periodid = bp.periodid
         WHERE b.budgetid = $1 AND b.budgettype = 'Y' AND b.isdetail = 'F'
         """,
-        budget_id,
+        [budget_id],
+        "b.branchcode",
+        scope_branch,
     )
+    budget_row = await fetch_one(budget_sql, *budget_params)
 
     if not budget_row:
         return None

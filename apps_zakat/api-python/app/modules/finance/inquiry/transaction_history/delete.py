@@ -14,6 +14,7 @@ async def delete_transaction(
     user_id: str,
     branch_code: str,
     is_spv: bool,
+    scope_branch: str | None = None,
 ) -> DeleteResult:
     pool = get_pool()
     async with pool.acquire() as conn:
@@ -23,7 +24,8 @@ async def delete_transaction(
                FROM transaction.transaction WHERE transactionid = $1""",
             transaction_id,
         )
-        if not tx:
+        # Scope branch (user single-branch): cabang lain = tidak ada, termasuk untuk SPV.
+        if not tx or (scope_branch and (tx['branchcode'] or '').strip() != scope_branch):
             raise LookupError(f'Transaksi {transaction_id} tidak ditemukan')
 
         if not is_spv and (tx['branchcode'] or '').strip() != (branch_code or '').strip():

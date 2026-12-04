@@ -12,6 +12,7 @@ from app.modules.finance.master.bank.service import (
 )
 from app.shared.db import ping
 from app.shared.response import err, ok
+from app.shared.scope import ScopeBranch
 
 router = APIRouter(prefix="/finance/master/bank", tags=["bank"])
 
@@ -32,15 +33,15 @@ async def accounts(
 
 
 @router.get("/accounts/{account_no}")
-async def get_account(account_no: str):
+async def get_account(account_no: str, scope_branch: ScopeBranch = None):
     if not await ping():
         return JSONResponse(
             status_code=503,
             content=err("DB_UNAVAILABLE", "Database connection not ready"),
         )
-    detail = await get_bank_account_detail(account_no)
+    detail = await get_bank_account_detail(account_no, scope_branch=scope_branch)
     if detail is None:
-        raise HTTPException(status_code=404, detail="Rekening tidak ditemukan")
+        return JSONResponse(status_code=404, content=err("NOT_FOUND", "Rekening tidak ditemukan"))
     return ok(detail.model_dump())
 
 

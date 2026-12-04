@@ -14,6 +14,7 @@ from app.modules.finance.master.bank.schema import (
     ProductLookupItem,
 )
 from app.shared.db import execute, fetch_all, fetch_one
+from app.shared.scope import add_branch_filter
 
 
 # ── List ──────────────────────────────────────────────────────────────────────
@@ -105,8 +106,11 @@ async def list_bank_accounts(
 
 # ── Detail ────────────────────────────────────────────────────────────────────
 
-async def get_bank_account_detail(account_no: str) -> BankAccountDetail | None:
-    row = await fetch_one(
+async def get_bank_account_detail(
+    account_no: str, scope_branch: str | None = None
+) -> BankAccountDetail | None:
+    """Detail rekening; `scope_branch` terisi → rekening cabang lain = None."""
+    sql, params = add_branch_filter(
         """
         SELECT
             b.accountno,
@@ -127,8 +131,11 @@ async def get_bank_account_detail(account_no: str) -> BankAccountDetail | None:
         JOIN transaction.cashaccount b ON b.accountno = f.accountno
         WHERE b.accountno = $1 AND b.cashaccounttype = 'A'
         """,
-        account_no,
+        [account_no],
+        "f.branchcode",
+        scope_branch,
     )
+    row = await fetch_one(sql, *params)
     if not row:
         return None
 

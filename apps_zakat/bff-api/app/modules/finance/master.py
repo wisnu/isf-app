@@ -4,7 +4,8 @@ from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import JSONResponse
 from fastapi.responses import JSONResponse, Response
 from app.services.auth import current_user_id_or_401, require_menu
-from app.services.session_ctx import session_json
+from app.services.session_ctx import branch_scope, session_json
+from app.modules.finance._forward import forward_scoped
 from app.services.proxy import get_api_python
 from app.services.proxy import get_api_python, post_api_python
 
@@ -122,7 +123,9 @@ async def get_account(
     if error_response is not None:
         return error_response
 
-    downstream = await get_api_python(f"/api/bank/accounts/{account_no}")
+    downstream = await get_api_python(
+        f"/api/finance/master/bank/accounts/{account_no}", params=branch_scope(request)
+    )
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -235,7 +238,9 @@ async def get_account(
     if error_response is not None:
         return error_response
 
-    downstream = await get_api_python(f"/api/petty-cash/accounts/{account_no}")
+    downstream = await get_api_python(
+        f"/api/finance/master/petty-cash/accounts/{account_no}", params=branch_scope(request)
+    )
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -264,12 +269,10 @@ async def update_account(
         return error_response
 
     body = await session_json(request)
-    downstream = await post_api_python(
-        f"/api/petty-cash/accounts/{account_no}",
-        json_body=body,
-        method="PUT",
+    # Rekening cabang lain → 404 (api-python memfilter via scope_branch).
+    return await forward_scoped(
+        request, "PUT", f"/api/finance/master/petty-cash/accounts/{account_no}", json=body
     )
-    return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
 @petty_cash_router.delete("/accounts/{account_no}")
@@ -282,12 +285,9 @@ async def delete_account(
     if error_response is not None:
         return error_response
 
-    downstream = await post_api_python(
-        f"/api/petty-cash/accounts/{account_no}",
-        json_body={},
-        method="DELETE",
+    return await forward_scoped(
+        request, "DELETE", f"/api/finance/master/petty-cash/accounts/{account_no}"
     )
-    return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
 @petty_cash_router.get("/lookup/branches")
@@ -379,5 +379,6 @@ async def get_owner(
     _, err = await current_user_id_or_401(request)
     if err:
         return err
-    downstream = await get_api_python(f"/api/parameter/budget-owner/{owner_id}")
+    # budgetowner = master global (tanpa kolom branch) → tidak di-scope.
+    downstream = await get_api_python(f"/api/finance/master/parameter/budget-owner/{owner_id}")
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())

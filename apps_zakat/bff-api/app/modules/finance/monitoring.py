@@ -6,6 +6,7 @@ from fastapi.responses import JSONResponse
 
 from app.services.auth import AppHTTPError, has_menu, require_menu
 from app.services.proxy import get_api_python
+from app.services.session_ctx import branch_scope, resolve_branch
 from app.shared.config import settings
 from app.shared.response import err, ok
 
@@ -138,7 +139,7 @@ async def approve_submission(
 ):
     s = _session(request)
     body = await request.json() if await _has_body(request) else {}
-    params = {'authorizer_id': s['user_id'], 'branch_access': s['branch_access']}
+    params = {**branch_scope(request), 'authorizer_id': s['user_id'], 'branch_access': s['branch_access']}
     url = f"{settings.api_python_base_url}/api/finance/monitoring/authorization/submission/{submission_id}/approve"
     async with httpx.AsyncClient(timeout=30.0) as client:
         resp = await client.post(url, json=body, params=params)
@@ -153,7 +154,7 @@ async def reject_submission(
 ):
     s = _session(request)
     body = await request.json() if await _has_body(request) else {}
-    params = {'authorizer_id': s['user_id']}
+    params = {**branch_scope(request), 'authorizer_id': s['user_id']}
     url = f"{settings.api_python_base_url}/api/finance/monitoring/authorization/submission/{submission_id}/reject"
     async with httpx.AsyncClient(timeout=30.0) as client:
         resp = await client.post(url, json=body, params=params)
@@ -167,7 +168,7 @@ async def bulk_approve(
 ):
     s = _session(request)
     body = await request.json()
-    params = {'authorizer_id': s['user_id'], 'branch_access': s['branch_access']}
+    params = {**branch_scope(request), 'authorizer_id': s['user_id'], 'branch_access': s['branch_access']}
     url = f"{settings.api_python_base_url}/api/finance/monitoring/authorization/bulk/approve"
     async with httpx.AsyncClient(timeout=30.0) as client:
         resp = await client.post(url, json=body, params=params)
@@ -181,7 +182,7 @@ async def bulk_reject(
 ):
     s = _session(request)
     body = await request.json()
-    params = {'authorizer_id': s['user_id']}
+    params = {**branch_scope(request), 'authorizer_id': s['user_id']}
     url = f"{settings.api_python_base_url}/api/finance/monitoring/authorization/bulk/reject"
     async with httpx.AsyncClient(timeout=30.0) as client:
         resp = await client.post(url, json=body, params=params)
@@ -212,7 +213,7 @@ async def create_submission(request: Request):
     entity_type = body.get('entity_type', '') if isinstance(body, dict) else ''
     await _check_dynamic_menu(request, entity_type, _submission_action(body))
     s = _session(request)
-    params = {'user_id': s['user_id'], 'branch_code': s['branch'] or '001'}
+    params = {'user_id': s['user_id'], 'branch_code': resolve_branch(request, _requested_branch(body))}
     url = f"{settings.api_python_base_url}/api/finance/monitoring/authorization/submission/"
     async with httpx.AsyncClient(timeout=30.0) as client:
         resp = await client.post(url, json=body, params=params)
@@ -279,7 +280,10 @@ async def get_submission(submission_id: int, request: Request):
     cek presisi per entity_type setelah fetch.
     """
     await _precheck_any(request, 'view', include_monitoring=True)
-    downstream = await get_api_python(f'/api/finance/monitoring/authorization/submission/{submission_id}')
+    downstream = await get_api_python(
+        f'/api/finance/monitoring/authorization/submission/{submission_id}',
+        params=branch_scope(request),
+    )
     if downstream.status_code != 200:
         return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
@@ -310,7 +314,10 @@ async def update_submission(
 ):
     """Update submission. Pre-check aksi (menu entity mana pun) SEBELUM fetch detail; cek presisi per entity_type setelahnya."""
     await _precheck_any(request, 'edit')
-    detail = await get_api_python(f'/api/finance/monitoring/authorization/submission/{submission_id}')
+    detail = await get_api_python(
+        f'/api/finance/monitoring/authorization/submission/{submission_id}',
+        params=branch_scope(request),
+    )
     if detail.status_code != 200:
         return JSONResponse(status_code=detail.status_code, content=detail.json())
     detail_data = detail.json()
@@ -318,7 +325,7 @@ async def update_submission(
     await _check_dynamic_menu(request, entity_type, 'edit')
     s = _session(request)
     body = await request.json()
-    params = {'user_id': s['user_id']}
+    params = {**branch_scope(request), 'user_id': s['user_id']}
     url = f"{settings.api_python_base_url}/api/finance/monitoring/authorization/submission/{submission_id}"
     async with httpx.AsyncClient(timeout=30.0) as client:
         resp = await client.put(url, json=body, params=params)
@@ -332,14 +339,17 @@ async def delete_submission(
 ):
     """Delete submission. Pre-check aksi (menu entity mana pun) SEBELUM fetch detail; cek presisi per entity_type setelahnya."""
     await _precheck_any(request, 'hapus')
-    detail = await get_api_python(f'/api/finance/monitoring/authorization/submission/{submission_id}')
+    detail = await get_api_python(
+        f'/api/finance/monitoring/authorization/submission/{submission_id}',
+        params=branch_scope(request),
+    )
     if detail.status_code != 200:
         return JSONResponse(status_code=detail.status_code, content=detail.json())
     detail_data = detail.json()
     entity_type = (detail_data.get('data') or {}).get('entity_type', '')
     await _check_dynamic_menu(request, entity_type, 'hapus')
     s = _session(request)
-    params = {'user_id': s['user_id']}
+    params = {**branch_scope(request), 'user_id': s['user_id']}
     url = f"{settings.api_python_base_url}/api/finance/monitoring/authorization/submission/{submission_id}"
     async with httpx.AsyncClient(timeout=30.0) as client:
         resp = await client.request('DELETE', url, params=params)
@@ -353,7 +363,10 @@ async def submit_submission(
 ):
     """Mark draft as PENDING. Pre-check aksi (menu entity mana pun) SEBELUM fetch detail; cek presisi per entity_type setelahnya."""
     await _precheck_any(request, 'tambah')
-    detail = await get_api_python(f'/api/finance/monitoring/authorization/submission/{submission_id}')
+    detail = await get_api_python(
+        f'/api/finance/monitoring/authorization/submission/{submission_id}',
+        params=branch_scope(request),
+    )
     if detail.status_code != 200:
         return JSONResponse(status_code=detail.status_code, content=detail.json())
     detail_data = detail.json()
@@ -361,7 +374,7 @@ async def submit_submission(
     await _check_dynamic_menu(request, entity_type, 'tambah')
     s = _session(request)
     body = await request.json() if await _has_body(request) else {}
-    params = {'user_id': s['user_id']}
+    params = {**branch_scope(request), 'user_id': s['user_id']}
     url = f"{settings.api_python_base_url}/api/finance/monitoring/authorization/submission/{submission_id}/submit"
     async with httpx.AsyncClient(timeout=30.0) as client:
         resp = await client.post(url, json=body, params=params)
@@ -380,7 +393,7 @@ async def save_and_submit(request: Request):
     # entity_type tak dikenal → 403 (tidak ada fallback ke menu monitoring).
     await _check_dynamic_menu(request, entity_type, _submission_action(body))
     s = _session(request)
-    params = {'user_id': s['user_id'], 'branch_code': s['branch'] or '001'}
+    params = {'user_id': s['user_id'], 'branch_code': resolve_branch(request, _requested_branch(body))}
     url = f"{settings.api_python_base_url}/api/finance/monitoring/authorization/save-and-submit/"
     async with httpx.AsyncClient(timeout=30.0) as client:
         resp = await client.post(url, json=body, params=params)
@@ -391,7 +404,10 @@ async def save_and_submit(request: Request):
 async def update_and_submit(submission_id: int, request: Request):
     """Update submission REJECTED + cek limit + dispatch atau PENDING."""
     await _precheck_any(request, 'edit')
-    detail = await get_api_python(f'/api/finance/monitoring/authorization/submission/{submission_id}')
+    detail = await get_api_python(
+        f'/api/finance/monitoring/authorization/submission/{submission_id}',
+        params=branch_scope(request),
+    )
     if detail.status_code != 200:
         return JSONResponse(status_code=detail.status_code, content=detail.json())
     entity_type = (detail.json().get('data') or {}).get('entity_type', '')
@@ -400,7 +416,7 @@ async def update_and_submit(submission_id: int, request: Request):
     body = await request.json()
     url = f"{settings.api_python_base_url}/api/finance/monitoring/authorization/save-and-submit/{submission_id}"
     async with httpx.AsyncClient(timeout=30.0) as client:
-        resp = await client.put(url, json=body, params={'user_id': s['user_id']})
+        resp = await client.put(url, json=body, params={**branch_scope(request), 'user_id': s['user_id']})
     return JSONResponse(status_code=resp.status_code, content=resp.json())
 
 
@@ -423,6 +439,14 @@ async def get_user_limit(
 # ---------------------------------------------------------------------------
 # Helper
 # ---------------------------------------------------------------------------
+
+def _requested_branch(body: dict) -> str | None:
+    """Branch yang diminta client untuk submission baru: `branch_code` top-level atau di payload."""
+    if not isinstance(body, dict):
+        return None
+    payload = body.get('payload')
+    return body.get('branch_code') or (payload.get('branch_code') if isinstance(payload, dict) else None)
+
 
 async def _has_body(request: Request) -> bool:
     """Returns True if the request has a non-empty body."""

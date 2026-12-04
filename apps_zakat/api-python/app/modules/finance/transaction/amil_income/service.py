@@ -15,6 +15,7 @@ from __future__ import annotations
 from datetime import date, datetime, timezone
 
 from app.shared.db import get_pool
+from app.shared.scope import add_branch_filter
 
 # amil revenue accounts live under 430000 PENERIMAAN DANA AMIL (account_type='I')
 _GL_AMIL_PREFIX = '43'
@@ -85,11 +86,11 @@ async def list_amil_income(
     return [dict(r) for r in rows], int(total or 0)
 
 
-async def get_amil_income(transaction_id: int) -> dict | None:
+async def get_amil_income(transaction_id: int, scope_branch: str | None = None) -> dict | None:
     """Get CI transaction detail with GL line items."""
     pool = get_pool()
     async with pool.acquire() as conn:
-        header = await conn.fetchrow(
+        header_sql, header_params = add_branch_filter(
             """
             SELECT
                 t.transactionid,
@@ -114,8 +115,11 @@ async def get_amil_income(transaction_id: int) -> dict | None:
             LEFT JOIN transaction.financialaccount fa ON fa.accountno = t.channelaccountno
             WHERE t.transactionid = $1 AND t.transactioncode = 'CI'
             """,
-            transaction_id,
+            [transaction_id],
+            't.branchcode',
+            scope_branch,
         )
+        header = await conn.fetchrow(header_sql, *header_params)
         if not header:
             return None
 

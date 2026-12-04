@@ -3,7 +3,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import JSONResponse
 from app.services.auth import require_menu
-from app.services.session_ctx import session_json
+from app.services.session_ctx import branch_scope, resolve_branch, session_json
 from app.services.proxy import get_api_python
 from app.shared.config import settings
 import httpx
@@ -40,9 +40,9 @@ async def lookup_product(
     request: Request,
     _: str = Depends(require_menu(_MENU)),
     currency: str = Query(default='IDR'),
+    branch_code: str | None = Query(default=None),
 ):
-    s = _session(request)
-    params = {'branch_code': s['branch'] or '001', 'currency': currency}
+    params = {'branch_code': resolve_branch(request, branch_code), 'currency': currency}
     downstream = await get_api_python('/api/finance/transaction/fund-collection/lookup/product', params=params)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
@@ -83,10 +83,15 @@ async def list_fund_collection(
 
 @fund_collection_router.get('/{transaction_id}')
 async def detail_fund_collection(
+    request: Request,
     transaction_id: int,
     _: str = Depends(require_menu(_MENU)),
 ):
-    downstream = await get_api_python(f'/api/finance/transaction/fund-collection/{transaction_id}')
+    # Detail SD001 yang aktif ada di router upload/collection api-python
+    # (`/api/finance/transaction/fund-collection/{id}` memanggil service yang tidak ada → 500).
+    downstream = await get_api_python(
+        f'/api/finance/fund-collection/{transaction_id}', params=branch_scope(request)
+    )
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -97,7 +102,7 @@ async def create_fund_collection(
 ):
     s = _session(request)
     body = await session_json(request)
-    params = {'user_id': s['user_id'], 'branch_code': s['branch'] or '001'}
+    params = {'user_id': s['user_id'], 'branch_code': resolve_branch(request, body.get('branch_code'))}
     url = f"{settings.api_python_base_url}/api/finance/transaction/fund-collection/"
     async with httpx.AsyncClient(timeout=30.0) as client:
         resp = await client.post(url, json=body, params=params)
@@ -141,9 +146,9 @@ async def lookup_product(
     request: Request,
     _: str = Depends(require_menu(_MENU)),
     currency: str = Query(default='IDR'),
+    branch_code: str | None = Query(default=None),
 ):
-    s = _session(request)
-    params = {'branch_code': s['branch'] or '001', 'currency': currency}
+    params = {'branch_code': resolve_branch(request, branch_code), 'currency': currency}
     downstream = await get_api_python('/api/finance/transaction/fund-distribution/lookup/product', params=params)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
@@ -153,9 +158,9 @@ async def lookup_fund_product_account(
     request: Request,
     _: str = Depends(require_menu(_MENU)),
     bank_account_no: str = Query(...),
+    branch_code: str | None = Query(default=None),
 ):
-    s = _session(request)
-    params = {'bank_account_no': bank_account_no, 'branch_code': s['branch'] or '001'}
+    params = {'bank_account_no': bank_account_no, 'branch_code': resolve_branch(request, branch_code)}
     downstream = await get_api_python(
         '/api/finance/transaction/fund-distribution/lookup/fund-product-account', params=params
     )
@@ -184,10 +189,15 @@ async def list_fund_distribution(
 
 @fund_distribution_router.get('/{transaction_id}')
 async def detail_fund_distribution(
+    request: Request,
     transaction_id: int,
     _: str = Depends(require_menu(_MENU)),
 ):
-    downstream = await get_api_python(f'/api/finance/transaction/fund-distribution/{transaction_id}')
+    # Detail DD001 yang aktif ada di router upload/collection api-python
+    # (`/api/finance/transaction/fund-distribution/{id}` memanggil service yang tidak ada → 500).
+    downstream = await get_api_python(
+        f'/api/finance/fund-distribution/{transaction_id}', params=branch_scope(request)
+    )
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -198,7 +208,7 @@ async def create_fund_distribution(
 ):
     s = _session(request)
     body = await session_json(request)
-    params = {'user_id': s['user_id'], 'branch_code': s['branch'] or '001'}
+    params = {'user_id': s['user_id'], 'branch_code': resolve_branch(request, body.get('branch_code'))}
     url = f"{settings.api_python_base_url}/api/finance/transaction/fund-distribution/"
     async with httpx.AsyncClient(timeout=30.0) as client:
         resp = await client.post(url, json=body, params=params)
@@ -307,7 +317,10 @@ async def get_amil_income(
     transaction_id: int,
     _: str = Depends(require_menu(_MENU)),
 ):
-    downstream = await get_api_python(f'{_BASE}/{transaction_id}')
+    # api-python: /api/finance/transaction/amil-income/{id} (`_BASE` lama tanpa /finance → 404).
+    downstream = await get_api_python(
+        f'/api/finance/transaction/amil-income/{transaction_id}', params=branch_scope(request)
+    )
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -462,7 +475,10 @@ async def get_amil_expense(
     transaction_id: int,
     _: str = Depends(require_menu(_MENU)),
 ):
-    downstream = await get_api_python(f'{_BASE}/{transaction_id}')
+    # api-python: /api/finance/transaction/amil-expense/{id} (`_BASE` lama tanpa /finance → 404).
+    downstream = await get_api_python(
+        f'/api/finance/transaction/amil-expense/{transaction_id}', params=branch_scope(request)
+    )
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -515,13 +531,9 @@ async def lookup_employee(
 async def lookup_cash_account(
     request: Request,
     _: str = Depends(require_menu(_MENU)),
+    branch_code: str | None = Query(default=None),
 ):
-    s = _session(request)
-    params: dict = {}
-    if s['branch']:
-        params['branch_code'] = s['branch']
-    else:
-        params['branch_code'] = '001'
+    params: dict = {'branch_code': resolve_branch(request, branch_code)}
     downstream = await get_api_python('/api/finance/transaction/cash-advance/lookup/cash-account', params=params)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
@@ -568,10 +580,14 @@ async def list_cash_advance(
 
 @cash_advance_router.get('/{id}')
 async def detail_cash_advance(
+    request: Request,
     id: int,
     _: str = Depends(require_menu(_MENU)),
 ):
-    downstream = await get_api_python(f'/api/finance/transaction/cash-advance/{id}')
+    # api-python: /api/transaction/cash-advance/{id} (path lama ber-/finance → 404).
+    downstream = await get_api_python(
+        f'/api/transaction/cash-advance/{id}', params=branch_scope(request)
+    )
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -582,7 +598,7 @@ async def create_cash_advance(
 ):
     s = _session(request)
     body = await session_json(request)
-    params = {'user_id': s['user_id'], 'branch_code': s['branch'] or '001'}
+    params = {'user_id': s['user_id'], 'branch_code': resolve_branch(request, body.get('branch_code'))}
     url = f"{settings.api_python_base_url}/api/finance/transaction/cash-advance"
     async with httpx.AsyncClient(timeout=30.0) as client:
         resp = await client.post(url, json=body, params=params)
@@ -646,7 +662,7 @@ async def create_pengembalian(
 ):
     s = _session(request)
     body = await session_json(request)
-    params = {'user_id': s['user_id'], 'branch_code': s['branch'] or '001'}
+    params = {'user_id': s['user_id'], 'branch_code': resolve_branch(request, body.get('branch_code'))}
     url = f"{settings.api_python_base_url}/api/finance/transaction/cash-advance-settlement"
     async with httpx.AsyncClient(timeout=30.0) as client:
         resp = await client.post(url, json=body, params=params)
@@ -704,10 +720,15 @@ async def list_transfers(
 
 @inter_account_transfer_router.get('/{transaction_id}')
 async def get_transfer(
+    request: Request,
     transaction_id: int,
     _: str = Depends(require_menu(_MENU)),
 ):
-    downstream = await get_api_python(f'/api/transaction/inter-account-transfer/{transaction_id}')
+    # api-python: /api/finance/transaction/inter-account-transfer/{id} (path lama → 404).
+    downstream = await get_api_python(
+        f'/api/finance/transaction/inter-account-transfer/{transaction_id}',
+        params=branch_scope(request),
+    )
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -722,7 +743,7 @@ async def create_transfer(
     async with httpx.AsyncClient(timeout=30.0) as client:
         resp = await client.post(url, json=body, params={
             'user_id': s['user_id'],
-            'branch_code': s['branch'] or '001',
+            'branch_code': resolve_branch(request, body.get('branch_code')),
         })
     return JSONResponse(status_code=resp.status_code, content=resp.json())
 
@@ -845,7 +866,9 @@ async def get_general_transaction(
     transaction_id: int,
     _: str = Depends(require_menu(_MENU)),
 ):
-    downstream = await get_api_python(f'/api/transaction/general/{transaction_id}')
+    downstream = await get_api_python(
+        f'/api/transaction/general/{transaction_id}', params=branch_scope(request)
+    )
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -1024,12 +1047,10 @@ async def get_receivable(
     transaction_id: int,
     _: str = Depends(require_menu(_RECEIVABLE_MENU)),
 ):
-    """Get detail transaksi piutang berdasarkan transaction_id."""
-    params: dict = {}
-    resolved_branch = _resolve_receivable_branch(request)
-    if resolved_branch:
-        params['branch_code'] = resolved_branch
-    downstream = await get_api_python(f'{_RECEIVABLE_BASE}/{transaction_id}', params=params)
+    """Get detail transaksi piutang berdasarkan transaction_id (cabang lain → 404)."""
+    downstream = await get_api_python(
+        f'{_RECEIVABLE_BASE}/{transaction_id}', params=branch_scope(request)
+    )
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -1039,11 +1060,7 @@ async def update_receivable(
     transaction_id: int,
     _: str = Depends(require_menu(_RECEIVABLE_MENU)),
 ):
-    """Update piutang (cancel old + create new via otorisasi)."""
-    params: dict = {}
-    resolved_branch = _resolve_receivable_branch(request)
-    if resolved_branch:
-        params['branch_code'] = resolved_branch
+    """Update piutang (cancel old + create new via otorisasi). Cabang lain → 404."""
     return await _forward_receivable_write(
-        request, 'PUT', f'{_RECEIVABLE_BASE}/{transaction_id}', params=params or None
+        request, 'PUT', f'{_RECEIVABLE_BASE}/{transaction_id}', params=branch_scope(request) or None
     )

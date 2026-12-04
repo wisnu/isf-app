@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from app.shared.db import get_pool
+from app.shared.scope import add_branch_filter
 from .parse import parse_hc_zis_file
 from .schema import (
     HCZisParseResult,
@@ -56,17 +57,21 @@ async def submit_delete(
     batch_id: int,
     user_id: str,
     branch_code: str,
+    scope_branch: str | None = None,
 ) -> dict:
     """Submit batch delete to otorisasi."""
     from app.modules.finance.monitoring.authorization import service as otorisasi_svc
 
     pool = get_pool()
-    batch = await pool.fetchrow(
+    sql, params = add_branch_filter(
         """SELECT batchid, batchperioddesc,
                   CAST(transactiondate AS VARCHAR) AS transactiondate
            FROM transaction.humancapitalbatch WHERE batchid = $1""",
-        batch_id,
+        [batch_id],
+        'branchcode',
+        scope_branch,
     )
+    batch = await pool.fetchrow(sql, *params)
     if not batch:
         raise ValueError(f'Batch {batch_id} tidak ditemukan')
 
@@ -88,17 +93,21 @@ async def submit_update_date(
     req: HCZisUpdateDateRequest,
     user_id: str,
     branch_code: str,
+    scope_branch: str | None = None,
 ) -> dict:
     """Submit date update to otorisasi."""
     from app.modules.finance.monitoring.authorization import service as otorisasi_svc
 
     pool = get_pool()
-    batch = await pool.fetchrow(
+    sql, params = add_branch_filter(
         """SELECT batchid, batchperioddesc,
                   CAST(transactiondate AS VARCHAR) AS transactiondate
            FROM transaction.humancapitalbatch WHERE batchid = $1""",
-        batch_id,
+        [batch_id],
+        'branchcode',
+        scope_branch,
     )
+    batch = await pool.fetchrow(sql, *params)
     if not batch:
         raise ValueError(f'Batch {batch_id} tidak ditemukan')
 
@@ -190,11 +199,16 @@ async def list_batches(
     ], int(total or 0)
 
 
-async def get_batch_detail(batch_id: int) -> HCZisBatchDetail | None:
-    """Fetch batch header + all items + otorisasi status."""
+async def get_batch_detail(
+    batch_id: int, scope_branch: str | None = None
+) -> HCZisBatchDetail | None:
+    """Fetch batch header + all items + otorisasi status.
+
+    `scope_branch` terisi → batch cabang lain = None.
+    """
     pool = get_pool()
 
-    batch = await pool.fetchrow(
+    sql, params = add_branch_filter(
         """SELECT h.batchid,
                   h.batchperioddesc,
                   CAST(h.transactiondate AS VARCHAR) AS tanggaltransaksi,
@@ -208,8 +222,11 @@ async def get_batch_detail(batch_id: int) -> HCZisBatchDetail | None:
            FROM transaction.humancapitalbatch h
            LEFT JOIN otorisasi.submission o ON o.id = h.submissionid
            WHERE h.batchid = $1""",
-        batch_id,
+        [batch_id],
+        'h.branchcode',
+        scope_branch,
     )
+    batch = await pool.fetchrow(sql, *params)
     if not batch:
         return None
 

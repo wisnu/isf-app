@@ -99,9 +99,9 @@ async def list_batches(
     return items, total
 
 
-async def get_batch_detail(batch_id: int) -> BatchDetail | None:
+async def get_batch_detail(batch_id: int, scope_branch: str | None = None) -> BatchDetail | None:
     """Ambil detail batch + item transaksi Upload ZIS Multi Bank."""
-    batch = await repo.get_batch_by_id(batch_id)
+    batch = await repo.get_batch_by_id(batch_id, scope_branch=scope_branch)
     if not batch:
         return None
 
@@ -153,9 +153,11 @@ async def get_batch_detail(batch_id: int) -> BatchDetail | None:
     )
 
 
-async def submit_delete(batch_id: int, user_id: str, branch_code: str) -> dict:
+async def submit_delete(
+    batch_id: int, user_id: str, branch_code: str, scope_branch: str | None = None
+) -> dict:
     """Submit permintaan hapus/rollback batch Upload ZIS Multi Bank ke otorisasi."""
-    batch = await repo.get_batch_by_id(batch_id)
+    batch = await repo.get_batch_by_id(batch_id, scope_branch=scope_branch)
     if not batch:
         raise LookupError(f'Batch {batch_id} tidak ditemukan')
     if await repo.has_pending_delete_submission(batch_id):

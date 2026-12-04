@@ -4,11 +4,14 @@ from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import JSONResponse, Response
 
 from app.services.auth import require_menu
-from app.services.proxy import get_api_python, post_api_python, stream_api_python
+from app.services.proxy import get_api_python, stream_api_python
+from app.services.session_ctx import branch_scope
+from app.modules.finance._forward import forward_scoped
 
 router = APIRouter(prefix='/api/finance/inquiry/transaction-history', tags=['transaction-history'])
 
 _MENU = 'finance.transactions.history'
+_TX_BASE = '/api/finance/inquiry/transaction-history/transactions'
 _XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 
 
@@ -98,8 +101,9 @@ async def get_detail(
     transaction_id: int,
     _: str = Depends(require_menu(_MENU)),
 ):
+    # api-python: /api/finance/inquiry/transaction-history/... (path lama → 404). Cabang lain → 404.
     downstream = await get_api_python(
-        f'/api/transaction-history/transactions/{transaction_id}'
+        f'{_TX_BASE}/{transaction_id}', params=branch_scope(request)
     )
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
@@ -111,15 +115,16 @@ async def do_delete(
     _: str = Depends(require_menu(_MENU, action='hapus')),
 ):
     inj = _inject(request)
-    downstream = await post_api_python(
-        f'/api/transaction-history/transactions/{transaction_id}/delete',
-        json_body={
+    return await forward_scoped(
+        request,
+        'POST',
+        f'{_TX_BASE}/{transaction_id}/delete',
+        json={
             'user_id': inj['user_id'],
             'branch_code': inj['branch'],
             'is_spv': inj['is_spv'],
         },
     )
-    return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
 @router.post('/transactions/{transaction_id}/repost')
@@ -129,15 +134,16 @@ async def do_repost(
     _: str = Depends(require_menu(_MENU, action='edit')),
 ):
     inj = _inject(request)
-    downstream = await post_api_python(
-        f'/api/transaction-history/transactions/{transaction_id}/repost',
-        json_body={
+    return await forward_scoped(
+        request,
+        'POST',
+        f'{_TX_BASE}/{transaction_id}/repost',
+        json={
             'user_id': inj['user_id'],
             'branch_code': inj['branch'],
             'is_spv': inj['is_spv'],
         },
     )
-    return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
 # ── Cash Advance Inquiry ─────────────────────────────────────────────────────

@@ -5,6 +5,7 @@ from datetime import date
 from asyncpg import Connection
 
 from app.shared.db import get_pool
+from app.shared.scope import add_branch_filter
 from . import posting
 
 _AR_INFO_LATERAL = """
@@ -146,9 +147,13 @@ async def list_receivable(
 async def get_receivable_detail(
     db: Connection,
     transaction_id: int,
+    scope_branch: str | None = None,
 ) -> dict | None:
-    """Get full detail of Receivable transaction (including edit fields)."""
-    row = await db.fetchrow(
+    """Get full detail of Receivable transaction (including edit fields).
+
+    `scope_branch` terisi → transaksi cabang lain diperlakukan tidak ada (None).
+    """
+    sql, params = add_branch_filter(
         f"""
         SELECT
             t.transactionid AS id,
@@ -240,10 +245,12 @@ async def get_receivable_detail(
         ) counter_info ON true
         WHERE t.transactionid = $1
           AND t.transactioncode IN ('EAR', 'PEAR')
-        LIMIT 1
         """,
-        transaction_id,
+        [transaction_id],
+        't.branchcode',
+        scope_branch,
     )
+    row = await db.fetchrow(sql + " LIMIT 1", *params)
 
     return dict(row) if row else None
 

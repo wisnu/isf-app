@@ -65,16 +65,25 @@ Scope: `apps_zakat/bff-api/` + `apps_zakat/api-python/` (urut: api-python dulu, 
 
 - [ ] Inventaris semua route `/{id}` BFF (GET/PUT/PATCH/DELETE + POST `.../{id}/...`) beserta tabel target
       dan kolom branch-nya; simpan sebagai tabel di file ini atau `scoping-inventory.md`.
+  - [x] Finance: [`scoping-inventory-finance.md`](scoping-inventory-finance.md) (40 route; 38 di-scope,
+        2 master global/sudah terfilter) — branch `fix/fase2-finance`
 - [ ] api-python: setiap endpoint by-id menerima `branch_code` (opsional = all) dan menambahkan
       `AND <kolom_branch> = $n` pada SELECT/UPDATE/DELETE; data cabang lain → 404 (jangan bocorkan keberadaan).
       Mulai dari `finance/transaction/*`, lalu `distribution/*`, `fundraising/donors`, `generalaffair/document`.
+  - [x] Finance (transaction, inquiry, budget, master, upload, monitoring/authorization termasuk
+        approve/reject/bulk): `scope_branch` + `add_branch_filter` → 404 `NOT_FOUND`.
 - [ ] BFF: semua route `/{id}` meneruskan branch hasil `session_ctx.resolve_branch` (single → `primary_branch`,
       all → kosong). Gunakan satu dependency bersama, bukan salinan `_resolve_branch`.
-- [ ] **S16** Ganti default `'001'` hard-coded untuk user all-access dengan `primary_branch` session atau
-      pilihan eksplisit dari request.
+  - [x] Finance: semua route by-id meneruskan `session_ctx.branch_scope` (route ber-body lewat
+        `modules/finance/_forward.py::forward_scoped`); path by-id usang ikut diperbaiki.
+- [x] **S16** Ganti default `'001'` hard-coded untuk user all-access dengan `primary_branch` session atau
+      pilihan eksplisit dari request. (finance: `transaction.py`, `budget.py`, `monitoring.py` →
+      `resolve_branch`; branch `fix/fase2-finance`)
 - [ ] Hapus salinan `_resolve_branch` / `_session` yang tidak dipakai lagi.
       *Selesai bila*: test E2E user single-branch (`RAIS`, branch 001) mengakses ID milik cabang lain →
       404 di semua modul; `testing/e2e-branch-scoping.sh` dibuat.
+  - [x] Finance: `testing/e2e-branch-scoping-finance.sh` (RAIS; lulus terhadap kode branch ini).
+        Salinan `_session`/`_resolve_receivable_branch` finance masih dipakai route list — belum dihapus.
 
 ## Fase 3 — Otorisasi lanjutan (api-python) · S3, S14, S15
 
@@ -165,3 +174,4 @@ docker exec isf-zakat-web-vue npx vue-tsc --noEmit
 | Tanggal | Fase/Item | Commit | Catatan |
 |---|---|---|---|
 | 2026-12-03 | Fase 0 | `2336d10`, `603a899`, `c1b5e82`, `78626ec` | Merge ke `dev`, test sama dengan baseline |
+| 2026-12-04 | Fase 2 finance (S1, S16) | branch `fix/fase2-finance` | api-python 160/23 (+60 test), BFF 177/12/1 (+97 test); gagal = baseline |

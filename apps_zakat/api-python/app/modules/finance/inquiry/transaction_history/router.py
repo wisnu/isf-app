@@ -8,6 +8,7 @@ from app.modules.finance.inquiry.transaction_history.delete import delete_transa
 from app.modules.finance.inquiry.transaction_history.export import build_histori_xlsx
 from app.shared.db import ping
 from app.shared.response import err, ok
+from app.shared.scope import ScopeBranch
 
 router = APIRouter(prefix='/finance/inquiry/transaction-history', tags=['transaction-history'])
 _XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
@@ -82,10 +83,10 @@ async def search_export(
 
 
 @router.get('/transactions/{transaction_id}')
-async def get_detail(transaction_id: int):
+async def get_detail(transaction_id: int, scope_branch: ScopeBranch = None):
     if not await ping():
         return JSONResponse(status_code=503, content=err('DB_UNAVAILABLE', 'Database not ready'))
-    result = await service.detail(transaction_id)
+    result = await service.detail(transaction_id, scope_branch=scope_branch)
     if not result:
         return JSONResponse(
             status_code=404,
@@ -95,10 +96,11 @@ async def get_detail(transaction_id: int):
 
 
 @router.post('/transactions/{transaction_id}/delete')
-async def do_delete(transaction_id: int, req: DeleteRequest):
+async def do_delete(transaction_id: int, req: DeleteRequest, scope_branch: ScopeBranch = None):
     try:
         result = await delete_transaction(
-            transaction_id, req.user_id, req.branch_code, req.is_spv
+            transaction_id, req.user_id, req.branch_code, req.is_spv,
+            scope_branch=scope_branch,
         )
     except LookupError as exc:
         return JSONResponse(status_code=404, content=err('NOT_FOUND', str(exc)))
@@ -126,10 +128,11 @@ async def do_delete(transaction_id: int, req: DeleteRequest):
 
 
 @router.post('/transactions/{transaction_id}/repost')
-async def do_repost(transaction_id: int, req: RepostRequest):
+async def do_repost(transaction_id: int, req: RepostRequest, scope_branch: ScopeBranch = None):
     try:
         result = await service.repost_journal(
-            transaction_id, req.user_id, req.branch_code, req.is_spv
+            transaction_id, req.user_id, req.branch_code, req.is_spv,
+            scope_branch=scope_branch,
         )
     except LookupError as exc:
         return JSONResponse(status_code=404, content=err('NOT_FOUND', str(exc)))

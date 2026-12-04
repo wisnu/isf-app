@@ -16,6 +16,7 @@ from app.modules.finance.master.petty_cash.schema import (
     Pagination,
 )
 from app.shared.db import execute, fetch_all, fetch_one
+from app.shared.scope import add_branch_filter
 
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
@@ -115,8 +116,11 @@ async def list_petty_cash(
 
 # ── Detail ────────────────────────────────────────────────────────────────────
 
-async def get_petty_cash_detail(account_no: str) -> PettyCashDetail | None:
-    row = await fetch_one(
+async def get_petty_cash_detail(
+    account_no: str, scope_branch: str | None = None
+) -> PettyCashDetail | None:
+    """Detail rekening; `scope_branch` terisi → rekening cabang lain = None."""
+    sql, params = add_branch_filter(
         """
         SELECT
             fa.accountno,
@@ -132,8 +136,11 @@ async def get_petty_cash_detail(account_no: str) -> PettyCashDetail | None:
         JOIN transaction.cashaccount ca ON ca.accountno = fa.accountno
         WHERE fa.accountno = $1 AND ca.cashaccounttype = 'P'
         """,
-        account_no,
+        [account_no],
+        "fa.branchcode",
+        scope_branch,
     )
+    row = await fetch_one(sql, *params)
     if not row:
         return None
 
