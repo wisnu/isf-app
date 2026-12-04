@@ -225,7 +225,7 @@ onMounted(async () => {
       <!-- Data Identitas -->
       <div class="rounded-xl border border-border bg-surface p-6 space-y-4">
         <h3 class="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Data Identitas</h3>
-        <div class="grid grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
         <div class="md:col-span-2 xl:col-span-3">
           <label class="block text-xs font-medium mb-1">Nama <span class="text-red-500">*</span></label>
           <Input v-model="form.name" placeholder="Nama lengkap" />
