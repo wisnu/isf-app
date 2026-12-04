@@ -128,3 +128,27 @@ async def session_json(
         branch_field=branch_field,
         force_branch=force_branch,
     )
+
+
+# ── Scoping baca/ubah by-id (S1) ──────────────────────────────────────────────
+# Nama query param yang dikirim BFF ke api-python untuk membatasi akses by-id.
+SCOPE_PARAM = "scope_branch"
+
+
+def branch_scope(request: Request) -> dict[str, str]:
+    """Query params scope branch untuk route by-id (GET/PUT/PATCH/DELETE `/{id}`).
+
+    - single-access → `{"scope_branch": primary_branch}` (api-python memfilter;
+      data cabang lain → 404).
+    - all-access    → `{}` (tanpa filter).
+    Gabungkan dengan params lain: `params={**branch_scope(request), ...}`.
+    """
+    session_user_id(request)
+    if request.session.get("branch_access", "single") == "all":
+        return {}
+    primary = (request.session.get("primary_branch") or "").strip()
+    if not primary:
+        raise AppHTTPError(
+            403, err("BRANCH_DENIED", "User tidak memiliki cabang utama")
+        )
+    return {SCOPE_PARAM: primary}
