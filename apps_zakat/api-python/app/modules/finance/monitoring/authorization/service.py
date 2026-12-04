@@ -69,6 +69,10 @@ def _register_defaults() -> None:
     from app.modules.fundraising.donors import authorization as donor_authorization
     register_dispatcher('donor_individual', donor_authorization.create_individual_from_payload)
     register_dispatcher('donor_corporate', donor_authorization.create_corporate_from_payload)
+    # [FUND-ZISAM] ZIS Account Manager Internal/Independen (grup FUND-008): tambah/ubah via save-and-submit.
+    from app.modules.fundraising.account_manager import authorization as zisam_authorization
+    register_dispatcher('zisam_internal', zisam_authorization.create_internal_from_payload)
+    register_dispatcher('zisam_external', zisam_authorization.create_external_from_payload)
     # coa, kas dispatcher ditambahkan saat modul master tersedia
 
 
@@ -85,6 +89,9 @@ _HOLD_GUARD_PROVIDERS: dict[str, str] = {
     'budget_delete':    'app.modules.finance.budget.service:hold_guard',
     'donor_individual': 'app.modules.fundraising.donors.authorization:individual_submit_guard',
     'donor_corporate':  'app.modules.fundraising.donors.authorization:corporate_submit_guard',
+    # [FUND-ZISAM]
+    'zisam_internal':   'app.modules.fundraising.account_manager.authorization:internal_submit_guard',
+    'zisam_external':   'app.modules.fundraising.account_manager.authorization:external_submit_guard',
 }
 HOLD_GUARDED_ENTITIES = frozenset(_HOLD_GUARD_PROVIDERS)
 

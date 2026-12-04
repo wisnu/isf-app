@@ -123,6 +123,9 @@ export const MENU_KEYS = [
   'fundraising.donor.inactivation',
   // [FUND-OTORISASI] menu izin approver otorisasi fund (tanpa halaman/route)
   'fundraising.approval.master',
+  // [FUND-ZISAM] ZIS Account Manager
+  'fundraising.account-manager.internal',
+  'fundraising.account-manager.external',
 ] as const
 
 export type MenuKey = typeof MENU_KEYS[number]

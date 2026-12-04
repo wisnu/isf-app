@@ -26,7 +26,7 @@ IND = "fundraising.donor.individual"
 COR = "fundraising.donor.corporate"
 APPROVER = "fundraising.approval.master"
 MON = "finance.monitoring.authorization"
-DENY = ["donor_individual", "donor_corporate"]
+DENY = ["donor_individual", "donor_corporate", "zisam_internal", "zisam_external"]  # [FUND-ZISAM]
 BASE = "/api/finance/monitoring/authorization"
 _FULL = ("view", "tambah", "edit", "hapus", "detail")
 
