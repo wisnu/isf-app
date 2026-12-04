@@ -43,6 +43,13 @@
   --color-border-strong: #d4d4d8;
   --color-surface: #ffffff;
   --color-surface-muted: #f4f4f5;
+  /* Alias gaya shadcn yang sudah tersebar di kode (sebelumnya tak terdefinisi → kelas tidak menghasilkan CSS).
+   * Kode baru: pakai token kanonik (text-muted, bg-surface-muted, border-border-strong, ring-primary). */
+  --color-muted-foreground: var(--color-muted);
+  --color-ring: var(--color-primary);
+  --color-input: var(--color-border-strong);
+  /* bg-muted = permukaan abu muda (konvensi shadcn), bukan warna teks --color-muted. */
+  --background-color-muted: var(--color-surface-muted);
 
   --color-primary: #1B4F72;
   --color-primary-foreground: #ffffff;
