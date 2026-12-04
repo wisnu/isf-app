@@ -105,7 +105,7 @@ onMounted(load)
         <div v-if="isEmail">
           <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide" for="tpl-subject">Subjek</label>
           <Input id="tpl-subject" v-model="subject" :class="perm.canEdit.value ? '' : 'pointer-events-none opacity-70'" />
-          <p class="mt-1 text-xs tabular-nums" :class="subject.length > maxSubject ? 'text-red-600' : 'text-muted'">
+          <p class="mt-1 text-xs tabular-nums" :class="subject.length > maxSubject ? 'text-red-600 dark:text-red-400' : 'text-muted'">
             {{ subject.length }}/{{ maxSubject }} karakter
           </p>
         </div>
@@ -119,7 +119,7 @@ onMounted(load)
             :rows="isEmail ? 12 : 5"
             class="w-full rounded-md border border-border-strong bg-surface px-3 py-2 text-sm text-foreground placeholder:text-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           />
-          <p class="mt-1 text-xs tabular-nums" :class="body.length > maxBody ? 'text-red-600' : 'text-muted'">
+          <p class="mt-1 text-xs tabular-nums" :class="body.length > maxBody ? 'text-red-600 dark:text-red-400' : 'text-muted'">
             {{ body.length }}/{{ maxBody }} karakter
           </p>
         </div>
