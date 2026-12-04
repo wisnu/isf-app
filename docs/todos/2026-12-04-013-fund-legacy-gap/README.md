@@ -39,7 +39,7 @@ Pembanding: `apps_zakat/web-vue/src/modules/fundraising/` + api-python/bff `modu
 
 | Grup | Analisis | Kompleksitas | Workflow | Specs disetujui | Build | Merge dev |
 |---|---|---|---|---|---|---|
-| 1 (007) | SELESAI | Rendah | CRUD | K5 | berjalan (`t3r`) | — |
+| 1 (007) | SELESAI | Rendah | CRUD | K5 | SELESAI | ✅ `485a9b1` |
 | 2 (008) | SELESAI | Sedang | CRUD + Approval | K3 | gelombang 2 | — |
 | 3 (009) | SELESAI | Sedang | Approval (target) + 8 Report | K3 | gelombang 3 | — |
 | 3b (010) | SELESAI | Rendah–Sedang | CRUD + Report + aksi massal | K5 | berjalan (`t3t`) | — |
@@ -80,5 +80,6 @@ Disesuaikan dengan ketergantungan teknis (marketer & target memakai pola otorisa
 | Urut | File | Target DB | Dari grup |
 |---|---|---|---|
 | 1 | `infra/db/migrations/seed/menu-fundraising-notification.sql` | `isf_auth_zakat` | 012 |
+| 2 | `infra/db/migrations/seed/seed-menu-fundraising-parameter.sql` | `isf_auth_zakat` | 007 |
 
 Catatan verifikasi: `docker exec isf-zakat-api-python pytest` gagal ±110 test (401 dari env auth internal container live — tidak terkait fitur). Verifikasi merge memakai `docker run --rm -v <tree>/apps_zakat/api-python:/app isf-zakat-api-python:dev python -m pytest`.
