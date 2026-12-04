@@ -116,7 +116,14 @@ async def lifespan(app: FastAPI):
     await close_pool()
 
 
-app = FastAPI(title="isf-app api-python", version="0.2.0", lifespan=lifespan)
+def docs_kwargs(app_env: str) -> dict:
+    """S11: matikan /docs, /redoc, /openapi.json di production."""
+    if app_env == "production":
+        return {"docs_url": None, "redoc_url": None, "openapi_url": None}
+    return {}
+
+
+app = FastAPI(title="isf-app api-python", version="0.2.0", lifespan=lifespan, **docs_kwargs(settings.app_env))
 install_internal_auth(app, settings.app_env, settings.internal_api_token)
 install_error_handling(app)  # S8: request_id + 422 VALIDATION_ERROR + 500 generik
 

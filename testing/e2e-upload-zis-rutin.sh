@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+source "$(dirname "${BASH_SOURCE[0]}")/_internal-token.sh"  # S10 X-Requested-With (+ S7 X-Internal-Token)
 # E2E Smoke Test: Upload Data Penerimaan ZIS Rutin
 # Portal: zakat
 # User default: HADI (DIST/SPVDIST, all-branch access)

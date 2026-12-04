@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel
 
-from app.services.auth import invalidate_menu_cache, invalidate_profile_cache, require_menu
+from app.services.auth import bump_menu_cache_version, invalidate_profile_cache, require_menu
 from app.shared.response import err, ok
 from app.services.proxy import get_api_python, post_api_python, stream_api_python
 
@@ -84,8 +84,8 @@ async def put_role_menu_permission(
         "/api/appadmin/role-menu-permission", json_body=body, method="PUT"
     )
     if downstream.status_code < 400:
-        # Izin berubah → buang cache menu (TTL 5 menit) agar gate langsung ikut.
-        invalidate_menu_cache()
+        # Izin berubah → buang cache menu di SEMUA worker (S13: versi global di auth DB).
+        await bump_menu_cache_version(getattr(request.app.state, "auth_db", None))
 
     audit = getattr(request.app.state, "audit", None)
     if audit is not None and downstream.status_code == 200:

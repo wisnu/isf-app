@@ -45,6 +45,9 @@ UNSCOPED_PREFIXES = (
     "/api/generalaffair/document-types/",
 )
 
+# S10: client test = browser web-vue → kirim header CSRF.
+CSRF_HEADERS = {"X-Requested-With": "XMLHttpRequest"}
+
 
 class _Resp:
     status_code = 200
@@ -170,7 +173,7 @@ def _fill(path: str) -> str:
 
 
 def _client(session: dict) -> TestClient:
-    c = TestClient(_app())
+    c = TestClient(_app(), headers=CSRF_HEADERS)
     c.post("/__login", json=session)
     return c
 

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+source "$(dirname "${BASH_SOURCE[0]}")/_internal-token.sh"  # S10 X-Requested-With (+ S7 X-Internal-Token)
 # E2E S1 — scoping branch route by-id: distribution, fundraising, generalaffair (portal zakat).
 #
 # User single-branch (default RAIS, branch 001) membuka detail ID milik CABANG LAIN → harus 404.

@@ -25,6 +25,9 @@ from app.services.upload import XLSX_MIME, read_upload
 
 _XLSX_BYTES = b"PK\x03\x04" + b"\x00" * 100
 
+# S10: client test = browser web-vue → kirim header CSRF.
+CSRF_HEADERS = {"X-Requested-With": "XMLHttpRequest"}
+
 
 def _upload(data: bytes, filename: str = "a.xlsx", content_type: str = XLSX_MIME) -> UploadFile:
     return UploadFile(io.BytesIO(data), filename=filename, headers=Headers({"content-type": content_type}))
@@ -127,7 +130,7 @@ def _client() -> TestClient:
                           session_version=0, active_tenant_id=None)
         return {}
 
-    c = TestClient(app)
+    c = TestClient(app, headers=CSRF_HEADERS)
     c.post("/_login")
     return c
 

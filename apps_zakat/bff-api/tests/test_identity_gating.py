@@ -4,6 +4,9 @@ from starlette.middleware.sessions import SessionMiddleware
 
 from app.services.auth import register_exception_handlers, require_menu
 
+# S10: client test = browser web-vue → kirim header CSRF.
+CSRF_HEADERS = {"X-Requested-With": "XMLHttpRequest"}
+
 
 def _make_minimal_app():
     """Standalone FastAPI app dengan session middleware, untuk test 401 path
@@ -21,7 +24,7 @@ def _make_minimal_app():
 
 def test_require_menu_denies_when_not_authenticated():
     app = _make_minimal_app()
-    client = TestClient(app)
+    client = TestClient(app, headers=CSRF_HEADERS)
     response = client.get("/gated")
     assert response.status_code == 401
     assert response.json()["error"]["code"] == "UNAUTHORIZED"

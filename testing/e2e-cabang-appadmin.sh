@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+source "$(dirname "${BASH_SOURCE[0]}")/_internal-token.sh"  # S10 X-Requested-With (+ S7 X-Internal-Token)
 # E2E Smoke Test: Branch Management (Manajemen Cabang)
 # Portal: zakat
 # User default: YASIN (ADM role, has appadmin.branch.* menus)

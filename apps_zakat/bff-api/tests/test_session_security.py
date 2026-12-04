@@ -18,6 +18,9 @@ from app.services import auth as auth_mod
 from app.services.auth import establish_session, register_exception_handlers, require_menu
 from app.services.session_ctx import resolve_branch
 
+# S10: client test = browser web-vue → kirim header CSRF.
+CSRF_HEADERS = {"X-Requested-With": "XMLHttpRequest"}
+
 
 class _Clock:
     def __init__(self, start: float = 1_800_000_000.0):
@@ -103,7 +106,7 @@ def _app(settings: SimpleNamespace | None = None):
     async def _r(request: Request, _: str = Depends(require_menu("m.x"))):
         return {"branch": resolve_branch(request), "access": request.session["branch_access"]}
 
-    c = TestClient(app)
+    c = TestClient(app, headers=CSRF_HEADERS)
     c.post("/login")
     return c, db, ident
 
@@ -151,7 +154,7 @@ def test_session_without_lifecycle_fields_rejected(clock):
     async def _r(_: str = Depends(require_menu("m.x"))):
         return {}
 
-    c = TestClient(app)
+    c = TestClient(app, headers=CSRF_HEADERS)
     c.post("/legacy")
     assert c.get("/r").status_code == 401
 

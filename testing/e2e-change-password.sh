@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+source "$(dirname "${BASH_SOURCE[0]}")/_internal-token.sh"  # S10 X-Requested-With (+ S7 X-Internal-Token)
 # E2E manual verification untuk fitur ganti password (POST /api/auth/change-password).
 #
 # Run 7 checks:

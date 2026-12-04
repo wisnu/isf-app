@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+source "$(dirname "${BASH_SOURCE[0]}")/_internal-token.sh"  # S10 X-Requested-With (+ S7 X-Internal-Token)
 # E2E manual verification untuk halaman admin role-menu mapping.
 # Run 8 checks: GET shape, deny non-admin, PUT add, GET verify, PUT restore,
 # PUT invalid role, PUT invalid menu, PUT duplicate pair.

@@ -4,6 +4,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.main import create_app
+# S10: client test = browser web-vue → selalu kirim header CSRF.
+CSRF_HEADERS = {"X-Requested-With": "XMLHttpRequest"}
 from app.shared.config import Settings
 
 
@@ -32,5 +34,5 @@ def app(settings):
 
 @pytest.fixture
 def client(app):
-    with TestClient(app) as c:
+    with TestClient(app, headers=CSRF_HEADERS) as c:
         yield c

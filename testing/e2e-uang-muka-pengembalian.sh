@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+source "$(dirname "${BASH_SOURCE[0]}")/_internal-token.sh"  # S10 X-Requested-With (+ S7 X-Internal-Token)
 # E2E smoke test — Pengembalian / LPJ Uang Muka (CAR)
 # Requires: active session for user HADI (ACC role, branch 001)
 # Usage:   bash testing/e2e-uang-muka-pengembalian.sh [BFF_PORT]

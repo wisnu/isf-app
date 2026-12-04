@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+source "$(dirname "${BASH_SOURCE[0]}")/_internal-token.sh"  # S10 X-Requested-With (+ S7 X-Internal-Token)
 # E2E Smoke Test: Upload ZIS Multi Bank (fFundCollectionUploadMulti)
 # Portal: zakat (BFF port 7000, cookie-based auth)
 # Usage: bash testing/e2e-upload-zis-multi-bank.sh [BFF_PORT]

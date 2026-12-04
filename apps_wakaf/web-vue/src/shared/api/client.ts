@@ -10,6 +10,12 @@ function resolveBaseUrl(): string {
 
 export const BASE_URL = resolveBaseUrl()
 
+/**
+ * S10 CSRF: BFF menolak POST/PUT/PATCH/DELETE `/api/*` tanpa header ini
+ * (403 `CSRF_REJECTED`). Dikirim di SEMUA request, termasuk upload & blob.
+ */
+const CSRF_HEADERS: Record<string, string> = { 'X-Requested-With': 'XMLHttpRequest' }
+
 export class ApiError extends Error {
   constructor(public code: string, message: string, public status: number) {
     super(message)
@@ -39,7 +45,7 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
   const response = await fetch(`${BASE_URL}${path}`, {
     method,
     credentials: 'include',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...CSRF_HEADERS },
     body: body !== undefined ? JSON.stringify(body) : undefined,
   })
   const payload = await response.json().catch(() => ({} as Record<string, unknown>))
@@ -53,7 +59,7 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
 }
 
 async function downloadBlob(path: string, suggestedFilename: string): Promise<void> {
-  const response = await fetch(`${BASE_URL}${path}`, { credentials: 'include' })
+  const response = await fetch(`${BASE_URL}${path}`, { credentials: 'include', headers: { ...CSRF_HEADERS } })
   if (!response.ok) {
     let code = `HTTP_${response.status}`
     let message = response.statusText
