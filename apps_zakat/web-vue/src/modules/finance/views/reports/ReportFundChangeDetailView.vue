@@ -127,13 +127,13 @@ onMounted(async () => {
             <div v-if="sec.rows.length" class="overflow-x-auto">
               <table class="w-full text-sm">
                 <thead>
-                  <tr class="text-[10px] uppercase tracking-widest text-muted border-b border-border/50">
+                  <tr class="text-2xs uppercase tracking-widest text-muted border-b border-border/50">
                     <td class="px-3 py-1 font-semibold" colspan="3">{{ sec.title }}</td>
                   </tr>
                 </thead>
                 <tbody>
                   <tr v-for="(r, ri) in sec.rows" :key="ri" class="border-b border-border/20">
-                    <td class="px-3 py-1 font-mono text-[10px] text-muted whitespace-nowrap w-28">{{ r.account_code }}</td>
+                    <td class="px-3 py-1 font-mono text-2xs text-muted whitespace-nowrap w-28">{{ r.account_code }}</td>
                     <td class="px-3 py-1">{{ r.account_name }}</td>
                     <td class="px-3 py-1 text-right tabular-nums whitespace-nowrap">{{ fmt(r.value) }}</td>
                   </tr>

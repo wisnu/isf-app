@@ -86,9 +86,9 @@ function donorStatusLabel(code: string) {
 }
 
 function donorStatusClass(code: string) {
-  if (code === '1') return 'bg-blue-100 text-blue-700'
-  if (code === '2') return 'bg-amber-100 text-amber-700'
-  return 'bg-zinc-100 text-zinc-600'
+  if (code === '1') return 'bg-blue-100 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300'
+  if (code === '2') return 'bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300'
+  return 'bg-surface-muted text-secondary'
 }
 
 onMounted(async () => {
@@ -125,7 +125,7 @@ async function confirmDelete() {
     <div class="flex items-center justify-between gap-2">
       <button
         type="button"
-        class="flex items-center gap-1 rounded px-2 py-1 text-xs text-slate-500 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-zinc-800"
+        class="flex items-center gap-1 rounded px-2 py-1 text-xs text-muted hover:bg-surface-muted hover:text-foreground"
         @click="router.push({ name: 'finance-upload-zis-multi-bank-list' })"
       >
         <ArrowLeft class="h-3.5 w-3.5" /> Kembali
@@ -146,16 +146,16 @@ async function confirmDelete() {
 
     <template v-else-if="detail">
       <!-- Info Header -->
-      <div class="rounded-lg border border-slate-200 bg-white dark:bg-zinc-900 overflow-hidden">
+      <div class="rounded-lg border border-border bg-surface overflow-hidden">
         <div class="flex items-center justify-between bg-slate-800 px-4 py-2">
           <h2 class="font-bold text-xs tracking-widest text-white uppercase">
             Batch Upload ZIS Multi Bank #{{ detail.batch_id }}
           </h2>
           <span
-            class="px-2 py-0.5 rounded text-[10px] font-semibold"
+            class="px-2 py-0.5 rounded text-2xs font-semibold"
             :class="detail.auth_status === 'A'
-              ? 'bg-emerald-100 text-emerald-700'
-              : 'bg-yellow-100 text-yellow-700'"
+              ? 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
+              : 'bg-yellow-100 dark:bg-yellow-500/20 text-yellow-700 dark:text-yellow-300'"
           >
             {{ detail.auth_status === 'A' ? 'APPROVED' : detail.auth_status }}
           </span>
@@ -196,7 +196,7 @@ async function confirmDelete() {
       <!-- Tabel Detail Items (Pagination di atas) -->
       <div class="rounded-xl border border-border bg-surface overflow-hidden">
         <div class="px-4 py-2 border-b border-border flex items-center justify-between">
-          <span class="text-[11px] text-muted tabular-nums">
+          <span class="text-xs text-muted tabular-nums">
             <template v-if="items.length > 0">
               {{ (page - 1) * pageSize + 1 }}–{{ Math.min(page * pageSize, items.length) }} dari {{ items.length }} item
             </template>
@@ -216,7 +216,7 @@ async function confirmDelete() {
 
         <div class="overflow-x-auto">
           <table class="w-full text-sm whitespace-nowrap">
-            <thead class="text-[10px] text-muted uppercase tracking-widest border-b border-border">
+            <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border">
               <tr>
                 <th class="px-3 py-2 text-left font-medium">No</th>
                 <th class="px-3 py-2 text-left font-medium">No. Transaksi</th>
@@ -262,7 +262,7 @@ async function confirmDelete() {
                 <td class="px-3 py-1 text-xs">{{ it.donor_name_from_desc || '—' }}</td>
                 <td class="px-3 py-1 text-xs">
                   <span
-                    class="inline-flex items-center px-1.5 py-px rounded text-[10px] font-semibold"
+                    class="inline-flex items-center px-1.5 py-px rounded text-2xs font-semibold"
                     :class="donorStatusClass(it.donor_status)"
                   >
                     {{ donorStatusLabel(it.donor_status) }}
@@ -294,12 +294,12 @@ async function confirmDelete() {
       <template #header>
         <h3 class="text-sm font-semibold">Konfirmasi Hapus Batch</h3>
       </template>
-      <div class="text-xs space-y-2 text-slate-600">
+      <div class="text-xs space-y-2 text-secondary">
         <p>
           Ajukan penghapusan &amp; rollback semua transaksi pada batch
           <span class="font-mono font-bold">#{{ batchId }}</span>?
         </p>
-        <p class="rounded bg-amber-50 border border-amber-200 p-2 text-amber-800">
+        <p class="rounded bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 p-2 text-amber-800 dark:text-amber-300">
           Permohonan ini akan dikirim ke SPVKEU untuk diotorisasi sebelum transaksi &amp; jurnal dihapus.
         </p>
       </div>

@@ -139,17 +139,17 @@ onMounted(load)
     <Alert v-if="errorMsg" variant="destructive" class="mb-3">{{ errorMsg }}</Alert>
 
     <!-- Toolbar -->
-    <div class="flex flex-wrap items-end gap-3 rounded-t border bg-white px-4 py-3 dark:bg-zinc-900">
+    <div class="flex flex-wrap items-end gap-3 rounded-t border bg-surface px-4 py-3">
       <div>
-        <label class="mb-1 block text-xs font-medium text-zinc-500">Dari</label>
+        <label class="mb-1 block text-xs font-medium text-muted">Dari</label>
         <DateField v-model="dateFrom" />
       </div>
       <div>
-        <label class="mb-1 block text-xs font-medium text-zinc-500">Sampai</label>
+        <label class="mb-1 block text-xs font-medium text-muted">Sampai</label>
         <DateField v-model="dateTo" />
       </div>
       <div class="flex-1 min-w-[200px]">
-        <label class="mb-1 block text-xs font-medium text-zinc-500">Karyawan</label>
+        <label class="mb-1 block text-xs font-medium text-muted">Karyawan</label>
         <SearchSelect
           :model-value="selectedEmployee?.employee_id ?? null"
           :options="toSelectOptions(employeeOptions, selectedEmployee, (e) => e.employee_id, (e) => e.employee_name)"
@@ -167,8 +167,8 @@ onMounted(load)
     </div>
 
     <!-- Paginator TOP -->
-    <div class="flex items-center justify-between border-x bg-white px-4 py-2 dark:bg-zinc-900">
-      <span class="text-xs text-zinc-500">
+    <div class="flex items-center justify-between border-x bg-surface px-4 py-2">
+      <span class="text-xs text-muted">
         {{ hasLoaded ? showCount : 'Pilih tanggal dan klik Tampilkan' }}
       </span>
       <TablePagination
@@ -194,22 +194,22 @@ onMounted(load)
         </tr>
       </template>
       <tr v-if="!hasLoaded">
-        <td colspan="6" class="px-4 py-8 text-center text-zinc-400">
+        <td colspan="6" class="px-4 py-8 text-center text-subtle">
           Pilih tanggal dan klik Tampilkan untuk melihat data.
         </td>
       </tr>
       <tr v-else-if="loading">
-        <td colspan="6" class="px-4 py-8 text-center text-zinc-400">Memuat...</td>
+        <td colspan="6" class="px-4 py-8 text-center text-subtle">Memuat...</td>
       </tr>
       <tr v-else-if="!rows.length">
-        <td colspan="6" class="px-4 py-8 text-center text-zinc-400">
+        <td colspan="6" class="px-4 py-8 text-center text-subtle">
           Tidak ada transaksi dalam periode ini.
         </td>
       </tr>
       <tr
         v-for="row in rows"
         :key="row.transaction_id"
-        class="border-b border-border hover:bg-zinc-50 dark:hover:bg-zinc-800/50 transition-colors"
+        class="border-b border-border hover:bg-surface-muted dark:hover:bg-surface-muted/50 transition-colors"
       >
         <td class="px-4 py-3 font-mono">{{ row.transaction_no ?? '-' }}</td>
         <td class="px-4 py-3">{{ dmy(row.actual_date) }}</td>

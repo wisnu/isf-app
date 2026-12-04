@@ -61,7 +61,7 @@ async function logout() {
 
     <!-- Roles -->
     <div class="px-4 py-2.5 border-b border-border">
-      <p class="text-[10px] uppercase tracking-wider text-muted font-semibold mb-1.5">Roles</p>
+      <p class="text-2xs uppercase tracking-wider text-muted font-semibold mb-1.5">Roles</p>
       <div class="flex flex-wrap gap-1.5">
         <span
           v-for="r in roles"
@@ -81,7 +81,7 @@ async function logout() {
       >
         <UserCircle2 class="w-4 h-4" />
         <span>Profil Saya</span>
-        <span class="ml-auto text-[10px] uppercase tracking-wide">Fase 4</span>
+        <span class="ml-auto text-2xs uppercase tracking-wide">Fase 4</span>
       </button>
 
       <button

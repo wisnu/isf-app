@@ -77,11 +77,11 @@ const fmt = (n: number) => idr.format(n)
 
 function statusBadge(status: string) {
   const classes: Record<string, string> = {
-    DRAFT: 'bg-zinc-100 text-zinc-700',
-    PENDING: 'bg-yellow-100 text-yellow-800',
-    PROCESSING: 'bg-blue-100 text-blue-800',
-    AUTHORIZED: 'bg-green-100 text-green-800',
-    REJECTED: 'bg-red-100 text-red-800',
+    DRAFT: 'bg-surface-muted text-foreground',
+    PENDING: 'bg-yellow-100 dark:bg-yellow-500/20 text-yellow-800 dark:text-yellow-300',
+    PROCESSING: 'bg-blue-100 dark:bg-blue-500/20 text-blue-800 dark:text-blue-300',
+    AUTHORIZED: 'bg-green-100 dark:bg-green-500/20 text-green-800 dark:text-green-300',
+    REJECTED: 'bg-red-100 dark:bg-red-500/20 text-red-800 dark:text-red-300',
   }
   const labels: Record<string, string> = {
     DRAFT: 'Draft',
@@ -90,7 +90,7 @@ function statusBadge(status: string) {
     AUTHORIZED: 'Terotorisasi',
     REJECTED: 'Ditolak',
   }
-  return { className: classes[status] || 'bg-gray-100 text-gray-700', label: labels[status] || status }
+  return { className: classes[status] || 'bg-surface-muted text-foreground', label: labels[status] || status }
 }
 
 async function loadData() {
@@ -197,11 +197,11 @@ async function submitDelete() {
     <!-- Header -->
     <div class="flex items-center gap-3">
       <List class="h-5 w-5 text-primary" />
-      <h1 class="text-lg font-semibold">Daftar Upload ZIS Rutin</h1>
+      <h1 class="text-2xl font-bold tracking-tight">Daftar Upload ZIS Rutin</h1>
     </div>
 
     <!-- Error message -->
-    <div v-if="errorMsg" class="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 dark:bg-red-900/20 px-4 py-3 text-sm text-red-700">
+    <div v-if="errorMsg" class="flex items-center gap-2 rounded-lg border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-900/20 px-4 py-3 text-sm text-red-700 dark:text-red-300">
       {{ errorMsg }}
     </div>
 
@@ -235,7 +235,7 @@ async function submitDelete() {
 
       <!-- Pagination info (SELALU di atas tabel) -->
       <div class="px-4 py-2 border-b border-border flex items-center justify-between">
-        <span class="text-[11px] text-muted tabular-nums">
+        <span class="text-xs text-muted tabular-nums">
           <template v-if="loading">Memuat...</template>
           <template v-else-if="totalRec > 0">
             {{ (page - 1) * pageSize + 1 }}–{{ Math.min(page * pageSize, totalRec) }} dari {{ totalRec }} data
@@ -257,7 +257,7 @@ async function submitDelete() {
       <!-- Table -->
       <div class="overflow-x-auto">
         <table class="w-full text-sm">
-          <thead class="text-xs font-semibold text-zinc-600 dark:text-zinc-400 bg-zinc-50 dark:bg-zinc-800/50 border-b border-border">
+          <thead class="text-xs font-semibold text-secondary dark:text-muted bg-surface-muted dark:bg-surface-muted/50 border-b border-border">
             <tr>
               <th class="px-4 py-2 text-left font-medium">Periode</th>
               <th class="px-4 py-2 text-left font-medium">Tgl Transaksi</th>
@@ -289,7 +289,7 @@ async function submitDelete() {
               <td class="px-4 py-2 text-xs text-right">{{ row.total_record }}</td>
               <td class="px-4 py-2 text-xs text-right font-medium">Rp {{ fmt(row.grand_total) }}</td>
               <td class="px-4 py-2 text-center">
-                <span :class="['inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold', statusBadge(row.status).className]">
+                <span :class="['inline-block px-2 py-0.5 rounded-full text-2xs font-semibold', statusBadge(row.status).className]">
                   {{ statusBadge(row.status).label }}
                 </span>
               </td>
@@ -345,7 +345,7 @@ async function submitDelete() {
           <div>
             <div class="text-xs text-muted">Status</div>
             <div class="text-sm font-medium">
-              <span :class="['inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold', statusBadge(selectedBatch.status).className]">
+              <span :class="['inline-block px-2 py-0.5 rounded-full text-2xs font-semibold', statusBadge(selectedBatch.status).className]">
                 {{ statusBadge(selectedBatch.status).label }}
               </span>
             </div>
@@ -364,8 +364,8 @@ async function submitDelete() {
         <div class="space-y-2">
           <h3 class="text-sm font-semibold">Detail Item</h3>
           <div class="overflow-x-auto rounded border border-border">
-            <table class="w-full text-[10px]">
-              <thead class="text-xs font-semibold text-zinc-600 dark:text-zinc-400 bg-zinc-50 dark:bg-zinc-800/50 border-b border-border">
+            <table class="w-full text-2xs">
+              <thead class="text-xs font-semibold text-secondary dark:text-muted bg-surface-muted dark:bg-surface-muted/50 border-b border-border">
                 <tr>
                   <th class="px-2 py-1.5 text-left font-semibold">No</th>
                   <th class="px-2 py-1.5 text-left font-semibold">NIP</th>
@@ -443,7 +443,7 @@ async function submitDelete() {
             <div><span class="text-muted">Total:</span> <span class="font-medium">Rp {{ fmt(deleteBatch.grand_total) }}</span></div>
           </div>
         </div>
-        <p class="text-sm font-medium text-red-600">Tindakan ini tidak dapat dibatalkan.</p>
+        <p class="text-sm font-medium text-red-600 dark:text-red-400">Tindakan ini tidak dapat dibatalkan.</p>
         <div class="flex gap-2 justify-end">
           <Button variant="outline" size="sm" @click="showDelete = false">
             Batal

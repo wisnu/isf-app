@@ -111,17 +111,17 @@ onMounted(loadCashAccounts)
     <!-- Back button -->
     <div class="flex items-center gap-2">
       <button
-        class="flex items-center gap-1 rounded px-2 py-1 text-xs text-slate-500 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-zinc-800"
+        class="flex items-center gap-1 rounded px-2 py-1 text-xs text-muted hover:bg-surface-muted hover:text-foreground"
         @click="router.push({ name: 'finance-transactions-cash-advance' })"
       >
         <ArrowLeft class="h-3.5 w-3.5" />
         Kembali
       </button>
-      <span class="text-xs text-slate-400">Penyerahan uang muka kepada karyawan</span>
+      <span class="text-xs text-subtle">Penyerahan uang muka kepada karyawan</span>
     </div>
 
     <!-- Form card -->
-    <div class="rounded-lg border border-slate-200 bg-white dark:bg-zinc-900 overflow-hidden max-w-2xl">
+    <div class="rounded-lg border border-border bg-surface overflow-hidden max-w-2xl">
       <!-- Card header bar -->
       <div class="flex items-center justify-between bg-slate-800 px-4 py-2">
         <h2 class="font-bold text-xs tracking-widest text-white uppercase">Penyerahan Uang Muka</h2>
@@ -130,7 +130,7 @@ onMounted(loadCashAccounts)
       <div class="p-4 space-y-3">
         <!-- Tanggal -->
         <div>
-          <label class="mb-1 block text-xs font-semibold text-slate-500 uppercase tracking-wide">
+          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
             Tanggal <span class="text-red-500">*</span>
           </label>
           <DateField v-model="form.actual_date" />
@@ -139,7 +139,7 @@ onMounted(loadCashAccounts)
         <!-- Karyawan & Rekening Kas -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="mb-1 block text-xs font-semibold text-slate-500 uppercase tracking-wide">
+            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
               Karyawan <span class="text-red-500">*</span>
             </label>
             <SearchSelect
@@ -153,7 +153,7 @@ onMounted(loadCashAccounts)
             />
           </div>
           <div>
-            <label class="mb-1 block text-xs font-semibold text-slate-500 uppercase tracking-wide">
+            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
               Rekening Kas <span class="text-red-500">*</span>
             </label>
             <SearchSelect
@@ -169,17 +169,17 @@ onMounted(loadCashAccounts)
         <!-- Nominal & No. Referensi -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="mb-1 block text-xs font-semibold text-slate-500 uppercase tracking-wide">
+            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
               Nominal <span class="text-red-500">*</span>
             </label>
             <AmountInput v-model="form.amount" placeholder="Masukkan nominal..." />
           </div>
           <div>
-            <label class="mb-1 block text-xs font-semibold text-slate-500 uppercase tracking-wide">No. Referensi</label>
+            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">No. Referensi</label>
             <input
               v-model="form.reference_no"
               placeholder="Contoh: CHK-2026-001"
-              class="w-full rounded border border-slate-200 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
           </div>
         </div>
@@ -187,19 +187,19 @@ onMounted(loadCashAccounts)
         <!-- Keterangan & Penerima Dari -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="mb-1 block text-xs font-semibold text-slate-500 uppercase tracking-wide">Keterangan</label>
+            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Keterangan</label>
             <input
               v-model="form.description"
               placeholder="Deskripsi singkat..."
-              class="w-full rounded border border-slate-200 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
           </div>
           <div>
-            <label class="mb-1 block text-xs font-semibold text-slate-500 uppercase tracking-wide">Penerima Dari</label>
+            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Penerima Dari</label>
             <input
               v-model="form.received_from"
               placeholder="Nama atau unit..."
-              class="w-full rounded border border-slate-200 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
           </div>
         </div>
@@ -207,7 +207,7 @@ onMounted(loadCashAccounts)
         <!-- Actions -->
         <div class="flex gap-2 pt-1">
           <button
-            class="flex-1 border-2 border-slate-300 text-slate-600 font-semibold hover:bg-slate-50 px-4 py-2 rounded text-sm"
+            class="flex-1 border-2 border-border-strong text-secondary font-semibold hover:bg-surface-muted px-4 py-2 rounded text-sm"
             :disabled="loading"
             @click="router.push({ name: 'finance-transactions-cash-advance' })"
           >

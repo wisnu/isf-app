@@ -53,9 +53,9 @@ const idr = new Intl.NumberFormat('id-ID', { minimumFractionDigits: 0 })
 const fmt = (n: number) => idr.format(n)
 
 function statusColor(s: string) {
-  if (s === 'valid') return 'bg-green-100 text-green-800'
-  if (s === 'warning') return 'bg-yellow-100 text-yellow-800'
-  return 'bg-red-100 text-red-800'
+  if (s === 'valid') return 'bg-green-100 dark:bg-green-500/20 text-green-800 dark:text-green-300'
+  if (s === 'warning') return 'bg-yellow-100 dark:bg-yellow-500/20 text-yellow-800 dark:text-yellow-300'
+  return 'bg-red-100 dark:bg-red-500/20 text-red-800 dark:text-red-300'
 }
 
 function resetUpload() {
@@ -127,7 +127,7 @@ async function submitUntukOtorisasi() {
   <div class="p-6 max-w-full">
     <div class="mb-4 flex items-center gap-3">
       <Upload class="h-5 w-5 text-primary" />
-      <h1 class="text-lg font-semibold">Upload Penghimpunan Multi-Bank</h1>
+      <h1 class="text-2xl font-bold tracking-tight">Upload Penghimpunan Multi-Bank</h1>
     </div>
 
     <div v-if="phase === 'idle' || phase === 'preview'" class="space-y-4">
@@ -159,7 +159,7 @@ async function submitUntukOtorisasi() {
           class="flex items-center gap-6 rounded-lg border border-border bg-surface px-4 py-2 text-sm text-muted"
         >
           <span>{{ validRows.length }} baris akan disimpan</span>
-          <span v-if="invalidCount > 0" class="text-red-600"
+          <span v-if="invalidCount > 0" class="text-red-600 dark:text-red-400"
             >{{ invalidCount }} baris invalid (dilewati)</span
           >
           <span class="ml-auto font-medium">Total: Rp {{ fmt(totalAmount) }}</span>
@@ -167,7 +167,7 @@ async function submitUntukOtorisasi() {
 
         <div class="overflow-x-auto rounded-lg border border-border">
           <table class="w-full text-sm">
-            <thead class="sticky top-0 z-10 text-xs font-semibold text-zinc-600 dark:text-zinc-400 bg-zinc-50 dark:bg-zinc-800/50 border-b border-border">
+            <thead class="sticky top-0 z-10 text-xs font-semibold text-secondary dark:text-muted bg-surface-muted dark:bg-surface-muted/50 border-b border-border">
               <tr>
                 <th class="whitespace-nowrap px-2 py-1.5 text-left font-semibold">No</th>
                 <th class="whitespace-nowrap px-2 py-1.5 text-left font-semibold">Rekening</th>
@@ -197,7 +197,7 @@ async function submitUntukOtorisasi() {
               <tr
                 v-for="row in rows"
                 :key="row.row_no"
-                :class="row.status === 'invalid' ? 'bg-red-50 opacity-50' : 'hover:bg-background'"
+                :class="row.status === 'invalid' ? 'bg-red-50 dark:bg-red-500/15 opacity-50' : 'hover:bg-background'"
               >
                 <td class="px-2 py-1 text-center">{{ row.row_no }}</td>
                 <td class="px-2 py-1">{{ row.no_rekening }}</td>
@@ -244,7 +244,7 @@ async function submitUntukOtorisasi() {
                 <td class="px-2 py-1">
                   <span
                     :class="[
-                      'rounded px-1.5 py-0.5 text-[10px] font-medium uppercase',
+                      'rounded px-1.5 py-0.5 text-2xs font-medium uppercase',
                       statusColor(row.status),
                     ]"
                     >{{ row.status }}</span
@@ -267,7 +267,7 @@ async function submitUntukOtorisasi() {
     </div>
 
     <div v-if="phase === 'submitted'" class="flex flex-col items-center gap-4 py-12">
-      <FileCheck class="h-12 w-12 text-green-600" />
+      <FileCheck class="h-12 w-12 text-green-600 dark:text-green-400" />
       <p class="text-lg font-medium">Upload disubmit untuk otorisasi</p>
       <div v-if="submissionId" class="flex items-center gap-2 text-sm text-muted">
         <span>Submission #{{ submissionId }}</span>

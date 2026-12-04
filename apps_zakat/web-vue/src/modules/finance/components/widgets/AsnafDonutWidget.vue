@@ -8,6 +8,7 @@ import CardContent from '@/shared/components/CardContent.vue'
 import CardDescription from '@/shared/components/CardDescription.vue'
 import CardHeader from '@/shared/components/CardHeader.vue'
 import CardTitle from '@/shared/components/CardTitle.vue'
+import { useChartTheme } from '@/shared/composables/useChartTheme'
 
 interface AsnafItem {
   label: string
@@ -25,16 +26,7 @@ const props = withDefaults(
   { loading: false, error: false },
 )
 
-const PALETTE = [
-  '#1976d2',
-  '#0f766e',
-  '#16a34a',
-  '#d97706',
-  '#9333ea',
-  '#db2777',
-  '#0891b2',
-  '#ca8a04',
-]
+const chartTheme = useChartTheme()
 
 function formatValue(n: number): string {
   if (props.valueFormat === 'count') {
@@ -52,7 +44,7 @@ const chartData = computed(() => ({
   datasets: [
     {
       data: props.items.map((i) => i.value),
-      backgroundColor: PALETTE,
+      backgroundColor: chartTheme.value.palette,
       borderWidth: 0,
       hoverOffset: 6,
     },
@@ -67,7 +59,7 @@ const options = computed(() => ({
     legend: {
       position: 'bottom' as const,
       labels: {
-        color: 'rgba(120, 120, 120, 0.9)',
+        color: chartTheme.value.text,
         boxWidth: 10,
         boxHeight: 10,
         font: { size: 11 },

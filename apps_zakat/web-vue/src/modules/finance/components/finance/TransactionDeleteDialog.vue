@@ -16,7 +16,7 @@ const emit = defineEmits<{
 
 <template>
   <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-    <div class="mx-4 w-full max-w-sm rounded-xl bg-white p-6 shadow-xl">
+    <div class="mx-4 w-full max-w-sm rounded-xl bg-surface p-6 shadow-xl">
       <h2 class="mb-2 font-semibold">Konfirmasi Hapus Transaksi</h2>
       <p class="mb-4 text-sm text-muted">
         Transaksi #{{ transactionId }} akan dihapus. Jika sudah terotorisasi, akan masuk

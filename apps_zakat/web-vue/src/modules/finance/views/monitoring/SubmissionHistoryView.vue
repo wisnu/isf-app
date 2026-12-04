@@ -135,10 +135,10 @@ function actionBadge(row: SubmissionRow): { text: string; cls: string } | null {
   const p = parsePayload(row.payload)
   if (!p.action) return null
   const a = String(p.action).toUpperCase()
-  const cls = a === 'CREATE' ? 'bg-emerald-100 text-emerald-700'
-            : a === 'DELETE' ? 'bg-red-100 text-red-700'
-            : a === 'EDIT'   ? 'bg-amber-100 text-amber-700'
-            : 'bg-zinc-100 text-zinc-600'
+  const cls = a === 'CREATE' ? 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
+            : a === 'DELETE' ? 'bg-red-100 dark:bg-red-500/20 text-red-700 dark:text-red-300'
+            : a === 'EDIT'   ? 'bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300'
+            : 'bg-surface-muted text-secondary'
   return { text: a, cls }
 }
 
@@ -172,20 +172,20 @@ onMounted(load)
     </PageHeader>
 
     <!-- Filter bar -->
-    <div class="flex flex-wrap items-end gap-3 rounded-t border bg-white px-4 py-3 dark:bg-zinc-900">
+    <div class="flex flex-wrap items-end gap-3 rounded-t border bg-surface px-4 py-3">
       <div>
-        <label class="mb-1 block text-xs font-medium text-zinc-500">Dari Tanggal</label>
+        <label class="mb-1 block text-xs font-medium text-muted">Dari Tanggal</label>
         <DateField v-model="filterDateFrom" />
       </div>
       <div>
-        <label class="mb-1 block text-xs font-medium text-zinc-500">Sampai Tanggal</label>
+        <label class="mb-1 block text-xs font-medium text-muted">Sampai Tanggal</label>
         <DateField v-model="filterDateTo" />
       </div>
       <div>
-        <label class="mb-1 block text-xs font-medium text-zinc-500">Jenis Input</label>
+        <label class="mb-1 block text-xs font-medium text-muted">Jenis Input</label>
         <select
           v-model="filterEntityType"
-          class="h-9 rounded border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary dark:bg-zinc-800"
+          class="h-9 rounded border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary dark:bg-surface-muted"
         >
           <option v-for="et in entityTypes" :key="String(et.value)" :value="et.value">
             {{ et.label }}
@@ -193,10 +193,10 @@ onMounted(load)
         </select>
       </div>
       <div>
-        <label class="mb-1 block text-xs font-medium text-zinc-500">Status</label>
+        <label class="mb-1 block text-xs font-medium text-muted">Status</label>
         <select
           v-model="filterStatus"
-          class="h-9 rounded border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary dark:bg-zinc-800"
+          class="h-9 rounded border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary dark:bg-surface-muted"
         >
           <option v-for="s in statusOptions" :key="String(s.value)" :value="s.value">
             {{ s.label }}
@@ -214,8 +214,8 @@ onMounted(load)
     </div>
 
     <!-- Count bar -->
-    <div class="flex items-center justify-between border-x bg-white px-4 py-2 dark:bg-zinc-900">
-      <span class="text-xs text-zinc-500">
+    <div class="flex items-center justify-between border-x bg-surface px-4 py-2">
+      <span class="text-xs text-muted">
         <template v-if="loading">Memuat...</template>
         <template v-else-if="hasLoaded && total > 0">
           {{ (page - 1) * 25 + 1 }}–{{ Math.min(page * 25, total) }} dari {{ total }} submission
@@ -240,7 +240,7 @@ onMounted(load)
     <!-- Table -->
     <div class="overflow-x-auto rounded-b border">
       <table class="w-full text-sm">
-        <thead class="text-xs font-semibold text-zinc-600 dark:text-zinc-400 bg-zinc-50 dark:bg-zinc-800/50 border-b border-border">
+        <thead class="text-xs font-semibold text-secondary dark:text-muted bg-surface-muted dark:bg-surface-muted/50 border-b border-border">
           <tr>
             <th class="px-4 py-2 font-medium text-left">ID</th>
             <th class="px-4 py-2 font-medium text-left">Jenis</th>
@@ -254,15 +254,15 @@ onMounted(load)
         </thead>
         <tbody>
           <tr v-if="loading && !rows.length">
-            <td colspan="8" class="px-4 py-8 text-center text-zinc-400">Memuat...</td>
+            <td colspan="8" class="px-4 py-8 text-center text-subtle">Memuat...</td>
           </tr>
           <tr v-else-if="hasLoaded && rows.length === 0">
-            <td colspan="8" class="px-4 py-8 text-center text-zinc-400">
+            <td colspan="8" class="px-4 py-8 text-center text-subtle">
               Tidak ada submission pada periode ini.
             </td>
           </tr>
           <tr v-else-if="!hasLoaded">
-            <td colspan="8" class="px-4 py-8 text-center text-zinc-300 italic">
+            <td colspan="8" class="px-4 py-8 text-center text-subtle italic">
               Pilih filter lalu klik Tampilkan
             </td>
           </tr>
@@ -272,22 +272,22 @@ onMounted(load)
             class="cursor-pointer border-b border-border last:border-0 hover:bg-background/60"
             @click="openDetail(row)"
           >
-            <td class="px-4 py-2 font-mono text-xs text-zinc-400">#{{ row.id }}</td>
+            <td class="px-4 py-2 font-mono text-xs text-subtle">#{{ row.id }}</td>
             <td class="px-4 py-2 font-medium text-sm">{{ row.entity_label ?? row.entity_type }}</td>
             <td class="px-4 py-2">
               <span
                 v-if="actionBadge(row)"
-                :class="['inline-block rounded px-1.5 py-px text-[10px] font-bold uppercase tracking-wide', actionBadge(row)!.cls]"
+                :class="['inline-block rounded px-1.5 py-px text-2xs font-bold uppercase tracking-wide', actionBadge(row)!.cls]"
               >{{ actionBadge(row)!.text }}</span>
-              <span v-else class="text-xs text-zinc-300">—</span>
+              <span v-else class="text-xs text-subtle">—</span>
             </td>
-            <td class="px-4 py-2 text-xs text-zinc-700 dark:text-zinc-300 max-w-[220px] truncate">
+            <td class="px-4 py-2 text-xs text-foreground dark:text-secondary max-w-[220px] truncate">
               {{ summaryText(row) }}
             </td>
-            <td class="px-4 py-2 text-xs text-zinc-500">
+            <td class="px-4 py-2 text-xs text-muted">
               {{ row.submitted_at ? dmyt(row.submitted_at) : '—' }}
             </td>
-            <td class="px-4 py-2 text-center text-xs text-zinc-500">
+            <td class="px-4 py-2 text-center text-xs text-muted">
               {{ row.level_current }}/{{ row.level_required }}
             </td>
             <td class="px-4 py-2 text-center">

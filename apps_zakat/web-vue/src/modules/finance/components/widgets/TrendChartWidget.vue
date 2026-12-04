@@ -8,6 +8,7 @@ import CardContent from '@/shared/components/CardContent.vue'
 import CardDescription from '@/shared/components/CardDescription.vue'
 import CardHeader from '@/shared/components/CardHeader.vue'
 import CardTitle from '@/shared/components/CardTitle.vue'
+import { useChartTheme } from '@/shared/composables/useChartTheme'
 
 const props = withDefaults(
   defineProps<{
@@ -26,6 +27,8 @@ const hasAnyValue = computed(
     props.labels.length > 0 &&
     (props.collection.some((v) => v > 0) || props.distribution.some((v) => v > 0)),
 )
+
+const chartTheme = useChartTheme()
 
 function formatIdr(n: number): string {
   return new Intl.NumberFormat('id-ID', {
@@ -48,8 +51,8 @@ const chartData = computed(() => ({
     {
       label: 'Penerimaan',
       data: props.collection,
-      borderColor: '#1976d2',
-      backgroundColor: 'rgba(25, 118, 210, 0.10)',
+      borderColor: chartTheme.value.palette[0],
+      backgroundColor: chartTheme.value.alpha(chartTheme.value.palette[0], 0.1),
       fill: true,
       tension: 0.35,
       pointRadius: 3,
@@ -59,8 +62,8 @@ const chartData = computed(() => ({
     {
       label: 'Penyaluran',
       data: props.distribution,
-      borderColor: '#d97706',
-      backgroundColor: 'rgba(217, 119, 6, 0.08)',
+      borderColor: chartTheme.value.palette[2],
+      backgroundColor: chartTheme.value.alpha(chartTheme.value.palette[2], 0.08),
       fill: true,
       tension: 0.35,
       pointRadius: 3,
@@ -78,7 +81,7 @@ const options = computed(() => ({
     legend: {
       position: 'bottom' as const,
       labels: {
-        color: 'rgba(120, 120, 120, 0.9)',
+        color: chartTheme.value.text,
         boxWidth: 12,
         boxHeight: 12,
         usePointStyle: true,
@@ -93,13 +96,13 @@ const options = computed(() => ({
   },
   scales: {
     x: {
-      grid: { color: 'rgba(128, 128, 128, 0.12)' },
-      ticks: { color: 'rgba(120, 120, 120, 0.9)' },
+      grid: { color: chartTheme.value.grid },
+      ticks: { color: chartTheme.value.text },
     },
     y: {
-      grid: { color: 'rgba(128, 128, 128, 0.12)' },
+      grid: { color: chartTheme.value.grid },
       ticks: {
-        color: 'rgba(120, 120, 120, 0.9)',
+        color: chartTheme.value.text,
         callback: (v: string | number) => formatShortIdr(Number(v)),
       },
     },

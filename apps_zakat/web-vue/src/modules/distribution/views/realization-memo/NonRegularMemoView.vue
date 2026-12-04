@@ -314,7 +314,7 @@ async function confirmDelete() {
     <div class="flex items-center justify-between">
       <div class="flex items-center gap-2">
         <FileText class="w-5 h-5 text-primary" />
-        <h1 class="text-lg font-semibold text-zinc-800">{{ PAGE_TITLE }}</h1>
+        <h1 class="text-2xl font-bold tracking-tight">{{ PAGE_TITLE }}</h1>
       </div>
       <Button size="sm" class="gap-1.5" @click="openCreate">
         <Plus class="w-4 h-4" />
@@ -322,25 +322,25 @@ async function confirmDelete() {
       </Button>
     </div>
 
-    <div v-if="errorMsg" class="rounded border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">
+    <div v-if="errorMsg" class="rounded border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/15 px-4 py-2 text-sm text-red-700 dark:text-red-300">
       {{ errorMsg }}
     </div>
 
     <div class="space-y-0">
       <!-- Toolbar -->
-      <div class="flex flex-wrap items-end gap-3 rounded-t border bg-white px-4 py-3">
+      <div class="flex flex-wrap items-end gap-3 rounded-t border bg-surface px-4 py-3">
         <div class="flex items-end gap-2">
           <div>
-            <label class="mb-1 block text-xs font-medium text-zinc-500">Dari</label>
+            <label class="mb-1 block text-xs font-medium text-muted">Dari</label>
             <DateField v-model="filterDateFrom" />
           </div>
           <div>
-            <label class="mb-1 block text-xs font-medium text-zinc-500">Sampai</label>
+            <label class="mb-1 block text-xs font-medium text-muted">Sampai</label>
             <DateField v-model="filterDateTo" />
           </div>
         </div>
         <div>
-          <label class="mb-1 block text-xs font-medium text-zinc-500">Cari</label>
+          <label class="mb-1 block text-xs font-medium text-muted">Cari</label>
           <input
             v-model="filterSearch"
             placeholder="Nomor / perihal / dari..."
@@ -355,8 +355,8 @@ async function confirmDelete() {
       </div>
 
       <!-- Count + Pagination -->
-      <div class="flex items-center justify-between border-x bg-white px-4 py-2">
-        <span class="text-xs text-zinc-500">
+      <div class="flex items-center justify-between border-x bg-surface px-4 py-2">
+        <span class="text-xs text-muted">
           <template v-if="!hasLoaded">Klik Tampilkan untuk memuat data</template>
           <template v-else-if="totalRec === 0">Tidak ada data</template>
           <template v-else>Showing {{ from }}–{{ to }} of <strong>{{ totalRec }}</strong> records</template>
@@ -370,8 +370,8 @@ async function confirmDelete() {
 
       <!-- Table -->
       <div class="overflow-x-auto rounded-b border border-surface-200">
-        <table class="w-full text-[11px]">
-          <thead class="text-[10px] uppercase tracking-widest border-b border-surface-200 bg-zinc-50 text-zinc-500">
+        <table class="w-full text-xs">
+          <thead class="text-2xs uppercase tracking-widest border-b border-surface-200 bg-surface-muted text-muted">
             <tr>
               <th class="px-4 py-2 text-left">Nomor Memo</th>
               <th class="px-4 py-2 text-left">Tanggal</th>
@@ -384,19 +384,19 @@ async function confirmDelete() {
           </thead>
           <tbody>
             <tr v-if="!hasLoaded">
-              <td colspan="7" class="px-4 py-8 text-center text-zinc-400">
+              <td colspan="7" class="px-4 py-8 text-center text-subtle">
                 Pilih filter lalu klik Tampilkan untuk melihat data.
               </td>
             </tr>
             <tr v-else-if="rows.length === 0">
-              <td colspan="7" class="px-4 py-8 text-center text-zinc-400">
+              <td colspan="7" class="px-4 py-8 text-center text-subtle">
                 Tidak ada memo dalam periode ini.
               </td>
             </tr>
             <tr
               v-for="row in rows"
               :key="row.memo_id"
-              class="border-b border-surface-200 last:border-0 hover:bg-zinc-50"
+              class="border-b border-surface-200 last:border-0 hover:bg-surface-muted"
             >
               <td class="px-4 py-2 font-mono">{{ row.memo_number ?? '-' }}</td>
               <td class="px-4 py-2">{{ dmy(row.memo_date) }}</td>
@@ -406,10 +406,10 @@ async function confirmDelete() {
               <td class="px-4 py-2 text-right font-mono">{{ formatIdr(row.memo_amount ?? 0) }}</td>
               <td class="px-4 py-2 text-center">
                 <div class="flex items-center justify-center gap-1">
-                  <button class="rounded border border-zinc-300 p-1 hover:bg-zinc-100 transition" title="Edit" @click="openEdit(row)">
-                    <Pencil class="w-3 h-3 text-zinc-600" />
+                  <button class="rounded border border-border-strong p-1 hover:bg-surface-muted transition" title="Edit" @click="openEdit(row)">
+                    <Pencil class="w-3 h-3 text-secondary" />
                   </button>
-                  <button class="rounded border border-red-300 p-1 hover:bg-red-50 transition" title="Hapus" @click="openDelete(row)">
+                  <button class="rounded border border-red-300 dark:border-red-500/30 p-1 hover:bg-red-50 dark:hover:bg-red-500/15 transition" title="Hapus" @click="openDelete(row)">
                     <Trash2 class="w-3 h-3 text-red-500" />
                   </button>
                 </div>
@@ -422,48 +422,48 @@ async function confirmDelete() {
 
     <!-- Form Modal -->
     <Modal v-model:open="showForm" :title="formMode === 'create' ? 'Tambah Memo Penyaluran Non Rutin' : 'Edit Memo Penyaluran Non Rutin'" size="xl">
-      <div v-if="formLoading && formMode === 'edit'" class="flex items-center justify-center py-12 text-zinc-400">
+      <div v-if="formLoading && formMode === 'edit'" class="flex items-center justify-center py-12 text-subtle">
         Memuat data...
       </div>
       <div v-else class="space-y-6">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label class="mb-1 block text-xs font-medium text-zinc-600">Nomor Memo <span class="text-red-500">*</span></label>
+            <label class="mb-1 block text-xs font-medium text-secondary">Nomor Memo <span class="text-red-500">*</span></label>
             <input v-model="form.memo_number" class="w-full rounded border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary" placeholder="contoh: MAI.DPNY/00001/2026" />
           </div>
           <div>
-            <label class="mb-1 block text-xs font-medium text-zinc-600">Tanggal Memo <span class="text-red-500">*</span></label>
+            <label class="mb-1 block text-xs font-medium text-secondary">Tanggal Memo <span class="text-red-500">*</span></label>
             <DateField v-model="form.memo_date" class="w-full" />
           </div>
           <div class="md:col-span-2">
-            <label class="mb-1 block text-xs font-medium text-zinc-600">Perihal <span class="text-red-500">*</span></label>
+            <label class="mb-1 block text-xs font-medium text-secondary">Perihal <span class="text-red-500">*</span></label>
             <input v-model="form.memo_subject" class="w-full rounded border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary" placeholder="Perihal memo..." />
           </div>
           <div>
-            <label class="mb-1 block text-xs font-medium text-zinc-600">Dari <span class="text-red-500">*</span></label>
+            <label class="mb-1 block text-xs font-medium text-secondary">Dari <span class="text-red-500">*</span></label>
             <input v-model="form.memo_from" class="w-full rounded border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary" placeholder="Pengirim memo" />
           </div>
           <div>
-            <label class="mb-1 block text-xs font-medium text-zinc-600">Kepada <span class="text-red-500">*</span></label>
+            <label class="mb-1 block text-xs font-medium text-secondary">Kepada <span class="text-red-500">*</span></label>
             <input v-model="form.memo_to" class="w-full rounded border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary" placeholder="Penerima memo" />
           </div>
         </div>
 
-        <div class="flex items-center gap-2 rounded bg-zinc-50 border px-4 py-2">
-          <span class="text-xs text-zinc-500">Total Pencairan:</span>
+        <div class="flex items-center gap-2 rounded bg-surface-muted border px-4 py-2">
+          <span class="text-xs text-muted">Total Pencairan:</span>
           <span class="font-mono font-semibold text-sm text-primary">{{ formatIdr(totalAmount) }}</span>
         </div>
 
         <!-- Program Picker -->
-        <div class="rounded border border-dashed border-zinc-300 p-4 space-y-3">
-          <p class="text-xs font-semibold text-zinc-600 uppercase tracking-wide">Tambah Program Non Rutin</p>
+        <div class="rounded border border-dashed border-border-strong p-4 space-y-3">
+          <p class="text-xs font-semibold text-secondary uppercase tracking-wide">Tambah Program Non Rutin</p>
           <div class="flex flex-wrap gap-2 items-end">
             <div class="flex-1 min-w-[200px]">
-              <label class="mb-1 block text-xs text-zinc-500">Cari Program Non Rutin</label>
+              <label class="mb-1 block text-xs text-muted">Cari Program Non Rutin</label>
               <input v-model="programSearch" class="w-full rounded border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary" placeholder="Nama program / mustahiq..." />
             </div>
             <div class="w-32">
-              <label class="mb-1 block text-xs text-zinc-500">Nominal</label>
+              <label class="mb-1 block text-xs text-muted">Nominal</label>
               <input v-model.number="addAmount" type="number" min="0" class="w-full rounded border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary" />
             </div>
             <Button size="sm" variant="outline" class="gap-1 h-9 text-xs" :disabled="!selectedProgram" @click="addProgramToDetail">
@@ -471,8 +471,8 @@ async function confirmDelete() {
               Tambah
             </Button>
           </div>
-          <div v-if="filteredLookup.length > 0 || programLoading" class="max-h-40 overflow-y-auto rounded border bg-white text-xs">
-            <div v-if="programLoading" class="px-3 py-2 text-zinc-400">Mencari...</div>
+          <div v-if="filteredLookup.length > 0 || programLoading" class="max-h-40 overflow-y-auto rounded border bg-surface text-xs">
+            <div v-if="programLoading" class="px-3 py-2 text-subtle">Mencari...</div>
             <button
               v-for="p in filteredLookup.slice(0, 50)"
               :key="p.mustahiq_product_id"
@@ -481,7 +481,7 @@ async function confirmDelete() {
               @click="selectProgram(p)"
             >
               <span class="flex-1 truncate">{{ p.product_name }} — {{ p.mustahiq_name }}</span>
-              <span class="font-mono text-zinc-400">{{ formatIdr(p.distribution_amount ?? 0) }}</span>
+              <span class="font-mono text-subtle">{{ formatIdr(p.distribution_amount ?? 0) }}</span>
             </button>
           </div>
           <p v-if="selectedProgram" class="text-xs text-primary">
@@ -490,10 +490,10 @@ async function confirmDelete() {
         </div>
 
         <div v-if="form.details.length > 0">
-          <p class="mb-2 text-xs font-semibold text-zinc-600 uppercase tracking-wide">Daftar Program ({{ form.details.length }})</p>
+          <p class="mb-2 text-xs font-semibold text-secondary uppercase tracking-wide">Daftar Program ({{ form.details.length }})</p>
           <div class="overflow-x-auto rounded border">
             <table class="w-full text-xs">
-              <thead class="bg-zinc-50 border-b text-[10px] uppercase tracking-widest text-zinc-500">
+              <thead class="bg-surface-muted border-b text-2xs uppercase tracking-widest text-muted">
                 <tr>
                   <th class="px-3 py-2 text-left">Program</th>
                   <th class="px-3 py-2 text-left">Mustahiq</th>
@@ -504,12 +504,12 @@ async function confirmDelete() {
               <tbody>
                 <tr v-for="d in form.details" :key="d._key" class="border-b last:border-0">
                   <td class="px-3 py-2">{{ d.product_name }}</td>
-                  <td class="px-3 py-2 text-zinc-500">{{ d.mustahiq_name }}</td>
+                  <td class="px-3 py-2 text-muted">{{ d.mustahiq_name }}</td>
                   <td class="px-3 py-2 text-right">
                     <input v-model.number="d.amount" type="number" min="0" class="w-28 rounded border px-2 py-1 text-right text-xs focus:outline-none focus:ring-1 focus:ring-primary" />
                   </td>
                   <td class="px-3 py-2 text-center">
-                    <button class="text-red-400 hover:text-red-600 transition" @click="removeDetail(d._key)">
+                    <button class="text-red-400 hover:text-red-600 dark:hover:text-red-400 transition" @click="removeDetail(d._key)">
                       <X class="w-3.5 h-3.5" />
                     </button>
                   </td>
@@ -518,7 +518,7 @@ async function confirmDelete() {
             </table>
           </div>
         </div>
-        <p v-else class="text-xs text-zinc-400 italic">Belum ada program yang ditambahkan.</p>
+        <p v-else class="text-xs text-subtle italic">Belum ada program yang ditambahkan.</p>
       </div>
 
       <template #footer>
@@ -533,13 +533,13 @@ async function confirmDelete() {
     <Modal v-model:open="showDeleteModal" title="Hapus Memo Penyaluran" size="sm">
       <div class="space-y-3 text-sm">
         <p>Anda akan menghapus memo berikut:</p>
-        <div class="rounded border bg-zinc-50 px-4 py-3 space-y-1 text-xs">
-          <div><span class="text-zinc-500">Nomor:</span> <strong>{{ deleteTarget?.memo_number }}</strong></div>
-          <div><span class="text-zinc-500">Perihal:</span> {{ deleteTarget?.memo_subject }}</div>
-          <div><span class="text-zinc-500">Tanggal:</span> {{ dmy(deleteTarget?.memo_date) }}</div>
-          <div><span class="text-zinc-500">Total:</span> <strong class="font-mono">{{ formatIdr(deleteTarget?.memo_amount ?? 0) }}</strong></div>
+        <div class="rounded border bg-surface-muted px-4 py-3 space-y-1 text-xs">
+          <div><span class="text-muted">Nomor:</span> <strong>{{ deleteTarget?.memo_number }}</strong></div>
+          <div><span class="text-muted">Perihal:</span> {{ deleteTarget?.memo_subject }}</div>
+          <div><span class="text-muted">Tanggal:</span> {{ dmy(deleteTarget?.memo_date) }}</div>
+          <div><span class="text-muted">Total:</span> <strong class="font-mono">{{ formatIdr(deleteTarget?.memo_amount ?? 0) }}</strong></div>
         </div>
-        <p class="text-red-600 text-xs">Tindakan ini tidak dapat dibatalkan.</p>
+        <p class="text-red-600 dark:text-red-400 text-xs">Tindakan ini tidak dapat dibatalkan.</p>
       </div>
       <template #footer>
         <Button variant="outline" @click="showDeleteModal = false">Batal</Button>

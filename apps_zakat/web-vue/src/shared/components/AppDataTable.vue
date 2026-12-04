@@ -8,8 +8,8 @@ const props = defineProps<{ compact?: boolean }>()
 
 const pt = computed(() => ({
   root: { class: 'overflow-x-auto relative' },
-  table: { class: 'w-full text-[11px]' },
-  thead: { class: 'text-[10px] text-muted uppercase tracking-widest border-b border-border' },
+  table: { class: 'w-full text-xs' },
+  thead: { class: 'text-2xs text-muted uppercase tracking-widest border-b border-border' },
   headerRow: { class: '' },
   headerCell: { class: 'text-left px-4 py-2 font-medium whitespace-nowrap' },
   tbody: { class: '' },
@@ -19,15 +19,15 @@ const pt = computed(() => ({
   loadingOverlay: { class: 'absolute inset-0 flex items-center justify-center bg-surface/80 z-10' },
   loadingIcon: { class: 'w-7 h-7 animate-spin text-primary' },
   // Column filter popup
-  filterOverlay: { class: 'z-50 bg-surface border border-border rounded-xl shadow-xl p-3 min-w-[180px] text-[11px]' },
+  filterOverlay: { class: 'z-50 bg-surface border border-border rounded-xl shadow-xl p-3 min-w-[180px] text-xs' },
   filterConstraint: { class: 'flex flex-col gap-2' },
-  filterInput: { class: 'w-full rounded-lg border border-border bg-surface px-2 py-1.5 text-[11px] focus:outline-none focus:ring-1 focus:ring-primary' },
+  filterInput: { class: 'w-full rounded-lg border border-border bg-surface px-2 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-primary' },
   filterButtonbar: { class: 'flex items-center justify-end gap-2 mt-2 pt-2 border-t border-border' },
   pcFilterClearButton: {
-    root: { class: 'text-[10px] text-muted hover:text-foreground px-2 py-1 rounded border border-border transition-colors cursor-pointer' },
+    root: { class: 'text-2xs text-muted hover:text-foreground px-2 py-1 rounded border border-border transition-colors cursor-pointer' },
   },
   pcFilterApplyButton: {
-    root: { class: 'text-[10px] bg-primary text-primary-foreground px-2 py-1 rounded transition-colors cursor-pointer' },
+    root: { class: 'text-2xs bg-primary text-primary-foreground px-2 py-1 rounded transition-colors cursor-pointer' },
   },
   // Filter icon button in column header
   pcColumnFilterButton: {

@@ -188,7 +188,7 @@ onMounted(async () => {
     <div v-if="dataLoading" class="text-center py-12 text-muted-foreground text-sm">Memuat data...</div>
 
     <template v-else>
-      <div v-if="formError" class="max-w-3xl mx-auto rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+      <div v-if="formError" class="max-w-3xl mx-auto rounded-lg border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/15 px-4 py-3 text-sm text-red-700 dark:text-red-300">
         {{ formError }}
       </div>
 
@@ -314,7 +314,7 @@ onMounted(async () => {
                     <input type="checkbox" :checked="ba.is_default === 'T'" @change="setDefaultBank(i)" class="accent-primary" />
                   </td>
                   <td class="px-3 py-2">
-                    <button type="button" @click="removeBankRow(i)" class="text-muted-foreground hover:text-red-600 transition-colors">
+                    <button type="button" @click="removeBankRow(i)" class="text-muted-foreground hover:text-red-600 dark:hover:text-red-400 transition-colors">
                       <X class="w-3.5 h-3.5" />
                     </button>
                   </td>

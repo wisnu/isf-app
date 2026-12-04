@@ -197,38 +197,38 @@ async function save() {
       <!-- Left: Form input -->
       <div class="lg:col-span-1 space-y-4">
         <!-- Card: Donor -->
-        <div class="rounded-lg border border-slate-200 bg-white shadow-sm">
-          <div class="border-b border-slate-100 px-4 py-3">
-            <h3 class="text-sm font-semibold text-slate-700">Data Muzakki</h3>
+        <div class="rounded-lg border border-border bg-surface shadow-sm">
+          <div class="border-b border-border px-4 py-3">
+            <h3 class="text-sm font-semibold text-foreground">Data Muzakki</h3>
           </div>
           <div class="p-4 space-y-3">
             <!-- Donor selected -->
-            <div v-if="selectedDonor" class="rounded-lg bg-indigo-50 border border-indigo-200 p-3">
-              <p class="font-semibold text-indigo-800">{{ selectedDonor.donor_name }}</p>
-              <p class="text-xs text-indigo-600 mt-0.5">{{ selectedDonor.donor_no }}</p>
-              <button class="mt-2 text-xs text-slate-500 hover:text-red-500" @click="clearDonor">Ganti donatur</button>
+            <div v-if="selectedDonor" class="rounded-lg bg-indigo-50 dark:bg-indigo-500/15 border border-indigo-200 dark:border-indigo-500/30 p-3">
+              <p class="font-semibold text-indigo-800 dark:text-indigo-300">{{ selectedDonor.donor_name }}</p>
+              <p class="text-xs text-indigo-600 dark:text-indigo-400 mt-0.5">{{ selectedDonor.donor_no }}</p>
+              <button class="mt-2 text-xs text-muted hover:text-red-500" @click="clearDonor">Ganti donatur</button>
             </div>
 
             <!-- Donor search -->
             <div v-else>
-              <label class="mb-1 block text-xs font-semibold text-slate-500 uppercase tracking-wide">Cari Donatur</label>
+              <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Cari Donatur</label>
               <div class="relative">
                 <input
                   v-model="donorSearch"
                   placeholder="Ketik nama atau no. donatur..."
-                  class="w-full rounded border border-slate-200 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 pr-8"
+                  class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 pr-8"
                   @input="searchDonors"
                 />
-                <Search class="absolute right-2 top-1.5 w-4 h-4 text-slate-400" />
-                <div v-if="donorOptions.length" class="absolute z-20 mt-1 w-full rounded border border-slate-200 bg-white shadow-lg max-h-48 overflow-y-auto">
+                <Search class="absolute right-2 top-1.5 w-4 h-4 text-subtle" />
+                <div v-if="donorOptions.length" class="absolute z-20 mt-1 w-full rounded border border-border bg-surface shadow-lg max-h-48 overflow-y-auto">
                   <button
                     v-for="d in donorOptions"
                     :key="d.donor_id"
-                    class="w-full text-left px-3 py-2 text-sm hover:bg-indigo-50"
+                    class="w-full text-left px-3 py-2 text-sm hover:bg-indigo-50 dark:hover:bg-indigo-500/15"
                     @click="selectDonor(d)"
                   >
                     <span class="font-medium">{{ d.donor_name }}</span>
-                    <span class="ml-2 text-xs text-slate-500">{{ d.donor_no }}</span>
+                    <span class="ml-2 text-xs text-muted">{{ d.donor_no }}</span>
                   </button>
                 </div>
               </div>
@@ -237,17 +237,17 @@ async function save() {
         </div>
 
         <!-- Card: Periode -->
-        <div class="rounded-lg border border-slate-200 bg-white shadow-sm">
-          <div class="border-b border-slate-100 px-4 py-3">
-            <h3 class="text-sm font-semibold text-slate-700">Periode Setoran</h3>
+        <div class="rounded-lg border border-border bg-surface shadow-sm">
+          <div class="border-b border-border px-4 py-3">
+            <h3 class="text-sm font-semibold text-foreground">Periode Setoran</h3>
           </div>
           <div class="p-4 space-y-3">
             <div>
-              <label class="mb-1 block text-xs font-semibold text-slate-500 uppercase tracking-wide">Dari Tanggal</label>
+              <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Dari Tanggal</label>
               <DateField v-model="periodBegin" />
             </div>
             <div>
-              <label class="mb-1 block text-xs font-semibold text-slate-500 uppercase tracking-wide">Sampai Tanggal</label>
+              <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Sampai Tanggal</label>
               <DateField v-model="periodEnd" />
             </div>
             <Button
@@ -264,21 +264,21 @@ async function save() {
         </div>
 
         <!-- Summary card -->
-        <div v-if="transactions.length" class="rounded-lg border bg-white shadow-sm"
-          :class="totalMatch ? 'border-emerald-200' : 'border-amber-200'">
-          <div class="border-b px-4 py-3" :class="totalMatch ? 'border-emerald-100' : 'border-amber-100'">
-            <h3 class="text-sm font-semibold text-slate-700">Ringkasan</h3>
+        <div v-if="transactions.length" class="rounded-lg border bg-surface shadow-sm"
+          :class="totalMatch ? 'border-emerald-200 dark:border-emerald-500/30' : 'border-amber-200 dark:border-amber-500/30'">
+          <div class="border-b px-4 py-3" :class="totalMatch ? 'border-emerald-100 dark:border-emerald-500/30' : 'border-amber-100 dark:border-amber-500/30'">
+            <h3 class="text-sm font-semibold text-foreground">Ringkasan</h3>
           </div>
           <div class="p-4 space-y-2 text-sm">
             <div class="flex justify-between">
-              <span class="text-slate-500">Total Transaksi</span>
+              <span class="text-muted">Total Transaksi</span>
               <span class="font-semibold">{{ fmtRp(totalTransactions) }}</span>
             </div>
             <div class="flex justify-between">
-              <span class="text-slate-500">Total Detail</span>
+              <span class="text-muted">Total Detail</span>
               <span class="font-semibold">{{ fmtRp(totalDetail) }}</span>
             </div>
-            <div v-if="!totalMatch" class="flex items-center gap-1 text-amber-600 text-xs mt-1">
+            <div v-if="!totalMatch" class="flex items-center gap-1 text-amber-600 dark:text-amber-400 text-xs mt-1">
               <Info class="w-3.5 h-3.5" />
               Total tidak sesuai
             </div>
@@ -300,21 +300,21 @@ async function save() {
       <!-- Right: Transactions + Detail -->
       <div class="lg:col-span-2 space-y-4">
         <!-- Transactions table -->
-        <div class="rounded-lg border border-slate-200 bg-white shadow-sm overflow-hidden">
-          <div class="border-b border-slate-100 px-4 py-3 flex items-center justify-between">
-            <h3 class="text-sm font-semibold text-slate-700">
+        <div class="rounded-lg border border-border bg-surface shadow-sm overflow-hidden">
+          <div class="border-b border-border px-4 py-3 flex items-center justify-between">
+            <h3 class="text-sm font-semibold text-foreground">
               Daftar Transaksi
-              <span v-if="transactions.length" class="ml-2 text-xs font-normal text-slate-500">({{ transactions.length }} item)</span>
+              <span v-if="transactions.length" class="ml-2 text-xs font-normal text-muted">({{ transactions.length }} item)</span>
             </h3>
           </div>
 
-          <div v-if="!transactions.length" class="p-8 text-center text-slate-400 text-sm">
+          <div v-if="!transactions.length" class="p-8 text-center text-subtle text-sm">
             Pilih donatur dan periode, lalu klik <strong>Muat Transaksi</strong>
           </div>
 
           <div v-else class="overflow-x-auto">
             <table class="w-full text-xs">
-              <thead class="bg-slate-50 text-slate-500 uppercase tracking-wide font-semibold">
+              <thead class="bg-surface-muted text-muted uppercase tracking-wide font-semibold">
                 <tr>
                   <th class="px-3 py-2 text-left">No. Transaksi</th>
                   <th class="px-3 py-2 text-left">Tanggal</th>
@@ -323,16 +323,16 @@ async function save() {
                   <th class="px-3 py-2 text-left">Objek Zakat</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-slate-100">
-                <tr v-for="t in transactions" :key="t.transaction_item_id" class="hover:bg-slate-50">
-                  <td class="px-3 py-2 font-mono text-indigo-700">{{ t.transaction_no }}</td>
+              <tbody class="divide-y divide-border">
+                <tr v-for="t in transactions" :key="t.transaction_item_id" class="hover:bg-surface-muted">
+                  <td class="px-3 py-2 font-mono text-indigo-700 dark:text-indigo-300">{{ t.transaction_no }}</td>
                   <td class="px-3 py-2">{{ dmy(t.transaction_date) }}</td>
-                  <td class="px-3 py-2 text-slate-600 truncate max-w-[140px]" :title="t.account_name">{{ t.account_name }}</td>
+                  <td class="px-3 py-2 text-secondary truncate max-w-[140px]" :title="t.account_name">{{ t.account_name }}</td>
                   <td class="px-3 py-2 text-right tabular-nums font-semibold">{{ fmtRp(t.amount) }}</td>
                   <td class="px-3 py-2">
                     <select
                       :value="t.zakah_object"
-                      class="rounded border border-slate-200 px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                      class="rounded border border-border px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500"
                       @change="updateTransactionZakahObject(t, ($event.target as HTMLSelectElement).value)"
                     >
                       <option v-for="zo in zakatObjects" :key="zo.code" :value="zo.code">
@@ -342,9 +342,9 @@ async function save() {
                   </td>
                 </tr>
               </tbody>
-              <tfoot class="bg-slate-50 font-semibold text-xs">
+              <tfoot class="bg-surface-muted font-semibold text-xs">
                 <tr>
-                  <td colspan="3" class="px-3 py-2 text-right text-slate-500">Total Transaksi</td>
+                  <td colspan="3" class="px-3 py-2 text-right text-muted">Total Transaksi</td>
                   <td class="px-3 py-2 text-right tabular-nums">{{ fmtRp(totalTransactions) }}</td>
                   <td></td>
                 </tr>
@@ -354,13 +354,13 @@ async function save() {
         </div>
 
         <!-- Detail items (7 zakat objects) -->
-        <div v-if="detailItems.length" class="rounded-lg border border-slate-200 bg-white shadow-sm overflow-hidden">
-          <div class="border-b border-slate-100 px-4 py-3">
-            <h3 class="text-sm font-semibold text-slate-700">Rincian Objek Zakat</h3>
+        <div v-if="detailItems.length" class="rounded-lg border border-border bg-surface shadow-sm overflow-hidden">
+          <div class="border-b border-border px-4 py-3">
+            <h3 class="text-sm font-semibold text-foreground">Rincian Objek Zakat</h3>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-xs">
-              <thead class="bg-slate-50 text-slate-500 uppercase tracking-wide font-semibold">
+              <thead class="bg-surface-muted text-muted uppercase tracking-wide font-semibold">
                 <tr>
                   <th class="px-3 py-2 text-left">No.</th>
                   <th class="px-3 py-2 text-left">Objek Zakat</th>
@@ -370,9 +370,9 @@ async function save() {
                   <th class="px-3 py-2 text-right">Jumlah Zakat</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-slate-100">
-                <tr v-for="d in detailItems" :key="d.item" class="hover:bg-slate-50">
-                  <td class="px-3 py-2 text-slate-500">{{ d.item }}</td>
+              <tbody class="divide-y divide-border">
+                <tr v-for="d in detailItems" :key="d.item" class="hover:bg-surface-muted">
+                  <td class="px-3 py-2 text-muted">{{ d.item }}</td>
                   <td class="px-3 py-2">{{ d.zakat_object }}</td>
                   <td class="px-3 py-2 text-center">
                     <input
@@ -380,21 +380,21 @@ async function save() {
                       type="number"
                       min="2000"
                       max="2099"
-                      class="w-16 rounded border border-slate-200 px-2 py-0.5 text-center text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                      class="w-16 rounded border border-border px-2 py-0.5 text-center text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500"
                     />
                   </td>
                   <td class="px-3 py-2 text-center">{{ d.percentage }}</td>
                   <td class="px-3 py-2 text-right tabular-nums">{{ fmtRp(d.basic_value) }}</td>
                   <td class="px-3 py-2 text-right tabular-nums font-semibold"
-                    :class="d.zakah_value > 0 ? 'text-emerald-700' : 'text-slate-300'">
+                    :class="d.zakah_value > 0 ? 'text-emerald-700 dark:text-emerald-300' : 'text-subtle'">
                     {{ fmtRp(d.zakah_value) }}
                   </td>
                 </tr>
               </tbody>
-              <tfoot class="bg-slate-50 font-semibold text-xs">
+              <tfoot class="bg-surface-muted font-semibold text-xs">
                 <tr>
-                  <td colspan="5" class="px-3 py-2 text-right text-slate-500">Total</td>
-                  <td class="px-3 py-2 text-right tabular-nums" :class="totalMatch ? 'text-emerald-700' : 'text-red-600'">
+                  <td colspan="5" class="px-3 py-2 text-right text-muted">Total</td>
+                  <td class="px-3 py-2 text-right tabular-nums" :class="totalMatch ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-600 dark:text-red-400'">
                     {{ fmtRp(totalDetail) }}
                   </td>
                 </tr>

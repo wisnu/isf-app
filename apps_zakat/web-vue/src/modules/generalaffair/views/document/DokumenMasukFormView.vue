@@ -192,8 +192,8 @@ onMounted(() => {
     </div>
 
     <!-- Error message -->
-    <div v-if="errorMsg" class="flex items-center gap-2 rounded-lg border border-red-200
-                                bg-red-50 dark:bg-red-900/20 px-4 py-3 text-sm text-red-700">
+    <div v-if="errorMsg" class="flex items-center gap-2 rounded-lg border border-red-200 dark:border-red-500/30
+                                bg-red-50 dark:bg-red-900/20 px-4 py-3 text-sm text-red-700 dark:text-red-300">
       {{ errorMsg }}
     </div>
 
@@ -210,7 +210,7 @@ onMounted(() => {
           <!-- Row 1: Jenis Dokumen & Nomor -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div class="flex flex-col gap-1">
-              <label class="text-sm font-medium">Jenis Dokumen <span class="text-red-600">*</span></label>
+              <label class="text-sm font-medium">Jenis Dokumen <span class="text-red-600 dark:text-red-400">*</span></label>
               <SearchSelect
                 :model-value="formData.id_jenis_dokumen"
                 :options="jenisDokumenOptions.map(x => ({ value: x.id_jenis_dokumen, label: x.nama_jenis_dokumen }))"
@@ -232,7 +232,7 @@ onMounted(() => {
           <!-- Row 2: Pengirim & Perihal -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div class="flex flex-col gap-1">
-              <label class="text-sm font-medium">Pengirim <span class="text-red-600">*</span></label>
+              <label class="text-sm font-medium">Pengirim <span class="text-red-600 dark:text-red-400">*</span></label>
               <Input
                 v-model="formData.pengirim"
                 placeholder="Nama pengirim dokumen"
@@ -240,7 +240,7 @@ onMounted(() => {
               />
             </div>
             <div class="flex flex-col gap-1">
-              <label class="text-sm font-medium">Perihal <span class="text-red-600">*</span></label>
+              <label class="text-sm font-medium">Perihal <span class="text-red-600 dark:text-red-400">*</span></label>
               <Input
                 v-model="formData.perihal"
                 placeholder="Perihal dokumen"
@@ -272,11 +272,11 @@ onMounted(() => {
           <!-- Row 4: Tanggal Dokumen & Terima -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div class="flex flex-col gap-1">
-              <label class="text-sm font-medium">Tanggal Dokumen <span class="text-red-600">*</span></label>
+              <label class="text-sm font-medium">Tanggal Dokumen <span class="text-red-600 dark:text-red-400">*</span></label>
               <DateField v-model="formData.tanggal_dokumen" />
             </div>
             <div class="flex flex-col gap-1">
-              <label class="text-sm font-medium">Tanggal Terima <span class="text-red-600">*</span></label>
+              <label class="text-sm font-medium">Tanggal Terima <span class="text-red-600 dark:text-red-400">*</span></label>
               <DateField v-model="formData.tanggal_terima" />
             </div>
           </div>
@@ -314,7 +314,7 @@ onMounted(() => {
               <span class="text-xs font-medium text-muted">Disposisi {{ idx + 1 }}</span>
               <button
                 @click="removeDisposisi(idx)"
-                class="p-1 rounded hover:bg-red-100 text-red-600 transition-colors"
+                class="p-1 rounded hover:bg-red-100 dark:hover:bg-red-500/20 text-red-600 dark:text-red-400 transition-colors"
                 title="Hapus disposisi"
               >
                 <Trash2 class="w-3.5 h-3.5" />

@@ -103,9 +103,9 @@ watch([bulan, tahun], loadAll)
 
     <div
       v-if="isPeriodEmpty"
-      class="flex items-start gap-2.5 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-xs text-blue-800"
+      class="flex items-start gap-2.5 rounded-lg border border-blue-200 dark:border-blue-500/30 bg-blue-50 dark:bg-blue-500/15 px-4 py-3 text-xs text-blue-800 dark:text-blue-300"
     >
-      <Info class="mt-0.5 h-4 w-4 shrink-0 text-blue-600" />
+      <Info class="mt-0.5 h-4 w-4 shrink-0 text-blue-600 dark:text-blue-400" />
       <span>
         Belum ada transaksi penerimaan maupun penyaluran di seluruh cabang pada periode
         <strong>{{ periodLabel }}</strong>. Silakan pilih bulan atau tahun lain.

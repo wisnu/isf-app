@@ -403,7 +403,7 @@ onMounted(() => {
 
       <!-- Pagination (SELALU di atas tabel) -->
       <div class="px-4 py-2 border-b border-border flex items-center justify-between">
-        <span class="text-[11px] text-muted tabular-nums">
+        <span class="text-xs text-muted tabular-nums">
           <template v-if="loading">Memuat...</template>
           <template v-else-if="totalRec > 0">
             {{ (page - 1) * pageSize + 1 }}–{{ Math.min(page * pageSize, totalRec) }} dari {{ totalRec }} proposal
@@ -424,7 +424,7 @@ onMounted(() => {
       <!-- Tabel (TIDAK pakai DataTable PrimeVue dengan paginator) -->
       <div class="overflow-x-auto">
         <table class="w-full text-sm">
-          <thead class="text-[10px] text-muted uppercase tracking-widest border-b border-border">
+          <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border">
             <tr>
               <th class="px-4 py-2 text-left font-medium">No Proposal</th>
               <th class="px-4 py-2 text-left font-medium">Tgl Proposal</th>
@@ -462,7 +462,7 @@ onMounted(() => {
               </td>
               <td class="px-4 py-1 text-center">
                 <span
-                  class="inline-flex items-center px-1.5 py-px rounded text-[10px] font-semibold"
+                  class="inline-flex items-center px-1.5 py-px rounded text-2xs font-semibold"
                   :class="row.status === 'B'
                     ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300'
                     : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300'"
@@ -513,7 +513,7 @@ onMounted(() => {
 
       <div v-if="modalLoading" class="py-8 text-center text-muted-foreground text-sm">Memuat data...</div>
       <div v-else class="space-y-4">
-        <div v-if="modalError" class="rounded border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">{{ modalError }}</div>
+        <div v-if="modalError" class="rounded border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/15 px-3 py-2 text-xs text-red-700 dark:text-red-300">{{ modalError }}</div>
 
         <!-- Form fields -->
         <fieldset class="space-y-3">
@@ -628,14 +628,14 @@ onMounted(() => {
         <h2 class="text-base font-semibold">Detail Proposal Bantuan Dana</h2>
       </template>
       <div v-if="modalLoading" class="py-8 text-center text-muted-foreground text-sm">Memuat...</div>
-      <div v-else-if="modalError" class="rounded border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">{{ modalError }}</div>
+      <div v-else-if="modalError" class="rounded border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/15 px-3 py-2 text-xs text-red-700 dark:text-red-300">{{ modalError }}</div>
       <div v-else-if="detailData" class="space-y-4 text-sm">
         <div class="grid grid-cols-2 gap-x-6 gap-y-2">
           <div><span class="text-xs text-muted-foreground">No Proposal</span><p class="font-mono">{{ detailData.proposal_no }}</p></div>
           <div><span class="text-xs text-muted-foreground">Status</span>
             <p>
-              <span class="inline-flex items-center px-1.5 py-px rounded text-[10px] font-semibold"
-                :class="detailData.status === 'B' ? 'bg-yellow-100 text-yellow-800' : 'bg-emerald-100 text-emerald-700'">
+              <span class="inline-flex items-center px-1.5 py-px rounded text-2xs font-semibold"
+                :class="detailData.status === 'B' ? 'bg-yellow-100 dark:bg-yellow-500/20 text-yellow-800 dark:text-yellow-300' : 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'">
                 {{ detailData.status === 'B' ? 'Baru' : 'Disetujui' }}
               </span>
             </p>
@@ -664,10 +664,10 @@ onMounted(() => {
     <!-- Delete -->
     <Modal v-if="modalOpen && modalMode === 'delete'" max-width="max-w-md" @close="closeModal">
       <template #header>
-        <h2 class="text-base font-semibold text-red-600">Hapus Proposal Bantuan Dana</h2>
+        <h2 class="text-base font-semibold text-red-600 dark:text-red-400">Hapus Proposal Bantuan Dana</h2>
       </template>
       <div class="space-y-3">
-        <div v-if="modalError" class="rounded border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">{{ modalError }}</div>
+        <div v-if="modalError" class="rounded border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/15 px-3 py-2 text-xs text-red-700 dark:text-red-300">{{ modalError }}</div>
         <p class="text-sm text-muted-foreground">Data proposal berikut akan dihapus permanen:</p>
         <div class="rounded border border-border bg-muted/30 px-4 py-3 text-sm space-y-1">
           <div class="font-semibold">{{ selectedRow?.proposal_no }}</div>
@@ -675,7 +675,7 @@ onMounted(() => {
           <div class="text-xs text-muted-foreground">Nominal: {{ selectedRow ? new Intl.NumberFormat('id-ID').format(selectedRow.nominal) : '—' }}</div>
           <div class="text-xs text-muted-foreground">Tanggal Terima: {{ selectedRow ? dmy(selectedRow.received_date) : '—' }}</div>
         </div>
-        <p class="text-xs text-red-600 font-medium">Tindakan ini tidak dapat dibatalkan.</p>
+        <p class="text-xs text-red-600 dark:text-red-400 font-medium">Tindakan ini tidak dapat dibatalkan.</p>
       </div>
       <template #footer>
         <div class="flex justify-end gap-2">

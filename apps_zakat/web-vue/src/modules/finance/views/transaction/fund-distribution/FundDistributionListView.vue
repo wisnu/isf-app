@@ -206,23 +206,23 @@ onMounted(load)
     <Alert v-if="errorMsg" variant="destructive" class="mb-3">{{ errorMsg }}</Alert>
 
     <!-- Toolbar -->
-    <div class="flex flex-wrap items-end gap-3 rounded-t border bg-white px-4 py-3 dark:bg-zinc-900">
+    <div class="flex flex-wrap items-end gap-3 rounded-t border bg-surface px-4 py-3">
       <div class="flex items-end gap-2">
         <div>
-          <label class="mb-1 block text-xs font-medium text-zinc-500">Dari</label>
+          <label class="mb-1 block text-xs font-medium text-muted">Dari</label>
           <DateField v-model="begin" />
         </div>
         <div>
-          <label class="mb-1 block text-xs font-medium text-zinc-500">Sampai</label>
+          <label class="mb-1 block text-xs font-medium text-muted">Sampai</label>
           <DateField v-model="end" />
         </div>
       </div>
       <div>
-        <label class="mb-1 block text-xs font-medium text-zinc-500">No. Transaksi</label>
+        <label class="mb-1 block text-xs font-medium text-muted">No. Transaksi</label>
         <input
           v-model="search"
           placeholder="Cari no. transaksi..."
-          class="h-9 rounded border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary dark:bg-zinc-800"
+          class="h-9 rounded border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary dark:bg-surface-muted"
           @keyup.enter="() => { page = 1; load() }"
         />
       </div>
@@ -233,10 +233,10 @@ onMounted(load)
     </div>
 
     <!-- Paginator TOP -->
-    <div class="flex items-center justify-between border-x bg-white px-4 py-2 dark:bg-zinc-900">
-      <span class="text-xs text-zinc-500">
+    <div class="flex items-center justify-between border-x bg-surface px-4 py-2">
+      <span class="text-xs text-muted">
         {{ hasLoaded ? showCount : 'Pilih tanggal dan klik Tampilkan' }}
-        <span v-if="subRows.length" class="ml-2 text-yellow-600">(+ {{ subRows.length }} draft/pending)</span>
+        <span v-if="subRows.length" class="ml-2 text-yellow-600 dark:text-yellow-400">(+ {{ subRows.length }} draft/pending)</span>
       </span>
       <TablePagination
         v-if="hasLoaded && totalPages > 1"
@@ -253,7 +253,7 @@ onMounted(load)
     <!-- DataTable -->
     <div class="overflow-x-auto rounded-b border">
       <table class="w-full text-sm">
-        <thead class="text-xs font-semibold text-zinc-600 dark:text-zinc-400 bg-zinc-50 dark:bg-zinc-800/50 border-b border-border">
+        <thead class="text-xs font-semibold text-secondary dark:text-muted bg-surface-muted dark:bg-surface-muted/50 border-b border-border">
           <tr>
             <th class="px-4 py-2 font-medium text-left">No. Transaksi / Draft</th>
             <th class="px-4 py-2 font-medium text-left">Tanggal</th>
@@ -267,12 +267,12 @@ onMounted(load)
         </thead>
         <tbody>
           <tr v-if="!hasLoaded">
-            <td colspan="8" class="px-4 py-8 text-center text-zinc-400">
+            <td colspan="8" class="px-4 py-8 text-center text-subtle">
               Pilih tanggal dan klik Tampilkan untuk melihat data.
             </td>
           </tr>
           <tr v-else-if="mergedRows.length === 0">
-            <td colspan="8" class="px-4 py-8 text-center text-zinc-400">
+            <td colspan="8" class="px-4 py-8 text-center text-subtle">
               Tidak ada transaksi penyaluran dalam periode ini.
             </td>
           </tr>
@@ -283,13 +283,13 @@ onMounted(load)
             :key="`sub-${row.id}`"
             class="border-b border-border bg-amber-50/40 dark:bg-amber-900/10"
           >
-            <td class="px-4 py-2 font-mono text-xs text-zinc-400">Draft #{{ row.id }}</td>
+            <td class="px-4 py-2 font-mono text-xs text-subtle">Draft #{{ row.id }}</td>
             <td class="px-4 py-2">{{ dmy(row.actual_date) }}</td>
-            <td class="max-w-xs truncate px-4 py-2 text-zinc-700 dark:text-zinc-300">
+            <td class="max-w-xs truncate px-4 py-2 text-foreground dark:text-secondary">
               {{ row.description ?? '-' }}
             </td>
-            <td class="px-4 py-2 text-xs text-zinc-400">—</td>
-            <td class="px-4 py-2 text-xs text-zinc-400">—</td>
+            <td class="px-4 py-2 text-xs text-subtle">—</td>
+            <td class="px-4 py-2 text-xs text-subtle">—</td>
             <td class="px-4 py-2 text-right font-medium">{{ fmt(row.amount) }}</td>
             <td class="px-4 py-2 text-center">
               <StatusBadge :status="row.status" />
@@ -304,7 +304,7 @@ onMounted(load)
                     @click="submitDraft(row.id)"
                   >Submit</button>
                   <button
-                    class="rounded border border-zinc-300 px-2 py-0.5 text-xs font-medium text-zinc-600 hover:bg-zinc-100 transition disabled:opacity-50"
+                    class="rounded border border-border-strong px-2 py-0.5 text-xs font-medium text-secondary hover:bg-surface-muted transition disabled:opacity-50"
                     :disabled="actionLoading === row.id"
                     @click="editDraft(row.id)"
                   >Edit</button>
@@ -312,18 +312,18 @@ onMounted(load)
 
                 <!-- PENDING -->
                 <template v-else-if="row.status === 'PENDING'">
-                  <span class="text-xs text-zinc-500">Menunggu otorisasi</span>
+                  <span class="text-xs text-muted">Menunggu otorisasi</span>
                 </template>
 
                 <!-- REJECTED -->
                 <template v-else-if="row.status === 'REJECTED'">
                   <button
-                    class="rounded border border-amber-500 px-2 py-0.5 text-xs font-medium text-amber-600 hover:bg-amber-50 transition disabled:opacity-50"
+                    class="rounded border border-amber-500 px-2 py-0.5 text-xs font-medium text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-500/15 transition disabled:opacity-50"
                     :disabled="actionLoading === row.id"
                     @click="editDraft(row.id)"
                   >Revisi</button>
                   <button
-                    class="rounded border border-red-400 px-2 py-0.5 text-xs font-medium text-red-500 hover:bg-red-50 transition disabled:opacity-50"
+                    class="rounded border border-red-400 px-2 py-0.5 text-xs font-medium text-red-500 hover:bg-red-50 dark:hover:bg-red-500/15 transition disabled:opacity-50"
                     :disabled="actionLoading === row.id"
                     @click="deleteDraft(row.id)"
                   >Hapus</button>
@@ -346,11 +346,11 @@ onMounted(load)
           >
             <td class="px-4 py-2 font-mono text-xs">{{ row.transaction_no ?? '-' }}</td>
             <td class="px-4 py-2">{{ dmy(row.actual_date) }}</td>
-            <td class="max-w-xs truncate px-4 py-2 text-zinc-700 dark:text-zinc-300">
+            <td class="max-w-xs truncate px-4 py-2 text-foreground dark:text-secondary">
               {{ row.description ?? '-' }}
             </td>
             <td class="px-4 py-2">{{ channelLabel(row.channel_code) }}</td>
-            <td class="px-4 py-2 text-xs text-zinc-500">
+            <td class="px-4 py-2 text-xs text-muted">
               {{ row.channel_name ?? row.channel_account_no ?? '-' }}
             </td>
             <td class="px-4 py-2 text-right font-medium">{{ fmt(row.amount) }}</td>
@@ -359,7 +359,7 @@ onMounted(load)
                 {{ authLabel(row.auth_status) }}
               </span>
             </td>
-            <td class="px-4 py-2 text-xs text-zinc-400">{{ row.inputer ?? '-' }}</td>
+            <td class="px-4 py-2 text-xs text-subtle">{{ row.inputer ?? '-' }}</td>
           </tr>
         </tbody>
       </table>

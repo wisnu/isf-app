@@ -153,7 +153,7 @@ onMounted(loadData)
 
       <!-- Pagination (SELALU di atas tabel) -->
       <div class="px-4 py-2 border-b border-border flex items-center justify-between">
-        <span class="text-[11px] text-muted tabular-nums">
+        <span class="text-xs text-muted tabular-nums">
           <template v-if="loading">Memuat...</template>
           <template v-else-if="totalRec > 0">
             {{ (page - 1) * pageSize + 1 }}–{{ Math.min(page * pageSize, totalRec) }} dari {{ totalRec }} pemilik
@@ -174,7 +174,7 @@ onMounted(loadData)
       <!-- Table -->
       <div class="overflow-x-auto">
         <table class="w-full text-sm">
-          <thead class="text-xs font-semibold text-zinc-600 dark:text-zinc-400 bg-zinc-50 dark:bg-zinc-800/50 border-b border-border">
+          <thead class="text-xs font-semibold text-secondary dark:text-muted bg-surface-muted dark:bg-surface-muted/50 border-b border-border">
             <tr>
               <th class="px-4 py-2 text-left font-medium">Kode</th>
               <th class="px-4 py-2 text-left font-medium">Nama Pemilik</th>
@@ -208,7 +208,7 @@ onMounted(loadData)
               <td class="px-4 py-1 text-center tabular-nums text-muted-foreground">{{ row.level }}</td>
               <td class="px-4 py-1 text-center">
                 <span
-                  class="inline-flex items-center px-1.5 py-px rounded text-[10px] font-semibold"
+                  class="inline-flex items-center px-1.5 py-px rounded text-2xs font-semibold"
                   :class="row.is_detail === 'T'
                     ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400'
                     : 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400'"
@@ -218,10 +218,10 @@ onMounted(loadData)
               </td>
               <td class="px-4 py-1 text-center">
                 <span
-                  class="inline-flex items-center px-1.5 py-px rounded text-[10px] font-semibold"
+                  class="inline-flex items-center px-1.5 py-px rounded text-2xs font-semibold"
                   :class="row.status === 'A'
                     ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300'
-                    : 'bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400'"
+                    : 'bg-surface-muted text-muted'"
                 >
                   {{ row.status === 'A' ? 'Aktif' : 'Tidak Aktif' }}
                 </span>
@@ -242,7 +242,7 @@ onMounted(loadData)
                   <Tooltip v-if="auth.hasMenu('finance.parameter.budget_owner.delete')" side="top">
                     <template #trigger>
                       <button
-                        class="p-1.5 rounded hover:bg-red-50 text-muted-foreground hover:text-red-600 transition-colors"
+                        class="p-1.5 rounded hover:bg-red-50 dark:hover:bg-red-500/15 text-muted-foreground hover:text-red-600 dark:hover:text-red-400 transition-colors"
                         @click="openDelete(row)"
                       >
                         <Trash2 class="w-3.5 h-3.5" />

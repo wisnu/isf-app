@@ -270,7 +270,7 @@ onMounted(() => {
     <PageHeader title="Konfirmasi Transaksi Donasi" subtitle="Verifikasi dan posting transaksi donasi" />
 
     <!-- Error Alert -->
-    <div v-if="errorMsg" class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+    <div v-if="errorMsg" class="rounded-lg border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/15 px-4 py-3 text-sm text-red-700 dark:text-red-300">
       {{ errorMsg }}
     </div>
 
@@ -405,7 +405,7 @@ onMounted(() => {
     <div v-else class="rounded-xl border border-border bg-surface overflow-hidden">
       <!-- Pagination Top -->
       <div class="px-4 py-2 border-b border-border flex items-center justify-between">
-        <span class="text-[11px] text-muted tabular-nums">
+        <span class="text-xs text-muted tabular-nums">
           <template v-if="loading">Memuat...</template>
           <template v-else-if="totalRec > 0">
             {{ (page - 1) * filters.limit + 1 }}–{{ Math.min(page * filters.limit, totalRec) }} dari
@@ -427,7 +427,7 @@ onMounted(() => {
       <!-- Table Content -->
       <div class="overflow-x-auto">
         <table class="w-full text-sm">
-          <thead class="text-[10px] text-muted uppercase tracking-widest border-b border-border bg-muted/30">
+          <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border bg-muted/30">
             <tr>
               <th class="px-4 py-2 text-left font-medium">No Transaksi</th>
               <th class="px-4 py-2 text-left font-medium">Tgl Transaksi</th>
@@ -457,7 +457,7 @@ onMounted(() => {
               <td class="px-4 py-1 text-xs">
                 <div class="flex flex-col">
                   <span class="font-semibold">{{ row.donor_name || '—' }}</span>
-                  <span v-if="row.donor_no" class="text-[10px] text-muted-foreground">{{ row.donor_no }}</span>
+                  <span v-if="row.donor_no" class="text-2xs text-muted-foreground">{{ row.donor_no }}</span>
                 </div>
               </td>
               <td class="px-4 py-1 text-xs">{{ row.channel_name || '—' }}</td>
@@ -465,11 +465,11 @@ onMounted(() => {
               <td class="px-4 py-1 text-right text-xs font-mono">{{ formatAmount(row.amount) }}</td>
               <td class="px-4 py-1 text-center">
                 <span
-                  class="inline-flex items-center px-1.5 py-px rounded text-[10px] font-semibold"
+                  class="inline-flex items-center px-1.5 py-px rounded text-2xs font-semibold"
                   :class="
                     row.auth_status === 'T'
-                      ? 'bg-emerald-100 text-emerald-700'
-                      : 'bg-amber-100 text-amber-700'
+                      ? 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
+                      : 'bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300'
                   "
                 >
                   {{ row.auth_status === 'T' ? 'Terotorisasi' : 'Belum Otorisasi' }}
@@ -477,8 +477,8 @@ onMounted(() => {
               </td>
               <td class="px-4 py-1 text-center">
                 <span
-                  class="inline-flex items-center px-1.5 py-px rounded text-[10px] font-semibold"
-                  :class="row.is_posted === 'T' ? 'bg-emerald-100 text-emerald-700' : 'bg-blue-100 text-blue-700'"
+                  class="inline-flex items-center px-1.5 py-px rounded text-2xs font-semibold"
+                  :class="row.is_posted === 'T' ? 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300' : 'bg-blue-100 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300'"
                 >
                   {{ row.is_posted === 'T' ? 'Terposting' : 'Belum Posting' }}
                 </span>
@@ -531,7 +531,7 @@ onMounted(() => {
         <h2 class="text-base font-semibold">Hapus Transaksi</h2>
       </template>
       <div class="space-y-3">
-        <div v-if="deleteError" class="rounded border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+        <div v-if="deleteError" class="rounded border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/15 px-3 py-2 text-xs text-red-700 dark:text-red-300">
           {{ deleteError }}
         </div>
         <div class="space-y-2 text-sm">
@@ -554,11 +554,11 @@ onMounted(() => {
           <div class="border border-border rounded-lg bg-muted/30 px-4 py-3">
             <p class="text-xs font-semibold text-muted-foreground mb-1">Status</p>
             <span
-              class="inline-flex items-center px-1.5 py-px rounded text-[10px] font-semibold"
+              class="inline-flex items-center px-1.5 py-px rounded text-2xs font-semibold"
               :class="
                 selectedRow?.auth_status === 'T'
-                  ? 'bg-emerald-100 text-emerald-700'
-                  : 'bg-amber-100 text-amber-700'
+                  ? 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
+                  : 'bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300'
               "
             >
               {{ selectedRow?.auth_status === 'T' ? 'Terotorisasi' : 'Belum Otorisasi' }}
@@ -582,7 +582,7 @@ onMounted(() => {
         <h2 class="text-base font-semibold">Post Jurnal Transaksi</h2>
       </template>
       <div class="space-y-3">
-        <div v-if="postError" class="rounded border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+        <div v-if="postError" class="rounded border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/15 px-3 py-2 text-xs text-red-700 dark:text-red-300">
           {{ postError }}
         </div>
         <div class="border border-border rounded-lg bg-muted/30 px-4 py-3 text-sm">
@@ -609,7 +609,7 @@ onMounted(() => {
         <h2 class="text-base font-semibold">Edit Donatur Transaksi</h2>
       </template>
       <div class="space-y-4">
-        <div v-if="editDonorError" class="rounded border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+        <div v-if="editDonorError" class="rounded border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/15 px-3 py-2 text-xs text-red-700 dark:text-red-300">
           {{ editDonorError }}
         </div>
         <div class="space-y-2">

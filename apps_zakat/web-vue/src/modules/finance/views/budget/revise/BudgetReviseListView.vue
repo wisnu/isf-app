@@ -316,9 +316,9 @@ onMounted(loadOwners)
     <!-- Edit anggaran diajukan → menunggu otorisasi -->
     <div
       v-if="lastSubmission"
-      class="flex flex-wrap items-center gap-3 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
+      class="flex flex-wrap items-center gap-3 rounded-lg border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/15 px-4 py-3 text-sm text-emerald-800 dark:text-emerald-300"
     >
-      <CheckCircle2 class="h-4 w-4 shrink-0 text-emerald-600" />
+      <CheckCircle2 class="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
       <span class="flex-1">
         {{ lastSubmission.kind === 'delete' ? 'Penghapusan' : 'Perubahan' }} anggaran
         <span class="font-mono font-semibold">{{ lastSubmission.budget_code }}</span>
@@ -329,7 +329,7 @@ onMounted(loadOwners)
       <Button size="sm" @click="router.push({ name: 'finance-monitoring-authorization' })">Lihat Otorisasi</Button>
       <button
         type="button"
-        class="rounded p-1 text-emerald-700 hover:bg-emerald-100"
+        class="rounded p-1 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-500/20"
         aria-label="Tutup"
         @click="lastSubmission = null"
       >
@@ -351,7 +351,7 @@ onMounted(loadOwners)
 
         <!-- Pagination -->
         <div class="px-4 py-2 border-b border-border flex items-center justify-between">
-          <span class="text-[11px] text-muted tabular-nums">
+          <span class="text-xs text-muted tabular-nums">
             <template v-if="loading">Memuat...</template>
             <template v-else-if="totalRecords > 0">
               {{ (page - 1) * pageSize + 1 }}–{{ Math.min(page * pageSize, totalRecords) }}
@@ -375,7 +375,7 @@ onMounted(loadOwners)
         <!-- Table -->
         <div class="overflow-x-auto">
           <table class="w-full text-sm">
-            <thead class="text-xs font-semibold text-zinc-600 dark:text-zinc-400 bg-zinc-50 dark:bg-zinc-800/50 border-b border-border">
+            <thead class="text-xs font-semibold text-secondary dark:text-muted bg-surface-muted dark:bg-surface-muted/50 border-b border-border">
               <tr>
                 <th class="px-4 py-2 text-left font-medium">Kode Budget</th>
                 <th class="px-4 py-2 text-left font-medium">Kelompok Kegiatan</th>
@@ -400,7 +400,7 @@ onMounted(loadOwners)
                   {{ row.budget_code }}
                   <span
                     v-if="row.on_hold"
-                    class="ml-1.5 inline-flex items-center rounded-full bg-amber-100 px-1.5 py-0.5 font-sans text-[10px] font-medium text-amber-800 dark:bg-amber-900/30 dark:text-amber-300"
+                    class="ml-1.5 inline-flex items-center rounded-full bg-amber-100 px-1.5 py-0.5 font-sans text-2xs font-medium text-amber-800 dark:bg-amber-900/30 dark:text-amber-300"
                     :title="HOLD_TITLE"
                   >
                     Menunggu otorisasi
@@ -436,7 +436,7 @@ onMounted(loadOwners)
                     <Tooltip side="top">
                       <template #trigger>
                         <button
-                          class="p-1 rounded hover:bg-red-50 transition-colors disabled:cursor-not-allowed disabled:opacity-40"
+                          class="p-1 rounded hover:bg-red-50 dark:hover:bg-red-500/15 transition-colors disabled:cursor-not-allowed disabled:opacity-40"
                           :disabled="row.on_hold"
                           @click="openDelete(row)"
                         >
@@ -471,10 +471,10 @@ onMounted(loadOwners)
           <!-- Header -->
           <div class="flex items-center justify-between border-b border-border px-6 py-4 shrink-0">
             <div>
-              <h2 class="text-base font-semibold" :class="modalMode === 'delete' ? 'text-red-700' : ''">
+              <h2 class="text-base font-semibold" :class="modalMode === 'delete' ? 'text-red-700 dark:text-red-300' : ''">
                 {{ modalMode === 'edit' ? 'Ubah Anggaran' : 'Konfirmasi Hapus Anggaran' }}
               </h2>
-              <p v-if="modalMode === 'delete'" class="text-[11px] mt-0.5 text-red-500">
+              <p v-if="modalMode === 'delete'" class="text-xs mt-0.5 text-red-500">
                 Periksa data berikut sebelum menghapus
               </p>
             </div>

@@ -113,7 +113,7 @@ onMounted(load)
       </div>
 
       <!-- Error -->
-      <div v-else-if="errorMsg" class="rounded-xl border border-red-200 bg-red-50 px-6 py-4 text-sm text-red-700">
+      <div v-else-if="errorMsg" class="rounded-xl border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/15 px-6 py-4 text-sm text-red-700 dark:text-red-300">
         {{ errorMsg }}
       </div>
 
@@ -131,10 +131,10 @@ onMounted(load)
             <div>
               <p class="text-xs text-muted-foreground">Status</p>
               <span
-                class="inline-flex items-center mt-0.5 px-2 py-0.5 rounded text-[11px] font-semibold"
+                class="inline-flex items-center mt-0.5 px-2 py-0.5 rounded text-xs font-semibold"
                 :class="detail.status === 'A'
                   ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300'
-                  : 'bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400'"
+                  : 'bg-surface-muted text-muted'"
               >{{ detail.status === 'A' ? 'Aktif' : 'NonAktif' }}</span>
             </div>
             <div class="col-span-2">
@@ -235,7 +235,7 @@ onMounted(load)
           </div>
           <div v-else class="overflow-x-auto">
             <table class="w-full text-sm">
-              <thead class="text-xs font-semibold text-zinc-600 dark:text-zinc-400 bg-zinc-50 dark:bg-zinc-800/50 border-b border-border">
+              <thead class="text-xs font-semibold text-secondary dark:text-muted bg-surface-muted dark:bg-surface-muted/50 border-b border-border">
                 <tr>
                   <th class="px-5 py-2 text-left font-medium">No. Rekening</th>
                   <th class="px-5 py-2 text-left font-medium">Nama Rekening</th>
@@ -248,7 +248,7 @@ onMounted(load)
                   <td class="px-5 py-2">{{ ba.account_no || '—' }}</td>
                   <td class="px-5 py-2">{{ ba.account_name || '—' }}</td>
                   <td class="px-5 py-2">{{ ba.bank_code || '—' }}</td>
-                  <td class="px-5 py-2 text-center text-emerald-600">{{ ba.is_default === 'T' ? '✓' : '' }}</td>
+                  <td class="px-5 py-2 text-center text-emerald-600 dark:text-emerald-400">{{ ba.is_default === 'T' ? '✓' : '' }}</td>
                 </tr>
               </tbody>
             </table>

@@ -101,10 +101,10 @@ const ITEM_LABELS: Record<string, string> = {
   D: 'Penyaluran',
 }
 const ITEM_BADGES: Record<string, string> = {
-  G: 'bg-blue-100 text-blue-700',
-  B: 'bg-emerald-100 text-emerald-700',
-  C: 'bg-violet-100 text-violet-700',
-  D: 'bg-amber-100 text-amber-700',
+  G: 'bg-blue-100 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300',
+  B: 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300',
+  C: 'bg-violet-100 dark:bg-violet-500/20 text-violet-700 dark:text-violet-300',
+  D: 'bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300',
 }
 
 // ── State: Header form ─────────────────────────────────────────────────────────
@@ -600,7 +600,7 @@ async function submitForm() {
     <!-- Back button -->
     <div class="flex items-center gap-2">
       <button
-        class="flex items-center gap-1 rounded px-2 py-1 text-xs text-slate-500 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-zinc-800"
+        class="flex items-center gap-1 rounded px-2 py-1 text-xs text-muted hover:bg-surface-muted hover:text-foreground"
         @click="router.push({ name: 'finance-transactions-general' })"
       >
         <ArrowLeft class="h-3.5 w-3.5" />
@@ -617,7 +617,7 @@ async function submitForm() {
       <div class="w-full space-y-3 lg:w-[340px] lg:flex-shrink-0 lg:sticky lg:top-[64px]">
 
         <!-- Header form card -->
-        <div class="rounded-lg border border-slate-200 bg-white dark:bg-zinc-900 overflow-hidden">
+        <div class="rounded-lg border border-border bg-surface overflow-hidden">
           <!-- Card header bar -->
           <div class="flex items-center justify-between bg-slate-800 px-4 py-2">
             <h2 class="font-bold text-xs tracking-widest text-white uppercase">Header Transaksi</h2>
@@ -626,33 +626,33 @@ async function submitForm() {
           <!-- Card body -->
           <div class="p-4 space-y-3">
             <div>
-              <label class="mb-1 block text-xs font-semibold text-slate-500 uppercase tracking-wide">Tanggal Transaksi</label>
+              <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Tanggal Transaksi</label>
               <DateField v-model="formDate" />
             </div>
             <div>
-              <label class="mb-1 block text-xs font-semibold text-slate-500 uppercase tracking-wide">
+              <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
                 Keterangan Transaksi <span class="text-red-500">*</span>
               </label>
               <textarea
                 v-model="formDescription"
                 placeholder="Keterangan transaksi..."
                 rows="3"
-                class="w-full border border-slate-200 rounded px-3 py-1.5 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 resize-y min-h-[72px]"
+                class="w-full border border-border rounded px-3 py-1.5 text-sm text-foreground placeholder:text-subtle focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 resize-y min-h-[72px]"
               />
             </div>
             <div>
-              <label class="mb-1 block text-xs font-semibold text-slate-500 uppercase tracking-wide">No. Referensi / Cek / Kwitansi</label>
+              <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">No. Referensi / Cek / Kwitansi</label>
               <input
                 v-model="formReferenceNo"
                 placeholder="Opsional"
-                class="w-full rounded border border-slate-200 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
           </div>
         </div>
 
         <!-- Summary card + save -->
-        <div class="rounded-lg border border-slate-200 bg-white dark:bg-zinc-900 overflow-hidden">
+        <div class="rounded-lg border border-border bg-surface overflow-hidden">
           <!-- Card header bar -->
           <div class="flex items-center justify-between bg-slate-700 px-4 py-2">
             <h2 class="font-bold text-xs tracking-widest text-white uppercase">Ringkasan</h2>
@@ -666,32 +666,32 @@ async function submitForm() {
           <!-- Card body -->
           <div class="p-4 space-y-3">
             <div class="grid grid-cols-2 gap-2">
-              <div class="rounded-lg border border-slate-200 bg-slate-50 p-3 dark:bg-zinc-800">
-                <div class="text-xs text-slate-500">Total Debet</div>
-                <div class="mt-0.5 font-mono text-sm font-bold text-emerald-700">
+              <div class="rounded-lg border border-border bg-surface-muted p-3">
+                <div class="text-xs text-muted">Total Debet</div>
+                <div class="mt-0.5 font-mono text-sm font-bold text-emerald-700 dark:text-emerald-300">
                   {{ totalDebet.toLocaleString('id-ID') }}
                 </div>
               </div>
-              <div class="rounded-lg border border-slate-200 bg-slate-50 p-3 dark:bg-zinc-800">
-                <div class="text-xs text-slate-500">Total Kredit</div>
-                <div class="mt-0.5 font-mono text-sm font-bold text-red-600">
+              <div class="rounded-lg border border-border bg-surface-muted p-3">
+                <div class="text-xs text-muted">Total Kredit</div>
+                <div class="mt-0.5 font-mono text-sm font-bold text-red-600 dark:text-red-400">
                   {{ totalKredit.toLocaleString('id-ID') }}
                 </div>
               </div>
-              <div class="rounded-lg border border-slate-200 bg-slate-50 p-3 dark:bg-zinc-800">
-                <div class="text-xs text-slate-500">Selisih</div>
-                <div class="mt-0.5 font-mono text-sm font-bold text-slate-700">
+              <div class="rounded-lg border border-border bg-surface-muted p-3">
+                <div class="text-xs text-muted">Selisih</div>
+                <div class="mt-0.5 font-mono text-sm font-bold text-foreground">
                   {{ Math.abs(totalDebet - totalKredit).toLocaleString('id-ID') }}
                 </div>
               </div>
               <div
                 class="rounded-lg border p-3"
-                :class="isBalanced && formItems.length ? 'bg-green-50 border-green-200 dark:bg-green-900/20' : 'bg-slate-50 border-slate-200 dark:bg-zinc-800'"
+                :class="isBalanced && formItems.length ? 'bg-green-50 border-green-200 dark:border-green-500/30 dark:bg-green-900/20' : 'bg-surface-muted border-border'"
               >
-                <div class="text-xs text-slate-500">Status</div>
+                <div class="text-xs text-muted">Status</div>
                 <div
                   class="mt-0.5 text-sm font-bold"
-                  :class="isBalanced && formItems.length ? 'text-green-700' : 'text-slate-400'"
+                  :class="isBalanced && formItems.length ? 'text-green-700 dark:text-green-300' : 'text-subtle'"
                 >
                   {{ isBalanced && formItems.length ? '✓ Balance' : formItems.length ? '✗ Belum Balance' : '—' }}
                 </div>
@@ -700,7 +700,7 @@ async function submitForm() {
 
             <div class="flex gap-2 pt-1">
               <button
-                class="flex-1 border-2 border-slate-300 text-slate-600 font-semibold hover:bg-slate-50 px-4 py-2 rounded text-sm"
+                class="flex-1 border-2 border-border-strong text-secondary font-semibold hover:bg-surface-muted px-4 py-2 rounded text-sm"
                 @click="router.push({ name: 'finance-transactions-general' })"
               >
                 Batal
@@ -718,7 +718,7 @@ async function submitForm() {
       </div>
 
       <!-- RIGHT: detail table -->
-      <div class="min-w-0 flex-1 space-y-0 rounded-lg border border-slate-200 overflow-hidden">
+      <div class="min-w-0 flex-1 space-y-0 rounded-lg border border-border overflow-hidden">
         <!-- Detail Transaksi header bar -->
         <div class="flex items-center justify-between bg-slate-800 px-4 py-2">
           <h2 class="font-bold text-xs tracking-widest text-white uppercase">Detail Transaksi</h2>
@@ -727,7 +727,7 @@ async function submitForm() {
           </span>
         </div>
         <!-- Toolbar: add buttons -->
-        <div class="flex flex-wrap items-center gap-2 border-b border-slate-200 bg-slate-50 px-3 py-2 dark:bg-zinc-800/50">
+        <div class="flex flex-wrap items-center gap-2 border-b border-border bg-surface-muted px-3 py-2 dark:bg-surface-muted/50">
           <Button size="sm" variant="outline" @click="openDrawer('B')">+ Kas / Bank</Button>
           <Button size="sm" variant="outline" @click="openDrawer('D')">+ Penyaluran Dana</Button>
           <Button size="sm" variant="outline" @click="openDrawer('C')">+ Penghimpunan Dana</Button>
@@ -735,7 +735,7 @@ async function submitForm() {
           <div class="ml-auto">
             <button
               v-if="formItems.length > 0"
-              class="flex items-center gap-1.5 border border-red-300 text-red-600 hover:bg-red-50 text-xs px-3 py-1.5 rounded"
+              class="flex items-center gap-1.5 border border-red-300 dark:border-red-500/30 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/15 text-xs px-3 py-1.5 rounded"
               @click="resetDetail"
             >
               <RefreshCw class="h-3 w-3" />
@@ -747,7 +747,7 @@ async function submitForm() {
         <!-- Items table -->
         <div class="overflow-x-auto">
           <table class="w-full text-xs">
-            <thead class="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:bg-zinc-800/50 dark:text-zinc-400">
+            <thead class="border-b border-border bg-surface-muted text-xs font-semibold uppercase tracking-wide text-muted dark:bg-surface-muted/50">
               <tr>
                 <th class="px-3 py-1.5 text-left">Jenis</th>
                 <th class="px-3 py-1.5 text-left">Referensi</th>
@@ -759,45 +759,45 @@ async function submitForm() {
             </thead>
             <tbody>
               <tr v-if="formItems.length === 0">
-                <td colspan="6" class="px-3 py-6 text-center text-xs text-slate-400">
+                <td colspan="6" class="px-3 py-6 text-center text-xs text-subtle">
                   Belum ada item — klik tombol tambah di atas
                 </td>
               </tr>
-              <tr v-for="(item, idx) in formItems" :key="idx" class="border-t border-slate-100 hover:bg-indigo-50/40 even:bg-slate-50/50">
+              <tr v-for="(item, idx) in formItems" :key="idx" class="border-t border-border hover:bg-indigo-50/40 even:bg-surface-muted/50">
                 <td class="px-3 py-1.5">
-                  <span :class="['rounded-full px-2 py-0.5 text-[10px] font-bold', ITEM_BADGES[item.item_type]]">
+                  <span :class="['rounded-full px-2 py-0.5 text-2xs font-bold', ITEM_BADGES[item.item_type]]">
                     {{ ITEM_LABELS[item.item_type] }}
                   </span>
                 </td>
-                <td class="px-3 py-1.5 max-w-[200px] truncate text-slate-600" :title="itemRef(item)">
+                <td class="px-3 py-1.5 max-w-[200px] truncate text-secondary" :title="itemRef(item)">
                   {{ itemRef(item) }}
                 </td>
                 <td class="px-3 py-1.5 text-center">
                   <span
-                    class="font-semibold text-[10px]"
-                    :class="item.mutation_type === 'D' ? 'text-emerald-700' : 'text-red-600'"
+                    class="font-semibold text-2xs"
+                    :class="item.mutation_type === 'D' ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-600 dark:text-red-400'"
                   >
                     {{ item.mutation_type === 'D' ? 'Debet' : 'Kredit' }}
                   </span>
-                  <span v-if="item.valuta !== 'IDR'" class="ml-1 rounded bg-slate-100 px-1 text-[10px] text-slate-500">
+                  <span v-if="item.valuta !== 'IDR'" class="ml-1 rounded bg-surface-muted px-1 text-2xs text-muted">
                     {{ item.valuta }}
                   </span>
                 </td>
-                <td class="px-3 py-1.5 text-right font-mono font-semibold text-slate-800">
+                <td class="px-3 py-1.5 text-right font-mono font-semibold text-foreground">
                   {{ (item.amount ?? 0).toLocaleString('id-ID') }}
                 </td>
-                <td class="px-3 py-1.5 max-w-[120px] truncate text-slate-500">{{ item.description || '—' }}</td>
+                <td class="px-3 py-1.5 max-w-[120px] truncate text-muted">{{ item.description || '—' }}</td>
                 <td class="px-3 py-1.5 text-center">
                   <div class="flex justify-center gap-1">
                     <button
-                      class="rounded p-1.5 text-indigo-500 hover:bg-indigo-50 hover:text-indigo-700"
+                      class="rounded p-1.5 text-indigo-500 hover:bg-indigo-50 dark:hover:bg-indigo-500/15 hover:text-indigo-700 dark:hover:text-indigo-300"
                       title="Edit"
                       @click="openDrawer(item.item_type as 'G'|'B'|'C'|'D', idx)"
                     >
                       <Pencil class="h-4 w-4" />
                     </button>
                     <button
-                      class="rounded p-1.5 text-red-500 hover:bg-red-50 hover:text-red-700"
+                      class="rounded p-1.5 text-red-500 hover:bg-red-50 dark:hover:bg-red-500/15 hover:text-red-700 dark:hover:text-red-300"
                       title="Hapus"
                       @click="removeItem(idx)"
                     >
@@ -826,12 +826,12 @@ async function submitForm() {
         class="fixed inset-0 z-50 flex justify-end bg-black/40"
         @click.self="closeDrawer"
       >
-        <aside class="relative flex h-full w-full max-w-[960px] flex-col bg-white shadow-2xl dark:bg-zinc-900">
+        <aside class="relative flex h-full w-full max-w-[960px] flex-col bg-surface shadow-2xl">
           <!-- Drawer header -->
-          <div class="flex items-center justify-between border-b border-slate-200 px-4 py-3">
-            <h2 class="text-sm font-semibold text-slate-800 dark:text-zinc-200">{{ drawerTitle }}</h2>
+          <div class="flex items-center justify-between border-b border-border px-4 py-3">
+            <h2 class="text-sm font-semibold text-foreground">{{ drawerTitle }}</h2>
             <button
-              class="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-zinc-800"
+              class="rounded-lg p-1 text-subtle hover:bg-surface-muted hover:text-foreground"
               @click="closeDrawer"
             >
               <X class="h-4 w-4" />
@@ -847,13 +847,13 @@ async function submitForm() {
               <!-- ── GL fields ─────────────────────────────────────────── -->
               <template v-if="drawerType === 'G'">
                 <div>
-                  <label class="mb-1 block text-xs font-medium text-slate-500 uppercase tracking-wide">
+                  <label class="mb-1 block text-xs font-medium text-muted uppercase tracking-wide">
                     Rekening Ledger (COA) <span class="text-red-500">*</span>
                   </label>
                   <select
                     :value="glAccountCode"
                     :disabled="coaLoading"
-                    class="w-full rounded border border-slate-200 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                     @change="onCoaSelect(($event.target as HTMLSelectElement).value)"
                   >
                     <option value="">{{ coaLoading ? 'Memuat...' : '— Pilih akun —' }}</option>
@@ -864,19 +864,19 @@ async function submitForm() {
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                   <div>
-                    <label class="mb-1 block text-xs font-medium text-slate-500 uppercase tracking-wide">Kode Anggaran</label>
+                    <label class="mb-1 block text-xs font-medium text-muted uppercase tracking-wide">Kode Anggaran</label>
                     <input
                       v-model="glKodeAnggaran"
                       placeholder="Opsional"
-                      class="w-full rounded border border-slate-200 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                     />
                   </div>
                   <div>
-                    <label class="mb-1 block text-xs font-medium text-slate-500 uppercase tracking-wide">Ket. Anggaran</label>
+                    <label class="mb-1 block text-xs font-medium text-muted uppercase tracking-wide">Ket. Anggaran</label>
                     <input
                       v-model="glKetAnggaran"
                       placeholder="Opsional"
-                      class="w-full rounded border border-slate-200 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                     />
                   </div>
                 </div>
@@ -885,11 +885,11 @@ async function submitForm() {
               <!-- ── KasBank fields ─────────────────────────────────────── -->
               <template v-else-if="drawerType === 'B'">
                 <div>
-                  <label class="mb-1 block text-xs font-medium text-slate-500 uppercase tracking-wide">
+                  <label class="mb-1 block text-xs font-medium text-muted uppercase tracking-wide">
                     Rekening Kas / Bank <span class="text-red-500">*</span>
                   </label>
-                  <div v-if="kbLoading" class="flex items-center gap-2 text-xs text-slate-400 py-1.5">
-                    <span class="animate-spin inline-block w-3.5 h-3.5 border-2 border-slate-300 border-t-indigo-500 rounded-full"></span>
+                  <div v-if="kbLoading" class="flex items-center gap-2 text-xs text-subtle py-1.5">
+                    <span class="animate-spin inline-block w-3.5 h-3.5 border-2 border-border-strong border-t-indigo-500 rounded-full"></span>
                     Memuat daftar rekening...
                   </div>
                   <SearchSelect
@@ -905,12 +905,12 @@ async function submitForm() {
               <template v-else-if="drawerType === 'C'">
                 <!-- Donatur -->
                 <div>
-                  <label class="mb-1 block text-xs font-medium text-slate-500 uppercase tracking-wide">Donatur</label>
+                  <label class="mb-1 block text-xs font-medium text-muted uppercase tracking-wide">Donatur</label>
                   <div class="flex gap-2">
                     <input
                       v-model="phDonorSearch"
                       placeholder="Cari nama donatur..."
-                      class="flex-1 rounded border border-slate-200 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      class="flex-1 rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                       @keyup.enter="searchDonor"
                     />
                     <Button size="sm" variant="outline" :disabled="phDonorLoading" @click="searchDonor">
@@ -918,30 +918,30 @@ async function submitForm() {
                       {{ phDonorLoading ? '...' : 'Cari' }}
                     </Button>
                   </div>
-                  <div v-if="phShowDonorResults && phDonorResults.length" class="mt-1 max-h-40 overflow-y-auto rounded border border-slate-200 bg-white shadow-sm dark:bg-zinc-900">
+                  <div v-if="phShowDonorResults && phDonorResults.length" class="mt-1 max-h-40 overflow-y-auto rounded border border-border bg-surface shadow-sm">
                     <button
                       v-for="r in phDonorResults" :key="r.donor_id"
-                      class="flex w-full items-center gap-3 border-b border-slate-100 px-3 py-1.5 text-left text-sm last:border-0 hover:bg-indigo-50/40 dark:hover:bg-zinc-800"
+                      class="flex w-full items-center gap-3 border-b border-border px-3 py-1.5 text-left text-sm last:border-0 hover:bg-indigo-50/40 dark:hover:bg-surface-muted"
                       @click="selectDonor(r)"
                     >
-                      <span class="font-mono text-xs text-slate-400">{{ r.donor_no || '—' }}</span>
+                      <span class="font-mono text-xs text-subtle">{{ r.donor_no || '—' }}</span>
                       <span>{{ r.donor_name }}</span>
                     </button>
                   </div>
                   <div class="mt-1.5 grid grid-cols-[100px_1fr] gap-2">
                     <div>
-                      <label class="mb-0.5 block text-[10px] text-slate-400 uppercase tracking-wide">Kode Donatur</label>
+                      <label class="mb-0.5 block text-2xs text-subtle uppercase tracking-wide">Kode Donatur</label>
                       <input
                         v-model="phDonorNo"
                         placeholder="—"
-                        class="w-full rounded border border-slate-200 px-3 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                        class="w-full rounded border border-border px-3 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500"
                       />
                     </div>
                     <div>
-                      <label class="mb-0.5 block text-[10px] text-slate-400 uppercase tracking-wide">Nama Donatur</label>
-                      <div class="flex items-center gap-2 rounded-lg bg-violet-50 border border-violet-100 px-3 py-1.5 dark:bg-violet-900/20">
+                      <label class="mb-0.5 block text-2xs text-subtle uppercase tracking-wide">Nama Donatur</label>
+                      <div class="flex items-center gap-2 rounded-lg bg-violet-50 border border-violet-100 dark:border-violet-500/30 px-3 py-1.5 dark:bg-violet-900/20">
                         <span class="flex-1 text-sm font-medium text-violet-800 dark:text-violet-300">{{ phDonorName }}</span>
-                        <button v-if="phDonorId" class="text-slate-400 hover:text-red-500" @click="clearDonor">
+                        <button v-if="phDonorId" class="text-subtle hover:text-red-500" @click="clearDonor">
                           <X class="h-3.5 w-3.5" />
                         </button>
                       </div>
@@ -951,11 +951,11 @@ async function submitForm() {
 
                 <!-- Produk Penghimpunan -->
                 <div>
-                  <label class="mb-1 block text-xs font-medium text-slate-500 uppercase tracking-wide">
+                  <label class="mb-1 block text-xs font-medium text-muted uppercase tracking-wide">
                     Produk Penghimpunan <span class="text-red-500">*</span>
                   </label>
-                  <div v-if="phProdukLoading" class="flex items-center gap-2 text-xs text-slate-400 py-1.5">
-                    <span class="animate-spin inline-block w-3.5 h-3.5 border-2 border-slate-300 border-t-indigo-500 rounded-full"></span>
+                  <div v-if="phProdukLoading" class="flex items-center gap-2 text-xs text-subtle py-1.5">
+                    <span class="animate-spin inline-block w-3.5 h-3.5 border-2 border-border-strong border-t-indigo-500 rounded-full"></span>
                     Memuat daftar produk...
                   </div>
                   <SearchSelect
@@ -967,8 +967,8 @@ async function submitForm() {
                 </div>
 
                 <div>
-                  <label class="mb-1 block text-xs font-medium text-slate-500 uppercase tracking-wide">Jenis Dana</label>
-                  <select v-model="phFundEntity" class="w-full rounded border border-slate-200 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  <label class="mb-1 block text-xs font-medium text-muted uppercase tracking-wide">Jenis Dana</label>
+                  <select v-model="phFundEntity" class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                     <option v-for="o in FUND_ENTITY_PENGHIMPUNAN" :key="o.value" :value="o.value">{{ o.label }}</option>
                   </select>
                 </div>
@@ -978,11 +978,11 @@ async function submitForm() {
               <template v-else-if="drawerType === 'D'">
                 <!-- Program Penyaluran -->
                 <div>
-                  <label class="mb-1 block text-xs font-medium text-slate-500 uppercase tracking-wide">
+                  <label class="mb-1 block text-xs font-medium text-muted uppercase tracking-wide">
                     Nama Program <span class="text-red-500">*</span>
                   </label>
-                  <div v-if="pyProgramLoading" class="flex items-center gap-2 text-xs text-slate-400 py-1.5">
-                    <span class="animate-spin inline-block w-3.5 h-3.5 border-2 border-slate-300 border-t-indigo-500 rounded-full"></span>
+                  <div v-if="pyProgramLoading" class="flex items-center gap-2 text-xs text-subtle py-1.5">
+                    <span class="animate-spin inline-block w-3.5 h-3.5 border-2 border-border-strong border-t-indigo-500 rounded-full"></span>
                     Memuat daftar program...
                   </div>
                   <SearchSelect
@@ -995,9 +995,9 @@ async function submitForm() {
 
                 <!-- Sumber Dana -->
                 <div>
-                  <label class="mb-1 block text-xs font-medium text-slate-500 uppercase tracking-wide">Sumber Dana</label>
-                  <div v-if="pySumberLoading" class="flex items-center gap-2 text-xs text-slate-400 py-1.5">
-                    <span class="animate-spin inline-block w-3.5 h-3.5 border-2 border-slate-300 border-t-indigo-500 rounded-full"></span>
+                  <label class="mb-1 block text-xs font-medium text-muted uppercase tracking-wide">Sumber Dana</label>
+                  <div v-if="pySumberLoading" class="flex items-center gap-2 text-xs text-subtle py-1.5">
+                    <span class="animate-spin inline-block w-3.5 h-3.5 border-2 border-border-strong border-t-indigo-500 rounded-full"></span>
                     Memuat daftar sumber dana...
                   </div>
                   <SearchSelect
@@ -1010,14 +1010,14 @@ async function submitForm() {
 
                 <div class="grid grid-cols-2 gap-3">
                   <div>
-                    <label class="mb-1 block text-xs font-medium text-slate-500 uppercase tracking-wide">Jenis Dana</label>
-                    <select v-model="pyFundEntity" class="w-full rounded border border-slate-200 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <label class="mb-1 block text-xs font-medium text-muted uppercase tracking-wide">Jenis Dana</label>
+                    <select v-model="pyFundEntity" class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                       <option v-for="o in FUND_ENTITY_ALL" :key="o.value" :value="o.value">{{ o.label }}</option>
                     </select>
                   </div>
                   <div>
-                    <label class="mb-1 block text-xs font-medium text-slate-500 uppercase tracking-wide">Ashnaf</label>
-                    <select v-model="pyAshnaf" class="w-full rounded border border-slate-200 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <label class="mb-1 block text-xs font-medium text-muted uppercase tracking-wide">Ashnaf</label>
+                    <select v-model="pyAshnaf" class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                       <option v-for="o in ASHNAF_OPTIONS" :key="o.value" :value="o.value">{{ o.label }}</option>
                     </select>
                   </div>
@@ -1027,14 +1027,14 @@ async function submitForm() {
             </div><!-- end left form -->
 
             <!-- RIGHT: nominal panel -->
-            <div class="w-60 flex-shrink-0 overflow-y-auto border-l border-slate-200 bg-slate-50/80 p-4 space-y-3 dark:bg-zinc-800/50 dark:border-zinc-700">
-              <h3 class="text-xs font-semibold uppercase tracking-wide text-slate-500">Nominal Transaksi</h3>
+            <div class="w-60 flex-shrink-0 overflow-y-auto border-l border-border bg-surface-muted/80 p-4 space-y-3 dark:bg-surface-muted/50">
+              <h3 class="text-xs font-semibold uppercase tracking-wide text-muted">Nominal Transaksi</h3>
 
               <div>
-                <label class="mb-1 block text-xs font-medium text-slate-500 uppercase tracking-wide">Jenis Mutasi</label>
+                <label class="mb-1 block text-xs font-medium text-muted uppercase tracking-wide">Jenis Mutasi</label>
                 <select
                   v-model="drawerMutationType"
-                  class="w-full rounded border border-slate-200 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 >
                   <option v-for="opt in mutationOptions" :key="opt.value" :value="opt.value">
                     {{ opt.label }}
@@ -1043,18 +1043,18 @@ async function submitForm() {
               </div>
 
               <div>
-                <label class="mb-1 block text-xs font-medium text-slate-500 uppercase tracking-wide">Valuta</label>
+                <label class="mb-1 block text-xs font-medium text-muted uppercase tracking-wide">Valuta</label>
                 <select
                   v-model="drawerValuta"
-                  class="w-full rounded border border-slate-200 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 >
                   <option v-for="v in VALUTA_OPTIONS" :key="v.value" :value="v.value">{{ v.label }}</option>
                 </select>
               </div>
 
               <div>
-                <label class="mb-1 block text-xs font-medium text-slate-500 uppercase tracking-wide">
-                  Nilai <span v-if="drawerValuta !== 'IDR'" class="text-slate-400">({{ drawerValuta }})</span>
+                <label class="mb-1 block text-xs font-medium text-muted uppercase tracking-wide">
+                  Nilai <span v-if="drawerValuta !== 'IDR'" class="text-subtle">({{ drawerValuta }})</span>
                   <span class="text-red-500">*</span>
                 </label>
                 <AmountInput v-model="drawerNilai" />
@@ -1062,48 +1062,48 @@ async function submitForm() {
 
               <template v-if="drawerValuta !== 'IDR'">
                 <div>
-                  <label class="mb-1 block text-xs font-medium text-slate-500 uppercase tracking-wide">Kurs (ke IDR)</label>
+                  <label class="mb-1 block text-xs font-medium text-muted uppercase tracking-wide">Kurs (ke IDR)</label>
                   <input
                     v-model.number="drawerKurs"
                     type="number"
                     min="1"
                     step="1"
                     placeholder="Contoh: 15000"
-                    class="w-full rounded border border-slate-200 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                   />
                 </div>
 
-                <div class="rounded-lg border border-blue-200 bg-blue-50 p-2.5 dark:bg-blue-900/20">
-                  <div class="text-[10px] text-slate-500 mb-1">Ekuivalen IDR</div>
+                <div class="rounded-lg border border-blue-200 dark:border-blue-500/30 bg-blue-50 p-2.5 dark:bg-blue-900/20">
+                  <div class="text-2xs text-muted mb-1">Ekuivalen IDR</div>
                   <div class="font-mono text-sm font-bold text-blue-700 dark:text-blue-400">
                     {{ drawerEkuivalen.toLocaleString('id-ID') }}
                   </div>
-                  <div class="mt-1 text-[10px] text-slate-400">
+                  <div class="mt-1 text-2xs text-subtle">
                     {{ (drawerNilai ?? 0).toLocaleString('id-ID') }} × {{ drawerKurs.toLocaleString('id-ID') }}
                   </div>
                 </div>
               </template>
 
               <div>
-                <label class="mb-1 block text-xs font-medium text-slate-500 uppercase tracking-wide">Keterangan</label>
+                <label class="mb-1 block text-xs font-medium text-muted uppercase tracking-wide">Keterangan</label>
                 <input
                   v-model="drawerDescription"
                   placeholder="Opsional"
-                  class="w-full rounded border border-slate-200 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
 
               <!-- Summary preview -->
-              <div v-if="drawerNilai" class="rounded-lg border border-slate-200 bg-white p-2.5 text-xs dark:bg-zinc-900">
-                <div class="flex justify-between text-slate-500">
+              <div v-if="drawerNilai" class="rounded-lg border border-border bg-surface p-2.5 text-xs">
+                <div class="flex justify-between text-muted">
                   <span>Mutasi</span>
-                  <span :class="drawerMutationType === 'D' ? 'font-semibold text-emerald-700' : 'font-semibold text-red-600'">
+                  <span :class="drawerMutationType === 'D' ? 'font-semibold text-emerald-700 dark:text-emerald-300' : 'font-semibold text-red-600 dark:text-red-400'">
                     {{ drawerMutationType === 'D' ? 'Debet' : 'Kredit' }}
                   </span>
                 </div>
                 <div class="mt-1 flex justify-between">
-                  <span class="text-slate-500">IDR</span>
-                  <span class="font-mono font-bold text-slate-800 dark:text-zinc-200">
+                  <span class="text-muted">IDR</span>
+                  <span class="font-mono font-bold text-foreground">
                     {{ drawerEkuivalen.toLocaleString('id-ID') }}
                   </span>
                 </div>
@@ -1113,7 +1113,7 @@ async function submitForm() {
           </div><!-- end drawer body -->
 
           <!-- Drawer footer -->
-          <div class="flex justify-end gap-2 border-t border-slate-200 px-4 py-2.5 dark:border-zinc-700">
+          <div class="flex justify-end gap-2 border-t border-border px-4 py-2.5">
             <Button variant="outline" size="sm" @click="closeDrawer">Batal</Button>
             <Button variant="success" size="sm" @click="saveDrawerItem">Simpan Detail</Button>
           </div>

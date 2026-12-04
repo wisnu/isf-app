@@ -164,7 +164,7 @@ onMounted(loadCashAccounts)
 <template>
   <Modal :open="true" class="max-w-2xl" @close="emit('close')">
     <div class="flex items-center justify-between border-b border-border px-6 py-4">
-      <h2 class="text-sm font-semibold text-slate-800 dark:text-slate-100">Input Penyerahan Uang Muka</h2>
+      <h2 class="text-sm font-semibold text-foreground">Input Penyerahan Uang Muka</h2>
       <button class="rounded p-1 hover:bg-muted transition-colors" @click="emit('close')">
         <X class="w-4 h-4" />
       </button>
@@ -173,14 +173,14 @@ onMounted(loadCashAccounts)
     <div class="space-y-4 px-6 py-5">
       <!-- Tanggal -->
       <div>
-        <label class="mb-1 block text-xs font-semibold text-slate-500 uppercase tracking-wide">Tanggal <span class="text-red-500">*</span></label>
+        <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Tanggal <span class="text-red-500">*</span></label>
         <DateField v-model="form.actual_date" />
       </div>
 
       <!-- Karyawan & Rekening (2 kolom) -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label class="mb-1 block text-xs font-semibold text-slate-500 uppercase tracking-wide">Karyawan <span class="text-red-500">*</span></label>
+          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Karyawan <span class="text-red-500">*</span></label>
           <SearchSelect
             :model-value="selectedEmployee?.employee_id ?? null"
             :options="toSelectOptions(employeeOptions, selectedEmployee, (e) => e.employee_id, (e) => e.employee_name)"
@@ -192,7 +192,7 @@ onMounted(loadCashAccounts)
           />
         </div>
         <div>
-          <label class="mb-1 block text-xs font-semibold text-slate-500 uppercase tracking-wide">Rekening Kas <span class="text-red-500">*</span></label>
+          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Rekening Kas <span class="text-red-500">*</span></label>
           <SearchSelect
             :model-value="selectedCashAccount?.cash_account_no ?? null"
             :options="toSelectOptions(cashAccountOptions, selectedCashAccount, (a) => a.cash_account_no, (a) => a.cash_account_name)"
@@ -206,20 +206,20 @@ onMounted(loadCashAccounts)
       <!-- Nominal & Reference (2 kolom) -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label class="mb-1 block text-xs font-semibold text-slate-500 uppercase tracking-wide">Nominal <span class="text-red-500">*</span></label>
+          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Nominal <span class="text-red-500">*</span></label>
           <AmountInput
             v-model="form.amount"
             placeholder="Masukkan nominal..."
-            class="w-full rounded border border-slate-200 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:bg-zinc-800"
+            class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:bg-surface-muted"
           />
         </div>
         <div>
-          <label class="mb-1 block text-xs font-semibold text-slate-500 uppercase tracking-wide">No. Referensi</label>
+          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">No. Referensi</label>
           <input
             v-model="form.reference_no"
             type="text"
             placeholder="Contoh: CHK-2026-001"
-            class="w-full rounded border border-slate-200 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
           />
         </div>
       </div>
@@ -227,21 +227,21 @@ onMounted(loadCashAccounts)
       <!-- Keterangan & Received From (2 kolom) -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label class="mb-1 block text-xs font-semibold text-slate-500 uppercase tracking-wide">Keterangan</label>
+          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Keterangan</label>
           <input
             v-model="form.description"
             type="text"
             placeholder="Deskripsi singkat..."
-            class="w-full rounded border border-slate-200 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
           />
         </div>
         <div>
-          <label class="mb-1 block text-xs font-semibold text-slate-500 uppercase tracking-wide">Penerima Dari</label>
+          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Penerima Dari</label>
           <input
             v-model="form.received_from"
             type="text"
             placeholder="Nama atau unit..."
-            class="w-full rounded border border-slate-200 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
           />
         </div>
       </div>
@@ -250,7 +250,7 @@ onMounted(loadCashAccounts)
     <!-- Footer -->
     <div class="flex items-center justify-end gap-3 border-t border-border px-6 py-3">
       <button
-        class="border-2 border-slate-300 text-slate-600 font-semibold hover:bg-slate-50 px-4 py-2 rounded text-sm"
+        class="border-2 border-border-strong text-secondary font-semibold hover:bg-surface-muted px-4 py-2 rounded text-sm"
         @click="emit('close')"
       >Batal</button>
       <button

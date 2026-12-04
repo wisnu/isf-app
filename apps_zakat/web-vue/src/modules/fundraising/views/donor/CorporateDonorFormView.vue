@@ -221,7 +221,7 @@ onMounted(() => { loadLookups(); loadData() })
     <div v-if="dataLoading" class="text-center py-10 text-muted-foreground text-sm">Memuat data...</div>
 
     <div v-else class="space-y-4">
-      <div v-if="formError" class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{{ formError }}</div>
+      <div v-if="formError" class="rounded-lg border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/15 px-4 py-3 text-sm text-red-700 dark:text-red-300">{{ formError }}</div>
 
       <!-- Profil Perusahaan -->
       <div class="rounded-xl border border-border bg-surface p-4 space-y-3">
@@ -356,7 +356,7 @@ onMounted(() => { loadLookups(); loadData() })
             class="col-span-4 h-8 px-3 text-xs border border-border rounded bg-background focus:outline-none focus:ring-1 focus:ring-ring" />
           <input v-model="acc.bank_code" type="text" placeholder="Kode Bank"
             class="col-span-4 h-8 px-3 text-xs border border-border rounded bg-background focus:outline-none focus:ring-1 focus:ring-ring" />
-          <button class="col-span-1 p-1.5 rounded hover:bg-red-50 text-muted-foreground hover:text-red-600" @click="removeBankAccount(i)">
+          <button class="col-span-1 p-1.5 rounded hover:bg-red-50 dark:hover:bg-red-500/15 text-muted-foreground hover:text-red-600 dark:hover:text-red-400" @click="removeBankAccount(i)">
             <X class="w-3.5 h-3.5" />
           </button>
         </div>
@@ -376,7 +376,7 @@ onMounted(() => { loadLookups(); loadData() })
             class="col-span-5 h-8 px-3 text-xs border border-border rounded bg-background focus:outline-none focus:ring-1 focus:ring-ring" />
           <input v-model.number="c.commitment_amount" type="number" placeholder="Nominal"
             class="col-span-6 h-8 px-3 text-xs border border-border rounded bg-background focus:outline-none focus:ring-1 focus:ring-ring" />
-          <button class="col-span-1 p-1.5 rounded hover:bg-red-50 text-muted-foreground hover:text-red-600" @click="removeCommitment(i)">
+          <button class="col-span-1 p-1.5 rounded hover:bg-red-50 dark:hover:bg-red-500/15 text-muted-foreground hover:text-red-600 dark:hover:text-red-400" @click="removeCommitment(i)">
             <X class="w-3.5 h-3.5" />
           </button>
         </div>

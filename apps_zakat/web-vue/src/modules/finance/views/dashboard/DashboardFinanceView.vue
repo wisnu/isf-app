@@ -129,9 +129,9 @@ watch([bulan, tahun, branch], loadAll)
     <!-- Info Banner saat periode dipilih belum memiliki transaksi -->
     <div
       v-if="isPeriodEmpty"
-      class="flex items-start gap-2.5 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-xs text-blue-800"
+      class="flex items-start gap-2.5 rounded-lg border border-blue-200 dark:border-blue-500/30 bg-blue-50 dark:bg-blue-500/15 px-4 py-3 text-xs text-blue-800 dark:text-blue-300"
     >
-      <Info class="w-4 h-4 mt-0.5 shrink-0 text-blue-600" />
+      <Info class="w-4 h-4 mt-0.5 shrink-0 text-blue-600 dark:text-blue-400" />
       <span>
         Belum ada transaksi penerimaan maupun penyaluran pada periode
         <strong>{{ kpisQ.data.value?.period ?? `${tahun}-${String(bulan).padStart(2, '0')}` }}</strong>.

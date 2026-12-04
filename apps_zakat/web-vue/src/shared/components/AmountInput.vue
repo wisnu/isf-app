@@ -45,7 +45,7 @@ function onInput(e: Event) {
     :placeholder="placeholder ?? '0'"
     :disabled="disabled"
     inputmode="numeric"
-    :class="props.class ?? 'h-9 w-full rounded border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary dark:bg-zinc-800'"
+    :class="props.class ?? 'h-9 w-full rounded border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary dark:bg-surface-muted'"
     @input="onInput"
   />
 </template>

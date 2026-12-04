@@ -517,14 +517,14 @@ const realizationTypeOptions = [
 <template>
   <div class="space-y-4">
     <!-- ── Toolbar ── -->
-    <div class="flex flex-wrap items-end gap-3 rounded-t border bg-white px-4 py-3 dark:bg-zinc-900">
+    <div class="flex flex-wrap items-end gap-3 rounded-t border bg-surface px-4 py-3">
       <div class="flex flex-wrap items-end gap-2 flex-1">
         <div class="flex flex-col gap-1">
-          <span class="text-xs text-zinc-500">Tanggal Dari</span>
+          <span class="text-xs text-muted">Tanggal Dari</span>
           <DateField v-model="beginDate" class="w-36" />
         </div>
         <div class="flex flex-col gap-1">
-          <span class="text-xs text-zinc-500">s/d</span>
+          <span class="text-xs text-muted">s/d</span>
           <DateField v-model="endDate" class="w-36" />
         </div>
         <Button variant="outline" :icon="Search" @click="tampilkan" :loading="loading">
@@ -535,7 +535,7 @@ const realizationTypeOptions = [
     </div>
 
     <!-- ── Pagination ── -->
-    <div class="border-x border-zinc-200 bg-white px-4 py-2 dark:border-zinc-700 dark:bg-zinc-900">
+    <div class="border-x border-border bg-surface px-4 py-2">
       <TablePagination
         :page="page"
         :page-size="pageSize"
@@ -546,50 +546,50 @@ const realizationTypeOptions = [
     </div>
 
     <!-- ── Table ── -->
-    <div class="rounded-b border bg-white dark:border-zinc-700 dark:bg-zinc-900 overflow-x-auto">
-      <div v-if="errorMsg" class="p-4 text-sm text-red-600">{{ errorMsg }}</div>
-      <div v-else-if="!hasLoaded" class="p-8 text-center text-sm text-zinc-400">
+    <div class="rounded-b border bg-surface dark:border-border overflow-x-auto">
+      <div v-if="errorMsg" class="p-4 text-sm text-red-600 dark:text-red-400">{{ errorMsg }}</div>
+      <div v-else-if="!hasLoaded" class="p-8 text-center text-sm text-subtle">
         Pilih periode lalu klik Tampilkan
       </div>
-      <div v-else-if="loading" class="p-8 text-center text-sm text-zinc-400">Memuat...</div>
-      <div v-else-if="rows.length === 0" class="p-8 text-center text-sm text-zinc-400">
+      <div v-else-if="loading" class="p-8 text-center text-sm text-subtle">Memuat...</div>
+      <div v-else-if="rows.length === 0" class="p-8 text-center text-sm text-subtle">
         Tidak ada data
       </div>
       <DataTable v-else :value="rows" striped-rows class="text-sm">
-        <Column field="return_date" header="Tgl Pengembalian" style="width: 130px">
+        <Column class="w-[130px]" field="return_date" header="Tgl Pengembalian">
           <template #body="{ data }">{{ dmy(data.return_date) }}</template>
         </Column>
-        <Column field="memo_number" header="No Memo" style="width: 160px" />
+        <Column class="w-[160px]" field="memo_number" header="No Memo" />
         <Column field="return_description" header="Keterangan" />
-        <Column field="realization_amount" header="Nilai Realisasi" style="width: 140px; text-align: right">
+        <Column class="w-[140px] text-right" field="realization_amount" header="Nilai Realisasi">
           <template #body="{ data }">
             <span class="font-mono">{{ formatAmount(data.realization_amount) }}</span>
           </template>
         </Column>
-        <Column field="return_amount" header="Nilai Pengembalian" style="width: 150px; text-align: right">
+        <Column class="w-[150px] text-right" field="return_amount" header="Nilai Pengembalian">
           <template #body="{ data }">
             <span class="font-mono text-emerald-700 dark:text-emerald-400">{{ formatAmount(data.return_amount) }}</span>
           </template>
         </Column>
-        <Column header="Aksi" style="width: 130px; text-align: center">
+        <Column class="w-[130px] text-center" header="Aksi">
           <template #body="{ data }">
             <div class="flex justify-center gap-1">
               <button
-                class="rounded p-1 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-800 dark:hover:bg-zinc-700"
+                class="rounded p-1 text-muted hover:bg-surface-muted hover:text-foreground"
                 title="Tampilkan"
                 @click="openView(data)"
               >
                 <Eye :size="15" />
               </button>
               <button
-                class="rounded p-1 text-blue-500 hover:bg-blue-50 hover:text-blue-700 dark:hover:bg-blue-900"
+                class="rounded p-1 text-blue-500 hover:bg-blue-50 hover:text-blue-700 dark:hover:text-blue-300 dark:hover:bg-blue-900"
                 title="Ubah"
                 @click="openEdit(data)"
               >
                 <Pencil :size="15" />
               </button>
               <button
-                class="rounded p-1 text-red-500 hover:bg-red-50 hover:text-red-700 dark:hover:bg-red-900"
+                class="rounded p-1 text-red-500 hover:bg-red-50 hover:text-red-700 dark:hover:text-red-300 dark:hover:bg-red-900"
                 title="Hapus"
                 @click="openDelete(data)"
               >
@@ -612,23 +612,23 @@ const realizationTypeOptions = [
       <!-- Header fields -->
       <div class="grid grid-cols-2 gap-4 mb-4">
         <div class="flex flex-col gap-1">
-          <label class="text-xs font-medium text-zinc-600">Tgl Transaksi Pengembalian <span class="text-red-500">*</span></label>
+          <label class="text-xs font-medium text-secondary">Tgl Transaksi Pengembalian <span class="text-red-500">*</span></label>
           <DateField v-model="form.return_date" :disabled="isReadOnly" />
         </div>
         <div class="flex flex-col gap-1">
-          <label class="text-xs font-medium text-zinc-600">Keterangan Pengembalian <span class="text-red-500">*</span></label>
+          <label class="text-xs font-medium text-secondary">Keterangan Pengembalian <span class="text-red-500">*</span></label>
           <input
             v-model="form.return_description"
             :disabled="isReadOnly"
-            class="h-9 w-full rounded border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary disabled:bg-zinc-50 dark:bg-zinc-800 dark:disabled:bg-zinc-900"
+            class="h-9 w-full rounded border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary disabled:bg-surface-muted dark:bg-surface-muted dark:disabled:bg-surface"
             placeholder="Keterangan..."
           />
         </div>
 
         <!-- Realization selector -->
-        <div class="col-span-2 rounded-md border border-dashed border-zinc-300 bg-zinc-50 p-3 dark:border-zinc-600 dark:bg-zinc-800/50">
+        <div class="col-span-2 rounded-md border border-dashed border-border-strong bg-surface-muted p-3 dark:bg-surface-muted/50">
           <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-semibold text-zinc-600 dark:text-zinc-300">Data Realisasi</span>
+            <span class="text-xs font-semibold text-secondary">Data Realisasi</span>
             <Button
               v-if="!isReadOnly"
               variant="outline"
@@ -639,25 +639,25 @@ const realizationTypeOptions = [
               Pilih Realisasi
             </Button>
           </div>
-          <div v-if="!form.realization_id" class="text-xs text-zinc-400 italic">
+          <div v-if="!form.realization_id" class="text-xs text-subtle italic">
             Belum dipilih — klik Pilih Realisasi
           </div>
           <div v-else class="grid grid-cols-3 gap-3 text-sm">
             <div class="flex flex-col gap-1">
-              <span class="text-xs text-zinc-500">No Memo</span>
+              <span class="text-xs text-muted">No Memo</span>
               <span class="font-medium">{{ form.memo_number || '-' }}</span>
             </div>
             <div class="flex flex-col gap-1">
-              <span class="text-xs text-zinc-500">Tgl Realisasi</span>
+              <span class="text-xs text-muted">Tgl Realisasi</span>
               <span>{{ dmy(form.realization_date) || '-' }}</span>
             </div>
             <div class="flex flex-col gap-1">
-              <span class="text-xs text-zinc-500">Total Pencairan</span>
+              <span class="text-xs text-muted">Total Pencairan</span>
               <span class="font-mono font-semibold">{{ formatAmount(form.total_realization) }}</span>
             </div>
             <div class="col-span-3 flex flex-col gap-1">
-              <span class="text-xs text-zinc-500">Keterangan Realisasi</span>
-              <span class="text-zinc-700 dark:text-zinc-300">{{ form.realization_description || '-' }}</span>
+              <span class="text-xs text-muted">Keterangan Realisasi</span>
+              <span class="text-foreground dark:text-secondary">{{ form.realization_description || '-' }}</span>
             </div>
           </div>
         </div>
@@ -669,15 +669,15 @@ const realizationTypeOptions = [
           :class="balanceOk ? 'border-emerald-200 bg-emerald-50 dark:border-emerald-700 dark:bg-emerald-900/20' : 'border-amber-300 bg-amber-50 dark:border-amber-600 dark:bg-amber-900/20'"
         >
           <div class="flex flex-col gap-1">
-            <span class="text-xs text-zinc-500">Total Pencairan</span>
+            <span class="text-xs text-muted">Total Pencairan</span>
             <span class="font-mono font-semibold">{{ formatAmount(form.total_realization) }}</span>
           </div>
           <div class="flex flex-col gap-1">
-            <span class="text-xs text-zinc-500">Total Pengembalian</span>
+            <span class="text-xs text-muted">Total Pengembalian</span>
             <span class="font-mono font-semibold text-emerald-700 dark:text-emerald-400">{{ formatAmount(totalReturn) }}</span>
           </div>
           <div class="flex flex-col gap-1">
-            <span class="text-xs text-zinc-500">Total Biaya</span>
+            <span class="text-xs text-muted">Total Biaya</span>
             <span class="font-mono font-semibold text-blue-700 dark:text-blue-400">{{ formatAmount(totalCost) }}</span>
           </div>
           <div v-if="!balanceOk" class="col-span-3 text-xs text-amber-700 dark:text-amber-400">
@@ -693,26 +693,26 @@ const realizationTypeOptions = [
           <div class="overflow-x-auto">
             <table class="w-full text-sm border-collapse">
               <thead>
-                <tr class="bg-zinc-50 dark:bg-zinc-800 text-left">
-                  <th class="border px-3 py-2 text-xs font-semibold text-zinc-600">Program</th>
-                  <th class="border px-3 py-2 text-xs font-semibold text-zinc-600">Sumber Dana</th>
-                  <th class="border px-3 py-2 text-xs font-semibold text-zinc-600 text-right">Nominal Realisasi</th>
-                  <th class="border px-3 py-2 text-xs font-semibold text-zinc-600 text-right" style="width: 160px">
+                <tr class="bg-surface-muted text-left">
+                  <th class="border px-3 py-2 text-xs font-semibold text-secondary">Program</th>
+                  <th class="border px-3 py-2 text-xs font-semibold text-secondary">Sumber Dana</th>
+                  <th class="border px-3 py-2 text-xs font-semibold text-secondary text-right">Nominal Realisasi</th>
+                  <th class="border px-3 py-2 text-xs font-semibold text-secondary text-right w-[160px]">
                     Nominal Pengembalian <span v-if="!isReadOnly" class="text-red-500">*</span>
                   </th>
-                  <th class="border px-3 py-2 text-xs font-semibold text-zinc-600">Keterangan</th>
+                  <th class="border px-3 py-2 text-xs font-semibold text-secondary">Keterangan</th>
                 </tr>
               </thead>
               <tbody>
                 <tr v-if="form.details.length === 0">
-                  <td colspan="5" class="border px-3 py-4 text-center text-zinc-400 italic text-xs">
+                  <td colspan="5" class="border px-3 py-4 text-center text-subtle italic text-xs">
                     Memuat detail...
                   </td>
                 </tr>
                 <tr
                   v-for="d in form.details"
                   :key="d.realization_detail_id"
-                  class="hover:bg-zinc-50 dark:hover:bg-zinc-800/50"
+                  class="hover:bg-surface-muted dark:hover:bg-surface-muted/50"
                 >
                   <td class="border px-3 py-2">{{ d.mustahiq_product_name || '-' }}</td>
                   <td class="border px-3 py-2">{{ d.account_name || d.account_no || '-' }}</td>
@@ -725,7 +725,7 @@ const realizationTypeOptions = [
                       min="0"
                       :max="d.realization_amount"
                       step="0.01"
-                      class="h-8 w-full rounded border px-2 text-sm text-right font-mono focus:outline-none focus:ring-2 focus:ring-primary dark:bg-zinc-800"
+                      class="h-8 w-full rounded border px-2 text-sm text-right font-mono focus:outline-none focus:ring-2 focus:ring-primary dark:bg-surface-muted"
                       placeholder="0"
                     />
                     <span v-else class="block px-3 font-mono text-right">{{ formatAmount(d.return_amount) }}</span>
@@ -735,7 +735,7 @@ const realizationTypeOptions = [
                       v-if="!isReadOnly"
                       v-model="d.detail_description"
                       type="text"
-                      class="h-8 w-full rounded border px-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary dark:bg-zinc-800"
+                      class="h-8 w-full rounded border px-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary dark:bg-surface-muted"
                       placeholder="Keterangan..."
                     />
                     <span v-else class="block px-3">{{ d.detail_description || '-' }}</span>
@@ -754,22 +754,22 @@ const realizationTypeOptions = [
           <div class="overflow-x-auto">
             <table class="w-full text-sm border-collapse">
               <thead>
-                <tr class="bg-zinc-50 dark:bg-zinc-800 text-left">
-                  <th class="border px-3 py-2 text-xs font-semibold text-zinc-600">Jenis Biaya</th>
-                  <th class="border px-3 py-2 text-xs font-semibold text-zinc-600 text-right" style="width: 160px">Nominal</th>
-                  <th v-if="!isReadOnly" class="border px-3 py-2 text-xs font-semibold text-zinc-600 text-center" style="width: 50px"></th>
+                <tr class="bg-surface-muted text-left">
+                  <th class="border px-3 py-2 text-xs font-semibold text-secondary">Jenis Biaya</th>
+                  <th class="border px-3 py-2 text-xs font-semibold text-secondary text-right w-[160px]">Nominal</th>
+                  <th v-if="!isReadOnly" class="border px-3 py-2 text-xs font-semibold text-secondary text-center w-[50px]"></th>
                 </tr>
               </thead>
               <tbody>
                 <tr v-if="form.costs.length === 0">
-                  <td :colspan="isReadOnly ? 2 : 3" class="border px-3 py-4 text-center text-zinc-400 italic text-xs">
+                  <td :colspan="isReadOnly ? 2 : 3" class="border px-3 py-4 text-center text-subtle italic text-xs">
                     {{ isReadOnly ? 'Tidak ada rincian biaya' : 'Klik Tambah Baris untuk menambah rincian biaya' }}
                   </td>
                 </tr>
                 <tr
                   v-for="c in form.costs"
                   :key="c._key"
-                  class="hover:bg-zinc-50 dark:hover:bg-zinc-800/50"
+                  class="hover:bg-surface-muted dark:hover:bg-surface-muted/50"
                 >
                   <td class="border px-1 py-1">
                     <SearchSelect
@@ -788,14 +788,14 @@ const realizationTypeOptions = [
                       type="number"
                       min="0"
                       step="0.01"
-                      class="h-8 w-full rounded border px-2 text-sm text-right font-mono focus:outline-none focus:ring-2 focus:ring-primary dark:bg-zinc-800"
+                      class="h-8 w-full rounded border px-2 text-sm text-right font-mono focus:outline-none focus:ring-2 focus:ring-primary dark:bg-surface-muted"
                       placeholder="0"
                     />
                     <span v-else class="block px-3 font-mono text-right">{{ formatAmount(c.cost_amount) }}</span>
                   </td>
                   <td v-if="!isReadOnly" class="border px-2 py-1 text-center">
                     <button
-                      class="rounded p-1 text-red-500 hover:bg-red-50 hover:text-red-700"
+                      class="rounded p-1 text-red-500 hover:bg-red-50 dark:hover:bg-red-500/15 hover:text-red-700 dark:hover:text-red-300"
                       @click="removeCostRow(c._key)"
                     >
                       <X :size="14" />
@@ -808,7 +808,7 @@ const realizationTypeOptions = [
         </TabPanel>
       </TabView>
 
-      <div v-else class="py-6 text-center text-sm text-zinc-400 italic">
+      <div v-else class="py-6 text-center text-sm text-subtle italic">
         Pilih data realisasi terlebih dahulu untuk mengisi detail pengembalian
       </div>
 
@@ -838,13 +838,13 @@ const realizationTypeOptions = [
         <input
           v-model="realizationSearchQuery"
           type="text"
-          class="h-9 flex-1 min-w-[200px] rounded border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary dark:bg-zinc-800"
+          class="h-9 flex-1 min-w-[200px] rounded border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary dark:bg-surface-muted"
           placeholder="Cari nomor memo atau keterangan..."
           @keyup.enter="() => { realizationSearchPage = 1; searchRealizations() }"
         />
         <select
           v-model="realizationTypeFilter"
-          class="h-9 rounded border px-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary dark:bg-zinc-800"
+          class="h-9 rounded border px-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary dark:bg-surface-muted"
           @change="() => { realizationSearchPage = 1; searchRealizations() }"
         >
           <option value="">Semua Tipe</option>
@@ -856,12 +856,12 @@ const realizationTypeOptions = [
         </Button>
       </div>
 
-      <div v-if="realizationSearchLoading" class="py-6 text-center text-sm text-zinc-400">Memuat...</div>
-      <div v-else-if="realizationRows.length === 0" class="py-6 text-center text-sm text-zinc-400">Tidak ada data</div>
+      <div v-if="realizationSearchLoading" class="py-6 text-center text-sm text-subtle">Memuat...</div>
+      <div v-else-if="realizationRows.length === 0" class="py-6 text-center text-sm text-subtle">Tidak ada data</div>
       <div v-else class="overflow-x-auto">
         <table class="w-full text-sm border-collapse">
           <thead>
-            <tr class="bg-zinc-50 dark:bg-zinc-800">
+            <tr class="bg-surface-muted">
               <th class="border px-3 py-2 text-xs text-left">No Memo</th>
               <th class="border px-3 py-2 text-xs text-left">Tgl Realisasi</th>
               <th class="border px-3 py-2 text-xs text-left">Keterangan</th>
@@ -883,7 +883,7 @@ const realizationTypeOptions = [
               <td class="border px-3 py-2 text-center">
                 <span
                   class="rounded-full px-2 py-0.5 text-xs font-semibold"
-                  :class="r.realization_type === 'R' ? 'bg-blue-100 text-blue-700' : 'bg-orange-100 text-orange-700'"
+                  :class="r.realization_type === 'R' ? 'bg-blue-100 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300' : 'bg-orange-100 dark:bg-orange-500/20 text-orange-700 dark:text-orange-300'"
                 >
                   {{ r.realization_type === 'R' ? 'Rutin' : 'Non Rutin' }}
                 </span>
@@ -893,12 +893,12 @@ const realizationTypeOptions = [
         </table>
       </div>
 
-      <div class="mt-2 flex items-center justify-between text-xs text-zinc-500">
+      <div class="mt-2 flex items-center justify-between text-xs text-muted">
         <span>Total: {{ realizationSearchTotal }} data</span>
         <div class="flex gap-1">
           <button
             :disabled="realizationSearchPage <= 1"
-            class="rounded border px-2 py-1 disabled:opacity-40 hover:bg-zinc-100"
+            class="rounded border px-2 py-1 disabled:opacity-40 hover:bg-surface-muted"
             @click="() => { realizationSearchPage--; searchRealizations() }"
           >
             ←
@@ -906,7 +906,7 @@ const realizationTypeOptions = [
           <span class="px-2 py-1">Hal {{ realizationSearchPage }}</span>
           <button
             :disabled="realizationRows.length < 20"
-            class="rounded border px-2 py-1 disabled:opacity-40 hover:bg-zinc-100"
+            class="rounded border px-2 py-1 disabled:opacity-40 hover:bg-surface-muted"
             @click="() => { realizationSearchPage++; searchRealizations() }"
           >
             →
@@ -922,34 +922,34 @@ const realizationTypeOptions = [
     <!-- ── Delete Confirmation Modal ── -->
     <Modal v-if="showDelete" v-model:open="showDelete" title="Hapus Pengembalian Realisasi">
       <div v-if="selected" class="space-y-3 text-sm">
-        <p class="text-zinc-600 dark:text-zinc-400">
+        <p class="text-secondary dark:text-muted">
           Konfirmasi hapus data pengembalian realisasi berikut:
         </p>
-        <div class="rounded-md border bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 p-4 space-y-2">
+        <div class="rounded-md border bg-surface-muted dark:border-border p-4 space-y-2">
           <div class="grid grid-cols-2 gap-2">
             <div>
-              <div class="text-xs text-zinc-500">No Memo</div>
+              <div class="text-xs text-muted">No Memo</div>
               <div class="font-medium">{{ selected.memo_number || '-' }}</div>
             </div>
             <div>
-              <div class="text-xs text-zinc-500">Tgl Pengembalian</div>
+              <div class="text-xs text-muted">Tgl Pengembalian</div>
               <div>{{ dmy(selected.return_date) }}</div>
             </div>
             <div class="col-span-2">
-              <div class="text-xs text-zinc-500">Keterangan</div>
+              <div class="text-xs text-muted">Keterangan</div>
               <div>{{ selected.return_description || '-' }}</div>
             </div>
             <div>
-              <div class="text-xs text-zinc-500">Nilai Realisasi</div>
+              <div class="text-xs text-muted">Nilai Realisasi</div>
               <div class="font-mono">{{ formatAmount(selected.realization_amount) }}</div>
             </div>
             <div>
-              <div class="text-xs text-zinc-500">Nilai Pengembalian</div>
-              <div class="font-mono font-semibold text-emerald-700">{{ formatAmount(selected.return_amount) }}</div>
+              <div class="text-xs text-muted">Nilai Pengembalian</div>
+              <div class="font-mono font-semibold text-emerald-700 dark:text-emerald-300">{{ formatAmount(selected.return_amount) }}</div>
             </div>
           </div>
         </div>
-        <p class="text-red-600 text-xs">Tindakan ini tidak dapat dibatalkan.</p>
+        <p class="text-red-600 dark:text-red-400 text-xs">Tindakan ini tidak dapat dibatalkan.</p>
       </div>
       <template #footer>
         <div class="flex justify-end gap-2">

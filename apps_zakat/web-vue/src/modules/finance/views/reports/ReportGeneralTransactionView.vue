@@ -185,7 +185,7 @@ onMounted(async () => {
 
     <Alert v-if="errorMsg" variant="destructive" class="text-sm">{{ errorMsg }}</Alert>
 
-    <div v-if="data?.capped" class="flex items-center gap-2 text-sm rounded-lg border border-amber-300 bg-amber-50 text-amber-800 px-3 py-2 dark:bg-amber-900/20 dark:text-amber-300">
+    <div v-if="data?.capped" class="flex items-center gap-2 text-sm rounded-lg border border-amber-300 dark:border-amber-500/30 bg-amber-50 text-amber-800 px-3 py-2 dark:bg-amber-900/20 dark:text-amber-300">
       <AlertTriangle class="w-4 h-4 shrink-0" />
       Hasil {{ data.item_total.toLocaleString('id-ID') }} baris melebihi batas export (50.000). Persempit rentang tanggal atau pilih satu cabang sebelum export.
     </div>
@@ -223,14 +223,14 @@ onMounted(async () => {
         <AppDataTable :value="tx.items" :loading="false">
           <Column header="Ref Account">
             <template #body="{ data: it }">
-              <span class="font-mono text-[11px] text-muted">{{ it.refaccountno }}</span>
+              <span class="font-mono text-xs text-muted">{{ it.refaccountno }}</span>
               <span class="ml-1">{{ it.refaccountname }}</span>
             </template>
           </Column>
           <Column header="D/K" :pt="{ headerCell: { class: 'text-center px-2 py-1 font-semibold whitespace-nowrap w-12' } }">
             <template #body="{ data: it }">
               <span class="flex justify-center">
-                <span :class="['text-[10px] font-semibold px-1.5 py-px rounded', it.mutationtype === 'D' ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300' : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300']">
+                <span :class="['text-2xs font-semibold px-1.5 py-px rounded', it.mutationtype === 'D' ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300' : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300']">
                   {{ it.mutationtype }}
                 </span>
               </span>

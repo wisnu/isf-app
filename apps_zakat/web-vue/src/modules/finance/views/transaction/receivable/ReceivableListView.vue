@@ -198,7 +198,7 @@ function txStatusMeta(status: string): { label: string; cls: string } {
     default:
       return {
         label: status || '-',
-        cls: 'bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400',
+        cls: 'bg-surface-muted text-muted',
       }
   }
 }
@@ -266,10 +266,10 @@ onMounted(load)
 
       <!-- Paginator TOP -->
       <div class="px-4 py-2 border-b border-border flex items-center justify-between gap-3">
-        <span class="text-[11px] text-muted tabular-nums">
+        <span class="text-xs text-muted tabular-nums">
           <template v-if="loading">Memuat...</template>
           <template v-else>{{ showCount }}</template>
-          <span v-if="subRows.length" class="ml-2 text-yellow-600">(+ {{ subRows.length }} draft/pending)</span>
+          <span v-if="subRows.length" class="ml-2 text-yellow-600 dark:text-yellow-400">(+ {{ subRows.length }} draft/pending)</span>
         </span>
         <TablePagination
           v-if="hasLoaded"
@@ -288,7 +288,7 @@ onMounted(load)
       <!-- DataTable -->
       <div class="overflow-x-auto">
         <table class="w-full text-sm">
-          <thead class="text-[10px] text-muted uppercase tracking-widest border-b border-border">
+          <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border">
             <tr>
               <th class="px-4 py-2 font-medium text-left">No. Transaksi / Draft</th>
               <th class="px-4 py-2 font-medium text-left">Tanggal</th>
@@ -321,7 +321,7 @@ onMounted(load)
               :key="`sub-${row.id}`"
               class="bg-amber-50/40 dark:bg-amber-900/10 hover:bg-amber-50/70 transition-colors"
             >
-              <td class="px-4 py-1 font-mono text-xs text-zinc-400">Draft #{{ row.id }}</td>
+              <td class="px-4 py-1 font-mono text-xs text-subtle">Draft #{{ row.id }}</td>
               <td class="px-4 py-1 text-xs">{{ dmy(row.actual_date) }}</td>
               <td class="px-4 py-1 text-xs">{{ typeLabel(row.transaction_type) }}</td>
               <td class="px-4 py-1 text-xs">{{ row.debtor_name }}</td>
@@ -341,18 +341,18 @@ onMounted(load)
                     >Submit</button>
                   </template>
                   <template v-else-if="row.status === 'PENDING'">
-                    <span class="text-xs text-zinc-500">Menunggu otorisasi</span>
+                    <span class="text-xs text-muted">Menunggu otorisasi</span>
                   </template>
                   <template v-else-if="row.status === 'REJECTED'">
                     <button
                       type="button"
-                      class="rounded border border-amber-500 px-2 py-0.5 text-xs font-medium text-amber-600 hover:bg-amber-50 transition disabled:opacity-50"
+                      class="rounded border border-amber-500 px-2 py-0.5 text-xs font-medium text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-500/15 transition disabled:opacity-50"
                       :disabled="actionLoading === row.id"
                       @click="router.push({ name: 'finance-transactions-receivable-create' })"
                     >Revisi</button>
                     <button
                       type="button"
-                      class="rounded border border-red-400 px-2 py-0.5 text-xs font-medium text-red-500 hover:bg-red-50 transition disabled:opacity-50"
+                      class="rounded border border-red-400 px-2 py-0.5 text-xs font-medium text-red-500 hover:bg-red-50 dark:hover:bg-red-500/15 transition disabled:opacity-50"
                       :disabled="actionLoading === row.id"
                       @click="deleteDraft(row.id)"
                     >Hapus</button>
@@ -380,7 +380,7 @@ onMounted(load)
               <td class="px-4 py-1 text-xs text-right font-medium tabular-nums">{{ fmt(row.amount) }}</td>
               <td class="px-4 py-1 text-center">
                 <span
-                  class="inline-flex items-center px-1.5 py-px rounded text-[10px] font-semibold"
+                  class="inline-flex items-center px-1.5 py-px rounded text-2xs font-semibold"
                   :class="txStatusMeta(row.status).cls"
                 >
                   {{ txStatusMeta(row.status).label }}

@@ -319,13 +319,13 @@ async function submit() {
     <div class="flex items-center gap-2">
       <button
         type="button"
-        class="flex items-center gap-1 rounded px-2 py-1 text-xs text-slate-500 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-zinc-800"
+        class="flex items-center gap-1 rounded px-2 py-1 text-xs text-muted hover:bg-surface-muted hover:text-foreground"
         @click="router.push({ name: 'finance-transactions-receivable' })"
       >
         <ArrowLeft class="h-3.5 w-3.5" />
         Kembali
       </button>
-      <span class="text-xs text-slate-400">
+      <span class="text-xs text-subtle">
         {{ isEdit ? 'Ubah transaksi pinjam atau bayar piutang' : 'Buat transaksi pinjam atau bayar piutang' }}
       </span>
     </div>
@@ -333,7 +333,7 @@ async function submit() {
     <Alert v-if="errorMsg" variant="destructive">{{ errorMsg }}</Alert>
 
     <!-- Form card -->
-    <div class="max-w-2xl rounded-lg border border-slate-200 bg-white dark:bg-zinc-900 overflow-hidden">
+    <div class="max-w-2xl rounded-lg border border-border bg-surface overflow-hidden">
       <!-- Card header bar -->
       <div class="flex items-center justify-between bg-slate-800 px-4 py-2">
         <h2 class="font-bold text-xs tracking-widest text-white uppercase">
@@ -345,7 +345,7 @@ async function submit() {
       </div>
 
       <!-- Loading detail banner -->
-      <div v-if="loadingDetail" class="px-4 py-8 text-center text-xs text-slate-500">
+      <div v-if="loadingDetail" class="px-4 py-8 text-center text-xs text-muted">
         Memuat detail transaksi piutang...
       </div>
 
@@ -353,20 +353,20 @@ async function submit() {
       <div v-else class="p-4 space-y-3">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="mb-1 block text-xs font-semibold text-slate-500 uppercase tracking-wide">
+            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
               Jenis Transaksi <span class="text-red-500">*</span>
             </label>
             <select
               v-model="transactionType"
               :disabled="isCancelled"
-              class="w-full rounded border border-slate-200 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:bg-slate-100 disabled:cursor-not-allowed"
+              class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:bg-surface-muted disabled:cursor-not-allowed"
             >
               <option value="P">Pinjam (EAR)</option>
               <option value="B">Bayar (PEAR)</option>
             </select>
           </div>
           <div>
-            <label class="mb-1 block text-xs font-semibold text-slate-500 uppercase tracking-wide">
+            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
               Tanggal Transaksi <span class="text-red-500">*</span>
             </label>
             <DateField v-model="txDate" :disabled="isCancelled" />
@@ -375,20 +375,20 @@ async function submit() {
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="mb-1 block text-xs font-semibold text-slate-500 uppercase tracking-wide">
+            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
               Channel <span class="text-red-500">*</span>
             </label>
             <select
               v-model="channelType"
               :disabled="isCancelled"
-              class="w-full rounded border border-slate-200 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:bg-slate-100 disabled:cursor-not-allowed"
+              class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:bg-surface-muted disabled:cursor-not-allowed"
             >
               <option value="C">Kas/Bank</option>
               <option value="G">Rekening Ledger</option>
             </select>
           </div>
           <div>
-            <label class="mb-1 block text-xs font-semibold text-slate-500 uppercase tracking-wide">
+            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
               <template v-if="channelType === 'C'">Rekening Kas/Bank <span class="text-red-500">*</span></template>
               <template v-else>GL Account Code <span class="text-red-500">*</span></template>
             </label>
@@ -398,7 +398,7 @@ async function submit() {
                 :options="cashAccountSelectOptions"
                 :placeholder="loadingLookups ? 'Memuat rekening kas/bank...' : 'Cari rekening kas/bank...'"
               />
-              <p v-if="selectedCashAccount" class="mt-1 text-[10px] text-slate-400 font-mono">
+              <p v-if="selectedCashAccount" class="mt-1 text-2xs text-subtle font-mono">
                 {{ selectedCashAccount.cash_account_no || selectedCashAccount.account_no }}
                 <span v-if="selectedCashAccount.account_name && selectedCashAccount.account_name !== (selectedCashAccount.cash_account_no || selectedCashAccount.account_no)">
                   · {{ selectedCashAccount.account_name }}
@@ -411,7 +411,7 @@ async function submit() {
                 :options="glAccountSelectOptions"
                 :placeholder="loadingLookups ? 'Memuat kode GL account...' : 'Cari kode GL account...'"
               />
-              <p v-if="selectedGlAccount" class="mt-1 text-[10px] text-slate-400 font-mono">
+              <p v-if="selectedGlAccount" class="mt-1 text-2xs text-subtle font-mono">
                 {{ selectedGlAccount.account_code }}
                 <span v-if="selectedGlAccount.account_name && selectedGlAccount.account_name !== selectedGlAccount.account_code">
                   · {{ selectedGlAccount.account_name }}
@@ -422,7 +422,7 @@ async function submit() {
         </div>
 
         <div>
-          <label class="mb-1 block text-xs font-semibold text-slate-500 uppercase tracking-wide">
+          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
             Nama Debitur <span class="text-red-500">*</span>
           </label>
           <SearchSelect
@@ -430,24 +430,24 @@ async function submit() {
             :options="debtorSelectOptions"
             :placeholder="loadingLookups ? 'Memuat daftar debitur...' : 'Cari nama debtor atau kode...'"
           />
-          <p v-if="selectedDebtor" class="mt-1 text-[10px] text-slate-400 font-mono">
+          <p v-if="selectedDebtor" class="mt-1 text-2xs text-subtle font-mono">
             {{ selectedDebtor.debtor_code || `ID #${selectedDebtor.debtor_id}` }}
           </p>
         </div>
 
         <div>
-          <label class="mb-1 block text-xs font-semibold text-slate-500 uppercase tracking-wide">Tipe Debitur</label>
+          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Tipe Debitur</label>
           <input
             :value="debtorTypeLabel"
             type="text"
             readonly
-            class="w-full cursor-not-allowed rounded border border-slate-200 bg-slate-100 px-3 py-1.5 text-sm text-slate-500 dark:bg-zinc-800"
+            class="w-full cursor-not-allowed rounded border border-border bg-surface-muted px-3 py-1.5 text-sm text-muted"
           />
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="mb-1 block text-xs font-semibold text-slate-500 uppercase tracking-wide">
+            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
               Nominal (Rp) <span class="text-red-500">*</span>
             </label>
             <input
@@ -457,43 +457,43 @@ async function submit() {
               step="1"
               :disabled="isCancelled"
               placeholder="Masukkan jumlah"
-              class="w-full rounded border border-slate-200 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:bg-slate-100 disabled:cursor-not-allowed"
+              class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:bg-surface-muted disabled:cursor-not-allowed"
             />
           </div>
           <div>
-            <label class="mb-1 block text-xs font-semibold text-slate-500 uppercase tracking-wide">No. Referensi</label>
+            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">No. Referensi</label>
             <input
               v-model="refNo"
               type="text"
               maxlength="30"
               :disabled="isCancelled"
               placeholder="Nomor referensi (opsional)"
-              class="w-full rounded border border-slate-200 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:bg-slate-100 disabled:cursor-not-allowed"
+              class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:bg-surface-muted disabled:cursor-not-allowed"
             />
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="mb-1 block text-xs font-semibold text-slate-500 uppercase tracking-wide">Kasir</label>
+            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Kasir</label>
             <input
               v-model="casher"
               type="text"
               maxlength="50"
               :disabled="isCancelled"
               placeholder="Nama kasir (opsional)"
-              class="w-full rounded border border-slate-200 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:bg-slate-100 disabled:cursor-not-allowed"
+              class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:bg-surface-muted disabled:cursor-not-allowed"
             />
           </div>
           <div>
-            <label class="mb-1 block text-xs font-semibold text-slate-500 uppercase tracking-wide">Keterangan</label>
+            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Keterangan</label>
             <input
               v-model="description"
               type="text"
               maxlength="100"
               :disabled="isCancelled"
               placeholder="Deskripsi (opsional)"
-              class="w-full rounded border border-slate-200 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:bg-slate-100 disabled:cursor-not-allowed"
+              class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:bg-surface-muted disabled:cursor-not-allowed"
             />
           </div>
         </div>
@@ -501,7 +501,7 @@ async function submit() {
         <div class="flex gap-2 pt-1">
           <button
             type="button"
-            class="flex-1 border-2 border-slate-300 text-slate-600 font-semibold hover:bg-slate-50 px-4 py-2 rounded text-sm"
+            class="flex-1 border-2 border-border-strong text-secondary font-semibold hover:bg-surface-muted px-4 py-2 rounded text-sm"
             @click="router.push({ name: 'finance-transactions-receivable' })"
           >
             Batal

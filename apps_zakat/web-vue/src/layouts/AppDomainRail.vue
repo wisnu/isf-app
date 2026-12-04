@@ -44,13 +44,13 @@ function handleDomainClick(id: DomainId) {
 
 <template>
   <nav
-    class="flex flex-col items-center bg-slate-900 border-r border-white/[0.04] py-3.5 gap-1 overflow-visible z-20"
-    style="width: 66px;"
+    class="dark flex flex-col items-center w-[66px] bg-slate-900 border-r border-white/[0.04] py-3.5 gap-1 overflow-visible z-20"
     aria-label="Modul aplikasi"
   >
+    <!-- class `dark`: rail selalu gelap — token di dalamnya selalu memakai nilai mode gelap -->
     <!-- App brand mark -->
-    <div class="w-10 h-10 rounded-xl grid place-items-center font-black text-white text-sm mb-1 shrink-0"
-         style="background: linear-gradient(135deg, #3b82f6, #22c55e); box-shadow: 0 6px 16px rgba(0,0,0,.28)">
+    <div class="w-10 h-10 rounded-xl grid place-items-center font-black text-white text-sm mb-1 shrink-0
+                bg-linear-135 from-blue-500 to-green-500 shadow-[0_6px_16px_rgba(0,0,0,.28)]">
       IS
     </div>
 
@@ -81,7 +81,7 @@ function handleDomainClick(id: DomainId) {
         <div
           v-if="!DOMAIN_MAP[id].locked"
           class="pointer-events-none absolute left-[calc(100%+10px)] top-1/2 -translate-y-1/2 whitespace-nowrap
-                 bg-slate-800 text-slate-200 text-[11.5px] font-semibold px-3 py-1.5 rounded-lg
+                 bg-slate-800 text-foreground text-xs font-semibold px-3 py-1.5 rounded-lg
                  shadow-[0_4px_14px_rgba(0,0,0,.35)] border border-white/5
                  opacity-0 group-hover:opacity-100 transition-opacity duration-150 z-50"
         >
@@ -90,7 +90,7 @@ function handleDomainClick(id: DomainId) {
         <div
           v-else
           class="pointer-events-none absolute left-[calc(100%+10px)] top-1/2 -translate-y-1/2 whitespace-nowrap
-                 bg-slate-800 text-slate-400 text-[11px] font-semibold px-3 py-1.5 rounded-lg
+                 bg-slate-800 text-muted text-xs font-semibold px-3 py-1.5 rounded-lg
                  shadow-[0_4px_14px_rgba(0,0,0,.35)] border border-white/5
                  opacity-0 group-hover:opacity-100 transition-opacity duration-150 z-50"
         >
@@ -105,13 +105,13 @@ function handleDomainClick(id: DomainId) {
     <!-- Version info -->
     <div class="flex flex-col items-center gap-0.5 pb-1">
       <div class="flex flex-col items-center">
-        <span class="text-[8px] font-bold uppercase tracking-wider text-slate-600 leading-none">FE</span>
-        <span class="text-[9px] font-semibold text-slate-700 leading-relaxed">v0.2.0</span>
+        <span class="text-2xs font-bold uppercase tracking-wider text-subtle leading-none">FE</span>
+        <span class="text-2xs font-semibold text-muted leading-relaxed">v0.2.0</span>
       </div>
       <div class="w-5 h-px bg-white/5" />
       <div class="flex flex-col items-center">
-        <span class="text-[8px] font-bold uppercase tracking-wider text-slate-600 leading-none">BE</span>
-        <span class="text-[9px] font-semibold text-slate-700 leading-relaxed">v1.4.2</span>
+        <span class="text-2xs font-bold uppercase tracking-wider text-subtle leading-none">BE</span>
+        <span class="text-2xs font-semibold text-muted leading-relaxed">v1.4.2</span>
       </div>
     </div>
   </nav>

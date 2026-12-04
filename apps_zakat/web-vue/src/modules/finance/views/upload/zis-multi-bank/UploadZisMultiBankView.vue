@@ -221,7 +221,7 @@ async function submitBatch() {
     <Alert v-if="errorMsg" variant="destructive">{{ errorMsg }}</Alert>
 
     <!-- Card Form Upload -->
-    <div class="rounded-lg border border-slate-200 bg-white dark:bg-zinc-900 overflow-hidden">
+    <div class="rounded-lg border border-border bg-surface overflow-hidden">
       <div class="flex items-center justify-between bg-slate-800 px-4 py-2">
         <div class="flex items-center gap-2">
           <Upload class="h-4 w-4 text-white" />
@@ -244,7 +244,7 @@ async function submitBatch() {
       <div class="p-4 space-y-4">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label class="mb-1 block text-xs font-semibold text-slate-500 uppercase tracking-wide">
+            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
               File Excel (.xls / .xlsx) <span class="text-red-500">*</span>
             </label>
             <input
@@ -252,16 +252,16 @@ async function submitBatch() {
               type="file"
               accept=".xls,.xlsx"
               :disabled="phase === 'submitted'"
-              class="block w-full rounded border border-slate-200 px-3 py-1.5 text-sm file:mr-3 file:rounded file:border-0 file:bg-slate-100 file:px-3 file:py-1 file:text-xs file:font-semibold file:text-slate-700 hover:file:bg-slate-200"
+              class="block w-full rounded border border-border px-3 py-1.5 text-sm file:mr-3 file:rounded file:border-0 file:bg-surface-muted file:px-3 file:py-1 file:text-xs file:font-semibold file:text-foreground hover:file:bg-slate-200"
               @change="onFileChange"
             />
-            <p class="mt-1 text-[11px] text-slate-500">
+            <p class="mt-1 text-xs text-muted">
               Format tanggal pada Excel: DD/MM/YYYY. TotalKredit harus sama dengan jumlah 14 kolom produk.
             </p>
           </div>
 
           <div>
-            <label class="mb-1 block text-xs font-semibold text-slate-500 uppercase tracking-wide">
+            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
               Keterangan Batch <span class="text-red-500">*</span>
             </label>
             <input
@@ -270,7 +270,7 @@ async function submitBatch() {
               maxlength="200"
               :disabled="phase === 'submitted'"
               placeholder="Contoh: UPLOAD MUTASI MULTI BANK DESEMBER 2026"
-              class="w-full rounded border border-slate-200 px-3 py-1.5 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              class="w-full rounded border border-border px-3 py-1.5 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
           </div>
         </div>
@@ -299,13 +299,13 @@ async function submitBatch() {
     <!-- Fase Submitted -->
     <div
       v-if="phase === 'submitted'"
-      class="rounded-xl border border-emerald-200 bg-emerald-50 p-5 space-y-3"
+      class="rounded-xl border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/15 p-5 space-y-3"
     >
-      <div class="flex items-center gap-2 text-emerald-800 font-semibold text-sm">
-        <CheckCircle2 class="h-5 w-5 text-emerald-600" />
+      <div class="flex items-center gap-2 text-emerald-800 dark:text-emerald-300 font-semibold text-sm">
+        <CheckCircle2 class="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
         Upload ZIS Multi Bank berhasil disubmit ke antrian otorisasi
       </div>
-      <p class="text-xs text-emerald-700">
+      <p class="text-xs text-emerald-700 dark:text-emerald-300">
         Submission ID: <span class="font-mono font-bold">#{{ submissionId }}</span> ·
         Status: <span class="font-semibold">{{ submissionStatus }}</span> ·
         Total: <span class="font-semibold">{{ summary.total_record }} transaksi (Rp {{ fmt(summary.total_amount) }})</span>
@@ -325,20 +325,20 @@ async function submitBatch() {
       <!-- Summary Cards -->
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div class="rounded-lg border border-border bg-surface px-4 py-3">
-          <div class="text-[11px] uppercase tracking-wider text-muted">Total Data</div>
+          <div class="text-xs uppercase tracking-wider text-muted">Total Data</div>
           <div class="mt-1 text-lg font-bold tabular-nums">{{ summary.total_record }} baris</div>
         </div>
         <div class="rounded-lg border border-border bg-surface px-4 py-3">
-          <div class="text-[11px] uppercase tracking-wider text-muted">Total Data Invalid</div>
+          <div class="text-xs uppercase tracking-wider text-muted">Total Data Invalid</div>
           <div
             class="mt-1 text-lg font-bold tabular-nums"
-            :class="summary.total_invalid > 0 ? 'text-red-600' : 'text-emerald-600'"
+            :class="summary.total_invalid > 0 ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'"
           >
             {{ summary.total_invalid }} baris
           </div>
         </div>
         <div class="rounded-lg border border-border bg-surface px-4 py-3">
-          <div class="text-[11px] uppercase tracking-wider text-muted">Total Nominal</div>
+          <div class="text-xs uppercase tracking-wider text-muted">Total Nominal</div>
           <div class="mt-1 text-lg font-bold tabular-nums">Rp {{ fmt(summary.total_amount) }}</div>
         </div>
       </div>
@@ -384,7 +384,7 @@ async function submitBatch() {
         <!-- Tab 1: Data Upload (Pagination di atas) -->
         <template v-if="activeTab === 'data'">
           <div class="px-4 py-2 border-b border-border flex items-center justify-between">
-            <span class="text-[11px] text-muted tabular-nums">
+            <span class="text-xs text-muted tabular-nums">
               <template v-if="rows.length > 0">
                 {{ (page - 1) * pageSize + 1 }}–{{ Math.min(page * pageSize, rows.length) }} dari {{ rows.length }} data
               </template>
@@ -404,7 +404,7 @@ async function submitBatch() {
 
           <div class="overflow-x-auto">
             <table class="w-full text-sm whitespace-nowrap">
-              <thead class="text-[10px] text-muted uppercase tracking-widest border-b border-border">
+              <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border">
                 <tr>
                   <th class="px-3 py-2 text-left font-medium">No</th>
                   <th class="px-3 py-2 text-left font-medium">Status</th>
@@ -445,10 +445,10 @@ async function submitBatch() {
                   <td class="px-3 py-1 text-xs tabular-nums">{{ r.row_no }}</td>
                   <td class="px-3 py-1 text-xs">
                     <span
-                      class="inline-flex items-center px-1.5 py-px rounded text-[10px] font-semibold"
+                      class="inline-flex items-center px-1.5 py-px rounded text-2xs font-semibold"
                       :class="r.is_valid
-                        ? 'bg-emerald-100 text-emerald-700'
-                        : 'bg-red-100 text-red-700'"
+                        ? 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
+                        : 'bg-red-100 dark:bg-red-500/20 text-red-700 dark:text-red-300'"
                     >
                       {{ r.is_valid ? 'Valid' : 'Invalid' }}
                     </span>
@@ -460,12 +460,12 @@ async function submitBatch() {
                   <td class="px-3 py-1 text-xs">{{ r.donor_name_from_desc || '—' }}</td>
                   <td class="px-3 py-1 text-xs">
                     <span
-                      class="inline-flex items-center px-1.5 py-px rounded text-[10px] font-semibold"
+                      class="inline-flex items-center px-1.5 py-px rounded text-2xs font-semibold"
                       :class="r.is_donor_registered === 'T'
-                        ? 'bg-blue-100 text-blue-700'
+                        ? 'bg-blue-100 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300'
                         : r.donor_name_from_desc
-                          ? 'bg-amber-100 text-amber-700'
-                          : 'bg-zinc-100 text-zinc-600'"
+                          ? 'bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300'
+                          : 'bg-surface-muted text-secondary'"
                     >
                       {{
                         r.is_donor_registered === 'T'
@@ -490,7 +490,7 @@ async function submitBatch() {
                   <td class="px-3 py-1 text-xs text-right tabular-nums">{{ fmt(r.qurban) }}</td>
                   <td class="px-3 py-1 text-xs text-right tabular-nums">{{ fmt(r.non_halal) }}</td>
                   <td class="px-3 py-1 text-xs text-right tabular-nums">{{ fmt(r.fidyah) }}</td>
-                  <td class="px-3 py-1 text-xs text-red-600">{{ r.is_valid ? 'Valid' : r.process_message }}</td>
+                  <td class="px-3 py-1 text-xs text-red-600 dark:text-red-400">{{ r.is_valid ? 'Valid' : r.process_message }}</td>
                 </tr>
               </tbody>
             </table>
@@ -501,7 +501,7 @@ async function submitBatch() {
         <template v-else>
           <div class="overflow-x-auto">
             <table class="w-full text-sm">
-              <thead class="text-[10px] text-muted uppercase tracking-widest border-b border-border">
+              <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border">
                 <tr>
                   <th class="px-4 py-2 text-left font-medium w-20">No</th>
                   <th class="px-4 py-2 text-left font-medium">Keterangan Validasi</th>
@@ -515,7 +515,7 @@ async function submitBatch() {
                 </tr>
                 <tr v-for="inv in invalidRows" :key="inv.row_no" class="hover:bg-muted/30 transition-colors">
                   <td class="px-4 py-1 text-xs tabular-nums font-semibold">{{ inv.row_no }}</td>
-                  <td class="px-4 py-1 text-xs text-red-600">{{ inv.invalid_message }}</td>
+                  <td class="px-4 py-1 text-xs text-red-600 dark:text-red-400">{{ inv.invalid_message }}</td>
                 </tr>
               </tbody>
             </table>

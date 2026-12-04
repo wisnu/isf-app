@@ -99,7 +99,7 @@ onMounted(loadPeriods)
       <!-- Table -->
       <div class="overflow-x-auto">
         <table class="w-full text-sm">
-          <thead class="text-xs font-semibold text-zinc-600 dark:text-zinc-400 bg-zinc-50 dark:bg-zinc-800/50 border-b border-border">
+          <thead class="text-xs font-semibold text-secondary dark:text-muted bg-surface-muted dark:bg-surface-muted/50 border-b border-border">
             <tr>
               <th class="px-4 py-2 text-center font-medium w-24">Tahun</th>
               <th class="px-4 py-2 text-left font-medium">Status</th>
@@ -123,8 +123,8 @@ onMounted(loadPeriods)
               <td class="px-4 py-2 text-center font-mono font-semibold">{{ period.period_year }}</td>
               <td class="px-4 py-2">
                 <span
-                  class="inline-block text-[10px] font-semibold px-1.5 py-px rounded"
-                  :class="period.period_status === 'O' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300' : 'bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400'"
+                  class="inline-block text-2xs font-semibold px-1.5 py-px rounded"
+                  :class="period.period_status === 'O' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300' : 'bg-surface-muted text-muted'"
                 >
                   {{ period.period_status === 'O' ? 'Buka' : 'Tutup' }}
                 </span>
@@ -148,7 +148,7 @@ onMounted(loadPeriods)
           <div class="flex items-center justify-between border-b border-border px-6 py-4">
             <div>
               <h2 class="text-base font-semibold">Tambah Periode Baru</h2>
-              <p class="text-[11px] mt-0.5 text-muted">
+              <p class="text-xs mt-0.5 text-muted">
                 Akan otomatis membuat 12 bulan untuk tahun tersebut
               </p>
             </div>

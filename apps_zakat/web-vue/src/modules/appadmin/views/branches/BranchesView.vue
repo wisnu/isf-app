@@ -329,8 +329,8 @@ function getBranchTypeLabel(type: string): string {
     <PageHeader title="List Cabang" subtitle="Lihat dan kelola data cabang organisasi" />
 
     <!-- Error message -->
-    <div v-if="errorMsg" class="flex items-center gap-2 rounded-lg border border-red-200
-                                bg-red-50 dark:bg-red-900/20 px-4 py-3 text-sm text-red-700">
+    <div v-if="errorMsg" class="flex items-center gap-2 rounded-lg border border-red-200 dark:border-red-500/30
+                                bg-red-50 dark:bg-red-900/20 px-4 py-3 text-sm text-red-700 dark:text-red-300">
       {{ errorMsg }}
     </div>
 
@@ -370,7 +370,7 @@ function getBranchTypeLabel(type: string): string {
 
       <!-- Pagination (SELALU di atas tabel) -->
       <div class="px-4 py-2 border-b border-border flex items-center justify-between">
-        <span class="text-[11px] text-muted tabular-nums">
+        <span class="text-xs text-muted tabular-nums">
           <template v-if="loading">Memuat...</template>
           <template v-else-if="totalRec > 0">
             {{ (page - 1) * pageSize + 1 }}–{{ Math.min(page * pageSize, totalRec) }} dari {{ totalRec }} data
@@ -391,7 +391,7 @@ function getBranchTypeLabel(type: string): string {
       <!-- Tabel -->
       <div class="overflow-x-auto">
         <table class="w-full text-sm">
-          <thead class="text-[10px] text-muted uppercase tracking-widest border-b border-border">
+          <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border">
             <tr>
               <th class="px-4 py-2 text-left font-medium">Kode Cabang</th>
               <th class="px-4 py-2 text-left font-medium">Nama Cabang</th>
@@ -429,10 +429,10 @@ function getBranchTypeLabel(type: string): string {
               <td class="px-4 py-1 text-xs">
                 <span
                   :class="[
-                    'inline-block px-1.5 py-px text-[10px] font-semibold rounded',
+                    'inline-block px-1.5 py-px text-2xs font-semibold rounded',
                     row.is_active
-                      ? 'bg-emerald-100 text-emerald-700'
-                      : 'bg-zinc-100 text-zinc-500'
+                      ? 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
+                      : 'bg-surface-muted text-muted'
                   ]"
                 >
                   {{ row.is_active ? 'Aktif' : 'Tidak Aktif' }}
@@ -453,14 +453,14 @@ function getBranchTypeLabel(type: string): string {
                     :class="[
                       'p-1 rounded transition-colors',
                       row.is_active
-                        ? 'hover:bg-red-100'
-                        : 'hover:bg-emerald-100'
+                        ? 'hover:bg-red-100 dark:hover:bg-red-500/20'
+                        : 'hover:bg-emerald-100 dark:hover:bg-emerald-500/20'
                     ]"
                     :title="row.is_active ? 'Nonaktifkan' : 'Aktifkan'"
                     @click="row.is_active ? openDeactivateConfirm(row) : openActivateConfirm(row)"
                   >
                     <PowerOff v-if="row.is_active" class="w-3.5 h-3.5 text-red-500" />
-                    <Power v-else class="w-3.5 h-3.5 text-emerald-600" />
+                    <Power v-else class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                   </button>
                 </div>
               </td>

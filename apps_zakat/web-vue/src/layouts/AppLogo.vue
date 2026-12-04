@@ -3,11 +3,10 @@ defineProps<{ class?: string }>()
 </script>
 
 <template>
-  <img
+  <img class="object-contain"
     src="@/assets/logo.svg"
     alt="Logo Zakat"
     :class="$props.class"
     aria-hidden="true"
-    style="object-fit: contain;"
   />
 </template>

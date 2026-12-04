@@ -188,13 +188,13 @@ onMounted(async () => {
           <span v-if="r.__kind === 'section-header' || r.__kind === 'spacer'" />
           <span v-else-if="r.__kind === 'line'"
                 class="block text-right tabular-nums whitespace-nowrap px-4 py-1"
-                :class="r.value < 0 ? 'text-red-600' : ''">{{ fmt(r.value) }}</span>
+                :class="r.value < 0 ? 'text-red-600 dark:text-red-400' : ''">{{ fmt(r.value) }}</span>
           <span v-else-if="r.__kind === 'subtotal'"
                 class="block text-right tabular-nums whitespace-nowrap px-4 py-1.5 font-semibold bg-background/30"
-                :class="r.subtotal < 0 ? 'text-red-600' : ''">{{ fmt(r.subtotal) }}</span>
+                :class="r.subtotal < 0 ? 'text-red-600 dark:text-red-400' : ''">{{ fmt(r.subtotal) }}</span>
           <span v-else-if="r.__kind === 'summary-kenaikan'"
                 class="block text-right tabular-nums whitespace-nowrap px-4 py-1 font-semibold"
-                :class="r.value < 0 ? 'text-red-600' : ''">{{ fmt(r.value) }}</span>
+                :class="r.value < 0 ? 'text-red-600 dark:text-red-400' : ''">{{ fmt(r.value) }}</span>
           <span v-else-if="r.__kind === 'summary-saldo-awal'"
                 class="block text-right tabular-nums whitespace-nowrap px-4 py-1">{{ fmt(r.value) }}</span>
           <span v-else-if="r.__kind === 'summary-saldo-akhir'"

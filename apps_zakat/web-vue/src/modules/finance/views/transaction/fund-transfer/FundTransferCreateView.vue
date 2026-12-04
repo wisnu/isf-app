@@ -140,7 +140,7 @@ async function submit() {
           :options="accountOptions"
           placeholder="Cari nama rekening atau nomor..."
         />
-        <p v-if="sourceAccount" class="mt-1 text-[10px] text-muted-foreground font-mono">
+        <p v-if="sourceAccount" class="mt-1 text-2xs text-muted-foreground font-mono">
           {{ sourceAccount.cash_account_no }}
           <span v-if="sourceAccount.balance !== null"> · Saldo: {{ fmt(sourceAccount.balance) }}</span>
         </p>
@@ -154,7 +154,7 @@ async function submit() {
           :options="accountOptions"
           placeholder="Cari nama rekening atau nomor..."
         />
-        <p v-if="destAccount" class="mt-1 text-[10px] text-muted-foreground font-mono">
+        <p v-if="destAccount" class="mt-1 text-2xs text-muted-foreground font-mono">
           {{ destAccount.cash_account_no }}
           <span v-if="destAccount.balance !== null"> · Saldo: {{ fmt(destAccount.balance) }}</span>
         </p>

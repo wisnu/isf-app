@@ -128,7 +128,7 @@ const stats = computed(() => ({
       <CardContent class="p-0">
         <div class="overflow-x-auto">
           <table class="w-full text-sm">
-            <thead class="text-xs font-semibold text-zinc-600 dark:text-zinc-400 bg-zinc-50 dark:bg-zinc-800/50 border-b border-border">
+            <thead class="text-xs font-semibold text-secondary dark:text-muted bg-surface-muted dark:bg-surface-muted/50 border-b border-border">
               <tr class="border-b border-border">
                 <th class="text-left px-4 py-2 font-medium w-24">Kode</th>
                 <th class="text-left px-4 py-2 font-medium">Nama Kas</th>
@@ -145,18 +145,18 @@ const stats = computed(() => ({
                 class="border-b border-border last:border-0 hover:bg-background/60"
                 :class="{ 'opacity-60': !a.active }"
               >
-                <td class="px-4 py-1 font-mono text-[11px] tabular-nums whitespace-nowrap">{{ a.code }}</td>
-                <td class="px-4 py-1 font-medium text-[11px]">{{ a.name }}</td>
-                <td class="px-4 py-1 text-muted text-[11px] max-md:hidden">{{ a.holder }}</td>
+                <td class="px-4 py-1 font-mono text-xs tabular-nums whitespace-nowrap">{{ a.code }}</td>
+                <td class="px-4 py-1 font-medium text-xs">{{ a.name }}</td>
+                <td class="px-4 py-1 text-muted text-xs max-md:hidden">{{ a.holder }}</td>
                 <td class="px-4 py-1 text-right font-medium tabular-nums whitespace-nowrap">
                   {{ formatIdr(a.balance) }}
                 </td>
-                <td class="px-4 py-1 text-muted text-[11px] max-md:hidden whitespace-nowrap">
+                <td class="px-4 py-1 text-muted text-xs max-md:hidden whitespace-nowrap">
                   {{ dmy(a.updatedAt) }}
                 </td>
                 <td class="px-4 py-1 text-center">
                   <span
-                    class="text-[10px] uppercase tracking-wide px-2 py-0.5 rounded font-medium"
+                    class="text-2xs uppercase tracking-wide px-2 py-0.5 rounded font-medium"
                     :class="
                       a.active
                         ? 'bg-positive/15 text-positive'

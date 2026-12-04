@@ -131,7 +131,7 @@ onMounted(async () => { await loadBranches() })
         <template #header>No. Akun</template>
         <template #body="{ data: r }">
           <span v-if="r._isTotal" class="font-bold">TOTAL</span>
-          <span v-else class="font-mono text-[10px] whitespace-nowrap">{{ r.accountno }}</span>
+          <span v-else class="font-mono text-2xs whitespace-nowrap">{{ r.accountno }}</span>
         </template>
       </Column>
       <Column header="Nama" :pt="{ headerCell: { class: 'text-left px-3 py-1 font-semibold min-w-[16rem]' } }">

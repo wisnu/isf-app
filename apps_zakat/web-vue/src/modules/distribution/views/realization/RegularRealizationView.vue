@@ -436,8 +436,8 @@ function removeDetail(key: number) {
 // ── Status badges ─────────────────────────────────────────────────────────────
 
 function getStatusBadgeClass(status: string | null) {
-  if (status === 'Y') return 'bg-amber-100 text-amber-700'
-  return 'bg-zinc-100 text-zinc-500'
+  if (status === 'Y') return 'bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300'
+  return 'bg-surface-muted text-muted'
 }
 
 function getStatusBadgeText(status: string | null) {
@@ -446,8 +446,8 @@ function getStatusBadgeText(status: string | null) {
 }
 
 function getLpjBadgeClass(status: string | null) {
-  if (status === 'Y') return 'bg-emerald-100 text-emerald-700'
-  return 'bg-zinc-100 text-zinc-500'
+  if (status === 'Y') return 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
+  return 'bg-surface-muted text-muted'
 }
 
 function getLpjBadgeText(status: string | null) {
@@ -461,7 +461,7 @@ function getLpjBadgeText(status: string | null) {
     <!-- Page Header -->
     <div class="flex items-center justify-between">
       <div class="flex items-center gap-2">
-        <h1 class="text-lg font-semibold text-zinc-800">{{ PAGE_TITLE }}</h1>
+        <h1 class="text-2xl font-bold tracking-tight">{{ PAGE_TITLE }}</h1>
       </div>
       <Button size="sm" class="gap-1.5" @click="openCreate">
         <Plus class="w-4 h-4" />
@@ -470,7 +470,7 @@ function getLpjBadgeText(status: string | null) {
     </div>
 
     <!-- Error -->
-    <div v-if="errorMsg" class="rounded border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">
+    <div v-if="errorMsg" class="rounded border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/15 px-4 py-2 text-sm text-red-700 dark:text-red-300">
       {{ errorMsg }}
     </div>
 
@@ -478,14 +478,14 @@ function getLpjBadgeText(status: string | null) {
     <div class="space-y-0">
 
       <!-- Toolbar -->
-      <div class="flex flex-wrap items-end gap-3 rounded-t border bg-white px-4 py-3">
+      <div class="flex flex-wrap items-end gap-3 rounded-t border bg-surface px-4 py-3">
         <div class="flex items-end gap-2">
           <div>
-            <label class="mb-1 block text-xs font-medium text-zinc-500">Dari</label>
+            <label class="mb-1 block text-xs font-medium text-muted">Dari</label>
             <DateField v-model="filterDateFrom" />
           </div>
           <div>
-            <label class="mb-1 block text-xs font-medium text-zinc-500">Sampai</label>
+            <label class="mb-1 block text-xs font-medium text-muted">Sampai</label>
             <DateField v-model="filterDateTo" />
           </div>
         </div>
@@ -496,8 +496,8 @@ function getLpjBadgeText(status: string | null) {
       </div>
 
       <!-- Count + Pagination -->
-      <div class="flex items-center justify-between border-x bg-white px-4 py-2">
-        <span class="text-xs text-zinc-500">
+      <div class="flex items-center justify-between border-x bg-surface px-4 py-2">
+        <span class="text-xs text-muted">
           <template v-if="!hasLoaded">Klik Tampilkan untuk memuat data</template>
           <template v-else-if="totalRec === 0">Tidak ada data</template>
           <template v-else>Showing {{ from }}–{{ to }} of <strong>{{ totalRec }}</strong> records</template>
@@ -511,8 +511,8 @@ function getLpjBadgeText(status: string | null) {
 
       <!-- Table -->
       <div class="overflow-x-auto rounded-b border border-surface-200">
-        <table class="w-full text-[11px]">
-          <thead class="text-[10px] uppercase tracking-widest border-b border-surface-200 bg-zinc-50 text-zinc-500">
+        <table class="w-full text-xs">
+          <thead class="text-2xs uppercase tracking-widest border-b border-surface-200 bg-surface-muted text-muted">
             <tr>
               <th class="px-4 py-2 text-left">Tanggal</th>
               <th class="px-4 py-2 text-left">Deskripsi</th>
@@ -525,19 +525,19 @@ function getLpjBadgeText(status: string | null) {
           </thead>
           <tbody>
             <tr v-if="!hasLoaded">
-              <td colspan="7" class="px-4 py-8 text-center text-zinc-400">
+              <td colspan="7" class="px-4 py-8 text-center text-subtle">
                 Pilih filter lalu klik Tampilkan untuk melihat data.
               </td>
             </tr>
             <tr v-else-if="rows.length === 0">
-              <td colspan="7" class="px-4 py-8 text-center text-zinc-400">
+              <td colspan="7" class="px-4 py-8 text-center text-subtle">
                 Tidak ada realisasi dalam periode ini.
               </td>
             </tr>
             <tr
               v-for="row in rows"
               :key="row.realization_id"
-              class="border-b border-surface-200 last:border-0 hover:bg-zinc-50"
+              class="border-b border-surface-200 last:border-0 hover:bg-surface-muted"
             >
               <td class="px-4 py-2">{{ dmy(row.realization_date) }}</td>
               <td class="px-4 py-2 max-w-[200px] truncate" :title="row.realization_description ?? ''">
@@ -548,33 +548,33 @@ function getLpjBadgeText(status: string | null) {
                 {{ formatIdr(row.realization_amount ?? 0) }}
               </td>
               <td class="px-4 py-2 text-center">
-                <span :class="['px-1.5 py-px rounded text-[10px] font-semibold', getStatusBadgeClass(row.status_receivables)]">
+                <span :class="['px-1.5 py-px rounded text-2xs font-semibold', getStatusBadgeClass(row.status_receivables)]">
                   {{ getStatusBadgeText(row.status_receivables) }}
                 </span>
               </td>
               <td class="px-4 py-2 text-center">
-                <span :class="['px-1.5 py-px rounded text-[10px] font-semibold', getLpjBadgeClass(row.status_reclpj)]">
+                <span :class="['px-1.5 py-px rounded text-2xs font-semibold', getLpjBadgeClass(row.status_reclpj)]">
                   {{ getLpjBadgeText(row.status_reclpj) }}
                 </span>
               </td>
               <td class="px-4 py-2 text-center">
                 <div class="flex items-center justify-center gap-1">
                   <button
-                    class="rounded border border-zinc-300 p-1 hover:bg-zinc-100 transition"
+                    class="rounded border border-border-strong p-1 hover:bg-surface-muted transition"
                     title="Lihat"
                     @click="openView(row)"
                   >
-                    <Eye class="w-3 h-3 text-zinc-600" />
+                    <Eye class="w-3 h-3 text-secondary" />
                   </button>
                   <button
-                    class="rounded border border-zinc-300 p-1 hover:bg-zinc-100 transition"
+                    class="rounded border border-border-strong p-1 hover:bg-surface-muted transition"
                     title="Edit"
                     @click="openEdit(row)"
                   >
-                    <Pencil class="w-3 h-3 text-zinc-600" />
+                    <Pencil class="w-3 h-3 text-secondary" />
                   </button>
                   <button
-                    class="rounded border border-red-300 p-1 hover:bg-red-50 transition"
+                    class="rounded border border-red-300 dark:border-red-500/30 p-1 hover:bg-red-50 dark:hover:bg-red-500/15 transition"
                     title="Hapus"
                     @click="openDelete(row)"
                   >
@@ -594,22 +594,22 @@ function getLpjBadgeText(status: string | null) {
       :title="formMode === 'create' ? 'Tambah Realisasi Program Rutin' : formMode === 'edit' ? 'Edit Realisasi Program Rutin' : 'Lihat Realisasi Program Rutin'"
       size="2xl"
     >
-      <div v-if="formLoading && formMode !== 'create'" class="flex items-center justify-center py-12 text-zinc-400">
+      <div v-if="formLoading && formMode !== 'create'" class="flex items-center justify-center py-12 text-subtle">
         Memuat data...
       </div>
       <div v-else class="space-y-6">
         <!-- Header fields -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label class="mb-1 block text-xs font-medium text-zinc-600">Tanggal Realisasi <span class="text-red-500">*</span></label>
+            <label class="mb-1 block text-xs font-medium text-secondary">Tanggal Realisasi <span class="text-red-500">*</span></label>
             <DateField v-model="form.realization_date" :disabled="formMode === 'view'" />
           </div>
           <div>
-            <label class="mb-1 block text-xs font-medium text-zinc-600">Status Piutang <span class="text-red-500">*</span></label>
+            <label class="mb-1 block text-xs font-medium text-secondary">Status Piutang <span class="text-red-500">*</span></label>
             <select
               v-model="form.status_receivables"
               :disabled="formMode === 'view'"
-              class="w-full rounded border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary disabled:bg-zinc-100 disabled:text-zinc-500"
+              class="w-full rounded border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary disabled:bg-surface-muted disabled:text-muted"
             >
               <option value="T">Tidak</option>
               <option value="Y">Ya</option>
@@ -620,40 +620,40 @@ function getLpjBadgeText(status: string | null) {
         <!-- Description & Location -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label class="mb-1 block text-xs font-medium text-zinc-600">Deskripsi <span class="text-red-500">*</span></label>
+            <label class="mb-1 block text-xs font-medium text-secondary">Deskripsi <span class="text-red-500">*</span></label>
             <input
               v-model="form.realization_description"
               :disabled="formMode === 'view'"
-              class="w-full rounded border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary disabled:bg-zinc-100 disabled:text-zinc-500"
+              class="w-full rounded border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary disabled:bg-surface-muted disabled:text-muted"
               placeholder="Deskripsi realisasi..."
             />
           </div>
           <div>
-            <label class="mb-1 block text-xs font-medium text-zinc-600">Lokasi <span class="text-red-500">*</span></label>
+            <label class="mb-1 block text-xs font-medium text-secondary">Lokasi <span class="text-red-500">*</span></label>
             <input
               v-model="form.realization_location"
               :disabled="formMode === 'view'"
-              class="w-full rounded border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary disabled:bg-zinc-100 disabled:text-zinc-500"
+              class="w-full rounded border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary disabled:bg-surface-muted disabled:text-muted"
               placeholder="Lokasi realisasi..."
             />
           </div>
         </div>
 
         <!-- Memo Picker -->
-        <div v-if="formMode !== 'view'" class="rounded border border-dashed border-zinc-300 p-4 space-y-3">
-          <p class="text-xs font-semibold text-zinc-600 uppercase tracking-wide">Pilih Memo <span class="text-red-500">*</span></p>
+        <div v-if="formMode !== 'view'" class="rounded border border-dashed border-border-strong p-4 space-y-3">
+          <p class="text-xs font-semibold text-secondary uppercase tracking-wide">Pilih Memo <span class="text-red-500">*</span></p>
           <div>
-            <label class="mb-1 block text-xs text-zinc-500">Cari Memo</label>
+            <label class="mb-1 block text-xs text-muted">Cari Memo</label>
             <input
               v-model="memoSearch"
-              class="w-full rounded border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary disabled:bg-zinc-100 disabled:text-zinc-500"
+              class="w-full rounded border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary disabled:bg-surface-muted disabled:text-muted"
               placeholder="Nomor / perihal memo..."
             />
           </div>
 
           <!-- Memo Search Results -->
-          <div v-if="memoLookup.length > 0 || memoLoading" class="max-h-40 overflow-y-auto rounded border bg-white text-xs">
-            <div v-if="memoLoading" class="px-3 py-2 text-zinc-400">Mencari...</div>
+          <div v-if="memoLookup.length > 0 || memoLoading" class="max-h-40 overflow-y-auto rounded border bg-surface text-xs">
+            <div v-if="memoLoading" class="px-3 py-2 text-subtle">Mencari...</div>
             <button
               v-for="m in memoLookup.slice(0, 50)"
               :key="m.realization_memo_id"
@@ -662,7 +662,7 @@ function getLpjBadgeText(status: string | null) {
               @click="selectMemo(m)"
             >
               <span class="flex-1 truncate">{{ m.realization_memo_number }} — {{ dmy(m.realization_memo_date) }}</span>
-              <span class="font-mono text-zinc-400">{{ formatIdr(m.realization_memo_amount ?? 0) }}</span>
+              <span class="font-mono text-subtle">{{ formatIdr(m.realization_memo_amount ?? 0) }}</span>
             </button>
           </div>
 
@@ -672,19 +672,19 @@ function getLpjBadgeText(status: string | null) {
         </div>
 
         <!-- Memo Info (view mode) -->
-        <div v-if="formMode === 'view'" class="rounded border bg-zinc-50 px-4 py-3 space-y-1 text-xs">
-          <div><span class="text-zinc-500">Nomor Memo:</span> <strong>{{ form.memo_number }}</strong></div>
-          <div><span class="text-zinc-500">Tanggal Memo:</span> {{ dmy(form.memo_date) }}</div>
+        <div v-if="formMode === 'view'" class="rounded border bg-surface-muted px-4 py-3 space-y-1 text-xs">
+          <div><span class="text-muted">Nomor Memo:</span> <strong>{{ form.memo_number }}</strong></div>
+          <div><span class="text-muted">Tanggal Memo:</span> {{ dmy(form.memo_date) }}</div>
         </div>
 
         <!-- Employee PJ (only if status_receivables === 'Y') -->
         <div v-if="form.status_receivables === 'Y'" class="grid grid-cols-1 gap-4">
           <div>
-            <label class="mb-1 block text-xs font-medium text-zinc-600">Karyawan PJ Piutang <span class="text-red-500">*</span></label>
+            <label class="mb-1 block text-xs font-medium text-secondary">Karyawan PJ Piutang <span class="text-red-500">*</span></label>
             <input
               v-model="form.employee_id"
               :disabled="formMode === 'view'"
-              class="w-full rounded border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary disabled:bg-zinc-100 disabled:text-zinc-500"
+              class="w-full rounded border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary disabled:bg-surface-muted disabled:text-muted"
               placeholder="Nama / ID karyawan..."
             />
           </div>
@@ -692,10 +692,10 @@ function getLpjBadgeText(status: string | null) {
 
         <!-- Detail Realisasi (grid) -->
         <div v-if="form.details.length > 0">
-          <p class="mb-2 text-xs font-semibold text-zinc-600 uppercase tracking-wide">Detail Realisasi ({{ form.details.length }})</p>
+          <p class="mb-2 text-xs font-semibold text-secondary uppercase tracking-wide">Detail Realisasi ({{ form.details.length }})</p>
           <div class="overflow-x-auto rounded border">
             <table class="w-full text-xs">
-              <thead class="bg-zinc-50 border-b text-[10px] uppercase tracking-widest text-zinc-500">
+              <thead class="bg-surface-muted border-b text-2xs uppercase tracking-widest text-muted">
                 <tr>
                   <th class="px-3 py-2 text-left">Program</th>
                   <th class="px-3 py-2 text-left">Mustahiq</th>
@@ -712,8 +712,8 @@ function getLpjBadgeText(status: string | null) {
                   class="border-b last:border-0"
                 >
                   <td class="px-3 py-2">{{ d.program_detail_name || d.product_name }}</td>
-                  <td class="px-3 py-2 text-zinc-500">{{ d.mustahiq_name }}</td>
-                  <td class="px-3 py-2 text-zinc-500">{{ d.account_name || d.account_no || '-' }}</td>
+                  <td class="px-3 py-2 text-muted">{{ d.mustahiq_name }}</td>
+                  <td class="px-3 py-2 text-muted">{{ d.account_name || d.account_no || '-' }}</td>
                   <td class="px-3 py-2 text-right font-mono">{{ formatIdr(d.memo_amount) }}</td>
                   <td class="px-3 py-2 text-right font-mono">
                     <template v-if="formMode === 'view'">
@@ -729,7 +729,7 @@ function getLpjBadgeText(status: string | null) {
                     </template>
                   </td>
                   <td v-if="formMode !== 'view'" class="px-3 py-2 text-center">
-                    <button class="text-red-400 hover:text-red-600 transition" @click="removeDetail(d._key)">
+                    <button class="text-red-400 hover:text-red-600 dark:hover:text-red-400 transition" @click="removeDetail(d._key)">
                       <X class="w-3.5 h-3.5" />
                     </button>
                   </td>
@@ -741,16 +741,16 @@ function getLpjBadgeText(status: string | null) {
           <!-- Totals -->
           <div class="mt-2 space-y-1 text-xs">
             <div class="flex justify-between px-2">
-              <span class="text-zinc-600">Total Memo:</span>
+              <span class="text-secondary">Total Memo:</span>
               <span class="font-mono font-semibold">{{ formatIdr(totalMemoAmount) }}</span>
             </div>
             <div class="flex justify-between px-2 border-t pt-1">
-              <span class="text-zinc-600">Total Realisasi:</span>
+              <span class="text-secondary">Total Realisasi:</span>
               <span class="font-mono font-semibold text-primary">{{ formatIdr(totalRealizationAmount) }}</span>
             </div>
           </div>
         </div>
-        <p v-else class="text-xs text-zinc-400 italic">Belum ada detail. Pilih memo terlebih dahulu.</p>
+        <p v-else class="text-xs text-subtle italic">Belum ada detail. Pilih memo terlebih dahulu.</p>
       </div>
 
       <template #footer>
@@ -765,15 +765,15 @@ function getLpjBadgeText(status: string | null) {
     <Modal v-model:open="showDeleteModal" title="Hapus Realisasi Program Rutin" size="sm">
       <div class="space-y-3 text-sm">
         <p>Anda akan menghapus realisasi berikut:</p>
-        <div class="rounded border bg-zinc-50 px-4 py-3 space-y-1 text-xs">
-          <div><span class="text-zinc-500">Tanggal:</span> <strong>{{ dmy(deleteTarget?.realization_date) }}</strong></div>
-          <div><span class="text-zinc-500">Nomor Memo:</span> <strong>{{ deleteTarget?.memo_number }}</strong></div>
-          <div><span class="text-zinc-500">Deskripsi:</span> {{ deleteTarget?.realization_description }}</div>
-          <div><span class="text-zinc-500">Lokasi:</span> {{ deleteTarget?.realization_location }}</div>
-          <div><span class="text-zinc-500">Total Realisasi:</span> <strong class="font-mono">{{ formatIdr(deleteTarget?.realization_amount ?? 0) }}</strong></div>
-          <div><span class="text-zinc-500">Status Piutang:</span> {{ deleteTarget?.status_receivables === 'Y' ? 'Piutang' : 'Non Piutang' }}</div>
+        <div class="rounded border bg-surface-muted px-4 py-3 space-y-1 text-xs">
+          <div><span class="text-muted">Tanggal:</span> <strong>{{ dmy(deleteTarget?.realization_date) }}</strong></div>
+          <div><span class="text-muted">Nomor Memo:</span> <strong>{{ deleteTarget?.memo_number }}</strong></div>
+          <div><span class="text-muted">Deskripsi:</span> {{ deleteTarget?.realization_description }}</div>
+          <div><span class="text-muted">Lokasi:</span> {{ deleteTarget?.realization_location }}</div>
+          <div><span class="text-muted">Total Realisasi:</span> <strong class="font-mono">{{ formatIdr(deleteTarget?.realization_amount ?? 0) }}</strong></div>
+          <div><span class="text-muted">Status Piutang:</span> {{ deleteTarget?.status_receivables === 'Y' ? 'Piutang' : 'Non Piutang' }}</div>
         </div>
-        <p class="text-red-600 text-xs">Tindakan ini tidak dapat dibatalkan. Semua detail realisasi akan ikut terhapus.</p>
+        <p class="text-red-600 dark:text-red-400 text-xs">Tindakan ini tidak dapat dibatalkan. Semua detail realisasi akan ikut terhapus.</p>
       </div>
       <template #footer>
         <Button variant="outline" @click="showDeleteModal = false">Batal</Button>

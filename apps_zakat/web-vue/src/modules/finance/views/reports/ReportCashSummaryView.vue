@@ -188,7 +188,7 @@ onMounted(async () => {
             <template #body="{ data: r }">
               <span v-if="r._isSubtotal" class="font-semibold">{{ r._label }}</span>
               <span v-else>
-                <span class="font-mono text-[11px] text-muted">{{ r.account_no }}</span>
+                <span class="font-mono text-xs text-muted">{{ r.account_no }}</span>
                 <span class="ml-1">{{ r.account_name }}</span>
               </span>
             </template>

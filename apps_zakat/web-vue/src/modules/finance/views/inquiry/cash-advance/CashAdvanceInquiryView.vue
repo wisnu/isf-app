@@ -205,11 +205,11 @@ onMounted(() => loadAccounts())
         </div>
         <div class="rounded-xl border border-border bg-surface p-4">
           <div class="text-xs text-muted mb-1">Total Debet</div>
-          <div class="text-lg font-semibold tabular-nums text-blue-600">{{ fmt(result.total_debet) }}</div>
+          <div class="text-lg font-semibold tabular-nums text-blue-600 dark:text-blue-400">{{ fmt(result.total_debet) }}</div>
         </div>
         <div class="rounded-xl border border-border bg-surface p-4">
           <div class="text-xs text-muted mb-1">Total Kredit</div>
-          <div class="text-lg font-semibold tabular-nums text-orange-600">{{ fmt(result.total_kredit) }}</div>
+          <div class="text-lg font-semibold tabular-nums text-orange-600 dark:text-orange-400">{{ fmt(result.total_kredit) }}</div>
         </div>
         <div class="rounded-xl border border-border bg-surface p-4">
           <div class="text-xs text-muted mb-1">Saldo Akhir</div>
@@ -244,30 +244,30 @@ onMounted(() => loadAccounts())
           striped-rows
           class="w-full"
         >
-          <Column field="actual_date" header="Tanggal" style="min-width:9rem">
+          <Column class="min-w-[9rem]" field="actual_date" header="Tanggal">
             <template #body="{ data }">{{ dmy(data.actual_date) }}</template>
           </Column>
-          <Column field="transaction_code" header="Kode" style="min-width:7rem" />
-          <Column field="transaction_no" header="No. Transaksi" style="min-width:11rem" />
-          <Column field="debet" header="Debet" style="min-width:10rem;text-align:right">
+          <Column class="min-w-[7rem]" field="transaction_code" header="Kode" />
+          <Column class="min-w-[11rem]" field="transaction_no" header="No. Transaksi" />
+          <Column class="min-w-[10rem] text-right" field="debet" header="Debet">
             <template #body="{ data }">
-              <span v-if="data.debet" class="text-blue-600 tabular-nums">{{ fmt(data.debet) }}</span>
+              <span v-if="data.debet" class="text-blue-600 dark:text-blue-400 tabular-nums">{{ fmt(data.debet) }}</span>
             </template>
           </Column>
-          <Column field="kredit" header="Kredit" style="min-width:10rem;text-align:right">
+          <Column class="min-w-[10rem] text-right" field="kredit" header="Kredit">
             <template #body="{ data }">
-              <span v-if="data.kredit" class="text-orange-600 tabular-nums">{{ fmt(data.kredit) }}</span>
+              <span v-if="data.kredit" class="text-orange-600 dark:text-orange-400 tabular-nums">{{ fmt(data.kredit) }}</span>
             </template>
           </Column>
-          <Column field="running_balance" header="Saldo" style="min-width:10rem;text-align:right">
+          <Column class="min-w-[10rem] text-right" field="running_balance" header="Saldo">
             <template #body="{ data }">
               <span class="font-medium tabular-nums">{{ fmt(data.running_balance) }}</span>
             </template>
           </Column>
-          <Column field="description" header="Keterangan" style="min-width:14rem" />
-          <Column field="reference_no" header="Ref" style="min-width:9rem" />
-          <Column field="inputer" header="Inputer" style="min-width:8rem" />
-          <Column field="auth_status" header="Status" style="min-width:10rem" />
+          <Column class="min-w-[14rem]" field="description" header="Keterangan" />
+          <Column class="min-w-[9rem]" field="reference_no" header="Ref" />
+          <Column class="min-w-[8rem]" field="inputer" header="Inputer" />
+          <Column class="min-w-[10rem]" field="auth_status" header="Status" />
         </DataTable>
 
         <div v-if="result.rows.length === 0" class="p-8 text-center text-muted">

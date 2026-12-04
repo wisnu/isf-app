@@ -121,7 +121,7 @@ async function doRepost() {
       <button class="text-muted hover:text-foreground" @click="router.back()">
         <ArrowLeft class="h-4 w-4" />
       </button>
-      <h1 class="text-lg font-semibold">Detail Transaksi #{{ txId }}</h1>
+      <h1 class="text-2xl font-bold tracking-tight">Detail Transaksi #{{ txId }}</h1>
     </div>
 
     <div v-if="loading" class="text-sm text-muted">Memuat...</div>
@@ -143,15 +143,15 @@ async function doRepost() {
         <div><span class="text-muted">Cabang:</span> {{ detail.branch_code ?? '—' }}</div>
         <div>
           <span class="text-muted">Auth Status:</span>
-          <span :class="['ml-1 rounded px-1 py-0.5 text-[9px] font-medium uppercase',
-            detail.auth_status === 'T' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800']">
+          <span :class="['ml-1 rounded px-1 py-0.5 text-2xs font-medium uppercase',
+            detail.auth_status === 'T' ? 'bg-green-100 dark:bg-green-500/20 text-green-800 dark:text-green-300' : 'bg-yellow-100 dark:bg-yellow-500/20 text-yellow-800 dark:text-yellow-300']">
             {{ detail.auth_status === 'T' ? 'Terotorisasi' : 'Pending' }}
           </span>
         </div>
         <div>
           <span class="text-muted">Posted:</span>
-          <span :class="['ml-1 rounded px-1 py-0.5 text-[9px] font-medium',
-            detail.is_posted === 'T' ? 'bg-blue-100 text-blue-800' : 'bg-gray-100 text-gray-600']">
+          <span :class="['ml-1 rounded px-1 py-0.5 text-2xs font-medium',
+            detail.is_posted === 'T' ? 'bg-blue-100 dark:bg-blue-500/20 text-blue-800 dark:text-blue-300' : 'bg-surface-muted text-secondary']">
             {{ detail.is_posted === 'T' ? 'Posted' : 'Belum' }}
           </span>
         </div>
@@ -172,7 +172,7 @@ async function doRepost() {
         <Button
           v-if="canDelete"
           variant="outline"
-          class="text-red-600 hover:bg-red-50 border-red-200"
+          class="text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/15 border-red-200 dark:border-red-500/30"
           @click="showDeleteConfirm = true"
         >
           <Trash2 class="mr-1 h-3.5 w-3.5" /> Hapus Transaksi
@@ -188,7 +188,7 @@ async function doRepost() {
           Jurnal Items {{ detail.journal_items.length === 0 ? '— belum ada jurnal' : '' }}
         </div>
         <table v-if="detail.journal_items.length" class="w-full text-xs">
-          <thead class="text-xs font-semibold text-zinc-600 dark:text-zinc-400 bg-zinc-50 dark:bg-zinc-800/50 border-b border-border">
+          <thead class="text-xs font-semibold text-secondary dark:text-muted bg-surface-muted dark:bg-surface-muted/50 border-b border-border">
             <tr>
               <th class="px-2 py-1.5 text-left font-semibold">No</th>
               <th class="px-2 py-1.5 text-left font-semibold">Kode Akun</th>
@@ -221,7 +221,7 @@ async function doRepost() {
 
     <!-- Repost confirm dialog -->
     <div v-if="showRepostConfirm" class="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-      <div class="mx-4 w-full max-w-sm rounded-xl bg-white p-6 shadow-xl">
+      <div class="mx-4 w-full max-w-sm rounded-xl bg-surface p-6 shadow-xl">
         <h2 class="mb-2 font-semibold">Konfirmasi Re-post Jurnal</h2>
         <p class="mb-4 text-sm text-muted">Jurnal baru akan dibuat untuk transaksi ini. Lanjutkan?</p>
         <Alert v-if="repostError" variant="destructive" :message="repostError" class="mb-3" />
@@ -236,7 +236,7 @@ async function doRepost() {
 
     <!-- Delete confirm dialog -->
     <div v-if="showDeleteConfirm" class="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-      <div class="mx-4 w-full max-w-sm rounded-xl bg-white p-6 shadow-xl">
+      <div class="mx-4 w-full max-w-sm rounded-xl bg-surface p-6 shadow-xl">
         <h2 class="mb-2 font-semibold">Konfirmasi Hapus Transaksi</h2>
         <p class="mb-4 text-sm text-muted">
           Transaksi akan dihapus. Jika sudah terotorisasi, akan masuk antrean approval supervisor.

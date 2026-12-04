@@ -355,13 +355,13 @@ onUnmounted(() => {
     <!-- Back button -->
     <div class="flex items-center gap-2">
       <button
-        class="flex items-center gap-1 rounded px-2 py-1 text-xs text-slate-500 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-zinc-800"
+        class="flex items-center gap-1 rounded px-2 py-1 text-xs text-muted hover:bg-surface-muted hover:text-foreground"
         @click="router.push({ name: 'finance-transactions-fund-collection' })"
       >
         <ArrowLeft class="h-3.5 w-3.5" />
         Kembali
       </button>
-      <span class="text-xs text-slate-400">
+      <span class="text-xs text-subtle">
         {{ isEditMode ? 'Edit Draft Penghimpunan Dana' : 'Input Penghimpunan Dana' }}
       </span>
     </div>
@@ -375,7 +375,7 @@ onUnmounted(() => {
       <div class="flex w-full shrink-0 flex-col gap-3 xl:w-[420px] xl:sticky xl:top-[64px]">
 
         <!-- Informasi Transaksi -->
-        <section class="rounded-lg border border-slate-200 bg-white dark:bg-zinc-900 overflow-hidden">
+        <section class="rounded-lg border border-border bg-surface overflow-hidden">
           <div class="flex items-center justify-between bg-slate-800 px-4 py-2">
             <h2 class="font-bold text-xs tracking-widest text-white uppercase">Informasi Transaksi</h2>
             <span class="bg-slate-600 text-white text-xs px-2 py-0.5 rounded">DRAFT</span>
@@ -383,35 +383,35 @@ onUnmounted(() => {
           <div class="p-4 space-y-3">
             <div class="grid grid-cols-2 gap-3">
               <div>
-                <label class="mb-1 block text-xs font-semibold text-slate-500 uppercase tracking-wide">
+                <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
                   Tanggal <span class="text-red-500">*</span>
                 </label>
                 <DateField v-model="actualDate" />
               </div>
               <div>
-                <label class="mb-1 block text-xs font-semibold text-slate-500 uppercase tracking-wide">No. Referensi</label>
+                <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">No. Referensi</label>
                 <input
                   v-model="referenceNo"
                   placeholder="Opsional"
-                  class="w-full rounded border border-slate-200 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
               <div class="col-span-2">
-                <label class="mb-1 block text-xs font-semibold text-slate-500 uppercase tracking-wide">
+                <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
                   Keterangan <span class="text-red-500">*</span>
                 </label>
                 <textarea
                   v-model="description"
                   rows="3"
                   placeholder="Keterangan transaksi"
-                  class="w-full rounded border border-slate-200 px-3 py-1.5 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 resize-y min-h-[72px]"
+                  class="w-full rounded border border-border px-3 py-1.5 text-sm text-foreground placeholder:text-subtle focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 resize-y min-h-[72px]"
                 />
               </div>
               <div class="col-span-2">
-                <label class="mb-1 block text-xs font-semibold text-slate-500 uppercase tracking-wide">Disetor Oleh</label>
+                <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Disetor Oleh</label>
                 <input
                   v-model="paidTo"
-                  class="w-full rounded border border-slate-200 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
             </div>
@@ -419,14 +419,14 @@ onUnmounted(() => {
         </section>
 
         <!-- Info Donatur -->
-        <section class="rounded-lg border border-slate-200 bg-white dark:bg-zinc-900 overflow-hidden">
+        <section class="rounded-lg border border-border bg-surface overflow-hidden">
           <div class="flex items-center justify-between bg-slate-700 px-4 py-2">
             <h2 class="font-bold text-xs tracking-widest text-white uppercase">Info Donatur</h2>
-            <span class="text-xs text-slate-300 normal-case lowercase">opsional</span>
+            <span class="text-xs text-subtle normal-case lowercase">opsional</span>
           </div>
           <div class="p-4 space-y-3">
             <div>
-              <label class="mb-1 block text-xs font-semibold text-slate-500 uppercase tracking-wide">Cari Donatur</label>
+              <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Cari Donatur</label>
               <SearchSelect
                 v-model="donorSelectedValue"
                 :options="donorSearchOptions"
@@ -438,19 +438,19 @@ onUnmounted(() => {
             </div>
             <div v-if="!donorSelectedValue" class="grid grid-cols-2 gap-3">
               <div>
-                <label class="mb-1 block text-xs font-semibold text-slate-500 uppercase tracking-wide">No. Donatur</label>
+                <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">No. Donatur</label>
                 <input
                   v-model="donorNo"
                   placeholder="Manual"
-                  class="w-full rounded border border-slate-200 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
               <div>
-                <label class="mb-1 block text-xs font-semibold text-slate-500 uppercase tracking-wide">Nama Donatur</label>
+                <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Nama Donatur</label>
                 <input
                   v-model="donorName"
                   placeholder="Manual"
-                  class="w-full rounded border border-slate-200 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
             </div>
@@ -458,7 +458,7 @@ onUnmounted(() => {
         </section>
 
         <!-- Jenis Pembayaran -->
-        <section class="rounded-lg border border-slate-200 bg-white dark:bg-zinc-900 overflow-hidden">
+        <section class="rounded-lg border border-border bg-surface overflow-hidden">
           <div class="flex items-center justify-between bg-slate-700 px-4 py-2">
             <h2 class="font-bold text-xs tracking-widest text-white uppercase">Jenis Pembayaran</h2>
           </div>
@@ -472,29 +472,29 @@ onUnmounted(() => {
                   'flex-1 rounded border py-1.5 text-xs font-medium transition',
                   paymentType === tab.v
                     ? 'border-indigo-500 bg-indigo-600 text-white'
-                    : 'border-slate-200 hover:bg-slate-50 dark:border-zinc-700 dark:hover:bg-zinc-800',
+                    : 'border-border hover:bg-surface-muted',
                 ]"
                 @click="onPaymentTypeChange(tab.v)"
               >{{ tab.label }}</button>
             </div>
 
             <!-- Kas Cabang -->
-            <div v-if="paymentType === 'C'" class="rounded border border-dashed border-slate-200 p-3 text-xs text-slate-500">
+            <div v-if="paymentType === 'C'" class="rounded border border-dashed border-border p-3 text-xs text-muted">
               Kas cabang dipilih otomatis berdasarkan cabang pengguna.
             </div>
             <!-- Aset / GL -->
             <div v-else-if="paymentType === 'A'">
-              <label class="mb-1 block text-xs font-semibold text-slate-500 uppercase tracking-wide">Kode Aset <span class="text-red-500">*</span></label>
+              <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Kode Aset <span class="text-red-500">*</span></label>
               <input
                 :value="paymentAccountNo ?? ''"
                 placeholder="Kode akun GL aset"
-                class="w-full rounded border border-slate-200 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 @input="paymentAccountNo = ($event.target as HTMLInputElement).value"
               />
             </div>
             <!-- Rekening Bank / Kas Kecil -->
             <div v-else>
-              <label class="mb-1 block text-xs font-semibold text-slate-500 uppercase tracking-wide">
+              <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
                 {{ paymentType === 'B' ? 'Rekening Bank' : 'Rekening Kas Kecil' }}
                 <span class="text-red-500">*</span>
               </label>
@@ -508,28 +508,28 @@ onUnmounted(() => {
 
             <!-- Cabang Produk -->
             <div>
-              <label class="mb-1 block text-xs font-semibold text-slate-500 uppercase tracking-wide">Cabang Produk</label>
+              <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Cabang Produk</label>
               <input
                 v-model="productBranchCode"
-                class="w-full rounded border border-slate-200 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
           </div>
         </section>
 
         <!-- Limit info -->
-        <div v-if="!isEditMode && items.length > 0" class="rounded-lg border border-slate-200 px-4 py-3 text-sm space-y-1">
+        <div v-if="!isEditMode && items.length > 0" class="rounded-lg border border-border px-4 py-3 text-sm space-y-1">
           <div class="flex justify-between font-medium">
-            <span class="text-slate-500">Total transaksi</span>
+            <span class="text-muted">Total transaksi</span>
             <span>{{ fmtRp(totalAmount) }}</span>
           </div>
           <template v-if="!limitLoading">
-            <div v-if="hasLimit" class="flex justify-between text-xs text-slate-400">
+            <div v-if="hasLimit" class="flex justify-between text-xs text-subtle">
               <span>Limit Anda</span>
               <span>{{ fmtRp(nilaiLimit) }}</span>
             </div>
             <div :class="['flex items-center gap-1.5 text-xs font-medium mt-1',
-                          willBypass ? 'text-emerald-600' : 'text-amber-600']">
+                          willBypass ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400']">
               <span>{{ willBypass ? '✓' : 'ⓘ' }}</span>
               <span>{{
                 willBypass
@@ -545,7 +545,7 @@ onUnmounted(() => {
         <!-- Action buttons (kiri bawah) -->
         <div class="flex gap-2">
           <button
-            class="flex-1 border-2 border-slate-300 text-slate-600 font-semibold hover:bg-slate-50 px-4 py-2 rounded text-sm"
+            class="flex-1 border-2 border-border-strong text-secondary font-semibold hover:bg-surface-muted px-4 py-2 rounded text-sm"
             :disabled="loading"
             @click="router.push({ name: 'finance-transactions-fund-collection' })"
           >Batal</button>
@@ -559,7 +559,7 @@ onUnmounted(() => {
 
       <!-- ── RIGHT PANEL: Detail Produk Dana (scrollable) ───────────────── -->
       <div class="min-w-0 flex-1">
-        <section class="rounded-lg border border-slate-200 bg-white dark:bg-zinc-900 overflow-hidden">
+        <section class="rounded-lg border border-border bg-surface overflow-hidden">
           <!-- Header detail -->
           <div class="flex items-center justify-between bg-slate-800 px-4 py-2">
             <h2 class="font-bold text-xs tracking-widest text-white uppercase">Detail Produk Dana</h2>
@@ -567,9 +567,9 @@ onUnmounted(() => {
           </div>
 
           <!-- Toolbar -->
-          <div class="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-3 py-2 dark:bg-zinc-800/50">
-            <p class="text-xs text-slate-500">Total:
-              <span class="font-semibold text-slate-700 dark:text-zinc-200">Rp {{ fmt(totalAmount) }}</span>
+          <div class="flex items-center justify-between border-b border-border bg-surface-muted px-3 py-2 dark:bg-surface-muted/50">
+            <p class="text-xs text-muted">Total:
+              <span class="font-semibold text-foreground">Rp {{ fmt(totalAmount) }}</span>
             </p>
             <Button variant="outline" size="sm" @click="addItem">+ Tambah Item</Button>
           </div>
@@ -577,17 +577,17 @@ onUnmounted(() => {
           <!-- Empty state — klikable -->
           <button
             v-if="items.length === 0"
-            class="w-full py-16 text-center text-sm text-slate-400 hover:text-indigo-600 hover:bg-slate-50/60 dark:hover:bg-zinc-800/40 transition rounded"
+            class="w-full py-16 text-center text-sm text-subtle hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-surface-muted/60 dark:hover:bg-surface-muted/40 transition rounded"
             @click="addItem"
           >
             <span>Klik "+ Tambah Item" untuk menambah produk penghimpunan.</span>
-            <kbd class="ml-2 rounded border border-slate-200 bg-slate-100 px-1.5 py-0.5 text-xs text-slate-500 dark:border-zinc-700 dark:bg-zinc-800">Alt+N</kbd>
+            <kbd class="ml-2 rounded border border-border bg-surface-muted px-1.5 py-0.5 text-xs text-muted">Alt+N</kbd>
           </button>
 
           <!-- Items table -->
-          <div v-if="items.length > 0" class="divide-y divide-slate-100">
+          <div v-if="items.length > 0" class="divide-y divide-border">
             <!-- Table header -->
-            <div class="grid grid-cols-[2fr_1fr_2fr_auto] gap-3 border-b border-slate-200 bg-slate-50 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:bg-zinc-800">
+            <div class="grid grid-cols-[2fr_1fr_2fr_auto] gap-3 border-b border-border bg-surface-muted px-4 py-2 text-xs font-semibold uppercase tracking-wide text-muted">
               <span>Produk <span class="text-red-500">*</span></span>
               <span>Jumlah (Rp) <span class="text-red-500">*</span></span>
               <span>Keterangan</span>
@@ -598,7 +598,7 @@ onUnmounted(() => {
             <div
               v-for="item in items"
               :key="item._id"
-              class="grid grid-cols-[2fr_1fr_2fr_auto] gap-3 px-4 py-3 items-start hover:bg-indigo-50/40 dark:hover:bg-zinc-800/30"
+              class="grid grid-cols-[2fr_1fr_2fr_auto] gap-3 px-4 py-3 items-start hover:bg-indigo-50/40 dark:hover:bg-surface-muted/30"
             >
               <!-- Produk -->
               <div>
@@ -623,14 +623,14 @@ onUnmounted(() => {
                 <input
                   v-model="item.description"
                   placeholder="Opsional"
-                  class="w-full rounded border border-slate-200 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
 
               <!-- Hapus -->
               <div class="flex h-9 items-center">
                 <button
-                  class="rounded p-1.5 text-red-500 hover:bg-red-50 hover:text-red-700"
+                  class="rounded p-1.5 text-red-500 hover:bg-red-50 dark:hover:bg-red-500/15 hover:text-red-700 dark:hover:text-red-300"
                   title="Hapus"
                   @click="removeItem(item._id)"
                 >
@@ -643,17 +643,17 @@ onUnmounted(() => {
           <!-- Hint klikable: selalu tampil saat ada items -->
           <button
             v-if="items.length > 0"
-            class="flex w-full items-center gap-2 border-t border-slate-200 px-4 py-2.5 text-left text-xs italic text-slate-400 hover:text-indigo-600 hover:bg-slate-50/60 dark:text-zinc-500 dark:hover:bg-zinc-800/40 transition"
+            class="flex w-full items-center gap-2 border-t border-border px-4 py-2.5 text-left text-xs italic text-subtle hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-surface-muted/60 dark:hover:bg-surface-muted/40 transition"
             @click="addItem"
           >
             <span>Klik "+ Tambah Item" untuk menambah produk penghimpunan.</span>
-            <kbd class="rounded border border-slate-200 bg-slate-100 px-1.5 py-0.5 not-italic text-slate-500 dark:border-zinc-700 dark:bg-zinc-800">Alt+N</kbd>
+            <kbd class="rounded border border-border bg-surface-muted px-1.5 py-0.5 not-italic text-muted">Alt+N</kbd>
           </button>
 
           <!-- Footer total -->
-          <div v-if="items.length > 0" class="flex items-center justify-end gap-3 border-t border-slate-200 bg-slate-50 px-4 py-3 dark:bg-zinc-800">
-            <span class="text-sm text-slate-500">Total Penghimpunan:</span>
-            <span class="text-xl font-bold text-slate-800 dark:text-zinc-100">Rp {{ fmt(totalAmount) }}</span>
+          <div v-if="items.length > 0" class="flex items-center justify-end gap-3 border-t border-border bg-surface-muted px-4 py-3">
+            <span class="text-sm text-muted">Total Penghimpunan:</span>
+            <span class="text-xl font-bold text-foreground">Rp {{ fmt(totalAmount) }}</span>
           </div>
         </section>
       </div>

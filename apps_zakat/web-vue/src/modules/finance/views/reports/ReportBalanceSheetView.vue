@@ -188,7 +188,7 @@ onMounted(async () => {
     <div v-else-if="data" class="space-y-3">
       <div class="rounded-xl border bg-surface p-3 flex flex-wrap items-center gap-x-6 gap-y-1 text-sm"
            :class="data.status_balance === 'BALANCE' ? 'border-emerald-500/40' : 'border-red-500/40'">
-        <span class="font-semibold" :class="data.status_balance === 'BALANCE' ? 'text-emerald-600' : 'text-red-600'">
+        <span class="font-semibold" :class="data.status_balance === 'BALANCE' ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'">
           {{ data.status_balance }}
         </span>
         <span class="text-muted">Selisih Aktiva − Pasiva: <span class="tabular-nums font-medium text-foreground">{{ fmt(data.selisih) }}</span></span>
@@ -197,7 +197,7 @@ onMounted(async () => {
 
       <!-- Tabel AKTIVA -->
       <div>
-        <div class="px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-muted bg-background/50 border border-border rounded-t-xl border-b-0">AKTIVA</div>
+        <div class="px-3 py-1.5 text-2xs font-bold uppercase tracking-widest text-muted bg-background/50 border border-border rounded-t-xl border-b-0">AKTIVA</div>
         <AppDataTable :value="aktivaRows" :loading="loading">
           <template #empty>Tidak ada data untuk filter ini.</template>
           <Column :pt="{ headerCell: { class: 'text-left px-3 py-1 font-semibold min-w-[26rem]' } }">
@@ -208,7 +208,7 @@ onMounted(async () => {
                     :class="r.__isFinal ? 'font-bold' : ''">{{ r.__label }}</span>
               <span v-else :style="{ paddingLeft: `${0.75 + (r as NeracaRow).account_level * 1.25}rem` }" class="block"
                     :class="(r as NeracaRow).account_level === 0 ? 'font-semibold' : ''">
-                <span class="font-mono text-[10px] text-muted">{{ (r as NeracaRow).account_code }}</span>
+                <span class="font-mono text-2xs text-muted">{{ (r as NeracaRow).account_code }}</span>
                 <span class="ml-1">{{ (r as NeracaRow).account_name }}</span>
               </span>
             </template>
@@ -237,7 +237,7 @@ onMounted(async () => {
 
       <!-- Tabel PASIVA -->
       <div>
-        <div class="px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-muted bg-background/50 border border-border rounded-t-xl border-b-0">PASIVA</div>
+        <div class="px-3 py-1.5 text-2xs font-bold uppercase tracking-widest text-muted bg-background/50 border border-border rounded-t-xl border-b-0">PASIVA</div>
         <AppDataTable :value="pasivaRows" :loading="false">
           <template #empty>Tidak ada data untuk filter ini.</template>
           <Column :pt="{ headerCell: { class: 'text-left px-3 py-1 font-semibold min-w-[26rem]' } }">
@@ -247,7 +247,7 @@ onMounted(async () => {
                     class="block px-3 py-1 font-bold text-primary">{{ r.__label }}</span>
               <span v-else :style="{ paddingLeft: `${0.75 + (r as NeracaRow).account_level * 1.25}rem` }" class="block"
                     :class="(r as NeracaRow).account_level === 0 ? 'font-semibold' : ''">
-                <span class="font-mono text-[10px] text-muted">{{ (r as NeracaRow).account_code }}</span>
+                <span class="font-mono text-2xs text-muted">{{ (r as NeracaRow).account_code }}</span>
                 <span class="ml-1">{{ (r as NeracaRow).account_name }}</span>
               </span>
             </template>
