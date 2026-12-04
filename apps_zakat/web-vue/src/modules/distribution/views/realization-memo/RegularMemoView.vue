@@ -8,6 +8,7 @@ import Button from '@/shared/components/Button.vue'
 import DateField from '@/shared/components/DateField.vue'
 import Modal from '@/shared/components/Modal.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
+import Input from '@/shared/components/Input.vue'
 import { api, ApiError } from '@/shared/api/client'
 import { useToast } from '@/shared/composables/useToast'
 import { dmy } from '@/shared/utils/date'
@@ -370,10 +371,10 @@ const filteredLookup = computed(() => {
         </div>
         <div>
           <label class="mb-1 block text-xs font-medium text-muted">Cari</label>
-          <input
+          <Input size="sm"
             v-model="filterSearch"
             placeholder="Nomor / perihal / dari..."
-            class="h-9 rounded border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+           
             @keyup.enter="() => { page = 1; load() }"
           />
         </div>
@@ -475,9 +476,9 @@ const filteredLookup = computed(() => {
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label class="mb-1 block text-xs font-medium text-secondary">Nomor Memo <span class="text-red-500">*</span></label>
-            <input
+            <Input class="w-full"
               v-model="form.memo_number"
-              class="w-full rounded border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+             
               placeholder="contoh: MAI.DPNY/00001/2026"
             />
           </div>
@@ -487,25 +488,25 @@ const filteredLookup = computed(() => {
           </div>
           <div class="md:col-span-2">
             <label class="mb-1 block text-xs font-medium text-secondary">Perihal <span class="text-red-500">*</span></label>
-            <input
+            <Input class="w-full"
               v-model="form.memo_subject"
-              class="w-full rounded border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+             
               placeholder="Perihal memo..."
             />
           </div>
           <div>
             <label class="mb-1 block text-xs font-medium text-secondary">Dari <span class="text-red-500">*</span></label>
-            <input
+            <Input class="w-full"
               v-model="form.memo_from"
-              class="w-full rounded border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+             
               placeholder="Pengirim memo"
             />
           </div>
           <div>
             <label class="mb-1 block text-xs font-medium text-secondary">Kepada <span class="text-red-500">*</span></label>
-            <input
+            <Input class="w-full"
               v-model="form.memo_to"
-              class="w-full rounded border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+             
               placeholder="Penerima memo"
             />
           </div>
@@ -523,19 +524,19 @@ const filteredLookup = computed(() => {
           <div class="flex flex-wrap gap-2 items-end">
             <div class="flex-1 min-w-[200px]">
               <label class="mb-1 block text-xs text-muted">Cari Program Rutin</label>
-              <input
+              <Input class="w-full"
                 v-model="programSearch"
-                class="w-full rounded border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+               
                 placeholder="Nama program / mustahiq..."
               />
             </div>
             <div class="w-32">
               <label class="mb-1 block text-xs text-muted">Nominal</label>
-              <input
+              <Input class="w-full"
                 v-model.number="addAmount"
                 type="number"
                 min="0"
-                class="w-full rounded border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+               
               />
             </div>
             <Button
@@ -591,11 +592,11 @@ const filteredLookup = computed(() => {
                   <td class="px-3 py-2">{{ d.product_name }}</td>
                   <td class="px-3 py-2 text-muted">{{ d.mustahiq_name }}</td>
                   <td class="px-3 py-2 text-right">
-                    <input
+                    <Input class="w-28 text-right"
                       v-model.number="d.amount"
                       type="number"
                       min="0"
-                      class="w-28 rounded border px-2 py-1 text-right text-xs focus:outline-none focus:ring-1 focus:ring-primary"
+                     
                     />
                   </td>
                   <td class="px-3 py-2 text-center">

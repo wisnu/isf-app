@@ -6,6 +6,7 @@ import Button from '@/shared/components/Button.vue'
 import DateField from '@/shared/components/DateField.vue'
 import Modal from '@/shared/components/Modal.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
+import Input from '@/shared/components/Input.vue'
 import { api, ApiError } from '@/shared/api/client'
 import { useToast } from '@/shared/composables/useToast'
 import { dmy } from '@/shared/utils/date'
@@ -341,10 +342,10 @@ async function confirmDelete() {
         </div>
         <div>
           <label class="mb-1 block text-xs font-medium text-muted">Cari</label>
-          <input
+          <Input size="sm"
             v-model="filterSearch"
             placeholder="Nomor / perihal / dari..."
-            class="h-9 rounded border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+           
             @keyup.enter="() => { page = 1; load() }"
           />
         </div>
@@ -429,7 +430,7 @@ async function confirmDelete() {
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label class="mb-1 block text-xs font-medium text-secondary">Nomor Memo <span class="text-red-500">*</span></label>
-            <input v-model="form.memo_number" class="w-full rounded border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary" placeholder="contoh: MAI.DPNY/00001/2026" />
+            <Input class="w-full" v-model="form.memo_number" placeholder="contoh: MAI.DPNY/00001/2026" />
           </div>
           <div>
             <label class="mb-1 block text-xs font-medium text-secondary">Tanggal Memo <span class="text-red-500">*</span></label>
@@ -437,15 +438,15 @@ async function confirmDelete() {
           </div>
           <div class="md:col-span-2">
             <label class="mb-1 block text-xs font-medium text-secondary">Perihal <span class="text-red-500">*</span></label>
-            <input v-model="form.memo_subject" class="w-full rounded border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary" placeholder="Perihal memo..." />
+            <Input class="w-full" v-model="form.memo_subject" placeholder="Perihal memo..." />
           </div>
           <div>
             <label class="mb-1 block text-xs font-medium text-secondary">Dari <span class="text-red-500">*</span></label>
-            <input v-model="form.memo_from" class="w-full rounded border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary" placeholder="Pengirim memo" />
+            <Input class="w-full" v-model="form.memo_from" placeholder="Pengirim memo" />
           </div>
           <div>
             <label class="mb-1 block text-xs font-medium text-secondary">Kepada <span class="text-red-500">*</span></label>
-            <input v-model="form.memo_to" class="w-full rounded border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary" placeholder="Penerima memo" />
+            <Input class="w-full" v-model="form.memo_to" placeholder="Penerima memo" />
           </div>
         </div>
 
@@ -460,11 +461,11 @@ async function confirmDelete() {
           <div class="flex flex-wrap gap-2 items-end">
             <div class="flex-1 min-w-[200px]">
               <label class="mb-1 block text-xs text-muted">Cari Program Non Rutin</label>
-              <input v-model="programSearch" class="w-full rounded border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary" placeholder="Nama program / mustahiq..." />
+              <Input class="w-full" v-model="programSearch" placeholder="Nama program / mustahiq..." />
             </div>
             <div class="w-32">
               <label class="mb-1 block text-xs text-muted">Nominal</label>
-              <input v-model.number="addAmount" type="number" min="0" class="w-full rounded border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary" />
+              <Input class="w-full" v-model.number="addAmount" type="number" min="0" />
             </div>
             <Button size="sm" variant="outline" class="gap-1 h-9 text-xs" :disabled="!selectedProgram" @click="addProgramToDetail">
               <Plus class="w-3 h-3" />
@@ -506,7 +507,7 @@ async function confirmDelete() {
                   <td class="px-3 py-2">{{ d.product_name }}</td>
                   <td class="px-3 py-2 text-muted">{{ d.mustahiq_name }}</td>
                   <td class="px-3 py-2 text-right">
-                    <input v-model.number="d.amount" type="number" min="0" class="w-28 rounded border px-2 py-1 text-right text-xs focus:outline-none focus:ring-1 focus:ring-primary" />
+                    <Input class="w-28 text-right" v-model.number="d.amount" type="number" min="0" />
                   </td>
                   <td class="px-3 py-2 text-center">
                     <button class="text-red-400 hover:text-red-600 dark:hover:text-red-400 transition" @click="removeDetail(d._key)">

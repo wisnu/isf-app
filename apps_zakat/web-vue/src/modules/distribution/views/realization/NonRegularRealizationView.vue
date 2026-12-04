@@ -8,6 +8,8 @@ import Button from '@/shared/components/Button.vue'
 import DateField from '@/shared/components/DateField.vue'
 import Modal from '@/shared/components/Modal.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
+import Input from '@/shared/components/Input.vue'
+import Select from '@/shared/components/Select.vue'
 import { api, ApiError } from '@/shared/api/client'
 import { useToast } from '@/shared/composables/useToast'
 import { dmy } from '@/shared/utils/date'
@@ -606,14 +608,14 @@ function getLpjBadgeText(status: string | null) {
           </div>
           <div>
             <label class="mb-1 block text-xs font-medium text-secondary">Status Piutang <span class="text-red-500">*</span></label>
-            <select
+            <Select class="w-full"
               v-model="form.status_receivables"
               :disabled="formMode === 'view'"
-              class="w-full rounded border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary disabled:bg-surface-muted disabled:text-muted"
+             
             >
               <option value="T">Tidak</option>
               <option value="Y">Ya</option>
-            </select>
+            </Select>
           </div>
         </div>
 
@@ -621,19 +623,19 @@ function getLpjBadgeText(status: string | null) {
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label class="mb-1 block text-xs font-medium text-secondary">Deskripsi <span class="text-red-500">*</span></label>
-            <input
+            <Input class="w-full"
               v-model="form.realization_description"
               :disabled="formMode === 'view'"
-              class="w-full rounded border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary disabled:bg-surface-muted disabled:text-muted"
+             
               placeholder="Deskripsi realisasi..."
             />
           </div>
           <div>
             <label class="mb-1 block text-xs font-medium text-secondary">Lokasi <span class="text-red-500">*</span></label>
-            <input
+            <Input class="w-full"
               v-model="form.realization_location"
               :disabled="formMode === 'view'"
-              class="w-full rounded border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary disabled:bg-surface-muted disabled:text-muted"
+             
               placeholder="Lokasi realisasi..."
             />
           </div>
@@ -644,9 +646,9 @@ function getLpjBadgeText(status: string | null) {
           <p class="text-xs font-semibold text-secondary uppercase tracking-wide">Pilih Memo <span class="text-red-500">*</span></p>
           <div>
             <label class="mb-1 block text-xs text-muted">Cari Memo</label>
-            <input
+            <Input class="w-full"
               v-model="memoSearch"
-              class="w-full rounded border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary disabled:bg-surface-muted disabled:text-muted"
+             
               placeholder="Nomor / perihal memo..."
             />
           </div>
@@ -681,10 +683,10 @@ function getLpjBadgeText(status: string | null) {
         <div v-if="form.status_receivables === 'Y'" class="grid grid-cols-1 gap-4">
           <div>
             <label class="mb-1 block text-xs font-medium text-secondary">Karyawan PJ Piutang <span class="text-red-500">*</span></label>
-            <input
+            <Input class="w-full"
               v-model="form.employee_id"
               :disabled="formMode === 'view'"
-              class="w-full rounded border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary disabled:bg-surface-muted disabled:text-muted"
+             
               placeholder="Nama / ID karyawan..."
             />
           </div>
@@ -720,11 +722,11 @@ function getLpjBadgeText(status: string | null) {
                       {{ formatIdr(d.realization_amount) }}
                     </template>
                     <template v-else>
-                      <input
+                      <Input class="w-24 text-right"
                         v-model.number="d.realization_amount"
                         type="number"
                         min="0"
-                        class="w-24 rounded border px-2 py-1 text-right text-xs focus:outline-none focus:ring-1 focus:ring-primary"
+                       
                       />
                     </template>
                   </td>

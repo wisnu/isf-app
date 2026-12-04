@@ -10,6 +10,8 @@ import Modal from '@/shared/components/Modal.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
 import SearchSelect from '@/shared/components/SearchSelect.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
+import Input from '@/shared/components/Input.vue'
+import Select from '@/shared/components/Select.vue'
 import { api, ApiError } from '@/shared/api/client'
 import { useToast } from '@/shared/composables/useToast'
 import { dmy, todayIso, toIsoDate } from '@/shared/utils/date'
@@ -380,24 +382,24 @@ onMounted(() => {
 
         <div class="relative flex-1 min-w-48 max-w-xs">
           <Search class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
-          <input
+          <Input size="sm" class="w-full pl-8"
             v-model="searchMustahiq"
             type="text"
             placeholder="Cari mustahiq..."
-            class="w-full h-8 pl-8 pr-3 text-xs border border-border rounded bg-background focus:outline-none focus:ring-1 focus:ring-ring"
+           
           />
         </div>
 
         <div class="flex flex-col gap-1">
           <label class="text-xs font-medium text-muted-foreground">Status</label>
-          <select
+          <Select size="sm"
             v-model="statusFilter"
-            class="h-8 rounded px-2 text-xs border border-border bg-background focus:outline-none focus:ring-1 focus:ring-ring"
+           
           >
             <option value="">Semua</option>
             <option value="B">Baru</option>
             <option value="S">Disetujui</option>
-          </select>
+          </Select>
         </div>
       </div>
 
@@ -555,9 +557,9 @@ onMounted(() => {
 
           <div>
             <label class="block text-xs font-medium mb-1">Deskripsi <span class="text-red-500">*</span></label>
-            <textarea
+            <textarea class="w-full rounded-md border border-border-strong bg-surface px-3 py-2 text-sm text-foreground placeholder:text-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary h-16"
               v-model="form.description"
-              class="w-full h-16 rounded-lg px-3 py-2 text-xs border border-border bg-background focus:outline-none focus:ring-1 focus:ring-ring"
+             
               placeholder="Deskripsi proposal bantuan dana"
             />
           </div>
@@ -565,20 +567,20 @@ onMounted(() => {
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label class="block text-xs font-medium mb-1">Nominal <span class="text-red-500">*</span></label>
-              <input
+              <Input size="sm" class="w-full"
                 v-model.number="form.nominal"
                 type="number"
                 min="0"
-                class="w-full h-9 rounded-lg px-2.5 text-xs border border-border bg-background focus:outline-none focus:ring-1 focus:ring-ring"
+               
                 placeholder="0"
               />
             </div>
             <div>
               <label class="block text-xs font-medium mb-1">Diterima Oleh</label>
-              <input
+              <Input size="sm" class="w-full"
                 v-model="form.received_by"
                 type="text"
-                class="w-full h-9 rounded-lg px-2.5 text-xs border border-border bg-background focus:outline-none focus:ring-1 focus:ring-ring"
+               
                 placeholder="Nama penerima"
               />
             </div>
@@ -587,18 +589,18 @@ onMounted(() => {
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label class="block text-xs font-medium mb-1">Referensi Oleh</label>
-              <input
+              <Input size="sm" class="w-full"
                 v-model="form.reference_by"
                 type="text"
-                class="w-full h-9 rounded-lg px-2.5 text-xs border border-border bg-background focus:outline-none focus:ring-1 focus:ring-ring"
+               
                 placeholder="Nama referensi"
               />
             </div>
             <div>
               <label class="block text-xs font-medium mb-1">Posisi Referensi</label>
-              <select
+              <Select size="sm" class="w-full"
                 v-model.number="form.reference_position"
-                class="w-full h-9 rounded-lg px-2.5 text-xs border border-border bg-background focus:outline-none focus:ring-1 focus:ring-ring"
+               
               >
                 <option :value="null">— Pilih posisi —</option>
                 <option :value="1">Muzakki</option>
@@ -606,7 +608,7 @@ onMounted(() => {
                 <option :value="3">Pengurus</option>
                 <option :value="4">Pelaksana</option>
                 <option :value="5">Dewan Syariah</option>
-              </select>
+              </Select>
             </div>
           </div>
         </fieldset>

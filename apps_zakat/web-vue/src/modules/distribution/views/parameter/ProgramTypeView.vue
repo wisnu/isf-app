@@ -6,6 +6,8 @@ import Button from '@/shared/components/Button.vue'
 import Modal from '@/shared/components/Modal.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
+import Input from '@/shared/components/Input.vue'
+import Select from '@/shared/components/Select.vue'
 import { api, ApiError } from '@/shared/api/client'
 import { useToast } from '@/shared/composables/useToast'
 
@@ -183,11 +185,11 @@ onMounted(() => { loadData() })
       <div class="px-4 py-2.5 border-b border-border flex items-center gap-3">
         <div class="relative flex-1 max-w-xs">
           <Search class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
-          <input
+          <Input size="sm" class="w-full pl-8"
             v-model="searchInput"
             type="text"
             placeholder="Cari kode / nama..."
-            class="w-full h-8 pl-8 pr-8 text-xs border border-border rounded bg-background focus:outline-none focus:ring-1 focus:ring-ring"
+           
           />
           <button v-if="searchInput" class="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground" @click="searchInput = ''">
             <X class="w-3 h-3" />
@@ -272,22 +274,22 @@ onMounted(() => { loadData() })
         <div v-if="modalError" class="rounded border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/15 px-3 py-2 text-xs text-red-700 dark:text-red-300">{{ modalError }}</div>
         <div>
           <label class="block text-xs font-medium mb-1">Kode <span class="text-red-500">*</span></label>
-          <input v-model="form.code" type="text" maxlength="10" class="w-full h-8 px-3 text-sm border border-border rounded bg-background focus:outline-none focus:ring-1 focus:ring-ring uppercase" placeholder="Maks 10 karakter" />
+          <Input size="sm" class="w-full uppercase" v-model="form.code" type="text" maxlength="10" placeholder="Maks 10 karakter" />
         </div>
         <div>
           <label class="block text-xs font-medium mb-1">Nama Jenis Program <span class="text-red-500">*</span></label>
-          <input v-model="form.name" type="text" maxlength="50" class="w-full h-8 px-3 text-sm border border-border rounded bg-background focus:outline-none focus:ring-1 focus:ring-ring" placeholder="Nama jenis program" />
+          <Input size="sm" class="w-full" v-model="form.name" type="text" maxlength="50" placeholder="Nama jenis program" />
         </div>
         <div>
           <label class="block text-xs font-medium mb-1">Deskripsi</label>
-          <textarea v-model="form.description" rows="2" maxlength="200" class="w-full px-3 py-2 text-sm border border-border rounded bg-background focus:outline-none focus:ring-1 focus:ring-ring resize-none" placeholder="Deskripsi (opsional)" />
+          <textarea class="w-full rounded-md border border-border-strong bg-surface px-3 py-2 text-sm text-foreground placeholder:text-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary resize-none" v-model="form.description" rows="2" maxlength="200" placeholder="Deskripsi (opsional)" />
         </div>
         <div>
           <label class="block text-xs font-medium mb-1">Status</label>
-          <select v-model="form.status" class="w-full h-8 px-3 text-sm border border-border rounded bg-background focus:outline-none focus:ring-1 focus:ring-ring">
+          <Select size="sm" class="w-full" v-model="form.status">
             <option value="A">Aktif</option>
             <option value="N">Non Aktif</option>
-          </select>
+          </Select>
         </div>
       </div>
       <template #footer>
