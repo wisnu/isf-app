@@ -1,0 +1,202 @@
+# Analisis: Audit Pola & Desain Frontend `web-vue` (Portal Zakat)
+**Dibuat**: 2026-12-04
+**Cakupan**: `apps_zakat/web-vue/src` — 176 file `.vue` (±46.5k baris). Portal wakaf **belum** diaudit (kemungkinan pola serupa).
+**Acuan**: skill `vue-primevue-zakat-ui` (aturan proyek, prioritas utama), `CLAUDE.md` §Non-Negotiable Rules,
+dan prinsip *frontend-design* (tipografi, sistem warna/tema, komposisi, detail visual, aksesibilitas).
+**Metode**: pemindaian statis (`grep`/`find`) + baca file terpilih + uji `tsc` untuk asersi `MenuKey`.
+Belum ada verifikasi visual (screenshot) — temuan kontras/spasi perlu dikonfirmasi di browser.
+**Status**: analisis saja; belum ada perubahan kode.
+
+## Ringkasan
+
+Arsitektur dan aturan keras proyek **sudah dipatuhi dengan baik** (paginasi, HTTP layer, laporan tanpa auto-load,
+TypeScript, async feedback). Utang terbesar ada di **lapisan desain visual**: sistem warna terpecah, skala tipografi
+tidak terkendali, struktur halaman dan pemakaian primitif tidak seragam, dan aksesibilitas minim.
+Satu temuan non-visual penting: **typo `menu_key` di routes tidak tertangkap TypeScript** (F1).
+
+---
+
+## 1. Yang sudah benar
+
+| Aturan | Hasil |
+|---|---|
+| Tanpa `:paginator` DataTable; paginasi di atas | 0 pelanggaran; 66 view memakai `TablePagination` |
+| HTTP hanya via `shared/api/client.ts` | 0 `fetch(` mentah, tanpa Axios |
+| Tanpa `alert()` / `confirm()` / `console.log` di komponen | 0 |
+| Tanpa Options API / `defineComponent` / PrimeIcons / `v-html` | 0 |
+| Laporan tidak memuat data saat mount (rule #7) | Lulus — 20 `onMounted` di view laporan hanya memuat opsi filter (cabang, akun, program, mustahiq) |
+| Input tanggal via `DateField.vue` | Lulus — satu-satunya `type="date"` ada di dalam `DateField.vue` |
+| Async feedback (toast) | 83 view memakai `useToast` |
+| State loading | 37 view punya skeleton/`animate-pulse`, 17 spinner |
+| Angka rata kanan + `tabular-nums` | 313 pemakaian `tabular-nums` |
+| Transaksi pakai `<table>` native, DataTable hanya laporan | 86 file `<table>`, 4 file `<DataTable>` — sesuai skill |
+
+---
+
+## 2. Temuan — pelanggaran aturan proyek
+
+### F1 — `menu_key` di routes tidak tervalidasi TypeScript (PRIORITAS TINGGI)
+- **133** `meta.menu_key` di `modules/*/routes.ts` ditulis sebagai `'...' as MenuKey`
+  (finance 79, distribution 29, fundraising 12, generalaffair 9, appadmin 4).
+- `as` adalah **asersi**, bukan pengecekan: uji `tsc --strict` membuktikan `'typo.key' as MenuKey` **lolos tanpa error**.
+  Typo menu key → route tidak bisa diakses siapa pun (guard `app/router/guards.ts:26` membandingkan ke `auth.menus`)
+  tanpa peringatan saat build.
+- Rule #8 ("never hardcode menu key strings outside the registry") juga tidak terpenuhi secara harfiah.
+- **Perbaikan**: ganti `as MenuKey` → `satisfies MenuKey`, atau augmentasi `RouteMeta` di `env.d.ts`:
+  ```ts
+  declare module 'vue-router' { interface RouteMeta { menu_key?: MenuKey } }
+  ```
+  lalu hapus semua `as MenuKey`. `vue-tsc --noEmit` akan menandai key yang tidak ada di `MENU_KEYS`.
+- **Kriteria selesai**: 0 `as MenuKey` di `routes.ts`; `vue-tsc` lulus; menyisipkan typo sengaja → `vue-tsc` gagal.
+
+### F2 — Halaman dibatasi `max-w-*xl mx-auto` (rule #12 skill)
+- `modules/distribution/views/mustahiq/MustahiqPersonalFormView.vue:200`
+- `modules/distribution/views/mustahiq/MustahiqCorporateFormView.vue:191,195`
+- `modules/distribution/views/mustahiq/MustahiqPersonalDetailView.vue:109`
+- `modules/distribution/views/mustahiq/MustahiqCorporateDetailView.vue:63`
+- Tambahan: 2 wrapper `space-y-4 max-w-4xl`.
+- **Perbaikan**: pakai wrapper penuh + grid `grid-cols-1 md:grid-cols-2 xl:grid-cols-3`.
+
+### F3 — Inline `style="..."` (40 kemunculan)
+- Terbanyak: `finance/views/inquiry/receivable/ReceivableInquiryView.vue` (10),
+  `finance/views/inquiry/cash-advance/CashAdvanceInquiryView.vue` (10), `finance/views/reports/ReportCashDailyView.vue` (8),
+  `distribution/views/realization-return/RealizationReturnView.vue` (8), `layouts/AppDomainRail.vue` (2), `layouts/AppLogo.vue`.
+- Mayoritas `<Column style="width: …">` → ganti `class="min-w-[…px]"`; `object-fit: contain` → `object-contain`.
+
+### F4 — `<script setup>` tanpa `lang="ts"`
+- `modules/fundraising/views/DonorDetailView.vue`, `shared/components/CrudLayout.vue`.
+
+### F5 — Format tanggal inline
+- `layouts/AppHeader.vue:62` memakai `toLocaleDateString('id-ID', …)` (format `04 Des 2026`) — tidak lewat `shared/utils/date.ts`.
+  Jika format panjang memang diinginkan untuk header, tambahkan helper di `date.ts` (mis. `dmyLong()`).
+
+---
+
+## 3. Temuan — desain visual (prinsip frontend-design)
+
+### D1 — Sistem warna terpecah (dampak terbesar)
+- Token tema (`text-muted`, `border-border`, `bg-surface`, `text-foreground`, …) dipakai **2.732×**, tetapi juga ada
+  **755** kelas `zinc-*` mentah dan **1.021** kelas `slate-*`/`gray-*` mentah. **41 file** mencampur zinc dengan slate/gray.
+- Akibat: abu-abu bergeser antar halaman; dark mode hanya bekerja bila developer ingat menambah `dark:` (504 varian).
+- File dengan warna mentah terbanyak: `GeneralTransactionCreateView` (126), `FundCollectionCreateView` (87),
+  `FundDistributionCreateView` (85), `RealizationReturnView` (77), `GeneralTransactionListView` (72), `AmilExpenseCreateView` (71).
+- **20 file `bg-white` tanpa satu pun `dark:`** → kotak putih terang di dark mode, termasuk seluruh chrome navigasi:
+  `layouts/{AppHeader,AppSidebar,AppDomainRail,UserMenu,UserAvatar,NotificationBell,SystemDate}.vue`,
+  `shared/components/{Button,Toast}.vue`, `finance/components/authorization/SubmissionDetailDrawer.vue`,
+  `finance/components/finance/TransactionDeleteDialog.vue`, `appadmin/views/{users/UsersView,roles/RolesView}.vue`,
+  `distribution/views/realization/{Regular,NonRegular}RealizationView.vue`,
+  `distribution/views/realization-memo/{Regular,NonRegular}MemoView.vue`, `fundraising/views/bsz/Bsz{Form,List,Print}Page.vue`.
+  (Perlu dicek apakah dark mode memang didukung untuk layout; jika tidak, putuskan dan dokumentasikan.)
+- **Perbaikan**: petakan zinc/slate/gray → token (`bg-white` → `bg-surface`, `text-zinc-500` → `text-muted`,
+  `border-zinc-200` → `border-border`); tambah token jika kurang (mis. `--color-surface-muted`, `--color-subtle`).
+  Token di `.dark` sudah ada, jadi dark mode ikut beres.
+
+### D2 — Identitas brand tidak konsisten
+- `index.html`: `<meta name="theme-color" content="#65a30d">` (hijau lime) ≠ primary navy `#1B4F72`.
+- Skill `vue-primevue-zakat-ui` memuat **dua palet berbeda**: §Brand Color Tokens (`accent #0f766e`, `destructive #b91c1c`)
+  vs §Brand Color Reference (`accent #1ABC9C`, `danger #E74C3C`, `warning #F39C12`). `styles.css` mengikuti yang pertama.
+- Widget chart memakai hex hardcode: `finance/components/widgets/TrendChartWidget.vue:51,62` (`#1976d2` bukan warna brand),
+  `AsnafDonutWidget.vue:29-36` (8 warna).
+- **Perbaikan**: samakan `theme-color` ke primary; hapus §Brand Color Reference dari skill (atau selaraskan);
+  buat `shared/utils/charts.ts` membaca palet dari CSS variable (`getComputedStyle`) agar chart ikut tema.
+
+### D3 — Skala tipografi tidak terkendali
+- **328** ukuran arbitrer: `text-[10px]` ×191, `text-[11px]` ×113, `text-[12px]` ×11, `text-[9px]` ×10, `text-[8px]` ×2, `text-[17px]` ×1.
+- Terbanyak: `PettyCashListView` (24), `UsersView` (14), `TransactionHistoryListView` (11), `CoaListView` (10).
+- Skill §13 sendiri menstandarkan tabel `text-[11px]` + header `text-[10px]` — terlalu kecil untuk layar kerja 1080p
+  dengan data padat (angka nominal). 8–9px praktis tidak terbaca.
+- `h1` punya **7 gaya** (`text-2xl font-bold tracking-tight` ×37, `text-lg font-semibold` ×6, …); varian menyimpang di
+  `RoleMenuView.vue:308`, `MonitoringVisitView.vue:466`, `BszPrintPage.vue:98`, `GeneralTransactionListView.vue:185`.
+- Font hanya `system-ui` → render berbeda antar OS (Windows Segoe vs Linux), angka tabel tidak seragam.
+- **Perbaikan**: definisikan skala di `@theme` (mis. `--text-table: 12px`, `--text-table-head: 11px`, `--text-caption`),
+  ganti `text-[Npx]`; pertimbangkan satu font dengan *tabular figures* yang baik (Inter / IBM Plex Sans, self-host via `@fontsource`);
+  standarkan judul lewat `PageHeader.vue`. Revisi skill §13 setelah disepakati.
+
+### D4 — Struktur halaman tidak seragam
+- 8 varian wrapper halaman: `space-y-4` ×67, `p-3 sm:p-4 space-y-3` ×20, `space-y-0` ×6, `p-4 sm:p-6 space-y-4` ×6,
+  `space-y-6` ×5, `p-6` ×3, … — padahal skill menetapkan `p-4 sm:p-6 space-y-4`.
+- Hanya **51** view memakai `PageHeader`; sisanya header ad-hoc.
+- `Card` dipakai 19 file vs 19 kemunculan kartu ad-hoc `rounded border bg-white`.
+- **Perbaikan**: tentukan siapa yang memberi padding (layout vs view) lalu satukan; wajibkan `PageHeader`.
+
+### D5 — Primitif sering dilewati
+- `<input>` mentah **310** vs `<Input>` **20**; `<button>` mentah **281** vs `<Button>` **365**; `<select>` mentah **86**
+  (terbanyak `IndividualDonorFormView` 7, `GeneralTransactionCreateView` 6).
+- Akibat: focus ring, tinggi kontrol, state disabled, dan dark mode diulang manual dan berbeda-beda.
+- **Perbaikan**: migrasi bertahap saat file disentuh; dropdown panjang → `SearchSelect.vue`, pendek → buat `Select.vue`
+  di `shared/components/` (belum ada).
+
+### D6 — Aksesibilitas minim
+- Hanya **15** atribut `aria-*`/`role` di 176 file; `focus-visible` 21× (vs `focus:ring` 778× — ring juga muncul saat klik mouse).
+- Tombol ikon-saja (Lucide) umumnya tanpa `aria-label`; tooltip `title=` tidak terbaca keyboard/screen reader.
+- **Perbaikan**: `aria-label` wajib di tombol ikon-saja (tambahkan ke `Button.vue` sebagai prop / lint rule);
+  ganti `focus:ring` → `focus-visible:ring` di primitif.
+
+### D7 — View terlalu besar
+- `GeneralTransactionCreateView.vue` 1.124 baris, `MonitoringVisitView.vue` 1.010, `RealizationReturnView.vue` 962,
+  `UsersView.vue` 792, `{Regular,NonRegular}RealizationView.vue` 786, `BranchesView.vue` 712.
+- **Perbaikan**: ekstrak form section, tabel detail, dan dialog ke komponen modul; memudahkan konsistensi D1–D5.
+
+---
+
+## 4. Rencana perbaikan (urutan disarankan)
+
+### Tahap 1 — Cepat & berisiko rendah
+- [ ] **F1** `RouteMeta.menu_key: MenuKey` + hapus `as MenuKey` (133). Commit `[FE-AUDIT] fix(router): ...`
+- [ ] **F4** tambah `lang="ts"` (2 file)
+- [ ] **F5** helper tanggal header di `date.ts`
+- [ ] **D2** `theme-color` → `#1B4F72`; selaraskan palet di skill
+- [ ] **F2** hapus `max-w-*xl mx-auto` di 5 view mustahiq
+- [ ] **F3** inline style → kelas Tailwind (40)
+
+### Tahap 2 — Fondasi desain (butuh keputusan)
+- [ ] Putuskan: dark mode didukung penuh atau tidak (menentukan cakupan D1)
+- [ ] Putuskan skala tipografi + font (D3), revisi skill §13
+- [ ] Tambah token yang kurang di `styles.css` (D1)
+- [ ] Palet chart dari CSS variable (D2)
+
+### Tahap 3 — Migrasi bertahap (per modul, saat file disentuh)
+- [ ] D1 warna mentah → token, mulai dari `layouts/` + `shared/components/` lalu 10 file terbanyak
+- [ ] D3 `text-[Npx]` → token skala
+- [ ] D4 wrapper + `PageHeader` seragam
+- [ ] D5 `<input>/<select>` → primitif; buat `Select.vue`
+- [ ] D6 `aria-label` + `focus-visible`
+- [ ] D7 pecah view >700 baris
+
+### Tahap 4 — Pencegahan
+- [ ] Lint rule / script `testing/` yang menghitung metrik §5 dan gagal bila naik (warna mentah, `text-[Npx]`, `style=`, `as MenuKey`)
+- [ ] Ulangi audit untuk `apps_wakaf/web-vue`
+
+---
+
+## 5. Metrik baseline (2026-12-04, portal zakat)
+
+| Metrik | Nilai | Target |
+|---|---|---|
+| `menu_key: '…' as MenuKey` di routes | 133 | 0 |
+| Inline `style=` | 40 | 0 |
+| `max-w-*xl mx-auto` di view | 5 | 0 |
+| `<script setup>` tanpa `lang="ts"` | 2 | 0 |
+| Kelas `zinc-*` mentah | 755 | ↓ |
+| Kelas `slate/gray-*` mentah | 1.021 | ↓ |
+| File campur zinc + slate/gray | 41 | 0 |
+| File `bg-white` tanpa `dark:` | 20 | 0 (jika dark mode didukung) |
+| `text-[Npx]` arbitrer | 328 | ↓ |
+| Gaya `h1` berbeda | 7 | 1 |
+| `<input>` mentah / `<Input>` | 310 / 20 | ↓ / ↑ |
+| `<select>` mentah | 86 | ↓ |
+| `aria-*` / `role=` | 15 | ↑ |
+
+Perintah pengukuran (jalankan dari `apps_zakat/web-vue/src`):
+
+```bash
+grep -rnE "as MenuKey" --include=routes.ts . | wc -l
+grep -rnE '\sstyle="' --include=*.vue . | wc -l
+grep -rnoE '(text|bg|border)-zinc-[0-9]+' --include=*.vue . | wc -l
+grep -rnoE '(text|bg|border)-(slate|gray|neutral|stone)-[0-9]+' --include=*.vue . | wc -l
+grep -rnoE 'text-\[[0-9]+px\]' --include=*.vue . | wc -l
+grep -rnoE 'aria-[a-z]+|role="' --include=*.vue . | wc -l
+```
+
+Verifikasi setelah perubahan: `sudo -n docker exec isf-zakat-web-vue npx vue-tsc --noEmit` + cek visual light/dark di
+`https://isf-zakat.ekyqmp.easypanel.host/` (skill `run-isf-app`).
