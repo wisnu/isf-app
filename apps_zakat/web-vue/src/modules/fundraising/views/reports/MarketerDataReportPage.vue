@@ -15,7 +15,10 @@ const joinTo = shallowRef<string | null>(null)
 const report = useFundraisingReport({
   path: '/api/fundraising/report/marketer-data',
   filename: 'DataAccountManager.xlsx',
-  validate: () => validateOptionalDateRange(joinFrom.value, joinTo.value),
+  validate: () =>
+    marketerType.value !== 'I' && marketerType.value !== 'E'
+      ? 'Jenis wajib dipilih'
+      : validateOptionalDateRange(joinFrom.value, joinTo.value),
   params: () => ({
     marketer_type: marketerType.value,
     join_date_from: joinFrom.value,

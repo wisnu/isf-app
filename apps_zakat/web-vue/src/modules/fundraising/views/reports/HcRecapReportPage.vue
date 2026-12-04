@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { shallowRef, watch } from 'vue'
+import { computed, shallowRef, watch } from 'vue'
 
 import ReportActions from '@/modules/fundraising/components/ReportActions.vue'
 import ReportTable from '@/modules/fundraising/components/ReportTable.vue'
 import type { ReportColumn } from '@/modules/fundraising/components/ReportTable.vue'
 import { useFundraisingReport } from '@/modules/fundraising/composables/useFundraisingReport'
 import { MAX_RANGE_DAYS, validateDateRange } from '@/modules/fundraising/utils/report-validation'
+import { formatNumber } from '@/shared/utils/format'
 import DateField from '@/shared/components/DateField.vue'
 
 const dateFrom = shallowRef<string | null>(null)
@@ -29,8 +30,9 @@ const columns: ReportColumn[] = [
   { key: 'amount_anak_yatim', label: 'Anak Yatim', type: 'number' },
   { key: 'amount_wakaf', label: 'Wakaf', type: 'number' },
   { key: 'amount_qurban', label: 'Qurban', type: 'number' },
-  { key: 'total', label: 'Total', type: 'number' },
 ]
+
+const grandTotal = computed(() => formatNumber(Number(report.summary.value?.total ?? 0)))
 </script>
 
 <template>
@@ -54,6 +56,12 @@ const columns: ReportColumn[] = [
     </div>
 
     <div v-if="!report.hasLoaded.value" class="rounded-xl border border-border bg-surface/30 p-10 text-center text-sm italic text-muted">Pilih filter lalu klik Tampilkan</div>
-    <ReportTable v-else :report="report" :columns="columns" />
+    <template v-else>
+      <div class="rounded-xl border border-border bg-surface p-3">
+        <div class="text-xs text-muted">Total Donasi</div>
+        <div class="text-lg font-semibold tabular-nums">{{ grandTotal }}</div>
+      </div>
+      <ReportTable :report="report" :columns="columns" />
+    </template>
   </div>
 </template>

@@ -57,11 +57,11 @@ function sum(key: string): string {
       <div class="grid gap-3 sm:grid-cols-2">
         <div class="rounded-xl border border-border bg-surface p-3">
           <div class="text-xs text-muted">Total Target</div>
-          <div class="text-lg font-semibold tabular-nums">{{ sum('target_amount') }}</div>
+          <div class="text-lg font-semibold tabular-nums">{{ sum('total_target') }}</div>
         </div>
         <div class="rounded-xl border border-border bg-surface p-3">
           <div class="text-xs text-muted">Total Realisasi</div>
-          <div class="text-lg font-semibold tabular-nums">{{ sum('realization_amount') }}</div>
+          <div class="text-lg font-semibold tabular-nums">{{ sum('total_realization') }}</div>
         </div>
       </div>
       <ReportTable :report="report" :columns="columns" />

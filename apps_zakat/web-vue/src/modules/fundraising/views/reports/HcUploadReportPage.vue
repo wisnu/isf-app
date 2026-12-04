@@ -9,6 +9,7 @@ import { ApiError, api } from '@/shared/api/client'
 import SearchSelect from '@/shared/components/SearchSelect.vue'
 import { useToast } from '@/shared/composables/useToast'
 import { dmy } from '@/shared/utils/date'
+import { formatNumber } from '@/shared/utils/format'
 
 type TabKey = 'donation_rows' | 'new_donors' | 'resigned_donors' | 'not_yet_si'
 
@@ -37,6 +38,16 @@ const report = useFundraisingReport({
   validate: () => (batchId.value === null || batchId.value === '' ? 'Pilih batch upload terlebih dahulu' : null),
   params: () => ({ batch_id: batchId.value === null ? null : String(batchId.value), tab: tab.value }),
   exportOmit: ['tab'],
+  extract: (data) => {
+    const d = (data ?? {}) as Record<string, { rows?: Record<string, unknown>[]; total?: number } | null>
+    const list = d[tab.value]
+    const rows = list?.rows ?? []
+    return {
+      rows,
+      total: list?.total ?? rows.length,
+      summary: (d.summary as unknown as Record<string, number> | null) ?? undefined,
+    }
+  },
 })
 
 // Batch/tab berubah: batch -> hasil usang (reset); tab -> muat ulang bila sudah pernah ditampilkan
@@ -72,9 +83,13 @@ const donationCols: ReportColumn[] = [
   { key: 'amount_anak_yatim', label: 'Anak Yatim', type: 'number' },
   { key: 'amount_wakaf', label: 'Wakaf', type: 'number' },
   { key: 'amount_qurban', label: 'Qurban', type: 'number' },
-  { key: 'total', label: 'Total', type: 'number' },
 ]
-const donorCols: ReportColumn[] = [
+const newDonorCols: ReportColumn[] = [
+  { key: 'donor_no', label: 'No. Donatur' },
+  { key: 'employee_number', label: 'NIP' },
+  { key: 'donor_name', label: 'Nama Donatur' },
+]
+const notYetSiCols: ReportColumn[] = [
   { key: 'donor_no', label: 'No. Donatur' },
   { key: 'work_identity_number', label: 'NIP/Identitas' },
   { key: 'donor_name', label: 'Nama Donatur' },
@@ -85,7 +100,11 @@ const donorCols: ReportColumn[] = [
   { key: 'commitment_wakaf', label: 'Komitmen Wakaf', type: 'number' },
   { key: 'commitment_qurban', label: 'Komitmen Qurban', type: 'number' },
 ]
-const columns = computed<ReportColumn[]>(() => (tab.value === 'donation_rows' ? donationCols : donorCols))
+const columns = computed<ReportColumn[]>(() => {
+  if (tab.value === 'donation_rows') return donationCols
+  return tab.value === 'not_yet_si' ? notYetSiCols : newDonorCols
+})
+const grandTotal = computed(() => formatNumber(Number(report.summary.value?.total ?? 0)))
 </script>
 
 <template>
@@ -122,6 +141,10 @@ const columns = computed<ReportColumn[]>(() => (tab.value === 'donation_rows' ? 
         >
           {{ t.label }}
         </button>
+      </div>
+      <div v-if="tab === 'donation_rows' && report.summary.value" class="rounded-xl border border-border bg-surface p-3">
+        <div class="text-xs text-muted">Total Donasi Batch</div>
+        <div class="text-lg font-semibold tabular-nums">{{ grandTotal }}</div>
       </div>
       <ReportTable :report="report" :columns="columns" />
     </template>

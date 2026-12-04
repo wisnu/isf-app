@@ -23,7 +23,7 @@ const columns: ReportColumn[] = [
   { key: 'product_name', label: 'Produk' },
   { key: 'target_amount', label: 'Target', type: 'number' },
   { key: 'realization_amount', label: 'Realisasi', type: 'number' },
-  { key: 'percent', label: 'Pencapaian (%)', type: 'number' },
+  { key: 'achievement_percent', label: 'Pencapaian (%)', type: 'number' },
 ]
 
 function sum(key: string): string {
@@ -54,14 +54,18 @@ function sum(key: string): string {
 
     <div v-if="!report.hasLoaded.value" class="rounded-xl border border-border bg-surface/30 p-10 text-center text-sm italic text-muted">Pilih filter lalu klik Tampilkan</div>
     <template v-else>
-      <div class="grid gap-3 sm:grid-cols-2">
+      <div class="grid gap-3 sm:grid-cols-3">
         <div class="rounded-xl border border-border bg-surface p-3">
           <div class="text-xs text-muted">Total Target</div>
-          <div class="text-lg font-semibold tabular-nums">{{ sum('target_amount') }}</div>
+          <div class="text-lg font-semibold tabular-nums">{{ sum('total_target') }}</div>
         </div>
         <div class="rounded-xl border border-border bg-surface p-3">
           <div class="text-xs text-muted">Total Realisasi</div>
-          <div class="text-lg font-semibold tabular-nums">{{ sum('realization_amount') }}</div>
+          <div class="text-lg font-semibold tabular-nums">{{ sum('total_realization') }}</div>
+        </div>
+        <div class="rounded-xl border border-border bg-surface p-3">
+          <div class="text-xs text-muted">Pencapaian (%)</div>
+          <div class="text-lg font-semibold tabular-nums">{{ sum('achievement_percent') }}</div>
         </div>
       </div>
       <ReportTable :report="report" :columns="columns" />

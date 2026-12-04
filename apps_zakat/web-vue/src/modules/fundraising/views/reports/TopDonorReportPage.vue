@@ -34,7 +34,7 @@ const columns: ReportColumn[] = [
   { key: 'rank', label: 'Peringkat', type: 'number' },
   { key: 'donor_no', label: 'No. Donatur' },
   { key: 'donor_name', label: 'Nama Donatur' },
-  { key: 'donor_type', label: 'Jenis' },
+  { key: 'donor_type_label', label: 'Jenis' },
   { key: 'work_identity_number', label: 'NIP/Identitas' },
   { key: 'total_donation', label: 'Total Donasi', type: 'number' },
 ]

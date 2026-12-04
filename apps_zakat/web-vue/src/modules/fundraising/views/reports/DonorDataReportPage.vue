@@ -26,7 +26,7 @@ watch([donorType, joinFrom, joinTo], () => report.reset())
 
 const columns: ReportColumn[] = [
   { key: 'donor_no', label: 'No. Donatur' },
-  { key: 'donor_type', label: 'Jenis' },
+  { key: 'donor_type_label', label: 'Jenis Donatur' },
   { key: 'donor_name', label: 'Nama Donatur' },
   { key: 'work_identity_number', label: 'NIP/Identitas' },
   { key: 'join_date', label: 'Tgl Bergabung', type: 'date' },
