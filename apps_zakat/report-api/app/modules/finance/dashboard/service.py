@@ -191,20 +191,25 @@ async def _budget_list(year: int) -> list[BudgetItem]:
     return result
 
 
-async def _account_list() -> list[AccountItem]:
+async def _account_list(branch: str | None = None) -> list[AccountItem]:
+    # H5: user single-branch hanya boleh melihat rekening cabangnya (branch dari BFF).
+    # branch=None → semua cabang (user branch_access='all').
+    branch_clause = " AND branchcode = $1" if branch else ""
+    args = (branch,) if branch else ()
     rows = await fetch_all(
-        """
+        f"""
         SELECT
             accountno, accountname,
             cashaccounttype,
             bankname,
             balance
         FROM transaction.cashaccountall
-        WHERE status = 'A'
+        WHERE status = 'A'{branch_clause}
         ORDER BY
             CASE cashaccounttype WHEN 'B' THEN 1 WHEN 'G' THEN 2 ELSE 3 END,
             accountname
-        """
+        """,
+        *args,
     )
     return [
         AccountItem(
@@ -258,7 +263,7 @@ async def _mustahiq_count(month: int, year: int) -> int:
 
 # ── Public API ────────────────────────────────────────────────────────────────
 
-async def get_finance(month: int, year: int) -> DashboardFinance | None:
+async def get_finance(month: int, year: int, branch: str | None = None) -> DashboardFinance | None:
     if not await ping():
         return None
 
@@ -282,7 +287,7 @@ async def get_finance(month: int, year: int) -> DashboardFinance | None:
         trend=await _trend_6month(month, year),
         asnaf=await _asnaf_dist(month, year),
         budget=await _budget_list(year),
-        account=await _account_list(),
+        account=await _account_list(branch),
     )
 
 
@@ -358,10 +363,10 @@ async def get_finance_budget(year: int) -> dict | None:
     return {"budget": [a.model_dump() for a in await _budget_list(year)]}
 
 
-async def get_finance_account() -> dict | None:
+async def get_finance_account(branch: str | None = None) -> dict | None:
     if not await ping():
         return None
-    return {"account": [r.model_dump() for r in await _account_list()]}
+    return {"account": [r.model_dump() for r in await _account_list(branch)]}
 
 
 async def get_fund_distribution_kpis(month: int, year: int) -> dict | None:

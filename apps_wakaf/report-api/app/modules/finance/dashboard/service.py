@@ -158,20 +158,25 @@ async def _anggaran_list(tahun: int) -> list[AnggaranItem]:
     return result
 
 
-async def _rekening_list() -> list[RekeningItem]:
+async def _rekening_list(branch: str | None = None) -> list[RekeningItem]:
+    # H5: user single-branch hanya boleh melihat rekening cabangnya (branch dari BFF).
+    # branch=None → semua cabang (user branch_access='all').
+    branch_clause = " AND branchcode = $1" if branch else ""
+    args = (branch,) if branch else ()
     rows = await fetch_all(
-        """
+        f"""
         SELECT
             accountno, accountname,
             cashaccounttype,
             bankname,
             balance
         FROM transaction.cashaccountall
-        WHERE status = 'A'
+        WHERE status = 'A'{branch_clause}
         ORDER BY
             CASE cashaccounttype WHEN 'B' THEN 1 WHEN 'G' THEN 2 ELSE 3 END,
             accountname
-        """
+        """,
+        *args,
     )
     return [
         RekeningItem(
@@ -225,7 +230,7 @@ async def _mustahiq_count(bulan: int, tahun: int) -> int:
 
 # ── Public API ────────────────────────────────────────────────────────────────
 
-async def get_keuangan(bulan: int, tahun: int) -> DashboardKeuangan | None:
+async def get_keuangan(bulan: int, tahun: int, branch: str | None = None) -> DashboardKeuangan | None:
     if not await ping():
         return None
 
@@ -249,7 +254,7 @@ async def get_keuangan(bulan: int, tahun: int) -> DashboardKeuangan | None:
         trend=await _trend_6bulan(bulan, tahun),
         asnaf=await _asnaf_dist(bulan, tahun),
         anggaran=await _anggaran_list(tahun),
-        rekening=await _rekening_list(),
+        rekening=await _rekening_list(branch),
     )
 
 
@@ -311,10 +316,10 @@ async def get_keuangan_anggaran(tahun: int) -> list | None:
     return [a.model_dump() for a in await _anggaran_list(tahun)]
 
 
-async def get_keuangan_rekening() -> list | None:
+async def get_keuangan_rekening(branch: str | None = None) -> list | None:
     if not await ping():
         return None
-    return [r.model_dump() for r in await _rekening_list()]
+    return [r.model_dump() for r in await _rekening_list(branch)]
 
 
 async def get_keuangan_asnaf(bulan: int, tahun: int) -> list | None:

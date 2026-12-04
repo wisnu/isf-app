@@ -26,6 +26,22 @@ def _period_params(month: int | None, year: int | None) -> dict:
     return params
 
 
+def _account_scope(request: Request) -> tuple[str | None, JSONResponse | None]:
+    """H5: scope cabang daftar rekening kas/bank dashboard — murni dari session.
+
+    - branch_access='all' → (None, None): semua cabang.
+    - single → (primary_branch, None); tanpa cabang default → 403 BRANCH_DENIED.
+    """
+    if request.session.get("branch_access", "single") == "all":
+        return None, None
+    primary = request.session.get("primary_branch")
+    if not primary:
+        return None, JSONResponse(
+            status_code=403, content=err("BRANCH_DENIED", "User tidak punya cabang default")
+        )
+    return primary, None
+
+
 async def _proxy_report(path: str, params: dict | None = None) -> JSONResponse:
     """Proxy request ke report-api dengan error handling aman jika non-JSON/timeout."""
     try:
@@ -77,9 +93,13 @@ async def finance(request: Request, month: int = None, year: int = None, _gate: 
     if error_response is not None:
         return error_response
 
-    return await _proxy_report(
-        "/api/finance/dashboard/finance", params=_period_params(month, year)
-    )
+    branch, branch_error = _account_scope(request)
+    if branch_error is not None:
+        return branch_error
+    params = _period_params(month, year)
+    if branch:
+        params["branch"] = branch
+    return await _proxy_report("/api/finance/dashboard/finance", params=params)
 
 
 @router.get("/fund-distribution")
@@ -136,12 +156,17 @@ async def finance_anggaran(request: Request, year: int = None, _gate: str = Depe
     return await _proxy_report("/api/finance/dashboard/finance/anggaran", params=params)
 
 
+@router.get("/finance/account")
 @router.get("/finance/rekening")
-async def finance_rekening(request: Request, _gate: str = Depends(_FINANCE)):
+async def finance_account(request: Request, _gate: str = Depends(_FINANCE)):
     _, error_response = await current_user_id_or_401(request)
     if error_response is not None:
         return error_response
-    return await _proxy_report("/api/finance/dashboard/finance/rekening")
+    branch, branch_error = _account_scope(request)
+    if branch_error is not None:
+        return branch_error
+    params = {"branch": branch} if branch else None
+    return await _proxy_report("/api/finance/dashboard/finance/account", params=params)
 
 
 @router.get("/fund-distribution/kpis")
