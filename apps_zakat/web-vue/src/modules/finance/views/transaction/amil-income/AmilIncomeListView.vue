@@ -13,6 +13,13 @@ import TablePagination from '@/shared/components/TablePagination.vue'
 import { api } from '@/shared/api/client'
 import { dmy, todayIso } from '@/shared/utils/date'
 
+/** Baris detail dari GET /api/finance/transaction/amil-(income|expense)/{id} */
+interface AmilDetailItem {
+  account_code?: string | null
+  description?: string | null
+  amount?: number | string | null
+}
+
 interface AmilIncomeRow {
   id: number
   transactionno: string
@@ -45,7 +52,7 @@ const dateTo = shallowRef(today)
 
 // Detail modal
 const showDetail = shallowRef(false)
-const detailRow = ref<AmilIncomeRow & { items?: unknown[] } | null>(null)
+const detailRow = ref<AmilIncomeRow & { items?: AmilDetailItem[] } | null>(null)
 const detailLoading = shallowRef(false)
 
 const showCount = computed(() => {
@@ -97,8 +104,8 @@ async function openDetail(row: AmilIncomeRow) {
   showDetail.value = true
   detailRow.value = { ...row }
   try {
-    const res = await api.get<{ items: unknown[] }>(`/api/finance/transaction/amil-income/${row.id}`)
-    detailRow.value = { ...row, items: res?.items ?? [] } as AmilIncomeRow & { items: unknown[] }
+    const res = await api.get<{ items: AmilDetailItem[] }>(`/api/finance/transaction/amil-income/${row.id}`)
+    detailRow.value = { ...row, items: res?.items ?? [] } as AmilIncomeRow & { items: AmilDetailItem[] }
   } catch {
     // keep header
   } finally {
