@@ -1,3 +1,4 @@
+-- APPLY TO: mziss_laz, mziss_wakaf (idempoten)
 CREATE TABLE IF NOT EXISTS otorisasi.approval_log (
     id            SERIAL PRIMARY KEY,
     submission_id INTEGER      NOT NULL REFERENCES otorisasi.submission(id) ON DELETE CASCADE,

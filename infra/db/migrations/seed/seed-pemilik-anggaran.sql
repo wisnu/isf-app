@@ -47,7 +47,8 @@ VALUES
 ON CONFLICT DO NOTHING;
 
 -- ── 3. Otorisasi entity_config (apply to mziss_laz ONLY) ────────────────────
--- Tidak ada limit checker untuk master data → selalu AUTHORIZED langsung
+-- Master data tanpa ENTITY_TRANSACTION_CODE (tidak ada limit check) → submission selalu
+-- PENDING menunggu approval supervisor (maker-checker), bukan AUTHORIZED langsung.
 
 INSERT INTO otorisasi.entity_config (entity_type, module, level_required, label, menu_key)
 VALUES ('budget_owner', 'keuangan', 1, 'Pemilik Anggaran', 'keuangan.monitoring.otorisasi')
