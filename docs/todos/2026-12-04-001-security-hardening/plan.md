@@ -338,8 +338,8 @@ Scope: `apps_zakat/api-python/app/modules/finance/monitoring/authorization/`, `.
 
 - [ ] Seed `seed-entity-config-budget.sql` (kini juga `budget_delete`) → `mziss_laz(_dev)` setelah kode jalan; opsional
       migrasi `otorisasi/007_submission_budget_hold_index.sql`.
-- [ ] Konfirmasi: budget yang sudah punya realisasi/`budgettransaction` tidak boleh dihapus (aturan baru, legacy tidak cek).
-- [ ] Keputusan: `transaction.budgetrevision` milik budget yang dihapus ikut dihapus? (sekarang tidak, sama dengan legacy)
+- [x] Dikonfirmasi user: budget yang sudah punya realisasi/`budgettransaction` tidak boleh dihapus.
+- [x] Keputusan user: `transaction.budgetrevision` milik budget yang dihapus TIDAK dihapus (riwayat dipertahankan).
 
 ## Lanjutan non-keamanan (backlog, dari analysis.md §4)
 
