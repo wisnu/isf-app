@@ -61,7 +61,12 @@ Semua langkah dijalankan berurutan. Langkah paralel ditandai [PARALEL].
    - Gunakan .agents/skills/nuwis-skill-parity-check/SKILL.md
    - Laporkan semua gap
 
-10. Tampilkan instruksi apply:
+10. @nuwis-security-reviewer — security review fitur:
+    - Lingkup: semua file yang dibuat/diubah di langkah 3–8
+    - Gunakan .agents/skills/nuwis-skill-security-review/SKILL.md
+    - Temuan HIGH = blocker: kembalikan ke builder terkait sebelum apply
+
+11. Tampilkan instruksi apply:
     ```bash
     # Apply DB migration (jika ada):
     psql -U transaction -d mziss_{portal} -f infra/db/migrations/V{NNN}__...sql

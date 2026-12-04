@@ -53,4 +53,9 @@ Build fitur baru (bukan migrasi legacy): {ARGUMEN}
    - E2E script untuk semua endpoints
    - Gunakan .agents/skills/nuwis-skill-e2e-script/SKILL.md
 
-7. Tampilkan instruksi apply + verify.
+7. @nuwis-security-reviewer:
+   - Security review semua file hasil langkah 2–6
+   - Gunakan .agents/skills/nuwis-skill-security-review/SKILL.md
+   - Temuan HIGH = blocker: kembalikan ke builder terkait, lalu review ulang
+
+8. Tampilkan instruksi apply + verify.

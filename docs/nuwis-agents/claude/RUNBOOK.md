@@ -25,6 +25,7 @@
 │   ├── nuwis-seed-gen.md
 │   ├── nuwis-test-gen.md
 │   ├── nuwis-validator.md
+│   ├── nuwis-security-reviewer.md
 │   └── nuwis-doc-gen.md
 ├── skills/                          ← reference docs (dibaca oleh agents atau via Skill tool)
 │   ├── nuwis-skill-daf-reader.md
@@ -34,12 +35,14 @@
 │   ├── nuwis-skill-bff-proxy.md
 │   ├── nuwis-skill-seed-sql.md
 │   ├── nuwis-skill-parity-check.md
-│   └── nuwis-skill-e2e-script.md
+│   ├── nuwis-skill-e2e-script.md
+│   └── nuwis-skill-security-review.md
 └── commands/                        ← slash commands (/nuwis-analyze, dll)
     ├── nuwis-analyze.md
     ├── nuwis-migrate.md
     ├── nuwis-build.md
     ├── nuwis-verify.md
+    ├── nuwis-security.md
     └── nuwis-doc.md
 ```
 

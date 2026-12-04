@@ -17,6 +17,7 @@
 | Entry point | `isf-architect` (skill) | `nuwis-architect` (agent otonom) |
 | Testing | Manual / `testing/*.sh` | `nuwis-test-gen` menghasilkan script otomatis |
 | Validasi parity | Tidak ada | `nuwis-validator` cek legacy vs baru |
+| Security review | Manual | `nuwis-security-reviewer` cek authz/branch/SQLi/maker-checker |
 | Dokumentasi | Manual | `nuwis-doc-gen` hasilkan specs + ADR |
 | Model routing | Ad-hoc | Eksplisit per-agent berdasarkan kompleksitas |
 
@@ -38,6 +39,8 @@
               ┌─────────▼──────────┐
               │  nuwis-test-gen    │
               │  nuwis-validator   │
+              │  nuwis-security-   │
+              │    reviewer        │
               │  nuwis-doc-gen     │
               └────────────────────┘
 
@@ -45,6 +48,7 @@
   ┌──────────────────────────────────────────────────────────────┐
   │ daf-reader │ vue-isf │ fastapi-isf │ pg-migration │ bff-proxy │
   │ seed-sql   │ parity-check          │ e2e-script               │
+  │ security-review                                             │
   └──────────────────────────────────────────────────────────────┘
 ```
 
@@ -64,6 +68,7 @@
 | **nuwis-seed-gen** | `agents/nuwis-seed-gen.md` | haiku | Seed SQL menu + role_menu |
 | **nuwis-test-gen** | `agents/nuwis-test-gen.md` | haiku | E2E curl scripts + pytest |
 | **nuwis-validator** | `agents/nuwis-validator.md` | sonnet | Parity check legacy vs baru |
+| **nuwis-security-reviewer** | `agents/nuwis-security-reviewer.md` | sonnet | Security review diff/fitur (read-only) |
 | **nuwis-doc-gen** | `agents/nuwis-doc-gen.md` | haiku | specs.md + plan.md + ADR |
 | **nuwis-userguide** | `agents/nuwis-userguide.md` | haiku | Panduan pengguna MkDocs untuk operator |
 
@@ -82,6 +87,7 @@
 | **nuwis-skill-bff-proxy** | `skills/nuwis-skill-bff-proxy.md` | bff-builder |
 | **nuwis-skill-seed-sql** | `skills/nuwis-skill-seed-sql.md` | seed-gen |
 | **nuwis-skill-parity-check** | `skills/nuwis-skill-parity-check.md` | validator |
+| **nuwis-skill-security-review** | `skills/nuwis-skill-security-review.md` | security-reviewer |
 | **nuwis-skill-e2e-script** | `skills/nuwis-skill-e2e-script.md` | test-gen |
 | **nuwis-skill-mkdocs-isf** | `skills/nuwis-skill-mkdocs-isf.md` | docs-writer |
 
@@ -94,7 +100,8 @@
 | `/nuwis-analyze` | `commands/nuwis-analyze.md` | Analisis modul legacy |
 | `/nuwis-migrate` | `commands/nuwis-migrate.md` | Full pipeline migrasi |
 | `/nuwis-build` | `commands/nuwis-build.md` | Build fitur baru dari specs |
-| `/nuwis-verify` | `commands/nuwis-verify.md` | Jalankan E2E + validasi parity |
+| `/nuwis-verify` | `commands/nuwis-verify.md` | Jalankan E2E + validasi parity + security |
+| `/nuwis-security` | `commands/nuwis-security.md` | Security review diff branch / fitur / PR |
 | `/nuwis-userguide` | `commands/nuwis-userguide.md` | Generate panduan MkDocs untuk operator |
 | `/nuwis-doc` | `commands/nuwis-doc.md` | Generate docs untuk fitur |
 
@@ -116,6 +123,7 @@ nuwis-architect → nuwis-legacy-reader (baca docs/legacy-apps/)
                 → nuwis-ui-builder (halaman Vue)
                 → nuwis-test-gen (e2e script)
                 → nuwis-validator (parity check)
+                → nuwis-security-reviewer (security review)
 ```
 
 ### Fitur Baru
@@ -129,6 +137,7 @@ nuwis-architect → nuwis-doc-gen (specs.md + plan.md)
                 → nuwis-seed-gen
                 → nuwis-ui-builder
                 → nuwis-test-gen
+                → nuwis-security-reviewer
 ```
 
 ### Tambah Laporan
@@ -142,7 +151,24 @@ nuwis-architect → nuwis-schema-analyst (analisis kolom DWH)
                 → nuwis-bff-builder (stream xlsx route)
                 → nuwis-seed-gen
                 → nuwis-ui-builder (laporan page)
+                → nuwis-security-reviewer
 ```
+
+---
+
+### Security Review
+
+```
+/nuwis-security                    ← diff branch vs origin/main + belum commit
+/nuwis-security kas-harian         ← file dari docs/todos/*-kas-harian/plan.md
+/nuwis-security pr=42              ← gh pr diff 42
+/nuwis-security path=apps_zakat/bff-api --full   ← audit penuh
+```
+
+Metodologi diadaptasi dari [anthropics/claude-code-security-review](https://github.com/anthropics/claude-code-security-review)
+(dipakai juga sebagai GitHub Action di `.github/workflows/security.yml`), ditambah checklist
+threat model isf-app: `require_menu`, `resolve_branch`/`branch_scope`, parameter SQL `$n`,
+maker-checker otorisasi, `safe_error`, `v-html`, secret ter-commit.
 
 ---
 

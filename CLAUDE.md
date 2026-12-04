@@ -10,7 +10,8 @@
 | Migrasi dari legacy DAF | `/nuwis-migrate <modul> [--portal=zakat\|wakaf]` |
 | Analisis codebase / legacy sebelum mulai | `/nuwis-analyze <modul>` |
 | Generate specs + plan + ADR | `/nuwis-doc <fitur>` |
-| Verifikasi implementasi (E2E + parity) | `/nuwis-verify <fitur-slug> [--portal=zakat\|wakaf]` |
+| Verifikasi implementasi (E2E + parity + security) | `/nuwis-verify <fitur-slug> [--portal=zakat\|wakaf]` |
+| Security review diff / fitur / PR | `/nuwis-security [fitur-slug \| pr=<N> \| base=<ref>]` |
 | Panduan operator MkDocs | `/nuwis-userguide <fitur>` |
 
 Jangan langsung menulis kode saat ada permintaan fitur baru atau migrasi legacy
@@ -535,6 +536,7 @@ podman-compose -f docker-compose.wakaf.yml up -d   # → http://localhost:5174
 | `nuwis-schema-analyst` | sonnet | Analisis schema PostgreSQL + DWH | business DB |
 | `nuwis-test-gen` | haiku | E2E curl scripts + pytest | `testing/` |
 | `nuwis-validator` | sonnet | Parity check legacy vs baru | semua layer |
+| `nuwis-security-reviewer` | sonnet | Security review read-only (authz, SQLi, maker-checker, log sensitif) | semua layer |
 | `nuwis-doc-gen` | haiku | specs.md + plan.md + ADR | `docs/` |
 | `nuwis-userguide` | haiku | Panduan operator MkDocs | `docs/panduan/` |
 
@@ -551,6 +553,7 @@ podman-compose -f docker-compose.wakaf.yml up -d   # → http://localhost:5174
 | `nuwis-skill-seed-sql` | seed-gen | Pola seed SQL menu & role_menu |
 | `nuwis-skill-daf-reader` | legacy-reader | Panduan baca kode legacy DAF |
 | `nuwis-skill-parity-check` | validator | Metodologi validasi parity |
+| `nuwis-skill-security-review` | security-reviewer | Checklist keamanan A–F + filter false positive |
 | `nuwis-skill-e2e-script` | test-gen | Pola E2E smoke test script |
 | `nuwis-skill-mkdocs-isf` | userguide | Template MkDocs panduan operator |
 

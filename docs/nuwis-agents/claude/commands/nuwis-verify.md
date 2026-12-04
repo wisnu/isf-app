@@ -15,13 +15,18 @@ Verifikasi implementasi fitur: $ARGUMENTS
    - grep meta.menu_key di router/index.ts
    - psql check: SELECT menu_key FROM isf_auth.menu WHERE menu_key LIKE '...'
 
-3. Tampilkan instruksi menjalankan E2E:
+3. @nuwis-security-reviewer — security review fitur "$ARGUMENTS":
+   - Lingkup: file di docs/todos/*-$ARGUMENTS/plan.md
+   - Gunakan .claude/skills/nuwis-skill-security-review.md
+
+4. Tampilkan instruksi menjalankan E2E:
    ```bash
    bash testing/e2e-$ARGUMENTS.sh
    ```
 
-4. Tampilkan summary:
+5. Tampilkan summary:
    - Field coverage: X/Y fields
    - Role coverage: roles yang ada vs yang dibutuhkan
    - Discriminators: covered / missing
+   - Security: PASS / N HIGH, M MEDIUM
    - Recommended actions untuk setiap gap

@@ -40,4 +40,9 @@ Build fitur baru (bukan migrasi legacy): $ARGUMENTS
    - E2E script untuk semua endpoints
    - Gunakan .claude/skills/nuwis-skill-e2e-script.md
 
-7. Tampilkan instruksi apply + verify.
+7. @nuwis-security-reviewer:
+   - Security review semua file hasil langkah 2–6
+   - Gunakan .claude/skills/nuwis-skill-security-review.md
+   - Temuan HIGH = blocker: kembalikan ke builder terkait, lalu review ulang
+
+8. Tampilkan instruksi apply + verify.

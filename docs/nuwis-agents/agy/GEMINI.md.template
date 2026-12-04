@@ -46,6 +46,7 @@ file-based agent / slash command kustom).
 | `nuwis-skill-seed-sql` | Seed menu + role_menu |
 | `nuwis-skill-e2e-script` | `testing/e2e-*.sh` |
 | `nuwis-skill-parity-check` | Validasi legacy vs baru |
+| `nuwis-skill-security-review` | Security review diff / PR / fitur |
 | `nuwis-skill-daf-reader` | Baca legacy DAF (`docs/legacy-apps/`) |
 | `nuwis-skill-mkdocs-isf` | Dokumentasi MkDocs |
 
@@ -63,6 +64,7 @@ invoke_subagent(TypeName="self", Model=<model>, Role="<nuwis-role>",
 | `nuwis-legacy-reader` | `inherit` (`pro` jika >5 dialog / akuntansi) | Analisis legacy → MIGRATION_ANALYSIS |
 | `nuwis-schema-analyst` | `inherit` | Analisis schema DB / DWH |
 | `nuwis-validator` | `inherit` | Parity check & gap report |
+| `nuwis-security-reviewer` | `inherit` | Security review read-only (authz, SQLi, log sensitif) |
 | `nuwis-db-migrator` | `flash` | Migration DDL / DWH view |
 | `nuwis-python-builder` | `flash` | Modul api-python |
 | `nuwis-bff-builder` | `flash` | Route BFF |
@@ -86,7 +88,8 @@ User cukup menulis trigger-nya (tanpa `/`), lalu baca skill pipeline terkait:
 | `nuwis-analyze <modul>` | `nuwis-cmd-analyze` | Analisis legacy saja |
 | `nuwis-migrate <modul> [--portal=]` | `nuwis-cmd-migrate` | Full pipeline migrasi legacy |
 | `nuwis-build <fitur> [--type=] [--portal=]` | `nuwis-cmd-build` | Fitur baru dari specs |
-| `nuwis-verify <slug>` | `nuwis-cmd-verify` | Parity + 3-way consistency |
+| `nuwis-verify <slug>` | `nuwis-cmd-verify` | Parity + 3-way consistency + security |
+| `nuwis-security [slug\|pr=N]` | `nuwis-cmd-security` | Security review |
 | `nuwis-doc <slug>` | `nuwis-cmd-doc` | Generate dokumentasi |
 | `nuwis-userguide <modul>` | `nuwis-cmd-userguide` | Panduan pengguna |
 

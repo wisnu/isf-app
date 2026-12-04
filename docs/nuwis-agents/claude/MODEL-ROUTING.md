@@ -24,6 +24,7 @@ GENERASI TEMPLATED      → claude-haiku-4-5    (pola berulang, minim reasoning)
 | **nuwis-seed-gen** | `haiku` | Audit 3-way consistency besar | — |
 | **nuwis-test-gen** | `haiku` | — | — |
 | **nuwis-validator** | `sonnet` | Perbedaan hasil yang membutuhkan root-cause | — |
+| **nuwis-security-reviewer** | `sonnet` | Perubahan auth/session/otorisasi dispatcher, audit `--full` | — (jangan haiku: false positive tinggi) |
 | **nuwis-doc-gen** | `haiku` | — | — |
 
 ---
@@ -43,6 +44,7 @@ nuwis-seed-gen       haiku   ~2k tokens   → ~2%
 nuwis-ui-builder     haiku   ~8k tokens   → ~8%   per halaman
 nuwis-test-gen       haiku   ~3k tokens   → ~3%
 nuwis-validator      sonnet  ~6k tokens   → ~11%
+nuwis-security-rev.  sonnet  ~6k tokens   → ~11%
 ─────────────────────────────────────────────────
 Total estimasi: ~55k tokens (vs all-sonnet: ~90k → hemat ~40%)
 ```

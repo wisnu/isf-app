@@ -97,6 +97,9 @@ E2E test conventions:
 Parity check (legacy vs new):
 @docs/nuwis-agents/skills/nuwis-skill-parity-check.md
 
+Security review (setelah implementasi, sebelum commit/PR):
+@docs/nuwis-agents/skills/nuwis-skill-security-review.md
+
 ---
 
 ## Commit Convention

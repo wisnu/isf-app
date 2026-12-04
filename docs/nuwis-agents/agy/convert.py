@@ -32,6 +32,7 @@ SKILL_DESC = {
     "nuwis-skill-e2e-script": "Pola E2E smoke test curl-based isf-app (testing/e2e-{slug}.sh, login, CRUD coverage). Gunakan sebelum menulis atau mengubah script E2E.",
     "nuwis-skill-parity-check": "Metodologi validasi parity legacy DAF vs isf-app (field, role, discriminator coverage, parity report). Gunakan saat memvalidasi hasil migrasi modul legacy.",
     "nuwis-skill-daf-reader": "Panduan membaca kode legacy DAF Python 2/Jython (.mnu/.svr/.dfr) di docs/legacy-apps/ dan mengekstrak business logic menjadi MIGRATION_ANALYSIS. Gunakan saat menganalisis modul legacy untuk migrasi.",
+    "nuwis-skill-security-review": "Metodologi security review isf-app (diadaptasi dari anthropics/claude-code-security-review): checklist require_menu, resolve_branch/branch_scope, IDOR, SQL param $n, maker-checker otorisasi, secret/PII di log & audit_log, v-html, filter false positive, confidence >= 8. Gunakan saat me-review diff/PR/fitur dari sisi keamanan.",
     "nuwis-skill-mkdocs-isf": "Template MkDocs panduan pengguna isf-app ZISWAF (docs/panduan/mkdocs.yml, struktur halaman, screenshot). Gunakan saat menulis atau memperbarui dokumentasi user guide MkDocs.",
 }
 

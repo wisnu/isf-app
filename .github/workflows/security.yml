@@ -1,0 +1,30 @@
+name: Security Review
+
+permissions:
+  pull-requests: write  # needed to leave PR review comments
+  contents: read
+
+on:
+  pull_request:
+
+concurrency:
+  group: security-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  security:
+    runs-on: ubuntu-latest
+    # Skip PRs from forks: the action is not hardened against prompt injection
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 2
+
+      - uses: anthropics/claude-code-security-review@main
+        with:
+          comment-pr: true
+          claude-api-key: ${{ secrets.CLAUDE_API_KEY }}
+          claude-model: claude-opus-5-5
+          exclude-directories: docs,node_modules,dist

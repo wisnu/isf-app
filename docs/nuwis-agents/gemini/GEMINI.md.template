@@ -66,6 +66,7 @@ Skills di-load on-demand. Aktifkan dengan `activate_skill("<skill-name>")` sebel
 | `nuwis-seed-sql` | Sebelum menulis seed SQL |
 | `nuwis-e2e-script` | Sebelum menulis E2E test script |
 | `nuwis-parity-check` | Sebelum validasi legacy vs baru |
+| `nuwis-security-review` | Setelah implementasi, sebelum commit/PR — security review |
 | `nuwis-daf-reader` | Sebelum membaca legacy DAF code |
 | `nuwis-mkdocs-isf` | Sebelum menulis MkDocs dokumentasi |
 
@@ -82,6 +83,7 @@ Untuk fitur baru, ikuti urutan layer ini. Tanyakan portal (zakat/wakaf/keduanya)
 5. **Seed** — `infra/db/migrations/seed/{slug}-seed.sql` — menu + role_menu. Konfirmasi menu_key sebelum UI.
 6. **UI** — `apps_{portal}/web-vue/src/pages/{domain}/{Nama}Page.vue` — Vue 3, ikuti skill `nuwis-vue-isf`
 7. **Test** — `testing/e2e-{slug}.sh` — curl-based E2E script
+8. **Security** — aktifkan skill `nuwis-security-review`, review semua file yang diubah; temuan HIGH = blocker
 
 Layer 2+3 bisa paralel jika tidak ada dependency. Konfirmasi menu_key dari seed sebelum mulai UI.
 
