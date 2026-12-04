@@ -64,23 +64,40 @@ def _register_defaults() -> None:
     register_dispatcher('budget_update', budget_service.update_from_payload)
     # Hapus anggaran — atomik, cabang submission + cek realisasi di dalam transaksi
     register_dispatcher('budget_delete', budget_service.delete_from_payload)
+    # Donatur Individu/Korporat (grup FUND-011): tambah/ubah via save-and-submit, approver SPVPHP.
+    # Entity fund baru (marketer, target) mengikuti pola yang sama — lihat README grup 011.
+    from app.modules.fundraising.donors import authorization as donor_authorization
+    register_dispatcher('donor_individual', donor_authorization.create_individual_from_payload)
+    register_dispatcher('donor_corporate', donor_authorization.create_corporate_from_payload)
     # coa, kas dispatcher ditambahkan saat modul master tersedia
 
 
-# Entity yang submit-nya dijaga "hold" (satu perubahan tertunda per objek). Guard =
-# async context manager (payload, branch_code, exclude_submission_id) yang mengunci objek
+# Entity yang submit-nya dijaga "hold" (satu perubahan tertunda per objek) + pre-validasi payload.
+# Guard = async context manager (payload, branch_code, exclude_submission_id) yang mengunci objek
 # target dan menolak (409) bila sudah ada submission lain PENDING/PROCESSING; dipasang di
 # SEMUA jalur submit (save-and-submit, submit DRAFT, revisi REJECTED). Dirujuk statis (bukan
 # lewat _register_defaults) agar tetap fail-closed walau registry belum terisi.
-HOLD_GUARDED_ENTITIES = frozenset({'budget_update', 'budget_delete'})
+#
+# Entity baru yang butuh hold/pre-validasi: tambah satu baris "entity_type": "modul:fungsi".
+# Fungsi di-import malas (hindari import melingkar) dan mengembalikan async context manager.
+_HOLD_GUARD_PROVIDERS: dict[str, str] = {
+    'budget_update':    'app.modules.finance.budget.service:hold_guard',
+    'budget_delete':    'app.modules.finance.budget.service:hold_guard',
+    'donor_individual': 'app.modules.fundraising.donors.authorization:individual_submit_guard',
+    'donor_corporate':  'app.modules.fundraising.donors.authorization:corporate_submit_guard',
+}
+HOLD_GUARDED_ENTITIES = frozenset(_HOLD_GUARD_PROVIDERS)
 
 
 def _submit_guard(
     entity_type: str, payload: dict, branch_code: str, exclude_submission_id: int | None = None,
 ):
-    if entity_type in HOLD_GUARDED_ENTITIES:
-        from app.modules.finance.budget import service as budget_service
-        return budget_service.hold_guard(payload, branch_code, exclude_submission_id)
+    ref = _HOLD_GUARD_PROVIDERS.get(entity_type)
+    if ref:
+        import importlib
+        module_path, _, attr = ref.partition(':')
+        guard = getattr(importlib.import_module(module_path), attr)
+        return guard(payload, branch_code, exclude_submission_id)
     return contextlib.nullcontext()
 
 

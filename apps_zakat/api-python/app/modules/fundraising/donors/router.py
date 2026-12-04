@@ -3,14 +3,13 @@ from __future__ import annotations
 from fastapi import APIRouter, HTTPException, Query
 from fastapi.responses import JSONResponse
 
-from app.modules.fundraising.donors.schema import (
-    CreateUpdateCorporateBody,
-    CreateUpdateIndividualBody,
-    ToggleStatusBody,
+from app.modules.fundraising.donors.schema import ToggleStatusBody
+from app.modules.fundraising.donors.authorization import (
+    ENTITY_CORPORATE,
+    ENTITY_INDIVIDUAL,
+    list_pending,
 )
 from app.modules.fundraising.donors.service import (
-    create_corporate,
-    create_individual,
     get_corporate,
     get_individual,
     list_corporate,
@@ -21,8 +20,6 @@ from app.modules.fundraising.donors.service import (
     lookup_provinces,
     lookup_work_areas,
     toggle_status,
-    update_corporate,
-    update_individual,
 )
 from app.shared.db import ping
 from app.shared.response import err, ok
@@ -78,6 +75,26 @@ async def get_lookup_work_areas():
     return ok({'data': [i.model_dump() for i in data]})
 
 
+# ── Tambah/ubah donatur ─────────────────────────────────────────────────────────
+# Tidak ada POST/PUT langsung di sini (K2 hybrid, grup FUND-011): tambah/ubah donatur
+# lewat otorisasi save-and-submit (entity donor_individual / donor_corporate); dispatcher
+# `fundraising/donors/authorization.py` menulis ke fund.donor setelah di-approve.
+# Hanya aktif/nonaktif (PATCH .../status) dan pembacaan yang langsung.
+
+@router.get('/corporate/pending')
+async def list_corporate_pending(scope_branch: ScopeBranch = None):
+    if not await ping():
+        return JSONResponse(status_code=503, content=err('DB_UNAVAILABLE', 'Database not ready'))
+    return ok({'data': await list_pending(ENTITY_CORPORATE, scope_branch)})
+
+
+@router.get('/individual/pending')
+async def list_individual_pending(scope_branch: ScopeBranch = None):
+    if not await ping():
+        return JSONResponse(status_code=503, content=err('DB_UNAVAILABLE', 'Database not ready'))
+    return ok({'data': await list_pending(ENTITY_INDIVIDUAL, scope_branch)})
+
+
 # ── Corporate ─────────────────────────────────────────────────────────────────
 
 @router.get('/corporate')
@@ -110,31 +127,13 @@ async def get_corporate_donor(donor_id: int, scope_branch: ScopeBranch = None):
     return ok({'data': item.model_dump()})
 
 
-@router.post('/corporate', status_code=201)
-async def create_corporate_donor(body: CreateUpdateCorporateBody):
-    if not await ping():
-        return JSONResponse(status_code=503, content=err('DB_UNAVAILABLE', 'Database not ready'))
-    donor_id = await create_corporate(body)
-    return ok({'donor_id': donor_id})
-
-
-@router.put('/corporate/{donor_id}')
-async def update_corporate_donor(donor_id: int, body: CreateUpdateCorporateBody, scope_branch: ScopeBranch = None):
-    if not await ping():
-        return JSONResponse(status_code=503, content=err('DB_UNAVAILABLE', 'Database not ready'))
-    if not await in_scope(DONOR, donor_id, scope_branch):
-        return not_found('Donatur lembaga tidak ditemukan')
-    await update_corporate(donor_id, body)
-    return ok({'donor_id': donor_id})
-
-
 @router.patch('/corporate/{donor_id}/status')
-async def toggle_corporate_status(donor_id: int, body: ToggleStatusBody, scope_branch: ScopeBranch = None):
+async def toggle_corporate_status(donor_id: int, body: ToggleStatusBody, user_id: str | None = Query(default=None), scope_branch: ScopeBranch = None):
     if not await ping():
         return JSONResponse(status_code=503, content=err('DB_UNAVAILABLE', 'Database not ready'))
     if not await in_scope(DONOR, donor_id, scope_branch):
         return not_found('Donatur lembaga tidak ditemukan')
-    await toggle_status(donor_id, body.status)
+    await toggle_status(donor_id, body.status, user_id)
     return ok({'donor_id': donor_id, 'status': body.status})
 
 
@@ -170,29 +169,11 @@ async def get_individual_donor(donor_id: int, scope_branch: ScopeBranch = None):
     return ok({'data': item.model_dump()})
 
 
-@router.post('/individual', status_code=201)
-async def create_individual_donor(body: CreateUpdateIndividualBody):
-    if not await ping():
-        return JSONResponse(status_code=503, content=err('DB_UNAVAILABLE', 'Database not ready'))
-    donor_id = await create_individual(body)
-    return ok({'donor_id': donor_id})
-
-
-@router.put('/individual/{donor_id}')
-async def update_individual_donor(donor_id: int, body: CreateUpdateIndividualBody, scope_branch: ScopeBranch = None):
-    if not await ping():
-        return JSONResponse(status_code=503, content=err('DB_UNAVAILABLE', 'Database not ready'))
-    if not await in_scope(DONOR, donor_id, scope_branch):
-        return not_found('Donatur individu tidak ditemukan')
-    await update_individual(donor_id, body)
-    return ok({'donor_id': donor_id})
-
-
 @router.patch('/individual/{donor_id}/status')
-async def toggle_individual_status(donor_id: int, body: ToggleStatusBody, scope_branch: ScopeBranch = None):
+async def toggle_individual_status(donor_id: int, body: ToggleStatusBody, user_id: str | None = Query(default=None), scope_branch: ScopeBranch = None):
     if not await ping():
         return JSONResponse(status_code=503, content=err('DB_UNAVAILABLE', 'Database not ready'))
     if not await in_scope(DONOR, donor_id, scope_branch):
         return not_found('Donatur individu tidak ditemukan')
-    await toggle_status(donor_id, body.status)
+    await toggle_status(donor_id, body.status, user_id)
     return ok({'donor_id': donor_id, 'status': body.status})
