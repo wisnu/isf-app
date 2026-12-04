@@ -119,7 +119,9 @@ async function saveForm() {
       await api.post(BASE, { name, npwz_code: npwz })
       toast.success('Bidang pekerjaan berhasil ditambahkan.')
     } else if (selectedRow.value) {
-      await api.put(`${BASE}/${selectedRow.value.field_of_work_id}`, { name, npwz_code: npwz })
+      // npwz_code hanya dikirim bila berubah → edit nama saja tidak menimpa/menghapus NPWZ lama
+      const changed = npwz !== (selectedRow.value.npwz_code ?? '')
+      await api.put(`${BASE}/${selectedRow.value.field_of_work_id}`, changed ? { name, npwz_code: npwz } : { name })
       toast.success('Bidang pekerjaan berhasil diperbarui.')
     }
     closeModal()
