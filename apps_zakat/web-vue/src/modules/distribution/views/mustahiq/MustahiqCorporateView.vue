@@ -149,7 +149,7 @@ onMounted(loadData)
       </template>
     </PageHeader>
 
-    <div v-if="errorMsg" class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{{ errorMsg }}</div>
+    <div v-if="errorMsg" class="rounded-lg border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/15 px-4 py-3 text-sm text-red-700 dark:text-red-300">{{ errorMsg }}</div>
 
     <div class="rounded-xl border border-border bg-surface overflow-hidden">
       <div class="px-4 py-2.5 border-b border-border flex items-center gap-3">
@@ -171,7 +171,7 @@ onMounted(loadData)
       </div>
 
       <div class="px-4 py-2 border-b border-border flex items-center justify-between">
-        <span class="text-[11px] text-muted tabular-nums">
+        <span class="text-xs text-muted tabular-nums">
           <template v-if="loading">Memuat...</template>
           <template v-else-if="totalRec > 0">{{ (page - 1) * pageSize + 1 }}–{{ Math.min(page * pageSize, totalRec) }} dari {{ totalRec }} mustahiq lembaga</template>
           <template v-else>Tidak ada data</template>
@@ -182,7 +182,7 @@ onMounted(loadData)
 
       <div class="overflow-x-auto">
         <table class="w-full text-sm">
-          <thead class="text-xs font-semibold text-zinc-600 dark:text-zinc-400 bg-zinc-50 dark:bg-zinc-800/50 border-b border-border">
+          <thead class="text-xs font-semibold text-secondary dark:text-muted bg-surface-muted dark:bg-surface-muted/50 border-b border-border">
             <tr>
               <th class="px-4 py-2 text-left font-medium w-24">ID</th>
               <th class="px-4 py-2 text-left font-medium w-32">No. Mustahiq</th>
@@ -207,18 +207,18 @@ onMounted(loadData)
               <td class="px-4 py-2 text-xs">{{ row.cp_name || '—' }}</td>
               <td class="px-4 py-2 text-xs">{{ row.cp_mobile_number || '—' }}</td>
               <td class="px-4 py-2 text-center">
-                <span class="inline-flex items-center px-1.5 py-px rounded text-[10px] font-semibold"
-                  :class="row.status === 'A' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300' : 'bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400'">
+                <span class="inline-flex items-center px-1.5 py-px rounded text-2xs font-semibold"
+                  :class="row.status === 'A' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300' : 'bg-surface-muted text-muted'">
                   {{ row.status === 'A' ? 'Aktif' : 'NonAktif' }}
                 </span>
               </td>
               <td class="px-4 py-2">
                 <div class="flex items-center justify-end gap-0.5">
-                  <button class="px-1.5 py-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground transition-colors text-[10px] font-medium" @click="goDetail(row)">Detail</button>
-                  <button class="p-1.5 rounded hover:bg-muted text-muted-foreground hover:text-blue-600 transition-colors" title="Ubah" @click="goEdit(row)"><Pencil class="w-3.5 h-3.5" /></button>
-                  <button v-if="row.status === 'A'" class="p-1.5 rounded hover:bg-amber-50 text-muted-foreground hover:text-amber-600 transition-colors" title="NonAktifkan" @click="openStatus(row, 'N')"><XCircle class="w-3.5 h-3.5" /></button>
-                  <button v-else class="p-1.5 rounded hover:bg-emerald-50 text-muted-foreground hover:text-emerald-600 transition-colors" title="Aktifkan" @click="openStatus(row, 'A')"><CheckCircle2 class="w-3.5 h-3.5" /></button>
-                  <button class="p-1.5 rounded hover:bg-red-50 text-muted-foreground hover:text-red-600 transition-colors" title="Hapus" @click="openDelete(row)"><Trash2 class="w-3.5 h-3.5" /></button>
+                  <button class="px-1.5 py-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground transition-colors text-2xs font-medium" @click="goDetail(row)">Detail</button>
+                  <button class="p-1.5 rounded hover:bg-muted text-muted-foreground hover:text-blue-600 dark:hover:text-blue-400 transition-colors" title="Ubah" @click="goEdit(row)"><Pencil class="w-3.5 h-3.5" /></button>
+                  <button v-if="row.status === 'A'" class="p-1.5 rounded hover:bg-amber-50 dark:hover:bg-amber-500/15 text-muted-foreground hover:text-amber-600 dark:hover:text-amber-400 transition-colors" title="NonAktifkan" @click="openStatus(row, 'N')"><XCircle class="w-3.5 h-3.5" /></button>
+                  <button v-else class="p-1.5 rounded hover:bg-emerald-50 dark:hover:bg-emerald-500/15 text-muted-foreground hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors" title="Aktifkan" @click="openStatus(row, 'A')"><CheckCircle2 class="w-3.5 h-3.5" /></button>
+                  <button class="p-1.5 rounded hover:bg-red-50 dark:hover:bg-red-500/15 text-muted-foreground hover:text-red-600 dark:hover:text-red-400 transition-colors" title="Hapus" @click="openDelete(row)"><Trash2 class="w-3.5 h-3.5" /></button>
                 </div>
               </td>
             </tr>
@@ -229,9 +229,9 @@ onMounted(loadData)
 
     <!-- Delete Modal -->
     <Modal v-if="modalOpen && modalMode === 'delete'" max-width="max-w-md" @close="closeModal">
-      <template #header><h2 class="text-base font-semibold text-red-600">Hapus Mustahiq Lembaga</h2></template>
+      <template #header><h2 class="text-base font-semibold text-red-600 dark:text-red-400">Hapus Mustahiq Lembaga</h2></template>
       <div class="space-y-3">
-        <div v-if="modalError" class="rounded border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">{{ modalError }}</div>
+        <div v-if="modalError" class="rounded border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/15 px-3 py-2 text-xs text-red-700 dark:text-red-300">{{ modalError }}</div>
         <p class="text-sm text-muted-foreground">Data berikut akan dihapus permanen, termasuk rekening banknya. Mustahiq yang sudah dipakai di transaksi, proposal, atau program tidak dapat dihapus. Nonaktifkan saja.</p>
         <div class="rounded border border-border bg-muted/30 px-4 py-3 text-sm space-y-1">
           <p class="font-semibold">{{ selectedRow?.name }}</p>
@@ -240,7 +240,7 @@ onMounted(loadData)
           <p class="text-xs text-muted-foreground">Kota/Kab: {{ selectedRow?.city || '—' }}</p>
           <p class="text-xs text-muted-foreground">Telepon: {{ selectedRow?.phone_number || '—' }}</p>
         </div>
-        <p class="text-xs text-red-600 font-medium">Tindakan ini tidak dapat dibatalkan.</p>
+        <p class="text-xs text-red-600 dark:text-red-400 font-medium">Tindakan ini tidak dapat dibatalkan.</p>
       </div>
       <template #footer>
         <div class="flex justify-end gap-2">
@@ -254,7 +254,7 @@ onMounted(loadData)
     <Modal v-if="modalOpen && modalMode === 'status'" max-width="max-w-sm" @close="closeModal">
       <template #header><h2 class="text-base font-semibold">{{ pendingStatus === 'N' ? 'NonAktifkan' : 'Aktifkan' }} Mustahiq</h2></template>
       <div class="space-y-3">
-        <div v-if="modalError" class="rounded border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">{{ modalError }}</div>
+        <div v-if="modalError" class="rounded border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/15 px-3 py-2 text-xs text-red-700 dark:text-red-300">{{ modalError }}</div>
         <div class="rounded border border-border bg-muted/30 px-4 py-3 text-sm">
           <p class="font-semibold">{{ selectedRow?.name }}</p>
           <p class="text-xs text-muted-foreground">No: {{ selectedRow?.no_mustahiq || '—' }}</p>

@@ -11,11 +11,11 @@ const props = defineProps<{
 }>()
 
 const config = {
-  DRAFT:      { label: 'Draft',        class: 'bg-gray-100 text-gray-600' },
-  PENDING:    { label: 'Menunggu',     class: 'bg-yellow-100 text-yellow-700' },
-  PROCESSING: { label: 'Diproses',    class: 'bg-amber-100 text-amber-700' },
-  AUTHORIZED: { label: 'Terotorisasi', class: 'bg-green-100 text-green-700' },
-  REJECTED:   { label: 'Ditolak',      class: 'bg-red-100 text-red-700' },
+  DRAFT:      { label: 'Draft',        class: 'bg-surface-muted text-secondary' },
+  PENDING:    { label: 'Menunggu',     class: 'bg-yellow-100 dark:bg-yellow-500/20 text-yellow-700 dark:text-yellow-300' },
+  PROCESSING: { label: 'Diproses',    class: 'bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300' },
+  AUTHORIZED: { label: 'Terotorisasi', class: 'bg-green-100 dark:bg-green-500/20 text-green-700 dark:text-green-300' },
+  REJECTED:   { label: 'Ditolak',      class: 'bg-red-100 dark:bg-red-500/20 text-red-700 dark:text-red-300' },
 } as const
 
 const isManual = computed(() => props.manualCheck && props.status === 'PROCESSING')
@@ -24,7 +24,7 @@ const isManual = computed(() => props.manualCheck && props.status === 'PROCESSIN
 <template>
   <span
     v-if="isManual"
-    class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium bg-red-100 text-red-700"
+    class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium bg-red-100 dark:bg-red-500/20 text-red-700 dark:text-red-300"
     title="Dispatcher dimulai tetapi tidak tercatat selesai — perlu pemeriksaan manual"
   >
     <AlertTriangle class="w-3 h-3" />

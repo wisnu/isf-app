@@ -194,8 +194,8 @@ onMounted(() => {
     </div>
 
     <!-- Error message -->
-    <div v-if="errorMsg" class="flex items-center gap-2 rounded-lg border border-red-200
-                                bg-red-50 dark:bg-red-900/20 px-4 py-3 text-sm text-red-700">
+    <div v-if="errorMsg" class="flex items-center gap-2 rounded-lg border border-red-200 dark:border-red-500/30
+                                bg-red-50 dark:bg-red-900/20 px-4 py-3 text-sm text-red-700 dark:text-red-300">
       {{ errorMsg }}
     </div>
 
@@ -209,7 +209,7 @@ onMounted(() => {
       <!-- Row 1: Jenis Dokumen & Unit Kerja -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div class="flex flex-col gap-1">
-          <label class="text-sm font-medium">Jenis Dokumen <span class="text-red-600">*</span></label>
+          <label class="text-sm font-medium">Jenis Dokumen <span class="text-red-600 dark:text-red-400">*</span></label>
           <SearchSelect
             :model-value="formData.id_jenis_dokumen"
             :options="jenisDokumenOptions.map(x => ({ value: x.id_jenis_dokumen, label: x.nama_jenis_dokumen }))"
@@ -218,7 +218,7 @@ onMounted(() => {
           />
         </div>
         <div class="flex flex-col gap-1">
-          <label class="text-sm font-medium">Unit Kerja (Bidang Kerja) <span class="text-red-600">*</span></label>
+          <label class="text-sm font-medium">Unit Kerja (Bidang Kerja) <span class="text-red-600 dark:text-red-400">*</span></label>
           <SearchSelect
             :model-value="formData.work_unit_id"
             :options="workUnitOptions.map(x => ({ value: x.work_unit_id, label: x.description }))"
@@ -231,7 +231,7 @@ onMounted(() => {
       <!-- Row 2: PIC & Konseptor -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div class="flex flex-col gap-1">
-          <label class="text-sm font-medium">PIC <span class="text-red-600">*</span></label>
+          <label class="text-sm font-medium">PIC <span class="text-red-600 dark:text-red-400">*</span></label>
           <Input
             v-model="formData.pic"
             placeholder="Nama PIC"
@@ -262,7 +262,7 @@ onMounted(() => {
       <!-- Row 4: Tanggal Dokumen & Kirim -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div class="flex flex-col gap-1">
-          <label class="text-sm font-medium">Tanggal Dokumen <span class="text-red-600">*</span></label>
+          <label class="text-sm font-medium">Tanggal Dokumen <span class="text-red-600 dark:text-red-400">*</span></label>
           <DateField v-model="formData.tanggal_dokumen" />
         </div>
         <div class="flex flex-col gap-1">
@@ -274,7 +274,7 @@ onMounted(() => {
       <!-- Row 5: Perihal & Tujuan -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div class="flex flex-col gap-1">
-          <label class="text-sm font-medium">Perihal <span class="text-red-600">*</span></label>
+          <label class="text-sm font-medium">Perihal <span class="text-red-600 dark:text-red-400">*</span></label>
           <Input
             v-model="formData.perihal"
             placeholder="Perihal dokumen"
@@ -282,7 +282,7 @@ onMounted(() => {
           />
         </div>
         <div class="flex flex-col gap-1">
-          <label class="text-sm font-medium">Tujuan <span class="text-red-600">*</span></label>
+          <label class="text-sm font-medium">Tujuan <span class="text-red-600 dark:text-red-400">*</span></label>
           <Input
             v-model="formData.tujuan"
             placeholder="Tujuan dokumen"

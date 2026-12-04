@@ -77,10 +77,10 @@ const rangeLabel = computed(() => {
 })
 
 function statusClass(s: string) {
-  if (s === 'A') return 'bg-emerald-100 text-emerald-700'
-  if (s === 'Q') return 'bg-amber-100 text-amber-700'
-  if (s === 'F') return 'bg-red-100 text-red-700'
-  return 'bg-yellow-100 text-yellow-700'
+  if (s === 'A') return 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
+  if (s === 'Q') return 'bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300'
+  if (s === 'F') return 'bg-red-100 dark:bg-red-500/20 text-red-700 dark:text-red-300'
+  return 'bg-yellow-100 dark:bg-yellow-500/20 text-yellow-700 dark:text-yellow-300'
 }
 
 function statusLabel(s: string) {
@@ -154,15 +154,15 @@ async function confirmDelete() {
       <!-- Toolbar Filter -->
       <div class="px-4 py-3 border-b border-border flex flex-wrap items-end gap-3">
         <div class="flex flex-col gap-1">
-          <label class="text-[11px] font-medium text-muted">Dari</label>
+          <label class="text-xs font-medium text-muted">Dari</label>
           <DateField v-model="begin" />
         </div>
         <div class="flex flex-col gap-1">
-          <label class="text-[11px] font-medium text-muted">Sampai</label>
+          <label class="text-xs font-medium text-muted">Sampai</label>
           <DateField v-model="end" />
         </div>
         <div class="flex flex-col gap-1 flex-1 min-w-[180px] max-w-xs">
-          <label class="text-[11px] font-medium text-muted">Cari File / Keterangan</label>
+          <label class="text-xs font-medium text-muted">Cari File / Keterangan</label>
           <div class="relative">
             <Search class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
             <input
@@ -181,7 +181,7 @@ async function confirmDelete() {
 
       <!-- Pagination di Atas Tabel -->
       <div class="px-4 py-2 border-b border-border flex items-center justify-between">
-        <span class="text-[11px] text-muted tabular-nums">{{ rangeLabel }}</span>
+        <span class="text-xs text-muted tabular-nums">{{ rangeLabel }}</span>
         <TablePagination
           :page="page"
           :total-pages="totalPages"
@@ -198,7 +198,7 @@ async function confirmDelete() {
       <!-- Tabel Daftar Batch -->
       <div class="overflow-x-auto">
         <table class="w-full text-sm">
-          <thead class="text-[10px] text-muted uppercase tracking-widest border-b border-border">
+          <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border">
             <tr>
               <th class="px-4 py-2 text-left font-medium">ID</th>
               <th class="px-4 py-2 text-left font-medium">Tgl Upload</th>
@@ -245,7 +245,7 @@ async function confirmDelete() {
               </td>
               <td class="px-4 py-1 text-xs">
                 <span
-                  class="inline-flex items-center px-1.5 py-px rounded text-[10px] font-semibold"
+                  class="inline-flex items-center px-1.5 py-px rounded text-2xs font-semibold"
                   :class="statusClass(row.auth_status)"
                 >
                   {{ statusLabel(row.auth_status) }}
@@ -255,7 +255,7 @@ async function confirmDelete() {
                 <div class="inline-flex items-center gap-1">
                   <button
                     type="button"
-                    class="rounded p-1.5 text-indigo-500 hover:bg-indigo-50 hover:text-indigo-700"
+                    class="rounded p-1.5 text-indigo-500 hover:bg-indigo-50 dark:hover:bg-indigo-500/15 hover:text-indigo-700 dark:hover:text-indigo-300"
                     title="Lihat Detail"
                     @click="openDetail(row.batch_id)"
                   >
@@ -264,7 +264,7 @@ async function confirmDelete() {
                   <button
                     v-if="canDelete"
                     type="button"
-                    class="rounded p-1.5 text-red-500 hover:bg-red-50 hover:text-red-700"
+                    class="rounded p-1.5 text-red-500 hover:bg-red-50 dark:hover:bg-red-500/15 hover:text-red-700 dark:hover:text-red-300"
                     title="Hapus & Rollback Batch"
                     @click="deleteTarget = row"
                   >
@@ -283,12 +283,12 @@ async function confirmDelete() {
       <template #header>
         <h3 class="text-sm font-semibold">Konfirmasi Hapus Batch</h3>
       </template>
-      <div class="text-xs space-y-2 text-slate-600">
+      <div class="text-xs space-y-2 text-secondary">
         <p>
           Anda yakin ingin mengajukan penghapusan &amp; rollback transaksi untuk batch
           <span class="font-mono font-bold">#{{ deleteTarget.batch_id }}</span>?
         </p>
-        <p class="rounded bg-amber-50 border border-amber-200 p-2 text-amber-800">
+        <p class="rounded bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 p-2 text-amber-800 dark:text-amber-300">
           Permohonan ini akan dikirim ke SPVKEU untuk diotorisasi sebelum transaksi &amp; jurnal dihapus.
         </p>
       </div>

@@ -153,13 +153,13 @@ loadJenisDokumen()
     </div>
 
     <!-- Error Alert -->
-    <div v-if="errorMsg" class="flex items-center gap-2 rounded-lg border border-red-200
-                                bg-red-50 dark:bg-red-900/20 px-4 py-3 text-sm text-red-700">
+    <div v-if="errorMsg" class="flex items-center gap-2 rounded-lg border border-red-200 dark:border-red-500/30
+                                bg-red-50 dark:bg-red-900/20 px-4 py-3 text-sm text-red-700 dark:text-red-300">
       {{ errorMsg }}
     </div>
 
     <!-- Empty State (before Tampilkan) -->
-    <div v-if="!hasData && !loading" class="flex flex-col items-center justify-center py-16 text-neutral-400">
+    <div v-if="!hasData && !loading" class="flex flex-col items-center justify-center py-16 text-subtle">
       <FileText class="w-12 h-12 mb-3 opacity-40" />
       <p class="text-sm">Isi filter dan klik <strong>Tampilkan</strong> untuk melihat laporan</p>
     </div>
@@ -168,7 +168,7 @@ loadJenisDokumen()
     <template v-else-if="hasData || loading">
       <div class="rounded-xl border border-border bg-surface overflow-hidden">
         <div class="px-4 py-2 border-b border-border flex items-center justify-between">
-          <span class="text-[11px] text-muted tabular-nums">
+          <span class="text-xs text-muted tabular-nums">
             <template v-if="loading">Memuat...</template>
             <template v-else-if="total > 0">
               Total {{ total }} dokumen
@@ -179,7 +179,7 @@ loadJenisDokumen()
 
         <div class="overflow-x-auto">
           <table class="w-full text-sm">
-            <thead class="text-[10px] text-muted uppercase tracking-widest border-b border-border">
+            <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border">
               <tr>
                 <th class="px-4 py-2 text-center font-medium w-12">NO</th>
                 <th class="px-4 py-2 text-left font-medium">Jenis Dokumen</th>

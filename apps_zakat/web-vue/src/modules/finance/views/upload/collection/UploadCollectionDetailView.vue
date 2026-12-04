@@ -89,7 +89,7 @@ async function confirmApprove() {
   <div class="p-6">
     <div class="mb-4 flex items-center gap-3">
       <ShieldCheck class="h-5 w-5 text-primary" />
-      <h1 class="text-lg font-semibold">Detail Batch #{{ batchId }}</h1>
+      <h1 class="text-2xl font-bold tracking-tight">Detail Batch #{{ batchId }}</h1>
     </div>
 
     <div v-if="loading" class="text-sm text-muted">Memuat...</div>
@@ -113,10 +113,10 @@ async function confirmApprove() {
           <span class="text-muted">Status:</span>
           <span
             :class="[
-              'ml-2 rounded px-1.5 py-0.5 text-[10px] font-medium uppercase',
+              'ml-2 rounded px-1.5 py-0.5 text-2xs font-medium uppercase',
               detail.authstatus === 'A'
-                ? 'bg-green-100 text-green-800'
-                : 'bg-yellow-100 text-yellow-800',
+                ? 'bg-green-100 dark:bg-green-500/20 text-green-800 dark:text-green-300'
+                : 'bg-yellow-100 dark:bg-yellow-500/20 text-yellow-800 dark:text-yellow-300',
             ]"
             >{{ detail.authstatus === 'A' ? 'Approved' : 'Pending' }}</span
           >
@@ -137,7 +137,7 @@ async function confirmApprove() {
         v-if="showConfirm"
         class="fixed inset-0 z-50 flex items-center justify-center bg-black/40"
       >
-        <div class="mx-4 w-full max-w-sm rounded-xl bg-white p-6 shadow-xl">
+        <div class="mx-4 w-full max-w-sm rounded-xl bg-surface p-6 shadow-xl">
           <h2 class="mb-2 font-semibold">Konfirmasi Otorisasi</h2>
           <p class="mb-4 text-sm text-muted">
             {{ detail.total_record }} transaksi akan dibuat dan dijurnal. Lanjutkan?
@@ -156,7 +156,7 @@ async function confirmApprove() {
 
       <div class="overflow-x-auto rounded-lg border border-border">
         <table class="w-full text-sm">
-          <thead class="text-xs font-semibold text-zinc-600 dark:text-zinc-400 bg-zinc-50 dark:bg-zinc-800/50 border-b border-border">
+          <thead class="text-xs font-semibold text-secondary dark:text-muted bg-surface-muted dark:bg-surface-muted/50 border-b border-border">
             <tr>
               <th class="px-2 py-1.5 text-left font-semibold">No</th>
               <th class="px-2 py-1.5 text-left font-semibold">Rekening</th>
@@ -188,15 +188,15 @@ async function confirmApprove() {
               <td class="px-2 py-1">
                 <span
                   :class="[
-                    'rounded px-1 py-0.5 text-[9px] font-medium uppercase',
+                    'rounded px-1 py-0.5 text-2xs font-medium uppercase',
                     item.status === 'valid'
-                      ? 'bg-green-100 text-green-800'
-                      : 'bg-yellow-100 text-yellow-800',
+                      ? 'bg-green-100 dark:bg-green-500/20 text-green-800 dark:text-green-300'
+                      : 'bg-yellow-100 dark:bg-yellow-500/20 text-yellow-800 dark:text-yellow-300',
                   ]"
                   >{{ item.status }}</span
                 >
               </td>
-              <td class="px-2 py-1 font-mono text-[10px]">
+              <td class="px-2 py-1 font-mono text-2xs">
                 {{ item.transaction_no ?? '—' }}
               </td>
             </tr>

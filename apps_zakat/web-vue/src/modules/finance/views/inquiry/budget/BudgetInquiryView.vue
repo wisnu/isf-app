@@ -194,7 +194,7 @@ onMounted(async () => {
             <p class="text-xs uppercase tracking-wide text-muted">Sisa Anggaran</p>
             <p
               class="text-2xl font-bold tabular-nums mt-1"
-              :class="summary.total_remaining >= 0 ? 'text-positive' : 'text-red-600'"
+              :class="summary.total_remaining >= 0 ? 'text-positive' : 'text-red-600 dark:text-red-400'"
             >
               {{ formatIdr(summary.total_remaining) }}
             </p>
@@ -205,11 +205,11 @@ onMounted(async () => {
       <!-- Table -->
       <div class="rounded-xl border border-border bg-surface overflow-hidden">
         <div class="px-4 py-2 border-b border-border">
-          <span class="text-[11px] text-muted tabular-nums">{{ rows.length }} pemilik anggaran</span>
+          <span class="text-xs text-muted tabular-nums">{{ rows.length }} pemilik anggaran</span>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-sm">
-            <thead class="text-xs font-semibold text-zinc-600 dark:text-zinc-400 bg-zinc-50 dark:bg-zinc-800/50 border-b border-border">
+            <thead class="text-xs font-semibold text-secondary dark:text-muted bg-surface-muted dark:bg-surface-muted/50 border-b border-border">
               <tr>
                 <th class="px-4 py-2 text-center font-medium w-10">No</th>
                 <th class="px-4 py-2 text-left font-medium">Pemilik Anggaran</th>
@@ -234,7 +234,7 @@ onMounted(async () => {
                 <td class="px-4 py-1.5 text-right text-xs tabular-nums">{{ formatIdr(row.total_realization) }}</td>
                 <td
                   class="px-4 py-1.5 text-right text-xs tabular-nums font-medium"
-                  :class="row.remaining >= 0 ? '' : 'text-red-600'"
+                  :class="row.remaining >= 0 ? '' : 'text-red-600 dark:text-red-400'"
                 >
                   {{ formatIdr(row.remaining) }}
                 </td>
@@ -263,7 +263,7 @@ onMounted(async () => {
                 <td class="px-4 py-2 text-right text-xs tabular-nums">{{ formatIdr(summary.total_realization) }}</td>
                 <td
                   class="px-4 py-2 text-right text-xs tabular-nums"
-                  :class="summary.total_remaining >= 0 ? '' : 'text-red-600'"
+                  :class="summary.total_remaining >= 0 ? '' : 'text-red-600 dark:text-red-400'"
                 >
                   {{ formatIdr(summary.total_remaining) }}
                 </td>

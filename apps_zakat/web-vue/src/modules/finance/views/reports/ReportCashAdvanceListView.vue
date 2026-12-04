@@ -124,7 +124,7 @@ onMounted(async () => { await loadBranches() })
           </Column>
           <Column field="accountname" header="Akun (Karyawan)" />
           <Column header="No. Transaksi">
-            <template #body="{ data: r }"><span class="font-mono text-[10px] whitespace-nowrap">{{ r.transactionno }}</span></template>
+            <template #body="{ data: r }"><span class="font-mono text-2xs whitespace-nowrap">{{ r.transactionno }}</span></template>
           </Column>
           <Column header="Keterangan" :pt="{ headerCell: { class: 'text-left px-3 py-1 font-semibold min-w-[14rem]' } }">
             <template #body="{ data: r }">
@@ -136,7 +136,7 @@ onMounted(async () => { await loadBranches() })
           </Column>
           <Column header="Status LPJ">
             <template #body="{ data: r }">
-              <span :class="r.lpj_label === 'Sudah Ada LPJ' ? 'text-emerald-600' : 'text-amber-600'">{{ r.lpj_label }}</span>
+              <span :class="r.lpj_label === 'Sudah Ada LPJ' ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'">{{ r.lpj_label }}</span>
             </template>
           </Column>
           <Column field="inputer" header="Inputer" />

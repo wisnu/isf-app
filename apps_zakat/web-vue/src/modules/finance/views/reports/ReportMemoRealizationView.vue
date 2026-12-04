@@ -89,7 +89,7 @@ onMounted(async () => { await loadBranches() })
           <template #body="{ data: r }"><span class="whitespace-nowrap tabular-nums">{{ dmy(r.memo_date) }}</span></template>
         </Column>
         <Column header="No. Memo">
-          <template #body="{ data: r }"><span class="font-mono text-[10px] whitespace-nowrap">{{ r.memo_number }}</span></template>
+          <template #body="{ data: r }"><span class="font-mono text-2xs whitespace-nowrap">{{ r.memo_number }}</span></template>
         </Column>
         <Column header="Subjek" :pt="{ headerCell: { class: 'text-left px-3 py-1 font-semibold min-w-[16rem]' } }">
           <template #body="{ data: r }"><span class="max-w-[24rem] truncate block" :title="r.memo_subject ?? ''">{{ r.memo_subject }}</span></template>
@@ -104,11 +104,11 @@ onMounted(async () => { await loadBranches() })
           <template #body="{ data: r }"><span class="block text-right tabular-nums">{{ fmt(r.total_return) }}</span></template>
         </Column>
         <Column header="Outstanding" :pt="{ headerCell: { class: 'text-right px-3 py-1 font-semibold whitespace-nowrap' } }">
-          <template #body="{ data: r }"><span class="block text-right tabular-nums font-medium" :class="r.outstanding > 0 ? 'text-amber-600' : ''">{{ fmt(r.outstanding) }}</span></template>
+          <template #body="{ data: r }"><span class="block text-right tabular-nums font-medium" :class="r.outstanding > 0 ? 'text-amber-600 dark:text-amber-400' : ''">{{ fmt(r.outstanding) }}</span></template>
         </Column>
         <template #empty>Tidak ada memo untuk filter ini.</template>
         <template v-if="data && data.rows.length" #footer>
-          <tr class="border-t-2 border-primary/40 bg-primary/5 font-bold text-[11px]">
+          <tr class="border-t-2 border-primary/40 bg-primary/5 font-bold text-xs">
             <td class="px-3 py-1" colspan="3">TOTAL</td>
             <td class="px-3 py-1 text-right tabular-nums whitespace-nowrap">{{ fmt(data.grand_total.memo_amount) }}</td>
             <td class="px-3 py-1 text-right tabular-nums whitespace-nowrap">{{ fmt(data.grand_total.total_realisasi) }}</td>

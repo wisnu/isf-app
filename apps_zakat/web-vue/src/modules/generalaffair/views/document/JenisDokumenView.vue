@@ -189,8 +189,8 @@ function resetForm() {
     <PageHeader title="Jenis Dokumen" subtitle="Kelola tipe dan klasifikasi dokumen" />
 
     <!-- Error message -->
-    <div v-if="errorMsg" class="flex items-center gap-2 rounded-lg border border-red-200
-                                bg-red-50 dark:bg-red-900/20 px-4 py-3 text-sm text-red-700">
+    <div v-if="errorMsg" class="flex items-center gap-2 rounded-lg border border-red-200 dark:border-red-500/30
+                                bg-red-50 dark:bg-red-900/20 px-4 py-3 text-sm text-red-700 dark:text-red-300">
       {{ errorMsg }}
     </div>
 
@@ -219,7 +219,7 @@ function resetForm() {
 
       <!-- Pagination (SELALU di atas tabel) -->
       <div class="px-4 py-2 border-b border-border flex items-center justify-between">
-        <span class="text-[11px] text-muted tabular-nums">
+        <span class="text-xs text-muted tabular-nums">
           <template v-if="loading">Memuat...</template>
           <template v-else-if="totalRec > 0">
             {{ (page - 1) * pageSize + 1 }}–{{ Math.min(page * pageSize, totalRec) }} dari {{ totalRec }} data
@@ -240,7 +240,7 @@ function resetForm() {
       <!-- Table -->
       <div class="overflow-x-auto">
         <table class="w-full text-sm">
-          <thead class="text-[10px] text-muted uppercase tracking-widest border-b border-border">
+          <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border">
             <tr>
               <th class="px-4 py-2 text-left font-medium">Kode</th>
               <th class="px-4 py-2 text-left font-medium">Nama Jenis Dokumen</th>
@@ -331,7 +331,7 @@ function resetForm() {
       <div class="space-y-4 text-sm">
         <p><strong>Kode:</strong> {{ selected.kode_jenis_dokumen }}</p>
         <p><strong>Nama:</strong> {{ selected.nama_jenis_dokumen }}</p>
-        <p class="text-red-600 font-medium">Apakah Anda yakin ingin menghapus data ini?</p>
+        <p class="text-red-600 dark:text-red-400 font-medium">Apakah Anda yakin ingin menghapus data ini?</p>
       </div>
     </Modal>
   </div>

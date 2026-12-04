@@ -199,7 +199,7 @@ onMounted(loadItems)
 
       <!-- Pagination -->
       <div class="px-4 py-2 border-b border-border flex items-center justify-between">
-        <span class="text-[11px] text-muted tabular-nums">
+        <span class="text-xs text-muted tabular-nums">
           <template v-if="loading">Memuat...</template>
           <template v-else-if="totalRecords > 0">
             {{ (page - 1) * pageSize + 1 }}–{{ Math.min(page * pageSize, totalRecords) }}
@@ -223,7 +223,7 @@ onMounted(loadItems)
       <!-- Table -->
       <div class="overflow-x-auto">
         <table class="w-full text-sm">
-          <thead class="text-xs font-semibold text-zinc-600 dark:text-zinc-400 bg-zinc-50 dark:bg-zinc-800/50 border-b border-border">
+          <thead class="text-xs font-semibold text-secondary dark:text-muted bg-surface-muted dark:bg-surface-muted/50 border-b border-border">
             <tr>
               <th class="px-4 py-2 text-left font-medium">Kode Item</th>
               <th class="px-4 py-2 text-left font-medium">Nama Item</th>
@@ -250,8 +250,8 @@ onMounted(loadItems)
               <td class="px-4 py-1 text-xs">{{ row.item_name }}</td>
               <td class="px-4 py-1 text-center text-xs">
                 <span
-                  class="inline-block text-[10px] font-semibold px-1.5 py-px rounded"
-                  :class="row.item_level === 1 ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300' : 'bg-gray-100 text-gray-700 dark:bg-gray-900/30 dark:text-gray-300'"
+                  class="inline-block text-2xs font-semibold px-1.5 py-px rounded"
+                  :class="row.item_level === 1 ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300' : 'bg-surface-muted text-foreground dark:bg-surface/30 dark:text-secondary'"
                 >
                   {{ row.item_level === 1 ? 'Kelompok' : 'Detail' }}
                 </span>
@@ -273,7 +273,7 @@ onMounted(loadItems)
                   <Tooltip side="top">
                     <template #trigger>
                       <button
-                        class="p-1 rounded hover:bg-red-50 transition-colors"
+                        class="p-1 rounded hover:bg-red-50 dark:hover:bg-red-500/15 transition-colors"
                         @click="openDelete(row)"
                       >
                         <Trash2 class="w-3.5 h-3.5 text-red-500" />
@@ -300,7 +300,7 @@ onMounted(loadItems)
           <!-- Header -->
           <div class="flex items-center justify-between border-b border-border px-6 py-4">
             <div>
-              <h2 class="text-base font-semibold" :class="modalMode === 'delete' ? 'text-red-700' : ''">
+              <h2 class="text-base font-semibold" :class="modalMode === 'delete' ? 'text-red-700 dark:text-red-300' : ''">
                 {{
                   modalMode === 'create'
                     ? 'Tambah Item Anggaran'
@@ -309,7 +309,7 @@ onMounted(loadItems)
                       : 'Konfirmasi Hapus'
                 }}
               </h2>
-              <p class="text-[11px] mt-0.5" :class="modalMode === 'delete' ? 'text-red-500' : 'text-muted'">
+              <p class="text-xs mt-0.5" :class="modalMode === 'delete' ? 'text-red-500' : 'text-muted'">
                 {{ modalMode === 'delete' ? 'Periksa data berikut sebelum menghapus' : '' }}
               </p>
             </div>

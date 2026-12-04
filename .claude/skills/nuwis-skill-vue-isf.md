@@ -65,7 +65,7 @@ Toolbar, pagination, dan tabel **wajib dibungkus dalam satu card bersambung**
 
   <!-- Pagination: SELALU di atas tabel, bukan di bawah -->
   <div class="px-4 py-2 border-b border-border flex items-center justify-between">
-    <span class="text-[11px] text-muted tabular-nums">
+    <span class="text-xs text-muted tabular-nums">
       <template v-if="loading">Memuat...</template>
       <template v-else-if="totalRec > 0">
         {{ (page - 1) * pageSize + 1 }}–{{ Math.min(page * pageSize, totalRec) }} dari {{ totalRec }} data
@@ -86,7 +86,7 @@ Toolbar, pagination, dan tabel **wajib dibungkus dalam satu card bersambung**
   <!-- Tabel: TIDAK pakai :paginator="true" -->
   <div class="overflow-x-auto">
     <table class="w-full text-sm">
-      <thead class="text-[10px] text-muted uppercase tracking-widest border-b border-border">
+      <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border">
         <tr>
           <th class="px-4 py-2 text-left font-medium">Kolom 1</th>
           <th class="px-4 py-2 text-left font-medium">Kolom 2</th>
@@ -280,17 +280,17 @@ Gunakan palet yang konsisten untuk badge status di seluruh halaman:
 ```vue
 <!-- Status Aktif / Non-aktif -->
 <span
-  class="inline-flex items-center px-1.5 py-px rounded text-[10px] font-semibold"
+  class="inline-flex items-center px-1.5 py-px rounded text-2xs font-semibold"
   :class="row.status === 'A'
     ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300'
-    : 'bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400'"
+    : 'bg-surface-muted text-muted'"
 >
   {{ row.status === 'A' ? 'Aktif' : 'Tidak Aktif' }}
 </span>
 
 <!-- Tipe Induk/Detail (contoh is_detail) -->
 <span
-  class="inline-flex items-center px-1.5 py-px rounded text-[10px] font-semibold"
+  class="inline-flex items-center px-1.5 py-px rounded text-2xs font-semibold"
   :class="row.is_detail === 'F'
     ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300'
     : 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300'"
@@ -303,13 +303,13 @@ Gunakan palet yang konsisten untuk badge status di seluruh halaman:
 
 | Nilai | Background | Text | Konteks |
 |---|---|---|---|
-| Aktif / Active | `bg-emerald-100` | `text-emerald-700` | status='A' |
-| Non-Aktif | `bg-zinc-100` | `text-zinc-500` | status='N' |
-| Induk / Group | `bg-blue-100` | `text-blue-700` | is_detail='F' |
-| Detail / Leaf | `bg-amber-100` | `text-amber-700` | is_detail='T' |
-| Pending | `bg-yellow-100` | `text-yellow-700` | status=PENDING |
-| Authorized | `bg-emerald-100` | `text-emerald-700` | status=AUTHORIZED |
-| Rejected | `bg-red-100` | `text-red-700` | status=REJECTED |
+| Aktif / Active | `bg-emerald-100 dark:bg-emerald-500/20` | `text-emerald-700 dark:text-emerald-300` | status='A' |
+| Non-Aktif | `bg-surface-muted` | `text-muted` | status='N' |
+| Induk / Group | `bg-blue-100 dark:bg-blue-500/20` | `text-blue-700 dark:text-blue-300` | is_detail='F' |
+| Detail / Leaf | `bg-amber-100 dark:bg-amber-500/20` | `text-amber-700 dark:text-amber-300` | is_detail='T' |
+| Pending | `bg-yellow-100 dark:bg-yellow-500/20` | `text-yellow-700 dark:text-yellow-300` | status=PENDING |
+| Authorized | `bg-emerald-100 dark:bg-emerald-500/20` | `text-emerald-700 dark:text-emerald-300` | status=AUTHORIZED |
+| Rejected | `bg-red-100 dark:bg-red-500/20` | `text-red-700 dark:text-red-300` | status=REJECTED |
 
 > **Jangan** gunakan `green`/`gray` — selalu `emerald`/`zinc`.
 
@@ -369,8 +369,8 @@ Gunakan palet yang konsisten untuk badge status di seluruh halaman:
 
 ```vue
 <table class="w-full text-sm">
-  <!-- Header: text-[10px], py-2, font-medium -->
-  <thead class="text-[10px] text-muted uppercase tracking-widest border-b border-border">
+  <!-- Header: text-2xs, py-2, font-medium -->
+  <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border">
     <tr>
       <th class="px-4 py-2 text-left font-medium">Label</th>
       <th class="px-4 py-2 text-right font-medium w-24">Aksi</th>
@@ -389,7 +389,7 @@ Gunakan palet yang konsisten untuk badge status di seluruh halaman:
 ```
 
 **Standar tabel:**
-- Header: `text-[10px] py-2` — BUKAN `text-xs py-2.5`
+- Header: `text-2xs py-2` — BUKAN `text-xs py-2.5`
 - Data row: `py-1 text-xs` — BUKAN `py-2.5`
 - Row hover: `hover:bg-muted/30 transition-colors`
 - Loading/empty colspan selalu full + `py-8 text-center text-muted-foreground text-xs`
@@ -410,7 +410,7 @@ Palet: **slate** (netral) + **indigo** (fokus/aksen) + **emerald** (simpan/posit
     <!-- Tombol kembali (judul halaman ada di breadcrumb header — JANGAN tambah <h1>) -->
     <div class="flex items-center gap-2">
       <button
-        class="flex items-center gap-1 rounded px-2 py-1 text-xs text-slate-500 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-zinc-800"
+        class="flex items-center gap-1 rounded px-2 py-1 text-xs text-muted hover:bg-surface-muted hover:text-foreground"
         @click="router.push({ name: 'finance-...' })"
       >
         <ArrowLeft class="h-3.5 w-3.5" /> Kembali
@@ -427,7 +427,7 @@ Palet: **slate** (netral) + **indigo** (fokus/aksen) + **emerald** (simpan/posit
 ### 12.2 Card form — header gelap
 
 ```vue
-<div class="rounded-lg border border-slate-200 bg-white dark:bg-zinc-900 overflow-hidden">
+<div class="rounded-lg border border-border bg-surface overflow-hidden">
   <!-- Header bar gelap: bg-slate-800 (utama) / bg-slate-700 (sekunder) -->
   <div class="flex items-center justify-between bg-slate-800 px-4 py-2">
     <h2 class="font-bold text-xs tracking-widest text-white uppercase">Judul Card</h2>
@@ -445,7 +445,7 @@ Palet: **slate** (netral) + **indigo** (fokus/aksen) + **emerald** (simpan/posit
 
 ```vue
 <div>
-  <label class="mb-1 block text-xs font-semibold text-slate-500 uppercase tracking-wide">
+  <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
     Label Field <span class="text-red-500">*</span>
   </label>
 
@@ -453,14 +453,14 @@ Palet: **slate** (netral) + **indigo** (fokus/aksen) + **emerald** (simpan/posit
   <input
     v-model="x"
     placeholder="Opsional"
-    class="w-full rounded border border-slate-200 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+    class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
   />
 
   <!-- Textarea (selalu resizable vertikal) -->
   <textarea
     v-model="keterangan"
     rows="3"
-    class="w-full border border-slate-200 rounded px-3 py-1.5 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 resize-y min-h-[72px]"
+    class="w-full border border-border rounded px-3 py-1.5 text-sm text-foreground placeholder:text-subtle focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 resize-y min-h-[72px]"
   />
 
   <!-- Tanggal — selalu DateField (lihat Rule 2) -->
@@ -471,7 +471,7 @@ Palet: **slate** (netral) + **indigo** (fokus/aksen) + **emerald** (simpan/posit
   <SearchSelect v-model="selectedValue" :options="options" placeholder="Cari kode / nama..." />
 
   <!-- Dropdown pendek/enum tetap pakai <select> dengan style yang sama -->
-  <select v-model="enumVal" class="w-full rounded border border-slate-200 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+  <select v-model="enumVal" class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
     <option v-for="o in OPTS" :key="o.value" :value="o.value">{{ o.label }}</option>
   </select>
 </div>
@@ -485,7 +485,7 @@ Pola `SearchSelect`: `*SelectedValue = shallowRef('')` + `*Options = computed(()
 ```vue
 <div class="flex gap-2 pt-1">
   <button
-    class="flex-1 border-2 border-slate-300 text-slate-600 font-semibold hover:bg-slate-50 px-4 py-2 rounded text-sm"
+    class="flex-1 border-2 border-border-strong text-secondary font-semibold hover:bg-surface-muted px-4 py-2 rounded text-sm"
     @click="router.push({ name: 'finance-...' })"
   >Batal</button>
   <button
@@ -499,10 +499,10 @@ Pola `SearchSelect`: `*SelectedValue = shallowRef('')` + `*Options = computed(()
 ### 12.5 Ikon aksi baris (edit/hapus) di tabel detail
 
 ```vue
-<button class="rounded p-1.5 text-indigo-500 hover:bg-indigo-50 hover:text-indigo-700" title="Edit" @click="...">
+<button class="rounded p-1.5 text-indigo-500 hover:bg-indigo-50 dark:hover:bg-indigo-500/15 hover:text-indigo-700 dark:hover:text-indigo-300" title="Edit" @click="...">
   <Pencil class="h-4 w-4" />
 </button>
-<button class="rounded p-1.5 text-red-500 hover:bg-red-50 hover:text-red-700" title="Hapus" @click="...">
+<button class="rounded p-1.5 text-red-500 hover:bg-red-50 dark:hover:bg-red-500/15 hover:text-red-700 dark:hover:text-red-300" title="Hapus" @click="...">
   <Trash2 class="h-4 w-4" />
 </button>
 ```
@@ -512,16 +512,16 @@ Pola `SearchSelect`: `*SelectedValue = shallowRef('')` + `*Options = computed(()
 | Elemen | Kelas |
 |---|---|
 | Wrapper halaman | `p-3 sm:p-4 space-y-3` |
-| Card | `rounded-lg border border-slate-200 bg-white dark:bg-zinc-900 overflow-hidden` |
+| Card | `rounded-lg border border-border bg-surface overflow-hidden` |
 | Header card (utama/sekunder) | `bg-slate-800` / `bg-slate-700` + `px-4 py-2` |
 | Judul header card | `font-bold text-xs tracking-widest text-white uppercase` |
 | Body card | `p-4 space-y-3` |
-| Label field | `mb-1 block text-xs font-semibold text-slate-500 uppercase tracking-wide` |
+| Label field | `mb-1 block text-xs font-semibold text-muted uppercase tracking-wide` |
 | Wajib | `<span class="text-red-500">*</span>` |
-| Input/select | `rounded border border-slate-200 px-3 py-1.5 text-sm focus:ring-2 focus:ring-indigo-500` |
+| Input/select | `rounded border border-border px-3 py-1.5 text-sm focus:ring-2 focus:ring-indigo-500` |
 | Textarea | + `resize-y min-h-[72px]` |
 | Tombol Simpan | `bg-emerald-600 hover:bg-emerald-700 text-white font-bold` |
-| Tombol Batal | `border-2 border-slate-300 text-slate-600 font-semibold` |
+| Tombol Batal | `border-2 border-border-strong text-secondary font-semibold` |
 | Ikon edit / hapus | `text-indigo-500` `Pencil` / `text-red-500` `Trash2`, `h-4 w-4`, `p-1.5` |
 
 > Layout split (header kiri sticky + tabel detail kanan) **khusus** transaksi multi-baris
@@ -558,7 +558,7 @@ dari `meta.title` + prefix nama route (`parentMap`: `finance-…`→domain). Mak
 - **JANGAN** ada `<PageHeader>` atau `<h1>` judul di halaman — itu duplikat breadcrumb.
 - **List page**: langsung render card tabel (Rule 1). Tanpa judul.
 - **Create / Detail page**: awali dengan **tombol Kembali** saja (Rule 12.1), bukan judul.
-  Sub-judul/mode ("Edit"/"Input") boleh sebagai teks kecil `text-xs text-slate-400`.
+  Sub-judul/mode ("Edit"/"Input") boleh sebagai teks kecil `text-xs text-subtle`.
 - Beri nama route dengan prefix domain yang sudah ada (`finance-`, `dashboard-`, `parameter-`,
   `admin-`, `profile-`) agar breadcrumb induk benar. Jika butuh crumb eksplisit, set
   `meta.breadcrumb: string[]` (didukung AppHeader, default tidak dipakai).

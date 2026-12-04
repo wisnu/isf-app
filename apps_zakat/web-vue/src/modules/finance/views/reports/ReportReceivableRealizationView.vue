@@ -91,7 +91,7 @@ onMounted(async () => { await loadBranches() })
         <template #body="{ data: r }"><span class="whitespace-nowrap tabular-nums">{{ r._isTotal ? '' : dmy(r.realizationdate) }}</span></template>
       </Column>
       <Column header="No. Memo">
-        <template #body="{ data: r }"><span class="font-mono text-[10px] whitespace-nowrap">{{ r.memo_number }}</span></template>
+        <template #body="{ data: r }"><span class="font-mono text-2xs whitespace-nowrap">{{ r.memo_number }}</span></template>
       </Column>
       <Column header="Jenis">
         <template #body="{ data: r }"><span :class="r._isTotal ? 'font-bold' : ''">{{ r.type_label }}</span></template>
@@ -106,7 +106,7 @@ onMounted(async () => { await loadBranches() })
         <template #body="{ data: r }"><span class="block text-right tabular-nums">{{ fmt(r.report_amount) }}</span></template>
       </Column>
       <Column header="Outstanding" :pt="{ headerCell: { class: 'text-right px-3 py-1 font-semibold whitespace-nowrap' } }">
-        <template #body="{ data: r }"><span class="block text-right tabular-nums font-medium" :class="r.outstanding > 0 && !r._isTotal ? 'text-amber-600' : ''">{{ fmt(r.outstanding) }}</span></template>
+        <template #body="{ data: r }"><span class="block text-right tabular-nums font-medium" :class="r.outstanding > 0 && !r._isTotal ? 'text-amber-600 dark:text-amber-400' : ''">{{ fmt(r.outstanding) }}</span></template>
       </Column>
       <Column field="employee_name" header="Karyawan" />
       <template #empty>Tidak ada data untuk filter ini.</template>

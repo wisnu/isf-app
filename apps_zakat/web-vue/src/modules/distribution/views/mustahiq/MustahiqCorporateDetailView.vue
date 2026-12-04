@@ -78,7 +78,7 @@ onMounted(async () => {
       Memuat data...
     </div>
 
-    <div v-else-if="errorMsg" class="rounded-xl border border-red-200 bg-red-50 dark:bg-red-900/10 px-4 py-3 text-sm text-red-700">
+    <div v-else-if="errorMsg" class="rounded-xl border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-900/10 px-4 py-3 text-sm text-red-700 dark:text-red-300">
       {{ errorMsg }}
     </div>
 
@@ -96,10 +96,10 @@ onMounted(async () => {
           <div>
             <p class="text-xs text-muted-foreground mb-0.5">Status</p>
             <span
-              class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold"
+              class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold"
               :class="detail.status === 'A'
                 ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300'
-                : 'bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400'"
+                : 'bg-surface-muted text-muted'"
             >{{ detail.status === 'A' ? 'Aktif' : 'NonAktif' }}</span>
           </div>
           <div class="col-span-2">
@@ -178,7 +178,7 @@ onMounted(async () => {
                 <td class="py-2">{{ ba.account_no || '—' }}</td>
                 <td class="py-2">{{ ba.account_name || '—' }}</td>
                 <td class="py-2">{{ ba.bank_code || '—' }}</td>
-                <td class="py-2 text-center text-emerald-600 font-semibold">{{ ba.is_default === 'T' ? '✓' : '' }}</td>
+                <td class="py-2 text-center text-emerald-600 dark:text-emerald-400 font-semibold">{{ ba.is_default === 'T' ? '✓' : '' }}</td>
               </tr>
             </tbody>
           </table>

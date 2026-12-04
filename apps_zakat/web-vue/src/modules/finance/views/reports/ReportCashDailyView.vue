@@ -214,7 +214,7 @@ onMounted(async () => {
       </div>
     </div>
 
-    <div v-if="data?.capped" class="flex items-center gap-2 text-sm rounded-lg border border-amber-300 bg-amber-50 text-amber-800 px-3 py-2 dark:bg-amber-900/20 dark:text-amber-300">
+    <div v-if="data?.capped" class="flex items-center gap-2 text-sm rounded-lg border border-amber-300 dark:border-amber-500/30 bg-amber-50 text-amber-800 px-3 py-2 dark:bg-amber-900/20 dark:text-amber-300">
       <AlertTriangle class="w-4 h-4 shrink-0" />
       Hasil {{ data.total.toLocaleString('id-ID') }} baris melebihi batas export (50.000). Persempit rentang tanggal.
     </div>
@@ -238,39 +238,36 @@ onMounted(async () => {
         Atur filter lalu klik "Tampilkan"
       </div>
       <AppDataTable v-else :value="data?.rows ?? []" :loading="loading">
-        <Column header="Tanggal" style="width:90px;min-width:90px">
+        <Column class="w-[90px] min-w-[90px]" header="Tanggal">
           <template #body="{ data: r }">
             <span class="whitespace-nowrap tabular-nums">{{ dmy(r.actualdate) }}</span>
           </template>
         </Column>
-        <Column header="No Transaksi" style="width:170px;min-width:150px">
+        <Column class="w-[170px] min-w-[150px]" header="No Transaksi">
           <template #body="{ data: r }">
             <span class="font-mono whitespace-nowrap">{{ r.transactionno }}</span>
           </template>
         </Column>
-        <Column
+        <Column class="w-[44px] min-w-[44px]"
           header="D/K"
-          style="width:44px;min-width:44px"
           :pt="{ headerCell: { class: 'text-center px-2 py-1 font-semibold' } }"
         >
           <template #body="{ data: r }">
             <span class="flex justify-center">
-              <span :class="['text-[10px] font-semibold px-1.5 py-px rounded', r.mutationtype === 'D' ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300' : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300']">{{ r.mutationtype }}</span>
+              <span :class="['text-2xs font-semibold px-1.5 py-px rounded', r.mutationtype === 'D' ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300' : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300']">{{ r.mutationtype }}</span>
             </span>
           </template>
         </Column>
-        <Column
+        <Column class="w-[115px] min-w-[100px]"
           header="Nominal"
-          style="width:115px;min-width:100px"
           :pt="{ headerCell: { class: 'text-right px-3 py-1 font-semibold' } }"
         >
           <template #body="{ data: r }">
             <span class="block text-right tabular-nums">{{ fmt(r.amount) }}</span>
           </template>
         </Column>
-        <Column
+        <Column class="w-[130px] min-w-[115px]"
           header="Saldo"
-          style="width:130px;min-width:115px"
           :pt="{ headerCell: { class: 'text-right px-3 py-1 font-semibold' } }"
         >
           <template #body="{ data: r }">
@@ -282,17 +279,17 @@ onMounted(async () => {
             <span class="truncate block" :title="r.description ?? ''">{{ r.description }}</span>
           </template>
         </Column>
-        <Column header="Referensi" style="width:80px;min-width:60px">
+        <Column class="w-[80px] min-w-[60px]" header="Referensi">
           <template #body="{ data: r }">
             <span class="text-muted">{{ r.reference_no || '—' }}</span>
           </template>
         </Column>
-        <Column header="Inputer" style="width:70px;min-width:60px">
+        <Column class="w-[70px] min-w-[60px]" header="Inputer">
           <template #body="{ data: r }">
             <span>{{ r.inputer || '—' }}</span>
           </template>
         </Column>
-        <Column header="Status" style="width:120px;min-width:100px">
+        <Column class="w-[120px] min-w-[100px]" header="Status">
           <template #body="{ data: r }">
             <span>{{ AUTH_LABEL[r.auth_status ?? ''] ?? (r.auth_status || '—') }}</span>
           </template>

@@ -154,33 +154,33 @@ onMounted(loadData)
     </PageHeader>
 
     <!-- Filter Bar -->
-    <div class="flex flex-wrap gap-3 items-end rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
+    <div class="flex flex-wrap gap-3 items-end rounded-lg border border-border bg-surface p-4 shadow-sm">
       <!-- Donor search -->
       <div class="flex-1 min-w-[240px]">
-        <label class="mb-1 block text-xs font-semibold text-slate-500 uppercase tracking-wide">Cari Donatur</label>
+        <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Cari Donatur</label>
         <div class="relative">
-          <div v-if="filters.donor_id" class="flex items-center gap-2 rounded border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm">
+          <div v-if="filters.donor_id" class="flex items-center gap-2 rounded border border-border bg-surface-muted px-3 py-1.5 text-sm">
             <span class="flex-1 truncate">{{ filters.donor_text }}</span>
-            <button class="text-slate-400 hover:text-red-500" @click="clearDonor">×</button>
+            <button class="text-subtle hover:text-red-500" @click="clearDonor">×</button>
           </div>
           <div v-else class="relative">
             <input
               v-model="donorSearch"
               placeholder="Ketik nama atau no. donatur..."
-              class="w-full rounded border border-slate-200 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 pr-8"
+              class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 pr-8"
               @input="searchDonors"
             />
-            <Search class="absolute right-2 top-1.5 w-4 h-4 text-slate-400" />
+            <Search class="absolute right-2 top-1.5 w-4 h-4 text-subtle" />
             <!-- Dropdown -->
-            <div v-if="donorOptions.length" class="absolute z-20 mt-1 w-full rounded border border-slate-200 bg-white shadow-lg max-h-48 overflow-y-auto">
+            <div v-if="donorOptions.length" class="absolute z-20 mt-1 w-full rounded border border-border bg-surface shadow-lg max-h-48 overflow-y-auto">
               <button
                 v-for="d in donorOptions"
                 :key="d.donor_id"
-                class="w-full text-left px-3 py-2 text-sm hover:bg-indigo-50"
+                class="w-full text-left px-3 py-2 text-sm hover:bg-indigo-50 dark:hover:bg-indigo-500/15"
                 @click="selectDonor(d)"
               >
                 <span class="font-medium">{{ d.donor_name }}</span>
-                <span class="ml-2 text-xs text-slate-500">{{ d.donor_no }}</span>
+                <span class="ml-2 text-xs text-muted">{{ d.donor_no }}</span>
               </button>
             </div>
           </div>
@@ -190,11 +190,11 @@ onMounted(loadData)
       <!-- Date range -->
       <div class="flex items-end gap-2">
         <div>
-          <label class="mb-1 block text-xs font-semibold text-slate-500 uppercase tracking-wide">Dari</label>
+          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Dari</label>
           <DateField v-model="filters.begin_date" @update:modelValue="() => { page = 1; loadData() }" />
         </div>
         <div>
-          <label class="mb-1 block text-xs font-semibold text-slate-500 uppercase tracking-wide">Sampai</label>
+          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Sampai</label>
           <DateField v-model="filters.end_date" @update:modelValue="() => { page = 1; loadData() }" />
         </div>
         <Button variant="outline" @click="() => { page = 1; loadData() }">
@@ -204,9 +204,9 @@ onMounted(loadData)
     </div>
 
     <!-- Table container -->
-    <div class="rounded-lg border border-slate-200 bg-white shadow-sm overflow-hidden">
+    <div class="rounded-lg border border-border bg-surface shadow-sm overflow-hidden">
       <!-- Pagination top -->
-      <div class="border-b border-slate-200 px-4 py-2">
+      <div class="border-b border-border px-4 py-2">
         <TablePagination
           :page="page"
           :total-pages="totalPages"
@@ -217,13 +217,13 @@ onMounted(loadData)
       </div>
 
       <!-- Error -->
-      <div v-if="errorMsg" class="p-4 text-sm text-red-600 bg-red-50">{{ errorMsg }}</div>
+      <div v-if="errorMsg" class="p-4 text-sm text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-500/15">{{ errorMsg }}</div>
 
       <!-- Loading -->
-      <div v-else-if="loading" class="p-8 text-center text-sm text-slate-500">Memuat data...</div>
+      <div v-else-if="loading" class="p-8 text-center text-sm text-muted">Memuat data...</div>
 
       <!-- Empty -->
-      <div v-else-if="!rows.length" class="p-10 text-center text-slate-400">
+      <div v-else-if="!rows.length" class="p-10 text-center text-subtle">
         <Printer class="w-10 h-10 mx-auto mb-3 opacity-30" />
         <p class="text-sm">Belum ada data BSZ</p>
         <p class="text-xs mt-1">Gunakan filter donatur atau buat BSZ baru</p>
@@ -232,7 +232,7 @@ onMounted(loadData)
       <!-- Table -->
       <div v-else class="overflow-x-auto">
         <table class="w-full text-sm">
-          <thead class="bg-slate-50 text-xs font-semibold text-slate-500 uppercase tracking-wide">
+          <thead class="bg-surface-muted text-xs font-semibold text-muted uppercase tracking-wide">
             <tr>
               <th class="px-4 py-3 text-left">No. BSZ</th>
               <th class="px-4 py-3 text-left">Donatur</th>
@@ -242,24 +242,24 @@ onMounted(loadData)
               <th class="px-4 py-3 text-center">Aksi</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-slate-100">
-            <tr v-for="row in rows" :key="row.bsz_id" class="hover:bg-slate-50">
-              <td class="px-4 py-3 font-mono text-xs font-medium text-indigo-700">
+          <tbody class="divide-y divide-border">
+            <tr v-for="row in rows" :key="row.bsz_id" class="hover:bg-surface-muted">
+              <td class="px-4 py-3 font-mono text-xs font-medium text-indigo-700 dark:text-indigo-300">
                 {{ row.bsz_number }}
               </td>
               <td class="px-4 py-3">
                 <p class="font-semibold">{{ row.donor_name }}</p>
-                <p v-if="row.donor_no" class="text-xs text-slate-500">{{ row.donor_no }}</p>
+                <p v-if="row.donor_no" class="text-xs text-muted">{{ row.donor_no }}</p>
               </td>
-              <td class="px-4 py-3 text-slate-700">{{ dmy(row.bsz_date) }}</td>
-              <td class="px-4 py-3 text-slate-600 text-xs">
+              <td class="px-4 py-3 text-foreground">{{ dmy(row.bsz_date) }}</td>
+              <td class="px-4 py-3 text-secondary text-xs">
                 {{ dmy(row.period_begin) }} s/d {{ dmy(row.period_end) }}
               </td>
               <td class="px-4 py-3 text-right font-semibold tabular-nums">{{ fmtRp(row.total) }}</td>
               <td class="px-4 py-3">
                 <div class="flex items-center justify-center gap-2">
                   <button
-                    class="rounded p-1.5 text-indigo-600 hover:bg-indigo-50"
+                    class="rounded p-1.5 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-500/15"
                     title="Cetak BSZ"
                     @click="openPrint(row)"
                   >
@@ -267,7 +267,7 @@ onMounted(loadData)
                   </button>
                   <button
                     v-if="perm.canDelete"
-                    class="rounded p-1.5 text-red-500 hover:bg-red-50"
+                    class="rounded p-1.5 text-red-500 hover:bg-red-50 dark:hover:bg-red-500/15"
                     title="Hapus BSZ"
                     @click="openDelete(row)"
                   >
@@ -284,26 +284,26 @@ onMounted(loadData)
     <!-- Delete confirmation modal -->
     <Modal v-if="deleteTarget" title="Hapus BSZ" @close="deleteTarget = null">
       <div class="space-y-3">
-        <p class="text-sm text-slate-700">Anda yakin akan menghapus BSZ berikut?</p>
-        <div class="rounded-lg bg-slate-50 p-3 space-y-1 text-sm">
+        <p class="text-sm text-foreground">Anda yakin akan menghapus BSZ berikut?</p>
+        <div class="rounded-lg bg-surface-muted p-3 space-y-1 text-sm">
           <div class="flex justify-between">
-            <span class="text-slate-500">No. BSZ</span>
-            <span class="font-mono font-semibold text-indigo-700">{{ deleteTarget.bsz_number }}</span>
+            <span class="text-muted">No. BSZ</span>
+            <span class="font-mono font-semibold text-indigo-700 dark:text-indigo-300">{{ deleteTarget.bsz_number }}</span>
           </div>
           <div class="flex justify-between">
-            <span class="text-slate-500">Donatur</span>
+            <span class="text-muted">Donatur</span>
             <span class="font-semibold">{{ deleteTarget.donor_name }}</span>
           </div>
           <div class="flex justify-between">
-            <span class="text-slate-500">Tanggal</span>
+            <span class="text-muted">Tanggal</span>
             <span>{{ dmy(deleteTarget.bsz_date) }}</span>
           </div>
           <div class="flex justify-between">
-            <span class="text-slate-500">Total</span>
+            <span class="text-muted">Total</span>
             <span class="font-semibold">{{ fmtRp(deleteTarget.total) }}</span>
           </div>
         </div>
-        <p class="text-xs text-amber-600">Transaksi yang terhubung akan dilepas dan bisa digunakan kembali.</p>
+        <p class="text-xs text-amber-600 dark:text-amber-400">Transaksi yang terhubung akan dilepas dan bisa digunakan kembali.</p>
       </div>
       <template #footer>
         <div class="flex justify-end gap-2">

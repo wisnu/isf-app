@@ -374,14 +374,14 @@ onUnmounted(() => { if (searchTimer) clearTimeout(searchTimer) })
           <input
             v-model="searchInput"
             placeholder="Cari kode, nama rekening, bank..."
-            class="h-8 pl-8 pr-3 rounded border border-border bg-background text-[11px] w-64 focus:outline-none focus:ring-1 focus:ring-primary"
+            class="h-8 pl-8 pr-3 rounded border border-border bg-background text-xs w-64 focus:outline-none focus:ring-1 focus:ring-primary"
           />
         </div>
       </div>
 
       <!-- Pagination (top) -->
       <div class="px-4 py-2 border-b border-border flex items-center justify-between">
-        <span class="text-[11px] text-muted tabular-nums">
+        <span class="text-xs text-muted tabular-nums">
           <template v-if="loading">Memuat...</template>
           <template v-else-if="totalRecords > 0">
             {{ (page - 1) * pageSize + 1 }}–{{ Math.min(page * pageSize, totalRecords) }}
@@ -405,7 +405,7 @@ onUnmounted(() => { if (searchTimer) clearTimeout(searchTimer) })
       <!-- Table -->
       <div class="overflow-x-auto">
         <table class="w-full text-sm">
-          <thead class="text-xs font-semibold text-zinc-600 dark:text-zinc-400 bg-zinc-50 dark:bg-zinc-800/50 border-b border-border">
+          <thead class="text-xs font-semibold text-secondary dark:text-muted bg-surface-muted dark:bg-surface-muted/50 border-b border-border">
             <tr>
               <th class="px-4 py-2 font-medium text-left">Kode Rekening</th>
               <th class="px-4 py-2 font-medium text-left">Nama Rekening</th>
@@ -436,7 +436,7 @@ onUnmounted(() => { if (searchTimer) clearTimeout(searchTimer) })
               <td class="px-4 py-1 font-mono tabular-nums whitespace-nowrap text-muted">{{ r.bank_account_no ?? '—' }}</td>
               <td class="px-4 py-1 text-muted">{{ r.branch_code ?? '—' }}</td>
               <td class="px-4 py-1">
-                <span class="inline-block text-[10px] font-semibold px-1.5 py-px rounded bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">
+                <span class="inline-block text-2xs font-semibold px-1.5 py-px rounded bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">
                   {{ r.currency_code ?? '—' }}
                 </span>
               </td>
@@ -451,11 +451,11 @@ onUnmounted(() => { if (searchTimer) clearTimeout(searchTimer) })
               <td class="px-4 py-1 text-center">
                 <span
                   v-if="r.status === 'A'"
-                  class="inline-block text-[10px] font-semibold px-1.5 py-px rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300"
+                  class="inline-block text-2xs font-semibold px-1.5 py-px rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300"
                 >Aktif</span>
                 <span
                   v-else
-                  class="inline-block text-[10px] font-semibold px-1.5 py-px rounded bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400"
+                  class="inline-block text-2xs font-semibold px-1.5 py-px rounded bg-surface-muted text-muted"
                 >Non-aktif</span>
               </td>
               <td class="px-4 py-1">
@@ -474,7 +474,7 @@ onUnmounted(() => { if (searchTimer) clearTimeout(searchTimer) })
                   <Tooltip side="top">
                     <template #trigger>
                       <button
-                        class="p-1.5 rounded hover:bg-red-50 text-muted-foreground hover:text-red-600 transition-colors"
+                        class="p-1.5 rounded hover:bg-red-50 dark:hover:bg-red-500/15 text-muted-foreground hover:text-red-600 dark:hover:text-red-400 transition-colors"
                         @click="openDelete(r.account_no)"
                       >
                         <Trash2 class="w-3.5 h-3.5" />
@@ -501,10 +501,10 @@ onUnmounted(() => { if (searchTimer) clearTimeout(searchTimer) })
           <!-- Modal header -->
           <div class="flex items-center justify-between border-b border-border px-6 py-4 shrink-0">
             <div>
-              <h2 class="text-base font-semibold" :class="drawerMode === 'delete' ? 'text-red-700' : ''">
+              <h2 class="text-base font-semibold" :class="drawerMode === 'delete' ? 'text-red-700 dark:text-red-300' : ''">
                 {{ drawerMode === 'edit' ? `Edit Rekening — ${editingAccountNo}` : `Konfirmasi Hapus — ${editingAccountNo}` }}
               </h2>
-              <p class="text-[11px] mt-0.5" :class="drawerMode === 'delete' ? 'text-red-500' : 'text-muted'">
+              <p class="text-xs mt-0.5" :class="drawerMode === 'delete' ? 'text-red-500' : 'text-muted'">
                 {{ drawerMode === 'delete' ? 'Periksa data berikut sebelum menghapus' : 'Permintaan akan diproses melalui otorisasi' }}
               </p>
             </div>
@@ -654,7 +654,7 @@ onUnmounted(() => { if (searchTimer) clearTimeout(searchTimer) })
               </div>
             </div>
 
-            <p v-if="drawerMode !== 'delete'" class="text-[10px] text-muted">
+            <p v-if="drawerMode !== 'delete'" class="text-2xs text-muted">
               Permintaan ini akan masuk sistem otorisasi. Rekening aktif setelah disetujui supervisor.
             </p>
           </div>

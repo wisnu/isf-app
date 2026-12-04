@@ -34,10 +34,10 @@ const idr = new Intl.NumberFormat('id-ID', { minimumFractionDigits: 0 })
 const fmt = (n: number) => idr.format(n)
 
 function statusChip(s: string) {
-  if (s === 'A') return 'bg-green-100 text-green-800'
-  if (s === 'Q') return 'bg-amber-100 text-amber-700'
-  if (s === 'F') return 'bg-red-100 text-red-700'
-  return 'bg-yellow-100 text-yellow-800'
+  if (s === 'A') return 'bg-green-100 dark:bg-green-500/20 text-green-800 dark:text-green-300'
+  if (s === 'Q') return 'bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300'
+  if (s === 'F') return 'bg-red-100 dark:bg-red-500/20 text-red-700 dark:text-red-300'
+  return 'bg-yellow-100 dark:bg-yellow-500/20 text-yellow-800 dark:text-yellow-300'
 }
 
 function statusLabel(s: string) {
@@ -89,7 +89,7 @@ async function load() {
   <div class="p-6">
     <div class="mb-4 flex items-center gap-3">
       <List class="h-5 w-5 text-primary" />
-      <h1 class="text-lg font-semibold">Daftar Batch Upload Penghimpunan</h1>
+      <h1 class="text-2xl font-bold tracking-tight">Daftar Batch Upload Penghimpunan</h1>
     </div>
 
     <div class="mb-4 flex flex-wrap items-end gap-3">
@@ -121,7 +121,7 @@ async function load() {
 
     <div v-if="hasLoaded" class="overflow-hidden rounded-lg border border-border">
       <table v-if="batches.length" class="w-full text-sm">
-        <thead class="text-xs font-semibold text-zinc-600 dark:text-zinc-400 bg-zinc-50 dark:bg-zinc-800/50 border-b border-border">
+        <thead class="text-xs font-semibold text-secondary dark:text-muted bg-surface-muted dark:bg-surface-muted/50 border-b border-border">
           <tr>
             <th class="px-3 py-1.5 text-left font-semibold">Batch</th>
             <th class="px-3 py-1.5 text-left font-semibold">Filename</th>
@@ -148,7 +148,7 @@ async function load() {
             <td class="px-3 py-1">
               <span
                 :class="[
-                  'inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium uppercase',
+                  'inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-2xs font-medium uppercase',
                   statusChip(b.authstatus),
                 ]"
               >

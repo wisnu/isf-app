@@ -208,7 +208,7 @@ onMounted(async () => { await loadBranches() })
         </Column>
         <Column field="channel" header="Channel" />
         <Column header="No. Transaksi">
-          <template #body="{ data: r }"><span class="font-mono text-[10px] whitespace-nowrap">{{ r.transactionno }}</span></template>
+          <template #body="{ data: r }"><span class="font-mono text-2xs whitespace-nowrap">{{ r.transactionno }}</span></template>
         </Column>
         <Column header="Nominal" :pt="{ headerCell: { class: 'text-right px-3 py-1 font-semibold whitespace-nowrap' } }">
           <template #body="{ data: r }"><span class="block text-right tabular-nums whitespace-nowrap">{{ fmt(r.amount) }}</span></template>

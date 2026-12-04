@@ -212,7 +212,7 @@ onMounted(() => {
     </PageHeader>
 
     <!-- Stats ringkas -->
-    <div v-if="statsData" class="flex flex-wrap gap-x-5 gap-y-1 text-[11px] text-muted">
+    <div v-if="statsData" class="flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted">
       <span>Total: <strong class="text-foreground">{{ statsData.total }}</strong></span>
       <span v-for="(n, label) in statsData.by_type" :key="label">
         {{ label }}: <strong class="text-foreground">{{ n }}</strong>
@@ -232,7 +232,7 @@ onMounted(() => {
         <div
           v-for="sub in submissions"
           :key="sub.id"
-          class="flex items-center gap-3 rounded bg-white dark:bg-zinc-900 px-3 py-1.5 text-[11px] border border-border"
+          class="flex items-center gap-3 rounded bg-surface px-3 py-1.5 text-xs border border-border"
         >
           <span class="font-mono text-muted">#{{ sub.id }}</span>
           <span class="font-semibold">{{ sub.payload.code }}</span>
@@ -250,7 +250,7 @@ onMounted(() => {
         <!-- Clear filter -->
         <div class="flex items-center gap-2 shrink-0">
           <Button
-            variant="outline" size="sm" class="gap-1 h-7 text-[11px]"
+            variant="outline" size="sm" class="gap-1 h-7 text-xs"
             :disabled="!hasActiveFilter"
             @click="clearFilters"
           >
@@ -266,7 +266,7 @@ onMounted(() => {
             :key="t.code"
             type="button"
             :class="[
-              'text-[10px] font-semibold uppercase px-1.5 py-px rounded border transition-colors cursor-pointer',
+              'text-2xs font-semibold uppercase px-1.5 py-px rounded border transition-colors cursor-pointer',
               f.typeLabels.includes(t.label)
                 ? typeBadgeClass(t.label) + ' ring-1 ring-offset-1 ring-current'
                 : 'border-border text-muted/60 hover:border-muted',
@@ -276,7 +276,7 @@ onMounted(() => {
         </div>
 
         <!-- Sifat toggle -->
-        <div class="flex items-center rounded-lg border border-border overflow-hidden text-[11px] shrink-0">
+        <div class="flex items-center rounded-lg border border-border overflow-hidden text-xs shrink-0">
           <button
             v-for="opt in [{ v: null, l: 'Semua' }, { v: true, l: 'Detail' }, { v: false, l: 'Grup' }]"
             :key="String(opt.v)"
@@ -297,14 +297,14 @@ onMounted(() => {
           <input
             v-model="f.global"
             placeholder="Cari kode, nama, tipe…"
-            class="h-8 pl-8 pr-3 w-52 rounded-lg border border-border bg-surface text-[11px] focus:outline-none focus:ring-1 focus:ring-primary"
+            class="h-8 pl-8 pr-3 w-52 rounded-lg border border-border bg-surface text-xs focus:outline-none focus:ring-1 focus:ring-primary"
           />
         </div>
       </div>
 
       <!-- Pagination -->
       <div class="px-4 py-2 border-b border-border flex items-center justify-between">
-        <span class="text-[11px] text-muted tabular-nums">
+        <span class="text-xs text-muted tabular-nums">
           <template v-if="allRows.length">
             {{ (currentPage - 1) * pageSize + 1 }}–{{ Math.min(currentPage * pageSize, filteredRows.length) }}
             dari {{ filteredRows.length }} akun
@@ -326,7 +326,7 @@ onMounted(() => {
       <!-- Native table -->
       <div class="overflow-x-auto">
         <table class="w-full text-sm">
-          <thead class="text-xs font-semibold text-zinc-600 dark:text-zinc-400 bg-zinc-50 dark:bg-zinc-800/50 border-b border-border">
+          <thead class="text-xs font-semibold text-secondary dark:text-muted bg-surface-muted dark:bg-surface-muted/50 border-b border-border">
             <tr>
               <th class="px-4 py-2 font-medium text-left w-28">Kode</th>
               <th class="px-4 py-2 font-medium text-left">Nama Akun</th>
@@ -363,7 +363,7 @@ onMounted(() => {
                 </div>
               </td>
               <td class="px-4 py-1">
-                <span :class="['inline-block text-[10px] font-semibold uppercase tracking-wide px-1.5 py-px rounded', typeBadgeClass(r.type_label)]">
+                <span :class="['inline-block text-2xs font-semibold uppercase tracking-wide px-1.5 py-px rounded', typeBadgeClass(r.type_label)]">
                   {{ r.type_label }}
                 </span>
               </td>
@@ -371,10 +371,10 @@ onMounted(() => {
                 {{ r.parent ?? '—' }}
               </td>
               <td class="px-4 py-1 text-center">
-                <span v-if="r.is_detail" class="inline-flex items-center gap-0.5 text-[9px] font-medium px-1.5 py-px rounded bg-positive/10 text-positive border border-positive/20">
+                <span v-if="r.is_detail" class="inline-flex items-center gap-0.5 text-2xs font-medium px-1.5 py-px rounded bg-positive/10 text-positive border border-positive/20">
                   <Check class="w-2 h-2" /> DETAIL
                 </span>
-                <span v-else class="inline-block text-[9px] font-medium px-1.5 py-px rounded bg-muted/10 text-muted border border-border">
+                <span v-else class="inline-block text-2xs font-medium px-1.5 py-px rounded bg-muted/10 text-muted border border-border">
                   GRUP
                 </span>
               </td>

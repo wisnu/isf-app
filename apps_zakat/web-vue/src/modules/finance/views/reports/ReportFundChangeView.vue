@@ -152,7 +152,7 @@ onMounted(async () => {
             </tr>
             <tr class="font-semibold">
               <td class="px-4 py-1">Surplus (Defisit)</td>
-              <td class="px-4 py-1 text-right tabular-nums whitespace-nowrap" :class="f.surplus < 0 ? 'text-red-600' : ''">{{ fmt(f.surplus) }}</td>
+              <td class="px-4 py-1 text-right tabular-nums whitespace-nowrap" :class="f.surplus < 0 ? 'text-red-600 dark:text-red-400' : ''">{{ fmt(f.surplus) }}</td>
             </tr>
             <tr class="border-t border-border/30">
               <td class="px-4 py-1">Saldo Awal Dana</td>

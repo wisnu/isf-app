@@ -184,7 +184,7 @@ onMounted(async () => {
           </Column>
           <Column header="No. Transaksi">
             <template #body="{ data: r }">
-              <span class="font-mono text-[10px] whitespace-nowrap">{{ r.transactionno }}</span>
+              <span class="font-mono text-2xs whitespace-nowrap">{{ r.transactionno }}</span>
             </template>
           </Column>
           <Column header="Keterangan" :pt="{ headerCell: { class: 'text-left px-3 py-1 font-semibold min-w-[16rem]' } }">
@@ -209,7 +209,7 @@ onMounted(async () => {
           </Column>
           <template #empty>Tidak ada transaksi untuk filter ini.</template>
         </AppDataTable>
-        <div class="border-t-2 border-border bg-background/30 font-semibold text-[11px] flex">
+        <div class="border-t-2 border-border bg-background/30 font-semibold text-xs flex">
           <span class="px-3 py-1 flex-1">Total Mutasi (Bersih: {{ fmt(acc.net) }})</span>
           <span class="px-3 py-1 tabular-nums whitespace-nowrap text-right min-w-[8rem]">{{ fmt(acc.total_debit) }}</span>
           <span class="px-3 py-1 tabular-nums whitespace-nowrap text-right min-w-[8rem]">{{ fmt(acc.total_credit) }}</span>

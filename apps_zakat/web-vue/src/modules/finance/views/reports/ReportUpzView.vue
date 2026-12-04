@@ -86,7 +86,7 @@ onMounted(async () => { await loadBranches() })
             <template #body="{ data: r }"><span class="whitespace-nowrap tabular-nums">{{ dmy(r.journal_date) }}</span></template>
           </Column>
           <Column header="No. Transaksi">
-            <template #body="{ data: r }"><span class="font-mono text-[10px] whitespace-nowrap">{{ r.transactionno }}</span></template>
+            <template #body="{ data: r }"><span class="font-mono text-2xs whitespace-nowrap">{{ r.transactionno }}</span></template>
           </Column>
           <Column field="trxtype" header="Jenis" />
           <Column header="Keterangan" :pt="{ headerCell: { class: 'text-left px-3 py-1 font-semibold min-w-[16rem]' } }">
@@ -102,7 +102,7 @@ onMounted(async () => { await loadBranches() })
           </Column>
           <template #empty>Tidak ada transaksi UPZ untuk filter ini.</template>
           <template #footer>
-            <tr class="border-t-2 border-border bg-background/30 font-semibold text-[11px]">
+            <tr class="border-t-2 border-border bg-background/30 font-semibold text-xs">
               <td class="px-3 py-1" colspan="4">Total</td>
               <td class="px-3 py-1 text-right tabular-nums whitespace-nowrap">{{ fmt(acc.total_debit) }}</td>
               <td class="px-3 py-1 text-right tabular-nums whitespace-nowrap">{{ fmt(acc.total_credit) }}</td>

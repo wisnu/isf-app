@@ -463,14 +463,14 @@ function onMustahiqChange(mustahiqId: number | null) {
     <!-- Page Header -->
     <div class="flex items-center justify-between">
       <div>
-        <h1 class="text-2xl font-bold text-foreground">{{ PAGE_TITLE }}</h1>
+        <h1 class="text-2xl font-bold tracking-tight">{{ PAGE_TITLE }}</h1>
         <p class="text-sm text-muted-foreground mt-1">Pantau kegiatan kunjungan dan interaksi dengan penerima manfaat</p>
       </div>
     </div>
 
     <!-- Error Message -->
-    <div v-if="errorMsg" class="flex items-center gap-2 rounded-lg border border-red-200
-                                 bg-red-50 dark:bg-red-900/20 px-4 py-3 text-sm text-red-700">
+    <div v-if="errorMsg" class="flex items-center gap-2 rounded-lg border border-red-200 dark:border-red-500/30
+                                 bg-red-50 dark:bg-red-900/20 px-4 py-3 text-sm text-red-700 dark:text-red-300">
       {{ errorMsg }}
     </div>
 
@@ -520,7 +520,7 @@ function onMustahiqChange(mustahiqId: number | null) {
 
         <!-- Pagination (above table) -->
         <div class="px-4 py-2 border-b border-border flex items-center justify-between">
-          <span class="text-[11px] text-muted tabular-nums">
+          <span class="text-xs text-muted tabular-nums">
             <template v-if="loading">Memuat...</template>
             <template v-else-if="totalRec > 0">
               {{ (page - 1) * pageSize + 1 }}–{{ Math.min(page * pageSize, totalRec) }} dari {{ totalRec }} data
@@ -541,7 +541,7 @@ function onMustahiqChange(mustahiqId: number | null) {
         <!-- Table -->
         <div class="overflow-x-auto">
           <table class="w-full text-sm">
-            <thead class="text-[10px] text-muted uppercase tracking-widest border-b border-border">
+            <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border">
               <tr>
                 <th class="px-4 py-2 text-left font-medium">Tanggal</th>
                 <th class="px-4 py-2 text-left font-medium">Mustahiq</th>
@@ -664,7 +664,7 @@ function onMustahiqChange(mustahiqId: number | null) {
                          focus:outline-none focus:ring-1 focus:ring-ring disabled:opacity-50"
                   placeholder="Masukkan alamat..."
                 />
-                <span class="text-[10px] text-muted-foreground">{{ form.visit_address.length }}/200</span>
+                <span class="text-2xs text-muted-foreground">{{ form.visit_address.length }}/200</span>
               </div>
 
               <!-- Tempat Pertemuan -->
@@ -679,7 +679,7 @@ function onMustahiqChange(mustahiqId: number | null) {
                          focus:outline-none focus:ring-1 focus:ring-ring disabled:opacity-50"
                   placeholder="Masukkan tempat pertemuan..."
                 />
-                <span class="text-[10px] text-muted-foreground">{{ form.visit_location.length }}/200</span>
+                <span class="text-2xs text-muted-foreground">{{ form.visit_location.length }}/200</span>
               </div>
 
               <!-- Tanggal Pelaksanaan -->
@@ -985,7 +985,7 @@ function onMustahiqChange(mustahiqId: number | null) {
             <span class="text-xs font-medium text-foreground">{{ selected.visit_location }}</span>
           </div>
         </div>
-        <p class="text-xs text-red-600">Data yang dihapus tidak dapat dipulihkan.</p>
+        <p class="text-xs text-red-600 dark:text-red-400">Data yang dihapus tidak dapat dipulihkan.</p>
       </div>
     </template>
 

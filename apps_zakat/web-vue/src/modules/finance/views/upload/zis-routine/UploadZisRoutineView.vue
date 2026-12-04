@@ -133,7 +133,7 @@ async function submitUntukOtorisasi() {
   <div class="p-6 max-w-full">
     <div class="mb-4 flex items-center gap-3">
       <Upload class="h-5 w-5 text-primary" />
-      <h1 class="text-lg font-semibold">Upload Data Penerimaan ZIS Rutin (HC)</h1>
+      <h1 class="text-2xl font-bold tracking-tight">Upload Data Penerimaan ZIS Rutin (HC)</h1>
     </div>
 
     <div v-if="phase === 'idle' || phase === 'preview'" class="space-y-4">
@@ -186,32 +186,32 @@ async function submitUntukOtorisasi() {
         <!-- Summary cards -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
           <div class="rounded-lg border border-border bg-surface px-3 py-2">
-            <div class="text-[10px] uppercase tracking-wide text-muted">Zakat</div>
+            <div class="text-2xs uppercase tracking-wide text-muted">Zakat</div>
             <div class="text-xs font-semibold">{{ parseResult.totals.zakat_count }} org</div>
             <div class="text-xs font-medium">Rp {{ fmt(parseResult.totals.zakat_amount) }}</div>
           </div>
           <div class="rounded-lg border border-border bg-surface px-3 py-2">
-            <div class="text-[10px] uppercase tracking-wide text-muted">Infaq</div>
+            <div class="text-2xs uppercase tracking-wide text-muted">Infaq</div>
             <div class="text-xs font-semibold">{{ parseResult.totals.infaq_count }} org</div>
             <div class="text-xs font-medium">Rp {{ fmt(parseResult.totals.infaq_amount) }}</div>
           </div>
           <div class="rounded-lg border border-border bg-surface px-3 py-2">
-            <div class="text-[10px] uppercase tracking-wide text-muted">Anak Asuh</div>
+            <div class="text-2xs uppercase tracking-wide text-muted">Anak Asuh</div>
             <div class="text-xs font-semibold">{{ parseResult.totals.anak_asuh_count }} org</div>
             <div class="text-xs font-medium">Rp {{ fmt(parseResult.totals.anak_asuh_amount) }}</div>
           </div>
           <div class="rounded-lg border border-border bg-surface px-3 py-2">
-            <div class="text-[10px] uppercase tracking-wide text-muted">Anak Yatim</div>
+            <div class="text-2xs uppercase tracking-wide text-muted">Anak Yatim</div>
             <div class="text-xs font-semibold">{{ parseResult.totals.anak_yatim_count }} org</div>
             <div class="text-xs font-medium">Rp {{ fmt(parseResult.totals.anak_yatim_amount) }}</div>
           </div>
           <div class="rounded-lg border border-border bg-surface px-3 py-2">
-            <div class="text-[10px] uppercase tracking-wide text-muted">Taqurma</div>
+            <div class="text-2xs uppercase tracking-wide text-muted">Taqurma</div>
             <div class="text-xs font-semibold">{{ parseResult.totals.taqurma_count }} org</div>
             <div class="text-xs font-medium">Rp {{ fmt(parseResult.totals.taqurma_amount) }}</div>
           </div>
           <div class="rounded-lg border border-primary bg-primary/5 px-3 py-2">
-            <div class="text-[10px] uppercase tracking-wide text-primary font-semibold">Grand Total</div>
+            <div class="text-2xs uppercase tracking-wide text-primary font-semibold">Grand Total</div>
             <div class="text-sm font-bold text-primary">Rp {{ fmt(parseResult.totals.grand_total) }}</div>
           </div>
         </div>
@@ -219,7 +219,7 @@ async function submitUntukOtorisasi() {
         <!-- Items table -->
         <div class="overflow-x-auto rounded-lg border border-border">
           <table class="w-full text-sm">
-            <thead class="sticky top-0 z-10 text-xs font-semibold text-zinc-600 dark:text-zinc-400 bg-zinc-50 dark:bg-zinc-800/50 border-b border-border">
+            <thead class="sticky top-0 z-10 text-xs font-semibold text-secondary dark:text-muted bg-surface-muted dark:bg-surface-muted/50 border-b border-border">
               <tr>
                 <th class="whitespace-nowrap px-3 py-1.5 text-left font-semibold">No</th>
                 <th class="whitespace-nowrap px-3 py-1.5 text-left font-semibold">NIP</th>
@@ -262,7 +262,7 @@ async function submitUntukOtorisasi() {
 
     <!-- Success state -->
     <div v-if="phase === 'submitted'" class="flex flex-col items-center gap-4 py-12">
-      <FileCheck class="h-12 w-12 text-green-600" />
+      <FileCheck class="h-12 w-12 text-green-600 dark:text-green-400" />
       <p class="text-lg font-medium">Data ZIS Rutin berhasil disimpan</p>
       <div v-if="submissionId" class="text-sm text-muted">
         Submission #{{ submissionId }} menunggu otorisasi supervisor

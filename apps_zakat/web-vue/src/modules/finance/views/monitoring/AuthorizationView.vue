@@ -317,23 +317,23 @@ function onRejected() { drawerOpen.value = false; load() }
     </PageHeader>
 
     <!-- Toolbar: filter + bulk actions -->
-    <div class="flex flex-wrap items-end gap-3 rounded-t border bg-white px-4 py-3 dark:bg-zinc-900">
+    <div class="flex flex-wrap items-end gap-3 rounded-t border bg-surface px-4 py-3">
       <!-- Tanggal dari -->
       <div>
-        <label class="mb-1 block text-xs font-medium text-zinc-500">Dari Tanggal</label>
+        <label class="mb-1 block text-xs font-medium text-muted">Dari Tanggal</label>
         <DateField v-model="filterDateFrom" />
       </div>
       <!-- Tanggal sampai -->
       <div>
-        <label class="mb-1 block text-xs font-medium text-zinc-500">Sampai Tanggal</label>
+        <label class="mb-1 block text-xs font-medium text-muted">Sampai Tanggal</label>
         <DateField v-model="filterDateTo" />
       </div>
       <!-- Entity type filter dropdown -->
       <div>
-        <label class="mb-1 block text-xs font-medium text-zinc-500">Jenis Input</label>
+        <label class="mb-1 block text-xs font-medium text-muted">Jenis Input</label>
         <select
           v-model="filterEntityType"
-          class="h-9 rounded border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary dark:bg-zinc-800"
+          class="h-9 rounded border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary dark:bg-surface-muted"
           @change="page = 1; load()"
         >
           <option v-for="et in entityTypes" :key="String(et.value)" :value="et.value">
@@ -345,21 +345,21 @@ function onRejected() { drawerOpen.value = false; load() }
       <!-- Bulk actions (contextual — only when rows selected) -->
       <template v-if="selectedRows.length">
         <div class="ml-auto flex flex-wrap items-center gap-2">
-          <span class="text-xs font-medium text-zinc-500">{{ selectedRows.length }} dipilih</span>
+          <span class="text-xs font-medium text-muted">{{ selectedRows.length }} dipilih</span>
           <button
-            class="rounded border border-green-600 px-3 py-1 text-xs font-medium text-green-700 hover:bg-green-50 transition disabled:opacity-50"
+            class="rounded border border-green-600 px-3 py-1 text-xs font-medium text-green-700 dark:text-green-300 hover:bg-green-50 dark:hover:bg-green-500/15 transition disabled:opacity-50"
             :disabled="bulkLoading"
             @click="bulkApprove"
           >Otorisasi ({{ selectedRows.length }})</button>
           <button
-            class="rounded border border-red-400 px-3 py-1 text-xs font-medium text-red-600 hover:bg-red-50 transition"
+            class="rounded border border-red-400 px-3 py-1 text-xs font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/15 transition"
             @click="showBulkRejectInput = !showBulkRejectInput"
           >Tolak ({{ selectedRows.length }})</button>
           <template v-if="showBulkRejectInput">
             <input
               v-model="bulkRejectNotes"
               placeholder="Alasan penolakan"
-              class="h-7 rounded border px-2 text-xs focus:outline-none focus:ring-1 focus:ring-primary dark:bg-zinc-800"
+              class="h-7 rounded border px-2 text-xs focus:outline-none focus:ring-1 focus:ring-primary dark:bg-surface-muted"
             />
             <button
               class="rounded border border-red-600 bg-red-600 px-3 py-1 text-xs font-medium text-white hover:bg-red-700 transition disabled:opacity-50"
@@ -372,8 +372,8 @@ function onRejected() { drawerOpen.value = false; load() }
     </div>
 
     <!-- Pagination TOP -->
-    <div class="flex items-center justify-between border-x bg-white px-4 py-2 dark:bg-zinc-900">
-      <span class="text-xs text-zinc-500">
+    <div class="flex items-center justify-between border-x bg-surface px-4 py-2">
+      <span class="text-xs text-muted">
         {{ hasLoaded ? showCount : 'Memuat...' }}
       </span>
       <TablePagination
@@ -391,7 +391,7 @@ function onRejected() { drawerOpen.value = false; load() }
     <!-- Table -->
     <div class="overflow-x-auto rounded-b border">
       <table class="w-full text-sm">
-        <thead class="text-xs font-semibold text-zinc-600 dark:text-zinc-400 bg-zinc-50 dark:bg-zinc-800/50 border-b border-border">
+        <thead class="text-xs font-semibold text-secondary dark:text-muted bg-surface-muted dark:bg-surface-muted/50 border-b border-border">
           <tr>
             <th class="w-10 px-4 py-2 text-left">
               <input
@@ -399,7 +399,7 @@ function onRejected() { drawerOpen.value = false; load() }
                 :checked="allSelected"
                 :indeterminate="someSelected"
                 :disabled="!selectableRows.length"
-                class="cursor-pointer rounded border-zinc-300 disabled:cursor-not-allowed disabled:opacity-40"
+                class="cursor-pointer rounded border-border-strong disabled:cursor-not-allowed disabled:opacity-40"
                 @change="toggleAll"
               />
             </th>
@@ -417,10 +417,10 @@ function onRejected() { drawerOpen.value = false; load() }
         </thead>
         <tbody>
           <tr v-if="loading && !rows.length">
-            <td colspan="11" class="px-4 py-8 text-center text-zinc-400">Memuat...</td>
+            <td colspan="11" class="px-4 py-8 text-center text-subtle">Memuat...</td>
           </tr>
           <tr v-else-if="hasLoaded && rows.length === 0">
-            <td colspan="11" class="px-4 py-8 text-center text-zinc-400">
+            <td colspan="11" class="px-4 py-8 text-center text-subtle">
               Tidak ada submission menunggu atau diproses.
             </td>
           </tr>
@@ -434,35 +434,35 @@ function onRejected() { drawerOpen.value = false; load() }
                 v-if="isSelectable(row)"
                 type="checkbox"
                 :checked="selectedIds.has(row.id)"
-                class="cursor-pointer rounded border-zinc-300"
+                class="cursor-pointer rounded border-border-strong"
                 @change="toggleRow(row.id)"
               />
               <input
                 v-else
                 type="checkbox"
                 disabled
-                class="cursor-not-allowed rounded border-zinc-200 opacity-40"
+                class="cursor-not-allowed rounded border-border opacity-40"
                 :title="needsManualCheck(row) ? 'Perlu cek manual — tidak bisa diotorisasi ulang' : 'Sedang diproses'"
               />
             </td>
             <td class="px-4 py-2 font-medium">{{ row.entity_label }}</td>
-            <td class="px-4 py-2 text-zinc-600">{{ row.submitted_by }}</td>
-            <td class="px-4 py-2 text-zinc-600">{{ row.branch_code }}</td>
+            <td class="px-4 py-2 text-secondary">{{ row.submitted_by }}</td>
+            <td class="px-4 py-2 text-secondary">{{ row.branch_code }}</td>
             <td class="px-4 py-2 text-xs">{{ row.submitted_at ? dmyt(row.submitted_at) : '—' }}</td>
             <!-- Kolom Operasi: CREATE / EDIT / DELETE -->
             <td class="px-4 py-2">
               <template v-if="row._parsed.action">
                 <span
                   :class="[
-                    'inline-block rounded px-1.5 py-px text-[10px] font-bold uppercase tracking-wide',
+                    'inline-block rounded px-1.5 py-px text-2xs font-bold uppercase tracking-wide',
                     row._parsed.action === 'create' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300' :
                     row._parsed.action === 'delete' ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300' :
                     row._parsed.action === 'edit'   ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300' :
-                                                      'bg-zinc-100 text-zinc-600'
+                                                      'bg-surface-muted text-secondary'
                   ]"
                 >{{ String(row._parsed.action).toUpperCase() }}</span>
               </template>
-              <span v-else class="text-xs text-zinc-300">—</span>
+              <span v-else class="text-xs text-subtle">—</span>
             </td>
             <!-- Kolom Ringkasan: detail tanpa action -->
             <td class="px-4 py-2">
@@ -472,14 +472,14 @@ function onRejected() { drawerOpen.value = false; load() }
                   :key="item.label"
                   class="flex items-baseline gap-1 text-xs"
                 >
-                  <span class="shrink-0 text-zinc-400">{{ item.label }}:</span>
-                  <span class="truncate max-w-[180px] text-zinc-700 dark:text-zinc-300">{{ item.value }}</span>
+                  <span class="shrink-0 text-subtle">{{ item.label }}:</span>
+                  <span class="truncate max-w-[180px] text-foreground dark:text-secondary">{{ item.value }}</span>
                 </div>
-                <span v-if="!summaryFor(row).filter(i => !i.isAction).length" class="text-xs text-zinc-300">—</span>
+                <span v-if="!summaryFor(row).filter(i => !i.isAction).length" class="text-xs text-subtle">—</span>
               </div>
             </td>
             <td class="px-4 py-2 text-right font-medium">{{ rowTotal(row) }}</td>
-            <td class="px-4 py-2 text-center text-xs text-zinc-500">
+            <td class="px-4 py-2 text-center text-xs text-muted">
               {{ row.level_current }}/{{ row.level_required }}
             </td>
             <td class="px-4 py-2 text-center">

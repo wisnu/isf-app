@@ -125,8 +125,7 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick, tru
 
 <template>
   <header
-    class="flex items-center shrink-0 border-b border-[#e4e8f0] px-4 gap-3"
-    style="height:64px; background:rgba(238,240,245,.96); backdrop-filter:blur(14px);"
+    class="flex items-center shrink-0 h-16 border-b border-border bg-background/95 backdrop-blur-md px-4 gap-3"
   >
     <!-- LEFT: hamburger + breadcrumb (static, not flex-1) -->
     <div class="flex items-center gap-3 shrink-0">
@@ -134,8 +133,8 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick, tru
       <button
         v-if="auth.user"
         type="button"
-        class="w-8 h-8 grid place-items-center rounded-[9px] border border-[#e8ecf4] bg-white text-slate-500
-               hover:bg-slate-50 hover:border-slate-300 transition-all shrink-0"
+        class="w-8 h-8 grid place-items-center rounded-[9px] border border-border bg-surface text-muted
+               hover:bg-surface-muted hover:border-border-strong transition-all shrink-0"
         :title="sidebar.collapsed ? 'Buka sidebar' : 'Tutup sidebar'"
         @click="sidebar.toggle"
       >
@@ -146,13 +145,13 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick, tru
       <div v-if="breadcrumbs.length" class="flex flex-col leading-tight">
         <div class="flex items-center gap-1">
           <template v-for="(crumb, idx) in breadcrumbs" :key="crumb">
-            <ChevronRight v-if="idx > 0" class="w-3 h-3 text-slate-300 shrink-0" aria-hidden="true" />
-            <span :class="['text-[11px] truncate', idx === breadcrumbs.length - 1 ? 'text-slate-400' : 'text-slate-400']">
+            <ChevronRight v-if="idx > 0" class="w-3 h-3 text-subtle shrink-0" aria-hidden="true" />
+            <span class="text-xs truncate text-subtle">
               {{ crumb }}
             </span>
           </template>
         </div>
-        <span class="text-[17px] font-extrabold text-slate-900 leading-tight mt-px">
+        <span class="text-lg font-extrabold text-foreground leading-tight mt-px">
           {{ breadcrumbs[breadcrumbs.length - 1] ?? '' }}
         </span>
       </div>
@@ -160,49 +159,49 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick, tru
 
     <!-- RIGHT: date + user -->
     <div v-if="auth.user" class="ml-auto flex items-center gap-2 shrink-0">
-      <span class="hidden sm:block text-[11px] text-slate-500 font-semibold tabular-nums">{{ todayLabel }}</span>
+      <span class="hidden sm:block text-xs text-muted font-semibold tabular-nums">{{ todayLabel }}</span>
       <div class="hidden sm:block w-px h-5 bg-slate-200" aria-hidden="true" />
 
       <!-- User chip -->
       <div class="relative" data-user-menu>
         <button
           type="button"
-          class="flex items-center gap-2 px-2 py-1.5 rounded-[10px] border border-[#e4e8f0] bg-white hover:bg-slate-50 transition-all"
+          class="flex items-center gap-2 px-2 py-1.5 rounded-[10px] border border-border bg-surface hover:bg-surface-muted transition-all"
           :title="displayName"
           @click="toggleDropdown"
         >
           <div class="w-7 h-7 rounded-full bg-blue-600 grid place-items-center shrink-0">
-            <span class="text-[10px] font-extrabold text-white leading-none">{{ userInitials }}</span>
+            <span class="text-2xs font-extrabold text-white leading-none">{{ userInitials }}</span>
           </div>
           <div class="hidden sm:flex flex-col items-start leading-none">
-            <span class="text-[12px] font-bold text-slate-900 truncate max-w-[110px]">{{ displayName }}</span>
-            <span class="text-[10px] text-slate-400 truncate max-w-[110px] mt-0.5">{{ roleLabel }}</span>
+            <span class="text-xs font-bold text-foreground truncate max-w-[110px]">{{ displayName }}</span>
+            <span class="text-2xs text-subtle truncate max-w-[110px] mt-0.5">{{ roleLabel }}</span>
           </div>
         </button>
 
         <!-- Dropdown -->
         <div
           v-if="dropdownOpen"
-          class="absolute right-0 top-full mt-2 w-44 bg-white border border-slate-200 rounded-xl shadow-lg z-50 py-1 overflow-hidden"
+          class="absolute right-0 top-full mt-2 w-44 bg-surface border border-border rounded-xl shadow-lg z-50 py-1 overflow-hidden"
           role="menu"
         >
           <button
             type="button"
-            class="flex items-center gap-2.5 w-full text-left px-4 py-2.5 text-[12px] text-slate-700 hover:bg-slate-50 transition-colors"
+            class="flex items-center gap-2.5 w-full text-left px-4 py-2.5 text-xs text-foreground hover:bg-surface-muted transition-colors"
             role="menuitem"
             @click="goChangePassword"
           >
-            <KeyRound class="w-3.5 h-3.5 shrink-0 text-slate-400" />
+            <KeyRound class="w-3.5 h-3.5 shrink-0 text-subtle" />
             <span>Ubah Password</span>
           </button>
-          <div class="my-1 border-t border-slate-100" aria-hidden="true" />
+          <div class="my-1 border-t border-border" aria-hidden="true" />
           <button
             type="button"
-            class="flex items-center gap-2.5 w-full text-left px-4 py-2.5 text-[12px] text-slate-700 hover:bg-slate-50 transition-colors"
+            class="flex items-center gap-2.5 w-full text-left px-4 py-2.5 text-xs text-foreground hover:bg-surface-muted transition-colors"
             role="menuitem"
             @click="doLogout"
           >
-            <LogOut class="w-3.5 h-3.5 shrink-0 text-slate-400" />
+            <LogOut class="w-3.5 h-3.5 shrink-0 text-subtle" />
             <span>Keluar</span>
           </button>
         </div>

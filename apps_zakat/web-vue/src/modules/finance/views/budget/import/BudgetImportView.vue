@@ -235,19 +235,19 @@ loadPeriods()
     <!-- Back button -->
     <div class="flex items-center gap-2">
       <button
-        class="flex items-center gap-1 rounded px-2 py-1 text-xs text-slate-500 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-zinc-800"
+        class="flex items-center gap-1 rounded px-2 py-1 text-xs text-muted hover:bg-surface-muted hover:text-foreground"
         @click="router.push({ name: 'finance-budget-inquiry' })"
       >
         <ArrowLeft class="h-3.5 w-3.5" />
         Kembali
       </button>
-      <span class="text-xs text-slate-400">Impor anggaran dari file Excel</span>
+      <span class="text-xs text-subtle">Impor anggaran dari file Excel</span>
     </div>
 
     <Alert v-if="errorMsg" variant="destructive">{{ errorMsg }}</Alert>
 
     <!-- Form card -->
-    <div class="rounded-lg border border-slate-200 bg-white dark:bg-zinc-900 overflow-hidden">
+    <div class="rounded-lg border border-border bg-surface overflow-hidden">
       <div class="flex items-center justify-between bg-slate-800 px-4 py-2">
         <h2 class="font-bold text-xs tracking-widest text-white uppercase">Impor Anggaran</h2>
         <Button
@@ -265,7 +265,7 @@ loadPeriods()
       <div class="p-4 space-y-4">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label class="mb-1 block text-xs font-semibold text-slate-500 uppercase tracking-wide">
+            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
               Tahun Anggaran <span class="text-red-500">*</span>
             </label>
             <SearchSelect
@@ -278,7 +278,7 @@ loadPeriods()
           </div>
 
           <div>
-            <label class="mb-1 block text-xs font-semibold text-slate-500 uppercase tracking-wide">
+            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
               File Excel (.xlsx / .xls) <span class="text-red-500">*</span>
             </label>
             <input
@@ -286,10 +286,10 @@ loadPeriods()
               type="file"
               accept=".xlsx,.xls"
               :disabled="phase === 'submitted'"
-              class="block w-full rounded border border-slate-200 px-3 py-1.5 text-sm file:mr-3 file:rounded file:border-0 file:bg-slate-100 file:px-3 file:py-1 file:text-xs file:font-semibold file:text-slate-700 hover:file:bg-slate-200"
+              class="block w-full rounded border border-border px-3 py-1.5 text-sm file:mr-3 file:rounded file:border-0 file:bg-surface-muted file:px-3 file:py-1 file:text-xs file:font-semibold file:text-foreground hover:file:bg-slate-200"
               @change="onFileChange"
             />
-            <p class="mt-1 text-[11px] text-slate-500">
+            <p class="mt-1 text-xs text-muted">
               Kolom: Kode Pemilik, Kelompok Kegiatan, Rincian Kebutuhan, Kode Budget, Nilai Anggaran
               (angka tanpa Rp). Maks. 10 MB.
             </p>
@@ -315,13 +315,13 @@ loadPeriods()
     <!-- Submitted -->
     <div
       v-if="phase === 'submitted' && submission"
-      class="rounded-xl border border-emerald-200 bg-emerald-50 p-5 space-y-3"
+      class="rounded-xl border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/15 p-5 space-y-3"
     >
-      <div class="flex items-center gap-2 text-emerald-800 font-semibold text-sm">
-        <CheckCircle2 class="h-5 w-5 text-emerald-600" />
+      <div class="flex items-center gap-2 text-emerald-800 dark:text-emerald-300 font-semibold text-sm">
+        <CheckCircle2 class="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
         Import anggaran berhasil diajukan ke antrian otorisasi
       </div>
-      <p class="text-xs text-emerald-700">
+      <p class="text-xs text-emerald-700 dark:text-emerald-300">
         Submission ID: <span class="font-mono font-bold">#{{ submission.submission_id }}</span> ·
         Status: <span class="font-semibold">{{ submission.status }}</span> ·
         Tahun {{ periodLabel }} ·
@@ -339,20 +339,20 @@ loadPeriods()
     <template v-if="phase === 'preview' && preview">
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div class="rounded-lg border border-border bg-surface px-4 py-3">
-          <div class="text-[11px] uppercase tracking-wider text-muted">Total Baris</div>
+          <div class="text-xs uppercase tracking-wider text-muted">Total Baris</div>
           <div class="mt-1 text-lg font-bold tabular-nums">{{ preview.total_rows }} baris</div>
         </div>
         <div class="rounded-lg border border-border bg-surface px-4 py-3">
-          <div class="text-[11px] uppercase tracking-wider text-muted">Baris Error</div>
+          <div class="text-xs uppercase tracking-wider text-muted">Baris Error</div>
           <div
             class="mt-1 text-lg font-bold tabular-nums"
-            :class="preview.error_rows > 0 ? 'text-red-600' : 'text-emerald-600'"
+            :class="preview.error_rows > 0 ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'"
           >
             {{ preview.error_rows }} baris
           </div>
         </div>
         <div class="rounded-lg border border-border bg-surface px-4 py-3">
-          <div class="text-[11px] uppercase tracking-wider text-muted">Total Nilai (baris valid)</div>
+          <div class="text-xs uppercase tracking-wider text-muted">Total Nilai (baris valid)</div>
           <div class="mt-1 text-lg font-bold tabular-nums">Rp {{ fmt(preview.total_amount) }}</div>
         </div>
       </div>
@@ -390,7 +390,7 @@ loadPeriods()
 
         <!-- Pagination (atas) -->
         <div class="px-4 py-2 border-b border-border flex items-center justify-between">
-          <span class="text-[11px] text-muted tabular-nums">
+          <span class="text-xs text-muted tabular-nums">
             <template v-if="visibleRows.length">
               Menampilkan {{ rangeStart }}–{{ rangeEnd }} dari {{ visibleRows.length }} baris
             </template>
@@ -409,7 +409,7 @@ loadPeriods()
 
         <div class="overflow-x-auto">
           <table class="w-full text-sm">
-            <thead class="text-[10px] text-muted uppercase tracking-widest border-b border-border">
+            <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border">
               <tr>
                 <th class="px-3 py-2 text-left font-medium">Baris</th>
                 <th class="px-3 py-2 text-left font-medium">Status</th>
@@ -436,8 +436,8 @@ loadPeriods()
                 <td class="px-3 py-1 text-xs tabular-nums">{{ r.row_number }}</td>
                 <td class="px-3 py-1 text-xs">
                   <span
-                    class="inline-flex items-center px-1.5 py-px rounded text-[10px] font-semibold"
-                    :class="r.errors.length ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'"
+                    class="inline-flex items-center px-1.5 py-px rounded text-2xs font-semibold"
+                    :class="r.errors.length ? 'bg-red-100 dark:bg-red-500/20 text-red-700 dark:text-red-300' : 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'"
                   >
                     {{ r.errors.length ? 'Error' : 'Valid' }}
                   </span>
@@ -447,7 +447,7 @@ loadPeriods()
                 <td class="px-3 py-1 text-xs max-w-[220px] truncate" :title="r.item_name">{{ r.item_name || '—' }}</td>
                 <td class="px-3 py-1 text-xs font-mono">{{ r.budget_code || '—' }}</td>
                 <td class="px-3 py-1 text-xs text-right tabular-nums">{{ fmt(r.amount) }}</td>
-                <td class="px-3 py-1 text-xs text-red-600">
+                <td class="px-3 py-1 text-xs text-red-600 dark:text-red-400">
                   <ul v-if="r.errors.length" class="list-disc ml-4">
                     <li v-for="(msg, i) in r.errors" :key="i">{{ msg }}</li>
                   </ul>

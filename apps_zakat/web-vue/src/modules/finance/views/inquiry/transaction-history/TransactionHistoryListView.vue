@@ -144,13 +144,13 @@ function canDelete(row: TransaksiRow): boolean {
 }
 
 function authChip(s: string | null) {
-  return s === 'T' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'
+  return s === 'T' ? 'bg-green-100 dark:bg-green-500/20 text-green-800 dark:text-green-300' : 'bg-yellow-100 dark:bg-yellow-500/20 text-yellow-800 dark:text-yellow-300'
 }
 function authLabel(s: string | null) {
   return s === 'T' ? 'Terotorisasi' : 'Pending'
 }
 function postedChip(s: string | null) {
-  return s === 'T' ? 'bg-blue-100 text-blue-800' : 'bg-gray-100 text-gray-600'
+  return s === 'T' ? 'bg-blue-100 dark:bg-blue-500/20 text-blue-800 dark:text-blue-300' : 'bg-surface-muted text-secondary'
 }
 
 function buildParams(forExport = false): URLSearchParams {
@@ -263,11 +263,11 @@ async function confirmDelete() {
           <FilterGroup label="Periode">
             <div class="flex flex-col gap-2">
               <div class="flex flex-col gap-0.5">
-                <span class="text-[10px] text-muted">Dari</span>
+                <span class="text-2xs text-muted">Dari</span>
                 <DateField v-model="begin" />
               </div>
               <div class="flex flex-col gap-0.5">
-                <span class="text-[10px] text-muted">Sampai</span>
+                <span class="text-2xs text-muted">Sampai</span>
                 <DateField v-model="end" />
               </div>
             </div>
@@ -280,7 +280,7 @@ async function confirmDelete() {
                 :key="opt.v"
                 type="button"
                 :class="[
-                  'text-[11px] px-2.5 py-0.5 rounded-full border transition-colors',
+                  'text-xs px-2.5 py-0.5 rounded-full border transition-colors',
                   dateType === opt.v
                     ? 'bg-primary text-primary-foreground border-primary font-medium'
                     : 'border-border text-muted hover:bg-background hover:text-foreground',
@@ -293,7 +293,7 @@ async function confirmDelete() {
           <FilterGroup label="Urut Berdasar">
             <select
               v-model="sortBy"
-              class="w-full rounded-lg border border-border bg-surface px-2 py-1.5 text-[11px] focus:outline-none focus:ring-1 focus:ring-primary"
+              class="w-full rounded-lg border border-border bg-surface px-2 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-primary"
             >
               <option value="actual_date">Tgl Aktual</option>
               <option value="transaction_date">Tgl Transaksi</option>
@@ -308,7 +308,7 @@ async function confirmDelete() {
             <div class="flex flex-col gap-1.5">
               <select
                 v-model="searchCategory"
-                class="w-full rounded-lg border border-border bg-surface px-2 py-1.5 text-[11px] focus:outline-none focus:ring-1 focus:ring-primary"
+                class="w-full rounded-lg border border-border bg-surface px-2 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-primary"
               >
                 <option value="none">(Semua kolom)</option>
                 <option value="transno">No Transaksi</option>
@@ -321,7 +321,7 @@ async function confirmDelete() {
                 v-model="searchText"
                 :disabled="searchCategory === 'none'"
                 placeholder="Ketik kata kunci..."
-                class="w-full rounded-lg border border-border bg-surface px-2 py-1.5 text-[11px] disabled:opacity-40 focus:outline-none focus:ring-1 focus:ring-primary"
+                class="w-full rounded-lg border border-border bg-surface px-2 py-1.5 text-xs disabled:opacity-40 focus:outline-none focus:ring-1 focus:ring-primary"
               />
             </div>
           </FilterGroup>
@@ -330,7 +330,7 @@ async function confirmDelete() {
             <input
               v-model="cashAccountNo"
               placeholder="Opsional"
-              class="w-full rounded-lg border border-border bg-surface px-2 py-1.5 text-[11px] focus:outline-none focus:ring-1 focus:ring-primary"
+              class="w-full rounded-lg border border-border bg-surface px-2 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-primary"
             />
           </FilterGroup>
 
@@ -369,7 +369,7 @@ async function confirmDelete() {
 
           <div class="overflow-x-auto">
             <table class="w-full text-sm">
-              <thead class="text-xs font-semibold text-zinc-600 dark:text-zinc-400 bg-zinc-50 dark:bg-zinc-800/50 border-b border-border">
+              <thead class="text-xs font-semibold text-secondary dark:text-muted bg-surface-muted dark:bg-surface-muted/50 border-b border-border">
                 <tr>
                   <th class="px-3 py-1.5 text-left font-semibold">No Transaksi</th>
                   <th class="px-3 py-1.5 text-left font-semibold">Rekening</th>
@@ -391,7 +391,7 @@ async function confirmDelete() {
                   class="border-b border-border/40 transition-colors hover:bg-muted/5 cursor-pointer"
                   @click="goToDetail(row.transaction_id)"
                 >
-                  <td class="px-3 py-1 font-mono text-[10px] text-muted">{{ row.transaction_no ?? '—' }}</td>
+                  <td class="px-3 py-1 font-mono text-2xs text-muted">{{ row.transaction_no ?? '—' }}</td>
                   <td class="px-3 py-1 max-w-[110px] truncate" :title="row.channel_name ?? ''">{{ row.channel_name ?? '—' }}</td>
                   <td class="px-3 py-1 whitespace-nowrap">{{ dmy(row.actual_date) }}</td>
                   <td class="px-3 py-1 whitespace-nowrap">{{ dmy(row.transaction_date) }}</td>
@@ -400,17 +400,17 @@ async function confirmDelete() {
                   <td class="px-3 py-1 max-w-[180px] truncate" :title="row.description ?? ''">{{ row.description ?? '' }}</td>
                   <td class="px-3 py-1">{{ row.inputer ?? '' }}</td>
                   <td class="px-3 py-1">
-                    <span :class="['rounded px-1 py-0.5 text-[9px] font-medium uppercase', authChip(row.auth_status)]">{{ authLabel(row.auth_status) }}</span>
+                    <span :class="['rounded px-1 py-0.5 text-2xs font-medium uppercase', authChip(row.auth_status)]">{{ authLabel(row.auth_status) }}</span>
                   </td>
                   <td class="px-3 py-1">
-                    <span :class="['rounded px-1 py-0.5 text-[9px] font-medium', postedChip(row.is_posted)]">{{ row.is_posted === 'T' ? 'Posted' : 'Belum' }}</span>
+                    <span :class="['rounded px-1 py-0.5 text-2xs font-medium', postedChip(row.is_posted)]">{{ row.is_posted === 'T' ? 'Posted' : 'Belum' }}</span>
                   </td>
                   <td class="px-3 py-1 text-center" @click.stop>
                     <Button
                       v-if="canDelete(row)"
                       size="sm"
                       variant="outline"
-                      class="border-red-200 text-red-600 hover:bg-red-50 px-1.5 py-0.5 text-[10px]"
+                      class="border-red-200 dark:border-red-500/30 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/15 px-1.5 py-0.5 text-2xs"
                       @click="deleteConfirmId = row.transaction_id; deleteMsg = null"
                     >Hapus</Button>
                   </td>

@@ -258,7 +258,7 @@ onMounted(() => {
     <!-- Back button -->
     <div class="flex items-center gap-2">
       <button
-        class="flex items-center gap-1 rounded px-2 py-1 text-xs text-slate-500 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-zinc-800"
+        class="flex items-center gap-1 rounded px-2 py-1 text-xs text-muted hover:bg-surface-muted hover:text-foreground"
         @click="router.push({ name: 'finance-transactions-amil-income' })"
       >
         <ArrowLeft class="h-3.5 w-3.5" />
@@ -275,7 +275,7 @@ onMounted(() => {
       <div class="w-full space-y-3 lg:w-[380px] lg:flex-shrink-0 lg:sticky lg:top-[64px]">
 
         <!-- Header form card -->
-        <div class="rounded-lg border border-slate-200 bg-white dark:bg-zinc-900 overflow-hidden">
+        <div class="rounded-lg border border-border bg-surface overflow-hidden">
           <!-- Card header bar -->
           <div class="flex items-center justify-between bg-slate-800 px-4 py-2">
             <h2 class="font-bold text-xs tracking-widest text-white uppercase">Header Penerimaan Amil</h2>
@@ -284,7 +284,7 @@ onMounted(() => {
           <!-- Card body -->
           <div class="p-4 space-y-3">
             <div v-if="canPickBranch">
-              <label class="mb-1 block text-xs font-semibold text-slate-500 uppercase tracking-wide">Cabang <span class="text-red-500">*</span></label>
+              <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Cabang <span class="text-red-500">*</span></label>
               <BranchSelect
                 v-model="formBranch"
                 endpoint="/api/finance/transaction/amil-income/lookup/branches"
@@ -292,15 +292,15 @@ onMounted(() => {
             </div>
 
             <div>
-              <label class="mb-1 block text-xs font-semibold text-slate-500 uppercase tracking-wide">Tanggal Transaksi <span class="text-red-500">*</span></label>
+              <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Tanggal Transaksi <span class="text-red-500">*</span></label>
               <DateField v-model="formDate" />
             </div>
 
             <div>
-              <label class="mb-1 block text-xs font-semibold text-slate-500 uppercase tracking-wide">Jenis Pembayaran</label>
+              <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Jenis Pembayaran</label>
               <select
                 v-model="formPaymentType"
-                class="w-full rounded border border-slate-200 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
               >
                 <option value="B">Bank</option>
                 <option value="C">Kas Cabang</option>
@@ -309,9 +309,9 @@ onMounted(() => {
             </div>
 
             <div>
-              <label class="mb-1 block text-xs font-semibold text-slate-500 uppercase tracking-wide">Rekening Tujuan <span class="text-red-500">*</span></label>
-              <div v-if="kasAccountLoading" class="flex items-center gap-2 text-xs text-slate-400 py-1.5">
-                <span class="animate-spin inline-block w-3.5 h-3.5 border-2 border-slate-300 border-t-indigo-500 rounded-full"></span>
+              <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Rekening Tujuan <span class="text-red-500">*</span></label>
+              <div v-if="kasAccountLoading" class="flex items-center gap-2 text-xs text-subtle py-1.5">
+                <span class="animate-spin inline-block w-3.5 h-3.5 border-2 border-border-strong border-t-indigo-500 rounded-full"></span>
                 Memuat rekening...
               </div>
               <SearchSelect
@@ -323,62 +323,62 @@ onMounted(() => {
             </div>
 
             <div>
-              <label class="mb-1 block text-xs font-semibold text-slate-500 uppercase tracking-wide">No. Referensi</label>
+              <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">No. Referensi</label>
               <input
                 v-model="formReferenceNo"
                 placeholder="Opsional"
-                class="w-full rounded border border-slate-200 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
 
             <div>
-              <label class="mb-1 block text-xs font-semibold text-slate-500 uppercase tracking-wide">Penerima</label>
+              <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Penerima</label>
               <input
                 v-model="formPaidTo"
                 placeholder="Default: Username Anda"
-                class="w-full rounded border border-slate-200 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
 
             <div>
-              <label class="mb-1 block text-xs font-semibold text-slate-500 uppercase tracking-wide">Dari Pihak</label>
+              <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Dari Pihak</label>
               <input
                 v-model="formReceivedFrom"
                 placeholder="Opsional"
-                class="w-full rounded border border-slate-200 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
 
             <div>
-              <label class="mb-1 block text-xs font-semibold text-slate-500 uppercase tracking-wide">Keterangan</label>
+              <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Keterangan</label>
               <textarea
                 v-model="formDescription"
                 placeholder="Opsional"
                 rows="2"
-                class="w-full border border-slate-200 rounded px-3 py-1.5 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-y min-h-[56px]"
+                class="w-full border border-border rounded px-3 py-1.5 text-sm text-foreground placeholder:text-subtle focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-y min-h-[56px]"
               />
             </div>
           </div>
         </div>
 
         <!-- Summary card -->
-        <div class="rounded-lg border border-slate-200 bg-white dark:bg-zinc-900 overflow-hidden">
+        <div class="rounded-lg border border-border bg-surface overflow-hidden">
           <!-- Card header bar -->
           <div class="flex items-center justify-between bg-slate-700 px-4 py-2">
             <h2 class="font-bold text-xs tracking-widest text-white uppercase">Ringkasan</h2>
           </div>
           <!-- Card body -->
           <div class="p-4 space-y-3">
-            <div class="rounded-lg border border-slate-200 bg-slate-50 p-3 dark:bg-zinc-800">
-              <div class="text-xs text-slate-500">Total Penerimaan</div>
-              <div class="mt-0.5 font-mono text-sm font-bold text-emerald-700">
+            <div class="rounded-lg border border-border bg-surface-muted p-3">
+              <div class="text-xs text-muted">Total Penerimaan</div>
+              <div class="mt-0.5 font-mono text-sm font-bold text-emerald-700 dark:text-emerald-300">
                 {{ totalAmount.toLocaleString('id-ID') }}
               </div>
             </div>
 
             <div class="flex gap-2">
               <button
-                class="flex-1 border-2 border-slate-300 text-slate-600 font-semibold hover:bg-slate-50 px-4 py-2 rounded text-sm"
+                class="flex-1 border-2 border-border-strong text-secondary font-semibold hover:bg-surface-muted px-4 py-2 rounded text-sm"
                 @click="router.push({ name: 'finance-transactions-amil-income' })"
               >
                 Batal
@@ -396,7 +396,7 @@ onMounted(() => {
       </div>
 
       <!-- RIGHT: Detail items table -->
-      <div class="min-w-0 flex-1 space-y-0 rounded-lg border border-slate-200 overflow-hidden">
+      <div class="min-w-0 flex-1 space-y-0 rounded-lg border border-border overflow-hidden">
         <!-- Detail header bar -->
         <div class="flex items-center justify-between bg-slate-800 px-4 py-2">
           <h2 class="font-bold text-xs tracking-widest text-white uppercase">Detail Penerimaan</h2>
@@ -406,7 +406,7 @@ onMounted(() => {
         </div>
 
         <!-- Toolbar: add button -->
-        <div class="border-b border-slate-200 bg-slate-50 px-3 py-2 dark:bg-zinc-800/50">
+        <div class="border-b border-border bg-surface-muted px-3 py-2 dark:bg-surface-muted/50">
           <Button size="sm" variant="outline" @click="addItem">
             <Plus class="h-3.5 w-3.5" />
             Tambah Baris
@@ -416,7 +416,7 @@ onMounted(() => {
         <!-- Items table -->
         <div class="overflow-x-auto">
           <table class="w-full text-xs">
-            <thead class="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:bg-zinc-800/50 dark:text-zinc-400">
+            <thead class="border-b border-border bg-surface-muted text-xs font-semibold uppercase tracking-wide text-muted dark:bg-surface-muted/50">
               <tr>
                 <th class="px-3 py-1.5 text-left">Akun Pendapatan (430xxx)</th>
                 <th class="px-3 py-1.5 text-left">Deskripsi</th>
@@ -426,29 +426,29 @@ onMounted(() => {
             </thead>
             <tbody>
               <tr v-if="formItems.length === 0">
-                <td colspan="4" class="px-3 py-6 text-center text-xs text-slate-400">
+                <td colspan="4" class="px-3 py-6 text-center text-xs text-subtle">
                   Belum ada item — klik tombol tambah di atas
                 </td>
               </tr>
-              <tr v-for="(item, idx) in formItems" :key="idx" class="border-t border-slate-100 hover:bg-indigo-50/40 even:bg-slate-50/50">
+              <tr v-for="(item, idx) in formItems" :key="idx" class="border-t border-border hover:bg-indigo-50/40 even:bg-surface-muted/50">
                 <td class="px-3 py-1.5">
                   <div class="flex flex-col gap-1">
                     <input
                       :value="item.account_code"
                       placeholder="Cari akun..."
-                      class="w-full rounded border border-slate-200 px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                      class="w-full rounded border border-border px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500"
                       @focus="glAccountSearchInput = item.account_code"
                       @input="glAccountSearchInput = ($event.target as HTMLInputElement).value"
                     />
-                    <div v-if="glAccountSearchInput && glAccountResults.length" class="absolute z-10 mt-1 max-h-32 overflow-y-auto rounded border border-slate-200 bg-white shadow-sm dark:bg-zinc-900 w-64">
+                    <div v-if="glAccountSearchInput && glAccountResults.length" class="absolute z-10 mt-1 max-h-32 overflow-y-auto rounded border border-border bg-surface shadow-sm w-64">
                       <button
                         v-for="result in glAccountResults"
                         :key="result.account_code"
-                        class="block w-full px-2 py-1 text-left text-xs hover:bg-indigo-50 dark:hover:bg-zinc-800 border-b border-slate-100 last:border-0"
+                        class="block w-full px-2 py-1 text-left text-xs hover:bg-indigo-50 dark:hover:bg-surface-muted border-b border-border last:border-0"
                         @click="selectGlAccount(idx, result.account_code)"
                       >
-                        <span class="font-mono text-slate-500">{{ result.account_code }}</span>
-                        <span class="text-slate-700">{{ result.account_name }}</span>
+                        <span class="font-mono text-muted">{{ result.account_code }}</span>
+                        <span class="text-foreground">{{ result.account_name }}</span>
                       </button>
                     </div>
                   </div>
@@ -457,7 +457,7 @@ onMounted(() => {
                   <input
                     v-model="item.description"
                     placeholder="Opsional"
-                    class="w-full rounded border border-slate-200 px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                    class="w-full rounded border border-border px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500"
                   />
                 </td>
                 <td class="px-3 py-1.5">
@@ -466,7 +466,7 @@ onMounted(() => {
                 <td class="px-3 py-1.5 text-center">
                   <button
                     v-if="formItems.length > 1"
-                    class="rounded p-1.5 text-red-500 hover:bg-red-50 hover:text-red-700"
+                    class="rounded p-1.5 text-red-500 hover:bg-red-50 dark:hover:bg-red-500/15 hover:text-red-700 dark:hover:text-red-300"
                     title="Hapus baris"
                     @click="removeItem(idx)"
                   >

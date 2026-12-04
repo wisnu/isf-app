@@ -119,7 +119,7 @@ function authClass(status: string) {
     </PageHeader>
 
     <!-- Error -->
-    <div v-if="errorMsg" class="mx-4 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 dark:bg-red-900/20 px-4 py-3 text-sm text-red-700">
+    <div v-if="errorMsg" class="mx-4 flex items-center gap-2 rounded-lg border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-900/20 px-4 py-3 text-sm text-red-700 dark:text-red-300">
       {{ errorMsg }}
     </div>
 
@@ -160,7 +160,7 @@ function authClass(status: string) {
       <!-- Tabel -->
       <div class="overflow-x-auto">
         <table class="w-full text-sm">
-          <thead class="text-xs font-semibold text-zinc-600 dark:text-zinc-400 bg-zinc-50 dark:bg-zinc-800/50 border-b border-border">
+          <thead class="text-xs font-semibold text-secondary dark:text-muted bg-surface-muted dark:bg-surface-muted/50 border-b border-border">
             <tr>
               <th class="px-4 py-2 text-left font-medium">No. Transaksi</th>
               <th class="px-4 py-2 text-left font-medium">Tanggal</th>
@@ -193,16 +193,16 @@ function authClass(status: string) {
               <td class="px-4 py-2 text-xs font-mono">{{ row.transaction_no ?? '-' }}</td>
               <td class="px-4 py-2 text-xs">{{ dmy(row.actual_date) }}</td>
               <td class="px-4 py-2 text-xs">
-                <span class="font-mono text-[10px] text-muted-foreground">{{ row.source_cash_account_no }}</span>
+                <span class="font-mono text-2xs text-muted-foreground">{{ row.source_cash_account_no }}</span>
                 <span v-if="row.source_account_name" class="ml-1">{{ row.source_account_name }}</span>
               </td>
               <td class="px-4 py-2 text-xs">
-                <span class="font-mono text-[10px] text-muted-foreground">{{ row.dest_cash_account_no }}</span>
+                <span class="font-mono text-2xs text-muted-foreground">{{ row.dest_cash_account_no }}</span>
                 <span v-if="row.dest_account_name" class="ml-1">{{ row.dest_account_name }}</span>
               </td>
               <td class="px-4 py-2 text-xs text-right font-tabular">{{ fmt(row.amount) }}</td>
               <td class="px-4 py-2 text-xs text-center">
-                <span :class="['inline-block px-2 py-1 rounded text-[10px] font-semibold', authClass(row.auth_status)]">
+                <span :class="['inline-block px-2 py-1 rounded text-2xs font-semibold', authClass(row.auth_status)]">
                   {{ authLabel(row.auth_status) }}
                 </span>
               </td>

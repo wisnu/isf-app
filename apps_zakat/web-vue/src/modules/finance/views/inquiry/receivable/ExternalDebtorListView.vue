@@ -111,7 +111,7 @@ onMounted(load)
 
       <!-- Pagination TOP -->
       <div class="px-4 py-2 border-b border-border flex items-center justify-between gap-3">
-        <span class="text-[11px] text-muted tabular-nums">
+        <span class="text-xs text-muted tabular-nums">
           <template v-if="loading">Memuat...</template>
           <template v-else-if="hasLoaded">{{ showCount }}</template>
           <template v-else>Tidak ada data</template>
@@ -132,7 +132,7 @@ onMounted(load)
       <!-- Table -->
       <div class="overflow-x-auto">
         <table class="w-full text-sm">
-          <thead class="text-[10px] text-muted uppercase tracking-widest border-b border-border">
+          <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border">
             <tr>
               <th class="px-4 py-2 text-left font-medium">Kode Debitur</th>
               <th class="px-4 py-2 text-left font-medium">Nama Debitur</th>

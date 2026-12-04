@@ -164,7 +164,7 @@ onMounted(async () => { await loadBranches() })
         <Column header="Akun" :pt="{ headerCell: { class: 'text-left px-3 py-1 font-semibold' } }">
           <template #body="{ data: r }">
             <span class="block px-3 py-1">
-              <span class="font-mono text-[10px] text-muted">{{ r.account_code }}</span> {{ r.account_name }}
+              <span class="font-mono text-2xs text-muted">{{ r.account_code }}</span> {{ r.account_name }}
             </span>
           </template>
         </Column>
@@ -184,7 +184,7 @@ onMounted(async () => { await loadBranches() })
         </Column>
 
         <Column header="No. Transaksi" :pt="{ headerCell: { class: 'text-left px-3 py-1 font-semibold whitespace-nowrap' } }">
-          <template #body="{ data: r }"><span class="block px-3 py-1 font-mono text-[10px] whitespace-nowrap">{{ r.transactionno }}</span></template>
+          <template #body="{ data: r }"><span class="block px-3 py-1 font-mono text-2xs whitespace-nowrap">{{ r.transactionno }}</span></template>
         </Column>
 
         <Column header="Nominal" :pt="{ headerCell: { class: 'text-right px-3 py-1 font-semibold whitespace-nowrap' } }">

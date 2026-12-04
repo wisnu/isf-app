@@ -103,25 +103,25 @@ onMounted(loadOwners)
     <!-- Back button -->
     <div class="flex items-center gap-2">
       <button
-        class="flex items-center gap-1 rounded px-2 py-1 text-xs text-slate-500 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-zinc-800"
+        class="flex items-center gap-1 rounded px-2 py-1 text-xs text-muted hover:bg-surface-muted hover:text-foreground"
         @click="router.push({ name: 'finance-budget-revise' })"
       >
         <ArrowLeft class="h-3.5 w-3.5" />
         Kembali
       </button>
-      <span class="text-xs text-slate-400">Tambah item anggaran baru untuk diotorisasi</span>
+      <span class="text-xs text-subtle">Tambah item anggaran baru untuk diotorisasi</span>
     </div>
 
     <!-- Sudah diajukan → menunggu otorisasi -->
     <div
       v-if="submission"
-      class="max-w-2xl rounded-lg border border-emerald-200 bg-emerald-50 p-4 space-y-3"
+      class="max-w-2xl rounded-lg border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/15 p-4 space-y-3"
     >
-      <div class="flex items-center gap-2 text-sm font-semibold text-emerald-800">
-        <CheckCircle2 class="h-5 w-5 text-emerald-600" />
+      <div class="flex items-center gap-2 text-sm font-semibold text-emerald-800 dark:text-emerald-300">
+        <CheckCircle2 class="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
         Anggaran baru berhasil diajukan ke antrian otorisasi
       </div>
-      <p class="text-xs text-emerald-700">
+      <p class="text-xs text-emerald-700 dark:text-emerald-300">
         Submission ID: <span class="font-mono font-bold">#{{ submission.submission_id }}</span> ·
         Status: <span class="font-semibold">{{ submission.status }}</span> ·
         Kode Budget <span class="font-mono font-semibold">{{ submission.budget_code }}</span>.
@@ -135,13 +135,13 @@ onMounted(loadOwners)
           Lihat Otorisasi
         </button>
         <button
-          class="rounded border border-emerald-300 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
+          class="rounded border border-emerald-300 dark:border-emerald-500/30 px-3 py-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-500/20"
           @click="resetForm"
         >
           Tambah Anggaran Lain
         </button>
         <button
-          class="rounded border border-slate-300 px-3 py-1.5 text-xs text-slate-600 hover:bg-slate-50"
+          class="rounded border border-border-strong px-3 py-1.5 text-xs text-secondary hover:bg-surface-muted"
           @click="router.push({ name: 'finance-budget-revise' })"
         >
           Kembali ke Revisi Anggaran
@@ -150,7 +150,7 @@ onMounted(loadOwners)
     </div>
 
     <!-- Form card -->
-    <div v-if="!submission" class="rounded-lg border border-slate-200 bg-white dark:bg-zinc-900 overflow-hidden max-w-2xl">
+    <div v-if="!submission" class="rounded-lg border border-border bg-surface overflow-hidden max-w-2xl">
       <!-- Card header bar -->
       <div class="flex items-center justify-between bg-slate-800 px-4 py-2">
         <h2 class="font-bold text-xs tracking-widest text-white uppercase">Tambah Anggaran</h2>
@@ -160,7 +160,7 @@ onMounted(loadOwners)
         <!-- Pemilik & Periode -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="mb-1 block text-xs font-semibold text-slate-500 uppercase tracking-wide">
+            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
               Pemilik Anggaran <span class="text-red-500">*</span>
             </label>
             <SearchSelect
@@ -171,7 +171,7 @@ onMounted(loadOwners)
             />
           </div>
           <div>
-            <label class="mb-1 block text-xs font-semibold text-slate-500 uppercase tracking-wide">
+            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
               Periode <span class="text-red-500">*</span>
             </label>
             <SearchSelect
@@ -186,57 +186,57 @@ onMounted(loadOwners)
 
         <!-- Kode Budget -->
         <div>
-          <label class="mb-1 block text-xs font-semibold text-slate-500 uppercase tracking-wide">
+          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
             Kode Budget <span class="text-red-500">*</span>
           </label>
           <input
             v-model="budgetCode"
             placeholder="mis. BUD-001"
-            class="w-full rounded border border-slate-200 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
           />
         </div>
 
         <!-- Kelompok Kegiatan & Rincian Kebutuhan -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="mb-1 block text-xs font-semibold text-slate-500 uppercase tracking-wide">
+            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
               Kelompok Kegiatan <span class="text-red-500">*</span>
             </label>
             <input
               v-model="itemGroup"
               placeholder="mis. Program Zakat"
-              class="w-full rounded border border-slate-200 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
           </div>
           <div>
-            <label class="mb-1 block text-xs font-semibold text-slate-500 uppercase tracking-wide">
+            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
               Rincian Kebutuhan <span class="text-red-500">*</span>
             </label>
             <input
               v-model="itemName"
               placeholder="mis. Operasional Kantor"
-              class="w-full rounded border border-slate-200 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              class="w-full rounded border border-border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
           </div>
         </div>
 
         <!-- Nilai Anggaran -->
         <div>
-          <label class="mb-1 block text-xs font-semibold text-slate-500 uppercase tracking-wide">
+          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
             Nilai Anggaran <span class="text-red-500">*</span>
           </label>
           <input
             v-model.number="amount"
             type="number"
             placeholder="0"
-            class="w-full rounded border border-slate-200 px-3 py-1.5 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            class="w-full rounded border border-border px-3 py-1.5 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500"
           />
         </div>
 
         <!-- Actions -->
         <div class="flex gap-2 pt-1">
           <button
-            class="flex-1 border-2 border-slate-300 text-slate-600 font-semibold hover:bg-slate-50 px-4 py-2 rounded text-sm"
+            class="flex-1 border-2 border-border-strong text-secondary font-semibold hover:bg-surface-muted px-4 py-2 rounded text-sm"
             :disabled="saving"
             @click="router.push({ name: 'finance-budget-revise' })"
           >

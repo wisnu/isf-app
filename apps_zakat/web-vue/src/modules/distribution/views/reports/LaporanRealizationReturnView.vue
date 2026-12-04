@@ -143,7 +143,7 @@ function onPageChange(event: { page: number; rows: number }) {
     <Alert v-if="errorMsg" variant="destructive" class="text-sm">{{ errorMsg }}</Alert>
 
     <!-- Empty State -->
-    <div v-if="!hasData && !loading" class="flex flex-col items-center justify-center py-16 text-neutral-400">
+    <div v-if="!hasData && !loading" class="flex flex-col items-center justify-center py-16 text-subtle">
       <FileText class="w-12 h-12 mb-3 opacity-40" />
       <p class="text-sm">Isi filter dan klik <strong>Tampilkan</strong> untuk melihat data</p>
     </div>
@@ -152,7 +152,7 @@ function onPageChange(event: { page: number; rows: number }) {
     <template v-else>
       <!-- Pagination Info and Controls (ABOVE table) -->
       <div v-if="hasData || loading" class="px-4 py-2 border-b border-border flex items-center justify-between">
-        <span class="text-[11px] text-muted tabular-nums">
+        <span class="text-xs text-muted tabular-nums">
           <template v-if="loading">Memuat...</template>
           <template v-else-if="total > 0">
             {{ (page - 1) * pageSize + 1 }}–{{ Math.min(page * pageSize, total) }} dari {{ total }} data
@@ -173,7 +173,7 @@ function onPageChange(event: { page: number; rows: number }) {
       <div class="rounded-xl border border-border bg-surface overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-sm">
-            <thead class="text-[10px] text-muted uppercase tracking-widest border-b border-border bg-muted/30">
+            <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border bg-muted/30">
               <tr>
                 <th class="px-4 py-2 text-left font-medium">No</th>
                 <th class="px-4 py-2 text-left font-medium">Tgl Pengembalian</th>
@@ -215,7 +215,7 @@ function onPageChange(event: { page: number; rows: number }) {
                 <!-- Cost Items Expansion Row -->
                 <tr v-if="expandedRows.has(row.id) && row.cost_items && row.cost_items.length > 0" class="bg-muted/20">
                   <td colspan="7" class="px-4 py-2">
-                    <div class="text-[10px] text-muted space-y-1">
+                    <div class="text-2xs text-muted space-y-1">
                       <div v-for="(item, itemIdx) in row.cost_items" :key="itemIdx" class="flex justify-between">
                         <span>{{ item.cost_item_description }}</span>
                         <span class="tabular-nums font-mono">{{ fmt(item.cost_amount) }}</span>
