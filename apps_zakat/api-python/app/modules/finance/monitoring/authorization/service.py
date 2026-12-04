@@ -108,7 +108,8 @@ async def submit_for_auth(submission_id: int, user_id: str) -> dict:
     async with _submit_guard(
         sub['entity_type'], sub.get('payload') or {}, sub['branch_code'], submission_id,
     ):
-        await repo.submit_submission(submission_id)
+        if not await repo.submit_submission(submission_id):
+            raise HTTPException(409, 'Status submission sudah berubah')
     return {'id': submission_id, 'status': 'PENDING'}
 
 

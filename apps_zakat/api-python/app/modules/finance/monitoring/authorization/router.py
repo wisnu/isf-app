@@ -94,7 +94,8 @@ async def update_submission(
         return JSONResponse(err('FORBIDDEN', 'Bukan submission Anda'), status_code=403)
     if sub['status'] not in ('DRAFT', 'REJECTED'):
         return JSONResponse(err('INVALID_STATUS', 'Tidak bisa diedit'), status_code=400)
-    await repo.update_payload(submission_id, body.payload)
+    if not await repo.update_payload(submission_id, body.payload, user_id):
+        return JSONResponse(err('INVALID_STATUS', 'Status submission sudah berubah'), status_code=409)
     return JSONResponse(ok({'id': submission_id, 'status': 'DRAFT'}))
 
 
@@ -111,7 +112,8 @@ async def delete_submission(
         return JSONResponse(err('FORBIDDEN', 'Bukan submission Anda'), status_code=403)
     if sub['status'] not in ('DRAFT', 'REJECTED'):
         return JSONResponse(err('INVALID_STATUS', 'Tidak bisa dihapus'), status_code=400)
-    await repo.delete_submission(submission_id)
+    if not await repo.delete_submission(submission_id, user_id):
+        return JSONResponse(err('INVALID_STATUS', 'Status submission sudah berubah'), status_code=409)
     return JSONResponse(ok({'deleted': True}))
 
 
