@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import JSONResponse
 from fastapi.responses import JSONResponse, Response
 from app.services.auth import current_user_id_or_401, require_menu
+from app.shared.urlpath import seg
 from app.services.session_ctx import branch_scope, session_json
 from app.modules.finance._forward import forward_scoped
 from app.services.proxy import get_api_python
@@ -124,7 +125,7 @@ async def get_account(
         return error_response
 
     downstream = await get_api_python(
-        f"/api/finance/master/bank/accounts/{account_no}", params=branch_scope(request)
+        f"/api/finance/master/bank/accounts/{seg(account_no)}", params=branch_scope(request)
     )
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
@@ -239,7 +240,7 @@ async def get_account(
         return error_response
 
     downstream = await get_api_python(
-        f"/api/finance/master/petty-cash/accounts/{account_no}", params=branch_scope(request)
+        f"/api/finance/master/petty-cash/accounts/{seg(account_no)}", params=branch_scope(request)
     )
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
@@ -271,7 +272,7 @@ async def update_account(
     body = await session_json(request)
     # Rekening cabang lain → 404 (api-python memfilter via scope_branch).
     return await forward_scoped(
-        request, "PUT", f"/api/finance/master/petty-cash/accounts/{account_no}", json=body
+        request, "PUT", f"/api/finance/master/petty-cash/accounts/{seg(account_no)}", json=body
     )
 
 
@@ -286,7 +287,7 @@ async def delete_account(
         return error_response
 
     return await forward_scoped(
-        request, "DELETE", f"/api/finance/master/petty-cash/accounts/{account_no}"
+        request, "DELETE", f"/api/finance/master/petty-cash/accounts/{seg(account_no)}"
     )
 
 

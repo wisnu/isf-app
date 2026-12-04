@@ -2,12 +2,18 @@ from __future__ import annotations
 
 import bcrypt
 
-from fastapi import APIRouter, Depends, Request
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, Path, Request
 from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel
 
 from app.services.auth import bump_menu_cache_version, invalidate_profile_cache, require_menu
 from app.shared.response import err, ok
+from app.shared.urlpath import seg
+
+# Defense-in-depth (L-e): kode cabang hanya karakter aman, selain itu 422.
+BranchCodePath = Annotated[str, Path(pattern=r"^[A-Za-z0-9_-]{1,10}$")]
 from app.services.proxy import get_api_python, post_api_python, stream_api_python
 
 router = APIRouter(prefix="/api/appadmin", tags=["appadmin"])
@@ -193,17 +199,17 @@ async def create_branch(
 
 @router.get("/branches/{branch_code}")
 async def get_branch_detail(
-    branch_code: str,
+    branch_code: BranchCodePath,
     request: Request,
     user_id: str = Depends(require_menu("appadmin.branch.list")),
 ):
-    downstream = await get_api_python(f"/api/appadmin/branches/{branch_code}")
+    downstream = await get_api_python(f"/api/appadmin/branches/{seg(branch_code)}")
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
 @router.put("/branches/{branch_code}")
 async def update_branch(
-    branch_code: str,
+    branch_code: BranchCodePath,
     payload: BranchUpdateIn,
     request: Request,
     user_id: str = Depends(require_menu("appadmin.branch.edit")),
@@ -213,7 +219,7 @@ async def update_branch(
         "user_updated": user_id,
     }
     downstream = await post_api_python(
-        f"/api/appadmin/branches/{branch_code}",
+        f"/api/appadmin/branches/{seg(branch_code)}",
         json_body=body,
         method="PUT"
     )
@@ -222,13 +228,13 @@ async def update_branch(
 
 @router.patch("/branches/{branch_code}/deactivate")
 async def deactivate_branch(
-    branch_code: str,
+    branch_code: BranchCodePath,
     request: Request,
     user_id: str = Depends(require_menu("appadmin.branch.edit")),
 ):
     body = {"user_updated": user_id}
     downstream = await post_api_python(
-        f"/api/appadmin/branches/{branch_code}/deactivate",
+        f"/api/appadmin/branches/{seg(branch_code)}/deactivate",
         json_body=body,
         method="PATCH"
     )
@@ -237,13 +243,13 @@ async def deactivate_branch(
 
 @router.patch("/branches/{branch_code}/activate")
 async def activate_branch(
-    branch_code: str,
+    branch_code: BranchCodePath,
     request: Request,
     user_id: str = Depends(require_menu("appadmin.branch.edit")),
 ):
     body = {"user_updated": user_id}
     downstream = await post_api_python(
-        f"/api/appadmin/branches/{branch_code}/activate",
+        f"/api/appadmin/branches/{seg(branch_code)}/activate",
         json_body=body,
         method="PATCH"
     )
@@ -316,7 +322,7 @@ async def _audit_admin(request: Request, event: str, user_id: str, payload: dict
 async def _fetch_target_roles(target_user_id: str) -> set[str] | None:
     """Role user target dari api-python. None = user tidak ada (404). Error lain
     → AppAdminLookupError (fail-closed)."""
-    downstream = await get_api_python(f"/api/appadmin/users/{_norm(target_user_id)}")
+    downstream = await get_api_python(f"/api/appadmin/users/{seg(_norm(target_user_id))}")
     if downstream.status_code == 404:
         return None
     if downstream.status_code >= 400:
@@ -487,7 +493,7 @@ async def get_user(
     request: Request,
     user_id: str = Depends(require_menu("appadmin.users")),
 ):
-    downstream = await get_api_python(f"/api/appadmin/users/{target_user_id.upper()}")
+    downstream = await get_api_python(f"/api/appadmin/users/{seg(target_user_id.upper())}")
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -503,7 +509,7 @@ async def update_user(
         return denied
     body = {**payload.model_dump(), "updated_by": user_id}
     resp = await _proxy_and_revoke(
-        request, target_user_id, f"/api/appadmin/users/{target_user_id.upper()}", body, "PUT"
+        request, target_user_id, f"/api/appadmin/users/{seg(target_user_id.upper())}", body, "PUT"
     )
     if resp.status_code < 400:
         await _audit_admin(
@@ -529,7 +535,7 @@ async def update_user_status(
         return denied
     body = {**payload.model_dump(), "updated_by": user_id}
     return await _proxy_and_revoke(
-        request, target_user_id, f"/api/appadmin/users/{target_user_id.upper()}/status", body, "PATCH"
+        request, target_user_id, f"/api/appadmin/users/{seg(target_user_id.upper())}/status", body, "PATCH"
     )
 
 
@@ -551,7 +557,7 @@ async def reset_user_password(
     password_hash = bcrypt.hashpw(payload.new_password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
     body = {"password_hash": password_hash, "updated_by": user_id}
     resp = await _proxy_and_revoke(
-        request, target_user_id, f"/api/appadmin/users/{target_user_id.upper()}/password", body, "PUT"
+        request, target_user_id, f"/api/appadmin/users/{seg(target_user_id.upper())}/password", body, "PUT"
     )
     if resp.status_code < 400:
         await _audit_admin(
@@ -605,7 +611,7 @@ async def update_user_roles(
         )
     body = {**payload.model_dump(), "updated_by": user_id}
     resp = await _proxy_and_revoke(
-        request, target_user_id, f"/api/appadmin/users/{target_user_id.upper()}/roles", body, "PUT"
+        request, target_user_id, f"/api/appadmin/users/{seg(target_user_id.upper())}/roles", body, "PUT"
     )
     if resp.status_code < 400:
         await _audit_admin(
@@ -627,7 +633,7 @@ async def update_user_branches(
         return denied
     body = {**payload.model_dump(), "updated_by": user_id}
     resp = await _proxy_and_revoke(
-        request, target_user_id, f"/api/appadmin/users/{target_user_id.upper()}/branches", body, "PUT"
+        request, target_user_id, f"/api/appadmin/users/{seg(target_user_id.upper())}/branches", body, "PUT"
     )
     if resp.status_code < 400:
         await _audit_admin(
@@ -647,7 +653,7 @@ async def get_user_limits(
     request: Request,
     user_id: str = Depends(require_menu("appadmin.users")),
 ):
-    downstream = await get_api_python(f"/api/appadmin/users/{target_user_id.upper()}/limits")
+    downstream = await get_api_python(f"/api/appadmin/users/{seg(target_user_id.upper())}/limits")
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -663,7 +669,7 @@ async def update_user_limits(
         return denied
     body = {**payload.model_dump(), "updated_by": user_id}
     downstream = await post_api_python(
-        f"/api/appadmin/users/{target_user_id.upper()}/limits", json_body=body, method="PUT"
+        f"/api/appadmin/users/{seg(target_user_id.upper())}/limits", json_body=body, method="PUT"
     )
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
@@ -723,7 +729,7 @@ async def get_role(
     request: Request,
     user_id: str = Depends(require_menu("appadmin.roles")),
 ):
-    downstream = await get_api_python(f"/api/appadmin/roles/{role_id.upper()}")
+    downstream = await get_api_python(f"/api/appadmin/roles/{seg(role_id.upper())}")
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -736,7 +742,7 @@ async def update_role(
 ):
     body = {**payload.model_dump(), "updated_by": user_id}
     downstream = await post_api_python(
-        f"/api/appadmin/roles/{role_id.upper()}", json_body=body, method="PUT"
+        f"/api/appadmin/roles/{seg(role_id.upper())}", json_body=body, method="PUT"
     )
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
@@ -750,6 +756,6 @@ async def update_role_status(
 ):
     body = {**payload.model_dump(), "updated_by": user_id}
     downstream = await post_api_python(
-        f"/api/appadmin/roles/{role_id.upper()}/status", json_body=body, method="PATCH"
+        f"/api/appadmin/roles/{seg(role_id.upper())}/status", json_body=body, method="PATCH"
     )
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
