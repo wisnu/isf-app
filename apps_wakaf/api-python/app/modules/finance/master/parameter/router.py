@@ -27,7 +27,7 @@ async def list_owners(
     q:     str | None = Query(default=None, max_length=100),
 ):
     if not await ping():
-        return JSONResponse(503, content=err("DB_UNAVAILABLE", "Database tidak tersedia"))
+        return JSONResponse(status_code=503, content=err("DB_UNAVAILABLE", "Database tidak tersedia"))
     data = await service.list_budget_owners(page=page, limit=limit, q=q)
     return ok(data)
 
@@ -35,7 +35,7 @@ async def list_owners(
 @router.get("/pemilik-anggaran/lookup")
 async def lookup_owners(q: str | None = Query(default=None, max_length=100)):
     if not await ping():
-        return JSONResponse(503, content=err("DB_UNAVAILABLE", "Database tidak tersedia"))
+        return JSONResponse(status_code=503, content=err("DB_UNAVAILABLE", "Database tidak tersedia"))
     data = await service.lookup_groups(q=q)
     return ok({"data": data})
 
@@ -43,7 +43,7 @@ async def lookup_owners(q: str | None = Query(default=None, max_length=100)):
 @router.get("/pemilik-anggaran/{ownerid}")
 async def get_owner(ownerid: int):
     if not await ping():
-        return JSONResponse(503, content=err("DB_UNAVAILABLE", "Database tidak tersedia"))
+        return JSONResponse(status_code=503, content=err("DB_UNAVAILABLE", "Database tidak tersedia"))
     data = await service.get_budget_owner(ownerid)
     return ok(data)
 
@@ -51,7 +51,7 @@ async def get_owner(ownerid: int):
 @router.post("/pemilik-anggaran")
 async def create_owner(request: Request, payload: dict = Body(...)):
     if not await ping():
-        return JSONResponse(503, content=err("DB_UNAVAILABLE", "Database tidak tersedia"))
+        return JSONResponse(status_code=503, content=err("DB_UNAVAILABLE", "Database tidak tersedia"))
     user_id, branch_code = _actor(payload)
     ownerid = await service.create_owner(payload, user_id, branch_code)
     return ok({"ownerid": ownerid})
@@ -60,7 +60,7 @@ async def create_owner(request: Request, payload: dict = Body(...)):
 @router.put("/pemilik-anggaran/{ownerid}")
 async def update_owner(ownerid: int, request: Request, payload: dict = Body(...)):
     if not await ping():
-        return JSONResponse(503, content=err("DB_UNAVAILABLE", "Database tidak tersedia"))
+        return JSONResponse(status_code=503, content=err("DB_UNAVAILABLE", "Database tidak tersedia"))
     user_id, branch_code = _actor(payload)
     await service.update_owner(ownerid, payload, user_id, branch_code)
     return ok({"ownerid": ownerid})
@@ -70,6 +70,6 @@ async def update_owner(ownerid: int, request: Request, payload: dict = Body(...)
 async def delete_owner(ownerid: int, payload: dict = Body(default_factory=dict)):
     _actor(payload)  # pelaku wajib ada (dari BFF) walau tabel tidak menyimpan pengubah saat hapus
     if not await ping():
-        return JSONResponse(503, content=err("DB_UNAVAILABLE", "Database tidak tersedia"))
+        return JSONResponse(status_code=503, content=err("DB_UNAVAILABLE", "Database tidak tersedia"))
     await service.delete_owner(ownerid)
     return ok({"deleted": ownerid})

@@ -136,6 +136,7 @@ def hold(monkeypatch):
     async def submit_submission(sid):
         await asyncio.sleep(0)
         db.subs[sid]["status"] = "PENDING"
+        return True
 
     async def get_submission(sid, scope_branch=None):
         return dict(db.subs[sid]) if sid in db.subs else None

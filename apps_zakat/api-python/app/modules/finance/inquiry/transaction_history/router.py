@@ -109,7 +109,12 @@ async def do_delete(transaction_id: int, req: DeleteRequest, scope_branch: Scope
         )
     except LookupError as exc:
         return JSONResponse(status_code=404, content=err('NOT_FOUND', safe_error(exc)))
-    except PermissionError:
+    except PermissionError as exc:
+        if str(exc) == 'INPUTER_FORBIDDEN':
+            return JSONResponse(
+                status_code=403,
+                content=err('FORBIDDEN', 'Anda hanya dapat menghapus transaksi yang Anda input sendiri'),
+            )
         return JSONResponse(
             status_code=403,
             content=err('BRANCH_DENIED', 'Anda tidak dapat menghapus transaksi milik cabang lain'),
