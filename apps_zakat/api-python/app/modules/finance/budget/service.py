@@ -24,6 +24,7 @@ from app.modules.finance.budget.schema import (
     BudgetTransactionRow,
     Pagination,
 )
+from app.modules.finance.budget.parse import PreviewRow, parse_workbook_async, validate_rows
 from app.shared.db import execute, fetch_all, fetch_one, get_pool, transaction
 from app.shared.scope import add_branch_filter
 from app.shared.errors import safe_error
@@ -791,6 +792,177 @@ async def import_budgets(
 
 class _ImportRolledBack(Exception):
     """Sinyal internal: ada baris error → rollback seluruh import (all-or-nothing)."""
+
+
+# ── Import: preview + submit (maker-checker `budget_import`) ──────────────────
+
+IMPORT_ENTITY_TYPE = "budget_import"
+
+
+class ImportValidationError(ValueError):
+    """Ada baris tidak valid saat submit — tidak ada submission yang dibuat."""
+
+    def __init__(self, message: str, errors: list[dict]):
+        super().__init__(message)
+        self.errors = errors
+
+
+async def _validate_period(period_id: int) -> tuple[int | None, str | None]:
+    """(period_value, pesan_error). Hanya tahun anggaran (root) yang terbuka."""
+    row = await fetch_one(
+        "SELECT periodvalue, isopen FROM transaction.budgetperiod "
+        "WHERE periodid = $1 AND parentperiodid IS NULL",
+        period_id,
+    )
+    if not row:
+        return None, "Tahun anggaran tidak ditemukan"
+    if (row.get("isopen") or "") != "T":
+        return None, f"Tahun anggaran {row['periodvalue']} sudah ditutup"
+    return int(row["periodvalue"]), None
+
+
+async def validate_import_rows_db(
+    period_id: int, rows: list[PreviewRow], branch_code: str
+) -> list[PreviewRow]:
+    """Validasi ke DB (read-only): kode pemilik detail ada, kode budget belum dipakai
+    (periode + pemilik + cabang). Aturan SAMA dengan `import_budgets` (dispatcher)."""
+    owner_codes = sorted({r.owner_code for r in rows if r.owner_code})
+    owners: dict[str, int] = {}
+    if owner_codes:
+        found = await fetch_all(
+            "SELECT ownercode, ownerid FROM transaction.budgetowner "
+            "WHERE ownercode = ANY($1::varchar[]) AND is_detail = 'T'",
+            owner_codes,
+        )
+        owners = {r["ownercode"]: int(r["ownerid"]) for r in found}
+
+    existing: set[tuple[int, str]] = set()
+    codes = sorted({r.budget_code.lower() for r in rows if r.budget_code})
+    if owners and codes:
+        dup = await fetch_all(
+            """
+            SELECT ownerid, LOWER(budgetcode) AS code FROM transaction.budget
+            WHERE budgettype = 'Y' AND periodid = $1 AND branchcode = $2
+              AND ownerid = ANY($3::int[]) AND LOWER(budgetcode) = ANY($4::varchar[])
+            """,
+            period_id,
+            branch_code,
+            sorted(set(owners.values())),
+            codes,
+        )
+        existing = {(int(r["ownerid"]), r["code"]) for r in dup}
+
+    for row in rows:
+        if not row.owner_code:
+            continue
+        owner_id = owners.get(row.owner_code)
+        if owner_id is None:
+            row.errors.append(
+                f"Kode Pemilik '{row.owner_code}' tidak ditemukan atau bukan pemilik level detail"
+            )
+        elif row.budget_code and (owner_id, row.budget_code.lower()) in existing:
+            row.errors.append(f"Kode Budget '{row.budget_code}' sudah ada di tahun anggaran ini")
+    return rows
+
+
+def _summary(period_id: int, period_value: int | None, rows: list[PreviewRow]) -> dict:
+    invalid = [r for r in rows if r.errors]
+    return {
+        "period_id": period_id,
+        "period_value": period_value,
+        "rows": [r.model_dump(mode="json") for r in rows],
+        "total_rows": len(rows),
+        "valid_rows": len(rows) - len(invalid),
+        "error_rows": len(invalid),
+        "total_amount": str(sum((r.amount or Decimal(0)) for r in rows if not r.errors)),
+    }
+
+
+async def preview_import(filename: str, data: bytes, period_id: int, branch_code: str) -> dict:
+    """Parse Excel + validasi per baris (file + DB). TIDAK menulis apa pun.
+
+    ValueError = kesalahan tingkat file/periode (router → 400/422)."""
+    period_value, period_err = await _validate_period(period_id)
+    if period_err:
+        raise ValueError(period_err)
+    rows = await parse_workbook_async(filename, data)
+    await validate_import_rows_db(period_id, rows, branch_code)
+    return _summary(period_id, period_value, rows)
+
+
+async def submit_import(data: BudgetImportRequest, branch_code: str, user_id: str) -> dict:
+    """Validasi ulang baris (jangan percaya hasil preview di client) lalu buat submission
+    otorisasi `budget_import` (maker-checker). Data anggaran baru ditulis oleh dispatcher
+    `import_from_payload` setelah disetujui supervisor."""
+    if not data.rows:
+        raise ValueError("Tidak ada baris anggaran untuk disimpan")
+    period_value, period_err = await _validate_period(data.period_id)
+    if period_err:
+        raise ValueError(period_err)
+    rows = [
+        PreviewRow(
+            row_number=r.row_number,
+            owner_code=r.owner_code.strip(),
+            item_group=r.item_group.strip(),
+            item_name=r.item_name.strip(),
+            budget_code=r.budget_code.strip(),
+            amount=r.amount,
+        )
+        for r in data.rows
+    ]
+    for r in rows:
+        if r.amount is None or r.amount <= 0:
+            r.errors.append("Nilai Anggaran harus lebih dari 0")
+    validate_rows(rows)
+    await validate_import_rows_db(data.period_id, rows, branch_code)
+    errors = [{"row": r.row_number, "error": "; ".join(r.errors)} for r in rows if r.errors]
+    if errors:
+        raise ImportValidationError(f"{len(errors)} baris tidak valid — tidak ada data yang disimpan", errors)
+
+    from app.modules.finance.monitoring.authorization import service as authorization_service
+
+    total = sum((r.amount for r in rows), Decimal(0))
+    payload = {
+        "period_id": data.period_id,
+        "period_value": period_value,
+        "total_rows": len(rows),
+        "total_amount": str(total),
+        "rows": [
+            {
+                "row_number": r.row_number,
+                "owner_code": r.owner_code,
+                "item_group": r.item_group,
+                "item_name": r.item_name,
+                "budget_code": r.budget_code,
+                "amount": str(r.amount),
+            }
+            for r in rows
+        ],
+    }
+    return await authorization_service.save_and_submit(
+        entity_type=IMPORT_ENTITY_TYPE,
+        module="keuangan",
+        payload=payload,
+        user_id=user_id,
+        branch_code=branch_code,
+    )
+
+
+async def import_from_payload(payload: dict, user_id: str, branch_code: str) -> None:
+    """Dispatcher otorisasi `budget_import`: jalankan `import_budgets` (all-or-nothing).
+
+    Ada baris gagal → raise → submission kembali PENDING + `dispatch_error`; karena seluruh
+    file di-rollback, approve ulang aman (tidak ada posting ganda)."""
+    req = BudgetImportRequest.model_validate(
+        {"period_id": payload.get("period_id"), "rows": payload.get("rows") or []}
+    )
+    if not req.rows:
+        raise ValueError("Payload import anggaran tanpa baris")
+    result = await import_budgets(req, branch_code, user_id)
+    if result["rolled_back"]:
+        detail = "; ".join(f"baris {e['row']}: {e['error']}" for e in result["errors"][:5])
+        raise ValueError(f"Import anggaran dibatalkan ({len(result['errors'])} baris gagal): {detail}")
+    return None
 
 
 # ── Transactions (Realisasi) ───────────────────────────────────────────────────

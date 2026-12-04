@@ -1,9 +1,12 @@
 from __future__ import annotations
 
-from fastapi import APIRouter, HTTPException, Query
-from fastapi.responses import JSONResponse
+import asyncio
+
+from fastapi import APIRouter, File, HTTPException, Query, UploadFile
+from fastapi.responses import JSONResponse, Response
 
 from app.modules.finance.budget import service
+from app.modules.finance.budget.template import build_template
 from app.modules.finance.budget.schema import (
     BudgetEditRequest,
     BudgetImportRequest,
@@ -207,21 +210,60 @@ async def revise_budget(
     return ok(result)
 
 
-# ── Import ────────────────────────────────────────────────────────────────────
+# ── Import (Excel → preview → submission otorisasi `budget_import`) ──────────
+# Tidak ada endpoint tulis langsung: data anggaran baru ditulis oleh dispatcher
+# otorisasi (`service.import_from_payload`) setelah disetujui supervisor (maker-checker).
 
-@router.post("/import")
-async def import_budgets(
+_XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+
+@router.get("/import/template")
+async def download_import_template():
+    content = await asyncio.to_thread(build_template)
+    return Response(
+        content=content,
+        media_type=_XLSX_MIME,
+        headers={"Content-Disposition": 'attachment; filename="template-import-anggaran.xlsx"'},
+    )
+
+
+@router.post("/import/preview")
+async def preview_import(
+    file: UploadFile = File(...),
+    period_id: int = Query(...),
+    branch_code: str = Query(...),
+):
+    """Parse + validasi per baris. Tidak menulis apa pun."""
+    if not await ping():
+        return JSONResponse(status_code=503, content=err("DB_UNAVAILABLE", "Database connection not ready"))
+    data = await file.read()
+    try:
+        result = await service.preview_import(file.filename or "upload.xlsx", data, period_id, branch_code)
+    except ValueError as e:
+        return JSONResponse(status_code=422, content=err("VALIDATION_ERROR", safe_error(e)))
+    return ok(result)
+
+
+@router.post("/import/submit")
+async def submit_import(
     payload: BudgetImportRequest,
     branch_code: str = Query(...),
     user_id: str = Query(...),
 ):
+    """Validasi ulang lalu buat submission otorisasi `budget_import` (all-or-nothing)."""
     if not await ping():
+        return JSONResponse(status_code=503, content=err("DB_UNAVAILABLE", "Database connection not ready"))
+    try:
+        result = await service.submit_import(payload, branch_code, user_id)
+    except service.ImportValidationError as e:
         return JSONResponse(
-            status_code=503,
-            content=err("DB_UNAVAILABLE", "Database connection not ready"),
+            status_code=422, content=err("VALIDATION_ERROR", safe_error(e), details=e.errors)
         )
-    result = await service.import_budgets(payload, branch_code, user_id)
-    return ok(result)
+    except ValueError as e:
+        return JSONResponse(status_code=422, content=err("VALIDATION_ERROR", safe_error(e)))
+    except HTTPException as e:
+        return JSONResponse(status_code=e.status_code, content=err("ERROR", str(e.detail)))
+    return ok({**result, "entity_type": service.IMPORT_ENTITY_TYPE})
 
 
 # ── Transactions ───────────────────────────────────────────────────────────────

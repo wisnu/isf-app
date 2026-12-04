@@ -139,7 +139,8 @@ def test_budget_import_enforces_limit(monkeypatch):
     monkeypatch.setattr(upload_mod.settings, "upload_max_bytes", 1024)
     with patch("app.modules.finance.budget.post_multipart_api_python", new=AsyncMock(return_value=_OK)) as m:
         c = _full_client([{"menu_key": "finance.budget.import", "actions": ["view", "tambah"]}], _SINGLE)
-        r = c.post("/api/finance/budget/import", files={"file": ("a.xlsx", _XLSX_BYTES + b"\x00" * 2048, XLSX_MIME)})
+        r = c.post("/api/finance/budget/import/preview", params={"period_id": 1},
+                   files={"file": ("a.xlsx", _XLSX_BYTES + b"\x00" * 2048, XLSX_MIME)})
         assert r.status_code == 413
         m.assert_not_called()
 

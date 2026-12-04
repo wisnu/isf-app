@@ -32,13 +32,7 @@ _HTTP = {"get", "post", "put", "patch", "delete"}
 _FORWARD_HELPERS = {"forward_scoped", "_forward_receivable_write"}
 # Mismatch yang DIKETAHUI dan butuh keputusan/kerja di luar penyelarasan path. Bila sudah
 # diperbaiki, hapus dari sini (test gagal bila entri tidak lagi dipanggil BFF).
-KNOWN_MISMATCH: dict[tuple[str, str], str] = {
-    ("POST", "/api/authorization/save-and-submit/"): (
-        "budget.py import: BFF mengirim multipart Excel + entity_type `budget_import` yang tidak "
-        "terdaftar; api-python hanya punya POST /api/finance/budget/import (JSON baris hasil "
-        "parse) dan save-and-submit JSON. Parser Excel anggaran belum ada."
-    ),
-}
+KNOWN_MISMATCH: dict[tuple[str, str], str] = {}
 _PROXY_METHOD = {
     "get_api_python": "GET",
     "stream_api_python": "GET",

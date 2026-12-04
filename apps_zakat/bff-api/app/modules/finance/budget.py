@@ -3,10 +3,10 @@ from __future__ import annotations
 import httpx
 from app.services.proxy import internal_client  # S7: header X-Internal-Token
 from fastapi import APIRouter, Depends, File, Query, Request, UploadFile
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 
 from app.services.auth import require_menu
-from app.services.session_ctx import branch_scope, resolve_branch, session_json
+from app.services.session_ctx import branch_scope, resolve_branch, session_json, session_user_id
 from app.modules.finance._forward import forward_scoped
 from app.services.proxy import (
     get_api_python,
@@ -364,37 +364,64 @@ async def revise_batch(
 
 
 # ---------------------------------------------------------------------------
-# Import Excel (POST /import) — dengan otorisasi TRANS036
-# Menggunakan multipart/form-data
+# Import Excel — template → preview (parse, tanpa tulis) → submit (otorisasi TRANS036)
+# Data anggaran ditulis oleh dispatcher otorisasi `budget_import` setelah disetujui
+# supervisor (maker-checker, sama dengan pembuatan anggaran tunggal di POST /).
 # ---------------------------------------------------------------------------
+
+_XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+
+@router.get("/import/template")
+async def import_template(
+    request: Request,
+    _: str = Depends(require_menu(_MENU_IMPORT, action="view")),
+):
+    """Unduh template Excel import anggaran."""
+    downstream = await get_api_python("/api/finance/budget/import/template")
+    if downstream.status_code != 200:
+        return JSONResponse(status_code=downstream.status_code, content=downstream.json())
+    return Response(
+        content=downstream.content,
+        media_type=_XLSX_MIME,
+        headers={"Content-Disposition": 'attachment; filename="template-import-anggaran.xlsx"'},
+    )
+
+
+@router.post("/import/preview")
+async def import_preview(
+    request: Request,
+    period_id: int = Query(...),
+    branch_code: str | None = Query(default=None),
+    _: str = Depends(require_menu(_MENU_IMPORT, action="view")),
+    file: UploadFile = File(...),
+):
+    """Parse + validasi Excel per baris (cek duplikat di cabang efektif). Tidak menulis."""
+    file_data = await read_upload(file, allowed_ext=EXCEL_EXT)  # 413 / 415
+    downstream = await post_multipart_api_python(
+        "/api/finance/budget/import/preview",
+        data={},
+        file_content=file_data,
+        filename=file.filename or "import.xlsx",
+        content_type=file.content_type or _XLSX_MIME,
+        params={"period_id": period_id, "branch_code": resolve_branch(request, branch_code)},
+    )
+    return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
 @router.post("/import")
 async def import_budget(
     request: Request,
     _: str = Depends(require_menu(_MENU_IMPORT)),
-    file: UploadFile = File(...),
 ):
-    """Import anggaran dari Excel. Menggunakan otorisasi save-and-submit (TRANS036)."""
-    s = _session(request)
-    file_data = await read_upload(file, allowed_ext=EXCEL_EXT)
+    """Submit baris hasil preview → submission otorisasi `budget_import` (PENDING).
 
-    # Prepare multipart data dengan session info
-    data_fields = {
-        "user_id": s["user_id"],
-    }
-    if s["branch"]:
-        data_fields["branch_code"] = s["branch"]
-
-    # Wrap payload dalam entity_type untuk otorisasi
-    data_fields["entity_type"] = "budget_import"
-
-    downstream = await post_multipart_api_python(
-        "/api/authorization/save-and-submit/",
-        data=data_fields,
-        file_content=file_data,
-        file_field="file",
-        filename=file.filename or "import.xlsx",
-        content_type=file.content_type or "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-    )
-    return JSONResponse(status_code=downstream.status_code, content=downstream.json())
+    Body: `{period_id, rows: [{row_number, owner_code, item_group, item_name, budget_code, amount}]}`.
+    Identitas & cabang dari session; api-python memvalidasi ulang seluruh baris (all-or-nothing)."""
+    body = await session_json(request, force_branch=True)
+    params = {"user_id": session_user_id(request), "branch_code": body.pop("branch_code")}
+    payload = {"period_id": body.get("period_id"), "rows": body.get("rows")}
+    url = f"{settings.api_python_base_url}/api/finance/budget/import/submit"
+    async with internal_client(timeout=60.0) as client:
+        resp = await client.post(url, json=payload, params=params)
+    return JSONResponse(status_code=resp.status_code, content=resp.json())

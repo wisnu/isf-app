@@ -240,7 +240,16 @@ Scope: `apps_zakat/api-python/app/modules/finance/monitoring/authorization/`, `.
       anggaran → 409.
 - [x] Keputusan: import anggaran all-or-nothing — satu baris error → seluruh file batal (`budget/service.py::import_budgets`,
       respons `rolled_back`; semua baris error tetap dilaporkan).
-- [ ] Import anggaran BFF (multipart → path tidak ada) butuh parser Excel.
+- [x] Import anggaran BFF (multipart → path tidak ada) butuh parser Excel. (branch `fix/budget-import`)
+      → api-python `budget/parse.py` (openpyxl/xlrd via `to_thread`, header by name, error per baris) +
+        `template.py`; `GET /finance/budget/import/template`, `POST .../import/preview` (tanpa tulis),
+        `POST .../import/submit` (validasi ulang → submission otorisasi `budget_import`); route tulis langsung
+        `POST /finance/budget/import` dihapus. Dispatcher `budget_import` → `import_budgets` (all-or-nothing;
+        gagal → PENDING + `dispatch_error`), extractor Σ `rows[*].amount`, tanpa kode limit (selalu PENDING).
+        BFF `/import/template|preview` (`read_upload`, `resolve_branch`) + `/import` JSON (identitas/branch
+        session). FE preview + pagination atas + "Simpan" nonaktif bila ada error. **Seed
+        `seed/seed-entity-config-budget-import.sql` belum diterapkan** — terapkan SETELAH api-python baru
+        ter-deploy (tanpa dispatcher, approve → AUTHORIZED tanpa menulis).
 - [x] Seed `infra/db/migrations/seed/update-menu-route-path-english.sql` (dev sudah; prod belum) → `isf_auth_zakat` (dev lalu prod), user
       logout + login.
 - [x] Wakaf: port modul appadmin branch/user/role ke api-python wakaf (ditunda dari putaran 6).
@@ -289,7 +298,7 @@ Scope: `apps_zakat/api-python/app/modules/finance/monitoring/authorization/`, `.
       diselaraskan + test paritas AST BFF finance ↔ `app.openapi()` api-python
       (`api-python/tests/test_bff_finance_path_parity.py`), create cash-advance/settlement/transfer tidak lagi
       membaca `request.state.session`, amil-expense detail `ti.accountname`, histori delete/repost all-access
-      mengirim branch transaksi. Sisa: import anggaran (multipart vs JSON) butuh keputusan.
+      mengirim branch transaksi. Sisa: import anggaran (multipart vs JSON) butuh keputusan → selesai di `fix/budget-import`.
       (branch `fix/finance-broken`)
 - [x] Wakaf: port modul appadmin branch/user/role ke api-python wakaf. (lihat putaran 6, branch `fix/wakaf-appadmin`)
 - [x] FE: helper tanggal lokal (ganti 55 `toISOString().slice`), page size 25 + opsi 25 di `TablePagination`,
