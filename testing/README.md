@@ -14,6 +14,7 @@ Folder ini berisi skrip untuk **end-to-end manual verification** stack `isf-app`
 |---|---|:-:|
 | `setup-e2e-users.sh [zakat\|wakaf]` | Tambahkan 2 user E2E ke BFF SQLite (`auth.sqlite`): user dengan akses penuh + user akses terbatas. Username = id_user existing di `enterprise.userapp` (uppercase — konvensi BFF). Password fix `e2e-test-123`. | ✓ (boleh re-run; UPSERT) |
 | `e2e-rbac.sh [zakat\|wakaf]` | Run 9 checks RBAC end-to-end: health, identity profile, login happy-path, /me, gated endpoint allow, gated endpoint deny, refresh-profile, fail-closed (stop api-python), UNKNOWN_IDENTITY untuk demo user. | ✓ |
+| `e2e-wakaf-budget-owner-maker-checker.sh` | Maker-checker Pemilik Anggaran **wakaf** via BFF `:7001`: create/edit(+reject+revisi)/delete lewat `save-and-submit` → PENDING → approve checker → AUTHORIZED; jalur tulis lama 404/405, hold 409, maker≠checker 403, entity/action asing 403, notes/ids 422, riwayat `my-submissions`. Env wajib: `MAKER_USER`/`MAKER_PASS` (KEU/ACC), `CHECKER_USER`/`CHECKER_PASS` (SPVKEU/SPVACC/SPVADM/ADM), user berbeda; kosong → exit 2. Prasyarat: migrasi otorisasi 001–006+008 & seed `entity_config` di `mziss_wakaf`, seed menu di `isf_auth_wakaf`, user logout/login. Perlu `curl` + `jq`. | ✓ (kode owner unik per run, owner uji dihapus via alur delete; sisa dicetak bila gagal) |
 
 ## Cara pakai
 
