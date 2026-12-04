@@ -229,6 +229,22 @@ def _session(request: Request) -> dict:
     return {'user_id': user_id, 'branch': branch}
 
 
+async def _amil_branch_options(request: Request) -> JSONResponse:
+    """Daftar cabang untuk pemilih cabang form amil (dipakai amil-income & amil-expense).
+
+    Sumber: lookup cabang aktif api-python (sama dengan master bank). Single-branch
+    hanya menerima `primary_branch`-nya sendiri — sejalan dengan `resolve_branch`.
+    """
+    downstream = await get_api_python('/api/finance/master/bank/lookup/branches')
+    content = downstream.json()
+    if downstream.status_code == 200 and request.session.get('branch_access', 'single') != 'all':
+        primary = (request.session.get('primary_branch') or '').strip()
+        inner = content.get('data') if isinstance(content, dict) else None
+        if isinstance(inner, dict) and isinstance(inner.get('data'), list):
+            inner['data'] = [b for b in inner['data'] if b.get('branch_code') == primary]
+    return JSONResponse(status_code=downstream.status_code, content=content)
+
+
 @amil_income_router.get('/')
 async def list_amil_income(
     request: Request,
@@ -285,6 +301,15 @@ async def lookup_gl_account(
     params['branch_code'] = resolve_branch(request, branch_code)
     downstream = await get_api_python(f'{_AMIL_INCOME_BASE}/lookup/gl-account', params=params)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
+
+
+@amil_income_router.get('/lookup/branches')
+async def lookup_branches_income(
+    request: Request,
+    _: str = Depends(require_menu(_MENU)),
+):
+    """Cabang untuk pemilih cabang (all-access); single → hanya primary_branch."""
+    return await _amil_branch_options(request)
 
 
 @amil_income_router.get('/next-number')
@@ -443,6 +468,15 @@ async def lookup_budget(
         params['search'] = search
     downstream = await get_api_python(f'{_AMIL_EXPENSE_BASE}/lookup/budget', params=params)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
+
+
+@amil_expense_router.get('/lookup/branches')
+async def lookup_branches_expense(
+    request: Request,
+    _: str = Depends(require_menu(_MENU)),
+):
+    """Cabang untuk pemilih cabang (all-access); single → hanya primary_branch."""
+    return await _amil_branch_options(request)
 
 
 @amil_expense_router.get('/next-number')

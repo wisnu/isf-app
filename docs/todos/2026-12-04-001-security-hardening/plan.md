@@ -278,7 +278,11 @@ Scope: `apps_zakat/api-python/app/modules/finance/monitoring/authorization/`, `.
       perbaikan dari wakaf.
 - [ ] Submission `penghimpunan`/`penyaluran` PENDING dengan `dispatch_error` NameError (sebelum `14e382e`) di prod →
       boleh di-approve ulang setelah deploy (dispatcher gagal sebelum menulis).
-- [ ] All-access di form amil: FE belum punya pemilih cabang (lookup/create memakai `primary_branch`).
+- [x] All-access di form amil: FE belum punya pemilih cabang (lookup/create memakai `primary_branch`).
+      → `shared/components/BranchSelect.vue` di form create amil income/expense (hanya `branch_access='all'`,
+        default `primary_branch`); lookup + payload kirim `branch_code`, ganti cabang → rekening/akun di-reset &
+        lookup dimuat ulang. BFF: `GET .../amil-{income,expense}/lookup/branches` (menu amil; single → hanya
+        primary). Test `bff-api/tests/test_amil_branch_select.py`. (branch `fix/amil-branch`)
 
 ## Lanjutan non-keamanan (backlog, dari analysis.md §4)
 
