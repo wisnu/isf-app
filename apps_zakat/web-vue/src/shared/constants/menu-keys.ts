@@ -126,6 +126,17 @@ export const MENU_KEYS = [
   // [FUND-ZISAM] ZIS Account Manager
   'fundraising.account-manager.internal',
   'fundraising.account-manager.external',
+  // [FUND-MIGRATION 009] Target Penghimpunan + 8 laporan penghimpunan
+  'fundraising.target.collection',
+  'fundraising.approval.target', // menu izin approver (SPVADM), tanpa halaman/route
+  'fundraising.report.donor-data',
+  'fundraising.report.top-donor',
+  'fundraising.report.donor-transaction',
+  'fundraising.report.collection-target',
+  'fundraising.report.hc-upload',
+  'fundraising.report.hc-recap',
+  'fundraising.report.marketer-data',
+  'fundraising.report.marketer-target',
 ] as const
 
 export type MenuKey = typeof MENU_KEYS[number]

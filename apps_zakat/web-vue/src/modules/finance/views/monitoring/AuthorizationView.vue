@@ -159,6 +159,20 @@ function summaryFor(row: SubmissionRow & { _parsed?: Record<string, any> }): Sum
         (p.name ?? p.employee_name) ? { label: 'Nama', value: String(p.name ?? p.employee_name).toUpperCase() } : null,
       )
       break
+    // [FUND-MIGRATION 009] Target Penghimpunan
+    case 'collection_target':
+      items.push(
+        p.action ? { label: 'Aksi', value: String(p.action).toUpperCase(), isAction: true } : null,
+        p.period_year ? { label: 'Tahun', value: String(p.period_year) } : null,
+        p.items?.length
+          ? {
+              label: 'Total',
+              value: fmt(p.items.reduce((s: number, i: any) => s + (Number(i.target_amount) || 0), 0)),
+            }
+          : null,
+        p.items?.length ? { label: 'Item', value: `${p.items.length} produk` } : null,
+      )
+      break
     case 'bank':
       items.push(
         p.action ? { label: 'Aksi', value: String(p.action).toUpperCase(), isAction: true } : null,

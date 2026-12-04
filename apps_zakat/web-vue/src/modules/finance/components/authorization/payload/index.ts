@@ -1,6 +1,7 @@
 import type { Component } from 'vue'
 
 import AccountManagerPayload from '@/modules/finance/components/authorization/payload/AccountManagerPayload.vue'
+import CollectionTargetPayload from '@/modules/finance/components/authorization/payload/CollectionTargetPayload.vue'
 import DonorPayload from '@/modules/finance/components/authorization/payload/DonorPayload.vue'
 
 /**
@@ -17,4 +18,6 @@ export const PAYLOAD_RENDERERS: Readonly<Record<string, Component>> = {
   // [FUND-ZISAM] ZIS Account Manager Internal & Independen
   zisam_internal: AccountManagerPayload,
   zisam_external: AccountManagerPayload,
+  // [FUND-MIGRATION 009] Target Penghimpunan
+  collection_target: CollectionTargetPayload,
 }

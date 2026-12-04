@@ -39,6 +39,19 @@ export const fundraisingRoutes: RouteRecordRaw[] = [
     component: () => import('@/modules/fundraising/views/donor/IndividualDonorFormView.vue'),
     meta: { domain: 'fundraising', menu_key: 'fundraising.donor.individual' },
   },
+  // ── [FUND-MIGRATION 009] Target Penghimpunan ────────────────────────────────
+  {
+    path: '/fundraising/targets/collection',
+    name: 'fundraising-collection-target-list',
+    component: () => import('@/modules/fundraising/views/target/CollectionTargetListPage.vue'),
+    meta: { domain: 'fundraising', menu_key: 'fundraising.target.collection' },
+  },
+  {
+    path: '/fundraising/targets/collection/:periodId(\\d+)',
+    name: 'fundraising-collection-target-detail',
+    component: () => import('@/modules/fundraising/views/target/CollectionTargetDetailPage.vue'),
+    meta: { domain: 'fundraising', menu_key: 'fundraising.target.collection' },
+  },
   // ── Konfirmasi Transaksi Donasi ─────────────────────────────────────
   {
     path: '/fundraising/donation-confirm',
@@ -214,6 +227,55 @@ export const fundraisingRoutes: RouteRecordRaw[] = [
     component: () => import('@/modules/fundraising/views/account-manager/AccountManagerFormView.vue'),
     props: { kind: 'external', mode: 'edit' },
     meta: { domain: 'fundraising', menu_key: 'fundraising.account-manager.external' },
+  },
+  // ── [FUND-MIGRATION 009] laporan ─────────────────────────────────────────
+  {
+    path: '/fundraising/report/donor-data',
+    name: 'fundraising-report-donor-data',
+    component: () => import('@/modules/fundraising/views/reports/DonorDataReportPage.vue'),
+    meta: { domain: 'fundraising', menu_key: 'fundraising.report.donor-data' },
+  },
+  {
+    path: '/fundraising/report/top-donor',
+    name: 'fundraising-report-top-donor',
+    component: () => import('@/modules/fundraising/views/reports/TopDonorReportPage.vue'),
+    meta: { domain: 'fundraising', menu_key: 'fundraising.report.top-donor' },
+  },
+  {
+    path: '/fundraising/report/donor-transaction',
+    name: 'fundraising-report-donor-transaction',
+    component: () => import('@/modules/fundraising/views/reports/DonorTransactionReportPage.vue'),
+    meta: { domain: 'fundraising', menu_key: 'fundraising.report.donor-transaction' },
+  },
+  {
+    path: '/fundraising/report/collection-target',
+    name: 'fundraising-report-collection-target',
+    component: () => import('@/modules/fundraising/views/reports/CollectionTargetReportPage.vue'),
+    meta: { domain: 'fundraising', menu_key: 'fundraising.report.collection-target' },
+  },
+  {
+    path: '/fundraising/report/hc-upload',
+    name: 'fundraising-report-hc-upload',
+    component: () => import('@/modules/fundraising/views/reports/HcUploadReportPage.vue'),
+    meta: { domain: 'fundraising', menu_key: 'fundraising.report.hc-upload' },
+  },
+  {
+    path: '/fundraising/report/hc-recap',
+    name: 'fundraising-report-hc-recap',
+    component: () => import('@/modules/fundraising/views/reports/HcRecapReportPage.vue'),
+    meta: { domain: 'fundraising', menu_key: 'fundraising.report.hc-recap' },
+  },
+  {
+    path: '/fundraising/report/marketer-data',
+    name: 'fundraising-report-marketer-data',
+    component: () => import('@/modules/fundraising/views/reports/MarketerDataReportPage.vue'),
+    meta: { domain: 'fundraising', menu_key: 'fundraising.report.marketer-data' },
+  },
+  {
+    path: '/fundraising/report/marketer-target',
+    name: 'fundraising-report-marketer-target',
+    component: () => import('@/modules/fundraising/views/reports/MarketerTargetReportPage.vue'),
+    meta: { domain: 'fundraising', menu_key: 'fundraising.report.marketer-target' },
   },
   // Path lama (Indonesia) → redirect agar bookmark tidak rusak.
   { path: '/fundraising/report/export-penghimpunan-website-hc-batch', redirect: { name: 'fundraising-report-export-hc-batch' } },

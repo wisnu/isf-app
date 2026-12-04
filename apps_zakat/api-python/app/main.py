@@ -71,6 +71,8 @@ from app.modules.fundraising.donation_confirm_router import router as donation_c
 from app.modules.fundraising.bsz.router import router as bsz_router
 from app.modules.fundraising.export_router import router as fundraising_export_router
 from app.modules.fundraising.notification.router import router as fundraising_notification_router  # FUND-GATEWAY
+# [FUND-MIGRATION 009] Target Penghimpunan (baca; tulis lewat otorisasi)
+from app.modules.fundraising.collection_target.router import router as fundraising_collection_target_router
 # [FUND-MIGRATION 007] parameter master: Kantor Wilayah & Bidang Pekerjaan
 from app.modules.fundraising.parameter.work_area.router import router as fundraising_param_work_area_router
 from app.modules.fundraising.parameter.field_of_work.router import router as fundraising_param_field_of_work_router
@@ -219,6 +221,8 @@ app.include_router(donation_confirm_router, prefix="/api")
 app.include_router(bsz_router,              prefix="/api")
 app.include_router(fundraising_export_router, prefix="/api")
 app.include_router(fundraising_notification_router, prefix="/api")  # FUND-GATEWAY
+# [FUND-MIGRATION 009] Target Penghimpunan
+app.include_router(fundraising_collection_target_router, prefix="/api")
 # [FUND-MIGRATION 007] parameter master
 app.include_router(fundraising_param_work_area_router, prefix="/api")
 app.include_router(fundraising_param_field_of_work_router, prefix="/api")

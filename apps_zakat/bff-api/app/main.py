@@ -81,6 +81,9 @@ from app.modules.fundraising.bsz import router as fundraising_bsz_router
 from app.modules.fundraising.account_manager import router as fundraising_account_manager_router  # FUND-ZISAM
 from app.modules.fundraising.export import router as fundraising_export_router
 from app.modules.fundraising.notification import router as fundraising_notification_router  # FUND-GATEWAY
+from app.modules.fundraising.reports import router as fundraising_reports_router  # FUND-009 laporan
+# [FUND-MIGRATION 009] Target Penghimpunan (baca + submit otorisasi)
+from app.modules.fundraising.collection_target import router as fundraising_collection_target_router
 # [FUND-MIGRATION 007] parameter master: Kantor Wilayah & Bidang Pekerjaan
 from app.modules.fundraising.parameter import (
     work_area_router as fundraising_param_work_area_router,
@@ -249,6 +252,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(fundraising_bsz_router)
     app.include_router(fundraising_export_router)
     app.include_router(fundraising_notification_router)  # FUND-GATEWAY
+    app.include_router(fundraising_reports_router)  # FUND-009 laporan
+    # [FUND-MIGRATION 009] Target Penghimpunan
+    app.include_router(fundraising_collection_target_router)
     # [FUND-MIGRATION 007] parameter master
     app.include_router(fundraising_param_work_area_router)
     app.include_router(fundraising_param_field_of_work_router)

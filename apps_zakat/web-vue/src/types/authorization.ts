@@ -71,6 +71,8 @@ export const ENTITY_APPROVER_MENU: Readonly<Record<string, string>> = {
   donor_corporate: 'fundraising.approval.master',
   zisam_internal: 'fundraising.approval.master', // [FUND-ZISAM]
   zisam_external: 'fundraising.approval.master', // [FUND-ZISAM]
+  // [FUND-MIGRATION 009] approver Target Penghimpunan = SPVADM
+  collection_target: 'fundraising.approval.target',
 }
 
 /** True bila user boleh memutuskan submission `entityType` (`menuActions` = auth.menuActions). */

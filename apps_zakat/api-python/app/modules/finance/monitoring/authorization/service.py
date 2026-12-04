@@ -73,6 +73,11 @@ def _register_defaults() -> None:
     from app.modules.fundraising.account_manager import authorization as zisam_authorization
     register_dispatcher('zisam_internal', zisam_authorization.create_internal_from_payload)
     register_dispatcher('zisam_external', zisam_authorization.create_external_from_payload)
+    # [FUND-MIGRATION 009] Target Penghimpunan: upsert fund.colltarget, approver SPVADM, tanpa limit.
+    from app.modules.fundraising.collection_target import authorization as collection_target_authorization
+    register_dispatcher(
+        'collection_target', collection_target_authorization.create_collection_target_from_payload,
+    )
     # coa, kas dispatcher ditambahkan saat modul master tersedia
 
 
@@ -92,6 +97,8 @@ _HOLD_GUARD_PROVIDERS: dict[str, str] = {
     # [FUND-ZISAM]
     'zisam_internal':   'app.modules.fundraising.account_manager.authorization:internal_submit_guard',
     'zisam_external':   'app.modules.fundraising.account_manager.authorization:external_submit_guard',
+    # [FUND-MIGRATION 009]
+    'collection_target': 'app.modules.fundraising.collection_target.authorization:collection_target_submit_guard',
 }
 HOLD_GUARDED_ENTITIES = frozenset(_HOLD_GUARD_PROVIDERS)
 
