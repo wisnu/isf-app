@@ -174,7 +174,7 @@ def test_role_revocation_applies_after_ttl_without_logout(clock):
     clock.advance(31)
     r = c.get("/r")
     assert r.status_code == 403
-    assert r.json()["error"]["code"] == "MENU_FORBIDDEN"
+    assert r.json()["error"]["code"] == "MENU_DENIED"
 
 
 def test_branch_change_rewritten_into_session(clock):

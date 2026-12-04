@@ -27,6 +27,7 @@ from app.modules.generalaffair.document.service import (
 )
 from app.shared.db import ping
 from app.shared.response import err, ok
+from app.shared.errors import safe_error
 from app.modules.distribution.scope_guard import (
     DOCUMENT,
     in_scope,
@@ -59,9 +60,9 @@ async def create_document_type_endpoint(body: CreateDocumentTypeBody):
         result = await create_document_type(body.kode_jenis_dokumen, body.nama_jenis_dokumen)
         return ok(result)
     except ValueError as e:
-        return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', str(e)))
+        return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', safe_error(e)))
     except Exception as e:
-        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', str(e)))
+        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', safe_error(e)))
 
 
 @router.put('/document-types/{type_id}')
@@ -72,9 +73,9 @@ async def update_document_type_endpoint(type_id: int, body: CreateDocumentTypeBo
         result = await update_document_type(type_id, body.kode_jenis_dokumen, body.nama_jenis_dokumen)
         return ok(result)
     except ValueError as e:
-        return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', str(e)))
+        return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', safe_error(e)))
     except Exception as e:
-        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', str(e)))
+        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', safe_error(e)))
 
 
 @router.delete('/document-types/{type_id}')
@@ -85,9 +86,9 @@ async def delete_document_type_endpoint(type_id: int):
         await delete_document_type(type_id)
         return ok({'type_id': type_id})
     except ValueError as e:
-        return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', str(e)))
+        return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', safe_error(e)))
     except Exception as e:
-        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', str(e)))
+        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', safe_error(e)))
 
 
 # ── Lookups ───────────────────────────────────────────────────────────────────
@@ -146,9 +147,9 @@ async def create_incoming_endpoint(body: CreateIncomingBody):
         result = await create_incoming(body, body.user_input, body.branch_code)
         return ok(result)
     except ValueError as e:
-        return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', str(e)))
+        return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', safe_error(e)))
     except Exception as e:
-        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', str(e)))
+        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', safe_error(e)))
 
 
 @router.put('/document/incoming/{doc_id}')
@@ -161,9 +162,9 @@ async def update_incoming_endpoint(doc_id: int, body: UpdateIncomingBody, scope_
         result = await update_incoming(doc_id, body, body.user_input)
         return ok(result)
     except ValueError as e:
-        return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', str(e)))
+        return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', safe_error(e)))
     except Exception as e:
-        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', str(e)))
+        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', safe_error(e)))
 
 
 # ── Outgoing Documents ────────────────────────────────────────────────────────
@@ -212,9 +213,9 @@ async def create_outgoing_endpoint(body: CreateOutgoingBody):
         result = await create_outgoing(body, body.user_input, body.branch_code)
         return ok(result)
     except ValueError as e:
-        return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', str(e)))
+        return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', safe_error(e)))
     except Exception as e:
-        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', str(e)))
+        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', safe_error(e)))
 
 
 @router.put('/document/outgoing/{doc_id}')
@@ -227,6 +228,6 @@ async def update_outgoing_endpoint(doc_id: int, body: UpdateOutgoingBody, scope_
         result = await update_outgoing(doc_id, body, body.user_input)
         return ok(result)
     except ValueError as e:
-        return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', str(e)))
+        return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', safe_error(e)))
     except Exception as e:
-        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', str(e)))
+        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', safe_error(e)))

@@ -15,6 +15,7 @@ from app.modules.fundraising.bsz.service import (
 )
 from app.shared.db import ping
 from app.shared.response import err, ok
+from app.shared.errors import safe_error
 from app.modules.distribution.scope_guard import (
     BSZ,
     DONOR,
@@ -57,7 +58,7 @@ async def fetch_available_transactions(
         rows = await get_available_transactions(donor_id, begin_date, end_date)
         return ok([r.model_dump() for r in rows])
     except Exception as e:
-        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', str(e)))
+        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', safe_error(e)))
 
 
 @router.get('')
@@ -82,7 +83,7 @@ async def list_bsz_endpoint(
         )
         return ok({'rows': [r.model_dump() for r in result.rows], 'pagination': result.pagination.model_dump()})
     except Exception as e:
-        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', str(e)))
+        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', safe_error(e)))
 
 
 @router.get('/{bsz_id}')
@@ -97,7 +98,7 @@ async def get_bsz(bsz_id: int, scope_branch: ScopeBranch = None):
             return JSONResponse(status_code=404, content=err('NOT_FOUND', f'BSZ {bsz_id} tidak ditemukan'))
         return ok(detail.model_dump())
     except Exception as e:
-        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', str(e)))
+        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', safe_error(e)))
 
 
 @router.post('')
@@ -108,9 +109,9 @@ async def create_bsz_endpoint(body: CreateBszBody):
         result = await create_bsz(body)
         return ok(result.model_dump())
     except ValueError as e:
-        return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', str(e)))
+        return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', safe_error(e)))
     except Exception as e:
-        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', str(e)))
+        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', safe_error(e)))
 
 
 @router.delete('/{bsz_id}')
@@ -123,6 +124,6 @@ async def delete_bsz_endpoint(bsz_id: int, scope_branch: ScopeBranch = None):
         await delete_bsz(bsz_id)
         return ok({'status': 'deleted', 'bsz_id': bsz_id})
     except ValueError as e:
-        return JSONResponse(status_code=404, content=err('NOT_FOUND', str(e)))
+        return JSONResponse(status_code=404, content=err('NOT_FOUND', safe_error(e)))
     except Exception as e:
-        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', str(e)))
+        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', safe_error(e)))

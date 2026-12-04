@@ -337,7 +337,20 @@ async def test_execute_dispatch_failure_reverts_to_pending():
          patch(f'{SVC}.repo.revert_processing', revert), \
          patch.dict(f'{SVC}._DISPATCHERS', {'penghimpunan': AsyncMock(side_effect=RuntimeError('boom'))}):
         await service.execute_dispatch(1, 'penghimpunan', {}, 'RAIS', '001')
-    revert.assert_awaited_once_with(1, 'PENDING', 'boom')
+    # S8: exception non-bisnis tidak bocor ke dispatch_error (ditampilkan di UI).
+    from app.shared.errors import GENERIC_ERROR_MESSAGE
+    revert.assert_awaited_once_with(1, 'PENDING', GENERIC_ERROR_MESSAGE)
+
+
+@pytest.mark.asyncio
+async def test_execute_dispatch_business_error_message_kept():
+    revert = AsyncMock(return_value=True)
+    with patch(f'{SVC}.repo.get_submission', AsyncMock(return_value=_sub(status='PROCESSING'))), \
+         patch(f'{SVC}.repo.claim_dispatch', AsyncMock(return_value=True)), \
+         patch(f'{SVC}.repo.revert_processing', revert), \
+         patch.dict(f'{SVC}._DISPATCHERS', {'penghimpunan': AsyncMock(side_effect=ValueError('Saldo tidak cukup'))}):
+        await service.execute_dispatch(1, 'penghimpunan', {}, 'RAIS', '001')
+    revert.assert_awaited_once_with(1, 'PENDING', 'Saldo tidak cukup')
 
 
 @pytest.mark.asyncio

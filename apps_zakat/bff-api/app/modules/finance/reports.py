@@ -67,13 +67,13 @@ def _resolve_branch(request: Request, branch: str | None) -> tuple[str | None, J
     # single → terkunci ke cabang default
     if not primary:
         return None, JSONResponse(
-            status_code=403, content=err("NO_BRANCH", "User tidak punya cabang default")
+            status_code=403, content=err("BRANCH_DENIED", "User tidak punya cabang default")
         )
     if bp == "" or bp == primary:
         return primary, None
     return None, JSONResponse(
         status_code=403,
-        content=err("BRANCH_FORBIDDEN", "Anda hanya boleh mengakses cabang sendiri"),
+        content=err("BRANCH_DENIED", "Anda hanya boleh mengakses cabang sendiri"),
     )
 
 

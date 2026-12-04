@@ -6,6 +6,7 @@ from fastapi.responses import JSONResponse
 
 from app.shared.db import get_pool
 from app.shared.response import err, ok
+from app.shared.errors import safe_error
 from app.shared.scope import ScopeBranch
 from . import service as receivable_service
 from .schema import ReceivableCreate, ReceivableUpdate, _ReceivablePayloadBase
@@ -54,7 +55,7 @@ async def _submit_receivable(
                 db, payload.debtor_id, payload.debtor_type or ''
             )
         except ValueError as exc:
-            raise HTTPException(status_code=400, detail=str(exc)) from exc
+            raise HTTPException(status_code=400, detail=safe_error(exc)) from exc
         if not debtor:
             raise HTTPException(status_code=404, detail=f'Debtor {payload.debtor_id} tidak ditemukan')
 
@@ -92,7 +93,7 @@ async def _submit_receivable(
             branch_code=branch_code,
         )
     except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
+        raise HTTPException(status_code=400, detail=safe_error(exc)) from exc
 
     if result.get('transaction_id'):
         async with get_pool().acquire() as db:

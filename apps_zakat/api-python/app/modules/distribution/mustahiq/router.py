@@ -24,6 +24,7 @@ from app.modules.distribution.mustahiq.service import (
 )
 from app.shared.db import ping
 from app.shared.response import err, ok
+from app.shared.errors import safe_error
 from app.modules.distribution.scope_guard import (
     MUSTAHIQ,
     in_scope,
@@ -87,9 +88,9 @@ async def create_corporate_endpoint(body: CreateUpdateCorporateBody):
         mustahiq_id = await create_corporate(body)
         return ok({'mustahiq_id': mustahiq_id})
     except ValueError as e:
-        return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', str(e)))
+        return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', safe_error(e)))
     except Exception as e:
-        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', str(e)))
+        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', safe_error(e)))
 
 
 @router.put('/corporate/{mustahiq_id}')
@@ -102,9 +103,9 @@ async def update_corporate_endpoint(mustahiq_id: int, body: CreateUpdateCorporat
         await update_corporate(mustahiq_id, body)
         return ok({'mustahiq_id': mustahiq_id})
     except ValueError as e:
-        return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', str(e)))
+        return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', safe_error(e)))
     except Exception as e:
-        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', str(e)))
+        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', safe_error(e)))
 
 
 @router.delete('/corporate/{mustahiq_id}')
@@ -117,9 +118,9 @@ async def delete_corporate_endpoint(mustahiq_id: int, scope_branch: ScopeBranch 
         await delete_mustahiq(mustahiq_id, 'MC')
         return ok({'mustahiq_id': mustahiq_id})
     except ValueError as e:
-        return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', str(e)))
+        return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', safe_error(e)))
     except Exception as e:
-        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', str(e)))
+        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', safe_error(e)))
 
 
 @router.put('/corporate/{mustahiq_id}/status')
@@ -132,9 +133,9 @@ async def toggle_corporate_status(mustahiq_id: int, body: ToggleStatusBody, scop
         await toggle_status(mustahiq_id, 'MC', body.status)
         return ok({'mustahiq_id': mustahiq_id, 'status': body.status})
     except ValueError as e:
-        return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', str(e)))
+        return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', safe_error(e)))
     except Exception as e:
-        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', str(e)))
+        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', safe_error(e)))
 
 
 # ── Personal ──────────────────────────────────────────────────────────────────
@@ -172,9 +173,9 @@ async def create_personal_endpoint(body: CreateUpdatePersonalBody):
         mustahiq_id = await create_personal(body)
         return ok({'mustahiq_id': mustahiq_id})
     except ValueError as e:
-        return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', str(e)))
+        return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', safe_error(e)))
     except Exception as e:
-        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', str(e)))
+        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', safe_error(e)))
 
 
 @router.put('/personal/{mustahiq_id}')
@@ -187,9 +188,9 @@ async def update_personal_endpoint(mustahiq_id: int, body: CreateUpdatePersonalB
         await update_personal(mustahiq_id, body)
         return ok({'mustahiq_id': mustahiq_id})
     except ValueError as e:
-        return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', str(e)))
+        return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', safe_error(e)))
     except Exception as e:
-        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', str(e)))
+        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', safe_error(e)))
 
 
 @router.delete('/personal/{mustahiq_id}')
@@ -202,9 +203,9 @@ async def delete_personal_endpoint(mustahiq_id: int, scope_branch: ScopeBranch =
         await delete_mustahiq(mustahiq_id, 'MP')
         return ok({'mustahiq_id': mustahiq_id})
     except ValueError as e:
-        return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', str(e)))
+        return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', safe_error(e)))
     except Exception as e:
-        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', str(e)))
+        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', safe_error(e)))
 
 
 @router.put('/personal/{mustahiq_id}/status')
@@ -217,6 +218,6 @@ async def toggle_personal_status(mustahiq_id: int, body: ToggleStatusBody, scope
         await toggle_status(mustahiq_id, 'MP', body.status)
         return ok({'mustahiq_id': mustahiq_id, 'status': body.status})
     except ValueError as e:
-        return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', str(e)))
+        return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', safe_error(e)))
     except Exception as e:
-        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', str(e)))
+        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', safe_error(e)))

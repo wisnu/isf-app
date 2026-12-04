@@ -16,7 +16,7 @@ def test_admin_get_denied_when_not_admin(client, mock_identity):
     client.post("/api/auth/login", json={"username": "finance.a", "password": "finance123"})
     response = client.get("/api/admin/role-menu")
     assert response.status_code == 403
-    assert response.json()["error"]["code"] == "MENU_FORBIDDEN"
+    assert response.json()["error"]["code"] == "MENU_DENIED"
 
 
 def test_admin_get_allowed_when_admin(client, mock_identity, monkeypatch):

@@ -89,7 +89,7 @@ def test_view_only_cannot_write():
     for method in ("post", "put", "patch", "delete"):
         r = getattr(client, method)("/x")
         assert r.status_code == 403, method
-        assert r.json()["error"]["code"] == "MENU_FORBIDDEN"
+        assert r.json()["error"]["code"] == "MENU_DENIED"
 
 
 @pytest.mark.parametrize(

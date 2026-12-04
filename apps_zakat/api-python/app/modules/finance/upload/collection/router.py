@@ -18,6 +18,7 @@ from app.modules.finance.transaction.fund_collection import service as phsvc
 from app.modules.finance.transaction.fund_collection.schema import PenghimpunanCreate
 from app.shared.db import fetch_all, fetch_one
 from app.shared.response import err, ok
+from app.shared.errors import safe_error
 from app.shared.scope import ScopeBranch, add_branch_filter
 
 router = APIRouter(prefix='/finance', tags=['transaction'])
@@ -47,7 +48,7 @@ async def parse_endpoint(
     try:
         rows = await service.parse_upload(filename, data)
     except Exception as exc:
-        return JSONResponse(status_code=400, content=err('PARSE_ERROR', str(exc)))
+        return JSONResponse(status_code=400, content=err('PARSE_ERROR', safe_error(exc)))
     return ok({'rows': [r.model_dump() for r in rows], 'filename': filename})
 
 
@@ -63,9 +64,9 @@ async def draft_endpoint(
         rows = await service.parse_upload(filename, data)
         result = await service.save_draft(filename, branch_code, upload_user, rows)
     except ValueError as exc:
-        return JSONResponse(status_code=400, content=err('DRAFT_ERROR', str(exc)))
+        return JSONResponse(status_code=400, content=err('DRAFT_ERROR', safe_error(exc)))
     except Exception as exc:
-        return JSONResponse(status_code=500, content=err('SERVER_ERROR', str(exc)))
+        return JSONResponse(status_code=500, content=err('SERVER_ERROR', safe_error(exc)))
     return ok(result.model_dump())
 
 
@@ -223,9 +224,9 @@ async def fund_distribution_create(
     try:
         result = await psvc.create_fund_distribution(req, user_id, branch_code)
     except ValueError as exc:
-        return JSONResponse(status_code=422, content=err('VALIDATION_ERROR', str(exc)))
+        return JSONResponse(status_code=422, content=err('VALIDATION_ERROR', safe_error(exc)))
     except Exception as exc:
-        return JSONResponse(status_code=500, content=err('SERVER_ERROR', str(exc)))
+        return JSONResponse(status_code=500, content=err('SERVER_ERROR', safe_error(exc)))
     return ok(result.model_dump())
 
 
@@ -324,7 +325,7 @@ async def fund_collection_create(
     try:
         result = await phsvc.create_fund_collection(req, user_id, branch_code)
     except ValueError as exc:
-        return JSONResponse(status_code=422, content=err('VALIDATION_ERROR', str(exc)))
+        return JSONResponse(status_code=422, content=err('VALIDATION_ERROR', safe_error(exc)))
     except Exception as exc:
-        return JSONResponse(status_code=500, content=err('SERVER_ERROR', str(exc)))
+        return JSONResponse(status_code=500, content=err('SERVER_ERROR', safe_error(exc)))
     return ok(result.model_dump())

@@ -47,7 +47,7 @@ def test_dashboard_summary_denied_when_menu_not_in_session(client, mock_identity
     client.post("/api/auth/login", json={"username": "finance.a", "password": "finance123"})
     response = client.get("/api/dashboard/summary")
     assert response.status_code == 403
-    assert response.json()["error"]["code"] == "MENU_FORBIDDEN"
+    assert response.json()["error"]["code"] == "MENU_DENIED"
 
 
 def test_dashboard_keuangan_denied_when_menu_not_in_session(client, mock_identity):
@@ -55,7 +55,7 @@ def test_dashboard_keuangan_denied_when_menu_not_in_session(client, mock_identit
     client.post("/api/auth/login", json={"username": "finance.a", "password": "finance123"})
     response = client.get("/api/dashboard/keuangan")
     assert response.status_code == 403
-    assert response.json()["error"]["code"] == "MENU_FORBIDDEN"
+    assert response.json()["error"]["code"] == "MENU_DENIED"
 
 
 def test_dashboard_penyaluran_denied_when_menu_not_in_session(client, mock_identity):
@@ -63,4 +63,4 @@ def test_dashboard_penyaluran_denied_when_menu_not_in_session(client, mock_ident
     client.post("/api/auth/login", json={"username": "finance.a", "password": "finance123"})
     response = client.get("/api/dashboard/penyaluran")
     assert response.status_code == 403
-    assert response.json()["error"]["code"] == "MENU_FORBIDDEN"
+    assert response.json()["error"]["code"] == "MENU_DENIED"

@@ -1,13 +1,14 @@
-from uuid import uuid4
+"""Request ID: middleware (ASGI murni, lihat app.shared.errors) + header untuk
+diteruskan ke service downstream (api-python / report-api) agar satu request bisa
+ditelusuri lintas log."""
 
-from starlette.middleware.base import BaseHTTPMiddleware
-from starlette.requests import Request
+from app.shared.errors import RequestIDMiddleware
+from app.shared.response import REQUEST_ID_HEADER, current_request_id
+
+__all__ = ["RequestIDMiddleware", "forward_headers"]
 
 
-class RequestIDMiddleware(BaseHTTPMiddleware):
-    async def dispatch(self, request: Request, call_next):
-        request_id = request.headers.get("X-Request-ID") or f"req_{uuid4().hex[:12]}"
-        request.state.request_id = request_id
-        response = await call_next(request)
-        response.headers["X-Request-ID"] = request_id
-        return response
+def forward_headers() -> dict[str, str]:
+    """Header untuk request BFF → downstream (berisi `X-Request-ID` request aktif)."""
+    rid = current_request_id()
+    return {REQUEST_ID_HEADER: rid} if rid else {}

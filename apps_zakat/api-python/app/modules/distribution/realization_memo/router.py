@@ -17,6 +17,7 @@ from app.modules.distribution.realization_memo.service import (
 )
 from app.shared.db import ping
 from app.shared.response import err, ok
+from app.shared.errors import safe_error
 from app.modules.distribution.scope_guard import (
     REALIZATION_MEMO,
     in_scope,
@@ -88,9 +89,9 @@ def _make_routes(router: APIRouter, memo_type: str) -> None:
             memo_id = await create_memo(memo_type=memo_type, body=body)
             return ok({'memo_id': memo_id})
         except ValueError as e:
-            return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', str(e)))
+            return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', safe_error(e)))
         except Exception as e:
-            return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', str(e)))
+            return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', safe_error(e)))
 
     @router.put('/{memo_id}')
     async def _update(memo_id: int, body: UpdateMemoBody, scope_branch: ScopeBranch = None):
@@ -102,9 +103,9 @@ def _make_routes(router: APIRouter, memo_type: str) -> None:
             await update_memo(memo_id=memo_id, memo_type=memo_type, body=body)
             return ok({'memo_id': memo_id})
         except ValueError as e:
-            return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', str(e)))
+            return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', safe_error(e)))
         except Exception as e:
-            return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', str(e)))
+            return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', safe_error(e)))
 
     @router.delete('/{memo_id}')
     async def _delete(memo_id: int, scope_branch: ScopeBranch = None):
@@ -116,9 +117,9 @@ def _make_routes(router: APIRouter, memo_type: str) -> None:
             await delete_memo(memo_id=memo_id, memo_type=memo_type)
             return ok({'memo_id': memo_id})
         except ValueError as e:
-            return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', str(e)))
+            return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', safe_error(e)))
         except Exception as e:
-            return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', str(e)))
+            return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', safe_error(e)))
 
 
 _make_routes(regular_router, _REGULAR_TYPE)

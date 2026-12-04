@@ -15,6 +15,26 @@ import asyncpg
 _pool: asyncpg.Pool | None = None
 
 
+# ── S9: sslmode dari env ─────────────────────────────────────────────────────
+# Jangan paksa `sslmode=disable`. `DB_SSLMODE` (default `prefer`: coba TLS, jatuh
+# ke non-TLS bila server tidak mendukung — dev lokal tetap jalan). Prod set
+# `require`/`verify-full` sesuai lokasi DB. sslmode yang sudah ada di DSN menang.
+DEFAULT_SSLMODE = "prefer"
+_VALID_SSLMODES = {"disable", "allow", "prefer", "require", "verify-ca", "verify-full"}
+
+
+def with_sslmode(dsn: str) -> str:
+    """Tambahkan `sslmode=<DB_SSLMODE>` ke DSN bila belum ada."""
+    query = dsn.split("?", 1)[1] if "?" in dsn else ""
+    if any(part.split("=", 1)[0] == "sslmode" for part in query.split("&")):
+        return dsn
+    mode = (os.getenv("DB_SSLMODE") or DEFAULT_SSLMODE).strip().lower()
+    if mode not in _VALID_SSLMODES:
+        raise RuntimeError(f"DB_SSLMODE tidak valid: {mode!r}")
+    sep = "&" if "?" in dsn else "?"
+    return f"{dsn}{sep}sslmode={mode}"
+
+
 async def init_pool(dsn: str | None = None) -> asyncpg.Pool | None:
     """Create pool dari ISF_AUTH_DATABASE_URL env (override via param untuk test).
 
@@ -24,12 +44,9 @@ async def init_pool(dsn: str | None = None) -> asyncpg.Pool | None:
     target = (dsn or os.getenv("ISF_AUTH_DATABASE_URL", "")).strip()
     if not target:
         return None
-    # Append sslmode=disable if not already set — Postgres on this host doesn't
-    # require SSL and asyncpg's default ssl=prefer causes spurious connection
-    # failures on container startup when the SSL socket races with network setup.
-    if "sslmode" not in target:
-        sep = "&" if "?" in target else "?"
-        target = f"{target}{sep}sslmode=disable"
+    # S9: sslmode dari env DB_SSLMODE (default prefer), tidak dipaksa disable.
+    # Kegagalan koneksi sesaat saat container start ditangani retry di bawah.
+    target = with_sslmode(target)
 
     # Brief initial wait for container network routes to stabilize.
     await asyncio.sleep(3)

@@ -36,6 +36,7 @@ from datetime import datetime, timezone
 from app.modules.finance.upload.collection.schema import FUND_ENTITY_MAP, PRODUCT_ID_MAP
 from app.modules.finance.transaction._shared import repository as txrepo
 from app.shared.db import get_pool
+from app.shared.errors import safe_error
 
 logger = logging.getLogger(__name__)
 
@@ -525,7 +526,7 @@ async def approve_batch_background(
     except Exception as exc:  # noqa: BLE001
         logger.exception('approve batch %s gagal', batch_id)
         try:
-            await txrepo.set_batch_failed(batch_id, f'Gagal: {exc}'[:500])
+            await txrepo.set_batch_failed(batch_id, f'Gagal: {safe_error(exc)}'[:500])
         except Exception:  # noqa: BLE001
             logger.exception('batch %s: status gagal tidak bisa dicatat', batch_id)
 

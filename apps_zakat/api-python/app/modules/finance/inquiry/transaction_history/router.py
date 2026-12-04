@@ -8,6 +8,7 @@ from app.modules.finance.inquiry.transaction_history.delete import delete_transa
 from app.modules.finance.inquiry.transaction_history.export import build_histori_xlsx
 from app.shared.db import ping
 from app.shared.response import err, ok
+from app.shared.errors import safe_error
 from app.shared.scope import ScopeBranch
 
 router = APIRouter(prefix='/finance/inquiry/transaction-history', tags=['transaction-history'])
@@ -103,11 +104,11 @@ async def do_delete(transaction_id: int, req: DeleteRequest, scope_branch: Scope
             scope_branch=scope_branch,
         )
     except LookupError as exc:
-        return JSONResponse(status_code=404, content=err('NOT_FOUND', str(exc)))
+        return JSONResponse(status_code=404, content=err('NOT_FOUND', safe_error(exc)))
     except PermissionError:
         return JSONResponse(
             status_code=403,
-            content=err('BRANCH_FORBIDDEN', 'Anda tidak dapat menghapus transaksi milik cabang lain'),
+            content=err('BRANCH_DENIED', 'Anda tidak dapat menghapus transaksi milik cabang lain'),
         )
     except ValueError as exc:
         code = str(exc)
@@ -121,9 +122,9 @@ async def do_delete(transaction_id: int, req: DeleteRequest, scope_branch: Scope
                 status_code=409,
                 content=err('ALREADY_PENDING_DELETE', 'Transaksi sudah dalam antrean hapus'),
             )
-        return JSONResponse(status_code=400, content=err('DELETE_ERROR', code))
+        return JSONResponse(status_code=400, content=err('DELETE_ERROR', safe_error(exc)))
     except Exception as exc:
-        return JSONResponse(status_code=500, content=err('SERVER_ERROR', str(exc)))
+        return JSONResponse(status_code=500, content=err('SERVER_ERROR', safe_error(exc)))
     return ok(result.model_dump())
 
 
@@ -135,11 +136,11 @@ async def do_repost(transaction_id: int, req: RepostRequest, scope_branch: Scope
             scope_branch=scope_branch,
         )
     except LookupError as exc:
-        return JSONResponse(status_code=404, content=err('NOT_FOUND', str(exc)))
+        return JSONResponse(status_code=404, content=err('NOT_FOUND', safe_error(exc)))
     except PermissionError:
         return JSONResponse(
             status_code=403,
-            content=err('BRANCH_FORBIDDEN', 'Anda tidak dapat memproses transaksi milik cabang lain'),
+            content=err('BRANCH_DENIED', 'Anda tidak dapat memproses transaksi milik cabang lain'),
         )
     except ValueError as exc:
         if 'ALREADY_POSTED' in str(exc):
@@ -147,7 +148,7 @@ async def do_repost(transaction_id: int, req: RepostRequest, scope_branch: Scope
                 status_code=409,
                 content=err('ALREADY_POSTED', 'Transaksi sudah di-posting'),
             )
-        return JSONResponse(status_code=400, content=err('REPOST_ERROR', str(exc)))
+        return JSONResponse(status_code=400, content=err('REPOST_ERROR', safe_error(exc)))
     except Exception as exc:
-        return JSONResponse(status_code=500, content=err('SERVER_ERROR', str(exc)))
+        return JSONResponse(status_code=500, content=err('SERVER_ERROR', safe_error(exc)))
     return ok(result.model_dump())

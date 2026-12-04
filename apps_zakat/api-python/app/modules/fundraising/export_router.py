@@ -21,6 +21,7 @@ from app.modules.fundraising.export_service import (
 )
 from app.shared.db import ping
 from app.shared.response import err, ok
+from app.shared.errors import safe_error
 
 router = APIRouter(prefix="/fundraising/export", tags=["fundraising-export"])
 
@@ -41,7 +42,7 @@ async def get_hc_batches_list():
         batches = await list_hc_batches()
         return ok([b.model_dump(mode="json") for b in batches])
     except Exception as e:
-        return JSONResponse(status_code=500, content=err("INTERNAL_ERROR", str(e)))
+        return JSONResponse(status_code=500, content=err("INTERNAL_ERROR", safe_error(e)))
 
 
 # ── HC Batch Export ───────────────────────────────────────────────────────────
@@ -74,9 +75,9 @@ async def download_hc_batch_export(
     except HTTPException as e:
         return JSONResponse(status_code=e.status_code, content=err("NOT_FOUND", e.detail))
     except ValueError as e:
-        return JSONResponse(status_code=400, content=err("VALIDATION_ERROR", str(e)))
+        return JSONResponse(status_code=400, content=err("VALIDATION_ERROR", safe_error(e)))
     except Exception as e:
-        return JSONResponse(status_code=500, content=err("INTERNAL_ERROR", str(e)))
+        return JSONResponse(status_code=500, content=err("INTERNAL_ERROR", safe_error(e)))
 
 
 # ── Website (Date-Range) Export ───────────────────────────────────────────────
@@ -112,6 +113,6 @@ async def download_website_new_export(
             headers={"Content-Disposition": f"attachment; filename={filename}"},
         )
     except ValueError as e:
-        return JSONResponse(status_code=422, content=err("VALIDATION_ERROR", str(e)))
+        return JSONResponse(status_code=422, content=err("VALIDATION_ERROR", safe_error(e)))
     except Exception as e:
-        return JSONResponse(status_code=500, content=err("INTERNAL_ERROR", str(e)))
+        return JSONResponse(status_code=500, content=err("INTERNAL_ERROR", safe_error(e)))

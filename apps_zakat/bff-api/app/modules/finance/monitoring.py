@@ -62,7 +62,7 @@ async def _check_dynamic_menu(request: Request, entity_type: str, action: str) -
         await _require_login(request)
         raise AppHTTPError(
             status_code=403,
-            content=err('MENU_FORBIDDEN', f"entity_type tidak diizinkan: '{entity_type}'"),
+            content=err('MENU_DENIED', f"entity_type tidak diizinkan: '{entity_type}'"),
         )
     await require_menu(menu_key, action=action)(request)
 
@@ -86,7 +86,7 @@ async def _precheck_any(request: Request, action: str, *, include_monitoring: bo
             return
     raise AppHTTPError(
         status_code=403,
-        content=err('MENU_FORBIDDEN', 'Menu otorisasi tidak diizinkan'),
+        content=err('MENU_DENIED', 'Menu otorisasi tidak diizinkan'),
     )
 
 

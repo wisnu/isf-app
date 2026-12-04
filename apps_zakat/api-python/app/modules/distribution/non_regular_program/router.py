@@ -18,6 +18,7 @@ from app.modules.distribution.non_regular_program.service import (
 )
 from app.shared.db import ping
 from app.shared.response import err, ok
+from app.shared.errors import safe_error
 from app.modules.distribution.scope_guard import (
     MUSTAHIQ_PRODUCT,
     in_scope,
@@ -99,9 +100,9 @@ async def create_non_regular_program_endpoint(body: CreateNonRegularProgramBody)
         program_id = await create_non_regular_program(body)
         return ok({'program_id': program_id})
     except ValueError as e:
-        return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', str(e)))
+        return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', safe_error(e)))
     except Exception as e:
-        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', str(e)))
+        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', safe_error(e)))
 
 
 # ── Update ────────────────────────────────────────────────────────────────────
@@ -116,9 +117,9 @@ async def update_non_regular_program_endpoint(program_id: int, body: UpdateNonRe
         await update_non_regular_program(program_id, body)
         return ok({'program_id': program_id})
     except ValueError as e:
-        return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', str(e)))
+        return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', safe_error(e)))
     except Exception as e:
-        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', str(e)))
+        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', safe_error(e)))
 
 
 # ── Delete ────────────────────────────────────────────────────────────────────
@@ -133,6 +134,6 @@ async def delete_non_regular_program_endpoint(program_id: int, scope_branch: Sco
         await delete_non_regular_program(program_id)
         return ok({'program_id': program_id})
     except ValueError as e:
-        return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', str(e)))
+        return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', safe_error(e)))
     except Exception as e:
-        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', str(e)))
+        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', safe_error(e)))

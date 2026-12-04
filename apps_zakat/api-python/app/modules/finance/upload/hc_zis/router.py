@@ -5,6 +5,7 @@ from fastapi import APIRouter, File, Query, UploadFile, BackgroundTasks
 from fastapi.responses import JSONResponse
 
 from app.shared.response import ok, err
+from app.shared.errors import safe_error
 from app.shared.scope import ScopeBranch
 from . import service as hc_zis_service
 from .schema import HCZisSubmitRequest, HCZisUpdateDateRequest
@@ -50,12 +51,12 @@ async def parse_upload(
     except ValueError as exc:
         return JSONResponse(
             status_code=400,
-            content=err("PARSE_ERROR", str(exc)),
+            content=err("PARSE_ERROR", safe_error(exc)),
         )
     except Exception as exc:
         return JSONResponse(
             status_code=500,
-            content=err("SERVER_ERROR", str(exc)),
+            content=err("SERVER_ERROR", safe_error(exc)),
         )
 
 
@@ -77,7 +78,7 @@ async def submit_upload(
     except Exception as exc:
         return JSONResponse(
             status_code=400,
-            content=err("SUBMIT_ERROR", str(exc)),
+            content=err("SUBMIT_ERROR", safe_error(exc)),
         )
 
 
@@ -119,7 +120,7 @@ async def list_batches(
     except Exception as exc:
         return JSONResponse(
             status_code=500,
-            content=err("LIST_ERROR", str(exc)),
+            content=err("LIST_ERROR", safe_error(exc)),
         )
 
 
@@ -144,7 +145,7 @@ async def get_batch_detail(batch_id: int, scope_branch: ScopeBranch = None):
     except Exception as exc:
         return JSONResponse(
             status_code=500,
-            content=err("DETAIL_ERROR", str(exc)),
+            content=err("DETAIL_ERROR", safe_error(exc)),
         )
 
 
@@ -172,12 +173,12 @@ async def update_batch_date(
     except ValueError as exc:
         return JSONResponse(
             status_code=404,
-            content=err("NOT_FOUND", str(exc)),
+            content=err("NOT_FOUND", safe_error(exc)),
         )
     except Exception as exc:
         return JSONResponse(
             status_code=400,
-            content=err("UPDATE_ERROR", str(exc)),
+            content=err("UPDATE_ERROR", safe_error(exc)),
         )
 
 
@@ -204,10 +205,10 @@ async def delete_batch(
     except ValueError as exc:
         return JSONResponse(
             status_code=404,
-            content=err("NOT_FOUND", str(exc)),
+            content=err("NOT_FOUND", safe_error(exc)),
         )
     except Exception as exc:
         return JSONResponse(
             status_code=400,
-            content=err("DELETE_ERROR", str(exc)),
+            content=err("DELETE_ERROR", safe_error(exc)),
         )

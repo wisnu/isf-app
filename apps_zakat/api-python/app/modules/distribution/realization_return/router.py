@@ -19,6 +19,7 @@ from app.modules.distribution.realization_return.service import (
 )
 from app.shared.db import ping
 from app.shared.response import err, ok
+from app.shared.errors import safe_error
 from app.modules.distribution.scope_guard import (
     REALIZATION,
     REALIZATION_RETURN,
@@ -67,9 +68,9 @@ async def _lookup_realizations(
             },
         })
     except ValueError as e:
-        return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', str(e)))
+        return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', safe_error(e)))
     except Exception as e:
-        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', str(e)))
+        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', safe_error(e)))
 
 
 @router.get('/realization/{realization_id}/details')
@@ -82,7 +83,7 @@ async def _lookup_realization_details(realization_id: int, scope_branch: ScopeBr
         data = await lookup_realization_details(realization_id)
         return ok({'rows': [item.model_dump() for item in data]})
     except Exception as e:
-        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', str(e)))
+        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', safe_error(e)))
 
 
 @router.get('')
@@ -105,9 +106,9 @@ async def _list(
         )
         return ok(result.model_dump())
     except ValueError as e:
-        return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', str(e)))
+        return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', safe_error(e)))
     except Exception as e:
-        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', str(e)))
+        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', safe_error(e)))
 
 
 @router.get('/{return_id}')
@@ -130,9 +131,9 @@ async def _create(body: CreateRealizationReturnBody):
         return_id = await create_return(body=body)
         return ok({'return_id': return_id})
     except ValueError as e:
-        return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', str(e)))
+        return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', safe_error(e)))
     except Exception as e:
-        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', str(e)))
+        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', safe_error(e)))
 
 
 @router.put('/{return_id}')
@@ -145,9 +146,9 @@ async def _update(return_id: int, body: UpdateRealizationReturnBody, scope_branc
         await update_return(return_id=return_id, body=body)
         return ok({'return_id': return_id})
     except ValueError as e:
-        return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', str(e)))
+        return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', safe_error(e)))
     except Exception as e:
-        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', str(e)))
+        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', safe_error(e)))
 
 
 @router.delete('/{return_id}')
@@ -160,6 +161,6 @@ async def _delete(return_id: int, scope_branch: ScopeBranch = None):
         await delete_return(return_id=return_id)
         return ok({'message': 'Pengembalian realisasi berhasil dihapus'})
     except ValueError as e:
-        return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', str(e)))
+        return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', safe_error(e)))
     except Exception as e:
-        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', str(e)))
+        return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', safe_error(e)))

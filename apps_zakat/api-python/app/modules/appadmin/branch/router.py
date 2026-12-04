@@ -6,6 +6,7 @@ from fastapi.responses import JSONResponse
 from app.modules.appadmin.branch import service
 from app.modules.appadmin.branch.schema import BranchCreateRequest, BranchUpdateRequest
 from app.shared.response import err, ok
+from app.shared.errors import safe_error
 
 router = APIRouter(prefix="/branches", tags=["branches"])
 
@@ -53,7 +54,7 @@ async def create_branch(payload: BranchCreateRequest):
     except ValueError as e:
         return JSONResponse(
             status_code=409,
-            content=err("DUPLICATE_CODE", str(e)),
+            content=err("DUPLICATE_CODE", safe_error(e)),
         )
 
 
