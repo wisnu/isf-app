@@ -76,7 +76,7 @@ async def test_unconfirmed_donation_is_deleted_and_logged(monkeypatch):
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("kw", [{"authstatus": "A"}, {"isposted": "T"}])
+@pytest.mark.parametrize("kw", [{"authstatus": "A"}, {"authstatus": "T"}, {"isposted": "T"}])
 async def test_authorized_or_posted_rejected_409(monkeypatch, kw):
     conn = _install(monkeypatch, _row(**kw))
     with pytest.raises(HTTPException) as e:
@@ -96,14 +96,14 @@ async def test_non_donation_or_other_branch_is_404(monkeypatch):
 
 
 @pytest.mark.asyncio
-async def test_pending_auth_requires_spvfund(monkeypatch):
-    _install(monkeypatch, _row(authstatus="T"))
-    with pytest.raises(HTTPException) as e:
-        await _delete()
-    assert e.value.status_code == 403
+async def test_authorized_donation_points_to_histori_transaksi(monkeypatch):
+    """authstatus='T' tidak diselesaikan di layar ini (tanpa role SPVFUND) → 409 + arahan."""
     conn = _install(monkeypatch, _row(authstatus="T"))
-    await _delete(user_roles=["SPVFUND"])
-    assert any("DELETE FROM transaction.transaction WHERE" in s for s in conn.sql)
+    with pytest.raises(HTTPException) as e:
+        await _delete(user_roles=["SPVPHP", "SPVFUND"])
+    assert e.value.status_code == 409
+    assert "Histori Transaksi" in e.value.detail
+    assert not any("DELETE" in s for s in conn.sql)
 
 
 @pytest.mark.asyncio

@@ -34,5 +34,7 @@ class DonationTransactionListResponse(BaseModel):
 
 
 class UpdateDonorBody(BaseModel):
-    donor_no: str
-    donor_name: str
+    """Ganti donatur pada item donasi. `new_donor_id` = fund.donor.donorid (bukan donor_no)."""
+    new_donor_id: int
+    # Identitas pelaku diisi BFF dari session (bukan dari client).
+    user_id: str | None = None

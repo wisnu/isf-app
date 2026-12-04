@@ -3,13 +3,11 @@ from __future__ import annotations
 import urllib.parse
 
 from fastapi import APIRouter, Depends, Query, Request
-from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi.responses import JSONResponse
 
 from app.services.auth import current_user_id_or_401, require_menu
 from app.services.session_ctx import branch_scope, session_json
-from app.services.proxy import (
-    get_api_python, post_api_python, stream_api_python,
-)
+from app.services.proxy import get_api_python, post_api_python
 from app.modules.distribution.scope import scoped_path
 
 _MENU = 'fundraising.donation.confirm'
@@ -138,56 +136,59 @@ async def post_journal_donation_confirm(
 
 
 # ── GET /api/fundraising/donation-confirm/{transaction_id}/receipt ────────────
-# Stream receipt file (PDF/binary)
+# Data kwitansi (JSON) — dicetak FE via window.print (halaman DonationReceiptPage).
 @router.get('/{transaction_id}/receipt')
 async def receipt_donation_confirm(
     request: Request,
     transaction_id: int,
-    _: str = Depends(require_menu(_MENU)),
+    _: str = Depends(require_menu(_MENU, action='detail')),
+):
+    user_id, err_resp = await current_user_id_or_401(request)
+    if err_resp:
+        return err_resp
+
+    # Cabang diperiksa server-side (scope_branch); pencetak = user session.
+    downstream = await get_api_python(
+        f'/api/fundraising/donation-confirm/{transaction_id}/receipt',
+        params={**branch_scope(request), 'printed_by': user_id},
+    )
+    return JSONResponse(status_code=downstream.status_code, content=downstream.json())
+
+
+# ── GET /api/fundraising/donation-confirm/{transaction_id} ────────────────────
+# Detail transaksi donasi (header + item + kas/bank + status).
+@router.get('/{transaction_id}')
+async def detail_donation_confirm(
+    request: Request,
+    transaction_id: int,
+    _: str = Depends(require_menu(_MENU, action='detail')),
 ):
     _, err_resp = await current_user_id_or_401(request)
     if err_resp:
         return err_resp
-
-    # Stream binary response from api-python
-    downstream = await stream_api_python(
-        f'/api/fundraising/donation-confirm/{transaction_id}/receipt',
+    downstream = await get_api_python(
+        f'/api/fundraising/donation-confirm/{transaction_id}',
         params=branch_scope(request),
     )
-
-    if downstream.status_code >= 400:
-        return JSONResponse(
-            status_code=downstream.status_code,
-            content=downstream.json(),
-        )
-
-    # Return streamed binary response (PDF/file)
-    return StreamingResponse(
-        iter([downstream.content]),
-        status_code=downstream.status_code,
-        media_type=downstream.headers.get('content-type', 'application/octet-stream'),
-        headers={
-            'Content-Disposition': downstream.headers.get('Content-Disposition', ''),
-        } if downstream.headers.get('Content-Disposition') else {},
-    )
+    return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
-# ── PUT /api/fundraising/donation-confirm/{transaction_item_id}/donor ────────
-# Update donor info for a donation item
-@router.put('/{transaction_item_id}/donor')
+# ── PUT /api/fundraising/donation-confirm/items/{transaction_item_id}/donor ───
+# Ganti donatur pada item donasi. `user_id` dari session (bukan dari body).
+@router.put('/items/{transaction_item_id}/donor')
 async def update_donor_donation_confirm(
     request: Request,
     transaction_item_id: int,
-    _: str = Depends(require_menu(_MENU)),
+    _: str = Depends(require_menu(_MENU, action='edit')),
 ):
     _, err_resp = await current_user_id_or_401(request)
     if err_resp:
         return err_resp
 
-    body = await session_json(request)
+    body = await session_json(request, identity=('user_id',))
 
     downstream = await post_api_python(
-        scoped_path(request, f'/api/fundraising/donation-confirm/{transaction_item_id}/donor'),
+        scoped_path(request, f'/api/fundraising/donation-confirm/items/{transaction_item_id}/donor'),
         json_body=body,
         method='PUT',
     )
