@@ -220,6 +220,13 @@ Scope: `apps_zakat/api-python/app/modules/finance/monitoring/authorization/`, `.
       `realization_memo`, `petty_cash`, `bank`, `parameter`, `appadmin/branch`.
 - [x] Perbaiki path tanpa `/api` di `bff-api/.../distribution/mustahiq.py` (update/delete/status)
       — juga seluruh `generalaffair/document.py` (branch `fix/fase2-other`).
+- [x] Endpoint finance zakat yang rusak sejak sebelumnya (catatan 1, 2, 7 `scoping-inventory-finance.md`):
+      route mati fund-collection/distribution dihapus (BFF → router `upload/collection`), ±30 path BFF usang
+      diselaraskan + test paritas AST BFF finance ↔ `app.openapi()` api-python
+      (`api-python/tests/test_bff_finance_path_parity.py`), create cash-advance/settlement/transfer tidak lagi
+      membaca `request.state.session`, amil-expense detail `ti.accountname`, histori delete/repost all-access
+      mengirim branch transaksi. Sisa: import anggaran (multipart vs JSON) butuh keputusan.
+      (branch `fix/finance-broken`)
 - [ ] Wakaf: port modul appadmin branch/user/role ke api-python wakaf.
 - [ ] FE: helper tanggal lokal (ganti 55 `toISOString().slice`), page size 25 + opsi 25 di `TablePagination`,
       link rusak `UploadCollectionView.vue:281`, route berbahasa Indonesia.
@@ -294,3 +301,4 @@ docker exec isf-zakat-web-vue npx vue-tsc --noEmit
 | 2026-12-04 | Merge putaran 5 ke `dev` | lihat git log | api-python 373/23/14 skip, BFF zakat 347/11/1, BFF wakaf 91, report-api 39+37; gagal = baseline |
 | 2026-12-04 | Celah scoping sisa (S1) | branch `fix/scope-gaps` | api-python 274/23/13 skip (+17), BFF zakat 287/11/1 (+14); gagal = baseline |
 | 2026-12-04 | Celah terbuka putaran 5 (S1, S7) | branch `fix/open-gaps` | api-python 358/23/13 skip (+12), BFF zakat 321/11/1 (+15); gagal = baseline |
+| 2026-12-04 | Endpoint finance rusak (FINANCE-FIX) | branch `fix/finance-broken` | api-python 397/23/14 skip (+24), BFF zakat 387/11/1 (+40); gagal = baseline |

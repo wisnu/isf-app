@@ -67,7 +67,7 @@ async def accounts_xlsx(
 
     params = _build_passthrough_params(search, type, is_detail, max_level)
     downstream = await get_api_python(
-        "/api/coa/accounts.xlsx", params=params or None
+        "/api/finance/master/coa/accounts.xlsx", params=params or None
     )
     if downstream.status_code != 200:
         try:
@@ -254,7 +254,7 @@ async def create_account(
         return error_response
 
     body = await session_json(request, force_branch=True)
-    downstream = await post_api_python("/api/petty-cash/accounts", json_body=body)
+    downstream = await post_api_python("/api/finance/master/petty-cash/accounts", json_body=body)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 

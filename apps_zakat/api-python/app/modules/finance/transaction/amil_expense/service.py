@@ -135,7 +135,8 @@ async def get_amil_expense(transaction_id: int, scope_branch: str | None = None)
             SELECT
                 ti.transactionitemid                 AS transaction_item_id,
                 ti.accountcode                        AS account_code,
-                COALESCE(ti.accountname, '')          AS account_name,
+                -- transactionitem tidak punya kolom accountname; nama GL ada di refaccountname/glname
+                COALESCE(ti.refaccountname, ti.glname, '') AS account_name,
                 CAST(ti.amount AS NUMERIC(18,2))      AS amount,
                 COALESCE(ti.currencycode, 'IDR')      AS currency_code,
                 CAST(COALESCE(ti.rate, 1.0) AS NUMERIC(15,4)) AS rate,

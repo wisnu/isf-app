@@ -1,9 +1,10 @@
 """FastAPI router for Uang Muka Pengembalian (Cash Advance Return, CAR)."""
 from __future__ import annotations
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Query
 
 from app.shared.db import get_pool
+from app.shared.actor import require_actor
 from app.shared.response import ok
 from . import service as cash_advance_settlement_service
 from .schema import CashAdvanceSettlementCreate
@@ -44,13 +45,15 @@ async def list_pengembalian(
 @router.post("")
 async def create_pengembalian(
     payload: CashAdvanceSettlementCreate,
-    request: Request,
+    user_id: str = Query(default=''),
+    branch_code: str = Query(default=''),
 ):
     from app.modules.finance.monitoring.authorization import service as otorisasi_svc
 
-    session = request.state.session
-    user_id = session["user_id"]
-    branch_code = session.get("primary_branch", "")
+    # Identitas & cabang diisi BFF dari session (query `user_id`/`branch_code`);
+    # dulu dibaca dari `request.state.session` yang tidak pernah ada → 500.
+    user_id = require_actor(user_id, 'user_id')
+    branch_code = require_actor(branch_code, 'branch_code')
 
     result = await otorisasi_svc.save_and_submit(
         entity_type='uang_muka_pengembalian',

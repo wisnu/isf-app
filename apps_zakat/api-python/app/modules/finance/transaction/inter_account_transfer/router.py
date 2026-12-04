@@ -5,6 +5,7 @@ from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
 
 from app.shared.db import get_pool
+from app.shared.actor import require_actor
 from app.shared.response import err, ok
 from app.shared.scope import ScopeBranch
 from . import service as svc
@@ -75,14 +76,16 @@ async def get_transfer(
 @router.post('')
 async def create_transfer(
     payload: InterAccountTransferCreate,
-    request: Request,
+    user_id: str = Query(default=''),
+    branch_code: str = Query(default=''),
 ):
     """Create Inter-Account Transfer via otorisasi save-and-submit."""
     from app.modules.finance.monitoring.authorization import service as otorisasi_svc
 
-    session = request.state.session
-    user_id = session['user_id']
-    branch_code = session.get('primary_branch', '') or ''
+    # Identitas & cabang diisi BFF dari session (query `user_id`/`branch_code`);
+    # dulu dibaca dari `request.state.session` yang tidak pernah ada → 500.
+    user_id = require_actor(user_id, 'user_id')
+    branch_code = require_actor(branch_code, 'branch_code')
 
     data = payload.model_dump()
     data['items'] = [{'amount': payload.amount}]
