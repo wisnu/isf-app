@@ -171,3 +171,14 @@ def test_actor_passed_through(client):
     )
     assert r.status_code == 200
     assert client.calls == [("create", "BUDI", "001")]
+
+
+def test_db_unavailable_returns_503(monkeypatch):
+    """L-l: JSONResponse(status_code=503, ...) — bukan 503 sebagai body."""
+    async def ping():
+        return False
+
+    monkeypatch.setattr(param_router, "ping", ping)
+    r = TestClient(api_main.app).get("/api/finance/master/parameter/pemilik-anggaran")
+    assert r.status_code == 503
+    assert r.json()["error"]["code"] == "DB_UNAVAILABLE"

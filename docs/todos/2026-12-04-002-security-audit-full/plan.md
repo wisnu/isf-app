@@ -3,7 +3,7 @@
 **Sumber**: audit `nuwis-security-reviewer` × 4 (BFF zakat, api-python zakat, web-vue + report-api + infra, portal wakaf)
 **Branch**: `fix/security-audit-full` (dari `dev`)
 **Terkait**: [`../2026-12-04-001-security-hardening/plan.md`](../2026-12-04-001-security-hardening/plan.md) (S1–S16; ID di sini H/M/L agar tidak bentrok)
-**Status**: H1–H5, M1–M7 SELESAI di `dev` (migrasi M2 sudah di `mziss_laz_dev`); prod belum; LOW backlog
+**Status**: H1–H5, M1–M7, LOW (kecuali L-g/L-k/L-m = fitur baru, L-o) SELESAI di `dev`; migrasi M2 + L-n di `mziss_laz_dev`; prod belum
 
 ## Cara melanjutkan
 
@@ -74,20 +74,28 @@
 
 ## LOW (backlog, dikerjakan bila sempat)
 
-- [ ] L-a `transaction_history/delete.py`: `FOR UPDATE` + cek ulang status dalam transaksi (double-click → saldo terbalik 2×).
-- [ ] L-b Logout naikkan `session_version` (cookie curian tak berlaku setelah logout).
-- [ ] L-c Seed `admin123/finance123` hanya bila `SEED_DEV_USERS=1`.
-- [ ] L-d Google: wajibkan `email_verified`; allowlist + `quote()` + batas panjang `error` callback.
-- [ ] L-e `quote(x, safe="")` untuk path param di URL internal BFF (appadmin, master).
-- [ ] L-f Rate limit verifikasi password lama di `/auth/change-password`; bcrypt dummy untuk user tak dikenal.
-- [ ] L-g Dashboard tidak di-scope cabang — keputusan bisnis (konsolidasi atau per cabang).
-- [ ] L-h FE: validasi `route.query.redirect` (string, awalan `/`, bukan `//`).
-- [ ] L-j Wakaf FE `ReportCashDailyView.vue` memanggil `/api/report/*` sedangkan BFF `/api/finance/report/*` (path mismatch lama).
-- [ ] L-k KPI saldo/total dashboard keuangan masih lintas cabang (`_balance_total`/`_saldo_total`).
-- [ ] L-l Wakaf api-python `JSONResponse(503, content=...)` argumen posisional terbalik (bug lama).
-- [ ] L-m ADR: maker-checker penuh untuk master budget owner wakaf (M6 hanya actor + transaksi + audit).
-- [ ] L-n Performa: `dwh.v_report_realization_regular` ~30–38 dtk (dengan/tanpa filter cabang) → BFF `ReadTimeout`. Masalah lama, bukan akibat M2; perlu index/materialized view.
-- [ ] L-i Transisi submission tidak atomik (`authorization/repo.py update_payload/delete/submit`).
+- [x] L-a `transaction_history/delete.py`: `FOR UPDATE` + cek ulang status dalam transaksi (double-click → saldo terbalik 2×).
+- [x] L-b Logout naikkan `session_version` (cookie curian tak berlaku setelah logout).
+- [x] L-c Seed `admin123/finance123` hanya bila `SEED_DEV_USERS=1`.
+- [x] L-d Google: wajibkan `email_verified`; allowlist + `quote()` + batas panjang `error` callback.
+- [x] L-e `quote(x, safe="")` untuk path param di URL internal BFF (appadmin, master).
+- [x] L-f Rate limit verifikasi password lama di `/auth/change-password`; bcrypt dummy untuk user tak dikenal.
+- [ ] L-g / L-k **Keputusan user 2026-12-04**: buat menu baru **Dashboard Konsolidasi** (hanya user pusat / all-access);
+  dashboard biasa difilter per cabang sesuai user (KPI, total, tren). Fitur baru → `/nuwis-build`.
+- [x] L-h FE: validasi `route.query.redirect` (string, awalan `/`, bukan `//`).
+- [x] L-j Wakaf FE `ReportCashDailyView.vue` memanggil `/api/report/*` sedangkan BFF `/api/finance/report/*` (path mismatch lama).
+- [x] L-l Wakaf api-python `JSONResponse(503, content=...)` argumen posisional terbalik (bug lama).
+- [ ] L-m **Keputusan user 2026-12-04**: tambah maker-checker penuh untuk budget owner wakaf (port otorisasi ke wakaf). Fitur baru → `/nuwis-build`.
+- [x] L-n Performa: `dwh.v_report_realization_regular` ~30–38 dtk (dengan/tanpa filter cabang) → BFF `ReadTimeout`. Masalah lama, bukan akibat M2; perlu index/materialized view.
+- [x] L-i Transisi submission tidak atomik (`authorization/repo.py update_payload/delete/submit`).
+
+## Deploy prod (urutan)
+
+1. `infra/db/migrations/dwh/v_distribution_reports_branch.sql` → `mziss_laz`
+2. `infra/db/migrations/dwh/v_report_realization_regular_perf.sql` → `mziss_laz` (setelah no. 1)
+3. `infra/db/migrations/program/001_realization_report_indexes.sql` → `mziss_laz` (tanpa single-transaction)
+4. EasyPanel env: `SESSION_SECRET_ZAKAT`, `INTERNAL_API_TOKEN_ZAKAT` terisi (compose prod mewajibkan); `SEED_DEV_USERS` tidak di-set
+5. Deploy kode; semua user login ulang (secret baru) — logout kini mengakhiri session di semua perangkat
 
 ## Log progres
 
@@ -103,3 +111,9 @@
 | 2026-12-04 | M6 | merge `fix/sec-m6-wakaf-budget-owner` | Actor dari session, transaksi, audit (tanpa maker-checker) |
 | 2026-12-04 | Test gabungan | — | api-python zakat 640/16 skip, report-api zakat 98, BFF zakat (DB) 561 lulus, api-python wakaf 102, report-api wakaf 60, BFF wakaf (DB) 168, vue-tsc zakat 0 error |
 | 2026-12-04 | Migrasi M2 dev + uji publik | — | View diterapkan ke `mziss_laz_dev`; RAIS: cash-mutation cabang 002 → 403, 001 → 200; HADI: mustahiq-list/realization-return OK; realization-regular timeout (masalah performa lama, L-n) |
+| 2026-12-04 | LOW L-a, L-i, L-l | merge `fix/sec-l1-api-atomic` | Hapus histori di bawah FOR UPDATE + non-SPV hanya miliknya; transisi submission atomik; JSONResponse 503 |
+| 2026-12-04 | LOW L-b, L-c, L-d, L-f | merge `fix/sec-l2-bff-auth` | Logout bump session_version (semua perangkat); seed butuh `SEED_DEV_USERS`; Google `email_verified` + allowlist error; rate limit ganti password + bcrypt dummy |
+| 2026-12-04 | LOW L-e | merge `fix/sec-l3-bff-quote` | `seg()` untuk path param str + validasi `branch_code` |
+| 2026-12-04 | LOW L-h, L-j | merge `fix/sec-l4-fe-redirect` | `safeRedirect`; 5 laporan wakaf ke `/api/finance/report/*` |
+| 2026-12-04 | L-n perf | merge `fix/sec-l5-perf-view` | View tanpa subquery berkorelasi (identik: 4695 baris, EXCEPT ALL 0) + 4 index; diterapkan ke `mziss_laz_dev`: 30–38 dtk → 63 ms |
+| 2026-12-04 | Test gabungan LOW | — | api-python zakat 650, report-api zakat 98, api-python wakaf 103, report-api wakaf 60 (flaky 1/12, L-o), BFF zakat (DB) 594, BFF wakaf (DB) 201, vue-tsc zakat+wakaf 0 |

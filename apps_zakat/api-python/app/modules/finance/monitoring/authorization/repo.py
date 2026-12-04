@@ -64,32 +64,43 @@ async def get_approval_log(submission_id: int) -> list[dict]:
     )
 
 
-async def submit_submission(submission_id: int) -> None:
+async def submit_submission(submission_id: int) -> bool:
+    """DRAFT/REJECTED → PENDING secara atomik. False bila status sudah berubah."""
     async with get_pool().acquire() as conn:
-        await conn.execute(
+        row = await conn.fetchrow(
             """UPDATE otorisasi.submission
                SET status = 'PENDING', level_current = 1,
                    submitted_at = NOW(), updated_at = NOW()
-               WHERE id = $1""",
+               WHERE id = $1 AND status IN ('DRAFT', 'REJECTED')
+               RETURNING id""",
             submission_id,
         )
+        return row is not None
 
 
-async def update_payload(submission_id: int, payload: dict) -> None:
+async def update_payload(submission_id: int, payload: dict, submitted_by: str) -> bool:
+    """Edit payload → DRAFT hanya bila masih DRAFT/REJECTED milik `submitted_by`."""
     async with get_pool().acquire() as conn:
-        await conn.execute(
+        row = await conn.fetchrow(
             """UPDATE otorisasi.submission
                SET payload = CAST($1 AS jsonb), status = 'DRAFT', updated_at = NOW()
-               WHERE id = $2""",
-            json.dumps(payload), submission_id,
+               WHERE id = $2 AND status IN ('DRAFT', 'REJECTED') AND submitted_by = $3
+               RETURNING id""",
+            json.dumps(payload), submission_id, submitted_by,
         )
+        return row is not None
 
 
-async def delete_submission(submission_id: int) -> None:
+async def delete_submission(submission_id: int, submitted_by: str) -> bool:
+    """Hapus hanya bila masih DRAFT/REJECTED milik `submitted_by`."""
     async with get_pool().acquire() as conn:
-        await conn.execute(
-            "DELETE FROM otorisasi.submission WHERE id = $1", submission_id,
+        row = await conn.fetchrow(
+            """DELETE FROM otorisasi.submission
+               WHERE id = $1 AND status IN ('DRAFT', 'REJECTED') AND submitted_by = $2
+               RETURNING id""",
+            submission_id, submitted_by,
         )
+        return row is not None
 
 
 async def insert_approval_log(

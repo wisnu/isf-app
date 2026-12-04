@@ -27,6 +27,10 @@ def make_pkce() -> tuple[str, str]:
     return verifier, challenge
 
 
+class EmailNotVerified(ValueError):
+    """Klaim `email_verified` dari Google bukan True."""
+
+
 class GoogleOAuthProvider:
     name = "google"
 
@@ -123,6 +127,12 @@ class GoogleOAuthProvider:
         link = await self.db.get_provider_link(self.name, sub)
         if link:
             return link["user_id"], False
+
+        # L-d: menautkan / membuat akun berdasarkan email HANYA bila Google
+        # menyatakan email terverifikasi (defense in depth; callback juga menolaknya
+        # lebih awal dengan sso_error=email_not_verified).
+        if email and claims.get("email_verified") is not True:
+            raise EmailNotVerified(email)
 
         if email:
             existing = await self.db.get_user_by_username(email)

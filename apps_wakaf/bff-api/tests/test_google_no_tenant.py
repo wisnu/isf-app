@@ -21,7 +21,7 @@ def _make(memberships):
     audit = _Audit()
     provider = SimpleNamespace(
         exchange_code=None,
-        verify_id_token=lambda _t: {"email": "Budi@Example.org"},
+        verify_id_token=lambda _t: {"email": "Budi@Example.org", "email_verified": True},
         email_allowed=lambda _e: True,
     )
 

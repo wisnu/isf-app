@@ -45,6 +45,10 @@ class Settings(BaseSettings):
     google_allowed_domains: str = "ihsansolusi.co.id"
     google_allowed_emails: str = ""
 
+    # Seed akun demo (ADMIN/FINANCE.*, password lemah) saat tabel users kosong.
+    # Hanya berlaku bila BUKAN production DAN flag ini true — env SEED_DEV_USERS.
+    seed_dev_users: bool = False
+
     # Frontend
     frontend_base_url: str = "http://localhost:5173"
 

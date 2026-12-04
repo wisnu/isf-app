@@ -429,7 +429,7 @@ def _google_callback(app, client, settings, monkeypatch, email: str):
     app.state.google_provider.settings = settings
     start = client.get("/api/auth/google/start", follow_redirects=False)
     state = parse_qs(urlparse(start.headers["location"]).query)["state"][0]
-    claims = {"sub": "sub-" + email, "email": email, "name": "X"}
+    claims = {"sub": "sub-" + email, "email": email, "email_verified": True, "name": "X"}
     with patch(
         "app.services.auth_providers.google.GoogleOAuthProvider.exchange_code",
         return_value={"id_token": "fake.id.token"},

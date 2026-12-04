@@ -95,6 +95,7 @@ async def test_google_callback_blocks_disallowed_email(app, client, google_provi
         "iat": 1,
         "sub": "google-sub-evil",
         "email": "intruder@evil.com",
+        "email_verified": True,
         "name": "Intruder",
     }
 
