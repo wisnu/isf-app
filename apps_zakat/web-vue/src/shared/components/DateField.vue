@@ -21,7 +21,8 @@ import { toIsoDate } from '@/shared/utils/date'
 //   - min / max: ISO YYYY-MM-DD — batas tanggal yang diterima (inclusive)
 
 const props = defineProps<{
-  modelValue: string
+  /** ISO YYYY-MM-DD; null/'' = kosong */
+  modelValue: string | null
   disabled?: boolean
   /** ISO YYYY-MM-DD — tanggal minimum yang diterima (inclusive) */
   min?: string
@@ -33,7 +34,7 @@ const emit = defineEmits<{ 'update:modelValue': [string] }>()
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 
-function isoToDisplay(iso: string): string {
+function isoToDisplay(iso: string | null): string {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '')
   return m ? `${m[3]}-${m[2]}-${m[1]}` : ''
 }
@@ -158,7 +159,6 @@ function openPicker() {
   if (props.disabled) return
   const el = picker.value
   if (!el) return
-  // @ts-expect-error showPicker belum di semua lib dom
   if (typeof el.showPicker === 'function') el.showPicker()
   else el.click()
 }

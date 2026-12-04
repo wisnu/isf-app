@@ -117,7 +117,7 @@ async function load() {
       </Button>
     </div>
 
-    <Alert v-if="errorMsg" variant="error" :message="errorMsg" class="mb-3" />
+    <Alert v-if="errorMsg" variant="destructive" :message="errorMsg" class="mb-3" />
 
     <div v-if="hasLoaded" class="overflow-hidden rounded-lg border border-border">
       <table v-if="batches.length" class="w-full text-sm">

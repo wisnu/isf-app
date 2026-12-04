@@ -78,10 +78,10 @@ onMounted(loadBsz)
   <div>
     <!-- Screen toolbar — hidden when printing -->
     <div class="print:hidden flex items-center justify-between mb-4 gap-3">
-      <Button variant="secondary" @click="router.push({ name: 'fundraising-bsz-list' })">
+      <Button variant="outline" @click="router.push({ name: 'fundraising-bsz-list' })">
         <ArrowLeft class="w-4 h-4 mr-1" /> Kembali ke Daftar
       </Button>
-      <Button v-if="bsz" variant="primary" @click="print">
+      <Button v-if="bsz" variant="default" @click="print">
         <Printer class="w-4 h-4 mr-1" /> Cetak BSZ
       </Button>
     </div>

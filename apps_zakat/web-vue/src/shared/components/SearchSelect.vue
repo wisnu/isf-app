@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup lang="ts" generic="T extends string | number = string">
 import { ChevronDown, X } from 'lucide-vue-next'
 import { computed, nextTick, onUnmounted, shallowRef, useTemplateRef, watch } from 'vue'
 
@@ -10,9 +10,12 @@ import { computed, nextTick, onUnmounted, shallowRef, useTemplateRef, watch } fr
 // meng-emit `search` (debounce `debounceMs`, default 300 ms) dan parent mengganti
 // `options` dengan hasil dari server. Saat dropdown dibuka, `search('')` di-emit segera.
 // Parent sebaiknya tetap menyertakan opsi terpilih di `options` agar label tetap tampil.
-interface Option { value: string; label: string }
+//
+// Generic `T`: tipe value opsi (string atau number). Catatan: tombol clear dan opsi
+// "semua" (`allLabel`) meng-emit '' — untuk T number, parent harus menangani ''.
+interface Option { value: T; label: string }
 const props = defineProps<{
-  modelValue: string
+  modelValue: T | null | undefined
   options: Option[]
   allLabel?: string // teks opsi "semua" (value '')
   placeholder?: string
@@ -20,7 +23,9 @@ const props = defineProps<{
   loading?: boolean
   debounceMs?: number
 }>()
-const emit = defineEmits<{ 'update:modelValue': [string]; search: [string] }>()
+const emit = defineEmits<{ 'update:modelValue': [T]; search: [string] }>()
+// nilai kosong (clear / opsi "semua"); runtime selalu '' apa pun T
+const EMPTY = '' as T
 
 let searchTimer: ReturnType<typeof setTimeout> | null = null
 function emitSearch(q: string, immediate = false) {
@@ -62,16 +67,16 @@ function calcDropPosition() {
 
 const selectedLabel = computed(() => {
   if (!props.modelValue) return props.allLabel ?? ''
-  return props.options.find((o) => o.value === props.modelValue)?.label ?? props.modelValue
+  return props.options.find((o) => o.value === props.modelValue)?.label ?? String(props.modelValue)
 })
 
 // daftar opsi terfilter (+ opsi "semua" di atas bila ada)
 const items = computed<Option[]>(() => {
   const q = query.value.trim().toLowerCase()
   const base = props.remote ? props.options : props.options.filter(
-    (o) => !q || o.label.toLowerCase().includes(q) || o.value.toLowerCase().includes(q),
+    (o) => !q || o.label.toLowerCase().includes(q) || String(o.value).toLowerCase().includes(q),
   )
-  return props.allLabel !== undefined ? [{ value: '', label: props.allLabel }, ...base] : base
+  return props.allLabel !== undefined ? [{ value: EMPTY, label: props.allLabel }, ...base] : base
 })
 
 function openList() {
@@ -81,7 +86,7 @@ function openList() {
   emitSearch('', true)
   nextTick(calcDropPosition)
 }
-function pick(v: string) {
+function pick(v: T) {
   emit('update:modelValue', v)
   open.value = false
   query.value = ''
@@ -108,7 +113,7 @@ function enter() {
   if (open.value && items.value[activeIdx.value]) pick(items.value[activeIdx.value].value)
 }
 async function clearSel() {
-  emit('update:modelValue', '')
+  emit('update:modelValue', EMPTY)
   query.value = ''
   await nextTick()
   inputEl.value?.focus()

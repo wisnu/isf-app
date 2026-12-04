@@ -1,6 +1,7 @@
-import { FolderOpen } from 'lucide-vue-next'
+import { BarChart2, FileText, FolderOpen, Settings } from 'lucide-vue-next'
 import type { DomainConfig } from '@/shared/constants/domains'
 
+// Path = route path di modules/generalaffair/routes.ts (sama dengan isf_auth.menu.route_path).
 export const generalaffairMenu: DomainConfig = {
   id: 'generalaffair',
   label: 'Administrasi & Umum',
@@ -10,23 +11,29 @@ export const generalaffairMenu: DomainConfig = {
   defaultRoute: '/generalaffair/document/incoming',
   groups: [
     {
+      id: 'parameter',
       label: 'Parameter',
-      children: [
-        { label: 'Jenis Dokumen', menu_key: 'generalaffair.parameter.document-type', route: 'generalaffair-document-type' },
+      icon: Settings,
+      items: [
+        { label: 'Jenis Dokumen', to: '/generalaffair/parameter/document-type', menu_key: 'generalaffair.parameter.document-type' },
       ],
     },
     {
+      id: 'document',
       label: 'Manajemen Dokumen',
-      children: [
-        { label: 'Dokumen Masuk', menu_key: 'generalaffair.document.incoming', route: 'generalaffair-incoming-document-list' },
-        { label: 'Dokumen Keluar', menu_key: 'generalaffair.document.outgoing', route: 'generalaffair-outgoing-document-list' },
+      icon: FileText,
+      items: [
+        { label: 'Dokumen Masuk', to: '/generalaffair/document/incoming', menu_key: 'generalaffair.document.incoming' },
+        { label: 'Dokumen Keluar', to: '/generalaffair/document/outgoing', menu_key: 'generalaffair.document.outgoing' },
       ],
     },
     {
+      id: 'report',
       label: 'Laporan',
-      children: [
-        { label: 'Laporan Dokumen Masuk', menu_key: 'generalaffair.report.incoming-document', route: 'generalaffair-report-incoming-document' },
-        { label: 'Laporan Dokumen Keluar', menu_key: 'generalaffair.report.outgoing-document', route: 'generalaffair-report-outgoing-document' },
+      icon: BarChart2,
+      items: [
+        { label: 'Laporan Dokumen Masuk', to: '/generalaffair/report/incoming-document', menu_key: 'generalaffair.report.incoming-document' },
+        { label: 'Laporan Dokumen Keluar', to: '/generalaffair/report/outgoing-document', menu_key: 'generalaffair.report.outgoing-document' },
       ],
     },
   ],

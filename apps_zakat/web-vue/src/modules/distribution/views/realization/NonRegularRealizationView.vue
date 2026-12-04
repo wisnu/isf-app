@@ -646,7 +646,6 @@ function getLpjBadgeText(status: string | null) {
             <label class="mb-1 block text-xs text-zinc-500">Cari Memo</label>
             <input
               v-model="memoSearch"
-              :disabled="formMode === 'view'"
               class="w-full rounded border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary disabled:bg-zinc-100 disabled:text-zinc-500"
               placeholder="Nomor / perihal memo..."
             />

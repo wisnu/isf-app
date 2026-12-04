@@ -81,7 +81,7 @@ async function saveData() {
 }
 
 async function createData() {
-  if (!formData.kode_jenis_dokumen.trim() || !formData.nama_jenis_dokumen.trim()) {
+  if (!formData.value.kode_jenis_dokumen.trim() || !formData.value.nama_jenis_dokumen.trim()) {
     toast.add({ severity: 'warn', summary: 'Validasi', detail: 'Semua field wajib diisi', life: 3000 })
     return
   }
@@ -89,8 +89,8 @@ async function createData() {
   formLoading.value = true
   try {
     await api.post('/api/generalaffair/document-types', {
-      kode_jenis_dokumen: formData.kode_jenis_dokumen.trim(),
-      nama_jenis_dokumen: formData.nama_jenis_dokumen.trim(),
+      kode_jenis_dokumen: formData.value.kode_jenis_dokumen.trim(),
+      nama_jenis_dokumen: formData.value.nama_jenis_dokumen.trim(),
     })
     toast.add({ severity: 'success', summary: 'Berhasil', detail: 'Jenis dokumen berhasil dibuat', life: 3000 })
     showForm.value = false
@@ -103,7 +103,7 @@ async function createData() {
 }
 
 async function updateData() {
-  if (!formData.kode_jenis_dokumen.trim() || !formData.nama_jenis_dokumen.trim()) {
+  if (!formData.value.kode_jenis_dokumen.trim() || !formData.value.nama_jenis_dokumen.trim()) {
     toast.add({ severity: 'warn', summary: 'Validasi', detail: 'Semua field wajib diisi', life: 3000 })
     return
   }
@@ -112,8 +112,8 @@ async function updateData() {
   formLoading.value = true
   try {
     await api.put(`/api/generalaffair/document-types/${selected.value.id_jenis_dokumen}`, {
-      kode_jenis_dokumen: formData.kode_jenis_dokumen.trim(),
-      nama_jenis_dokumen: formData.nama_jenis_dokumen.trim(),
+      kode_jenis_dokumen: formData.value.kode_jenis_dokumen.trim(),
+      nama_jenis_dokumen: formData.value.nama_jenis_dokumen.trim(),
     })
     toast.add({ severity: 'success', summary: 'Berhasil', detail: 'Jenis dokumen berhasil diperbarui', life: 3000 })
     showForm.value = false
@@ -233,7 +233,7 @@ function resetForm() {
           :page-size="pageSize"
           @prev="page > 1 && (page--, loadData())"
           @next="page < totalPages && (page++, loadData())"
-          @update:page-size="(s) => { pageSize.value = s; page.value = 1; loadData() }"
+          @update:page-size="(s) => { pageSize = s; page = 1; loadData() }"
         />
       </div>
 

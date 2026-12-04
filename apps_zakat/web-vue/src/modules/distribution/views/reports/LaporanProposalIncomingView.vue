@@ -149,11 +149,9 @@ onMounted(() => {
       <div class="flex flex-col gap-1">
         <label class="text-xs font-medium text-muted">Mustahiq</label>
         <SearchSelect
-          :options="mustahiqOptions"
+          :options="mustahiqOptions.map((m) => ({ value: m.id, label: m.name }))"
           :model-value="mustahiqId"
           placeholder="Pilih mustahiq..."
-          option-label="name"
-          option-value="id"
           @update:model-value="mustahiqId = $event"
         />
       </div>

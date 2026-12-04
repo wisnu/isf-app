@@ -22,7 +22,7 @@ const emit = defineEmits<{
         Transaksi #{{ transactionId }} akan dihapus. Jika sudah terotorisasi, akan masuk
         antrean approval supervisor. Lanjutkan?
       </p>
-      <Alert v-if="message" variant="error" :message="message" class="mb-3" />
+      <Alert v-if="message" variant="destructive" :message="message" class="mb-3" />
       <div class="flex justify-end gap-3">
         <Button variant="outline" :disabled="deleting" @click="emit('cancel')">
           Batal

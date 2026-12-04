@@ -258,7 +258,12 @@ Scope: `apps_zakat/api-python/app/modules/finance/monitoring/authorization/`, `.
       tanpa default) → create user & simpan limit baru gagal (500). Wakaf memakai
       `nextval('enterprise.seq_limittransaksi')`. Juga zakat `isf_auth.users` di-update `WHERE id=$user_id`
       (seed ADMIN/FINANCE.A/FINANCE.B punya id `usr_…` → reset password FK violation 500, update display_name/status no-op).
-- [ ] Sisa 227 error vue-tsc zakat (mis. tipe `useToast().add`, variant Button/Alert).
+- [x] Sisa 227 error vue-tsc zakat → **6** (semuanya di `amil-income/amil-expense` ListView, dikerjakan
+      branch lain). Akar: `useToast().add` kompat PrimeVue, `SearchSelect` generic `string | number`,
+      variant Button/Alert valid (+ Alert `warning`/`message`), `api.get(path, params)`, `DateField` terima null,
+      menu generalaffair ke bentuk `NavGroup`. Sekalian bug runtime nyata (toast.add TypeError, picker uang muka/LPJ,
+      pagination `page.value` di template, `auth.roles`, `api.blob`) — lihat laporan `vue-tsc-zakat.md`.
+      (branch `fix/vue-tsc-zakat`)
 
 ## Tindak lanjut putaran 7
 

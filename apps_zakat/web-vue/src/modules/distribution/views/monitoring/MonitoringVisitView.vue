@@ -510,7 +510,7 @@ function onMustahiqChange(mustahiqId: number | null) {
             />
           </div>
           <Button
-            v-if="auth.roles?.includes('DIST')"
+            v-if="auth.user?.roles?.includes('DIST')"
             size="sm"
             @click="openAdd"
           >
@@ -580,7 +580,7 @@ function onMustahiqChange(mustahiqId: number | null) {
                       <Eye class="w-3.5 h-3.5 text-muted-foreground" />
                     </button>
                     <button
-                      v-if="auth.roles?.includes('DIST')"
+                      v-if="auth.user?.roles?.includes('DIST')"
                       class="p-1 rounded hover:bg-muted transition-colors"
                       title="Ubah"
                       @click="openEdit(row)"
@@ -617,7 +617,7 @@ function onMustahiqChange(mustahiqId: number | null) {
         <!-- Tab View -->
         <TabView>
           <!-- Tab 1: Data Utama -->
-          <TabPanel header="Data Utama" headerClass="text-xs sm:text-sm">
+          <TabPanel :value="0" header="Data Utama" headerClass="text-xs sm:text-sm">
             <div class="space-y-4 pr-4">
               <!-- Mustahiq -->
               <div class="flex flex-col gap-1">
@@ -625,11 +625,12 @@ function onMustahiqChange(mustahiqId: number | null) {
                 <SearchSelect
                   v-model="form.mustahiq_id"
                   :options="mustahiqOptions.map((m) => ({
-                    value: String(m.mustahiq_id),
+                    value: m.mustahiq_id,
                     label: m.mustahiq_name,
                   }))"
                   :disabled="formMode === 'view' || loadingMustahiq"
                   placeholder="Pilih atau ketik nama mustahiq..."
+                  remote
                   @search="loadMustahiq"
                   @update:model-value="onMustahiqChange"
                 />
@@ -641,11 +642,12 @@ function onMustahiqChange(mustahiqId: number | null) {
                 <SearchSelect
                   v-model="form.mustahiq_product_id"
                   :options="programOptions.map((p) => ({
-                    value: String(p.mustahiq_product_id),
+                    value: p.mustahiq_product_id,
                     label: `${p.mustahiq_product_name || '–'} - ${p.program_name || '–'}`,
                   }))"
                   :disabled="formMode === 'view' || !form.mustahiq_id || loadingPrograms"
                   placeholder="Pilih atau ketik nama program..."
+                  remote
                   @search="loadPrograms"
                 />
               </div>
@@ -689,7 +691,7 @@ function onMustahiqChange(mustahiqId: number | null) {
           </TabPanel>
 
           <!-- Tab 2: Pihak Yang Bertemu -->
-          <TabPanel header="Pihak Yang Bertemu" headerClass="text-xs sm:text-sm">
+          <TabPanel :value="1" header="Pihak Yang Bertemu" headerClass="text-xs sm:text-sm">
             <div class="space-y-6 pr-4">
               <!-- Pihak BPZIS -->
               <div>
@@ -824,7 +826,7 @@ function onMustahiqChange(mustahiqId: number | null) {
           </TabPanel>
 
           <!-- Tab 3: Tujuan Kunjungan -->
-          <TabPanel header="Tujuan Kunjungan" headerClass="text-xs sm:text-sm">
+          <TabPanel :value="2" header="Tujuan Kunjungan" headerClass="text-xs sm:text-sm">
             <div class="space-y-3 pr-4">
               <div class="flex items-center justify-between">
                 <h3 class="text-sm font-semibold text-foreground">Tujuan Kunjungan <span class="text-red-500">*</span></h3>
@@ -862,7 +864,7 @@ function onMustahiqChange(mustahiqId: number | null) {
           </TabPanel>
 
           <!-- Tab 4: Hasil Kunjungan -->
-          <TabPanel header="Hasil Kunjungan" headerClass="text-xs sm:text-sm">
+          <TabPanel :value="3" header="Hasil Kunjungan" headerClass="text-xs sm:text-sm">
             <div class="space-y-3 pr-4">
               <div class="flex items-center justify-between">
                 <h3 class="text-sm font-semibold text-foreground">Hasil Kunjungan <span class="text-red-500">*</span></h3>
@@ -900,7 +902,7 @@ function onMustahiqChange(mustahiqId: number | null) {
           </TabPanel>
 
           <!-- Tab 5: Tindak Lanjut -->
-          <TabPanel header="Tindak Lanjut" headerClass="text-xs sm:text-sm">
+          <TabPanel :value="4" header="Tindak Lanjut" headerClass="text-xs sm:text-sm">
             <div class="space-y-3 pr-4">
               <div class="flex items-center justify-between">
                 <h3 class="text-sm font-semibold text-foreground">Tindak Lanjut <span class="text-red-500">*</span></h3>

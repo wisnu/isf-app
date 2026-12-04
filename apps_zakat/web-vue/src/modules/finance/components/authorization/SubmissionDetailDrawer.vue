@@ -99,7 +99,7 @@ const FUND_ENTITY: Record<number, string> = {
 }
 
 const idr = new Intl.NumberFormat('id-ID', { minimumFractionDigits: 0 })
-const fmtRp = (n: number | string | undefined) => 'Rp ' + idr.format(Number(n) || 0)
+const fmtRp = (n: number | string | null | undefined) => 'Rp ' + idr.format(Number(n) || 0)
 const v = (val: unknown, fallback = '—') =>
   val === null || val === undefined || val === '' ? fallback : String(val)
 
@@ -373,7 +373,7 @@ const hasDesc   = computed(() => items.value.some(i => i.description))
                         <p v-if="item.account_no" class="text-zinc-400">{{ item.account_no }}</p>
                       </td>
                       <td v-if="submission.entity_type === 'penghimpunan'" class="px-3 py-2 text-zinc-500">
-                        {{ FUND_ENTITY[item.fund_entity] ?? item.fund_entity ?? '—' }}
+                        {{ item.fund_entity != null ? (FUND_ENTITY[Number(item.fund_entity)] ?? item.fund_entity) : '—' }}
                       </td>
                       <td v-if="hasAshnaf" class="px-3 py-2 text-zinc-500">
                         {{ item.ashnaf ? (ASHNAF[item.ashnaf] ?? item.ashnaf) : '—' }}

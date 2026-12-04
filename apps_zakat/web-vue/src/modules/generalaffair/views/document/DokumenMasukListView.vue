@@ -204,7 +204,7 @@ function openDeleteConfirm(row: DokumenMasukRow) {
           :page-size="pageSize"
           @prev="page > 1 && (page--, loadData())"
           @next="page < totalPages && (page++, loadData())"
-          @update:page-size="(s) => { pageSize.value = s; page.value = 1; loadData() }"
+          @update:page-size="(s) => { pageSize = s; page = 1; loadData() }"
         />
       </div>
 

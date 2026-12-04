@@ -70,15 +70,8 @@ function resetUpload() {
 
 async function downloadTemplate() {
   try {
-    const blob = await api.blob('/api/finance/upload/collection/hc-zis/template')
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = 'template-upload-zis-rutin.xlsx'
-    document.body.appendChild(a)
-    a.click()
-    document.body.removeChild(a)
-    setTimeout(() => URL.revokeObjectURL(url), 100)
+    // api.blob tidak ada (TypeError); downloadBlob memakai Content-Disposition + fallback nama
+    await api.downloadBlob('/api/finance/upload/collection/hc-zis/template', 'template-upload-zis-rutin.xlsx')
   } catch (e) {
     errorMsg.value = e instanceof Error ? e.message : String(e)
   }
@@ -179,7 +172,7 @@ async function submitUntukOtorisasi() {
         </div>
       </div>
 
-      <Alert v-if="errorMsg" variant="error" :message="errorMsg" />
+      <Alert v-if="errorMsg" variant="destructive" :message="errorMsg" />
 
       <!-- Preview section -->
       <template v-if="phase === 'preview' && parseResult">

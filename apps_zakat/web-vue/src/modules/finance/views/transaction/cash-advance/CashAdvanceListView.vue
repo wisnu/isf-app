@@ -9,6 +9,7 @@ import PageHeader from '@/shared/components/PageHeader.vue'
 import DateField from '@/shared/components/DateField.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
 import SearchSelect from '@/shared/components/SearchSelect.vue'
+import { findSelected, toSelectOptions } from '@/shared/utils/select-options'
 import StatusBadge from '@/modules/finance/components/authorization/StatusBadge.vue'
 import AppTable from '@/shared/components/AppTable.vue'
 import { api } from '@/shared/api/client'
@@ -150,13 +151,12 @@ onMounted(load)
       <div class="flex-1 min-w-[200px]">
         <label class="mb-1 block text-xs font-medium text-zinc-500">Karyawan</label>
         <SearchSelect
-          :model-value="selectedEmployee"
-          :options="employeeOptions"
+          :model-value="selectedEmployee?.employee_id ?? null"
+          :options="toSelectOptions(employeeOptions, selectedEmployee, (e) => e.employee_id, (e) => e.employee_name)"
           :loading="false"
           placeholder="Ketik nama atau nomor karyawan..."
-          option-label="employee_name"
-          option-value="employee_id"
-          @update:model-value="(v) => (selectedEmployee = v)"
+          @update:model-value="(v) => (selectedEmployee = findSelected(employeeOptions, selectedEmployee, v, (e) => e.employee_id))"
+          remote
           @search="searchEmployees"
         />
       </div>
