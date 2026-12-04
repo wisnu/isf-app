@@ -39,12 +39,12 @@ Pembanding: `apps_zakat/web-vue/src/modules/fundraising/` + api-python/bff `modu
 
 | Grup | Analisis | Kompleksitas | Workflow | Specs disetujui | Build | Merge dev |
 |---|---|---|---|---|---|---|
-| 1 (007) | SELESAI | Rendah | CRUD | — | — | — |
-| 2 (008) | SELESAI | Sedang | CRUD + Approval | — | — | — |
-| 3 (009) | SELESAI | Sedang | Approval (target) + 8 Report | — | — | — |
-| 3b (010) | SELESAI | Rendah–Sedang | CRUD + Report + aksi massal | — | — | — |
-| 4 (011) | SELESAI | Sedang | Approval (ADR draft) | — | — | — |
-| 5 (012) | SELESAI | Tinggi (penuh) / Sedang (Opsi A) | Custom | — | — | — |
+| 1 (007) | SELESAI | Rendah | CRUD | K5 | berjalan (`t3r`) | — |
+| 2 (008) | SELESAI | Sedang | CRUD + Approval | K3 | gelombang 2 | — |
+| 3 (009) | SELESAI | Sedang | Approval (target) + 8 Report | K3 | gelombang 3 | — |
+| 3b (010) | SELESAI | Rendah–Sedang | CRUD + Report + aksi massal | K5 | berjalan (`t3t`) | — |
+| 4 (011) | SELESAI | Sedang | Approval (ADR draft) | K2 | berjalan (`t3s`) | — |
+| 5 (012) | SELESAI | Tinggi (penuh) / Sedang (Opsi A) | Custom | K4 Opsi A | SELESAI | ✅ `ae39ca1` |
 
 ## Temuan lintas grup
 
@@ -74,3 +74,11 @@ Disesuaikan dengan ketergantungan teknis (marketer & target memakai pola otorisa
 - **Gelombang 1 (paralel):** grup 1 (007), grup 4 (011, termasuk gate approve per-entity), grup 3b (010), grup 5 Opsi A (012)
 - **Gelombang 2:** grup 2 (008) di atas pola otorisasi fund dari grup 4
 - **Gelombang 3:** grup 3 (009) target + 8 laporan
+
+## Apply yang menunggu persetujuan user
+
+| Urut | File | Target DB | Dari grup |
+|---|---|---|---|
+| 1 | `infra/db/migrations/seed/menu-fundraising-notification.sql` | `isf_auth_zakat` | 012 |
+
+Catatan verifikasi: `docker exec isf-zakat-api-python pytest` gagal ±110 test (401 dari env auth internal container live — tidak terkait fitur). Verifikasi merge memakai `docker run --rm -v <tree>/apps_zakat/api-python:/app isf-zakat-api-python:dev python -m pytest`.
