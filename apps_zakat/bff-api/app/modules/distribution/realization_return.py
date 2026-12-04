@@ -6,6 +6,8 @@ from fastapi.responses import JSONResponse
 from app.services.auth import current_user_id_or_401, require_menu
 from app.services.session_ctx import session_json
 from app.services.proxy import get_api_python, post_api_python
+from app.services.session_ctx import branch_scope
+from app.modules.distribution.scope import scoped_path
 
 router = APIRouter(
     prefix='/api/distribution/realization-return',
@@ -64,7 +66,7 @@ async def get_realization_details(
     _, err_resp = await current_user_id_or_401(request)
     if err_resp:
         return err_resp
-    downstream = await get_api_python(f'/api/distribution/realization-return/realization/{realization_id}/details')
+    downstream = await get_api_python(f'/api/distribution/realization-return/realization/{realization_id}/details', params=branch_scope(request))
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -104,7 +106,7 @@ async def get_realization_return(
     _, err_resp = await current_user_id_or_401(request)
     if err_resp:
         return err_resp
-    downstream = await get_api_python(f'/api/distribution/realization-return/{return_id}')
+    downstream = await get_api_python(f'/api/distribution/realization-return/{return_id}', params=branch_scope(request))
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -132,7 +134,7 @@ async def update_realization_return(
         return err_resp
     body = await session_json(request)
     downstream = await post_api_python(
-        f'/api/distribution/realization-return/{return_id}',
+        scoped_path(request, f'/api/distribution/realization-return/{return_id}'),
         json_body=body,
         method='PUT',
     )
@@ -149,7 +151,7 @@ async def delete_realization_return(
     if err_resp:
         return err_resp
     downstream = await post_api_python(
-        f'/api/distribution/realization-return/{return_id}',
+        scoped_path(request, f'/api/distribution/realization-return/{return_id}'),
         json_body={},
         method='DELETE',
     )

@@ -6,6 +6,8 @@ from fastapi.responses import JSONResponse
 from app.services.auth import current_user_id_or_401, require_menu
 from app.services.session_ctx import session_json
 from app.services.proxy import get_api_python, post_api_python, get_report_api, stream_report_api
+from app.services.session_ctx import branch_scope
+from app.modules.distribution.scope import scoped_path
 from app.shared.response import err
 
 router = APIRouter(prefix="/api/generalaffair", tags=["generalaffair"])
@@ -53,7 +55,7 @@ async def list_document_types(
     if err_resp:
         return err_resp
     params = {"page": page, "page_size": page_size}
-    downstream = await get_api_python("/generalaffair/document-types", params=params)
+    downstream = await get_api_python("/api/generalaffair/document-types", params=params)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -66,7 +68,7 @@ async def create_document_type(
     if err_resp:
         return err_resp
     body = await session_json(request)
-    downstream = await post_api_python("/generalaffair/document-types", json_body=body)
+    downstream = await post_api_python("/api/generalaffair/document-types", json_body=body)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -81,7 +83,7 @@ async def update_document_type(
         return err_resp
     body = await session_json(request)
     downstream = await post_api_python(
-        f"/generalaffair/document-types/{type_id}",
+        f"/api/generalaffair/document-types/{type_id}",
         json_body=body,
         method="PUT",
     )
@@ -98,7 +100,7 @@ async def delete_document_type(
     if err_resp:
         return err_resp
     downstream = await post_api_python(
-        f"/generalaffair/document-types/{type_id}",
+        f"/api/generalaffair/document-types/{type_id}",
         json_body={},
         method="DELETE",
     )
@@ -113,7 +115,7 @@ async def list_work_units(request: Request):
     _, err_resp = await current_user_id_or_401(request)
     if err_resp:
         return err_resp
-    downstream = await get_api_python("/generalaffair/document/work-units")
+    downstream = await get_api_python("/api/generalaffair/document/work-units")
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -147,7 +149,7 @@ async def list_incoming_documents(
         params["date_from"] = date_from
     if date_to:
         params["date_to"] = date_to
-    downstream = await get_api_python("/generalaffair/document/incoming", params=params)
+    downstream = await get_api_python("/api/generalaffair/document/incoming", params=params)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -160,7 +162,7 @@ async def get_incoming_document(
     _, err_resp = await current_user_id_or_401(request)
     if err_resp:
         return err_resp
-    downstream = await get_api_python(f"/generalaffair/document/incoming/{doc_id}")
+    downstream = await get_api_python(f"/api/generalaffair/document/incoming/{doc_id}", params=branch_scope(request))
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -178,7 +180,7 @@ async def create_incoming_document(
     body = await session_json(request)
     body["user_input"] = user_id
     body["branch_code"] = branch_code
-    downstream = await post_api_python("/generalaffair/document/incoming", json_body=body)
+    downstream = await post_api_python("/api/generalaffair/document/incoming", json_body=body)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -194,7 +196,7 @@ async def update_incoming_document(
     body = await session_json(request)
     body["user_input"] = user_id
     downstream = await post_api_python(
-        f"/generalaffair/document/incoming/{doc_id}",
+        scoped_path(request, f"/api/generalaffair/document/incoming/{doc_id}"),
         json_body=body,
         method="PUT",
     )
@@ -231,7 +233,7 @@ async def list_outgoing_documents(
         params["date_from"] = date_from
     if date_to:
         params["date_to"] = date_to
-    downstream = await get_api_python("/generalaffair/document/outgoing", params=params)
+    downstream = await get_api_python("/api/generalaffair/document/outgoing", params=params)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -244,7 +246,7 @@ async def get_outgoing_document(
     _, err_resp = await current_user_id_or_401(request)
     if err_resp:
         return err_resp
-    downstream = await get_api_python(f"/generalaffair/document/outgoing/{doc_id}")
+    downstream = await get_api_python(f"/api/generalaffair/document/outgoing/{doc_id}", params=branch_scope(request))
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -262,7 +264,7 @@ async def create_outgoing_document(
     body = await session_json(request)
     body["user_input"] = user_id
     body["branch_code"] = branch_code
-    downstream = await post_api_python("/generalaffair/document/outgoing", json_body=body)
+    downstream = await post_api_python("/api/generalaffair/document/outgoing", json_body=body)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -278,7 +280,7 @@ async def update_outgoing_document(
     body = await session_json(request)
     body["user_input"] = user_id
     downstream = await post_api_python(
-        f"/generalaffair/document/outgoing/{doc_id}",
+        scoped_path(request, f"/api/generalaffair/document/outgoing/{doc_id}"),
         json_body=body,
         method="PUT",
     )

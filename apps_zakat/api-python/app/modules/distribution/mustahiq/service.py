@@ -359,8 +359,9 @@ async def create_corporate(body: CreateUpdateCorporateBody) -> int:
                 """
                 INSERT INTO program.customer
                     (customerid, customername, addressstreet, addresskelurahan, addresskecamatan,
-                     idpropinsi, addresspostalcode, phonenumber, customertype, customerstatus)
-                VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'CC', 'A')
+                     idpropinsi, addresspostalcode, phonenumber, customertype, customerstatus,
+                     branchcode)
+                VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'CC', 'A', $9)
                 """,
                 customer_id,
                 body.name,
@@ -370,6 +371,7 @@ async def create_corporate(body: CreateUpdateCorporateBody) -> int:
                 body.province_id,
                 body.postal_code or '',
                 body.phone_number or '',
+                body.branch_code,
             )
             await conn.execute(
                 """
@@ -423,8 +425,9 @@ async def create_personal(body: CreateUpdatePersonalBody) -> int:
                 """
                 INSERT INTO program.customer
                     (customerid, customername, addressstreet, addresskelurahan, addresskecamatan,
-                     idpropinsi, addresspostalcode, phonenumber, customertype, customerstatus)
-                VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'CP', 'A')
+                     idpropinsi, addresspostalcode, phonenumber, customertype, customerstatus,
+                     branchcode)
+                VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'CP', 'A', $9)
                 """,
                 customer_id,
                 body.name,
@@ -434,6 +437,7 @@ async def create_personal(body: CreateUpdatePersonalBody) -> int:
                 body.province_id,
                 body.postal_code or '',
                 body.phone_number or '',
+                body.branch_code,
             )
             await conn.execute(
                 """

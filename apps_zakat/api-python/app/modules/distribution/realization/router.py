@@ -18,6 +18,13 @@ from app.modules.distribution.realization.service import (
 )
 from app.shared.db import ping
 from app.shared.response import err, ok
+from app.modules.distribution.scope_guard import (
+    REALIZATION,
+    REALIZATION_MEMO,
+    in_scope,
+    not_found,
+)
+from app.shared.scope import ScopeBranch
 
 regular_router = APIRouter(
     prefix='/distribution/realization/regular',
@@ -43,9 +50,11 @@ def _make_routes(router: APIRouter, realization_type: str) -> None:
         return ok({'data': [item.model_dump() for item in data]})
 
     @router.get('/lookup/memo-detail/{memo_id}')
-    async def _lookup_memo_detail(memo_id: int):
+    async def _lookup_memo_detail(memo_id: int, scope_branch: ScopeBranch = None):
         if not await ping():
             return JSONResponse(status_code=503, content=err('DB_UNAVAILABLE', 'Database not ready'))
+        if not await in_scope(REALIZATION_MEMO, memo_id, scope_branch):
+            return not_found('Memo realisasi tidak ditemukan')
         data = await lookup_memo_detail(memo_id)
         return ok({'data': [item.model_dump() for item in data]})
 
@@ -70,9 +79,11 @@ def _make_routes(router: APIRouter, realization_type: str) -> None:
         return ok(result.model_dump())
 
     @router.get('/{realization_id}')
-    async def _get(realization_id: int):
+    async def _get(realization_id: int, scope_branch: ScopeBranch = None):
         if not await ping():
             return JSONResponse(status_code=503, content=err('DB_UNAVAILABLE', 'Database not ready'))
+        if not await in_scope(REALIZATION, realization_id, scope_branch):
+            return not_found('Realisasi tidak ditemukan')
         detail = await get_realization(realization_id, realization_type)
         if detail is None:
             raise HTTPException(status_code=404, detail='Realisasi tidak ditemukan')
@@ -91,9 +102,11 @@ def _make_routes(router: APIRouter, realization_type: str) -> None:
             return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', str(e)))
 
     @router.put('/{realization_id}')
-    async def _update(realization_id: int, body: UpdateRealizationBody):
+    async def _update(realization_id: int, body: UpdateRealizationBody, scope_branch: ScopeBranch = None):
         if not await ping():
             return JSONResponse(status_code=503, content=err('DB_UNAVAILABLE', 'Database not ready'))
+        if not await in_scope(REALIZATION, realization_id, scope_branch):
+            return not_found('Realisasi tidak ditemukan')
         try:
             await update_realization(realization_id=realization_id, realization_type=realization_type, body=body)
             return ok({'realization_id': realization_id})
@@ -103,9 +116,11 @@ def _make_routes(router: APIRouter, realization_type: str) -> None:
             return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', str(e)))
 
     @router.delete('/{realization_id}')
-    async def _delete(realization_id: int):
+    async def _delete(realization_id: int, scope_branch: ScopeBranch = None):
         if not await ping():
             return JSONResponse(status_code=503, content=err('DB_UNAVAILABLE', 'Database not ready'))
+        if not await in_scope(REALIZATION, realization_id, scope_branch):
+            return not_found('Realisasi tidak ditemukan')
         try:
             await delete_realization(realization_id=realization_id, realization_type=realization_type)
             return ok({'realization_id': realization_id})

@@ -75,6 +75,14 @@ Scope: `apps_zakat/bff-api/` + `apps_zakat/api-python/` (urut: api-python dulu, 
 - [ ] Hapus salinan `_resolve_branch` / `_session` yang tidak dipakai lagi.
       *Selesai bila*: test E2E user single-branch (`RAIS`, branch 001) mengakses ID milik cabang lain →
       404 di semua modul; `testing/e2e-branch-scoping.sh` dibuat.
+- Per domain (agent paralel):
+  - [x] **distribution + fundraising + generalaffair** — inventaris
+        [`scoping-inventory-distribution.md`](scoping-inventory-distribution.md): 57 route BFF / 50 endpoint
+        api-python di-scope (guard `app/modules/distribution/scope_guard.py`, 404 untuk cabang lain);
+        14 route master nasional (parameter distribusi, jenis dokumen) sengaja tidak di-scope.
+        Create mustahiq/mitra kini menyimpan `branchcode`. Test: `tests/test_branch_scoping_distribution.py`
+        (api-python & BFF), E2E `testing/e2e-branch-scoping-distribution.sh`. Branch `fix/fase2-other`.
+        Terbuka: list mustahiq/donatur/mitra/monitoring belum difilter branch (lihat inventaris).
 
 ## Fase 3 — Otorisasi lanjutan (api-python) · S3, S14, S15
 
@@ -126,7 +134,8 @@ Scope: `apps_zakat/api-python/app/modules/finance/monitoring/authorization/`, `.
 
 - [ ] Transaksi DB untuk tulis multi-tabel: `budget/service.py`, `distribution/realization/service.py`,
       `realization_memo`, `petty_cash`, `bank`, `parameter`, `appadmin/branch`.
-- [ ] Perbaiki path tanpa `/api` di `bff-api/.../distribution/mustahiq.py` (update/delete/status).
+- [x] Perbaiki path tanpa `/api` di `bff-api/.../distribution/mustahiq.py` (update/delete/status)
+      — juga seluruh `generalaffair/document.py` (branch `fix/fase2-other`).
 - [ ] Wakaf: port modul appadmin branch/user/role ke api-python wakaf.
 - [ ] FE: helper tanggal lokal (ganti 55 `toISOString().slice`), page size 25 + opsi 25 di `TablePagination`,
       link rusak `UploadCollectionView.vue:281`, route berbahasa Indonesia.

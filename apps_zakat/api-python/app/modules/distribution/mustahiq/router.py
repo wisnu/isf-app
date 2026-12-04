@@ -24,6 +24,12 @@ from app.modules.distribution.mustahiq.service import (
 )
 from app.shared.db import ping
 from app.shared.response import err, ok
+from app.modules.distribution.scope_guard import (
+    MUSTAHIQ,
+    in_scope,
+    not_found,
+)
+from app.shared.scope import ScopeBranch
 
 router = APIRouter(prefix='/distribution/mustahiq', tags=['mustahiq'])
 
@@ -61,9 +67,11 @@ async def list_corporate_endpoint(
 
 
 @router.get('/corporate/{mustahiq_id}')
-async def get_corporate_endpoint(mustahiq_id: int):
+async def get_corporate_endpoint(mustahiq_id: int, scope_branch: ScopeBranch = None):
     if not await ping():
         return JSONResponse(status_code=503, content=err('DB_UNAVAILABLE', 'Database not ready'))
+    if not await in_scope(MUSTAHIQ, mustahiq_id, scope_branch):
+        return not_found('Mustahiq Lembaga tidak ditemukan')
     detail = await get_corporate(mustahiq_id)
     if detail is None:
         raise HTTPException(status_code=404, detail='Mustahiq Lembaga tidak ditemukan')
@@ -84,9 +92,11 @@ async def create_corporate_endpoint(body: CreateUpdateCorporateBody):
 
 
 @router.put('/corporate/{mustahiq_id}')
-async def update_corporate_endpoint(mustahiq_id: int, body: CreateUpdateCorporateBody):
+async def update_corporate_endpoint(mustahiq_id: int, body: CreateUpdateCorporateBody, scope_branch: ScopeBranch = None):
     if not await ping():
         return JSONResponse(status_code=503, content=err('DB_UNAVAILABLE', 'Database not ready'))
+    if not await in_scope(MUSTAHIQ, mustahiq_id, scope_branch):
+        return not_found('Mustahiq Lembaga tidak ditemukan')
     try:
         await update_corporate(mustahiq_id, body)
         return ok({'mustahiq_id': mustahiq_id})
@@ -97,9 +107,11 @@ async def update_corporate_endpoint(mustahiq_id: int, body: CreateUpdateCorporat
 
 
 @router.delete('/corporate/{mustahiq_id}')
-async def delete_corporate_endpoint(mustahiq_id: int):
+async def delete_corporate_endpoint(mustahiq_id: int, scope_branch: ScopeBranch = None):
     if not await ping():
         return JSONResponse(status_code=503, content=err('DB_UNAVAILABLE', 'Database not ready'))
+    if not await in_scope(MUSTAHIQ, mustahiq_id, scope_branch):
+        return not_found('Mustahiq Lembaga tidak ditemukan')
     try:
         await delete_mustahiq(mustahiq_id, 'MC')
         return ok({'mustahiq_id': mustahiq_id})
@@ -110,9 +122,11 @@ async def delete_corporate_endpoint(mustahiq_id: int):
 
 
 @router.put('/corporate/{mustahiq_id}/status')
-async def toggle_corporate_status(mustahiq_id: int, body: ToggleStatusBody):
+async def toggle_corporate_status(mustahiq_id: int, body: ToggleStatusBody, scope_branch: ScopeBranch = None):
     if not await ping():
         return JSONResponse(status_code=503, content=err('DB_UNAVAILABLE', 'Database not ready'))
+    if not await in_scope(MUSTAHIQ, mustahiq_id, scope_branch):
+        return not_found('Mustahiq Lembaga tidak ditemukan')
     try:
         await toggle_status(mustahiq_id, 'MC', body.status)
         return ok({'mustahiq_id': mustahiq_id, 'status': body.status})
@@ -137,9 +151,11 @@ async def list_personal_endpoint(
 
 
 @router.get('/personal/{mustahiq_id}')
-async def get_personal_endpoint(mustahiq_id: int):
+async def get_personal_endpoint(mustahiq_id: int, scope_branch: ScopeBranch = None):
     if not await ping():
         return JSONResponse(status_code=503, content=err('DB_UNAVAILABLE', 'Database not ready'))
+    if not await in_scope(MUSTAHIQ, mustahiq_id, scope_branch):
+        return not_found('Mustahiq Individu tidak ditemukan')
     detail = await get_personal(mustahiq_id)
     if detail is None:
         raise HTTPException(status_code=404, detail='Mustahiq Individu tidak ditemukan')
@@ -160,9 +176,11 @@ async def create_personal_endpoint(body: CreateUpdatePersonalBody):
 
 
 @router.put('/personal/{mustahiq_id}')
-async def update_personal_endpoint(mustahiq_id: int, body: CreateUpdatePersonalBody):
+async def update_personal_endpoint(mustahiq_id: int, body: CreateUpdatePersonalBody, scope_branch: ScopeBranch = None):
     if not await ping():
         return JSONResponse(status_code=503, content=err('DB_UNAVAILABLE', 'Database not ready'))
+    if not await in_scope(MUSTAHIQ, mustahiq_id, scope_branch):
+        return not_found('Mustahiq Individu tidak ditemukan')
     try:
         await update_personal(mustahiq_id, body)
         return ok({'mustahiq_id': mustahiq_id})
@@ -173,9 +191,11 @@ async def update_personal_endpoint(mustahiq_id: int, body: CreateUpdatePersonalB
 
 
 @router.delete('/personal/{mustahiq_id}')
-async def delete_personal_endpoint(mustahiq_id: int):
+async def delete_personal_endpoint(mustahiq_id: int, scope_branch: ScopeBranch = None):
     if not await ping():
         return JSONResponse(status_code=503, content=err('DB_UNAVAILABLE', 'Database not ready'))
+    if not await in_scope(MUSTAHIQ, mustahiq_id, scope_branch):
+        return not_found('Mustahiq Individu tidak ditemukan')
     try:
         await delete_mustahiq(mustahiq_id, 'MP')
         return ok({'mustahiq_id': mustahiq_id})
@@ -186,9 +206,11 @@ async def delete_personal_endpoint(mustahiq_id: int):
 
 
 @router.put('/personal/{mustahiq_id}/status')
-async def toggle_personal_status(mustahiq_id: int, body: ToggleStatusBody):
+async def toggle_personal_status(mustahiq_id: int, body: ToggleStatusBody, scope_branch: ScopeBranch = None):
     if not await ping():
         return JSONResponse(status_code=503, content=err('DB_UNAVAILABLE', 'Database not ready'))
+    if not await in_scope(MUSTAHIQ, mustahiq_id, scope_branch):
+        return not_found('Mustahiq Individu tidak ditemukan')
     try:
         await toggle_status(mustahiq_id, 'MP', body.status)
         return ok({'mustahiq_id': mustahiq_id, 'status': body.status})

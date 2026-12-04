@@ -98,6 +98,8 @@ class CreateUpdateCorporateBody(BaseModel):
     cp_phone_number: str | None = None
     cp_mobile_number: str | None = None
     bank_accounts: list[BankAccountItem] = []
+    # Cabang pemilik — diisi BFF dari session saat create; diabaikan saat update.
+    branch_code: str | None = None
 
 
 class CreateUpdatePersonalBody(BaseModel):
@@ -122,6 +124,8 @@ class CreateUpdatePersonalBody(BaseModel):
     marital: str | None = None
     work_sector: str | None = None
     bank_accounts: list[BankAccountItem] = []
+    # Cabang pemilik — diisi BFF dari session saat create; diabaikan saat update.
+    branch_code: str | None = None
 
 
 class ToggleStatusBody(BaseModel):

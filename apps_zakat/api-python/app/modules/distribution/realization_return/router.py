@@ -19,6 +19,13 @@ from app.modules.distribution.realization_return.service import (
 )
 from app.shared.db import ping
 from app.shared.response import err, ok
+from app.modules.distribution.scope_guard import (
+    REALIZATION,
+    REALIZATION_RETURN,
+    in_scope,
+    not_found,
+)
+from app.shared.scope import ScopeBranch
 
 router = APIRouter(
     prefix='/distribution/realization-return',
@@ -66,9 +73,11 @@ async def _lookup_realizations(
 
 
 @router.get('/realization/{realization_id}/details')
-async def _lookup_realization_details(realization_id: int):
+async def _lookup_realization_details(realization_id: int, scope_branch: ScopeBranch = None):
     if not await ping():
         return JSONResponse(status_code=503, content=err('DB_UNAVAILABLE', 'Database not ready'))
+    if not await in_scope(REALIZATION, realization_id, scope_branch):
+        return not_found('Realisasi tidak ditemukan')
     try:
         data = await lookup_realization_details(realization_id)
         return ok({'rows': [item.model_dump() for item in data]})
@@ -102,9 +111,11 @@ async def _list(
 
 
 @router.get('/{return_id}')
-async def _get(return_id: int):
+async def _get(return_id: int, scope_branch: ScopeBranch = None):
     if not await ping():
         return JSONResponse(status_code=503, content=err('DB_UNAVAILABLE', 'Database not ready'))
+    if not await in_scope(REALIZATION_RETURN, return_id, scope_branch):
+        return not_found('Pengembalian realisasi tidak ditemukan')
     detail = await get_return(return_id)
     if detail is None:
         raise HTTPException(status_code=404, detail='Pengembalian realisasi tidak ditemukan')
@@ -125,9 +136,11 @@ async def _create(body: CreateRealizationReturnBody):
 
 
 @router.put('/{return_id}')
-async def _update(return_id: int, body: UpdateRealizationReturnBody):
+async def _update(return_id: int, body: UpdateRealizationReturnBody, scope_branch: ScopeBranch = None):
     if not await ping():
         return JSONResponse(status_code=503, content=err('DB_UNAVAILABLE', 'Database not ready'))
+    if not await in_scope(REALIZATION_RETURN, return_id, scope_branch):
+        return not_found('Pengembalian realisasi tidak ditemukan')
     try:
         await update_return(return_id=return_id, body=body)
         return ok({'return_id': return_id})
@@ -138,9 +151,11 @@ async def _update(return_id: int, body: UpdateRealizationReturnBody):
 
 
 @router.delete('/{return_id}')
-async def _delete(return_id: int):
+async def _delete(return_id: int, scope_branch: ScopeBranch = None):
     if not await ping():
         return JSONResponse(status_code=503, content=err('DB_UNAVAILABLE', 'Database not ready'))
+    if not await in_scope(REALIZATION_RETURN, return_id, scope_branch):
+        return not_found('Pengembalian realisasi tidak ditemukan')
     try:
         await delete_return(return_id=return_id)
         return ok({'message': 'Pengembalian realisasi berhasil dihapus'})

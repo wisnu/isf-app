@@ -13,6 +13,13 @@ from app.modules.fundraising.donation_confirm_service import (
 )
 from app.shared.db import ping
 from app.shared.response import err, ok
+from app.modules.distribution.scope_guard import (
+    TRANSACTION,
+    TRANSACTION_ITEM,
+    in_scope,
+    not_found,
+)
+from app.shared.scope import ScopeBranch
 
 router = APIRouter(prefix="/fundraising/donation-confirm", tags=["fundraising-donation-confirm"])
 
@@ -68,9 +75,12 @@ async def delete_donation_transaction(
     user_branch_code: str | None = Query(default=None),
     user_branch_access: str = Query(default="single"),
     user_roles: str | None = Query(default=None),
+    scope_branch: ScopeBranch = None,
 ):
     if not await ping():
         return JSONResponse(status_code=503, content=err("DB_UNAVAILABLE", "Database not ready"))
+    if not await in_scope(TRANSACTION, transaction_id, scope_branch):
+        return not_found('Transaksi tidak ditemukan')
 
     roles = [r.strip() for r in user_roles.split(",")] if user_roles else []
 
@@ -94,9 +104,12 @@ async def delete_donation_transaction(
 async def update_donation_donor(
     transaction_item_id: int,
     body: UpdateDonorBody,
+    scope_branch: ScopeBranch = None,
 ):
     if not await ping():
         return JSONResponse(status_code=503, content=err("DB_UNAVAILABLE", "Database not ready"))
+    if not await in_scope(TRANSACTION_ITEM, transaction_item_id, scope_branch):
+        return not_found('Item transaksi tidak ditemukan')
 
     try:
         await update_donor(
@@ -114,9 +127,11 @@ async def update_donation_donor(
 # ── Post Journal (Placeholder) ────────────────────────────────────────────────
 
 @router.post("/{transaction_id}/post-journal")
-async def post_donation_journal(transaction_id: int):
+async def post_donation_journal(transaction_id: int, scope_branch: ScopeBranch = None):
     if not await ping():
         return JSONResponse(status_code=503, content=err("DB_UNAVAILABLE", "Database not ready"))
+    if not await in_scope(TRANSACTION, transaction_id, scope_branch):
+        return not_found('Transaksi tidak ditemukan')
 
     try:
         await post_journal(transaction_id)
@@ -133,9 +148,11 @@ async def post_donation_journal(transaction_id: int):
 # ── Receipt (Placeholder) ─────────────────────────────────────────────────────
 
 @router.get("/{transaction_id}/receipt")
-async def get_donation_receipt(transaction_id: int):
+async def get_donation_receipt(transaction_id: int, scope_branch: ScopeBranch = None):
     if not await ping():
         return JSONResponse(status_code=503, content=err("DB_UNAVAILABLE", "Database not ready"))
+    if not await in_scope(TRANSACTION, transaction_id, scope_branch):
+        return not_found('Transaksi tidak ditemukan')
 
     try:
         receipt = await get_receipt(transaction_id)

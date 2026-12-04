@@ -6,6 +6,8 @@ from fastapi.responses import JSONResponse
 from app.services.auth import current_user_id_or_401, require_menu
 from app.services.session_ctx import session_json
 from app.services.proxy import get_api_python, post_api_python
+from app.services.session_ctx import branch_scope
+from app.modules.distribution.scope import scoped_path
 
 # ── Corporate ─────────────────────────────────────────────────────────────────
 
@@ -43,7 +45,7 @@ async def get_corporate(
     _, err_resp = await current_user_id_or_401(request)
     if err_resp:
         return err_resp
-    downstream = await get_api_python(f"/api/distribution/mustahiq/corporate/{mustahiq_id}")
+    downstream = await get_api_python(f"/api/distribution/mustahiq/corporate/{mustahiq_id}", params=branch_scope(request))
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -55,7 +57,7 @@ async def create_corporate(
     _, err_resp = await current_user_id_or_401(request)
     if err_resp:
         return err_resp
-    body = await session_json(request)
+    body = await session_json(request, force_branch=True)
     downstream = await post_api_python("/api/distribution/mustahiq/corporate", json_body=body)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
@@ -71,7 +73,7 @@ async def update_corporate(
         return err_resp
     body = await session_json(request)
     downstream = await post_api_python(
-        f"/distribution/mustahiq/corporate/{mustahiq_id}",
+        scoped_path(request, f"/api/distribution/mustahiq/corporate/{mustahiq_id}"),
         json_body=body,
         method="PUT",
     )
@@ -88,7 +90,7 @@ async def delete_corporate(
     if err_resp:
         return err_resp
     downstream = await post_api_python(
-        f"/distribution/mustahiq/corporate/{mustahiq_id}",
+        scoped_path(request, f"/api/distribution/mustahiq/corporate/{mustahiq_id}"),
         json_body={},
         method="DELETE",
     )
@@ -106,7 +108,7 @@ async def toggle_corporate_status(
         return err_resp
     body = await session_json(request)
     downstream = await post_api_python(
-        f"/distribution/mustahiq/corporate/{mustahiq_id}/status",
+        scoped_path(request, f"/api/distribution/mustahiq/corporate/{mustahiq_id}/status"),
         json_body=body,
         method="PUT",
     )
@@ -149,7 +151,7 @@ async def get_personal(
     _, err_resp = await current_user_id_or_401(request)
     if err_resp:
         return err_resp
-    downstream = await get_api_python(f"/api/distribution/mustahiq/personal/{mustahiq_id}")
+    downstream = await get_api_python(f"/api/distribution/mustahiq/personal/{mustahiq_id}", params=branch_scope(request))
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -161,7 +163,7 @@ async def create_personal(
     _, err_resp = await current_user_id_or_401(request)
     if err_resp:
         return err_resp
-    body = await session_json(request)
+    body = await session_json(request, force_branch=True)
     downstream = await post_api_python("/api/distribution/mustahiq/personal", json_body=body)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
@@ -177,7 +179,7 @@ async def update_personal(
         return err_resp
     body = await session_json(request)
     downstream = await post_api_python(
-        f"/distribution/mustahiq/personal/{mustahiq_id}",
+        scoped_path(request, f"/api/distribution/mustahiq/personal/{mustahiq_id}"),
         json_body=body,
         method="PUT",
     )
@@ -194,7 +196,7 @@ async def delete_personal(
     if err_resp:
         return err_resp
     downstream = await post_api_python(
-        f"/distribution/mustahiq/personal/{mustahiq_id}",
+        scoped_path(request, f"/api/distribution/mustahiq/personal/{mustahiq_id}"),
         json_body={},
         method="DELETE",
     )
@@ -212,7 +214,7 @@ async def toggle_personal_status(
         return err_resp
     body = await session_json(request)
     downstream = await post_api_python(
-        f"/distribution/mustahiq/personal/{mustahiq_id}/status",
+        scoped_path(request, f"/api/distribution/mustahiq/personal/{mustahiq_id}/status"),
         json_body=body,
         method="PUT",
     )

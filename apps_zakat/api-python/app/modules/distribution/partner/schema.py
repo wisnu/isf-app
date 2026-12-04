@@ -40,6 +40,8 @@ class CreateUpdatePartnerBody(BaseModel):
     cp_address: Optional[str] = None
     cp_mobile_phone: Optional[str] = None
     cp_email: Optional[str] = None
+    # Cabang pemilik — diisi BFF dari session saat create; diabaikan saat update.
+    branch_code: Optional[str] = None
 
 
 class Pagination(BaseModel):

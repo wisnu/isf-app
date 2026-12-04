@@ -17,6 +17,12 @@ from app.modules.distribution.realization_memo.service import (
 )
 from app.shared.db import ping
 from app.shared.response import err, ok
+from app.modules.distribution.scope_guard import (
+    REALIZATION_MEMO,
+    in_scope,
+    not_found,
+)
+from app.shared.scope import ScopeBranch
 
 regular_router = APIRouter(
     prefix='/distribution/realization-memo/regular',
@@ -64,9 +70,11 @@ def _make_routes(router: APIRouter, memo_type: str) -> None:
         return ok(result.model_dump())
 
     @router.get('/{memo_id}')
-    async def _get(memo_id: int):
+    async def _get(memo_id: int, scope_branch: ScopeBranch = None):
         if not await ping():
             return JSONResponse(status_code=503, content=err('DB_UNAVAILABLE', 'Database not ready'))
+        if not await in_scope(REALIZATION_MEMO, memo_id, scope_branch):
+            return not_found('Memo realisasi tidak ditemukan')
         detail = await get_memo(memo_id, memo_type)
         if detail is None:
             raise HTTPException(status_code=404, detail='Memo tidak ditemukan')
@@ -85,9 +93,11 @@ def _make_routes(router: APIRouter, memo_type: str) -> None:
             return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', str(e)))
 
     @router.put('/{memo_id}')
-    async def _update(memo_id: int, body: UpdateMemoBody):
+    async def _update(memo_id: int, body: UpdateMemoBody, scope_branch: ScopeBranch = None):
         if not await ping():
             return JSONResponse(status_code=503, content=err('DB_UNAVAILABLE', 'Database not ready'))
+        if not await in_scope(REALIZATION_MEMO, memo_id, scope_branch):
+            return not_found('Memo realisasi tidak ditemukan')
         try:
             await update_memo(memo_id=memo_id, memo_type=memo_type, body=body)
             return ok({'memo_id': memo_id})
@@ -97,9 +107,11 @@ def _make_routes(router: APIRouter, memo_type: str) -> None:
             return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', str(e)))
 
     @router.delete('/{memo_id}')
-    async def _delete(memo_id: int):
+    async def _delete(memo_id: int, scope_branch: ScopeBranch = None):
         if not await ping():
             return JSONResponse(status_code=503, content=err('DB_UNAVAILABLE', 'Database not ready'))
+        if not await in_scope(REALIZATION_MEMO, memo_id, scope_branch):
+            return not_found('Memo realisasi tidak ditemukan')
         try:
             await delete_memo(memo_id=memo_id, memo_type=memo_type)
             return ok({'memo_id': memo_id})
