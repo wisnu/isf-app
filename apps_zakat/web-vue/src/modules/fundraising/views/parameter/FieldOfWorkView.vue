@@ -246,7 +246,7 @@ onMounted(() => { void loadData() })
         <div>
           <label for="field-of-work-npwz" class="block text-xs font-medium mb-1">Kode NPWZ</label>
           <Input id="field-of-work-npwz" v-model="npwzInput" size="sm" class="w-full" type="text" maxlength="3" inputmode="numeric" placeholder="mis. 03" @keyup.enter="saveForm" />
-          <p class="mt-1 text-[11px] text-muted-foreground">Opsional, 1–3 digit. Dipakai untuk membentuk NPWZ donatur; kosong = NPWZ belum bisa dibuat.</p>
+          <p class="mt-1 text-xs text-muted-foreground">Opsional, 1–3 digit. Dipakai untuk membentuk NPWZ donatur; kosong = NPWZ belum bisa dibuat.</p>
         </div>
       </div>
       <template #footer>
