@@ -10,7 +10,7 @@ defineProps<{
   <header class="flex flex-wrap items-center justify-between gap-2">
     <div>
       <div class="flex items-center gap-2">
-        <h1 class="text-lg font-bold tracking-tight">{{ title }}</h1>
+        <h1 class="text-2xl font-bold tracking-tight">{{ title }}</h1>
         <slot name="status">
           <span v-if="statusCode" class="inline-flex items-center gap-1 text-2xs font-medium text-muted">
             <span class="w-1.5 h-1.5 rounded-full bg-positive shrink-0"></span>

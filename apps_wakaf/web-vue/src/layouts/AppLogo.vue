@@ -6,8 +6,7 @@ defineProps<{ class?: string }>()
   <img
     src="@/assets/logo.svg"
     alt="Logo Wakaf"
-    :class="$props.class"
+    :class="['object-contain', $props.class]"
     aria-hidden="true"
-    style="object-fit: contain;"
   />
 </template>
