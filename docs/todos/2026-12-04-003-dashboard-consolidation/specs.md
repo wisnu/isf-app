@@ -6,7 +6,7 @@
 - **Asal**: security audit `docs/todos/2026-12-04-002-security-audit-full/plan.md` item **L-g / L-k**
   (keputusan user 2026-12-04); checklist A11 (`.claude/skills/nuwis-skill-security-review.md`)
 - **Branch**: `feat/dashboard-consolidation`
-- **Status**: DRAFT — menunggu konfirmasi user (lihat §11 Pertanyaan terbuka)
+- **Status**: DISETUJUI 2026-12-04 (Q1–Q5 = usulan default; wakaf follow-up) — implementasi selesai, belum di-apply ke DB
 
 ---
 
@@ -99,7 +99,8 @@ Semua fungsi dashboard di `app/modules/finance/dashboard/service.py` menerima
 - `branch=None` → agregat semua cabang (dipakai **hanya** oleh endpoint konsolidasi BFF).
 - Endpoint baru `GET /finance/dashboard/consolidated/by-branch?month&year` → list per cabang:
   `branch_code, branch_name, collection, distribution, balance, authorization_pending`.
-- Router: tiap endpoint per-chart menambah `branch: str | None = Query(None, pattern=r"^[A-Za-z0-9]{1,10}$")`.
+- Router: tiap endpoint per-chart menambah `branch: str | None = Query(None, pattern=r"^[A-Za-z0-9]{1,20}$")`
+  (`transaction.branch.branchcode` = varchar(20)); `month` 1–12, `year` 1900–2999.
 - Ganti default `month/year = _date.today()` yang dievaluasi saat import (bug: nilai beku sejak
   startup) → `None` lalu isi di dalam fungsi.
 
@@ -142,7 +143,8 @@ tanpa mempercayai input sendiri. (Alternatif: FE membaca dari `/branches`; dipil
   - Header "Dashboard Konsolidasi · Seluruh Cabang" + `PeriodFilter`.
   - Widget (masing-masing `useFetch` independen): KPI (penghimpunan, penyaluran, saldo, otorisasi
     pending), Tren 6 bulan, Asnaf, Anggaran top-8, **Tabel Ringkasan per Cabang** (DataTable,
-    sort client-side, tanpa paginasi bila ≤ 25 cabang; jika > 25 → `Paginator` di atas, aturan #1).
+    sort client-side). *Revisi*: widget dashboard (bukan halaman list) → tabel HTML ringan di
+    `BranchSummaryWidget.vue` dengan scroll `max-h` + baris total, tanpa paginator (dev: 5 cabang).
   - Reuse `KpiCardWidget`, `TrendChartWidget`, `BudgetProgressWidget`, widget asnaf yang ada.
   - Dashboard = auto-load on mount (seperti dashboard lain); aturan #7 "no auto-load" berlaku untuk
     halaman laporan, bukan dashboard.
@@ -150,9 +152,11 @@ tanpa mempercayai input sendiri. (Alternatif: FE membaca dari `/branches`; dipil
 
 ### 3.7 Seed (`isf_auth_zakat`)
 File baru `infra/db/migrations/seed/seed-menu-dashboard-consolidated.sql`:
-`isf_auth.menu` (ON CONFLICT DO UPDATE) + `isf_auth.role_menu` + `isf_auth.role_menu_permission`
-(`view`) untuk role §3.1. Ditambahkan juga ke `isf_auth/seed-menu-and-rolemenu.sql` agar fresh install
-konsisten. **Tidak dijalankan** tanpa konfirmasi user. Efektif setelah logout + login.
+`isf_auth.menu` (ON CONFLICT DO UPDATE) + `isf_auth.role_menu_permission` (`view`) untuk role §3.1
++ bump `isf_auth.menu_cache_version`. **Tidak dijalankan** tanpa konfirmasi user. Efektif setelah logout + login.
+- *Revisi saat implementasi*: `isf_auth.role_menu` sudah di-drop di `isf_auth_zakat` (hanya
+  `role_menu_permission`), dan `isf_auth/seed-menu-and-rolemenu.sql` diterapkan ke zakat **dan** wakaf →
+  file sentral **tidak** diubah (wakaf belum punya route ini); seed khusus zakat saja.
 
 ## 4. Alur
 
@@ -179,7 +183,7 @@ sequenceDiagram
 | A11 | Semua route dashboard per-chart men-scope cabang di BFF dari session; nilai `branch` client hanya dipakai untuk all-access; daftar cabang (`/branches`) ikut di-scope. |
 | A-menu | Setiap route punya `Depends(require_menu/require_any_menu)`; konsolidasi butuh menu **dan** all-access. |
 | B1 | `branch` → parameter asyncpg `$n`; klausa `AND branch_code = $n` adalah konstanta kode. |
-| B-validasi | `branch` divalidasi pola `^[A-Za-z0-9]{1,10}$` di BFF & report-api (422 bila tidak cocok). |
+| B-validasi | `branch` divalidasi pola `^[A-Za-z0-9]{1,20}$` di BFF & report-api (422 bila tidak cocok). |
 | Fail-closed | Single tanpa `primary_branch` → 403; error upstream tidak membocorkan detail (pola `_proxy_report` tetap). |
 | Tidak ada | Tulis DB, PII baru, v-html, secret. |
 
@@ -202,8 +206,8 @@ sequenceDiagram
 | DWH | `infra/db/migrations/dwh/v_dashboard_branch.sql` (4 view, baru) |
 | report-api | `apps_zakat/report-api/app/modules/finance/dashboard/{service,router,schema}.py`; `tests/test_dashboard_branch.py` (baru) |
 | BFF | `apps_zakat/bff-api/app/modules/finance/dashboard.py`; `tests/test_dashboard_branch_scope.py` (baru), `tests/test_dashboard.py` (sesuaikan) |
-| Seed | `infra/db/migrations/seed/seed-menu-dashboard-consolidated.sql` (baru); `infra/db/migrations/isf_auth/seed-menu-and-rolemenu.sql` |
-| FE | `shared/constants/menu-keys.ts`, `modules/finance/{routes,menu}.ts`, `app/router/guards.ts`, `modules/finance/components/widgets/DashboardBranchFilter.vue` (baru), `modules/finance/views/dashboard/{DashboardView,DashboardFinanceView,DashboardDistributionView,DashboardConsolidatedView}.vue` |
+| Seed | `infra/db/migrations/seed/seed-menu-dashboard-consolidated.sql` (baru) |
+| FE | `shared/constants/{menu-keys,domains}.ts`, `modules/finance/{routes,menu}.ts`, `app/router/guards.ts`, `layouts/AppSidebar.vue`, `modules/finance/composables/useDashboardBranch.ts` (baru), `modules/finance/components/widgets/{DashboardBranchFilter,BranchSummaryWidget}.vue` (baru), `modules/finance/views/dashboard/{DashboardView,DashboardFinanceView,DashboardDistributionView,DashboardConsolidatedView}.vue`; `/branches` memakai `shared/components/BranchSelect.vue` (respons `{data:{data:[...]}}`) |
 | Test | `testing/e2e-dashboard-consolidation.sh` |
 | Docs | todo ini; `docs/todos/2026-12-04-002-security-audit-full/plan.md` (centang L-g/L-k) |
 
@@ -214,6 +218,10 @@ sequenceDiagram
 - BFF `/finance/anggaran` dan `/fund-distribution/anggaran` mem-proxy ke path report-api yang
   tidak ada (`.../anggaran`; report-api memakai `.../budget`) → 404 dari upstream.
 - report-api default `month/year` dievaluasi sekali saat import modul (beku sejak startup).
+- **Anggaran 12×**: `dashboard.v_budget_bymonthyear` mengulang nilai anggaran tahunan di tiap baris
+  bulan → `SUM` di dashboard = 12× (2026: 972 M vs 81 M sebenarnya) dan realisasi hanya cocok bila bulan
+  transaksi = `periodvalue` anak (2026: NULL). `dwh.v_dashboard_budget_yearly` ber-grain tahun → angka
+  anggaran & % realisasi di dashboard akan **berubah** (benar) setelah rilis.
 
 ## 9. Di luar cakupan
 
@@ -230,7 +238,7 @@ semua cabang → **temuan A11 yang sama, perlu mirror**. Usulan: todo terpisah
 `dwh/v_dashboard_branch.sql` (diterapkan ke `mziss_wakaf`) dan pola BFF/FE yang sama; path wakaf masih
 Indonesia (`/keuangan`) → sekalian rename ke English sesuai aturan #11.
 
-## 11. Pertanyaan terbuka (mohon dikonfirmasi)
+## 11. Keputusan (dikonfirmasi user 2026-12-04: semua usulan default)
 
 | # | Pertanyaan | Usulan default |
 |---|---|---|
