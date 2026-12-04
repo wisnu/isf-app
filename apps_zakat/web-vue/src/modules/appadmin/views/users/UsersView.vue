@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { KeyRound, Pencil, Plus, Search, ShieldCheck, Sliders, UserCheck, UserX } from 'lucide-vue-next'
+import { KeyRound, LogOut, Pencil, Plus, Search, ShieldCheck, Sliders, UserCheck, UserX } from 'lucide-vue-next'
 import { onMounted, reactive, ref, shallowRef, watch } from 'vue'
 
 import Button from '@/shared/components/Button.vue'
@@ -8,7 +8,9 @@ import PageHeader from '@/shared/components/PageHeader.vue'
 import SearchSelect from '@/shared/components/SearchSelect.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
 import { api, ApiError } from '@/shared/api/client'
+import { usePermission } from '@/shared/composables/usePermission'
 import { useToast } from '@/shared/composables/useToast'
+import type { MenuKey } from '@/shared/constants/menu-keys'
 import { useAuthStore } from '@/app/stores/auth.store'
 
 interface RoleOption { role_id: string; role_name: string }
@@ -33,6 +35,9 @@ interface ListResp { rows: UserListItem[]; pagination: { page: number; limit: nu
 
 const toast = useToast()
 const auth = useAuthStore()
+// Force logout butuh aksi `edit` pada menu appadmin.users.edit (sama dengan BFF).
+const USERS_EDIT_MENU: MenuKey = 'appadmin.users.edit'
+const { canEdit: canForceLogout } = usePermission(USERS_EDIT_MENU)
 
 const rows = ref<UserListItem[]>([])
 const loading = shallowRef(false)
@@ -74,6 +79,11 @@ const savingPassword = shallowRef(false)
 const showStatusModal = shallowRef(false)
 const statusTarget = ref<UserListItem | null>(null)
 const savingStatus = shallowRef(false)
+
+// ----- force logout confirm modal -----
+const showForceLogoutModal = shallowRef(false)
+const forceLogoutTarget = ref<UserListItem | null>(null)
+const forcingLogout = shallowRef(false)
 
 // ----- limit transaksi modal -----
 interface LimitItem { jenis_limit: string; nilai_limit: number }
@@ -239,6 +249,25 @@ async function confirmStatusToggle() {
     toast.error(e instanceof ApiError ? e.message : 'Gagal mengubah status user')
   } finally {
     savingStatus.value = false
+  }
+}
+
+function openForceLogout(row: UserListItem) {
+  forceLogoutTarget.value = row
+  showForceLogoutModal.value = true
+}
+
+async function confirmForceLogout() {
+  if (!forceLogoutTarget.value) return
+  forcingLogout.value = true
+  try {
+    await api.post(`/api/appadmin/users/${encodeURIComponent(forceLogoutTarget.value.user_id)}/force-logout`)
+    toast.success(`Semua sesi user ${forceLogoutTarget.value.user_id} berhasil diakhiri`)
+    showForceLogoutModal.value = false
+  } catch (e) {
+    toast.error(e instanceof ApiError ? e.message : 'Gagal memaksa logout user')
+  } finally {
+    forcingLogout.value = false
   }
 }
 
@@ -440,6 +469,14 @@ onMounted(async () => {
                     @click="openLimitModal(row)"
                   >
                     <Sliders class="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    v-if="canForceLogout"
+                    class="rounded border border-border p-1 text-muted hover:border-red-400 hover:text-red-500 transition"
+                    title="Paksa Logout"
+                    @click="openForceLogout(row)"
+                  >
+                    <LogOut class="w-3.5 h-3.5" />
                   </button>
                   <button
                     v-if="auth.hasMenu('appadmin.users.edit')"
@@ -661,6 +698,38 @@ onMounted(async () => {
             @click="confirmStatusToggle"
           >
             {{ savingStatus ? 'Memproses...' : (statusTarget?.status === 'active' ? 'Nonaktifkan' : 'Aktifkan') }}
+          </Button>
+        </div>
+      </template>
+    </Modal>
+
+    <!-- Force Logout Confirm Modal -->
+    <Modal v-if="showForceLogoutModal" max-width="max-w-sm" @close="showForceLogoutModal = false">
+      <template #header>
+        <h2 class="text-base font-semibold">Paksa Logout</h2>
+      </template>
+
+      <div class="space-y-3">
+        <div class="rounded border border-border p-3 text-sm space-y-1.5">
+          <div class="flex gap-3">
+            <span class="text-muted text-xs w-24 shrink-0">ID User</span>
+            <span class="font-mono text-xs font-medium">{{ forceLogoutTarget?.user_id }}</span>
+          </div>
+          <div class="flex gap-3">
+            <span class="text-muted text-xs w-24 shrink-0">Nama</span>
+            <span class="text-xs">{{ forceLogoutTarget?.display_name }}</span>
+          </div>
+        </div>
+        <p class="text-sm text-muted">
+          Semua sesi aktif user ini akan diakhiri. User harus login kembali di semua perangkat.
+        </p>
+      </div>
+
+      <template #footer>
+        <div class="flex justify-end gap-2">
+          <Button variant="outline" @click="showForceLogoutModal = false">Batal</Button>
+          <Button variant="destructive" :disabled="forcingLogout" @click="confirmForceLogout">
+            {{ forcingLogout ? 'Memproses...' : 'Paksa Logout' }}
           </Button>
         </div>
       </template>

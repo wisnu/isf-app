@@ -37,11 +37,17 @@ const demoAccounts = isDev
     ]
   : []
 
+const TOO_MANY_ATTEMPTS_MSG = 'Terlalu banyak percobaan login gagal. Silakan coba lagi dalam 15 menit.'
+
+// Diisi handler 401 global (app/main.ts) saat session berakhir di server.
+const sessionExpired = computed(() => route.query.reason === 'session_expired')
+
 const ssoErrorMessages: Record<string, string> = {
   invalid_state: 'Sesi SSO tidak valid. Silakan coba lagi.',
   verification_failed: 'Verifikasi token Google gagal.',
   email_not_allowed: 'Email Anda tidak diizinkan akses portal.',
   access_denied: 'Permintaan login Google dibatalkan.',
+  too_many_attempts: TOO_MANY_ATTEMPTS_MSG,
 }
 const ssoError = computed(() => {
   const code = (route.query.sso_error as string) || ''
@@ -61,7 +67,11 @@ async function submit() {
     const target = (route.query.redirect as string) ?? '/'
     router.replace(target)
   } catch (e) {
-    errorMsg.value = e instanceof ApiError ? e.message : 'Login gagal'
+    if (e instanceof ApiError && (e.status === 429 || e.code === 'TOO_MANY_ATTEMPTS')) {
+      errorMsg.value = TOO_MANY_ATTEMPTS_MSG
+    } else {
+      errorMsg.value = e instanceof ApiError ? e.message : 'Login gagal'
+    }
   } finally {
     submitting.value = false
   }
@@ -85,6 +95,9 @@ function loginWithGoogle() {
         <CardDescription>Manajemen ZIS · masuk dengan akun demo atau Google</CardDescription>
       </CardHeader>
       <CardContent>
+        <Alert v-if="sessionExpired && !ssoError" variant="default" class="mb-4">
+          Sesi berakhir, silakan login kembali.
+        </Alert>
         <Alert v-if="ssoError" variant="destructive" class="mb-4">
           {{ ssoError }}
         </Alert>

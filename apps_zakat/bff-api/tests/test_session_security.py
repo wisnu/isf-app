@@ -309,6 +309,45 @@ def test_login_success_resets_failure_count(client, clock):
     assert _login(client).status_code == 200
 
 
+def _rotate_ip(monkeypatch):
+    """Simulasikan penyerang yang merotasi IP: IP klien diambil dari header X-Test-IP."""
+    from app.modules.core import login_rate_limit
+
+    monkeypatch.setattr(
+        login_rate_limit, "client_ip", lambda request: request.headers.get("x-test-ip", "")
+    )
+
+
+def _login_from(client, ip: str, password="wrong-password"):
+    return client.post(
+        "/api/auth/login",
+        json={"username": "ADMIN", "password": password},
+        headers={"x-test-ip": ip},
+    )
+
+
+def test_login_rate_limit_per_username_across_ips(client, clock, monkeypatch):
+    _rotate_ip(monkeypatch)
+    # 20 gagal dari 20 IP berbeda — tiap IP jauh di bawah batas per-IP (5)
+    for i in range(20):
+        assert _login_from(client, f"203.0.113.{i}").status_code == 401
+    # IP baru pun ditolak, termasuk dengan password benar (lockout per akun)
+    r = _login_from(client, "198.51.100.1")
+    assert r.status_code == 429 and r.json()["error"]["code"] == "TOO_MANY_ATTEMPTS"
+    assert _login_from(client, "198.51.100.2", "admin123").status_code == 429
+
+    clock.advance(15 * 60 + 1)
+    assert _login_from(client, "198.51.100.2", "admin123").status_code == 200
+
+
+def test_login_rate_limit_per_username_can_be_disabled(client, clock, monkeypatch, settings):
+    _rotate_ip(monkeypatch)
+    monkeypatch.setattr(settings, "login_rate_limit_user_max", 0)
+    for i in range(25):
+        assert _login_from(client, f"203.0.113.{i}").status_code == 401
+    assert _login_from(client, "198.51.100.2", "admin123").status_code == 200
+
+
 def _as(client, cookie: str):
     """Pakai satu TestClient (satu event loop → satu pool asyncpg) untuk beberapa
     'browser' dengan menukar cookie session."""

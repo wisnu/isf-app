@@ -317,6 +317,41 @@ def test_login_rate_limit_then_success_after_window(clock):
     assert st.auth_db.failures == []  # sukses → hitungan dihapus
 
 
+def _login_from(c, ip, password="salah"):
+    return c.post(
+        "/api/auth/login",
+        json={"username": "wisnu", "password": password},
+        headers={"x-test-ip": ip},
+    )
+
+
+def test_login_rate_limit_per_username_across_ips(clock, monkeypatch):
+    from app.modules.core import login_rate_limit
+
+    monkeypatch.setattr(login_rate_limit, "client_ip", lambda r: r.headers.get("x-test-ip", ""))
+    c, st = _setup()
+    for i in range(20):
+        assert _login_from(c, f"203.0.113.{i}").status_code == 401
+    assert _login_from(c, "198.51.100.1").status_code == 429
+    assert _login_from(c, "198.51.100.2", "rahasia123").status_code == 429
+    assert [e for e, _ in st.audit.events].count("login_rate_limited") == 2
+    clock.advance(15 * 60 + 1)
+    assert _login_from(c, "198.51.100.2", "rahasia123").status_code == 200
+    # sukses menghapus hitungan per-username juga
+    assert not [f for f in st.auth_db.failures if f[0] == "WISNU" and f[1] == login_rate_limit.ANY_IP]
+
+
+def test_login_rate_limit_per_username_disabled(clock, monkeypatch):
+    from app.modules.core import login_rate_limit
+
+    monkeypatch.setattr(login_rate_limit, "client_ip", lambda r: r.headers.get("x-test-ip", ""))
+    c, st = _setup()
+    st.settings.login_rate_limit_user_max = 0
+    for i in range(25):
+        assert _login_from(c, f"203.0.113.{i}").status_code == 401
+    assert _login_from(c, "198.51.100.2", "rahasia123").status_code == 200
+
+
 def test_google_masks_email_and_rate_limits(clock):
     c, st = _setup()
 

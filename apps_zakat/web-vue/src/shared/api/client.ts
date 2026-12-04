@@ -16,6 +16,25 @@ export class ApiError extends Error {
   }
 }
 
+/**
+ * Dipanggil saat BFF membalas 401 `UNAUTHORIZED` (session kadaluarsa/idle,
+ * di-force-logout, password diganti). Didaftarkan di `app/main.ts` — client
+ * tidak mengimpor store/router supaya tidak ada import melingkar.
+ */
+export type UnauthorizedHandler = (error: ApiError) => void
+
+let unauthorizedHandler: UnauthorizedHandler | null = null
+
+export function onUnauthorized(handler: UnauthorizedHandler | null): void {
+  unauthorizedHandler = handler
+}
+
+function apiError(code: string, message: string, status: number): ApiError {
+  const error = new ApiError(code, message, status)
+  if (status === 401 && code === 'UNAUTHORIZED') unauthorizedHandler?.(error)
+  return error
+}
+
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
   const response = await fetch(`${BASE_URL}${path}`, {
     method,
@@ -28,7 +47,7 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
     const errorPayload = (payload as { error?: { code?: string; message?: string } }).error
     const code = errorPayload?.code ?? 'UNKNOWN_ERROR'
     const message = errorPayload?.message ?? response.statusText
-    throw new ApiError(code, message, response.status)
+    throw apiError(code, message, response.status)
   }
   return (payload as { data: T }).data
 }
@@ -44,7 +63,7 @@ async function uploadFormData<T>(path: string, formData: FormData): Promise<T> {
     const errorPayload = (payload as { error?: { code?: string; message?: string } }).error
     const code = errorPayload?.code ?? 'UNKNOWN_ERROR'
     const message = errorPayload?.message ?? response.statusText
-    throw new ApiError(code, message, response.status)
+    throw apiError(code, message, response.status)
   }
   return (payload as { data: T }).data
 }
@@ -62,7 +81,7 @@ async function fetchBlob(path: string, params?: URLSearchParams): Promise<{ blob
     } catch {
       // not JSON
     }
-    throw new ApiError(code, message, response.status)
+    throw apiError(code, message, response.status)
   }
   return { blob: await response.blob(), headers: response.headers }
 }

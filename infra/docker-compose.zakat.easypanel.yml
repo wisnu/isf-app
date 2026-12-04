@@ -21,6 +21,8 @@ services:
       CORS_ORIGIN: https://isf-zakat.ekyqmp.easypanel.host,http://localhost:5173
       FRONTEND_BASE_URL: https://isf-zakat.ekyqmp.easypanel.host
       GOOGLE_OAUTH_REDIRECT_URL: https://isf-zakat.ekyqmp.easypanel.host/api/auth/google/callback
+      # Di balik Traefik: percayai X-Forwarded-For hanya dari jaringan privat docker (jangan "*")
+      FORWARDED_ALLOW_IPS: ${FORWARDED_ALLOW_IPS:-172.16.0.0/12,10.0.0.0/8,127.0.0.1}
 
   web-vue:
     ports: !override

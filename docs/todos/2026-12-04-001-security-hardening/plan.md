@@ -67,6 +67,14 @@ Scope: `apps_{zakat,wakaf}/bff-api/app/`
     ke `isf_auth_zakat` & `isf_auth_wakaf` dev; **prod belum**). Endpoint baru
     `POST /api/appadmin/users/{id}/force-logout` (menu `appadmin.users.edit`, aksi `edit`); tombol FE belum.
   - S4 memakai tabel `isf_auth.login_failure` (konsisten lintas worker/container, tahan restart).
+- Tindak lanjut Fase 1 (branch `fix/fase1-followup`):
+  - [x] IP asli di balik Traefik: uvicorn `--proxy-headers` + env `FORWARDED_ALLOW_IPS`
+        (default image `172.16.0.0/12,10.0.0.0/8,127.0.0.1`; compose dev `127.0.0.1`; jangan `*`).
+  - [x] Rate limit kedua per username saja (`LOGIN_RATE_LIMIT_USER_MAX`, default 20 / 15 menit, 0 = mati);
+        trade-off lockout didokumentasikan di `modules/core/login_rate_limit.py`.
+  - [x] FE: 401 `UNAUTHORIZED` → bersihkan auth store + ke login (`reason=session_expired`) — zakat & wakaf.
+  - [x] FE: LoginView pesan 429 `TOO_MANY_ATTEMPTS` + `sso_error=too_many_attempts` — zakat & wakaf.
+  - [x] FE zakat: tombol "Paksa Logout" di admin users (wakaf: halaman users masih placeholder).
 
 ## Fase 2 — Scoping branch untuk route `/{id}` · S1, S16
 
