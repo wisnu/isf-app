@@ -1,0 +1,76 @@
+# Gap Migrasi Legacy `fund` (Penghimpunan) → isf-app
+
+**Tanggal:** 2026-12-04 · **Portal:** zakat · **Status:** FASE A SELESAI · keputusan diambil · FASE B (build) berjalan
+
+Sumber legacy: `docs/legacy-apps/fund/menus/Penghimpunan.mnu` (menu utama) + `menus/popupmenus/`.
+Hanya menu **non-HIDDEN** yang dihitung (dikecualikan: SMS Pending, SMS Inbox, SMS Inbox Dihapus).
+Pembanding: `apps_zakat/web-vue/src/modules/fundraising/` + api-python/bff `modules/fundraising/`.
+
+## Sudah dimigrasi
+
+| Menu legacy | Project baru |
+|---|---|
+| Kegiatan › Data Donatur Korporat | `/fundraising/donors/corporate` (CRUD + aktif/nonaktif) |
+| Kegiatan › Data Donatur Individu | `/fundraising/donors/individual` |
+| Kegiatan › Konfirmasi Transaksi Donasi | `/fundraising/donation-confirm` |
+| Kegiatan › Cetak Bukti Setor Zakat | `/fundraising/bsz` |
+| Kegiatan › Export Data Penghimpunan Untuk Website | Export Donasi HC Batch |
+| Kegiatan › Export Data Penghimpunan Untuk Website (New) | Export Donasi Website (Baru) |
+
+## Belum dimigrasi — dikelompokkan per grup kerja
+
+| # | Grup | Fungsi legacy | Folder analisis |
+|---|---|---|---|
+| 1 | Master parameter | Kantor Wilayah Bank Mandiri (`qWorkArea`), Bidang Pekerjaan Donatur (`qFieldOfWork`) — CRUD; saat ini hanya lookup | [007-fund-parameter-master](../2026-12-04-007-fund-parameter-master/) |
+| 2 | ZIS Account Manager | Internal (`fMarketer`, `f*InMarketer`) + Independen (`fZISAMIndependen`, `f*ExtMarketer`) — tambah/lihat/ubah/aktif-nonaktif | [008-fund-zis-account-manager](../2026-12-04-008-fund-zis-account-manager/) |
+| 3 | Target + Laporan | Target Penghimpunan (`fDaftarTargetPenghimpunan`); 8 laporan: Data Donatur, Top Donatur, Transaksi Per Donatur, Target Penghimpunan, Upload HC, Rekap HC, Data ZIS AM, Target ZIS AM | [009-fund-collection-target-reports](../2026-12-04-009-fund-collection-target-reports/) |
+| 3b | Fungsi donatur tambahan | Generate NPWZ (popup), Histori transaksi donatur (peragaan/ubah/hapus/cetak kwitansi), Non Aktivasi Muzakki Autodebet (`fDonorInactivated`). `DonorDetailView.vue` ada tapi belum di-route | [010-fund-donor-extras](../2026-12-04-010-fund-donor-extras/) |
+| 4 | Otorisasi FUND | List Belum Otorisasi, Otorisasi Data, Histori Otorisasi (subsistem FUND). **Gap perilaku:** legacy simpan donatur/marketer via otorisasi; baru tulis langsung | [011-fund-otorisasi-parity](../2026-12-04-011-fund-otorisasi-parity/) |
+| 5 | SMS & Email Gateway | 8 menu SMS + 5 menu Email (template, generator, kirim, log) | [012-fund-gateway-sms-email](../2026-12-04-012-fund-gateway-sms-email/) |
+
+## Urutan eksekusi
+
+1. **Fase A — analisis** (paralel, docs saja): grup 1–5 → `MIGRATION_ANALYSIS.md`, `specs.md`, `plan.md`, `SUMMARY.md` per folder.
+2. **Gerbang konfirmasi user**: specs grup 1–3b; keputusan grup 4 (maker-checker donatur/marketer) & grup 5 (masih dipakai? provider SMS/SMTP).
+3. **Fase B — build** (worktree per grup, pipeline `/nuwis-migrate`): grup 1 ∥ grup 2 → grup 3 (butuh marketer) → 3b → 4 → 5.
+4. Review diff + pytest + `vue-tsc` → merge ke `dev`. Migrasi DB/seed/restart hanya dengan persetujuan user.
+
+## Progres
+
+| Grup | Analisis | Kompleksitas | Workflow | Specs disetujui | Build | Merge dev |
+|---|---|---|---|---|---|---|
+| 1 (007) | SELESAI | Rendah | CRUD | — | — | — |
+| 2 (008) | SELESAI | Sedang | CRUD + Approval | — | — | — |
+| 3 (009) | SELESAI | Sedang | Approval (target) + 8 Report | — | — | — |
+| 3b (010) | SELESAI | Rendah–Sedang | CRUD + Report + aksi massal | — | — | — |
+| 4 (011) | SELESAI | Sedang | Approval (ADR draft) | — | — | — |
+| 5 (012) | SELESAI | Tinggi (penuh) / Sedang (Opsi A) | Custom | — | — | — |
+
+## Temuan lintas grup
+
+- **Kode role legacy** `PHP`, `SPVPHP`, `SPVADM`, `ADM` sudah dipakai di `role_menu` isf-app — semua grup menandainya AMBIGU.
+- **Data dev**: `fund.marketer` & `fund.marketertarget` kosong; `transaction.marketerid` NULL di semua transaksi → laporan marketer (009 B7/B8) akan kosong di dev.
+- **Konfirmasi Donasi yang sudah ada punya bug** (010): edit donatur rusak (kontrak FE↔BE), kwitansi 501, role `SPVFUND` tak selaras seed.
+- **`DonorDetailView.vue`** file kosong 0 byte, tak di-route → hapus.
+- **Gateway**: kredensial Zenziva/Gmail hard-coded di repo legacy → wajib dirotasi; email massal rusak di legacy; SMS notifikasi terakhir 2022.
+- Approve otorisasi saat ini hanya digate `finance.monitoring.authorization` → SPVACC/SPVKEU bisa menyetujui entity fund bila tidak ada gate per-entity (011 D3).
+
+## Keputusan user
+
+Diambil 2026-12-04:
+
+| # | Topik | Keputusan |
+|---|---|---|
+| K1 | Kode role seed menu fund baru | Pakai kode legacy `ADM`, `PHP`, `SPVPHP`, `SPVADM` (sama dengan seed donatur yang ada) |
+| K2 | Simpan Donatur Individu/Korporat (011) | **Hybrid via otorisasi**: tambah/ubah lewat save-and-submit (`donor_individual`, `donor_corporate`), approver SPVPHP; aktif/nonaktif langsung + audit; gate approve per-entity |
+| K3 | ZIS Account Manager & Target Penghimpunan (008, 009) | **Via otorisasi**: tambah/ubah marketer & ubah target lewat save-and-submit; aktif/nonaktif marketer langsung + audit |
+| K4 | SMS & Email Gateway (012) | **Opsi A saja**: pengaturan template SMS/Email + SMS Log read-only, tanpa pengiriman |
+| K5 | Keputusan terbuka lain di tiap `SUMMARY.md` | Ikuti opsi **rekomendasi** di `specs.md` masing-masing; builder mencatat pilihannya di laporan agen |
+
+## Fase B — urutan build
+
+Disesuaikan dengan ketergantungan teknis (marketer & target memakai pola otorisasi fund yang dibangun grup 4):
+
+- **Gelombang 1 (paralel):** grup 1 (007), grup 4 (011, termasuk gate approve per-entity), grup 3b (010), grup 5 Opsi A (012)
+- **Gelombang 2:** grup 2 (008) di atas pola otorisasi fund dari grup 4
+- **Gelombang 3:** grup 3 (009) target + 8 laporan
