@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { CheckCircle2, Pencil, Plus, Search, X, XCircle } from 'lucide-vue-next'
-import { onMounted, ref, shallowRef, watch } from 'vue'
+import { computed, onMounted, ref, shallowRef, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
 import Button from '@/shared/components/Button.vue'
@@ -11,6 +11,7 @@ import Input from '@/shared/components/Input.vue'
 import Select from '@/shared/components/Select.vue'
 import { api, ApiError } from '@/shared/api/client'
 import { useToast } from '@/shared/composables/useToast'
+import type { DonorPendingItem } from '@/modules/fundraising/utils/donor-submission'
 
 interface DonorRow {
   donor_id: number
@@ -43,7 +44,28 @@ watch(searchInput, () => {
 })
 watch(filterStatus, () => { page.value = 1; loadData() })
 
+// ── Pengajuan tertunda (otorisasi) ─────────────────────────────────────────────
+// Tambah/ubah donatur diajukan lewat otorisasi; baris dengan perubahan tertunda ditandai
+// dan tidak bisa diubah lagi sampai diotorisasi/ditolak (satu perubahan tertunda per donatur).
+const pending = ref<DonorPendingItem[]>([])
+const pendingByDonor = computed(() => {
+  const m = new Map<number, DonorPendingItem>()
+  for (const p of pending.value) if (p.donor_id != null) m.set(p.donor_id, p)
+  return m
+})
+const pendingNewCount = computed(() => pending.value.filter(p => p.action === 'create').length)
+
+async function loadPending() {
+  try {
+    const res = await api.get<{ data: DonorPendingItem[] }>('/api/fundraising/donors/individual/pending')
+    pending.value = res?.data ?? []
+  } catch {
+    pending.value = []  // informasi pelengkap — gagal tidak mengganggu daftar
+  }
+}
+
 async function loadData() {
+  loadPending()
   loading.value = true; errorMsg.value = null
   try {
     const params = new URLSearchParams({ page: String(page.value), page_size: String(pageSize.value) })
@@ -67,6 +89,10 @@ function changePageSize(s: number) { pageSize.value = s; page.value = 1; loadDat
 
 function goCreate() { router.push({ name: 'fundraising-donor-individual-create' }) }
 function goEdit(row: DonorRow) {
+  if (pendingByDonor.value.has(row.donor_id)) {
+    toast.warning('Donatur ini masih memiliki perubahan yang menunggu otorisasi.')
+    return
+  }
   router.push({ name: 'fundraising-donor-individual-edit', params: { id: row.donor_id } })
 }
 
@@ -106,6 +132,10 @@ onMounted(loadData)
         </Button>
       </template>
     </PageHeader>
+
+    <div v-if="pendingNewCount > 0" class="rounded-lg border border-blue-200 dark:border-blue-500/30 bg-blue-50 dark:bg-blue-500/15 px-4 py-2.5 text-xs text-blue-800 dark:text-blue-200">
+      {{ pendingNewCount }} pengajuan donatur baru menunggu otorisasi (belum muncul di daftar sampai disetujui).
+    </div>
 
     <div v-if="errorMsg" class="rounded-lg border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/15 px-4 py-3 text-sm text-red-700 dark:text-red-300">{{ errorMsg }}</div>
 
@@ -159,7 +189,12 @@ onMounted(loadData)
             <tr v-else-if="rows.length === 0"><td colspan="6" class="px-4 py-8 text-center text-muted-foreground text-xs italic">Belum ada data donatur individu.</td></tr>
             <tr v-for="row in rows" :key="row.donor_id" class="hover:bg-background/60">
               <td class="px-4 py-2 font-mono text-xs text-muted-foreground">{{ row.donor_no || '—' }}</td>
-              <td class="px-4 py-2 font-medium">{{ row.donor_name || '—' }}</td>
+              <td class="px-4 py-2 font-medium">
+                {{ row.donor_name || '—' }}
+                <span v-if="pendingByDonor.has(row.donor_id)"
+                  class="ml-1.5 inline-flex items-center rounded bg-amber-100 dark:bg-amber-500/20 px-1.5 py-px text-2xs font-semibold text-amber-700 dark:text-amber-300"
+                  title="Ada perubahan yang menunggu otorisasi">Menunggu otorisasi</span>
+              </td>
               <td class="px-4 py-2 text-xs">{{ row.join_date || '—' }}</td>
               <td class="px-4 py-2 text-xs">{{ row.phone_number || '—' }}</td>
               <td class="px-4 py-2 text-center">
@@ -170,7 +205,7 @@ onMounted(loadData)
               </td>
               <td class="px-4 py-2">
                 <div class="flex items-center justify-end gap-0.5">
-                  <button aria-label="Ubah" class="p-1.5 rounded hover:bg-muted text-muted-foreground hover:text-blue-600 dark:hover:text-blue-400 transition-colors" title="Ubah" @click="goEdit(row)">
+                  <button aria-label="Ubah" :disabled="pendingByDonor.has(row.donor_id)" class="p-1.5 rounded hover:bg-muted text-muted-foreground hover:text-blue-600 dark:hover:text-blue-400 transition-colors disabled:opacity-40 disabled:cursor-not-allowed" :title="pendingByDonor.has(row.donor_id) ? 'Menunggu otorisasi' : 'Ubah'" @click="goEdit(row)">
                     <Pencil aria-hidden="true" class="w-3.5 h-3.5" />
                   </button>
                   <button aria-label="NonAktifkan" v-if="row.status === 'A'" class="p-1.5 rounded hover:bg-amber-50 dark:hover:bg-amber-500/15 text-muted-foreground hover:text-amber-600 dark:hover:text-amber-400 transition-colors" title="NonAktifkan" @click="openStatus(row, 'N')">

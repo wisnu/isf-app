@@ -158,8 +158,9 @@ def test_every_entity_sql_is_parameterised():
 
 def test_inventory_size():
     eps = [e for e in _by_id_endpoints() if not e[1].startswith(UNSCOPED)]
-    # 50 endpoint di source; realization & memo dipasang 2× (regular/non-regular)
-    assert len(eps) == 57
+    # 50 endpoint di source; realization & memo dipasang 2× (regular/non-regular).
+    # FUND-011: PUT donor individual/corporate dihapus (tulis lewat otorisasi) → 57 - 2 = 55.
+    assert len(eps) == 55
 
 
 def test_other_branch_returns_404_on_every_by_id_endpoint(patched):
@@ -179,7 +180,7 @@ def test_other_branch_returns_404_on_every_by_id_endpoint(patched):
         # guard benar-benar mem-filter branch
         assert patched.calls and patched.calls[0][1][-1] == "001", (method, path)
         checked += 1
-    assert checked == 57
+    assert checked == 55
 
 
 def test_same_branch_passes_guard(patched, monkeypatch):

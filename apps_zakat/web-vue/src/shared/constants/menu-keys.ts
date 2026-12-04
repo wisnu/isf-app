@@ -107,6 +107,8 @@ export const MENU_KEYS = [
   'fundraising.donation.bsz',
   'fundraising.report.export-penghimpunan-website-hc-batch',
   'fundraising.report.export-penghimpunan-website-new',
+  // [FUND-OTORISASI] menu izin approver otorisasi fund (tanpa halaman/route)
+  'fundraising.approval.master',
 ] as const
 
 export type MenuKey = typeof MENU_KEYS[number]

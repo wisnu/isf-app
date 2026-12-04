@@ -11,6 +11,8 @@ import Input from '@/shared/components/Input.vue'
 import Select from '@/shared/components/Select.vue'
 import { api, ApiError } from '@/shared/api/client'
 import { useToast } from '@/shared/composables/useToast'
+import { donorSubmitMessage } from '@/modules/fundraising/utils/donor-submission'
+import type { DonorSubmitResult } from '@/modules/fundraising/utils/donor-submission'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -247,11 +249,11 @@ async function submit() {
       marketer_id:      form.marketer_id      ? Number(form.marketer_id)      : null,
     }
     if (isEdit.value) {
-      await api.put(`/api/fundraising/donors/individual/${donorId.value}`, payload)
-      toast.success('Donatur individu berhasil diperbarui.')
+      const res = await api.put<DonorSubmitResult>(`/api/fundraising/donors/individual/${donorId.value}`, payload)
+      toast.success(donorSubmitMessage(res, 'perubahan donatur individu'))
     } else {
-      await api.post('/api/fundraising/donors/individual', payload)
-      toast.success('Donatur individu berhasil ditambahkan.')
+      const res = await api.post<DonorSubmitResult>('/api/fundraising/donors/individual', payload)
+      toast.success(donorSubmitMessage(res, 'donatur individu baru'))
     }
     router.push({ name: 'fundraising-donor-individual-list' })
   } catch (e) {
@@ -278,6 +280,11 @@ onMounted(() => { loadLookups(); loadData() })
 
     <div v-else class="space-y-4">
       <div v-if="formError" class="rounded-lg border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/15 px-4 py-3 text-sm text-red-700 dark:text-red-300">{{ formError }}</div>
+
+      <div class="rounded-lg border border-blue-200 dark:border-blue-500/30 bg-blue-50 dark:bg-blue-500/15 px-4 py-3 text-xs text-blue-800 dark:text-blue-200">
+        Data tidak langsung tersimpan: pengajuan akan menunggu otorisasi supervisor (SPVPHP).
+        <template v-if="!isEdit"> Donatur baru mendapat nomor setelah disetujui.</template>
+      </div>
 
       <!-- Personal Data -->
       <div class="rounded-xl border border-border bg-surface p-4 space-y-3">
@@ -325,10 +332,11 @@ onMounted(() => { loadLookups(); loadData() })
           </div>
           <div>
             <label class="text-xs font-medium text-muted-foreground mb-1 block">Status</label>
-            <Select size="sm" class="w-full" v-model="form.status">
+            <Select size="sm" class="w-full" v-model="form.status" :disabled="isEdit">
               <option value="A">Aktif</option>
               <option value="N">NonAktif</option>
             </Select>
+            <p v-if="isEdit" class="mt-1 text-2xs text-muted-foreground">Status diubah langsung dari daftar donatur (Aktifkan / NonAktifkan).</p>
           </div>
           <div>
             <label class="text-xs font-medium text-muted-foreground mb-1 block">Jenis Donatur</label>
@@ -561,7 +569,7 @@ onMounted(() => { loadLookups(); loadData() })
       <div class="flex justify-end gap-2 pt-2">
         <Button variant="outline" size="sm" @click="router.back()">Batal</Button>
         <Button size="sm" :disabled="submitting" @click="submit">
-          {{ submitting ? 'Menyimpan...' : (isEdit ? 'Perbarui' : 'Simpan') }}
+          {{ submitting ? 'Mengajukan...' : (isEdit ? 'Simpan & Ajukan Perubahan' : 'Simpan & Ajukan') }}
         </Button>
       </div>
     </div>
