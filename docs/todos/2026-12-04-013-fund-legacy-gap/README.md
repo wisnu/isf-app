@@ -1,6 +1,6 @@
 # Gap Migrasi Legacy `fund` (Penghimpunan) → isf-app
 
-**Tanggal:** 2026-12-04 · **Portal:** zakat · **Status:** FASE A SELESAI · keputusan diambil · FASE B (build) berjalan
+**Tanggal:** 2026-12-04 · **Portal:** zakat · **Status:** FASE A SELESAI · FASE B SELESAI (semua grup merge ke dev) · apply DB grup 008/009 menunggu persetujuan
 
 Sumber legacy: `docs/legacy-apps/fund/menus/Penghimpunan.mnu` (menu utama) + `menus/popupmenus/`.
 Hanya menu **non-HIDDEN** yang dihitung (dikecualikan: SMS Pending, SMS Inbox, SMS Inbox Dihapus).
@@ -40,8 +40,8 @@ Pembanding: `apps_zakat/web-vue/src/modules/fundraising/` + api-python/bff `modu
 | Grup | Analisis | Kompleksitas | Workflow | Specs disetujui | Build | Merge dev |
 |---|---|---|---|---|---|---|
 | 1 (007) | SELESAI | Rendah | CRUD | K5 | SELESAI | ✅ `485a9b1` |
-| 2 (008) | SELESAI | Sedang | CRUD + Approval | K3 | gelombang 2 | — |
-| 3 (009) | SELESAI | Sedang | Approval (target) + 8 Report | K3 | gelombang 3 | — |
+| 2 (008) | SELESAI | Sedang | CRUD + Approval | K3 | SELESAI | ✅ `ab64a90` |
+| 3 (009) | SELESAI | Sedang | Approval (target) + 8 Report | K3 | SELESAI | ✅ `9a6d958` |
 | 3b (010) | SELESAI | Rendah–Sedang | CRUD + Report + aksi massal | K5 | SELESAI | ✅ `f5785cb` |
 | 4 (011) | SELESAI | Sedang | Approval (ADR-0002) | K2 | SELESAI | ✅ `8fdb710` |
 | 5 (012) | SELESAI | Tinggi (penuh) / Sedang (Opsi A) | Custom | K4 Opsi A | SELESAI | ✅ `ae39ca1` |
@@ -85,5 +85,17 @@ Disesuaikan dengan ketergantungan teknis (marketer & target memakai pola otorisa
 | 3 | `infra/db/migrations/seed/seed-menu-fundraising-donor-extras.sql` | `isf_auth_zakat` | 010 | ✅ applied 2026-12-04 (dev) |
 | 4 | `infra/db/migrations/seed/seed-entity-config-donor.sql` | `mziss_laz_dev` | 011 | ✅ applied 2026-12-04 (dev) |
 | 5 | `infra/db/migrations/seed/seed-menu-fund-otorisasi.sql` | `isf_auth_zakat` | 011 | ✅ applied 2026-12-04 (dev) — **mencabut** edit/hapus/tambah/detail SPVPHP di `finance.monitoring.authorization` (K6) |
+| 6 | `infra/db/migrations/seed/seed-entity-config-zisam.sql` | `mziss_laz_dev` | 008 | menunggu persetujuan |
+| 7 | `infra/db/migrations/seed/seed-menu-zis-account-manager.sql` | `isf_auth_zakat` | 008 | menunggu persetujuan |
+| 8 | `infra/db/migrations/fund/V002__colltarget_sequence_unique.sql` | `mziss_laz_dev` | 009 | menunggu persetujuan |
+| 9 | `infra/db/migrations/seed/seed-collection-target-period-current-year.sql` (opsional) | `mziss_laz_dev` | 009 | menunggu persetujuan |
+| 10 | `infra/db/migrations/seed/seed-entity-config-collection-target.sql` | `mziss_laz_dev` | 009 | menunggu persetujuan |
+| 11 | DWH `infra/db/migrations/dwh/v_fund_*.sql`, `v_hc_*.sql` (8 view) + `verify-fund-reports.sql`; opsional index `transaction/014_fund_reports_indexes.sql` | `mziss_laz_dev` | 009 | menunggu persetujuan |
+| 12 | `infra/db/migrations/seed/seed-menu-fundraising-target.sql` + `seed-menu-fundraising-reports.sql` | `isf_auth_zakat` | 009 | menunggu persetujuan |
 
 Catatan verifikasi: `docker exec isf-zakat-api-python pytest` gagal ±110 test (401 dari env auth internal container live — tidak terkait fitur). Verifikasi merge memakai `docker run --rm -v <tree>/apps_zakat/api-python:/app isf-zakat-api-python:dev python -m pytest`.
+
+Merge gelombang 2/3 (2026-12-05): konflik hanya penambahan sejajar (registry otorisasi, `_ENTITY_MENU`/`_ENTITY_APPROVER_MENU`, payload renderer, `routes.ts`, `menu-keys.ts`) → digabung keduanya.
+Hasil test pasca-merge: api-python 912 passed/16 skipped; report-api 194 passed; BFF 731 passed (77 error DNS DB, pre-existing); `vue-tsc` exit 0.
+Entity otorisasi baru: `zisam_internal`, `zisam_external` (approver SPVPHP, `fundraising.approval.master`), `collection_target` (approver SPVADM, `fundraising.approval.target`).
+Catatan: laporan 009 akan 500 sampai view DWH diapply; laporan marketer kosong di dev (`fund.marketer` kosong).
