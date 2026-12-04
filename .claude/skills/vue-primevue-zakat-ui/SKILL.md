@@ -62,7 +62,7 @@ Never install new UI libraries. Use what exists in `components/ui/` first.
 
 ```vue
 <!-- TOP PAGINATION — always this pattern -->
-<div class="flex items-center justify-between px-4 py-2 bg-white border-x border-surface-200">
+<div class="flex items-center justify-between px-4 py-2 bg-surface border-x border-border">
   <span class="text-sm text-surface-400">
     Showing {{ from }}–{{ to }} of <strong>{{ total }}</strong> records
   </span>
@@ -449,21 +449,21 @@ space-y-0                          ← tidak ada gap antar bagian (border menyam
   <Alert v-if="errorMsg">
 
   <!-- Toolbar (filter card) -->
-  rounded-t border bg-white px-4 py-3
+  rounded-t border bg-surface px-4 py-3
 
   <!-- Count + pagination bar -->
-  border-x bg-white px-4 py-2
-    text-xs text-zinc-500           ← "Showing X–Y of Z records" atau "Tidak ada data"
+  border-x bg-surface px-4 py-2
+    text-xs text-muted              ← "Showing X–Y of Z records" atau "Tidak ada data"
     + "(+ N draft/pending)" in yellow
     TablePagination (bukan PrimeVue Paginator)
 
   <!-- Table -->
   overflow-x-auto rounded-b border
-    <table class="w-full text-[11px]">
-      <thead text-[10px] text-muted uppercase tracking-widest border-b border-border>
+    <table class="w-full text-xs">           ← 12px
+      <thead text-2xs text-muted uppercase tracking-widest border-b border-border>   ← 11px
       <tbody>
-        submission rows: border-b border-border bg-amber-50/40
-        transaction rows: cursor-pointer border-b border-border last:border-0 hover:bg-background/60
+        submission rows: border-b border-border bg-amber-50/40 dark:bg-amber-500/10
+        transaction rows: cursor-pointer border-b border-border last:border-0 hover:bg-surface-muted
 ```
 
 ### State wajib
@@ -484,21 +484,21 @@ function goto(target: number) {
 ### Toolbar standar (transaksi dengan filter tanggal)
 
 ```vue
-<div class="flex flex-wrap items-end gap-3 rounded-t border bg-white px-4 py-3 dark:bg-zinc-900">
+<div class="flex flex-wrap items-end gap-3 rounded-t border bg-surface px-4 py-3">
   <div class="flex items-end gap-2">
     <div>
-      <label class="mb-1 block text-xs font-medium text-zinc-500">Dari</label>
+      <label class="mb-1 block text-xs font-medium text-muted">Dari</label>
       <DateField v-model="begin" />
     </div>
     <div>
-      <label class="mb-1 block text-xs font-medium text-zinc-500">Sampai</label>
+      <label class="mb-1 block text-xs font-medium text-muted">Sampai</label>
       <DateField v-model="end" />
     </div>
   </div>
   <div>
-    <label class="mb-1 block text-xs font-medium text-zinc-500">No. Transaksi</label>
+    <label class="mb-1 block text-xs font-medium text-muted">No. Transaksi</label>
     <input v-model="search" placeholder="Cari no. transaksi..."
-           class="h-9 rounded border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary dark:bg-zinc-800"
+           class="h-9 rounded border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary bg-surface border-border-strong"
            @keyup.enter="() => { page = 1; load() }" />
   </div>
   <!-- Tampilkan button: PRIMARY (green), bukan secondary/gray -->
@@ -512,8 +512,8 @@ function goto(target: number) {
 ### Count bar standar
 
 ```vue
-<div class="flex items-center justify-between border-x bg-white px-4 py-2 dark:bg-zinc-900">
-  <span class="text-xs text-zinc-500">
+<div class="flex items-center justify-between border-x bg-surface px-4 py-2">
+  <span class="text-xs text-muted">
     {{ hasLoaded ? showCount : 'Pilih tanggal dan klik Tampilkan' }}
     <span v-if="subRows.length" class="ml-2 text-yellow-600">(+ {{ subRows.length }} draft/pending)</span>
   </span>
@@ -528,7 +528,7 @@ function goto(target: number) {
 ### Table header standar
 
 ```vue
-<thead class="text-[10px] text-muted uppercase tracking-widest border-b border-border">
+<thead class="text-2xs text-muted uppercase tracking-widest border-b border-border">
   <tr>
     <th class="px-4 py-2 text-left">No. Transaksi / Draft</th>
     <th class="px-4 py-2 text-left">Tanggal</th>
@@ -544,7 +544,7 @@ function goto(target: number) {
 
 ```vue
 <tr class="border-t bg-amber-50/40 dark:bg-amber-900/10">
-  <td class="px-4 py-2 font-mono text-xs text-zinc-400">Draft #{{ row.id }}</td>
+  <td class="px-4 py-2 font-mono text-xs text-subtle">Draft #{{ row.id }}</td>
   <!-- ... -->
   <td class="px-4 py-2 text-center"><StatusBadge :status="row.status" /></td>
   <td class="px-4 py-2">
@@ -552,12 +552,12 @@ function goto(target: number) {
     <template v-if="row.status === 'DRAFT'">
       <button class="rounded border border-primary px-2 py-0.5 text-xs font-medium text-primary hover:bg-primary hover:text-white transition disabled:opacity-50"
               :disabled="actionLoading === row.id" @click="submitDraft(row.id)">Submit</button>
-      <button class="rounded border border-zinc-300 px-2 py-0.5 text-xs font-medium text-zinc-600 hover:bg-zinc-100 transition disabled:opacity-50"
+      <button class="rounded border border-border-strong px-2 py-0.5 text-xs font-medium text-secondary hover:bg-surface-muted transition disabled:opacity-50"
               :disabled="actionLoading === row.id" @click="editDraft(row.id)">Edit</button>
     </template>
     <!-- PENDING: read-only -->
     <template v-else-if="row.status === 'PENDING'">
-      <span class="text-xs text-zinc-500">Menunggu otorisasi</span>
+      <span class="text-xs text-muted">Menunggu otorisasi</span>
     </template>
     <!-- REJECTED: Revisi + Hapus + tooltip -->
     <template v-else-if="row.status === 'REJECTED'">
@@ -575,7 +575,7 @@ function goto(target: number) {
 ### Transaction row standar (hover, clickable ke detail)
 
 ```vue
-<tr class="cursor-pointer border-t hover:bg-zinc-50 dark:hover:bg-zinc-800" @click="openDetail(row)">
+<tr class="cursor-pointer border-t hover:bg-surface-muted" @click="openDetail(row)">
   <td class="px-4 py-2 font-mono text-xs">{{ row.transaction_no ?? '-' }}</td>
   <!-- ... -->
 </tr>
@@ -585,12 +585,12 @@ function goto(target: number) {
 
 ```vue
 <tr v-if="!hasLoaded">
-  <td :colspan="8" class="px-4 py-8 text-center text-zinc-400">
+  <td :colspan="8" class="px-4 py-8 text-center text-subtle">
     Pilih tanggal dan klik Tampilkan untuk melihat data.
   </td>
 </tr>
 <tr v-else-if="mergedRows.length === 0">
-  <td :colspan="8" class="px-4 py-8 text-center text-zinc-400">
+  <td :colspan="8" class="px-4 py-8 text-center text-subtle">
     Tidak ada transaksi dalam periode ini.
   </td>
 </tr>
@@ -613,6 +613,42 @@ CSS variables di `src/styles.css` (berlaku untuk kedua portal):
 > ⚠️ **Jangan ubah `--color-primary` ke hijau** — AppHeader dan sidebar menggunakan
 > `bg-primary`, sehingga primary harus selalu navy `#1B4F72`. Hijau hanya untuk
 > tombol `success` (save/submit), bukan primary.
+
+---
+
+## #14 Rule — Theme Tokens, Dark Mode & Typography (WAJIB)
+
+Sumber: `src/styles.css`. Dark mode **didukung penuh** — token otomatis berganti nilai di `.dark`,
+jadi pakai token dan **jangan** menulis pasangan `dark:` untuk warna netral.
+
+| Kebutuhan | Kelas | ≈ lama |
+|---|---|---|
+| Teks utama | `text-foreground` | zinc/slate-700…900 |
+| Teks sekunder | `text-secondary` | zinc/slate-600 |
+| Label, keterangan, count bar | `text-muted` | zinc/slate-500 |
+| Placeholder, ikon redup, empty state | `text-subtle` | zinc/slate-300…400 |
+| Latar halaman | `bg-background` | — |
+| Kartu, tabel, toolbar, input | `bg-surface` | `bg-white` |
+| Header tabel, hover baris, disabled | `bg-surface-muted` | zinc/slate-50…100 |
+| Garis default (juga `border` tanpa warna) | `border-border` | zinc/slate-100…200 |
+| Border input / kontrol | `border-border-strong` | zinc/slate-300…400 |
+
+- ❌ **Jangan** pakai `zinc-*` / `slate-*` / `gray-*` / `neutral-*` / `stone-*` / `bg-white` untuk warna netral.
+  Pengecualian: elemen yang **selalu gelap** (pita judul form `bg-slate-800`, domain rail) — beri class `dark`
+  pada kontainernya agar token di dalamnya memakai nilai gelap.
+- **Tint warna** (badge, alert, item aktif) wajib berpasangan dengan dark:
+  `bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-500/30`.
+- **Chart**: jangan hardcode hex — pakai `useChartTheme()` (`shared/composables/useChartTheme.ts`), palet `--color-chart-1..8`.
+- **Tipografi**: font Inter (self-host). Skala teks data: sel tabel `text-xs` (12px), header tabel / badge / caption
+  `text-2xs` (11px). ❌ **Jangan** `text-[Npx]` — minimum 11px.
+- **Judul halaman**: `<h1 class="text-2xl font-bold tracking-tight">` (atau `PageHeader.vue`).
+- **Padding halaman** sudah diberikan `App.vue` (`<main>`); wrapper view cukup `space-y-4`. Tanpa `max-w-*` di wrapper halaman.
+- **Inline `style`** dilarang — `<Column class="min-w-[9rem] text-right">`, bukan `style="min-width:9rem"`.
+
+Cek otomatis (jalankan dari `apps_zakat/web-vue`, harus `cek: 0 file`):
+```bash
+node scripts/codemod-visual-tokens.mjs --check   # tanpa --check = perbaiki otomatis
+```
 
 ---
 
@@ -647,20 +683,6 @@ CSS variables di `src/styles.css` (berlaku untuk kedua portal):
 | Batal / Tutup / Reset | `outline` |
 | Hapus / Void (dalam confirm modal) | `destructive` |
 | Link navigasi / back | `ghost` |
-
----
-
-## Brand Color Reference
-
-```
-brand-primary:   #1B4F72  (deep navy — buttons, sidebar, headers)
-brand-secondary: #1A5276  (darker navy — hover states)
-brand-accent:    #1ABC9C  (teal — zakat green, success highlights)
-brand-warning:   #F39C12  (amber — pending status)
-brand-danger:    #E74C3C  (red — rejected, errors)
-brand-surface:   #F4F6F9  (page background)
-brand-muted:     #7F8C8D  (secondary text, placeholders)
-```
 
 ---
 

@@ -5,7 +5,7 @@
 dan prinsip *frontend-design* (tipografi, sistem warna/tema, komposisi, detail visual, aksesibilitas).
 **Metode**: pemindaian statis (`grep`/`find`) + baca file terpilih + uji `tsc` untuk asersi `MenuKey`.
 Belum ada verifikasi visual (screenshot) — temuan kontras/spasi perlu dikonfirmasi di browser.
-**Status**: analisis saja; belum ada perubahan kode.
+**Status**: D1, D2, D3 (sebagian), D4 (judul), F3, F5-header selesai di branch `feat/fe-visual-consistency` — lihat §6. F1, F2, F4, D5–D7 belum.
 
 ## Ringkasan
 
@@ -200,3 +200,33 @@ grep -rnoE 'aria-[a-z]+|role="' --include=*.vue . | wc -l
 
 Verifikasi setelah perubahan: `sudo -n docker exec isf-zakat-web-vue npx vue-tsc --noEmit` + cek visual light/dark di
 `https://isf-zakat.ekyqmp.easypanel.host/` (skill `run-isf-app`).
+
+---
+
+## 6. Progres — konsistensi visual (branch `feat/fe-visual-consistency`, 2026-12-04)
+
+**Keputusan user**: dark mode didukung penuh · tabel 12px / header 11px · font Inter self-host · portal zakat dulu.
+
+| Item | Hasil |
+|---|---|
+| Token tema baru (`styles.css`) | `text-secondary`, `text-subtle`, `bg-surface-muted`, `border-border-strong`, `text-2xs` (11px), `--color-chart-1..8`; `--color-background` = `#eef0f5` (warna latar yang memang tampil) |
+| `border` tanpa warna | default `border-color: var(--color-border)` di `@layer base` — sebelumnya `currentColor` (hampir hitam / putih di dark) di ±150 tempat |
+| **D1** warna netral mentah | codemod `scripts/codemod-visual-tokens.mjs` (idempoten, `--check` untuk CI/review): zinc 755 → 1, slate/gray 1.021 → 51 (sisa = elemen yang sengaja selalu gelap: pita judul form `bg-slate-800`, header RoleMenu, tooltip), file campur palet 41 → 0, `bg-white` → `bg-surface` |
+| Tint warna tanpa dark | codemod langkah 2 menambah `dark:` untuk 615 kelas di 97 file (badge, alert, item sidebar aktif) |
+| Chrome navigasi | header (inline style rgba + hex) → token + `backdrop-blur`; domain rail diberi scope `dark`; `App.vue` `bg-[#eef0f5]` → `bg-background` |
+| Lebar konten | `max-w-screen-xl mx-auto` di `App.vue` dihapus (rule #12) — konten kini memakai ±1510px di 1080p, bukan 1280px |
+| **D2** brand | `theme-color` `#65a30d` → `#1B4F72`; palet "Brand Color Reference" ganda dihapus dari skill; chart memakai `useChartTheme()` (ikut tema) |
+| **D3** tipografi | `text-[Npx]` 328 → 0 (≤10.5px → `text-2xs`, 11–12.5px → `text-xs`); font Inter (woff2 latin 48 KB, OFL); `h1` 7 gaya → 1 (+ `BszPrintPage` dokumen cetak) |
+| **F3** inline style | 40 → 0 (`<Column class="min-w-[…]">`; PrimeVue meneruskan `class` ke sel seperti `style`) |
+| Skill | `vue-primevue-zakat-ui` rule #14 baru (token, dark mode, tipografi, cek codemod) + contoh §13 diperbarui; `nuwis-skill-vue-isf` contoh dimigrasi |
+
+**Verifikasi**: `vue-tsc --noEmit` lulus; screenshot 1920×1080 light + dark sebelum/sesudah (dashboard keuangan, transaksi umum list/create,
+penyaluran dana, jurnal harian, COA, kas kecil) — tanpa console error; codemod `--check` = 0; output codemod dibandingkan token-per-file
+dengan run bersih dari `dev` — selisih hanya edit manual yang disengaja.
+
+**Belum / tindak lanjut**:
+- **F2** 4 view mustahiq masih `max-w-*xl mx-auto` — form-nya mayoritas satu kolom; ubah ke grid responsif dulu, baru lepas batasnya.
+- Kartu form create kecil (`BankCreateView`, `CashAdvanceCreateView`, …) `max-w-2xl` — dibiarkan (form pendek).
+- **D5** `<input>/<select>` mentah → primitif, **D6** aksesibilitas, **D7** pecah view besar, **F1** typing `menu_key`.
+- Port ke `apps_wakaf/web-vue`: salin `styles.css` + fonts + `useChartTheme.ts` + script, jalankan codemod, review chrome layout wakaf.
+- Branch lain yang menyentuh web-vue setelah merge ini: jalankan `node scripts/codemod-visual-tokens.mjs` (idempoten) sebelum/ sesudah merge.
