@@ -107,6 +107,13 @@ async def start_approve(
             raise HTTPException(409, f"Submission sudah diproses (status '{sub['status']}')")
         if _norm_user(sub.get('submitted_by')) == _norm_user(authorizer_id):
             raise HTTPException(403, 'Pembuat submission tidak boleh mengotorisasi submission sendiri')
+        if sub.get('dispatched_at') is not None:
+            raise HTTPException(409, 'Submission sudah pernah didispatch')
+        # S3: satu orang hanya boleh menyetujui satu level per putaran submit.
+        if await repo.has_approved_in_current_round_tx(conn, submission_id, authorizer_id):
+            raise HTTPException(
+                403, 'Anda sudah menyetujui level sebelumnya pada submission ini',
+            )
 
         level = int(sub.get('level_current') or 1)
         level_required = int(sub.get('level_required') or 1)
@@ -177,17 +184,29 @@ async def execute_dispatch(
 ) -> None:
     """Background task: panggil dispatcher → AUTHORIZED. Jika dispatcher gagal → PENDING + catat error.
 
-    Idempoten: dilewati jika submission tidak lagi PROCESSING, atau jika result_entity_id
-    sudah terisi (dispatcher sudah pernah sukses) — langsung difinalisasi saja.
+    Idempoten (S14):
+    - dilewati jika submission tidak lagi PROCESSING;
+    - sudah terbukti didispatch (dispatched_at / result_entity_id / penanda) → hanya difinalisasi;
+    - dispatch_started_at sudah terisi (run lain sedang/pernah berjalan, hasil tak diketahui)
+      → TIDAK dijalankan ulang;
+    - dispatcher hanya dipanggil setelah klaim atomik `claim_dispatch` berhasil.
     """
     sub = await repo.get_submission(submission_id)
     if not sub or sub.get('status') != 'PROCESSING':
         logger.warning('execute_dispatch: submission %s bukan PROCESSING — dilewati', submission_id)
         return
-    if sub.get('result_entity_id') is not None or (
-        sub.get('dispatch_error') or ''
-    ).startswith(DISPATCHED_MARKER):
+    if (
+        sub.get('dispatched_at') is not None
+        or sub.get('result_entity_id') is not None
+        or (sub.get('dispatch_error') or '').startswith(DISPATCHED_MARKER)
+    ):
         await _finalize_after_dispatch(submission_id, sub.get('result_entity_id'))
+        return
+    if sub.get('dispatch_started_at') is not None:
+        logger.warning('execute_dispatch: submission %s sudah pernah dimulai — tidak diulang', submission_id)
+        return
+    if not await repo.claim_dispatch(submission_id):
+        logger.warning('execute_dispatch: klaim dispatch submission %s gagal — dilewati', submission_id)
         return
 
     try:
@@ -248,16 +267,25 @@ STALE_PROCESSING_MINUTES = 15
 SWEEP_INTERVAL_SECONDS = 300
 
 
+MANUAL_CHECK_MARKER = 'PERLU_CEK_MANUAL'
+
+
 async def sweep_stale_processing(older_than_minutes: int = STALE_PROCESSING_MINUTES) -> dict:
-    """Kembalikan PROCESSING yang macet (> N menit) ke PENDING + dispatch_error,
-    kecuali yang sudah terbukti didispatch → AUTHORIZED."""
+    """PROCESSING yang macet (> N menit): sudah didispatch → AUTHORIZED; dispatcher belum
+    pernah dimulai → PENDING + dispatch_error; dispatcher dimulai tanpa bukti selesai →
+    tetap PROCESSING + penanda cek manual (tidak pernah di-reset, S14)."""
     result = await repo.sweep_stale_processing(
         older_than_minutes,
         DISPATCHED_MARKER,
         f'Reset otomatis: PROCESSING > {older_than_minutes} menit (dispatcher tidak selesai)',
+        f'{MANUAL_CHECK_MARKER}: dispatcher dimulai tetapi tidak tercatat selesai '
+        f'(> {older_than_minutes} menit). Periksa apakah transaksi sudah terposting.',
     )
-    if result['finalized'] or result['reset']:
-        logger.warning('otorisasi sweeper: finalized=%s reset=%s', result['finalized'], result['reset'])
+    if result['finalized'] or result['reset'] or result.get('manual'):
+        logger.warning(
+            'otorisasi sweeper: finalized=%s reset=%s manual=%s',
+            result['finalized'], result['reset'], result.get('manual'),
+        )
     return result
 
 
@@ -361,9 +389,9 @@ async def _decide_and_finalize(
     bypassed = nilai_limit > 0 and total is not None and 0 < total <= nilai_limit
 
     if bypassed:
-        # Klaim DRAFT → PROCESSING secara atomik agar dua submit bersamaan tidak
-        # menjalankan dispatcher dua kali.
-        if not await repo.claim_status(sub_id, 'DRAFT', 'PROCESSING'):
+        # Klaim DRAFT → PROCESSING (+ dispatch_started_at) secara atomik agar dua submit
+        # bersamaan tidak menjalankan dispatcher dua kali (S14).
+        if not await repo.claim_for_bypass_dispatch(sub_id, 'DRAFT'):
             raise HTTPException(409, 'Submission sudah diproses')
         dispatcher = _DISPATCHERS.get(entity_type)
         result_entity_id = None

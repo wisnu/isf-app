@@ -28,11 +28,20 @@ Schema facts verified against ``mziss_laz`` (2026-06):
 
 from __future__ import annotations
 
+import asyncio
+import logging
 import re
 from datetime import datetime, timezone
 
 from app.modules.finance.upload.collection.schema import FUND_ENTITY_MAP, PRODUCT_ID_MAP
+from app.modules.finance.transaction._shared import repository as txrepo
 from app.shared.db import get_pool
+
+logger = logging.getLogger(__name__)
+
+
+class BatchAbortedError(RuntimeError):
+    """Batch tidak lagi 'Q' saat diproses (sweeper S15 sudah menandai 'F')."""
 
 
 # product key -> batchuploaditem amount column
@@ -454,6 +463,20 @@ async def approve_batch(batch_id: int, authorized_user: str, branch_code: str,
             if (item.get('validationstatus') or 'T') == 'F':
                 continue
             async with conn.transaction():
+                # S15: kunci header + heartbeat; berhenti bila sweeper sudah set 'F'.
+                if not await txrepo.lock_batch_for_item(conn, batch_id):
+                    raise BatchAbortedError(
+                        f'Batch {batch_id} tidak lagi berstatus Q (ditandai gagal oleh sweeper)'
+                    )
+                # Kunci item & cek ulang: item yang sudah 'A' (run lain) dilewati → tidak posting ganda.
+                locked = await conn.fetchrow(
+                    """SELECT COALESCE(authstatus, 'P') AS authstatus
+                       FROM transaction.batchuploaditem
+                       WHERE batchitemid = $1 FOR UPDATE""",
+                    item['batchitemid'],
+                )
+                if locked is None or locked['authstatus'] == 'A':
+                    continue
                 _, _ = await _commit_item(
                     conn, item,
                     branch_code=branch_code,
@@ -479,6 +502,9 @@ async def approve_batch(batch_id: int, authorized_user: str, branch_code: str,
                    WHERE batchid = $1""",
                 batch_id, authorized_user, committed, grand_total,
             )
+            await conn.execute(
+                "DELETE FROM otorisasi.batch_processing WHERE batchid = $1", batch_id,
+            )
 
     return committed
 
@@ -491,8 +517,43 @@ async def approve_batch_background(
 ) -> None:
     """Background task wrapper untuk approve_batch.
     Memanggil approve_batch() dan menangani error dengan set authstatus='F'."""
-    from app.modules.finance.transaction._shared.repository import set_batch_failed
     try:
         await approve_batch(batch_id, authorized_user, branch_code, inputer)
-    except Exception:
-        await set_batch_failed(batch_id)
+    except BatchAbortedError as exc:
+        # Sweeper sudah menandai 'F' + pesan; jangan timpa.
+        logger.warning('approve batch %s dihentikan: %s', batch_id, exc)
+    except Exception as exc:  # noqa: BLE001
+        logger.exception('approve batch %s gagal', batch_id)
+        try:
+            await txrepo.set_batch_failed(batch_id, f'Gagal: {exc}'[:500])
+        except Exception:  # noqa: BLE001
+            logger.exception('batch %s: status gagal tidak bisa dicatat', batch_id)
+
+
+# ── Sweeper S15: batch upload 'Q' macet ─────────────────────────────────────
+STALE_BATCH_MINUTES = 30
+BATCH_SWEEP_INTERVAL_SECONDS = 300
+
+
+async def sweep_stale_batches(older_than_minutes: int = STALE_BATCH_MINUTES) -> list[int]:
+    """Batch 'Q' tanpa kemajuan (heartbeat) > N menit → 'F' + pesan. Item yang sudah
+    'A' tetap tercatat; approve ulang hanya memproses item sisanya."""
+    ids = await txrepo.sweep_stale_batches(
+        older_than_minutes,
+        f'Reset otomatis: batch processing (Q) tanpa kemajuan > {older_than_minutes} menit. '
+        'Item yang sudah terposting dilewati saat approve ulang.',
+    )
+    if ids:
+        logger.warning('batch upload sweeper: %s ditandai F', ids)
+    return ids
+
+
+async def run_batch_sweeper_forever(interval_seconds: int = BATCH_SWEEP_INTERVAL_SECONDS) -> None:
+    while True:
+        try:
+            await sweep_stale_batches()
+        except asyncio.CancelledError:
+            raise
+        except Exception:  # noqa: BLE001
+            logger.exception('batch upload sweeper gagal')
+        await asyncio.sleep(interval_seconds)

@@ -43,6 +43,10 @@ from app.modules.finance.monitoring.authorization.service import (
     run_sweeper_forever,
     sweep_stale_processing,
 )
+from app.modules.finance.transaction._shared.commit import (
+    run_batch_sweeper_forever,
+    sweep_stale_batches,
+)
 
 # ── Distribution ─────────────────────────────────────────────────────────────
 from app.modules.distribution.mustahiq.router import router as mustahiq_router
@@ -86,18 +90,23 @@ async def lifespan(app: FastAPI):
     _register_defaults()
     # Sweeper otorisasi: reset PROCESSING yang macet (mis. server restart saat
     # BackgroundTask berjalan) — sekali saat startup, lalu periodik ringan.
-    sweeper_task = None
+    # Sweeper batch upload (S15): batch 'Q' tanpa kemajuan > N menit → 'F'.
+    sweeper_tasks: list[asyncio.Task] = []
     if pool is not None:
-        try:
-            await sweep_stale_processing()
-        except Exception:  # noqa: BLE001 — jangan gagalkan startup
-            logging.getLogger(__name__).exception('otorisasi sweeper startup gagal')
-        sweeper_task = asyncio.create_task(run_sweeper_forever())
+        for name, sweep_once, loop_forever in (
+            ('otorisasi', sweep_stale_processing, run_sweeper_forever),
+            ('batch upload', sweep_stale_batches, run_batch_sweeper_forever),
+        ):
+            try:
+                await sweep_once()
+            except Exception:  # noqa: BLE001 — jangan gagalkan startup
+                logging.getLogger(__name__).exception('%s sweeper startup gagal', name)
+            sweeper_tasks.append(asyncio.create_task(loop_forever()))
     yield
-    if sweeper_task is not None:
-        sweeper_task.cancel()
+    for task in sweeper_tasks:
+        task.cancel()
         with suppress(asyncio.CancelledError):
-            await sweeper_task
+            await task
     await close_pool()
 
 

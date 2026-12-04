@@ -281,6 +281,27 @@ async def insert_approval_log_tx(
     return int(row['id'])
 
 
+async def has_approved_in_current_round_tx(
+    conn: Any, submission_id: int, authorizer_id: str,
+) -> bool:
+    """True jika `authorizer_id` sudah APPROVED (level mana pun) pada putaran submit
+    yang sedang berjalan. Putaran = sejak `submitted_at` terakhir, sehingga approval
+    sebelum submission ditolak & disubmit ulang tidak dihitung. Dipanggil di dalam
+    transaksi yang sama dengan lock_submission."""
+    row = await conn.fetchrow(
+        """SELECT 1
+           FROM otorisasi.approval_log l
+           JOIN otorisasi.submission s ON s.id = l.submission_id
+           WHERE l.submission_id = $1
+             AND l.status = 'APPROVED'
+             AND UPPER(TRIM(l.authorizer_id)) = UPPER(TRIM($2))
+             AND l.logged_at >= COALESCE(s.submitted_at, CAST('-infinity' AS timestamptz))
+           LIMIT 1""",
+        submission_id, authorizer_id,
+    )
+    return row is not None
+
+
 async def transition_status(
     conn: Any, submission_id: int, from_status: str, to_status: str,
     *, clear_dispatch_error: bool = False,
@@ -327,6 +348,37 @@ async def claim_status(submission_id: int, from_status: str, to_status: str) -> 
         return await transition_status(conn, submission_id, from_status, to_status)
 
 
+async def claim_for_bypass_dispatch(submission_id: int, from_status: str) -> bool:
+    """Jalur bypass limit: klaim atomik from_status → PROCESSING sekaligus menandai
+    dispatch_started_at (dispatcher dipanggil sinkron setelah ini). Ditolak bila
+    submission sudah pernah didispatch."""
+    async with get_pool().acquire() as conn:
+        row = await conn.fetchrow(
+            """UPDATE otorisasi.submission
+               SET status = 'PROCESSING', dispatch_started_at = NOW(),
+                   dispatch_error = NULL, updated_at = NOW()
+               WHERE id = $1 AND status = $2 AND dispatched_at IS NULL
+               RETURNING id""",
+            submission_id, from_status,
+        )
+        return row is not None
+
+
+async def claim_dispatch(submission_id: int) -> bool:
+    """S14: klaim atomik hak menjalankan dispatcher (sekali seumur submission).
+    Hanya lolos bila masih PROCESSING, belum pernah dimulai, dan belum didispatch."""
+    async with get_pool().acquire() as conn:
+        row = await conn.fetchrow(
+            """UPDATE otorisasi.submission
+               SET dispatch_started_at = NOW(), updated_at = NOW()
+               WHERE id = $1 AND status = 'PROCESSING'
+                 AND dispatch_started_at IS NULL AND dispatched_at IS NULL
+               RETURNING id""",
+            submission_id,
+        )
+        return row is not None
+
+
 async def update_payload_if_status(
     submission_id: int, payload: dict, expected_status: str, submitted_by: str,
 ) -> bool:
@@ -351,6 +403,7 @@ async def finalize_authorized(submission_id: int, result_entity_id: int | None) 
             """UPDATE otorisasi.submission
                SET status = 'AUTHORIZED',
                    result_entity_id = COALESCE($2, result_entity_id),
+                   dispatched_at = COALESCE(dispatched_at, NOW()),
                    dispatch_error = NULL, updated_at = NOW()
                WHERE id = $1 AND status IN ('PROCESSING', 'PENDING')
                RETURNING id""",
@@ -369,6 +422,7 @@ async def mark_dispatched_unfinalized(
         await conn.execute(
             """UPDATE otorisasi.submission
                SET result_entity_id = COALESCE($2, result_entity_id),
+                   dispatched_at = COALESCE(dispatched_at, NOW()),
                    dispatch_error = $3, updated_at = NOW()
                WHERE id = $1 AND status = 'PROCESSING'""",
             submission_id, result_entity_id, error_msg[:500],
@@ -378,12 +432,15 @@ async def mark_dispatched_unfinalized(
 async def revert_processing(
     submission_id: int, to_status: str, error_msg: str | None,
 ) -> bool:
-    """Dispatcher gagal → kembalikan PROCESSING ke to_status (PENDING/DRAFT)."""
+    """Dispatcher gagal (exception → transaksinya ter-rollback) → kembalikan PROCESSING
+    ke to_status (PENDING/DRAFT) dan lepas klaim dispatch. Tidak berlaku bila
+    submission sudah tercatat didispatch."""
     async with get_pool().acquire() as conn:
         row = await conn.fetchrow(
             """UPDATE otorisasi.submission
-               SET status = $2, dispatch_error = $3, updated_at = NOW()
-               WHERE id = $1 AND status = 'PROCESSING'
+               SET status = $2, dispatch_error = $3, dispatch_started_at = NULL,
+                   updated_at = NOW()
+               WHERE id = $1 AND status = 'PROCESSING' AND dispatched_at IS NULL
                RETURNING id""",
             submission_id, to_status, error_msg,
         )
@@ -392,21 +449,28 @@ async def revert_processing(
 
 async def sweep_stale_processing(
     older_than_minutes: int, dispatched_marker: str, reset_error: str,
+    manual_error: str,
 ) -> dict:
     """Bereskan submission PROCESSING yang macet lebih dari N menit.
 
-    - Sudah terbukti didispatch (result_entity_id terisi atau dispatch_error berawalan
-      marker) → AUTHORIZED (jangan buka approve ulang → cegah posting ganda).
-    - Selain itu → PENDING + dispatch_error.
+    - Sudah terbukti didispatch (dispatched_at / result_entity_id terisi atau
+      dispatch_error berawalan marker) → AUTHORIZED (cegah posting ganda).
+    - Dispatcher belum pernah dimulai (dispatch_started_at & dispatched_at kosong)
+      → PENDING + dispatch_error (aman di-approve ulang).
+    - Dispatcher sudah dimulai tapi tak ada bukti selesai → hasil TIDAK DIKETAHUI:
+      status dibiarkan PROCESSING, dispatch_error = manual_error (sekali), tidak
+      pernah di-reset otomatis (S14).
     """
     async with get_pool().acquire() as conn:
         async with conn.transaction():
             finalized = await conn.fetch(
                 """UPDATE otorisasi.submission
-                   SET status = 'AUTHORIZED', dispatch_error = NULL, updated_at = NOW()
+                   SET status = 'AUTHORIZED', dispatch_error = NULL,
+                       dispatched_at = COALESCE(dispatched_at, NOW()), updated_at = NOW()
                    WHERE status = 'PROCESSING'
                      AND updated_at < NOW() - make_interval(mins => $1)
-                     AND (result_entity_id IS NOT NULL
+                     AND (dispatched_at IS NOT NULL
+                          OR result_entity_id IS NOT NULL
                           OR dispatch_error LIKE $2 || '%')
                    RETURNING id""",
                 older_than_minutes, dispatched_marker,
@@ -416,10 +480,24 @@ async def sweep_stale_processing(
                    SET status = 'PENDING', dispatch_error = $2, updated_at = NOW()
                    WHERE status = 'PROCESSING'
                      AND updated_at < NOW() - make_interval(mins => $1)
+                     AND dispatch_started_at IS NULL
+                     AND dispatched_at IS NULL
                    RETURNING id""",
                 older_than_minutes, reset_error,
+            )
+            manual = await conn.fetch(
+                """UPDATE otorisasi.submission
+                   SET dispatch_error = $2
+                   WHERE status = 'PROCESSING'
+                     AND updated_at < NOW() - make_interval(mins => $1)
+                     AND dispatch_started_at IS NOT NULL
+                     AND dispatched_at IS NULL
+                     AND dispatch_error IS DISTINCT FROM $2
+                   RETURNING id""",
+                older_than_minutes, manual_error,
             )
     return {
         'finalized': [int(r['id']) for r in finalized],
         'reset': [int(r['id']) for r in reset],
+        'manual': [int(r['id']) for r in manual],
     }
