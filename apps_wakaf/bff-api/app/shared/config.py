@@ -9,6 +9,9 @@ class Settings(BaseSettings):
     # Reporting service (dashboard + report read/aggregation) — service terpisah
     report_api_base_url: str = "http://localhost:8011"
 
+    # Batas ukuran file upload (byte) — env UPLOAD_MAX_BYTES (default 10 MB)
+    upload_max_bytes: int = 10 * 1024 * 1024
+
     # Identity (live lookup ke api-python)
     identity_timeout: float = 3.0
 

@@ -427,7 +427,7 @@ def test_hc_zis_parse_params_not_injected():
         r = c.post(
             "/api/finance/upload/hc-zis/parse",
             params={"tanggal_transaksi": "2026-01-01&branch_code=999"},
-            files={"file": ("a.xlsx", b"x")},
+            files={"file": ("a.xlsx", b"PK\x03\x04x")},  # signature xlsx (S5)
         )
         assert r.status_code == 200  # parse = preview → cukup 'view'
         args, kwargs = m.call_args

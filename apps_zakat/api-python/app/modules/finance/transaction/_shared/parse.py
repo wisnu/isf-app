@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import asyncio
+
 import re
 from datetime import datetime
 from io import BytesIO
@@ -157,3 +159,10 @@ def parse_file(filename: str, data: bytes,
         return parse_xls(data, known_accounts, seen_refs)
     else:
         raise ValueError(f'Format tidak didukung: {ext}. Gunakan .xls atau .xlsx')
+
+
+async def parse_file_async(filename: str, data: bytes,
+                           known_accounts: set[str],
+                           seen_refs: set[tuple]) -> list[ParsedRow]:
+    """`parse_file` di worker thread — parse workbook CPU-bound, jangan blok event loop (S6)."""
+    return await asyncio.to_thread(parse_file, filename, data, known_accounts, seen_refs)

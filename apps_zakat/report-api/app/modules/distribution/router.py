@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from datetime import date as _date, datetime
 
 from fastapi import APIRouter, Query, Response
@@ -90,7 +91,7 @@ async def proposal_incoming_export(
     rows = await proposal_incoming_rows(date_from, date_to, mustahiq_id, product_group_id)
     if rows is None:
         return JSONResponse(status_code=503, content=_DB_UNAVAILABLE)
-    xlsx = build_proposal_incoming_xlsx(rows, _period_label(date_from, date_to))
+    xlsx = await asyncio.to_thread(build_proposal_incoming_xlsx, rows, _period_label(date_from, date_to))
     filename = f"proposal-incoming-{datetime.now():%Y%m%d-%H%M%S}.xlsx"
     return Response(
         content=xlsx,
@@ -132,7 +133,7 @@ async def mustahiq_list_export(
     rows = await mustahiq_list_rows(mustahiq_type, product_id, date_start_from, date_start_to)
     if rows is None:
         return JSONResponse(status_code=503, content=_DB_UNAVAILABLE)
-    xlsx = build_mustahiq_list_xlsx(rows, "Laporan Daftar Mustahiq")
+    xlsx = await asyncio.to_thread(build_mustahiq_list_xlsx, rows, "Laporan Daftar Mustahiq")
     filename = f"mustahiq-list-{datetime.now():%Y%m%d-%H%M%S}.xlsx"
     return Response(
         content=xlsx,
@@ -170,7 +171,7 @@ async def realization_regular_export(
     rows = await realization_regular_rows(date_from, date_to)
     if rows is None:
         return JSONResponse(status_code=503, content=_DB_UNAVAILABLE)
-    xlsx = build_realization_regular_xlsx(rows, _period_label(date_from, date_to))
+    xlsx = await asyncio.to_thread(build_realization_regular_xlsx, rows, _period_label(date_from, date_to))
     filename = f"realization-regular-{datetime.now():%Y%m%d-%H%M%S}.xlsx"
     return Response(
         content=xlsx,
@@ -214,7 +215,7 @@ async def realization_non_regular_export(
     rows = await realization_non_regular_rows(date_from, date_to, amount_min, amount_max, branch)
     if rows is None:
         return JSONResponse(status_code=503, content=_DB_UNAVAILABLE)
-    xlsx = build_realization_non_regular_xlsx(rows, _period_label(date_from, date_to))
+    xlsx = await asyncio.to_thread(build_realization_non_regular_xlsx, rows, _period_label(date_from, date_to))
     filename = f"realization-non-regular-{datetime.now():%Y%m%d-%H%M%S}.xlsx"
     return Response(
         content=xlsx,
@@ -252,7 +253,7 @@ async def realization_receivable_export(
     rows = await realization_receivable_rows(date_from, date_to)
     if rows is None:
         return JSONResponse(status_code=503, content=_DB_UNAVAILABLE)
-    xlsx = build_realization_receivable_xlsx(rows, _period_label(date_from, date_to))
+    xlsx = await asyncio.to_thread(build_realization_receivable_xlsx, rows, _period_label(date_from, date_to))
     filename = f"realization-receivable-{datetime.now():%Y%m%d-%H%M%S}.xlsx"
     return Response(
         content=xlsx,
@@ -290,7 +291,7 @@ async def realization_return_export(
     rows = await realization_return_rows(date_from, date_to)
     if rows is None:
         return JSONResponse(status_code=503, content=_DB_UNAVAILABLE)
-    xlsx = build_realization_return_xlsx(rows, _period_label(date_from, date_to))
+    xlsx = await asyncio.to_thread(build_realization_return_xlsx, rows, _period_label(date_from, date_to))
     filename = f"realization-return-{datetime.now():%Y%m%d-%H%M%S}.xlsx"
     return Response(
         content=xlsx,
@@ -330,7 +331,7 @@ async def realization_by_mustahiq_export(
     rows = await realization_by_mustahiq_rows(date_from, date_to, branch)
     if rows is None:
         return JSONResponse(status_code=503, content=_DB_UNAVAILABLE)
-    xlsx = build_realization_by_mustahiq_xlsx(rows, _period_label(date_from, date_to))
+    xlsx = await asyncio.to_thread(build_realization_by_mustahiq_xlsx, rows, _period_label(date_from, date_to))
     filename = f"realization-by-mustahiq-{datetime.now():%Y%m%d-%H%M%S}.xlsx"
     return Response(
         content=xlsx,

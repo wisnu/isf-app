@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import asyncio
+
 import re
 from datetime import date, datetime
 from io import BytesIO
@@ -261,4 +263,25 @@ def parse_excel_bytes(
         ),
         rows=parsed_rows,
         invalid_rows=invalid_rows,
+    )
+
+
+async def parse_excel_bytes_async(
+    filename: str,
+    data: bytes,
+    *,
+    known_accounts: set[str],
+    existing_keys: set[tuple[str, str, float, str]],
+    donor_map: dict[str, int],
+    default_donor_id: int,
+) -> ParseResponse:
+    """`parse_excel_bytes` di worker thread — jangan blok event loop (S6)."""
+    return await asyncio.to_thread(
+        parse_excel_bytes,
+        filename,
+        data,
+        known_accounts=known_accounts,
+        existing_keys=existing_keys,
+        donor_map=donor_map,
+        default_donor_id=default_donor_id,
     )

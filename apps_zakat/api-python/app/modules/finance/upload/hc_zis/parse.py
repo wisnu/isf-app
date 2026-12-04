@@ -1,6 +1,8 @@
 """Parser for HC ZIS Excel upload files."""
 from __future__ import annotations
 
+import asyncio
+
 from io import BytesIO
 from openpyxl import load_workbook
 import xlrd
@@ -284,3 +286,8 @@ def parse_hc_zis_file(filename: str, data: bytes) -> HCZisParseResult:
         return parse_hc_zis_xls(data)
     else:
         raise ValueError(f"Format file tidak didukung: .{ext}")
+
+
+async def parse_hc_zis_file_async(filename: str, data: bytes) -> HCZisParseResult:
+    """`parse_hc_zis_file` di worker thread — jangan blok event loop (S6)."""
+    return await asyncio.to_thread(parse_hc_zis_file, filename, data)

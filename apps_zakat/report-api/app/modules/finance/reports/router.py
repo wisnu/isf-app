@@ -1,3 +1,4 @@
+import asyncio
 from datetime import date as _date, datetime
 
 from fastapi import APIRouter, Query, Response
@@ -139,7 +140,7 @@ async def journal_daily_export(
     else:
         branch_label = "Semua Cabang"
 
-    xlsx = build_journal_daily_xlsx(rows, branch_label, _period_label(begin, end))
+    xlsx = await asyncio.to_thread(build_journal_daily_xlsx, rows, branch_label, _period_label(begin, end))
     filename = f"journaldaily-{datetime.now():%Y%m%d-%H%M%S}.xlsx"
     return Response(
         content=xlsx,
@@ -188,7 +189,7 @@ async def general_transaction_export(
     rows = await general_transaction_rows(branch, begin, end)
     if rows is None:
         return JSONResponse(status_code=503, content=_DB_UNAVAILABLE)
-    xlsx = build_general_transaction_xlsx(rows, await _branch_label(branch), _period_label(begin, end))
+    xlsx = await asyncio.to_thread(build_general_transaction_xlsx, rows, await _branch_label(branch), _period_label(begin, end))
     filename = f"generaltransaction-{datetime.now():%Y%m%d-%H%M%S}.xlsx"
     return Response(
         content=xlsx,
@@ -240,7 +241,7 @@ async def cash_mutation_xlsx(
     if summary is None:
         return JSONResponse(status_code=503, content=_DB_UNAVAILABLE)
     label = await cash_account_label(account)
-    xlsx = build_cash_mutation_xlsx(summary, label, _period_label(begin, end))
+    xlsx = await asyncio.to_thread(build_cash_mutation_xlsx, summary, label, _period_label(begin, end))
     filename = f"cashdaily-{datetime.now():%Y%m%d-%H%M%S}.xlsx"
     return Response(
         content=xlsx,
@@ -274,7 +275,7 @@ async def cash_summary_xlsx(
         return JSONResponse(status_code=503, content=_DB_UNAVAILABLE)
     binfo = await list_branches(branch)
     label = f"{branch} - {binfo[0]['name']}" if binfo else branch
-    xlsx = build_cash_summary_xlsx(data, label, _period_label(begin, end))
+    xlsx = await asyncio.to_thread(build_cash_summary_xlsx, data, label, _period_label(begin, end))
     filename = f"cashsummary-{datetime.now():%Y%m%d-%H%M%S}.xlsx"
     return Response(
         content=xlsx,
@@ -306,7 +307,7 @@ async def cash_monthly_xlsx(
         return JSONResponse(status_code=503, content=_DB_UNAVAILABLE)
     binfo = await list_branches(branch)
     label = f"{branch} - {binfo[0]['name']}" if binfo else branch
-    xlsx = build_cash_monthly_xlsx(data, label, year)
+    xlsx = await asyncio.to_thread(build_cash_monthly_xlsx, data, label, year)
     filename = f"cashmonthly-{datetime.now():%Y%m%d-%H%M%S}.xlsx"
     return Response(
         content=xlsx,
@@ -356,7 +357,7 @@ async def trial_balance_xlsx(
         label = f"{b} - {binfo[0]['name']}" if binfo else b
     else:
         label = "KONSOLIDASI"
-    xlsx = build_trial_balance_xlsx(data, label)
+    xlsx = await asyncio.to_thread(build_trial_balance_xlsx, data, label)
     filename = f"trialbalance-{datetime.now():%Y%m%d-%H%M%S}.xlsx"
     return Response(
         content=xlsx,
@@ -403,7 +404,7 @@ async def balance_sheet_xlsx(
         label = f"{b} - {binfo[0]['name']}" if binfo else b
     else:
         label = "KONSOLIDASI"
-    xlsx = build_balance_sheet_xlsx(data, label)
+    xlsx = await asyncio.to_thread(build_balance_sheet_xlsx, data, label)
     filename = f"balance_sheet-{datetime.now():%Y%m%d-%H%M%S}.xlsx"
     return Response(
         content=xlsx,
@@ -448,7 +449,7 @@ async def cash_flow_xlsx(
         label = f"{b} - {binfo[0]['name']}" if binfo else b
     else:
         label = "KONSOLIDASI"
-    xlsx = build_cash_flow_xlsx(data, label)
+    xlsx = await asyncio.to_thread(build_cash_flow_xlsx, data, label)
     filename = f"cash_flow-{datetime.now():%Y%m%d-%H%M%S}.xlsx"
     return Response(
         content=xlsx,
@@ -503,7 +504,7 @@ async def general_ledger_xlsx(
         label = f"{b} - {binfo[0]['name']}" if binfo else b
     else:
         label = "KONSOLIDASI"
-    xlsx = build_general_ledger_xlsx(data, label)
+    xlsx = await asyncio.to_thread(build_general_ledger_xlsx, data, label)
     filename = f"bukubesar-{datetime.now():%Y%m%d-%H%M%S}.xlsx"
     return Response(
         content=xlsx,
@@ -548,7 +549,7 @@ async def fund_changes_xlsx(
         label = f"{b} - {binfo[0]['name']}" if binfo else b
     else:
         label = "KONSOLIDASI"
-    xlsx = build_fund_changes_xlsx(data, label)
+    xlsx = await asyncio.to_thread(build_fund_changes_xlsx, data, label)
     filename = f"perubahandana-{datetime.now():%Y%m%d-%H%M%S}.xlsx"
     return Response(
         content=xlsx,
@@ -593,7 +594,7 @@ async def fund_changes_detail_xlsx(
         label = f"{b} - {binfo[0]['name']}" if binfo else b
     else:
         label = "KONSOLIDASI"
-    xlsx = build_fund_changes_detail_xlsx(data, label)
+    xlsx = await asyncio.to_thread(build_fund_changes_detail_xlsx, data, label)
     filename = f"perubahandanadetail-{datetime.now():%Y%m%d-%H%M%S}.xlsx"
     return Response(
         content=xlsx,
@@ -626,7 +627,7 @@ async def _amil_export(kind, begin, end, branch):
     rows = await amil_cash_rows(kind, b, begin, end)
     if rows is None:
         return JSONResponse(status_code=503, content=_DB_UNAVAILABLE)
-    xlsx = build_amil_cash_xlsx(rows, await _branch_label(b), _period_label(begin, end), _AMIL_TITLE[kind], kind == "out")
+    xlsx = await asyncio.to_thread(build_amil_cash_xlsx, rows, await _branch_label(b), _period_label(begin, end), _AMIL_TITLE[kind], kind == "out")
     filename = f"{_AMIL_FILE[kind]}-{datetime.now():%Y%m%d-%H%M%S}.xlsx"
     return Response(content=xlsx, media_type=_XLSX_MIME,
                     headers={"Content-Disposition": f'attachment; filename="{filename}"'})
@@ -681,7 +682,7 @@ async def distribution_export(
     rows = await distribution_rows(b, begin, end, fund or None)
     if rows is None:
         return JSONResponse(status_code=503, content=_DB_UNAVAILABLE)
-    xlsx = build_distribution_xlsx(rows, await _branch_label(b), _period_label(begin, end))
+    xlsx = await asyncio.to_thread(build_distribution_xlsx, rows, await _branch_label(b), _period_label(begin, end))
     filename = f"penyalurandana-{datetime.now():%Y%m%d-%H%M%S}.xlsx"
     return Response(content=xlsx, media_type=_XLSX_MIME,
                     headers={"Content-Disposition": f'attachment; filename="{filename}"'})
@@ -721,7 +722,7 @@ async def collection_export(
     if rows is None:
         return JSONResponse(status_code=503, content=_DB_UNAVAILABLE)
     rekap = await collection_rekap(b, begin, end)
-    xlsx = build_collection_xlsx(rows, rekap or {}, await _branch_label(b), _period_label(begin, end))
+    xlsx = await asyncio.to_thread(build_collection_xlsx, rows, rekap or {}, await _branch_label(b), _period_label(begin, end))
     filename = f"penghimpunandana-{datetime.now():%Y%m%d-%H%M%S}.xlsx"
     return Response(content=xlsx, media_type=_XLSX_MIME,
                     headers={"Content-Disposition": f'attachment; filename="{filename}"'})
@@ -745,7 +746,7 @@ async def _ar_export(ar_type, begin, end, branch):
     data = await ar_summary(ar_type, b, begin, end)
     if data is None:
         return JSONResponse(status_code=503, content=_DB_UNAVAILABLE)
-    xlsx = build_ar_summary_xlsx(data, await _branch_label(b))
+    xlsx = await asyncio.to_thread(build_ar_summary_xlsx, data, await _branch_label(b))
     filename = f"{_AR_FILE[ar_type]}-{datetime.now():%Y%m%d-%H%M%S}.xlsx"
     return Response(content=xlsx, media_type=_XLSX_MIME,
                     headers={"Content-Disposition": f'attachment; filename="{filename}"'})
@@ -808,7 +809,7 @@ async def cashadvance_list_export(
     rows = await cashadvance_rows(b, begin, end, employee or None, lpj or None)
     if rows is None:
         return JSONResponse(status_code=503, content=_DB_UNAVAILABLE)
-    xlsx = build_cashadvance_xlsx(rows, await _branch_label(b), _period_label(begin, end))
+    xlsx = await asyncio.to_thread(build_cashadvance_xlsx, rows, await _branch_label(b), _period_label(begin, end))
     filename = f"listuangmuka-{datetime.now():%Y%m%d-%H%M%S}.xlsx"
     return Response(content=xlsx, media_type=_XLSX_MIME, headers={"Content-Disposition": f'attachment; filename="{filename}"'})
 
@@ -827,7 +828,7 @@ async def program_realization_export(begin: str = Query(...), end: str = Query(.
     data = await program_realization(b, begin, end)
     if data is None:
         return JSONResponse(status_code=503, content=_DB_UNAVAILABLE)
-    xlsx = build_program_realization_xlsx(data, await _branch_label(b))
+    xlsx = await asyncio.to_thread(build_program_realization_xlsx, data, await _branch_label(b))
     filename = f"piutangrealisasi-{datetime.now():%Y%m%d-%H%M%S}.xlsx"
     return Response(content=xlsx, media_type=_XLSX_MIME, headers={"Content-Disposition": f'attachment; filename="{filename}"'})
 
@@ -846,7 +847,7 @@ async def realization_memo_export(begin: str = Query(...), end: str = Query(...)
     data = await realization_memo(b, begin, end, q or None)
     if data is None:
         return JSONResponse(status_code=503, content=_DB_UNAVAILABLE)
-    xlsx = build_realization_memo_xlsx(data, await _branch_label(b))
+    xlsx = await asyncio.to_thread(build_realization_memo_xlsx, data, await _branch_label(b))
     filename = f"realisasimemo-{datetime.now():%Y%m%d-%H%M%S}.xlsx"
     return Response(content=xlsx, media_type=_XLSX_MIME, headers={"Content-Disposition": f'attachment; filename="{filename}"'})
 
@@ -868,6 +869,6 @@ async def upz_export(begin: str = Query(...), end: str = Query(...), branch: str
     data = await upz_trx(b, begin, end)
     if data is None:
         return JSONResponse(status_code=503, content=_DB_UNAVAILABLE)
-    xlsx = build_upz_xlsx(data, await _branch_label(b))
+    xlsx = await asyncio.to_thread(build_upz_xlsx, data, await _branch_label(b))
     filename = f"listupz-{datetime.now():%Y%m%d-%H%M%S}.xlsx"
     return Response(content=xlsx, media_type=_XLSX_MIME, headers={"Content-Disposition": f'attachment; filename="{filename}"'})

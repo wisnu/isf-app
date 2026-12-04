@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from datetime import datetime
 
 from fastapi import APIRouter, Query, Response
@@ -56,7 +57,7 @@ async def incoming_document_export(
     if rows is None:
         return JSONResponse(status_code=503, content=_DB_UNAVAILABLE)
     period = _period_label(date_from, date_to)
-    content = build_incoming_document_xlsx(rows, period)
+    content = await asyncio.to_thread(build_incoming_document_xlsx, rows, period)
     filename = f"laporan-dokumen-masuk-{datetime.now():%Y%m%d-%H%M%S}.xlsx"
     return Response(
         content=content,
@@ -89,7 +90,7 @@ async def outgoing_document_export(
     if rows is None:
         return JSONResponse(status_code=503, content=_DB_UNAVAILABLE)
     period = _period_label(date_from, date_to)
-    content = build_outgoing_document_xlsx(rows, period)
+    content = await asyncio.to_thread(build_outgoing_document_xlsx, rows, period)
     filename = f"laporan-dokumen-keluar-{datetime.now():%Y%m%d-%H%M%S}.xlsx"
     return Response(
         content=content,

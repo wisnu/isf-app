@@ -12,6 +12,7 @@ from app.services.proxy import (
     post_api_python,
     post_multipart_api_python,
 )
+from app.services.upload import EXCEL_EXT, read_upload
 from app.shared.config import settings
 from app.shared.response import ok
 
@@ -367,7 +368,7 @@ async def import_budget(
 ):
     """Import anggaran dari Excel. Menggunakan otorisasi save-and-submit (TRANS036)."""
     s = _session(request)
-    file_data = await file.read()
+    file_data = await read_upload(file, allowed_ext=EXCEL_EXT)
 
     # Prepare multipart data dengan session info
     data_fields = {

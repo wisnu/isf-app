@@ -1,10 +1,10 @@
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, Query, Request, Response
+from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import JSONResponse
 
 from app.services.auth import current_user_id_or_401, require_menu
-from app.services.proxy import get_report_api, stream_report_api
+from app.services.proxy import get_report_api, stream_report_export
 from app.shared.response import err
 
 router = APIRouter(prefix="/api/distribution/report", tags=["distribution-report"])
@@ -16,7 +16,6 @@ _REAL_NON_REGULAR_MENU  = "distribution.report.realization-non-regular"
 _REAL_RECEIVABLE_MENU   = "distribution.report.realization-receivable"
 _REAL_RETURN_MENU       = "distribution.report.realization-return"
 _REAL_BY_MUSTAHIQ_MENU  = "distribution.report.realization-by-mustahiq"
-_XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
 
 def _resolve_branch(request: Request, branch: str | None) -> tuple[str | None, JSONResponse | None]:
@@ -85,17 +84,9 @@ async def proposal_incoming_export(
         params["mustahiq_id"] = mustahiq_id
     if product_group_id:
         params["product_group_id"] = product_group_id
-    downstream = await stream_report_api(
-        "/api/distribution/report/proposal-incoming/export.xlsx", params=params
-    )
-    if downstream.status_code != 200:
-        return JSONResponse(status_code=downstream.status_code, content=downstream.json())
-    return Response(
-        content=downstream.content,
-        media_type=_XLSX_MIME,
-        headers={"Content-Disposition": downstream.headers.get(
-            "content-disposition", 'attachment; filename="laporan-proposal-masuk.xlsx"'
-        )},
+    return await stream_report_export(
+        "/api/distribution/report/proposal-incoming/export.xlsx", params=params,
+        default_disposition='attachment; filename="laporan-proposal-masuk.xlsx"',
     )
 
 
@@ -149,17 +140,9 @@ async def mustahiq_list_export(
         params["date_start_from"] = date_start_from
     if date_start_to:
         params["date_start_to"] = date_start_to
-    downstream = await stream_report_api(
-        "/api/distribution/report/mustahiq-list/export.xlsx", params=params
-    )
-    if downstream.status_code != 200:
-        return JSONResponse(status_code=downstream.status_code, content=downstream.json())
-    return Response(
-        content=downstream.content,
-        media_type=_XLSX_MIME,
-        headers={"Content-Disposition": downstream.headers.get(
-            "content-disposition", 'attachment; filename="laporan-daftar-mustahiq.xlsx"'
-        )},
+    return await stream_report_export(
+        "/api/distribution/report/mustahiq-list/export.xlsx", params=params,
+        default_disposition='attachment; filename="laporan-daftar-mustahiq.xlsx"',
     )
 
 
@@ -192,18 +175,10 @@ async def realization_regular_export(
     _, error = await current_user_id_or_401(request)
     if error is not None:
         return error
-    downstream = await stream_report_api(
+    return await stream_report_export(
         "/api/distribution/report/realization-regular/export.xlsx",
         params={"date_from": date_from, "date_to": date_to},
-    )
-    if downstream.status_code != 200:
-        return JSONResponse(status_code=downstream.status_code, content=downstream.json())
-    return Response(
-        content=downstream.content,
-        media_type=_XLSX_MIME,
-        headers={"Content-Disposition": downstream.headers.get(
-            "content-disposition", 'attachment; filename="laporan-realisasi-rutin.xlsx"'
-        )},
+        default_disposition='attachment; filename="laporan-realisasi-rutin.xlsx"',
     )
 
 
@@ -257,17 +232,9 @@ async def realization_non_regular_export(
     params: dict = {"date_from": date_from, "date_to": date_to, "amount_min": amount_min, "amount_max": amount_max}
     if resolved:
         params["branch"] = resolved
-    downstream = await stream_report_api(
-        "/api/distribution/report/realization-non-regular/export.xlsx", params=params
-    )
-    if downstream.status_code != 200:
-        return JSONResponse(status_code=downstream.status_code, content=downstream.json())
-    return Response(
-        content=downstream.content,
-        media_type=_XLSX_MIME,
-        headers={"Content-Disposition": downstream.headers.get(
-            "content-disposition", 'attachment; filename="laporan-realisasi-non-rutin.xlsx"'
-        )},
+    return await stream_report_export(
+        "/api/distribution/report/realization-non-regular/export.xlsx", params=params,
+        default_disposition='attachment; filename="laporan-realisasi-non-rutin.xlsx"',
     )
 
 
@@ -300,18 +267,10 @@ async def realization_receivable_export(
     _, error = await current_user_id_or_401(request)
     if error is not None:
         return error
-    downstream = await stream_report_api(
+    return await stream_report_export(
         "/api/distribution/report/realization-receivable/export.xlsx",
         params={"date_from": date_from, "date_to": date_to},
-    )
-    if downstream.status_code != 200:
-        return JSONResponse(status_code=downstream.status_code, content=downstream.json())
-    return Response(
-        content=downstream.content,
-        media_type=_XLSX_MIME,
-        headers={"Content-Disposition": downstream.headers.get(
-            "content-disposition", 'attachment; filename="laporan-piutang-realisasi.xlsx"'
-        )},
+        default_disposition='attachment; filename="laporan-piutang-realisasi.xlsx"',
     )
 
 
@@ -344,18 +303,10 @@ async def realization_return_export(
     _, error = await current_user_id_or_401(request)
     if error is not None:
         return error
-    downstream = await stream_report_api(
+    return await stream_report_export(
         "/api/distribution/report/realization-return/export.xlsx",
         params={"date_from": date_from, "date_to": date_to},
-    )
-    if downstream.status_code != 200:
-        return JSONResponse(status_code=downstream.status_code, content=downstream.json())
-    return Response(
-        content=downstream.content,
-        media_type=_XLSX_MIME,
-        headers={"Content-Disposition": downstream.headers.get(
-            "content-disposition", 'attachment; filename="laporan-pengembalian-realisasi.xlsx"'
-        )},
+        default_disposition='attachment; filename="laporan-pengembalian-realisasi.xlsx"',
     )
 
 
@@ -401,15 +352,7 @@ async def realization_by_mustahiq_export(
     params: dict = {"date_from": date_from, "date_to": date_to}
     if resolved:
         params["branch"] = resolved
-    downstream = await stream_report_api(
-        "/api/distribution/report/realization-by-mustahiq/export.xlsx", params=params
-    )
-    if downstream.status_code != 200:
-        return JSONResponse(status_code=downstream.status_code, content=downstream.json())
-    return Response(
-        content=downstream.content,
-        media_type=_XLSX_MIME,
-        headers={"Content-Disposition": downstream.headers.get(
-            "content-disposition", 'attachment; filename="laporan-realisasi-per-mustahiq.xlsx"'
-        )},
+    return await stream_report_export(
+        "/api/distribution/report/realization-by-mustahiq/export.xlsx", params=params,
+        default_disposition='attachment; filename="laporan-realisasi-per-mustahiq.xlsx"',
     )
