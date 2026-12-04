@@ -15,6 +15,7 @@ import Label from '@/shared/components/Label.vue'
 import AppLogo from '@/layouts/AppLogo.vue'
 import { ApiError } from '@/shared/api/client'
 import { portalLabel } from '@/shared/utils/portal'
+import { safeRedirect } from '@/shared/utils/safe-redirect'
 import { useAuthStore } from '@/app/stores/auth.store'
 
 const username = ref('')
@@ -76,7 +77,7 @@ async function submit() {
   submitting.value = true
   try {
     await auth.login(username.value.trim().toUpperCase(), password.value)
-    const target = (route.query.redirect as string) ?? '/'
+    const target = safeRedirect(route.query.redirect)
     router.replace(target)
   } catch (e) {
     if (e instanceof ApiError) {
@@ -103,7 +104,7 @@ async function submit() {
 
 function loginWithGoogle() {
   const base = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:7000'
-  const redirect = (route.query.redirect as string) ?? '/'
+  const redirect = safeRedirect(route.query.redirect)
   window.location.assign(
     `${base}/api/auth/google/start?redirect=${encodeURIComponent(redirect)}`,
   )
