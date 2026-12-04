@@ -29,7 +29,9 @@ async def lookup_donor(
     _, err_resp = await current_user_id_or_401(request)
     if err_resp:
         return err_resp
-    downstream = await get_api_python('/api/fundraising/bsz/lookup/donor', params={'q': q})
+    downstream = await get_api_python(
+        '/api/fundraising/bsz/lookup/donor', params={**branch_scope(request), 'q': q}
+    )
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 

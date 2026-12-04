@@ -32,10 +32,13 @@ router = APIRouter(
 
 
 @router.get('/lookup/mustahiq')
-async def _lookup_mustahiq(search: str | None = Query(default=None, max_length=100)):
+async def _lookup_mustahiq(
+    search: str | None = Query(default=None, max_length=100),
+    scope_branch: ScopeBranch = None,
+):
     if not await ping():
         return JSONResponse(status_code=503, content=err('DB_UNAVAILABLE', 'Database not ready'))
-    data = await lookup_mustahiq(search=search)
+    data = await lookup_mustahiq(search=search, scope_branch=scope_branch)
     return ok({'items': [item.model_dump() for item in data]})
 
 
@@ -43,10 +46,11 @@ async def _lookup_mustahiq(search: str | None = Query(default=None, max_length=1
 async def _lookup_programs(
     mustahiq_id: int | None = Query(default=None),
     search: str | None = Query(default=None, max_length=100),
+    scope_branch: ScopeBranch = None,
 ):
     if not await ping():
         return JSONResponse(status_code=503, content=err('DB_UNAVAILABLE', 'Database not ready'))
-    data = await lookup_programs(mustahiq_id=mustahiq_id, search=search)
+    data = await lookup_programs(mustahiq_id=mustahiq_id, search=search, scope_branch=scope_branch)
     return ok({'items': [item.model_dump() for item in data]})
 
 
@@ -56,6 +60,7 @@ async def _list(
     end_date: str = Query(..., max_length=10),
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=25, ge=1, le=500),
+    scope_branch: ScopeBranch = None,
 ):
     if not await ping():
         return JSONResponse(status_code=503, content=err('DB_UNAVAILABLE', 'Database not ready'))
@@ -65,6 +70,7 @@ async def _list(
             end_date=end_date,
             page=page,
             page_size=page_size,
+            scope_branch=scope_branch,
         )
         return ok(result.model_dump())
     except ValueError as e:

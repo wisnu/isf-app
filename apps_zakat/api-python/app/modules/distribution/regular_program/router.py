@@ -39,10 +39,13 @@ async def get_lookup_products():
 
 
 @router.get('/lookup/mustahiq')
-async def get_lookup_mustahiq(search: str | None = Query(default=None, max_length=100)):
+async def get_lookup_mustahiq(
+    search: str | None = Query(default=None, max_length=100),
+    scope_branch: ScopeBranch = None,
+):
     if not await ping():
         return JSONResponse(status_code=503, content=err('DB_UNAVAILABLE', 'Database not ready'))
-    data = await lookup_mustahiq(search=search)
+    data = await lookup_mustahiq(search=search, scope_branch=scope_branch)
     return ok({'data': [item.model_dump() for item in data]})
 
 

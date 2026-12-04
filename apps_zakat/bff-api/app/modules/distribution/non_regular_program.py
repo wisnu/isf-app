@@ -44,7 +44,7 @@ async def lookup_mustahiq(
     _, err_resp = await current_user_id_or_401(request)
     if err_resp:
         return err_resp
-    params: dict = {}
+    params: dict = branch_scope(request)
     if search:
         params['search'] = search
     downstream = await get_api_python('/api/distribution/non-regular-program/lookup/mustahiq', params=params)

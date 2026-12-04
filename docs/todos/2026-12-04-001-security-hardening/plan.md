@@ -98,7 +98,10 @@ Scope: `apps_zakat/bff-api/` + `apps_zakat/api-python/` (urut: api-python dulu, 
         14 route master nasional (parameter distribusi, jenis dokumen) sengaja tidak di-scope.
         Create mustahiq/mitra kini menyimpan `branchcode`. Test: `tests/test_branch_scoping_distribution.py`
         (api-python & BFF), E2E `testing/e2e-branch-scoping-distribution.sh`. Branch `fix/fase2-other`.
-        Terbuka: list mustahiq/donatur/mitra/monitoring belum difilter branch (lihat inventaris).
+        ~~Terbuka: list mustahiq/donatur/mitra/monitoring belum difilter branch~~
+  - [x] List & lookup mustahiq/donatur/mitra/monitoring difilter branch untuk user single-branch
+        (SELECT + COUNT; NULL tidak terlihat; 12 route). Branch `fix/list-scope`; detail & sisa terbuka di
+        [`scoping-inventory-distribution.md`](scoping-inventory-distribution.md#list--lookup-branch-fixlist-scope).
   - [x] Finance: `testing/e2e-branch-scoping-finance.sh` (RAIS; lulus terhadap kode branch ini).
         Salinan `_session`/`_resolve_receivable_branch` finance masih dipakai route list — belum dihapus.
 

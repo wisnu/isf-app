@@ -27,9 +27,17 @@ def _parse_date(val) -> str | None:
         return s[:10] if len(s) >= 10 else s
 
 
-def _build_search_where(mustahiq_type: str, search: str | None) -> tuple[str, list]:
+def _build_search_where(
+    mustahiq_type: str, search: str | None, scope_branch: str | None = None
+) -> tuple[str, list]:
     conds = ['m.mustahiqtype = $1']
     params: list = [mustahiq_type]
+
+    # S1: user single-branch hanya melihat mustahiq cabangnya (customer.branchcode;
+    # baris NULL tidak terlihat).
+    if scope_branch:
+        params.append(scope_branch)
+        conds.append(f'c.branchcode = ${len(params)}')
 
     if search and search.strip():
         p = f'%{search.strip().lower()}%'
@@ -119,10 +127,11 @@ async def list_corporate(
     search: str | None = None,
     page: int = 1,
     page_size: int = 25,
+    scope_branch: str | None = None,
 ) -> MustahiqList:
     page = max(1, page)
     page_size = max(1, min(500, page_size))
-    where, params = _build_search_where('MC', search)
+    where, params = _build_search_where('MC', search, scope_branch)
 
     count_row = await fetch_one(
         f"""
@@ -176,10 +185,11 @@ async def list_personal(
     search: str | None = None,
     page: int = 1,
     page_size: int = 25,
+    scope_branch: str | None = None,
 ) -> MustahiqList:
     page = max(1, page)
     page_size = max(1, min(500, page_size))
-    where, params = _build_search_where('MP', search)
+    where, params = _build_search_where('MP', search, scope_branch)
 
     count_row = await fetch_one(
         f"""

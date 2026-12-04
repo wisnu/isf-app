@@ -90,7 +90,7 @@ async def list_corporate(
     _, err_resp = await current_user_id_or_401(request)
     if err_resp:
         return err_resp
-    params: dict = {'page': page, 'page_size': page_size}
+    params: dict = {**branch_scope(request), 'page': page, 'page_size': page_size}
     if search:
         params['search'] = search
     if search_by:
@@ -178,7 +178,7 @@ async def list_individual(
     _, err_resp = await current_user_id_or_401(request)
     if err_resp:
         return err_resp
-    params: dict = {'page': page, 'page_size': page_size}
+    params: dict = {**branch_scope(request), 'page': page, 'page_size': page_size}
     if search:
         params['search'] = search
     if search_by:
