@@ -20,7 +20,7 @@ from fastapi.testclient import TestClient
 from starlette.middleware.sessions import SessionMiddleware
 
 from app.services import auth as auth_mod
-from app.services.auth import register_exception_handlers
+from app.services.auth import establish_session, register_exception_handlers
 
 MODULES = [
     "app.modules.distribution.mustahiq",
@@ -56,8 +56,10 @@ class _Resp:
 
 
 class _FakeDB:
+    session_version = 0
+
     async def get_user_by_id(self, user_id):
-        return {"id": user_id, "username": user_id}
+        return {"id": user_id, "username": user_id, "session_version": self.session_version}
 
     async def get_menus_by_roles(self, roles):
         return []
@@ -115,8 +117,31 @@ def _app() -> FastAPI:
 
     @app.post("/__login")
     async def _login(request: Request):
-        request.session.clear()
-        request.session.update(await request.json())
+        # Login palsu lewat jalur produksi (`establish_session`, Fase 1: iat/last_seen/sv)
+        # + identity palsu agar refresh profil per request (S2c) mengembalikan data yang sama.
+        s = await request.json()
+        primary = s.get("primary_branch")
+        profile = {
+            "roles": [{"role_id": r} for r in s.get("roles") or []],
+            "branches": [{"branch_code": primary, "is_primary": True}] if primary else [],
+            "primary_branch": primary,
+            "branch_access": s.get("branch_access", "single"),
+            "menus": [],
+        }
+
+        class _Ident:
+            async def fetch_profile(self, key):
+                return profile
+
+        request.app.state.identity_client = _Ident()
+        establish_session(
+            request,
+            user_id=s["user_id"],
+            identity_key=s["user_id"],
+            profile=profile,
+            session_version=request.app.state.auth_db.session_version,
+            active_tenant_id=None,
+        )
         return {"ok": True}
 
     for router in _routers():

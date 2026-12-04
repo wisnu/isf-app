@@ -193,3 +193,6 @@ docker exec isf-zakat-web-vue npx vue-tsc --noEmit
 |---|---|---|---|
 | 2026-12-03 | Fase 0 | `2336d10`, `603a899`, `c1b5e82`, `78626ec` | Merge ke `dev`, test sama dengan baseline |
 | 2026-12-04 | Fase 2 finance (S1, S16) | branch `fix/fase2-finance` | api-python 160/23 (+60 test), BFF 177/12/1 (+97 test); gagal = baseline |
+| 2026-12-04 | Fase 1 (S2, S4, S12) | `dd94067` | Migrasi `add-session-version-and-login-failure.sql` sudah di DB dev zakat+wakaf; prod belum |
+| 2026-12-04 | Fase 2 distribution/fundraising/generalaffair (S1) | `c998603` | 57 route by-id di-scope; list mustahiq/donatur/mitra belum |
+| 2026-12-04 | Merge Fase 1+2 ke `dev` | `b4ca493` + fix test | api-python 170/23, BFF zakat 215/11/1, BFF wakaf 34 lulus; gagal = baseline |
