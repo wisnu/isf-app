@@ -7,6 +7,8 @@ import BudgetProgress from '@/modules/finance/components/widgets/BudgetProgressW
 import KpiCard from '@/modules/finance/components/widgets/KpiCardWidget.vue'
 import TrendChart from '@/modules/finance/components/widgets/TrendChartWidget.vue'
 import PeriodFilter from '@/shared/components/PeriodFilter.vue'
+import DashboardBranchFilter from '@/modules/finance/components/widgets/DashboardBranchFilter.vue'
+import { useDashboardBranch } from '@/modules/finance/composables/useDashboardBranch'
 import { api } from '@/shared/api/client'
 import { useFetch } from '@/shared/composables/useFetch'
 
@@ -37,20 +39,21 @@ interface AsnafItem {
 
 const bulan = shallowRef(new Date().getMonth() + 1)
 const tahun = shallowRef(new Date().getFullYear())
+const { branch, branchQuery } = useDashboardBranch()
 
 // Per-chart fetchers — masing-masing independen. Kegagalan/lambatnya satu
 // widget tidak menggagalkan widget lain.
-const kpisQ = useFetch<{ period: string; kpis: Record<string, KpiCardData> }>(
-  () => api.get(`/api/finance/dashboard/finance/kpis?month=${bulan.value}&year=${tahun.value}`),
+const kpisQ = useFetch<{ period: string; branch?: string; kpis: Record<string, KpiCardData> }>(
+  () => api.get(`/api/finance/dashboard/finance/kpis?month=${bulan.value}&year=${tahun.value}${branchQuery()}`),
 )
 const trendQ = useFetch<{ trend: TrendPoint[] }>(
-  () => api.get(`/api/finance/dashboard/finance/trend?month=${bulan.value}&year=${tahun.value}`),
+  () => api.get(`/api/finance/dashboard/finance/trend?month=${bulan.value}&year=${tahun.value}${branchQuery()}`),
 )
 const asnafQ = useFetch<{ asnaf: AsnafItem[] }>(
-  () => api.get(`/api/finance/dashboard/finance/asnaf?month=${bulan.value}&year=${tahun.value}`),
+  () => api.get(`/api/finance/dashboard/finance/asnaf?month=${bulan.value}&year=${tahun.value}${branchQuery()}`),
 )
 const budgetQ = useFetch<{ budget: AnggaranItem[] }>(
-  () => api.get(`/api/finance/dashboard/finance/budget?year=${tahun.value}`),
+  () => api.get(`/api/finance/dashboard/finance/budget?year=${tahun.value}${branchQuery()}`),
 )
 
 const isPeriodEmpty = computed(
@@ -70,7 +73,7 @@ function loadAll() {
 }
 
 onMounted(loadAll)
-watch([bulan, tahun], loadAll)
+watch([bulan, tahun, branch], loadAll)
 </script>
 
 <template>
@@ -85,9 +88,13 @@ watch([bulan, tahun], loadAll)
               ? `Periode ${kpisQ.data.value.period}`
               : `Periode ${tahun}-${String(bulan).padStart(2, '0')}`
           }}
+          <template v-if="kpisQ.data.value?.branch"> · Cabang {{ kpisQ.data.value.branch }}</template>
         </p>
       </div>
-      <PeriodFilter v-model:bulan="bulan" v-model:tahun="tahun" />
+      <div class="flex flex-wrap items-center gap-4">
+        <DashboardBranchFilter v-model="branch" />
+        <PeriodFilter v-model:bulan="bulan" v-model:tahun="tahun" />
+      </div>
     </div>
 
     <!-- Info Banner saat periode dipilih belum memiliki transaksi -->
@@ -125,7 +132,7 @@ watch([bulan, tahun], loadAll)
         label="Saldo Kas/Bank"
         :amount="kpisQ.data.value?.kpis?.balance?.total ?? 0"
         :show-delta="false"
-        subtitle="Total saldo rekening aktif"
+        subtitle="Total saldo rekening aktif cabang"
         :loading="kpisQ.loading.value"
         :error="!!kpisQ.error.value"
         :error-message="kpisQ.error.value ?? undefined"

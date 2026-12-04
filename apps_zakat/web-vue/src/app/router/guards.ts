@@ -27,5 +27,11 @@ export function registerGuards(router: Router) {
     if (requiredMenu && auth.user && !auth.hasMenu(requiredMenu)) {
       return { name: 'dashboard', query: { denied: requiredMenu } }
     }
+
+    // Route khusus akses seluruh cabang (mis. Dashboard Konsolidasi). Kosmetik —
+    // BFF tetap menolak 403 BRANCH_DENIED untuk user single-branch.
+    if (to.meta.branch_access === 'all' && auth.user && auth.user.branch_access !== 'all') {
+      return { name: 'dashboard', query: { denied: requiredMenu ?? String(to.name ?? '') } }
+    }
   })
 }

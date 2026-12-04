@@ -5,6 +5,8 @@ import BudgetProgress from '@/modules/finance/components/widgets/BudgetProgressW
 import KpiCard from '@/modules/finance/components/widgets/KpiCardWidget.vue'
 import MemoList from '@/modules/finance/components/widgets/MemoListWidget.vue'
 import PeriodFilter from '@/shared/components/PeriodFilter.vue'
+import DashboardBranchFilter from '@/modules/finance/components/widgets/DashboardBranchFilter.vue'
+import { useDashboardBranch } from '@/modules/finance/composables/useDashboardBranch'
 import { api } from '@/shared/api/client'
 import { useFetch } from '@/shared/composables/useFetch'
 
@@ -33,15 +35,16 @@ interface MemoItem {
 
 const bulan = shallowRef(new Date().getMonth() + 1)
 const tahun = shallowRef(new Date().getFullYear())
+const { branch, branchQuery } = useDashboardBranch()
 
-const kpisQ = useFetch<{ period: string; kpis: Record<string, KpiCardData> }>(
-  () => api.get(`/api/finance/dashboard/fund-distribution/kpis?month=${bulan.value}&year=${tahun.value}`),
+const kpisQ = useFetch<{ period: string; branch?: string; kpis: Record<string, KpiCardData> }>(
+  () => api.get(`/api/finance/dashboard/fund-distribution/kpis?month=${bulan.value}&year=${tahun.value}${branchQuery()}`),
 )
 const budgetQ = useFetch<{ budget: AnggaranItem[] }>(
-  () => api.get(`/api/finance/dashboard/fund-distribution/budget?year=${tahun.value}`),
+  () => api.get(`/api/finance/dashboard/fund-distribution/budget?year=${tahun.value}${branchQuery()}`),
 )
 const memoQ = useFetch<{ recent_memo: MemoItem[] }>(
-  () => api.get('/api/finance/dashboard/fund-distribution/memo'),
+  () => api.get(`/api/finance/dashboard/fund-distribution/memo?${branchQuery().slice(1)}`),
 )
 
 function loadAll() {
@@ -51,7 +54,7 @@ function loadAll() {
 }
 
 onMounted(loadAll)
-watch([bulan, tahun], loadAll)
+watch([bulan, tahun, branch], loadAll)
 </script>
 
 <template>
@@ -62,9 +65,13 @@ watch([bulan, tahun], loadAll)
         <h1 class="text-2xl font-bold tracking-tight">Dashboard Penyaluran</h1>
         <p v-if="kpisQ.data.value" class="text-sm text-muted">
           Periode {{ kpisQ.data.value.period }}
+          <template v-if="kpisQ.data.value.branch"> · Cabang {{ kpisQ.data.value.branch }}</template>
         </p>
       </div>
-      <PeriodFilter v-model:bulan="bulan" v-model:tahun="tahun" />
+      <div class="flex flex-wrap items-center gap-4">
+        <DashboardBranchFilter v-model="branch" />
+        <PeriodFilter v-model:bulan="bulan" v-model:tahun="tahun" />
+      </div>
     </div>
 
     <!-- Row 1: 3 KPI cards -->

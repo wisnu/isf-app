@@ -94,17 +94,10 @@ class MemoItem(BaseModel):
     memo_date: str | None   # "YYYY-MM-DD"
 
 
-class DashboardFinance(BaseModel):
-    period: str             # "2026-05"
-    kpis: dict[str, KpiCardData]
-    trend: list[TrendPoint]
-    asnaf: list[AsnafItem2]
-    budget: list[BudgetItem]
-    account: list[AccountItem]
-
-
-class DashboardDistribution(BaseModel):
-    period: str
-    kpis: dict[str, KpiCardData]
-    budget: list[BudgetItem]
-    recent_memo: list[MemoItem]
+class BranchSummaryItem(BaseModel):
+    branch_code: str
+    branch_name: str | None
+    collection: float
+    distribution: float
+    balance: float
+    authorization_pending: int
