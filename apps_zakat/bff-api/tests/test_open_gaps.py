@@ -3,7 +3,7 @@
 1. Lookup donatur penghimpunan: FE `q` → api-python `search` + `scope_branch` dari session;
    `branch`/`branch_code` client tidak diteruskan.
 2. `POST /api/fundraising/bsz` meneruskan `scope_branch` (single-branch) ke api-python.
-3. Histori transaksi: `is_spv` & `user_id` SELALU dari session (SPV = role `SPVKEU`);
+3. Histori transaksi: `is_spv` & `user_id` SELALU dari session (SPV = role `SPVKEU` atau `SPVACC`);
    nilai client diabaikan. Export memakai path api-python yang benar.
 """
 
@@ -129,7 +129,7 @@ def test_spv_role_definition():
 
     from app.modules.finance.inquiry import FINANCE_SPV_ROLES, is_finance_spv
 
-    assert FINANCE_SPV_ROLES == frozenset({"SPVKEU"})
+    assert FINANCE_SPV_ROLES == frozenset({"SPVKEU", "SPVACC"})
 
     def req(roles):
         scope = {"type": "http", "session": {"roles": roles}}
@@ -137,5 +137,6 @@ def test_spv_role_definition():
 
     assert is_finance_spv(req(["SPVKEU"]))
     assert is_finance_spv(req(["acc", "spvkeu"]))
-    assert not is_finance_spv(req(["SPVACC", "SPVADM", "ACC"]))
+    assert is_finance_spv(req(["spvacc"]))
+    assert not is_finance_spv(req(["SPVADM", "ACC"]))
     assert not is_finance_spv(req([]))

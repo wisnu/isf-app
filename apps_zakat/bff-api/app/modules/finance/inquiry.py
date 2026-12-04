@@ -21,7 +21,8 @@ _XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 #   - delete/repost: boleh memproses transaksi cabang lain (non-SPV hanya cabangnya).
 # Keputusan ini HANYA diambil di sini dari session — `is_spv`/`user_id` dari client
 # tidak pernah dibaca/diteruskan. Hak aksi menu (`hapus`/`edit`) tetap lewat require_menu.
-FINANCE_SPV_ROLES: frozenset[str] = frozenset({'SPVKEU'})
+# Keputusan 2026-12-04: SPVACC juga termasuk SPV (SPVADM tidak).
+FINANCE_SPV_ROLES: frozenset[str] = frozenset({'SPVKEU', 'SPVACC'})
 
 
 def is_finance_spv(request: Request) -> bool:

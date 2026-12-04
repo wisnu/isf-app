@@ -176,7 +176,7 @@ Scope: `apps_zakat/api-python/app/modules/finance/monitoring/authorization/`, `.
       → `testing/_internal-token.sh` di-source 12 script E2E yang curl langsung ke :8000/:8010.
       → commit `82c90c4` (branch `fix/fase5-internal-auth`).
       → Histori transaksi (`fix/open-gaps`): `is_spv`/`user_id` hanya dari session di BFF
-        (`modules/finance/inquiry.py::is_finance_spv`; **definisi SPV = session `roles` memuat `SPVKEU`**,
+        (`modules/finance/inquiry.py::is_finance_spv`; **definisi SPV = session `roles` memuat `SPVKEU` atau `SPVACC`** (keputusan 2026-12-04),
         bukan aksi permission — semua role dengan menu histori punya aksi `hapus`/`edit`); nilai client
         diabaikan; api-python mewajibkan `user_id` non-kosong (422). Path export BFF diperbaiki
         (`/api/finance/inquiry/transaction-history/search/export.xlsx`, dulu 404).
