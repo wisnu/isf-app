@@ -243,3 +243,13 @@ bash testing/e2e-{slug}.sh
 ```
 
 Simpan ADR di `docs/todos/{YYYY-MM-DD}-{NNN}-{slug}/adr-{NNN}.md`.
+
+---
+
+## Ketentuan Keamanan (wajib — hasil audit `/nuwis-security --full` 2026-12-04)
+
+Rujukan lengkap: `.claude/skills/nuwis-skill-security-review.md` (checklist A1–F11). Ringkasan untuk peran ini:
+
+- Template `specs.md` wajib memuat bagian **Keamanan**: menu key + aksi, scope cabang tiap endpoint (termasuk laporan/export), maker-checker & extractor limit, sumber identitas pelaku, data PII yang keluar, keputusan kebijakan (mis. self-approve) — tercatat sebagai ADR bila menyimpang dari default.
+- `plan.md` memuat item "security review (`/nuwis-security <slug>`) lulus tanpa HIGH" sebelum fitur ditandai selesai.
+- Dokumen tidak berisi password, DSN, token, atau data PII nyata (E1).

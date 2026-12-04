@@ -180,3 +180,17 @@ async def submit_{resource}(
 - [ ] Router terdaftar di `main.py`
 - [ ] Stream laporan pakai `stream_report_api()` (bukan proxy biasa)
 - [ ] Tidak ada URL langsung ke api-python (:8000) dari router
+
+---
+
+## Ketentuan Keamanan (wajib — hasil audit `/nuwis-security --full` 2026-12-04)
+
+Rujukan lengkap: `.claude/skills/nuwis-skill-security-review.md` (checklist A1–F11). Ringkasan untuk peran ini:
+
+- **Semua** route punya `require_menu(menu_key, action=...)` sesuai efek (A1/A2).
+- Scope cabang via `resolve_branch`/`_resolve_branch` di **setiap** route yang membaca data cabang: by-id, list, laporan, export xlsx, dashboard, lookup (A3/A4/A11). Identifier dari client (`account`, `batch_id`, `*_id`) diteruskan bersama `branch` hasil resolve agar api-python/report-api memvalidasi kepemilikan — jangan proxy identifier mentah tanpa cabang.
+- Identitas pelaku (`user_id`, `inputer`, `authorizer_id`, `updated_by`, `created_by`) selalu dari session dan menimpa nilai body (A5). Jangan meneruskan `request.json()` mentah ke endpoint tulis tanpa menimpa field identitas/cabang.
+- Endpoint admin user/role: tolak ubah diri sendiri, batasi pemberian role admin, audit semua mutasi user (C7).
+- Jalur login baru (SSO dsb.): cek tenant/membership sebelum `establish_session` (C6).
+- Path param string ke URL internal: `quote(x, safe="")` (A12). Error ke client: kode error standar, tanpa `str(exc)`.
+- `audit.log` hanya metadata (id, menu_key, aksi, jumlah) — tanpa password/hash/token/PII lengkap (F4).

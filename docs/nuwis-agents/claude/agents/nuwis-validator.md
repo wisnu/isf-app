@@ -135,3 +135,12 @@ LOW (bisa fix iterasi berikut):
 - Untuk gap yang tidak bisa dikonfirmasi (file tidak ditemukan), laporkan sebagai UNKNOWN
 - Jangan asumsikan bahwa yang tidak ada di MIGRATION_ANALYSIS tidak perlu diimplementasi
 - Discriminator yang hilang adalah CRITICAL tanpa pengecualian
+
+---
+
+## Ketentuan Keamanan (wajib — hasil audit `/nuwis-security --full` 2026-12-04)
+
+Rujukan lengkap: `.claude/skills/nuwis-skill-security-review.md` (checklist A1–F11). Ringkasan untuk peran ini:
+
+- Parity tidak boleh mereproduksi kelemahan legacy: bila legacy tidak memfilter cabang, tidak memakai maker-checker, atau menghapus transaksi terposting, implementasi baru tetap wajib mengikuti checklist (A3/A11, B6, B14) — laporkan sebagai "deviasi disengaja (keamanan)", bukan gap.
+- Sertakan cek keamanan minimum di parity report: scope cabang di semua endpoint (termasuk laporan/export), extractor limit = nominal posting, maker ≠ checker di semua jalur approve, pelaku dari session.

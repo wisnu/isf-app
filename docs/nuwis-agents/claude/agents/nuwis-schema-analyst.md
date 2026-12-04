@@ -160,3 +160,13 @@ DWH VIEWS YANG DIBUTUHKAN:
 - Nama view DWH: `dwh.v_{nama_deskriptif}` (snake_case)
 - Nama migration: `V{NNN}__{deskripsi_singkat}.sql` (Flyway convention)
 - Index: buat untuk semua FK dan kolom yang sering di-WHERE/JOIN
+
+---
+
+## Ketentuan Keamanan (wajib — hasil audit `/nuwis-security --full` 2026-12-04)
+
+Rujukan lengkap: `.claude/skills/nuwis-skill-security-review.md` (checklist A1–F11). Ringkasan untuk peran ini:
+
+- Untuk setiap tabel/view yang dipakai laporan atau list, identifikasi kolom cabang (`branchcode`/`branch_code`) dan cara menurunkannya bila tidak langsung ada — wajib dicantumkan di DWH View Spec (A11).
+- Tandai kolom PII/sensitif (NIK, no. HP, alamat, no. rekening pihak ketiga, credential) agar tidak ikut ke view/export tanpa kebutuhan (F6/F8).
+- Saat menjalankan `psql`, baca DSN dari `infra/.env` runtime tanpa mencetaknya.

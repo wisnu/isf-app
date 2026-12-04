@@ -522,6 +522,14 @@ podman-compose -f docker-compose.wakaf.yml up -d   # → http://localhost:5174
 
 ## Subagent Skills (untuk Workflow)
 
+> **Lingkungan herdr** (`HC_TERMINAL_ID` terisi): sub-agent untuk pekerjaan paralel/panjang dijalankan
+> sebagai terminal `hc` (`hc run --bg --name <nama> --cwd <worktree> -- claude --agent <nuwis-agent> ...`)
+> di git worktree terpisah, bukan Agent in-process, agar terlihat & bisa di-attach user.
+> Detail: `.claude/rules/herdr-subagents.md`.
+>
+> **Keamanan**: setiap agent `nuwis-*` memuat bagian "Ketentuan Keamanan" (hasil audit 2026-12-04);
+> checklist lengkap di `.claude/skills/nuwis-skill-security-review.md` (A1–A12, B1–B16, C1–C9, D, E1–E6, F).
+
 ### Agents — gunakan sebagai `subagent_type` di `Agent` tool atau Workflow scripts
 
 | agentType | Model | Domain | Path scope |
