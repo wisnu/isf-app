@@ -431,31 +431,32 @@ async def lookup_product_groups() -> list[ProductGroupLookupItem]:
     ]
 
 
-async def lookup_mustahiq(search: str | None = None) -> list[MustahiqLookupItem]:
+async def lookup_mustahiq(
+    search: str | None = None, scope_branch: str | None = None
+) -> list[MustahiqLookupItem]:
     """Search mustahiq by name."""
+    conds: list[str] = []
+    params: list = []
     if search and search.strip():
-        search_pat = f'%{search.strip().lower()}%'
-        rows = await fetch_all(
-            """
-            SELECT m.mustahiqid, c.customername
-            FROM program.mustahiq m
-            JOIN program.customer c ON c.customerid = m.customerid
-            WHERE LOWER(COALESCE(c.customername, '')) LIKE $1
-            ORDER BY c.customername
-            LIMIT 50
-            """,
-            search_pat,
-        )
-    else:
-        rows = await fetch_all(
-            """
-            SELECT m.mustahiqid, c.customername
-            FROM program.mustahiq m
-            JOIN program.customer c ON c.customerid = m.customerid
-            ORDER BY c.customername
-            LIMIT 50
-            """
-        )
+        params.append(f'%{search.strip().lower()}%')
+        conds.append(f"LOWER(COALESCE(c.customername, '')) LIKE ${len(params)}")
+    # S1: user single-branch hanya bisa memilih mustahiq cabangnya.
+    if scope_branch:
+        params.append(scope_branch)
+        conds.append(f'c.branchcode = ${len(params)}')
+    where = ('WHERE ' + ' AND '.join(conds)) if conds else ''
+
+    rows = await fetch_all(
+        f"""
+        SELECT m.mustahiqid, c.customername
+        FROM program.mustahiq m
+        JOIN program.customer c ON c.customerid = m.customerid
+        {where}
+        ORDER BY c.customername
+        LIMIT 50
+        """,
+        *params,
+    )
 
     return [
         MustahiqLookupItem(mustahiq_id=r['mustahiqid'], mustahiq_name=r['customername'])

@@ -45,9 +45,16 @@ async def lookup_products() -> list[ProductLookupItem]:
     ]
 
 
-async def lookup_mustahiq(search: str | None = None) -> list[MustahiqLookupItem]:
+async def lookup_mustahiq(
+    search: str | None = None, scope_branch: str | None = None
+) -> list[MustahiqLookupItem]:
     conds = ['1=1']
     params: list = []
+
+    # S1: user single-branch hanya bisa memilih mustahiq cabangnya.
+    if scope_branch:
+        params.append(scope_branch)
+        conds.append(f'c.branchcode = ${len(params)}')
 
     if search and search.strip():
         params.append(f'%{search.strip().lower()}%')

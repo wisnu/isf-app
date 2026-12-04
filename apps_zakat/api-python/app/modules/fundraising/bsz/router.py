@@ -26,10 +26,10 @@ router = APIRouter(prefix='/fundraising/bsz', tags=['fundraising-bsz'])
 
 
 @router.get('/lookup/donor')
-async def donor_lookup(q: str = Query(default='')):
+async def donor_lookup(q: str = Query(default=''), scope_branch: ScopeBranch = None):
     if not await ping():
         return JSONResponse(status_code=503, content=err('DB_UNAVAILABLE', 'Database not ready'))
-    items = await lookup_donor(q)
+    items = await lookup_donor(q, scope_branch=scope_branch)
     return ok(items)
 
 

@@ -241,6 +241,7 @@ async def list_corporate(
     status: str | None = None,
     page: int = 1,
     page_size: int = 25,
+    scope_branch: str | None = None,
 ) -> DonorList:
     page = max(1, page)
     page_size = max(1, min(500, page_size))
@@ -251,6 +252,11 @@ async def list_corporate(
     if status and status in ('A', 'N'):
         params.append(status)
         conds.append(f'd.status = ${len(params)}')
+
+    # S1: user single-branch hanya melihat donatur cabangnya (baris NULL tidak terlihat).
+    if scope_branch:
+        params.append(scope_branch)
+        conds.append(f'd.branchcode = ${len(params)}')
 
     if search and search.strip():
         p = f'%{search.strip().lower()}%'
@@ -565,6 +571,7 @@ async def list_individual(
     status: str | None = None,
     page: int = 1,
     page_size: int = 25,
+    scope_branch: str | None = None,
 ) -> DonorList:
     page = max(1, page)
     page_size = max(1, min(500, page_size))
@@ -575,6 +582,11 @@ async def list_individual(
     if status and status in ('A', 'N'):
         params.append(status)
         conds.append(f'd.status = ${len(params)}')
+
+    # S1: user single-branch hanya melihat donatur cabangnya (baris NULL tidak terlihat).
+    if scope_branch:
+        params.append(scope_branch)
+        conds.append(f'd.branchcode = ${len(params)}')
 
     if search and search.strip():
         p = f'%{search.strip().lower()}%'

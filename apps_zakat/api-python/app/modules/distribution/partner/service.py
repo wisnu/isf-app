@@ -10,9 +10,15 @@ from app.modules.distribution.partner.schema import (
 from app.shared.db import fetch_all, fetch_one, get_pool
 
 
-def _build_search_where(search: str | None) -> tuple[str, list]:
+def _build_search_where(search: str | None, scope_branch: str | None = None) -> tuple[str, list]:
     conds: list[str] = []
     params: list = []
+
+    # S1: user single-branch hanya melihat mitra cabangnya (partner.branchcode;
+    # baris NULL tidak terlihat).
+    if scope_branch:
+        params.append(scope_branch)
+        conds.append(f'p.branchcode = ${len(params)}')
 
     if search and search.strip():
         p = f'%{search.strip().lower()}%'
@@ -32,10 +38,11 @@ async def list_partners(
     search: str | None = None,
     page: int = 1,
     page_size: int = 25,
+    scope_branch: str | None = None,
 ) -> PartnerList:
     page = max(1, page)
     page_size = max(1, min(500, page_size))
-    where, params = _build_search_where(search)
+    where, params = _build_search_where(search, scope_branch)
 
     count_row = await fetch_one(
         f"""

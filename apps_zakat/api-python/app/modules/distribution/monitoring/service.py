@@ -53,10 +53,17 @@ def _row_to_visit(r: dict) -> VisitRow:
 
 # ── Lookup: mustahiq ─────────────────────────────────────────────────────────
 
-async def lookup_mustahiq(search: str | None = None) -> list[MustahiqLookupItem]:
+async def lookup_mustahiq(
+    search: str | None = None, scope_branch: str | None = None
+) -> list[MustahiqLookupItem]:
     """Lookup mustahiq by name or address."""
     conds = []
     params: list = []
+
+    # S1: user single-branch hanya bisa memilih mustahiq cabangnya.
+    if scope_branch:
+        params.append(scope_branch)
+        conds.append(f'c.branchcode = ${len(params)}')
 
     if search and search.strip():
         params.append(f'%{search.strip().lower()}%')
@@ -100,11 +107,18 @@ async def lookup_mustahiq(search: str | None = None) -> list[MustahiqLookupItem]
 # ── Lookup: programs ─────────────────────────────────────────────────────────
 
 async def lookup_programs(
-    mustahiq_id: int | None = None, search: str | None = None
+    mustahiq_id: int | None = None,
+    search: str | None = None,
+    scope_branch: str | None = None,
 ) -> list[ProgramLookupItem]:
     """Lookup mustahiq products (programs) optionally filtered by mustahiq_id."""
     conds = []
     params: list = []
+
+    # S1: program milik cabang (mustahiqproduct.branchcode, sama dengan guard by-id).
+    if scope_branch:
+        params.append(scope_branch)
+        conds.append(f'mp.branchcode = ${len(params)}')
 
     if mustahiq_id:
         params.append(mustahiq_id)
@@ -156,17 +170,29 @@ async def list_visits(
     end_date: str,
     page: int = 1,
     page_size: int = 25,
+    scope_branch: str | None = None,
 ) -> VisitList:
     """List visits within date range."""
-    params = [_Date.fromisoformat(begin_date), _Date.fromisoformat(end_date)]
+    params: list = [_Date.fromisoformat(begin_date), _Date.fromisoformat(end_date)]
+    where = (
+        "WHERE a.visittype = 'P'"
+        ' AND CAST(a.visitdate AS DATE) >= $1'
+        ' AND CAST(a.visitdate AS DATE) <= $2'
+    )
+    # S1: cabang kunjungan = cabang program, fallback cabang mustahiq (sama dengan
+    # guard by-id VISIT). Baris tanpa branch tidak terlihat oleh user single-branch.
+    if scope_branch:
+        params.append(scope_branch)
+        where += f' AND COALESCE(mp.branchcode, c.branchcode) = ${len(params)}'
 
     count_row = await fetch_one(
-        """
+        f"""
         SELECT CAST(COUNT(*) AS INTEGER) AS total
         FROM program.visit a
-        WHERE a.visittype = 'P'
-          AND CAST(a.visitdate AS DATE) >= $1
-          AND CAST(a.visitdate AS DATE) <= $2
+        JOIN program.mustahiq m ON m.mustahiqid = a.mustahiqid
+        JOIN program.customer c ON c.customerid = m.customerid
+        LEFT JOIN program.mustahiqproduct mp ON mp.mustahiqproductid = a.mustahiqproductid
+        {where}
         """,
         *params,
     )
@@ -180,7 +206,7 @@ async def list_visits(
     offset_idx = len(params)
 
     rows = await fetch_all(
-        """
+        f"""
         SELECT
             a.visitid,
             CAST(a.visitdate AS DATE) AS visitdate,
@@ -194,11 +220,9 @@ async def list_visits(
         JOIN program.customer c ON c.customerid = m.customerid
         LEFT JOIN program.mustahiqproduct mp ON mp.mustahiqproductid = a.mustahiqproductid
         LEFT JOIN program.product p ON p.productid = mp.productid
-        WHERE a.visittype = 'P'
-          AND CAST(a.visitdate AS DATE) >= $1
-          AND CAST(a.visitdate AS DATE) <= $2
+        {where}
         ORDER BY a.visitdate DESC, a.visitid DESC
-        LIMIT $3 OFFSET $4
+        LIMIT ${limit_idx} OFFSET ${offset_idx}
         """,
         *params,
     )

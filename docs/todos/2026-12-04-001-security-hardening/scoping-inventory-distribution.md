@@ -57,9 +57,8 @@ Akses tulis ke master ini dibatasi lewat `require_menu(...)` (aksi edit/hapus), 
 
 `program.customer` (mustahiq, mitra), `program.partner` dan `fund.donor` **punya** kolom `branchcode`
 (DB dev: semua baris legacy terisi `001`), jadi diperlakukan sebagai data milik cabang dan di-scope by-id.
-Konsekuensi yang perlu diputuskan: endpoint **list** mustahiq/donatur/mitra/monitoring saat ini tidak
-memfilter branch, sehingga user single-branch melihat baris cabang lain di list tetapi mendapat 404 saat
-membuka detail. Lookup donatur/mustahiq untuk transaksi tidak terdampak (endpoint lookup bukan by-id).
+Keputusan (2026-12-04): **list & lookup ikut difilter** untuk user single-branch (data donatur = PII).
+Lihat bagian "List & lookup" di bawah (branch `fix/list-scope`).
 
 ## Perbaikan terkait
 
@@ -69,3 +68,53 @@ membuka detail. Lookup donatur/mustahiq untuk transaksi tidak terdampak (endpoin
   (perlu backfill bila dibutuhkan).
 - Path downstream tanpa `/api`: `distribution/mustahiq.py` update/delete/status (6 call) dan seluruh
   `generalaffair/document.py` (13 call) — api-python memasang router di `/api`, jadi call lama 404.
+
+## List & lookup (branch `fix/list-scope`)
+
+Pola sama dengan by-id: BFF meneruskan `branch_scope(request)` di params GET; api-python menerima
+`scope_branch: ScopeBranch = None` dan menambah `AND <kolom> = $n` di **SELECT dan COUNT** (pagination
+`total` ikut terfilter). Baris dengan `branchcode` NULL **tidak terlihat** oleh user single-branch
+(`NULL = $n` tidak pernah benar); user all-access tanpa filter.
+
+| Route BFF (`/api/...`) | Kolom branch | Keterangan |
+|---|---|---|
+| `distribution/mustahiq/corporate` GET (list) | `program.customer.branchcode` | SELECT + COUNT |
+| `distribution/mustahiq/personal` GET (list) | idem | SELECT + COUNT |
+| `distribution/partner` GET (list) | `program.partner.branchcode` | SELECT + COUNT |
+| `distribution/monitoring-visits` GET (list) | `COALESCE(mustahiqproduct.branchcode, customer.branchcode)` (= guard `VISIT`) | COUNT kini JOIN mustahiq/customer seperti SELECT |
+| `distribution/monitoring-visits/lookup/mustahiq` | `program.customer.branchcode` | form kunjungan |
+| `distribution/monitoring-visits/lookup/programs` | `program.mustahiqproduct.branchcode` | form kunjungan |
+| `distribution/proposal/lookup/mustahiq` | `program.customer.branchcode` | form proposal |
+| `distribution/regular-program/lookup/mustahiq` | idem | form program rutin |
+| `distribution/non-regular-program/lookup/mustahiq` | idem | form program non-rutin |
+| `fundraising/donors/corporate` GET (list) | `fund.donor.branchcode` | SELECT + COUNT |
+| `fundraising/donors/individual` GET (list) | idem | SELECT + COUNT |
+| `fundraising/bsz/lookup/donor` | `fund.donor.branchcode` | form BSZ |
+
+Lookup master nasional (tanpa kolom branch) sengaja **tidak** di-scope: `distribution/mustahiq/lookup/{provinces,banks}`,
+`fundraising/donors/lookup/{provinces,countries,marketers,field-of-work,work-areas}`, `distribution/proposal/lookup/product-groups`,
+`distribution/{regular,non-regular}-program/lookup/products`.
+
+Test: `apps_zakat/api-python/tests/test_list_scoping_distribution.py` (filter di SELECT + COUNT, `$n` menunjuk ke nilai
+branch, all-access tanpa filter, router meneruskan `scope_branch`), `apps_zakat/bff-api/tests/test_list_scoping_distribution.py`.
+
+### Baris `branchcode` NULL di DB dev (`mziss_laz_dev`, 2026-12-04, read-only — tidak diubah)
+
+| Tabel | NULL/kosong | Total | Dampak |
+|---|---|---|---|
+| `program.partner` | **7** | 20 | tidak tampil di list mitra user single-branch → perlu backfill |
+| `program.customer` (mustahiq) | 0 | 9 549 | — |
+| `fund.donor` | 0 | 73 246 | — |
+| `program.visit` (via COALESCE) | 0 | 1 | — |
+| `program.mustahiqproduct` | 0 | 16 754 | — |
+
+### Masih terbuka (di luar scope branch ini)
+
+- Lookup donatur di form transaksi finance (`finance/transaction/general/service.py`, `FROM fund.donor`) belum difilter.
+- List BSZ (`fundraising/bsz` GET) menampilkan nama donatur, belum difilter branch.
+- `distribution/proposal/total-by-mustahiq?mustahiq_id=` dan `fundraising/bsz/available-transactions?donor_id=`
+  menerima ID tanpa cek scope (by-id lewat query param).
+- **`donation-confirm` list tidak terfilter branch sama sekali**: BFF mengirim `branch_code=primary_branch`, tetapi
+  api-python `donation_confirm_service.list_transactions` hanya memfilter lewat `user_branch_code` (tidak pernah diisi
+  router) dan `branch_code` diabaikan; `is_all_branch` dari client juga diteruskan. Perlu perbaikan terpisah
+  (pola `scope_branch` + abaikan `is_all_branch` untuk single-branch).

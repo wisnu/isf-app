@@ -24,7 +24,7 @@ async def list_partners(
     _, err_resp = await current_user_id_or_401(request)
     if err_resp:
         return err_resp
-    params: dict = {'page': page, 'page_size': page_size}
+    params: dict = {**branch_scope(request), 'page': page, 'page_size': page_size}
     if search:
         params['search'] = search
     downstream = await get_api_python('/api/distribution/partner', params=params)

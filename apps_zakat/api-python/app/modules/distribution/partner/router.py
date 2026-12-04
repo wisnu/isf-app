@@ -28,10 +28,11 @@ async def list_partners_endpoint(
     search: str | None = Query(default=None, max_length=100),
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=25, ge=1, le=500),
+    scope_branch: ScopeBranch = None,
 ):
     if not await ping():
         return JSONResponse(status_code=503, content=err('DB_UNAVAILABLE', 'Database not ready'))
-    result = await list_partners(search=search, page=page, page_size=page_size)
+    result = await list_partners(search=search, page=page, page_size=page_size, scope_branch=scope_branch)
     return ok(result.model_dump())
 
 

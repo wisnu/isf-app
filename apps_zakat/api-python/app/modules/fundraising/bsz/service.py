@@ -14,6 +14,7 @@ from app.modules.fundraising.bsz.schema import (
     ZakatObjectItem,
 )
 from app.shared.db import get_pool
+from app.shared.scope import add_branch_filter
 
 _ROMAN = {
     1: 'I', 2: 'II', 3: 'III', 4: 'IV', 5: 'V', 6: 'VI',
@@ -67,17 +68,17 @@ async def _next_bsz_number(conn, year: int, month: int) -> str:
     return f"{new_id:03d}/{_ROMAN[month]}/BPZIS/{year}"
 
 
-async def lookup_donor(q: str) -> list[dict]:
-    term = f'%{q}%'
+async def lookup_donor(q: str, scope_branch: str | None = None) -> list[dict]:
+    sql = """
+        SELECT donorid, donorno, donorname
+        FROM fund.donor
+        WHERE status = 'A'
+          AND (donorname ILIKE $1 OR donorno ILIKE $1)
+    """
+    # S1: user single-branch hanya bisa memilih donatur cabangnya.
+    sql, params = add_branch_filter(sql, [f'%{q}%'], 'branchcode', scope_branch)
     async with get_pool().acquire() as conn:
-        rows = await conn.fetch("""
-            SELECT donorid, donorno, donorname
-            FROM fund.donor
-            WHERE status = 'A'
-              AND (donorname ILIKE $1 OR donorno ILIKE $1)
-            ORDER BY donorname
-            LIMIT 30
-        """, term)
+        rows = await conn.fetch(f'{sql} ORDER BY donorname LIMIT 30', *params)
     return [{'donor_id': r['donorid'], 'donor_no': r['donorno'] or '', 'donor_name': r['donorname'] or ''} for r in rows]
 
 

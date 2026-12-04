@@ -26,7 +26,7 @@ async def lookup_mustahiq(
     _, err_resp = await current_user_id_or_401(request)
     if err_resp:
         return err_resp
-    params: dict = {}
+    params: dict = branch_scope(request)
     if search:
         params['search'] = search
     downstream = await get_api_python('/api/distribution/monitoring-visits/lookup/mustahiq', params=params)
@@ -43,7 +43,7 @@ async def lookup_programs(
     _, err_resp = await current_user_id_or_401(request)
     if err_resp:
         return err_resp
-    params: dict = {}
+    params: dict = branch_scope(request)
     if mustahiq_id:
         params['mustahiq_id'] = mustahiq_id
     if search:
@@ -64,7 +64,7 @@ async def list_monitoring_visits(
     _, err_resp = await current_user_id_or_401(request)
     if err_resp:
         return err_resp
-    params: dict = {'page': page, 'page_size': page_size}
+    params: dict = {**branch_scope(request), 'page': page, 'page_size': page_size}
     if begin_date:
         params['begin_date'] = begin_date
     if end_date:

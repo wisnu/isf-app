@@ -87,10 +87,14 @@ async def list_corporate_donors(
     status: str | None = Query(default=None),
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=25, ge=1, le=500),
+    scope_branch: ScopeBranch = None,
 ):
     if not await ping():
         return JSONResponse(status_code=503, content=err('DB_UNAVAILABLE', 'Database not ready'))
-    result = await list_corporate(search=search, search_by=search_by, status=status, page=page, page_size=page_size)
+    result = await list_corporate(
+        search=search, search_by=search_by, status=status, page=page, page_size=page_size,
+        scope_branch=scope_branch,
+    )
     return ok({'rows': [r.model_dump() for r in result.rows], 'pagination': result.pagination.model_dump()})
 
 
@@ -143,10 +147,14 @@ async def list_individual_donors(
     status: str | None = Query(default=None),
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=25, ge=1, le=500),
+    scope_branch: ScopeBranch = None,
 ):
     if not await ping():
         return JSONResponse(status_code=503, content=err('DB_UNAVAILABLE', 'Database not ready'))
-    result = await list_individual(search=search, search_by=search_by, status=status, page=page, page_size=page_size)
+    result = await list_individual(
+        search=search, search_by=search_by, status=status, page=page, page_size=page_size,
+        scope_branch=scope_branch,
+    )
     return ok({'rows': [r.model_dump() for r in result.rows], 'pagination': result.pagination.model_dump()})
 
 
