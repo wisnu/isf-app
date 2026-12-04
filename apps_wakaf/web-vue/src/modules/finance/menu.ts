@@ -21,6 +21,7 @@ export const financeMenu: DomainConfig = {
       icon: LayoutDashboard,
       items: [
         { label: 'Overview',     to: '/',                       menu_key: 'dashboard.overview' },
+        { label: 'Konsolidasi',  to: '/dashboard/consolidated', menu_key: 'dashboard.consolidated', branch_access: 'all' },
         { label: 'Keuangan',     to: '/dashboard/finance',      menu_key: 'dashboard.finance' },
         { label: 'Penyaluran',   to: '/dashboard/distribution', menu_key: 'dashboard.distribution' },
         { label: 'Penghimpunan', to: '/dashboard/collection',   menu_key: 'dashboard.collection' },

@@ -1,30 +1,45 @@
-from datetime import date as _date
+"""Dashboard report-api routes.
 
-from fastapi import APIRouter
+`branch` (opsional) = scope cabang yang SUDAH diputuskan BFF dari session
+(lihat bff-api `modules/finance/dashboard.py`). Tanpa `branch` → seluruh cabang
+(hanya dipakai route konsolidasi BFF). Endpoint internal: dilindungi X-Internal-Token.
+"""
+
+from fastapi import APIRouter, Query
 from fastapi.responses import JSONResponse
 
 from app.modules.finance.dashboard.service import (
-    get_keuangan,
-    get_keuangan_anggaran,
-    get_keuangan_asnaf,
-    get_keuangan_kpis,
-    get_keuangan_rekening,
-    get_keuangan_trend,
-    get_penghimpunan,
-    get_penghimpunan_breakdown,
-    get_penghimpunan_kpis,
-    get_penghimpunan_top_donor,
-    get_penghimpunan_trend,
-    get_penyaluran,
-    get_penyaluran_kpis,
-    get_penyaluran_memo,
+    get_branch_list,
+    get_consolidated_by_branch,
+    get_finance_account,
+    get_finance_asnaf,
+    get_finance_budget,
+    get_finance_kpis,
+    get_finance_trend,
+    get_fund_distribution_budget,
+    get_fund_distribution_kpis,
+    get_fund_distribution_memo,
     get_summary,
+    resolve_period,
 )
 from app.shared.response import err, ok
 
 _DB_UNAVAILABLE = err("DB_UNAVAILABLE", "Database tidak tersedia")
 
+# Kode cabang: transaction.branch.branchcode varchar(20), alfanumerik.
+BRANCH_PATTERN = r"^[A-Za-z0-9]{1,20}$"
+
 router = APIRouter(prefix="/finance/dashboard", tags=["dashboard"])
+
+_Branch = Query(default=None, pattern=BRANCH_PATTERN)
+_Month = Query(default=None, ge=1, le=12)
+_Year = Query(default=None, ge=1900, le=2999)
+
+
+def _respond(data: dict | None):
+    if data is None:
+        return JSONResponse(status_code=503, content=_DB_UNAVAILABLE)
+    return ok(data)
 
 
 @router.get("/summary")
@@ -38,167 +53,67 @@ def summary(tenant_id: str):
     return ok(data.model_dump())
 
 
-@router.get("/keuangan")
-async def keuangan(
-    bulan: int = _date.today().month,
-    tahun: int = _date.today().year,
-    branch: str | None = None,
-):
-    data = await get_keuangan(bulan, tahun, branch)
-    if data is None:
-        return JSONResponse(
-            status_code=503,
-            content=err("DB_UNAVAILABLE", "Database tidak tersedia"),
-        )
-    return ok(data.model_dump())
+@router.get("/branches")
+async def branches():
+    """Daftar cabang master (opsi filter). Scope per user diputuskan BFF."""
+    return _respond(await get_branch_list())
 
 
-@router.get("/penyaluran")
-async def penyaluran(
-    bulan: int = _date.today().month,
-    tahun: int = _date.today().year,
-):
-    data = await get_penyaluran(bulan, tahun)
-    if data is None:
-        return JSONResponse(
-            status_code=503,
-            content=err("DB_UNAVAILABLE", "Database tidak tersedia"),
-        )
-    return ok(data.model_dump())
+# ── Per-chart endpoints (FE fetches each widget independently) ───────────────
+
+@router.get("/finance/kpis")
+async def finance_kpis(month: int | None = _Month, year: int | None = _Year,
+                       branch: str | None = _Branch):
+    m, y = resolve_period(month, year)
+    return _respond(await get_finance_kpis(m, y, branch))
 
 
-# ── Per-chart endpoints (FE fetches independently) ───────────────────────────
-
-@router.get("/keuangan/kpis")
-async def keuangan_kpis(
-    bulan: int = _date.today().month,
-    tahun: int = _date.today().year,
-):
-    data = await get_keuangan_kpis(bulan, tahun)
-    if data is None:
-        return JSONResponse(status_code=503, content=_DB_UNAVAILABLE)
-    return ok(data)
+@router.get("/finance/trend")
+async def finance_trend(month: int | None = _Month, year: int | None = _Year,
+                        branch: str | None = _Branch):
+    m, y = resolve_period(month, year)
+    return _respond(await get_finance_trend(m, y, branch))
 
 
-@router.get("/keuangan/trend")
-async def keuangan_trend(
-    bulan: int = _date.today().month,
-    tahun: int = _date.today().year,
-):
-    data = await get_keuangan_trend(bulan, tahun)
-    if data is None:
-        return JSONResponse(status_code=503, content=_DB_UNAVAILABLE)
-    return ok(data)
+@router.get("/finance/asnaf")
+async def finance_asnaf(month: int | None = _Month, year: int | None = _Year,
+                        branch: str | None = _Branch):
+    m, y = resolve_period(month, year)
+    return _respond(await get_finance_asnaf(m, y, branch))
 
 
-@router.get("/keuangan/anggaran")
-async def keuangan_anggaran(
-    tahun: int = _date.today().year,
-):
-    data = await get_keuangan_anggaran(tahun)
-    if data is None:
-        return JSONResponse(status_code=503, content=_DB_UNAVAILABLE)
-    return ok(data)
+@router.get("/finance/budget")
+async def finance_budget(year: int | None = _Year, branch: str | None = _Branch):
+    _, y = resolve_period(None, year)
+    return _respond(await get_finance_budget(y, branch))
 
 
-@router.get("/keuangan/rekening")
-async def keuangan_rekening(branch: str | None = None):
-    data = await get_keuangan_rekening(branch)
-    if data is None:
-        return JSONResponse(status_code=503, content=_DB_UNAVAILABLE)
-    return ok(data)
+@router.get("/finance/account")
+async def finance_account(branch: str | None = _Branch):
+    return _respond(await get_finance_account(branch))
 
 
-@router.get("/keuangan/asnaf")
-async def keuangan_asnaf(
-    bulan: int = _date.today().month,
-    tahun: int = _date.today().year,
-):
-    data = await get_keuangan_asnaf(bulan, tahun)
-    if data is None:
-        return JSONResponse(status_code=503, content=_DB_UNAVAILABLE)
-    return ok(data)
+@router.get("/fund-distribution/kpis")
+async def fund_distribution_kpis(month: int | None = _Month, year: int | None = _Year,
+                                 branch: str | None = _Branch):
+    m, y = resolve_period(month, year)
+    return _respond(await get_fund_distribution_kpis(m, y, branch))
 
 
-@router.get("/penyaluran/kpis")
-async def penyaluran_kpis(
-    bulan: int = _date.today().month,
-    tahun: int = _date.today().year,
-):
-    data = await get_penyaluran_kpis(bulan, tahun)
-    if data is None:
-        return JSONResponse(status_code=503, content=_DB_UNAVAILABLE)
-    return ok(data)
+@router.get("/fund-distribution/budget")
+async def fund_distribution_budget(year: int | None = _Year, branch: str | None = _Branch):
+    _, y = resolve_period(None, year)
+    return _respond(await get_fund_distribution_budget(y, branch))
 
 
-@router.get("/penyaluran/anggaran")
-async def penyaluran_anggaran(
-    tahun: int = _date.today().year,
-):
-    data = await get_keuangan_anggaran(tahun)
-    if data is None:
-        return JSONResponse(status_code=503, content=_DB_UNAVAILABLE)
-    return ok(data)
+@router.get("/fund-distribution/memo")
+async def fund_distribution_memo(branch: str | None = _Branch):
+    return _respond(await get_fund_distribution_memo(branch))
 
 
-@router.get("/penyaluran/memo")
-async def penyaluran_memo():
-    data = await get_penyaluran_memo()
-    if data is None:
-        return JSONResponse(status_code=503, content=_DB_UNAVAILABLE)
-    return ok(data)
+# ── Konsolidasi ──────────────────────────────────────────────────────────────
 
-
-@router.get("/penghimpunan/kpis")
-async def penghimpunan_kpis(
-    bulan: int = _date.today().month,
-    tahun: int = _date.today().year,
-):
-    data = await get_penghimpunan_kpis(bulan, tahun)
-    if data is None:
-        return JSONResponse(status_code=503, content=_DB_UNAVAILABLE)
-    return ok(data)
-
-
-@router.get("/penghimpunan/trend")
-async def penghimpunan_trend(
-    bulan: int = _date.today().month,
-    tahun: int = _date.today().year,
-):
-    data = await get_penghimpunan_trend(bulan, tahun)
-    if data is None:
-        return JSONResponse(status_code=503, content=_DB_UNAVAILABLE)
-    return ok(data)
-
-
-@router.get("/penghimpunan/breakdown")
-async def penghimpunan_breakdown(
-    bulan: int = _date.today().month,
-    tahun: int = _date.today().year,
-):
-    data = await get_penghimpunan_breakdown(bulan, tahun)
-    if data is None:
-        return JSONResponse(status_code=503, content=_DB_UNAVAILABLE)
-    return ok(data)
-
-
-@router.get("/penghimpunan/top-donor")
-async def penghimpunan_top_donor(
-    bulan: int = _date.today().month,
-    tahun: int = _date.today().year,
-):
-    data = await get_penghimpunan_top_donor(bulan, tahun)
-    if data is None:
-        return JSONResponse(status_code=503, content=_DB_UNAVAILABLE)
-    return ok(data)
-
-
-@router.get("/penghimpunan")
-async def penghimpunan(
-    bulan: int = _date.today().month,
-    tahun: int = _date.today().year,
-):
-    data = await get_penghimpunan(bulan, tahun)
-    if data is None:
-        return JSONResponse(status_code=503, content=_DB_UNAVAILABLE)
-    return ok(data.model_dump())
+@router.get("/consolidated/by-branch")
+async def consolidated_by_branch(month: int | None = _Month, year: int | None = _Year):
+    m, y = resolve_period(month, year)
+    return _respond(await get_consolidated_by_branch(m, y))

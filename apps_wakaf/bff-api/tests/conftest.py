@@ -285,18 +285,18 @@ class _MockIdentityClient:
 @pytest.fixture
 def mock_identity():
     """Default mock dengan 3 demo user pre-seeded (ADMIN full akses,
-    FINANCE.A/FINANCE.B terbatas dashboard.overview + dashboard.keuangan)."""
+    FINANCE.A/FINANCE.B terbatas dashboard.overview + dashboard.finance)."""
     m = _MockIdentityClient()
     m.set_profile(
         "ADMIN",
         menus=[
-            "dashboard.overview", "dashboard.keuangan",
-            "dashboard.penyaluran", "dashboard.penghimpunan",
+            "dashboard.overview", "dashboard.finance",
+            "dashboard.distribution", "dashboard.collection",
             "keuangan.coa", "keuangan.kas", "keuangan.bank",
         ],
     )
-    m.set_profile("FINANCE.A", menus=["dashboard.overview", "dashboard.keuangan"])
-    m.set_profile("FINANCE.B", menus=["dashboard.overview", "dashboard.keuangan"])
+    m.set_profile("FINANCE.A", menus=["dashboard.overview", "dashboard.finance"])
+    m.set_profile("FINANCE.B", menus=["dashboard.overview", "dashboard.finance"])
     return m
 
 

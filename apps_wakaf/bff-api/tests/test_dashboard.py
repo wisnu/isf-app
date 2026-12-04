@@ -56,8 +56,9 @@ def test_dashboard_summary_denied_without_overview_menu(client, mock_identity, g
 @pytest.mark.parametrize(
     "path, granted",
     [
-        ("/api/finance/dashboard/keuangan", "dashboard.overview"),
-        ("/api/finance/dashboard/penyaluran", "dashboard.overview"),
+        ("/api/finance/dashboard/finance/kpis", "dashboard.distribution"),
+        ("/api/finance/dashboard/fund-distribution/kpis", "dashboard.overview"),
+        ("/api/finance/dashboard/consolidated/kpis", "dashboard.overview"),
     ],
 )
 def test_dashboard_widgets_denied_without_their_menu(
