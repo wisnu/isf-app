@@ -3,7 +3,7 @@
 **Sumber**: audit `nuwis-security-reviewer` × 4 (BFF zakat, api-python zakat, web-vue + report-api + infra, portal wakaf)
 **Branch**: `fix/security-audit-full` (dari `dev`)
 **Terkait**: [`../2026-12-04-001-security-hardening/plan.md`](../2026-12-04-001-security-hardening/plan.md) (S1–S16; ID di sini H/M/L agar tidak bentrok)
-**Status**: H1–H5, M1–M7, LOW (kecuali L-g/L-k/L-m = fitur baru, L-o) SELESAI di `dev`; migrasi M2 + L-n di `mziss_laz_dev`; prod belum
+**Status**: H1–H5, M1–M7, seluruh LOW (termasuk L-g/L-k/L-m sebagai fitur baru, L-o) SELESAI di `dev`; migrasi M2 + L-n di `mziss_laz_dev`; dashboard + otorisasi wakaf aktif di dev; prod belum
 
 ## Cara melanjutkan
 
@@ -80,14 +80,15 @@
 - [x] L-d Google: wajibkan `email_verified`; allowlist + `quote()` + batas panjang `error` callback.
 - [x] L-e `quote(x, safe="")` untuk path param di URL internal BFF (appadmin, master).
 - [x] L-f Rate limit verifikasi password lama di `/auth/change-password`; bcrypt dummy untuk user tak dikenal.
-- [ ] L-g / L-k **Keputusan user 2026-12-04**: buat menu baru **Dashboard Konsolidasi** (hanya user pusat / all-access);
-  dashboard biasa difilter per cabang sesuai user (KPI, total, tren). Fitur baru → `/nuwis-build`.
+- [x] L-g / L-k **Keputusan user 2026-12-04**: buat menu baru **Dashboard Konsolidasi** (hanya user pusat / all-access);
+  dashboard biasa difilter per cabang sesuai user (KPI, total, tren). Selesai zakat + wakaf (todo `2026-12-04-005-dashboard-consolidation`); aktif di dev, E2E wakaf 46/0.
 - [x] L-h FE: validasi `route.query.redirect` (string, awalan `/`, bukan `//`).
 - [x] L-j Wakaf FE `ReportCashDailyView.vue` memanggil `/api/report/*` sedangkan BFF `/api/finance/report/*` (path mismatch lama).
 - [x] L-l Wakaf api-python `JSONResponse(503, content=...)` argumen posisional terbalik (bug lama).
-- [x] L-m **Keputusan user 2026-12-04**: maker-checker penuh budget owner wakaf — selesai di branch `feat/wakaf-maker-checker` (todo `2026-12-04-006-wakaf-budget-owner-maker-checker`, ADR-0001). Migrasi/seed wakaf + deploy belum.
+- [x] L-m **Keputusan user 2026-12-04**: maker-checker penuh budget owner wakaf — selesai di branch `feat/wakaf-maker-checker` (todo `2026-12-04-006-wakaf-budget-owner-maker-checker`, ADR-0001). Migrasi/seed wakaf aktif di dev (E2E 50/0); deploy prod belum.
 - [x] L-n Performa: `dwh.v_report_realization_regular` ~30–38 dtk (dengan/tanpa filter cabang) → BFF `ReadTimeout`. Masalah lama, bukan akibat M2; perlu index/materialized view.
 - [x] L-i Transisi submission tidak atomik (`authorization/repo.py update_payload/delete/submit`).
+- [x] L-o Flaky report-api: `tests/test_export_offload.py::test_concurrent_exports_do_not_block_health` (rasio waktu, gagal di host sibuk). Assertion kebenaran tetap wajib tiap percobaan; hanya pengukuran waktu diulang ≤3× dengan baseline baru (zakat + wakaf). 25 run berurutan + 4 run paralel lulus.
 
 ## Deploy prod (urutan)
 

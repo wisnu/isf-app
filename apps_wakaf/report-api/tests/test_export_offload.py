@@ -24,6 +24,7 @@ N_ROWS = 5_000             # cukup untuk membuat build workbook memakan > 0,5 de
 # to_thread). Relatif agar stabil di host lambat/sibuk; batas absolut tetap dicetak.
 MAX_LOOP_GAP_RATIO = 0.5
 MAX_HEALTH_RATIO = 0.5
+TIMING_ATTEMPTS = 3        # ulang hanya pengukuran waktu (host sibuk), lihat L-o
 
 
 def _direct_build_calls(path: Path) -> list[str]:
@@ -102,12 +103,6 @@ def test_concurrent_exports_do_not_block_health(monkeypatch):
         return real_build(*a, **kw)
 
     monkeypatch.setattr(rmod, "build_journal_daily_xlsx", spy_build)
-
-    # Baseline: lama satu build sinkron = lama event loop beku bila tanpa to_thread.
-    t0 = time.perf_counter()
-    real_build(rows, "001 - Pusat", "01-01-2026 s/d 31-01-2026")
-    blocking_s = time.perf_counter() - t0
-    assert blocking_s > 0.3, "build terlalu cepat untuk mengukur — naikkan N_ROWS"
     export_path = f"/api{rmod.router.prefix}/journal-daily/export.xlsx"  # main: include_router(prefix="/api")
 
     async def scenario():
@@ -149,16 +144,32 @@ def test_concurrent_exports_do_not_block_health(monkeypatch):
             await asyncio.gather(tick, probe)
             return loop_thread, responses, export_s, gaps, health_lat
 
-    loop_thread, responses, export_s, gaps, health_lat = asyncio.run(scenario())
+    # Kebenaran (status, xlsx valid, build di luar thread event loop) wajib di SETIAP
+    # percobaan. Hanya rasio waktu yang boleh diulang: di host sibuk (CPU/memori penuh,
+    # banyak proses lain) satu pengukuran bisa meleset walau offload benar (L-o).
+    failures: list[str] = []
+    for attempt in range(1, TIMING_ATTEMPTS + 1):
+        build_threads.clear()
+        # Baseline: lama satu build sinkron = lama event loop beku bila tanpa to_thread.
+        t0 = time.perf_counter()
+        real_build(rows, "001 - Pusat", "01-01-2026 s/d 31-01-2026")
+        blocking_s = time.perf_counter() - t0
+        assert blocking_s > 0.3, "build terlalu cepat untuk mengukur — naikkan N_ROWS"
 
-    for r in responses:
-        assert r.status_code == 200
-        assert r.content[:4] == b"PK\x03\x04"
-    assert len(build_threads) == 2
-    assert loop_thread not in build_threads, "build workbook berjalan di thread event loop"
-    print(f"\nbuild sinkron 1x{N_ROWS} baris: {blocking_s*1000:.0f} ms; export 2x bersamaan: {export_s:.2f}s; "
-          f"loop gap max {max(gaps)*1000:.0f} ms; /health max {max(health_lat)*1000:.0f} ms "
-          f"({len(health_lat)} probe)")
-    assert len(health_lat) >= 3, "export terlalu cepat untuk mengukur — naikkan N_ROWS"
-    assert max(gaps) < blocking_s * MAX_LOOP_GAP_RATIO
-    assert max(health_lat) < blocking_s * MAX_HEALTH_RATIO
+        loop_thread, responses, export_s, gaps, health_lat = asyncio.run(scenario())
+
+        for r in responses:
+            assert r.status_code == 200
+            assert r.content[:4] == b"PK\x03\x04"
+        assert len(build_threads) == 2
+        assert loop_thread not in build_threads, "build workbook berjalan di thread event loop"
+        assert len(health_lat) >= 3, "export terlalu cepat untuk mengukur — naikkan N_ROWS"
+        summary = (f"percobaan {attempt}: build sinkron 1x{N_ROWS} baris {blocking_s*1000:.0f} ms; "
+                   f"export 2x bersamaan {export_s:.2f}s; loop gap max {max(gaps)*1000:.0f} ms; "
+                   f"/health max {max(health_lat)*1000:.0f} ms ({len(health_lat)} probe)")
+        print("\n" + summary)
+        if (max(gaps) < blocking_s * MAX_LOOP_GAP_RATIO
+                and max(health_lat) < blocking_s * MAX_HEALTH_RATIO):
+            return
+        failures.append(summary)
+    pytest.fail("event loop tersendat di semua percobaan:\n" + "\n".join(failures))
