@@ -63,7 +63,7 @@ resp=$(curl -s "$API/sms/logs?date_from=2025-01-01&date_to=2025-01-31&limit=5")
 [ "$(echo "$resp" | jget "len(d['data']['rows']) <= 5 and 'total' in d['data']['pagination']")" = "True" ] && ok "GET sms/logs paginated" || fail "sms/logs → $resp"
 phone=$(echo "$resp" | jget "(d['data']['rows'] or [{'phone_number':'*'}])[0]['phone_number']")
 echo "$phone" | grep -q '\*' && ok "Nomor telepon ter-mask" || fail "Nomor telepon tidak ter-mask: $phone"
-resp=$(curl -s "$API/sms/logs/deleted?date_from=2014-01-01&date_to=2019-12-31&limit=5")
+resp=$(curl -s "$API/sms/logs/deleted?date_from=2019-01-01&date_to=2019-12-31&limit=5")
 [ "$(echo "$resp" | jget "'rows' in d['data']")" = "True" ] && ok "GET sms/logs/deleted" || fail "sms/logs/deleted → $resp"
 
 echo "--- Tidak ada endpoint kirim ---"

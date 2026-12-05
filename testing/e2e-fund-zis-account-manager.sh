@@ -173,10 +173,14 @@ EMP_ID="$(jget "$(body_of "$R")" "d['data']['data'][0]['employee_id'] if d['data
 if [[ -z "$EMP_ID" ]]; then
     skip "tidak ada karyawan tanpa marketer — create internal & langkah 3–6 dilewati"
 else
-    # branch_code / user_id / action di body HARUS diabaikan (cek di langkah 6)
-    CREATE_BODY="{\"employee_id\":\"$EMP_ID\",\"targets\":[{\"year\":2027,\"target_amount\":\"1000000\"}],\"branch_code\":\"999\",\"user_id\":\"E2E-INJECT\",\"action\":\"delete\"}"
+    # branch_code asing di body → user single-branch ditolak 403 BRANCH_DENIED (session_json force_branch, S1)
+    INJ_BODY="{\"employee_id\":\"$EMP_ID\",\"targets\":[{\"year\":2027,\"target_amount\":\"1000000\"}],\"branch_code\":\"999\"}"
+    R="$(req "$J_PHP" POST "$ACC/internal" "$INJ_BODY")"
+    expect_code "POST internal (PHP) + branch_code asing 999 → ditolak" 403 "$R"
+    # user_id / action di body HARUS diabaikan; branch dari sesi (cek di langkah 6)
+    CREATE_BODY="{\"employee_id\":\"$EMP_ID\",\"targets\":[{\"year\":2027,\"target_amount\":\"1000000\"}],\"user_id\":\"E2E-INJECT\",\"action\":\"delete\"}"
     R="$(req "$J_PHP" POST "$ACC/internal" "$CREATE_BODY")"
-    expect_code "POST internal (PHP) + body injeksi branch/user/action" 202 "$R"
+    expect_code "POST internal (PHP) + body injeksi user/action" 202 "$R"
     SUB_ID="$(jget "$(body_of "$R")" "d['data']['submission_id']")"
     [[ "$(jget "$(body_of "$R")" "d['data']['status']")" == "PENDING" ]] \
         && pass "status submission PENDING (id=$SUB_ID)" || fail "status bukan PENDING"
