@@ -111,3 +111,18 @@ dibiarkan (tanpa halaman di kode produksi). `isf_auth_zakat_dev` tetap K6 (SPVPH
 Migrasi V002 diperbaiki (`fce7193`): owner sequence disamakan dengan owner tabel `fund.colltarget`.
 
 **Panduan operator (2026-12-05):** `docs/panduan/` (MkDocs) memuat panduan Penghimpunan grup 007–012 — branch `docs/userguide-fund`.
+
+## E2E ke stack dev (2026-12-06)
+
+User uji dev (hanya `isf_auth_zakat_dev` + `mziss_laz_dev`, cabang 001, akses single-branch, password uji standar dev):
+`PHPTEST` (PHP), `SPVPHPTEST` (SPVPHP), `SPVADMTEST` (SPVADM), `ADMTEST` (ADM), `SPVACCTEST` (SPVACC), `NOACCTEST` (DIST, tanpa menu fund).
+
+| Script | Hasil |
+|---|---|
+| `testing/e2e-fund-parameter-master.sh` | 32 PASS |
+| `testing/e2e-fund-gateway-sms-email.sh` | 25 PASS (script diperbaiki: rentang log dihapus ≤366 hari) |
+| `testing/e2e-fund-donor-extras.sh` | 9 PASS; kasus tulis (NPWZ, non aktivasi massal, ganti donatur) SKIP — butuh `WRITE_*`/ID uji |
+| `testing/e2e-fund-otorisasi.sh` | 24 PASS |
+| `testing/e2e-fund-zis-account-manager.sh` | 38 PASS, 2 SKIP (belum ada ZIS AM internal existing) — script diperbaiki: branch asing di body → 403 untuk user single-branch |
+| `testing/e2e-fundraising-collection-target.sh` | 19 PASS (nilai target dikembalikan) |
+| `testing/e2e-fundraising-reports.sh` | 31 PASS |
