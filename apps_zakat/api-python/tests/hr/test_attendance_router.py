@@ -138,3 +138,8 @@ def test_detail_other_branch_is_404_over_http(client):
     aid = client.store.add_row(emp="E9", day=date(2026, 12, 1), arrive=time(8, 0))
     r = client.get(f"/api/hr/attendance/{aid}?viewer_user_id=HRD1&is_hr_admin=true&scope_branch=001")
     assert r.status_code == 404
+
+
+def test_attendance_id_path_bounded_to_int32(client):
+    assert client.get("/api/hr/attendance/2147483648").status_code == 422
+    assert client.get("/api/hr/attendance/0").status_code == 422

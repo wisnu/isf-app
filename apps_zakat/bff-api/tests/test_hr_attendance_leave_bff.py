@@ -429,3 +429,14 @@ def test_every_leave_write_injects_actor_from_session(method, path, menu, body):
         assert r.status_code in (200, 201), r.text
         sent = _sent(mock)["json_body"]
         assert sent["actor_user_id"] == "U1"
+
+
+def test_leave_offwork_id_path_bounded_to_int32():
+    mock = AsyncMock(return_value=_OK)
+    with patch("app.modules.hr.leave.get_api_python", new=mock), \
+            patch("app.modules.hr.leave.post_api_python", new=mock):
+        c = _client([_m(REQUEST, "view"), _m(REVIEW, "edit")], roles=("ADM",))
+        assert c.get(f"{LV}/requests/2147483648").status_code == 422
+        assert c.post(f"{LV}/requests/2147483648/review", json={"decision": "T"}).status_code == 422
+        assert c.get(f"{LV}/requests/0").status_code == 422
+        mock.assert_not_called()

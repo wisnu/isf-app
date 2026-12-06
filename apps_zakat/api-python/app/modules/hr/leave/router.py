@@ -15,7 +15,9 @@ Urutan rute: statis (`/quotas/sync-missing`, `/quotas/reset-previous`, `/quotas/
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Query
+from typing import Annotated
+
+from fastapi import APIRouter, Path, Query
 
 from app.modules.hr.access import PiiTier, ViewerUserId
 from app.modules.hr.leave import service
@@ -31,6 +33,8 @@ from app.modules.hr.leave.schema import (
 from app.shared.actor import require_actor
 from app.shared.response import ok
 from app.shared.scope import ScopeBranch
+
+OffworkId = Annotated[int, Path(ge=1, le=2_147_483_647)]
 
 router = APIRouter(prefix="/hr/leave", tags=["hr-leave"])
 
@@ -135,7 +139,7 @@ async def create_request(
 
 @router.get("/requests/{offwork_id}")
 async def get_request(
-    offwork_id: int, scope_branch: ScopeBranch = None, pii_tier: PiiTier = "self",
+    offwork_id: OffworkId, scope_branch: ScopeBranch = None, pii_tier: PiiTier = "self",
     viewer_user_id: ViewerUserId = "",
 ):
     return ok(await service.get_request(
@@ -144,7 +148,7 @@ async def get_request(
 
 @router.post("/requests/{offwork_id}/review")
 async def review_request(
-    offwork_id: int, body: ReviewBody, scope_branch: ScopeBranch = None, pii_tier: PiiTier = "self",
+    offwork_id: OffworkId, body: ReviewBody, scope_branch: ScopeBranch = None, pii_tier: PiiTier = "self",
     viewer_user_id: ViewerUserId = "",
 ):
     require_actor(body.actor_user_id, "actor_user_id")
@@ -153,7 +157,7 @@ async def review_request(
 
 @router.post("/requests/{offwork_id}/activate")
 async def activate_request(
-    offwork_id: int, body: ActivateBody, scope_branch: ScopeBranch = None, pii_tier: PiiTier = "self",
+    offwork_id: OffworkId, body: ActivateBody, scope_branch: ScopeBranch = None, pii_tier: PiiTier = "self",
     viewer_user_id: ViewerUserId = "",
 ):
     require_actor(body.actor_user_id, "actor_user_id")

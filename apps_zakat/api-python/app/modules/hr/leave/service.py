@@ -166,33 +166,50 @@ async def reset_previous(*, actor: str, scope_branch: str | None, pii_tier: str)
     return {"updated": updated}
 
 
+class _NothingToRoll(Exception):
+    """Sinyal internal: tidak ada baris untuk diroll → ROLLBACK agar klaim (tahun, cabang) tidak terbakar."""
+
+
 async def year_rollover(
     *, year: str, actor: str, scope_branch: str | None, pii_tier: str, today: date | None = None,
 ) -> dict[str, Any]:
-    """O8: per karyawan ber-WHERE, idempoten per (tahun, cabang), hanya baris `currentyear = year`."""
+    """O8: per karyawan ber-WHERE, idempoten per (tahun, cabang), hanya baris `currentyear = year`.
+
+    Klaim `offwork_rollover_log` dan pemrosesan baris berada dalam satu transaksi. Bila tidak ada baris
+    untuk `year` dalam scope, transaksi di-ROLLBACK sehingga klaim tidak tersimpan. `year` dibatasi ke
+    tahun berjalan atau tahun lalu (selain itu 422).
+    """
     require_hr(pii_tier)
     today = today or date.today()
+    allowed_years = (str(today.year), str(today.year - 1))
+    if year not in allowed_years:
+        raise invalid("Tahun rollover hanya tahun berjalan atau tahun lalu.")
     new_year = str(int(year) + 1)
     scope_key = scope_branch or "*"
-    async with transaction() as conn:
-        claimed = await repo.claim_rollover(conn, year=year, scope_key=scope_key, actor=actor)
-        if not claimed:
-            return {"year": year, "new_year": new_year, "rolled": 0, "skipped": 0, "already_done": True}
-        rows = await repo.list_rollover_rows(conn, year=year, scope_branch=scope_branch)
-        rolled = 0
-        for r in rows:
-            big = is_cuti_besar_year(years_of_service(r["entry_date"], today))
-            ok = await repo.apply_rollover(conn, employee_id=r["employee_id"], from_year=year, v={
-                "previous_year_plafond": int(r["current_year_plafond"] or 0),
-                "is_previous_allowance_taken": r["is_current_allowance_taken"] or "F",
-                "previous_allowance_date": r["current_allowance_date"],
-                "new_year": new_year,
-                "current_year_plafond": 25 if big else 12,
-                "iscutibesar": "B" if big else "T",
-                "allowance": "200" if big else "50",
-                "cutibesarbegin": to_ts(today) if big else None,
-            })
-            rolled += 1 if ok else 0
+    try:
+        async with transaction() as conn:
+            claimed = await repo.claim_rollover(conn, year=year, scope_key=scope_key, actor=actor)
+            if not claimed:
+                return {"year": year, "new_year": new_year, "rolled": 0, "skipped": 0, "already_done": True}
+            rows = await repo.list_rollover_rows(conn, year=year, scope_branch=scope_branch)
+            if not rows:
+                raise _NothingToRoll
+            rolled = 0
+            for r in rows:
+                big = is_cuti_besar_year(years_of_service(r["entry_date"], today))
+                ok = await repo.apply_rollover(conn, employee_id=r["employee_id"], from_year=year, v={
+                    "previous_year_plafond": int(r["current_year_plafond"] or 0),
+                    "is_previous_allowance_taken": r["is_current_allowance_taken"] or "F",
+                    "previous_allowance_date": r["current_allowance_date"],
+                    "new_year": new_year,
+                    "current_year_plafond": 25 if big else 12,
+                    "iscutibesar": "B" if big else "T",
+                    "allowance": "200" if big else "50",
+                    "cutibesarbegin": to_ts(today) if big else None,
+                })
+                rolled += 1 if ok else 0
+    except _NothingToRoll:
+        return {"year": year, "new_year": new_year, "rolled": 0, "skipped": 0, "already_done": False}
     return {"year": year, "new_year": new_year, "rolled": rolled, "skipped": len(rows) - rolled,
             "already_done": False}
 

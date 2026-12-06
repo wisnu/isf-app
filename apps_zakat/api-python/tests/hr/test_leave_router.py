@@ -184,3 +184,14 @@ def test_my_quota_without_mapping_is_404(client):
 def test_invalid_leave_type_query_is_422(client):
     r = client.get("/api/hr/leave/requests", params={"stage": "mine", "leave_type": "X"})
     assert r.status_code == 422
+
+
+def test_year_rollover_out_of_range_year_is_422(client):
+    r = client.post("/api/hr/leave/quotas/year-rollover", json={"actor_user_id": "GAHR", "year": "1999"},
+                    params={"pii_tier": "full"})
+    assert r.status_code == 422
+
+
+def test_offwork_id_path_bounded_to_int32(client):
+    r = client.get("/api/hr/leave/requests/2147483648", params={"pii_tier": "full"})
+    assert r.status_code == 422

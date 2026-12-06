@@ -532,3 +532,29 @@ def test_search_is_parameterized_not_interpolated(monkeypatch):
     for sql, args in captured:
         assert payload not in sql and "OR 1=1" not in sql
     assert any(any(isinstance(a, str) and "x' OR 1=1 --" in a for a in args) for _, args in captured)
+
+
+def test_rollover_without_rows_does_not_burn_claim(monkeypatch):
+    st = world(monkeypatch)
+    prev = str(int(YEAR) - 1)
+    for q in st.quotas.values():
+        q["current_year"] = prev  # tidak ada baris tahun YEAR dalam scope
+    out = run(svc.year_rollover(year=YEAR, actor="GA2", scope_branch=None, pii_tier="full", today=TODAY))
+    assert out["rolled"] == 0 and out["already_done"] is False
+    assert (YEAR, "*") not in st.rollover_log  # klaim di-ROLLBACK, tidak terbakar
+    # setelah ada baris tahun YEAR, rollover masih bisa dijalankan
+    st.quotas["E_STAFF"]["current_year"] = YEAR
+    out = run(svc.year_rollover(year=YEAR, actor="GA2", scope_branch=None, pii_tier="full", today=TODAY))
+    assert out["rolled"] == 1 and out["already_done"] is False
+    assert (YEAR, "*") in st.rollover_log
+
+
+@pytest.mark.parametrize("offset", [1, -2])
+def test_rollover_rejects_year_outside_current_or_previous(monkeypatch, offset):
+    st = world(monkeypatch)
+    bad = str(int(YEAR) + offset)
+    with pytest.raises(HrError) as e:
+        run(svc.year_rollover(year=bad, actor="GA2", scope_branch=None, pii_tier="full", today=TODAY))
+    assert e.value.status == 422
+    assert not st.rollover_log
+    assert all(q["current_year"] == YEAR for q in st.quotas.values())

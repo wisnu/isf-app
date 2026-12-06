@@ -17,6 +17,7 @@ from fastapi import APIRouter, Depends, Query, Request
 
 from app.modules.hr._common import (
     IdPath,
+    IntId,
     audit_hr,
     read_scope,
     relay,
@@ -237,7 +238,7 @@ async def create_request(request: Request, user_id: str = Depends(require_menu(_
 
 @router.get("/requests/{offwork_id}")
 async def get_request(
-    offwork_id: int,
+    offwork_id: IntId,
     request: Request,
     _: str = Depends(require_any_menu_actions(*_DETAIL_GATE)),
 ):
@@ -246,7 +247,7 @@ async def get_request(
 
 @router.post("/requests/{offwork_id}/review")
 async def review_request(
-    offwork_id: int,
+    offwork_id: IntId,
     request: Request,
     user_id: str = Depends(require_menu(_REVIEW, "edit")),
 ):
@@ -261,7 +262,7 @@ async def review_request(
 
 @router.post("/requests/{offwork_id}/activate")
 async def activate_request(
-    offwork_id: int,
+    offwork_id: IntId,
     request: Request,
     user_id: str = Depends(require_menu(_ACTIVATION, "edit")),
 ):

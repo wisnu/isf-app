@@ -24,7 +24,7 @@ from __future__ import annotations
 from datetime import date
 from typing import Annotated
 
-from fastapi import APIRouter, File, Query, UploadFile
+from fastapi import APIRouter, File, Path, Query, UploadFile
 from fastapi.responses import JSONResponse
 
 from app.modules.hr.access import ViewerUserId
@@ -34,6 +34,8 @@ from app.modules.hr.attendance.import_parser import read_excel_upload
 from app.modules.hr.attendance.schema import ClockBody, ImportCommitBody, ManualBody, UpdateBody
 from app.shared.response import ok
 from app.shared.scope import ScopeBranch
+
+AttendanceId = Annotated[int, Path(ge=1, le=2_147_483_647)]
 
 router = APIRouter(prefix="/hr/attendance", tags=["hr-attendance"])
 
@@ -129,7 +131,7 @@ async def lookup_symbols():
 
 @router.get("/{attendance_id}")
 async def get_attendance(
-    attendance_id: int,
+    attendance_id: AttendanceId,
     is_hr_admin: IsHrAdmin = False,
     viewer_user_id: ViewerUserId = "",
     scope_branch: ScopeBranch = None,
@@ -141,7 +143,7 @@ async def get_attendance(
 
 @router.put("/{attendance_id}")
 async def update_attendance(
-    attendance_id: int,
+    attendance_id: AttendanceId,
     body: UpdateBody,
     is_hr_admin: IsHrAdmin = False,
     viewer_user_id: ViewerUserId = "",
