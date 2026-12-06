@@ -24,10 +24,27 @@ _ID_SOURCES: dict[str, tuple[str, str, str]] = {
     ),
     "training": ("personalia.training", "trainingid", "personalia.seq_training"),
     "achievement": ("personalia.achievement", "achievementid", "personalia.seq_achievement"),
+    # Grup 8 (Kinerja & Pengembangan)
+    "performanceappraisal": (
+        "personalia.performanceappraisal", "performanceappraisalid", "personalia.seq_performanceappraisal",
+    ),
+    "performanceitem": ("personalia.performanceitem", "performanceitemid", "personalia.seq_performanceitem"),
+    "targetachievement": ("personalia.targetachievement", "targetachievementid", "personalia.seq_targetachievement"),
+    "employeedevelopmentprogram": (
+        "personalia.employeedevelopmentprogram", "edpid", "personalia.seq_employeedevelopmentprogram",
+    ),
 }
 
-_LOCK_BASE = 8_005_000  # + indeks alias → kunci advisory unik per tabel (Grup 5)
+_LOCK_BASE = 8_005_000  # + indeks alias → kunci advisory unik per tabel (Grup 5: indeks 0-9)
+_LOCK_BASE_G8 = 8_007_000  # Grup 8: kunci terpisah agar tidak bentrok dgn Grup 5 / grup paralel
+_G8_ALIASES = ("performanceappraisal", "performanceitem", "targetachievement", "employeedevelopmentprogram")
 _ALIASES = list(_ID_SOURCES)
+
+
+def _lock_key(alias: str) -> int:
+    if alias in _G8_ALIASES:
+        return _LOCK_BASE_G8 + _G8_ALIASES.index(alias)
+    return _LOCK_BASE + _ALIASES.index(alias)
 
 
 async def next_id(conn: Any, alias: str) -> int:
@@ -36,7 +53,7 @@ async def next_id(conn: Any, alias: str) -> int:
     if src is None:
         raise HrError(500, "INTERNAL_ERROR", "Sumber ID tidak dikenal.")
     table, pk, seq = src
-    await conn.execute("SELECT pg_advisory_xact_lock($1)", _LOCK_BASE + _ALIASES.index(alias))
+    await conn.execute("SELECT pg_advisory_xact_lock($1)", _lock_key(alias))
     current_max = await conn.fetchval(f"SELECT COALESCE(MAX({pk}), 0) FROM {table}")  # noqa: S608 (konstan)
     val = await conn.fetchval("SELECT nextval($1)", seq)
     if val <= current_max:

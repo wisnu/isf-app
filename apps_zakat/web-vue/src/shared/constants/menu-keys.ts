@@ -193,6 +193,13 @@ export const MENU_KEYS = [
   'hr.payroll.slips',
   'hr.report.payroll-recap',
   'hr.approval.salary_slip',
+  'hr.performance.parameters',
+  'hr.performance.unit-weights',
+  'hr.performance.targets',
+  'hr.development.plans',
+  'hr.performance.appraisals',
+  'hr.performance.appraisal-reviews',
+  'hr.performance.legal-files',
 ] as const
 
 export type MenuKey = typeof MENU_KEYS[number]

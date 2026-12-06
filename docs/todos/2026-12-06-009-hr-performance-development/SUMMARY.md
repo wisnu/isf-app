@@ -35,3 +35,11 @@
 6. **O6 (Cetak PA):** Export `.xlsx` (`safe_cell()`) + print HTML Vue aman (**rekomendasi**) vs PDF server-side?
 7. **O7 (Role `STAFF/MGR/GM/DIR`):** Tambah 4 role di `enterprise.peran` & `isf_auth` (**rekomendasi**) vs role eksisting saja?
 8. **O8 (`last_salary` di Target/PA):** Hapus dari tampilan Target/PA (**rekomendasi**) vs tampilkan khusus HR & pemilik?
+
+## 5. Status Fase B (2026-12-06) — IMPLEMENTASI SELESAI, BELUM DI-APPLY
+Keputusan O1–O8 dikunci (README Grup 0 §10): O1 atasan langsung/berjenjang atau HR + tolak self-appraisal; O2=K5 persetujuan karyawan 1× final (HR tidak boleh atas nama); O3 whitelist doc/docx/xls/xlsx/pdf; O4=K8 `/data/hr-files/performance/`; O5=K9 cleanup dengan backup; O6=K10; O7 role ada; O8 `last_salary` dihapus.
+- DB: `personalia/007_hr_performance_development.sql` (backup `zz_bak_20261206_*` + cleanup + UNIQUE + index + kolom audit), `dwh/v_hr_performance_appraisal.sql`, seed `seed-menu-hr-performance.sql` (sort_order 1161–1167). **Belum diapply.**
+- api-python: `hr/performance/{parameters,unit_weights,targets,appraisals,scoring}`, `hr/development/plans`, `core/uploads.py` diperluas kompatibel.
+- BFF: `hr/performance.py`, `hr/development.py`. UI: 10 route + 7 menu grup "Kinerja & Pengembangan".
+- Deviasi: upload file per-slot (`PUT .../files/{slot}`) bukan multipart multi-file; upload tambah method `PUT` di `shared/api/client.ts` (`uploadPut`). Integrasi tab PA/PPK/Target di Detail Karyawan belum dibuat (gap).
+- Security review: 0 HIGH/MEDIUM; catatan: slot `*_legal` Target/PPK bisa diunggah ulang STAFF/MGR (keputusan produk), `.doc/.xls` tanpa scan macro, backup migrasi tidak disegarkan pada re-run.

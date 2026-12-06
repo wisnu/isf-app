@@ -58,9 +58,9 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
   return (payload as { data: T }).data
 }
 
-async function uploadFormData<T>(path: string, formData: FormData): Promise<T> {
+async function uploadFormData<T>(path: string, formData: FormData, method: 'POST' | 'PUT' = 'POST'): Promise<T> {
   const response = await fetch(`${BASE_URL}${path}`, {
-    method: 'POST',
+    method,
     credentials: 'include',
     headers: { ...CSRF_HEADERS },
     body: formData,
@@ -136,6 +136,7 @@ export const api = {
   delete: <T>(path: string) => request<T>('DELETE', path),
   upload: <T>(path: string, formData: FormData) => uploadFormData<T>(path, formData),
   uploadFormData,
+  uploadPut: <T>(path: string, formData: FormData) => uploadFormData<T>(path, formData, 'PUT'),
   downloadBlob,
 }
 

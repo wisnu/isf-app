@@ -102,11 +102,13 @@ from app.modules.generalaffair.stationery import router as ga_stationery_router
 # ── HR & Kepegawaian (Grup 4) ──────────────────────────────────────────────────
 from app.modules.hr.achievement import router as hr_achievement_router
 from app.modules.hr.career import router as hr_career_router
+from app.modules.hr.development import router as hr_development_router
 from app.modules.hr.employees import router as hr_employees_router
 from app.modules.hr.lookups import router as hr_lookups_router
 from app.modules.hr.master import router as hr_master_router
 from app.modules.hr.parameter import router as hr_parameter_router
 from app.modules.hr.payroll import router as hr_payroll_router
+from app.modules.hr.performance import router as hr_performance_router
 from app.modules.hr.reports import router as hr_reports_router
 from app.modules.hr.training import router as hr_training_router
 from app.modules.hr.attendance import router as hr_attendance_router
@@ -298,6 +300,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(hr_attendance_report_router)
     app.include_router(hr_leave_router)
     app.include_router(hr_payroll_router)
+    app.include_router(hr_performance_router)
+    app.include_router(hr_development_router)
 
     return app
 

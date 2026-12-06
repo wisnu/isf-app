@@ -31,6 +31,11 @@ EXCEL_EXT: frozenset[str] = frozenset({"xlsx", "xls"})
 JOBDESK_EXT: frozenset[str] = frozenset({"doc", "docx", "pdf"})
 JOBDESK_MAX_BYTES = 10 * 1024 * 1024
 
+# Dokumen kinerja HR (Grup 8): target/pencapaian (doc/docx/xls/xlsx), legal (pdf), EDP (xls/xlsx).
+HR_DOC_EXT: frozenset[str] = frozenset({"doc", "docx", "xls", "xlsx"})
+PDF_EXT: frozenset[str] = frozenset({"pdf"})
+EDP_EXT: frozenset[str] = frozenset({"xls", "xlsx"})
+
 # Foto karyawan HR (profil/tanda tangan/paraf) — JPEG/PNG, maks 2 MB.
 PHOTO_EXT: frozenset[str] = frozenset({"jpg", "jpeg", "png"})
 PHOTO_MAX_BYTES = 2 * 1024 * 1024
