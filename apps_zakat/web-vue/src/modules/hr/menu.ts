@@ -1,4 +1,5 @@
 import { BriefcaseBusiness, FileBarChart, Network, Settings, Users } from 'lucide-vue-next'
+import { Target } from 'lucide-vue-next'
 import type { DomainConfig } from '@/shared/constants/domains'
 
 // Path = route path di modules/hr/routes.ts (sama dengan isf_auth.menu.route_path).
@@ -47,6 +48,20 @@ export const hrMenu: DomainConfig = {
       icon: FileBarChart,
       items: [
         { label: 'Laporan Daftar Karyawan', to: '/hr/reports/employee-list', menu_key: 'hr.report.employee-list' },
+      ],
+    },
+    {
+      id: 'performance',
+      label: 'Kinerja & Pengembangan',
+      icon: Target,
+      items: [
+        { label: 'Parameter Kinerja', to: '/hr/performance/parameters', menu_key: 'hr.performance.parameters' },
+        { label: 'Bobot Bidang Kerja', to: '/hr/performance/unit-weights', menu_key: 'hr.performance.unit-weights' },
+        { label: 'Sasaran Kerja', to: '/hr/performance/targets', menu_key: 'hr.performance.targets' },
+        { label: 'Program Pengembangan', to: '/hr/development/plans', menu_key: 'hr.development.plans' },
+        { label: 'Penilaian Kinerja', to: '/hr/performance/appraisals', menu_key: 'hr.performance.appraisals' },
+        { label: 'Tinjauan PA', to: '/hr/performance/appraisal-reviews', menu_key: 'hr.performance.appraisal-reviews' },
+        { label: 'File Legal PA', to: '/hr/performance/legal-files', menu_key: 'hr.performance.legal-files' },
       ],
     },
   ],

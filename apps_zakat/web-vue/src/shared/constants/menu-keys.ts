@@ -174,6 +174,13 @@ export const MENU_KEYS = [
   'hr.trainings',
   'hr.achievements',
   'hr.report.employee-list',
+  'hr.performance.parameters',
+  'hr.performance.unit-weights',
+  'hr.performance.targets',
+  'hr.development.plans',
+  'hr.performance.appraisals',
+  'hr.performance.appraisal-reviews',
+  'hr.performance.legal-files',
 ] as const
 
 export type MenuKey = typeof MENU_KEYS[number]
