@@ -59,10 +59,10 @@ ROUTES = [
     ("get", "/api/hr/parameter/work-hours", None),
     ("put", "/api/hr/parameter/work-hours", {"start_time": "08:00", "end_time": "17:00"}),
     ("get", "/api/hr/parameter/attendance-codes", None),
-    ("get", "/api/hr/parameter/attendance-codes/H", None),
+    ("get", "/api/hr/parameter/attendance-codes/detail?symbol=H", None),
     ("post", "/api/hr/parameter/attendance-codes", {"symbol": "ZZ", "description": "x", "attendance_status": "H"}),
-    ("put", "/api/hr/parameter/attendance-codes/ZZ", {"description": "x", "attendance_status": "H"}),
-    ("delete", "/api/hr/parameter/attendance-codes/ZZ", None),
+    ("put", "/api/hr/parameter/attendance-codes/detail?symbol=ZZ", {"description": "x", "attendance_status": "H"}),
+    ("delete", "/api/hr/parameter/attendance-codes/detail?symbol=ZZ", None),
 ]
 
 
@@ -132,8 +132,8 @@ def test_actor_comes_from_session_not_body():
         assert sent["updated_by"] == "U1"
         assert "status" not in sent
     with patch(f"{P}.post_api_python", new=AsyncMock(return_value=_OK)) as p:
-        c.delete("/api/hr/parameter/attendance-codes/ZZ")
-        assert p.call_args.kwargs["params"] == {"updated_by": "U1"}
+        c.delete("/api/hr/parameter/attendance-codes/detail", params={"symbol": "ZZ"})
+        assert p.call_args.kwargs["params"] == {"symbol": "ZZ", "updated_by": "U1"}
 
 
 def test_path_params_are_validated():
@@ -142,6 +142,27 @@ def test_path_params_are_validated():
         assert c.get("/api/hr/master/work-units/bad%20id").status_code == 422
         assert c.get("/api/hr/master/positions/a%3Fb").status_code == 422
         assert c.get("/api/hr/master/work-unit-positions/IT/%2E%2E").status_code == 422
+        g.assert_not_called()
+
+
+def test_attendance_code_legacy_symbols_via_query_param():
+    # Kode legacy memuat * ? / , dan spasi — harus bisa dibuka/diubah/dihapus.
+    from app.modules.hr import parameter as param_mod  # noqa: F401
+    c = _client(ALL_MENUS)
+    P_ = "app.modules.hr.parameter"
+    for sym in ("*", "?", "I/PC", "H, I/DT", "?, I/LA"):
+        with patch(f"{P_}.get_api_python", new=AsyncMock(return_value=_OK)) as g:
+            assert c.get("/api/hr/parameter/attendance-codes/detail", params={"symbol": sym}).status_code == 200
+            assert g.call_args.kwargs["params"] == {"symbol": sym}
+            assert g.call_args.args[0].endswith("/attendance-codes/detail")
+        with patch(f"{P_}.post_api_python", new=AsyncMock(return_value=_OK)) as p:
+            r = c.put("/api/hr/parameter/attendance-codes/detail", params={"symbol": sym},
+                      json={"description": "x", "attendance_status": "H"})
+            assert r.status_code == 200 and p.call_args.kwargs["params"] == {"symbol": sym}
+    with patch(f"{P_}.get_api_python", new=AsyncMock(return_value=_OK)) as g:
+        for bad in ("", "A;DROP", "TOO-LONG-CODE", "a\\b", "<x>"):
+            assert c.get("/api/hr/parameter/attendance-codes/detail", params={"symbol": bad}).status_code == 422
+        assert c.get("/api/hr/parameter/attendance-codes/detail").status_code == 422
         g.assert_not_called()
 
 

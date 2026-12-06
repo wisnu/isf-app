@@ -70,7 +70,7 @@ async function save() {
       await api.post(API_BASE, { symbol, description, attendance_status: form.value.attendance_status })
       toast.success('Kode absensi berhasil ditambahkan')
     } else {
-      await api.put(`${API_BASE}/${encodeURIComponent(symbol)}`, { description, attendance_status: form.value.attendance_status })
+      await api.put(`${API_BASE}/detail?symbol=${encodeURIComponent(symbol)}`, { description, attendance_status: form.value.attendance_status })
       toast.success('Kode absensi berhasil diperbarui')
     }
     formOpen.value = false
@@ -97,7 +97,7 @@ async function confirmDelete() {
   delLoading.value = true
   delError.value = null
   try {
-    await api.delete(`${API_BASE}/${encodeURIComponent(target.value.symbol)}`)
+    await api.delete(`${API_BASE}/detail?symbol=${encodeURIComponent(target.value.symbol)}`)
     toast.success('Kode absensi berhasil dihapus')
     delOpen.value = false
     await list.load()

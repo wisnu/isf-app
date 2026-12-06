@@ -47,7 +47,7 @@ P="$BFF_URL/api/hr/parameter"
 cleanup() {
   set +e
   curl -s -b "$COOKIE_JAR" -X DELETE "$M/work-unit-positions/$WU_CHILD/$POS" >/dev/null 2>&1
-  curl -s -b "$COOKIE_JAR" -X DELETE "$P/attendance-codes/$SYM" >/dev/null 2>&1
+  curl -s -b "$COOKIE_JAR" -X DELETE "$P/attendance-codes/detail?symbol=$SYM" >/dev/null 2>&1
   if [[ -n "$ORIG_START" && -n "$ORIG_END" ]]; then
     curl -s -b "$COOKIE_JAR" "${JSON_H[@]}" -X PUT -d "{\"start_time\":\"$ORIG_START\",\"end_time\":\"$ORIG_END\"}" "$P/work-hours" >/dev/null 2>&1
   fi
@@ -98,7 +98,9 @@ curl -s -b "$COOKIE_JAR" -D "$TMP_DIR/h.txt" -o "$TMP_DIR/dl.pdf" "$M/positions/
 grep -qi '^content-disposition: attachment' "$TMP_DIR/h.txt" && pass "Download: Content-Disposition attachment" || fail "Download tanpa attachment"
 grep -qi '^x-content-type-options: nosniff' "$TMP_DIR/h.txt" && pass "Download: nosniff" || fail "Download tanpa nosniff"
 head -c5 "$TMP_DIR/dl.pdf" | grep -q '%PDF-' && pass "Isi download = file yang diunggah" || fail "Isi download tidak cocok"
-expect "$(code -b "$COOKIE_JAR" "$M/positions/..%2F..%2Fetc%2Fpasswd/jobdesk")" 422 "Traversal di path ditolak"
+# %2F didekode → path tak cocok route (404) atau ditolak validasi IdPath (422); keduanya aman.
+TRV="$(code -b "$COOKIE_JAR" "$M/positions/..%2F..%2Fetc%2Fpasswd/jobdesk")"
+[[ "$TRV" == "404" || "$TRV" == "422" ]] && pass "Traversal di path ditolak -> $TRV" || fail "Traversal di path: diharapkan 404/422, dapat $TRV"
 
 # ── 4. Jabatan Bidang Kerja ───────────────────────────────────────────────────
 section "Jabatan Bidang Kerja (work-unit-positions)"
@@ -122,18 +124,19 @@ section "Kode Absensi (attendance-codes)"
 expect "$(code -b "$COOKIE_JAR" "${JSON_H[@]}" -X POST -d "{\"symbol\":\"$SYM\",\"description\":\"E2E kode\",\"attendance_status\":\"H\"}" "$P/attendance-codes")" 201 "Create kode"
 expect "$(code -b "$COOKIE_JAR" "${JSON_H[@]}" -X POST -d "{\"symbol\":\"$SYM\",\"description\":\"dup\",\"attendance_status\":\"H\"}" "$P/attendance-codes")" 409 "Create duplikat ditolak"
 expect "$(code -b "$COOKIE_JAR" "${JSON_H[@]}" -X POST -d '{"symbol":"ZZ9","description":"x","attendance_status":"Q"}' "$P/attendance-codes")" 422 "Status absensi tidak valid"
-expect "$(code -b "$COOKIE_JAR" "${JSON_H[@]}" -X PUT -d '{"description":"E2E kode ubah","attendance_status":"I"}' "$P/attendance-codes/$SYM")" 200 "Update kode"
-USED=$(curl -sf -b "$COOKIE_JAR" "$P/attendance-codes?page=1&page_size=500" | python3 -c "
-import sys,json
-rows=json.load(sys.stdin)['data']['rows']
-print(rows[0]['symbol'] if rows else '')" 2>/dev/null || echo "")
-if [[ -n "$USED" ]]; then
-  UC=$(curl -sf -b "$COOKIE_JAR" "$P/attendance-codes/$USED" | jget "['data']['usage_count']")
+expect "$(code -b "$COOKIE_JAR" "${JSON_H[@]}" -X PUT -d '{"description":"E2E kode ubah","attendance_status":"I"}' "$P/attendance-codes/detail?symbol=$SYM")" 200 "Update kode"
+# Kode legacy ber-karakter khusus ('*' = Bebas/Libur, dipakai ribuan baris attendance)
+# harus bisa dibuka & dijaga guard hapus — dikirim sebagai query param (urlencode).
+for LEG in '*' 'I/PC'; do
+  ENC=$(python3 -c 'import sys,urllib.parse;print(urllib.parse.quote(sys.argv[1], safe=""))' "$LEG")
+  RESP=$(curl -s -b "$COOKIE_JAR" -w '\n%{http_code}' "$P/attendance-codes/detail?symbol=$ENC")
+  HC=$(tail -n1 <<<"$RESP"); UC=$(head -n -1 <<<"$RESP" | jget "['data']['usage_count']")
+  expect "$HC" 200 "Detail kode legacy '$LEG'"
   if [[ "${UC:-0}" -gt 0 ]]; then
-    expect "$(code -b "$COOKIE_JAR" -X DELETE "$P/attendance-codes/$USED")" 409 "Hapus kode terpakai ($USED) ditolak"
+    expect "$(code -b "$COOKIE_JAR" -X DELETE "$P/attendance-codes/detail?symbol=$ENC")" 409 "Hapus kode legacy terpakai ('$LEG', $UC baris) ditolak"
   fi
-fi
-expect "$(code -b "$COOKIE_JAR" -X DELETE "$P/attendance-codes/$SYM")" 200 "Hapus kode belum terpakai"
+done
+expect "$(code -b "$COOKIE_JAR" -X DELETE "$P/attendance-codes/detail?symbol=$SYM")" 200 "Hapus kode belum terpakai"
 
 # ── 7. Pemetaan login ↔ karyawan (appadmin/users) ─────────────────────────────
 section "Pemetaan karyawan (appadmin/users)"

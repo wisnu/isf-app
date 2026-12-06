@@ -200,9 +200,13 @@ def test_attendance_code_schema_validation():
 
     ok_body = AttendanceCodeCreate(symbol="cb", description=" Cuti  Besar ", attendance_status="c")
     assert (ok_body.symbol, ok_body.description, ok_body.attendance_status) == ("CB", "Cuti Besar", "C")
+    # set karakter legacy diterima (parity: '*', '?', 'I/PC', 'H, I/DT')
+    for legacy in ("*", "?", "i/pc", "H, I/DT"):
+        assert AttendanceCodeCreate(symbol=legacy, description="x", attendance_status="H").symbol == legacy.upper()
     for bad in (
         {"symbol": "TOO-LONG-CODE", "description": "x", "attendance_status": "H"},
-        {"symbol": "A B", "description": "x", "attendance_status": "H"},
+        {"symbol": "A;B", "description": "x", "attendance_status": "H"},
+        {"symbol": "<X>", "description": "x", "attendance_status": "H"},
         {"symbol": "OK", "description": "x", "attendance_status": "Z"},
     ):
         with pytest.raises(ValidationError):
@@ -381,7 +385,10 @@ def test_jobdesk_upload_route_requires_actor():
 def test_mutation_routes_require_actor():
     c = _client()
     assert c.post("/api/hr/master/work-units", json={"work_unit_id": "X", "description": "x"}).status_code == 400
-    assert c.delete("/api/hr/parameter/attendance-codes/ZZ").status_code == 400
+    assert c.delete("/api/hr/parameter/attendance-codes/detail", params={"symbol": "ZZ"}).status_code == 400
+    # kode legacy ber-'/' tetap mencapai route (bukan 404) — gagal hanya karena actor kosong
+    assert c.delete("/api/hr/parameter/attendance-codes/detail", params={"symbol": "I/PC"}).status_code == 400
+    assert c.delete("/api/hr/parameter/attendance-codes/detail", params={"symbol": "A;B"}).status_code == 422
     assert c.put("/api/hr/parameter/work-hours", json={"start_time": "08:00", "end_time": "17:00"}).status_code == 400
 
 

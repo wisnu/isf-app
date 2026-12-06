@@ -6,7 +6,7 @@ import logging
 from typing import Annotated, Any
 
 import httpx
-from fastapi import File, Path, Request, UploadFile
+from fastapi import File, Path, Request, UploadFile, Query
 from fastapi.responses import JSONResponse, Response
 
 from app.services.proxy import post_multipart_api_python, stream_api_python
@@ -17,7 +17,10 @@ logger = logging.getLogger(__name__)
 
 # Defense-in-depth: ID master hanya karakter aman (selain itu 422), dan di-encode `seg()` ke path internal.
 IdPath = Annotated[str, Path(pattern=r"^[A-Za-z0-9_-]{1,50}$")]
-SymbolPath = Annotated[str, Path(pattern=r"^[A-Za-z0-9_.-]{1,10}$")]
+# Kode absensi legacy memuat `* ? / ,` dan spasi (mis. '*', 'I/PC', 'H, I/DT'); `/` tidak andal
+# sebagai segmen path (didekode router/proxy), jadi kode dikirim sebagai query param `symbol`.
+SYMBOL_PATTERN = r"^[A-Za-z0-9_.*?/, -]{1,10}$"
+SymbolQuery = Annotated[str, Query(pattern=SYMBOL_PATTERN)]
 
 _DOWNLOAD_MEDIA = {
     "application/pdf",

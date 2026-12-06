@@ -3,7 +3,11 @@ from __future__ import annotations
 from fastapi import APIRouter, Query
 
 from app.modules.hr.parameter.attendance_codes import service
-from app.modules.hr.parameter.attendance_codes.schema import AttendanceCodeCreate, AttendanceCodeUpdate
+from app.modules.hr.parameter.attendance_codes.schema import (
+    SYMBOL_PATTERN,
+    AttendanceCodeCreate,
+    AttendanceCodeUpdate,
+)
 from app.shared.actor import require_actor
 from app.shared.response import ok
 
@@ -24,8 +28,9 @@ async def list_codes(
     )
 
 
-@router.get("/{symbol}")
-async def get_code(symbol: str):
+# Kode via query param (bukan segmen path): kode legacy memuat '/' (mis. 'I/PC').
+@router.get("/detail")
+async def get_code(symbol: str = Query(pattern=SYMBOL_PATTERN)):
     return ok(await service.get_code(symbol))
 
 
@@ -35,13 +40,13 @@ async def create_code(body: AttendanceCodeCreate):
     return ok(await service.create_code(body))
 
 
-@router.put("/{symbol}")
-async def update_code(symbol: str, body: AttendanceCodeUpdate):
+@router.put("/detail")
+async def update_code(body: AttendanceCodeUpdate, symbol: str = Query(pattern=SYMBOL_PATTERN)):
     require_actor(body.updated_by, "updated_by")
     return ok(await service.update_code(symbol, body))
 
 
-@router.delete("/{symbol}")
-async def delete_code(symbol: str, updated_by: str = Query(default="")):
+@router.delete("/detail")
+async def delete_code(symbol: str = Query(pattern=SYMBOL_PATTERN), updated_by: str = Query(default="")):
     require_actor(updated_by, "updated_by")
     return ok(await service.delete_code(symbol))

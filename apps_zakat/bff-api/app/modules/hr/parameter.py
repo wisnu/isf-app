@@ -5,10 +5,9 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, Query, Request
 from pydantic import BaseModel, Field
 
-from app.modules.hr._common import SymbolPath, audit_hr, relay
+from app.modules.hr._common import SymbolQuery, audit_hr, relay
 from app.services.auth import require_menu
 from app.services.proxy import get_api_python, post_api_python
-from app.shared.urlpath import seg
 
 router = APIRouter(prefix="/api/hr/parameter", tags=["hr-parameter"])
 
@@ -65,9 +64,9 @@ async def list_attendance_codes(
     return relay(await get_api_python(f"{_B}/attendance-codes", params=params))
 
 
-@router.get("/attendance-codes/{symbol}")
-async def get_attendance_code(symbol: SymbolPath, _: str = Depends(require_menu(_CODES, "detail"))):
-    return relay(await get_api_python(f"{_B}/attendance-codes/{seg(symbol)}"))
+@router.get("/attendance-codes/detail")
+async def get_attendance_code(symbol: SymbolQuery, _: str = Depends(require_menu(_CODES, "detail"))):
+    return relay(await get_api_python(f"{_B}/attendance-codes/detail", params={"symbol": symbol}))
 
 
 @router.post("/attendance-codes", status_code=201)
@@ -82,25 +81,27 @@ async def create_attendance_code(
     return relay(resp)
 
 
-@router.put("/attendance-codes/{symbol}")
+@router.put("/attendance-codes/detail")
 async def update_attendance_code(
-    symbol: SymbolPath, body: AttendanceCodeEditIn, request: Request,
+    symbol: SymbolQuery, body: AttendanceCodeEditIn, request: Request,
     user_id: str = Depends(require_menu(_CODES, "edit")),
 ):
     resp = await post_api_python(
-        f"{_B}/attendance-codes/{seg(symbol)}", json_body={**body.model_dump(), "updated_by": user_id}, method="PUT"
+        f"{_B}/attendance-codes/detail", json_body={**body.model_dump(), "updated_by": user_id}, method="PUT",
+        params={"symbol": symbol},
     )
     if resp.status_code < 300:
         await audit_hr(request, "hr_attendance_code_updated", user_id, {"menu_key": _CODES, "symbol": symbol.upper()})
     return relay(resp)
 
 
-@router.delete("/attendance-codes/{symbol}")
+@router.delete("/attendance-codes/detail")
 async def delete_attendance_code(
-    symbol: SymbolPath, request: Request, user_id: str = Depends(require_menu(_CODES, "hapus"))
+    symbol: SymbolQuery, request: Request, user_id: str = Depends(require_menu(_CODES, "hapus"))
 ):
     resp = await post_api_python(
-        f"{_B}/attendance-codes/{seg(symbol)}", json_body={}, method="DELETE", params={"updated_by": user_id}
+        f"{_B}/attendance-codes/detail", json_body={}, method="DELETE",
+        params={"symbol": symbol, "updated_by": user_id}
     )
     if resp.status_code < 300:
         await audit_hr(request, "hr_attendance_code_deleted", user_id, {"menu_key": _CODES, "symbol": symbol.upper()})
