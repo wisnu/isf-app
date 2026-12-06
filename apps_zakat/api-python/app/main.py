@@ -83,6 +83,7 @@ from app.modules.appadmin.identity.router import router as identity_router
 
 # ── General Affair ────────────────────────────────────────────────────────────
 from app.modules.generalaffair.document.router import router as ga_document_router
+from app.modules.generalaffair.external_relations.router import router as ga_external_relations_router
 
 # ── Shared ────────────────────────────────────────────────────────────────────
 from app.shared.db import close_pool, init_isf_auth_pool, init_pool, ping
@@ -233,3 +234,4 @@ app.include_router(identity_router, prefix="/api")
 
 # ── General Affair ────────────────────────────────────────────────────────────
 app.include_router(ga_document_router, prefix="/api")
+app.include_router(ga_external_relations_router, prefix="/api")

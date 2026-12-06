@@ -95,6 +95,7 @@ from app.modules.appadmin.admin import router as admin_router
 
 # ── General Affair ─────────────────────────────────────────────────────────────
 from app.modules.generalaffair.document import router as ga_document_router
+from app.modules.generalaffair.external_relations import router as ga_external_relations_router
 
 from app.services.audit import AuditWriter
 from app.services.auth import register_exception_handlers
@@ -264,6 +265,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     # General Affair — router carries full /api/generalaffair/... prefix
     app.include_router(ga_document_router)
+    app.include_router(ga_external_relations_router)
 
     return app
 

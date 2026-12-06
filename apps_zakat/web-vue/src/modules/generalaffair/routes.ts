@@ -77,5 +77,39 @@ export const generalaffairRoutes: RouteRecordRaw[] = [
     component: () => import('./views/document/LaporanDokumenKeluarView.vue'),
     meta: { menu_key: 'generalaffair.report.outgoing-document' },
   },
+  // Hubungan Eksternal
+  {
+    path: '/generalaffair/external-relations/regions',
+    name: 'generalaffair-external-relations-region',
+    component: () => import('./views/external-relations/RegionAreaListView.vue'),
+    meta: {
+      title: 'Perwakilan BPZIS & Kanwil',
+      breadcrumb: ['Hubungan Eksternal', 'Perwakilan BPZIS & Kanwil'],
+      domain: 'generalaffair',
+      menu_key: 'generalaffair.external-relations.region',
+    },
+  },
+  {
+    path: '/generalaffair/external-relations/islamic-organizations',
+    name: 'generalaffair-external-relations-islamic-org',
+    component: () => import('./views/external-relations/IslamicOrgListView.vue'),
+    meta: {
+      title: 'BAZNAS, FOZ & FORSIMTA',
+      breadcrumb: ['Hubungan Eksternal', 'BAZNAS, FOZ & FORSIMTA'],
+      domain: 'generalaffair',
+      menu_key: 'generalaffair.external-relations.islamic-org',
+    },
+  },
+  {
+    path: '/generalaffair/external-relations/news-agencies',
+    name: 'generalaffair-external-relations-news-agency',
+    component: () => import('./views/external-relations/NewsAgencyListView.vue'),
+    meta: {
+      title: 'Kantor Berita',
+      breadcrumb: ['Hubungan Eksternal', 'Kantor Berita'],
+      domain: 'generalaffair',
+      menu_key: 'generalaffair.external-relations.news-agency',
+    },
+  },
   ...legacyRedirects,
 ]

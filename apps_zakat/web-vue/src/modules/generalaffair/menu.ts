@@ -1,4 +1,4 @@
-import { BarChart2, FileText, FolderOpen, Settings } from 'lucide-vue-next'
+import { BarChart2, FileText, FolderOpen, Globe, Settings } from 'lucide-vue-next'
 import type { DomainConfig } from '@/shared/constants/domains'
 
 // Path = route path di modules/generalaffair/routes.ts (sama dengan isf_auth.menu.route_path).
@@ -34,6 +34,16 @@ export const generalaffairMenu: DomainConfig = {
       items: [
         { label: 'Laporan Dokumen Masuk', to: '/generalaffair/report/incoming-document', menu_key: 'generalaffair.report.incoming-document' },
         { label: 'Laporan Dokumen Keluar', to: '/generalaffair/report/outgoing-document', menu_key: 'generalaffair.report.outgoing-document' },
+      ],
+    },
+    {
+      id: 'external-relations',
+      label: 'Hubungan Eksternal',
+      icon: Globe,
+      items: [
+        { label: 'Perwakilan BPZIS & Kanwil', to: '/generalaffair/external-relations/regions', menu_key: 'generalaffair.external-relations.region' },
+        { label: 'BAZNAS, FOZ & FORSIMTA', to: '/generalaffair/external-relations/islamic-organizations', menu_key: 'generalaffair.external-relations.islamic-org' },
+        { label: 'Kantor Berita', to: '/generalaffair/external-relations/news-agencies', menu_key: 'generalaffair.external-relations.news-agency' },
       ],
     },
   ],
