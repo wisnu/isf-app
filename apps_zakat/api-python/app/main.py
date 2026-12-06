@@ -85,6 +85,13 @@ from app.modules.appadmin.identity.router import router as identity_router
 from app.modules.generalaffair.document.router import router as ga_document_router
 from app.modules.generalaffair.external_relations.router import router as ga_external_relations_router
 from app.modules.generalaffair.assets.router import router as ga_assets_router
+from app.modules.hr.errors import HrError, error_response as hr_error_response
+from app.core.uploads import UploadError
+from app.modules.hr.master.work_units.router import router as hr_work_units_router
+from app.modules.hr.master.positions.router import router as hr_positions_router
+from app.modules.hr.master.work_unit_positions.router import router as hr_work_unit_positions_router
+from app.modules.hr.parameter.work_hours.router import router as hr_work_hours_router
+from app.modules.hr.parameter.attendance_codes.router import router as hr_attendance_codes_router
 
 # ── Shared ────────────────────────────────────────────────────────────────────
 from app.shared.db import close_pool, init_isf_auth_pool, init_pool, ping
@@ -147,6 +154,16 @@ async def http_exception_handler(request: Request, exc: HTTPException) -> JSONRe
 async def missing_identity_handler(request: Request, exc: MissingIdentityError) -> JSONResponse:
     # S7: jalur tulis tanpa identitas user → 400 (dulu fallback 'SYSTEM').
     return JSONResponse(status_code=400, content=err('VALIDATION_ERROR', str(exc)))
+
+
+@app.exception_handler(HrError)
+async def hr_error_handler(request: Request, exc: HrError) -> JSONResponse:
+    return hr_error_response(exc)
+
+
+@app.exception_handler(UploadError)
+async def upload_error_handler(request: Request, exc: UploadError) -> JSONResponse:
+    return hr_error_response(exc)
 
 
 @app.exception_handler(ValueError)
@@ -237,3 +254,10 @@ app.include_router(identity_router, prefix="/api")
 app.include_router(ga_document_router, prefix="/api")
 app.include_router(ga_external_relations_router, prefix="/api")
 app.include_router(ga_assets_router,   prefix="/api")
+
+# ── HR & Kepegawaian (Grup 4: Parameter Organisasi & Master HR) ───────────────
+app.include_router(hr_work_units_router,          prefix="/api")
+app.include_router(hr_positions_router,           prefix="/api")
+app.include_router(hr_work_unit_positions_router, prefix="/api")
+app.include_router(hr_work_hours_router,          prefix="/api")
+app.include_router(hr_attendance_codes_router,    prefix="/api")

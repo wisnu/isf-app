@@ -1,0 +1,80 @@
+"""Helper bersama route BFF domain HR (Grup 4)."""
+
+from __future__ import annotations
+
+import logging
+from typing import Annotated, Any
+
+import httpx
+from fastapi import File, Path, Request, UploadFile
+from fastapi.responses import JSONResponse, Response
+
+from app.services.proxy import post_multipart_api_python, stream_api_python
+from app.services.upload import JOBDESK_EXT, JOBDESK_MAX_BYTES, read_upload
+from app.shared.response import err
+
+logger = logging.getLogger(__name__)
+
+# Defense-in-depth: ID master hanya karakter aman (selain itu 422), dan di-encode `seg()` ke path internal.
+IdPath = Annotated[str, Path(pattern=r"^[A-Za-z0-9_-]{1,50}$")]
+SymbolPath = Annotated[str, Path(pattern=r"^[A-Za-z0-9_.-]{1,10}$")]
+
+_DOWNLOAD_MEDIA = {
+    "application/pdf",
+    "application/msword",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+}
+
+
+def relay(downstream: httpx.Response) -> JSONResponse:
+    try:
+        content: Any = downstream.json()
+    except ValueError:
+        return JSONResponse(
+            status_code=502, content=err("UPSTREAM_ERROR", "Respons layanan tidak valid")
+        )
+    return JSONResponse(status_code=downstream.status_code, content=content)
+
+
+async def audit_hr(request: Request, event: str, user_id: str, payload: dict[str, Any]) -> None:
+    """Audit mutasi (best-effort) — HANYA metadata ID/kode, tanpa PII/isi file."""
+    audit = getattr(request.app.state, "audit", None)
+    if audit is None:
+        return
+    try:
+        await audit.log(event, user_id=user_id, payload=payload)
+    except Exception as exc:  # pragma: no cover - audit tidak boleh memblok operasi
+        logger.warning("audit %s gagal: %s", event, type(exc).__name__)
+
+
+async def upload_jobdesk(path: str, user_id: str, file: UploadFile) -> httpx.Response:
+    data = await read_upload(file, allowed_ext=JOBDESK_EXT, max_bytes=JOBDESK_MAX_BYTES)
+    ext = (file.filename or "").rsplit(".", 1)[-1].lower()
+    # Nama file asli dari client TIDAK diteruskan (api-python membangkitkan nama uuid).
+    return await post_multipart_api_python(
+        path,
+        data={"updated_by": user_id},
+        file_content=data,
+        filename=f"jobdesk.{ext}",
+        content_type="application/octet-stream",
+    )
+
+
+async def download_jobdesk(path: str) -> Response:
+    downstream = await stream_api_python(path)
+    if downstream.status_code != 200:
+        return relay(downstream)
+    media = downstream.headers.get("content-type", "").split(";", 1)[0].strip().lower()
+    if media not in _DOWNLOAD_MEDIA:
+        media = "application/octet-stream"
+    disposition = downstream.headers.get("content-disposition", 'attachment; filename="jobdesk"')
+    if not disposition.lower().startswith("attachment"):
+        disposition = 'attachment; filename="jobdesk"'
+    return Response(
+        content=downstream.content,
+        media_type=media,
+        headers={"Content-Disposition": disposition, "X-Content-Type-Options": "nosniff"},
+    )
+
+
+JobdeskFile = File(...)

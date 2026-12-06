@@ -4,9 +4,9 @@ import bcrypt
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Path, Request
+from fastapi import APIRouter, Depends, Path, Query, Request
 from fastapi.responses import JSONResponse, Response
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app.services.auth import bump_menu_cache_version, invalidate_profile_cache, require_menu
 from app.shared.response import err, ok
@@ -641,6 +641,79 @@ async def update_user_branches(
             {"target_user_id": _norm(target_user_id), "branches": sorted(payload.branches)},
         )
     return resp
+
+
+# ── Pemetaan login ↔ karyawan (K7/O1/O2) ─────────────────────────────────────
+# Hanya ADM yang boleh mengubah; tolak self-change & target ber-role ADM oleh non-ADM
+# (guard C3/C7). Audit ditulis api-python (wajib, fail-closed + kompensasi lintas DB).
+
+EmployeeIdPattern = r"^[A-Za-z0-9_-]{1,20}$"
+
+
+class UserEmployeeIn(BaseModel):
+    employee_id: str | None = Field(default=None, max_length=20, pattern=EmployeeIdPattern)
+
+
+@router.get("/users/lookup/employees")
+async def lookup_employees(
+    request: Request,
+    search: str | None = Query(default=None, max_length=100),
+    user_id: str = Depends(require_menu("appadmin.users.edit", action="edit")),
+):
+    params: dict = {}
+    if search:
+        params["search"] = search
+    downstream = await get_api_python("/api/appadmin/users/lookup/employees", params=params)
+    return JSONResponse(status_code=downstream.status_code, content=downstream.json())
+
+
+@router.get("/users/{target_user_id}/employee")
+async def get_user_employee(
+    target_user_id: str,
+    request: Request,
+    user_id: str = Depends(require_menu("appadmin.users")),
+):
+    downstream = await get_api_python(f"/api/appadmin/users/{seg(target_user_id.upper())}/employee")
+    return JSONResponse(status_code=downstream.status_code, content=downstream.json())
+
+
+async def _mutate_employee_mapping(
+    request: Request, target_user_id: str, actor_id: str, employee_id: str | None
+) -> JSONResponse:
+    if not _actor_is_admin(request):
+        await _audit_blocked(request, actor_id, "employee_mapping_non_admin", target_user_id)
+        return _forbidden(
+            "FORBIDDEN_ADMIN_ONLY",
+            f"Hanya role {ADMIN_ROLE} yang boleh mengubah pemetaan login karyawan.",
+        )
+    denied, _ = await _guard_target(request, actor_id, target_user_id)
+    if denied is not None:
+        return denied
+    downstream = await post_api_python(
+        f"/api/appadmin/users/{seg(target_user_id.upper())}/employee",
+        json_body={"employee_id": employee_id, "updated_by": actor_id},
+        method="PUT",
+    )
+    return JSONResponse(status_code=downstream.status_code, content=downstream.json())
+
+
+@router.put("/users/{target_user_id}/employee")
+async def set_user_employee(
+    target_user_id: str,
+    payload: UserEmployeeIn,
+    request: Request,
+    user_id: str = Depends(require_menu("appadmin.users.edit")),
+):
+    return await _mutate_employee_mapping(request, target_user_id, user_id, payload.employee_id)
+
+
+@router.delete("/users/{target_user_id}/employee")
+async def delete_user_employee(
+    target_user_id: str,
+    request: Request,
+    user_id: str = Depends(require_menu("appadmin.users.edit", action="edit")),
+):
+    return await _mutate_employee_mapping(request, target_user_id, user_id, None)
 
 
 class UserLimitsIn(BaseModel):

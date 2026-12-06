@@ -98,6 +98,10 @@ from app.modules.generalaffair.document import router as ga_document_router
 from app.modules.generalaffair.external_relations import router as ga_external_relations_router
 from app.modules.generalaffair.assets import router as ga_assets_router
 
+# ── HR & Kepegawaian (Grup 4) ──────────────────────────────────────────────────
+from app.modules.hr.master import router as hr_master_router
+from app.modules.hr.parameter import router as hr_parameter_router
+
 from app.services.audit import AuditWriter
 from app.services.auth import register_exception_handlers
 from app.services.auth_db import AuthDB
@@ -268,6 +272,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(ga_document_router)
     app.include_router(ga_external_relations_router)
     app.include_router(ga_assets_router)
+
+    # HR & Kepegawaian — router carries full /api/hr/... prefix
+    app.include_router(hr_master_router)
+    app.include_router(hr_parameter_router)
 
     return app
 

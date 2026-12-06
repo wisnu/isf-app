@@ -3,10 +3,11 @@ from __future__ import annotations
 from fastapi import APIRouter, Query
 from fastapi.responses import JSONResponse
 
-from app.modules.appadmin.user import service
+from app.modules.appadmin.user import employee_mapping, service
 from app.modules.appadmin.user.schema import (
     UserBranchesRequest,
     UserCreateRequest,
+    UserEmployeeRequest,
     UserLimitsUpdateRequest,
     UserPasswordRequest,
     UserRolesRequest,
@@ -45,6 +46,21 @@ async def create_user(payload: UserCreateRequest):
         return ok(result.model_dump())
     except ValueError as e:
         return JSONResponse(status_code=409, content=err("DUPLICATE_USER", safe_error(e)))
+
+
+@router.get("/lookup/employees")
+async def lookup_employees(search: str | None = Query(None, max_length=100), limit: int = Query(50, ge=1, le=200)):
+    return ok(await employee_mapping.lookup_employees(search, limit))
+
+
+@router.get("/{user_id}/employee")
+async def get_user_employee(user_id: str):
+    return ok(await employee_mapping.get_user_employee(user_id))
+
+
+@router.put("/{user_id}/employee")
+async def set_user_employee(user_id: str, payload: UserEmployeeRequest):
+    return ok(await employee_mapping.set_user_employee(user_id, payload.employee_id, payload.updated_by))
 
 
 @router.get("/{user_id}")
