@@ -169,6 +169,11 @@ export const MENU_KEYS = [
   'hr.master.work-unit-position',
   'hr.parameter.work-hours',
   'hr.parameter.attendance-codes',
+  'hr.employees',
+  'hr.placements',
+  'hr.trainings',
+  'hr.achievements',
+  'hr.report.employee-list',
 ] as const
 
 export type MenuKey = typeof MENU_KEYS[number]

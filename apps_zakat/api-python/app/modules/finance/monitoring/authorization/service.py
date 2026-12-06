@@ -83,6 +83,9 @@ def _register_defaults() -> None:
     from app.modules.generalaffair.assets import authorization as ga_asset_authorization
     register_dispatcher('ga_asset_depreciation', ga_asset_authorization.dispatch_depreciation)
     register_dispatcher('ga_asset_mutation', ga_asset_authorization.dispatch_mutation)
+    # [HR-EMPLOYEE] Tambah/ubah karyawan (Grup 5, ADR-0003): approver SPVGA, tanpa limit.
+    from app.modules.hr.employees import authorization as hr_employee_authorization
+    register_dispatcher('hr_employee', hr_employee_authorization.dispatch_employee)
     # coa, kas dispatcher ditambahkan saat modul master tersedia
 
 
@@ -107,6 +110,8 @@ _HOLD_GUARD_PROVIDERS: dict[str, str] = {
     # [GA-ASSET]
     'ga_asset_depreciation': 'app.modules.generalaffair.assets.authorization:depreciation_submit_guard',
     'ga_asset_mutation':     'app.modules.generalaffair.assets.authorization:mutation_submit_guard',
+    # [HR-EMPLOYEE]
+    'hr_employee':           'app.modules.hr.employees.authorization:employee_submit_guard',
 }
 HOLD_GUARDED_ENTITIES = frozenset(_HOLD_GUARD_PROVIDERS)
 

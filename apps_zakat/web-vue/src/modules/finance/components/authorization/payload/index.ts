@@ -4,6 +4,7 @@ import AccountManagerPayload from '@/modules/finance/components/authorization/pa
 import CollectionTargetPayload from '@/modules/finance/components/authorization/payload/CollectionTargetPayload.vue'
 import DonorPayload from '@/modules/finance/components/authorization/payload/DonorPayload.vue'
 import GaAssetPayload from '@/modules/finance/components/authorization/payload/GaAssetPayload.vue'
+import HrEmployeePayload from '@/modules/finance/components/authorization/payload/HrEmployeePayload.vue'
 
 /**
  * Renderer payload khusus per `entity_type` di SubmissionDetailDrawer.
@@ -24,4 +25,6 @@ export const PAYLOAD_RENDERERS: Readonly<Record<string, Component>> = {
   // [GA-ASSET] Aset Tetap & Depresiasi
   ga_asset_depreciation: GaAssetPayload,
   ga_asset_mutation: GaAssetPayload,
+  // [HR-EMPLOYEE-CAREER] Karyawan (create/edit)
+  hr_employee: HrEmployeePayload,
 }

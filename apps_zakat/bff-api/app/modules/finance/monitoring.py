@@ -33,6 +33,8 @@ _ENTITY_MENU: dict[str, str] = {
     # [GA-ASSET] Aset Tetap & Depresiasi: maker GA/ADM
     'ga_asset_depreciation': 'generalaffair.asset.depreciation',
     'ga_asset_mutation':     'generalaffair.asset.list',
+    # [HR-EMPLOYEE] Tambah/ubah karyawan: maker = menu hr.employees (aksi dari payload.action)
+    'hr_employee':           'hr.employees',
 }
 
 # Gate approver per-entity (grup FUND-011). Entity yang terdaftar di sini hanya boleh
@@ -61,6 +63,8 @@ _ENTITY_APPROVER_MENU: dict[str, str] = {
     # [GA-ASSET]
     'ga_asset_depreciation': _APPROVER_MENU_GA_ASSET,
     'ga_asset_mutation':     _APPROVER_MENU_GA_ASSET,
+    # [HR-EMPLOYEE] approver SPVGA
+    'hr_employee':           _APPROVER_MENU_HR_EMPLOYEE,
 }
 _MENU_MONITORING = 'finance.monitoring.authorization'
 
@@ -94,6 +98,17 @@ def _submission_action(body: dict, default: str = 'tambah') -> str:
     return _PAYLOAD_ACTION.get(str(act).lower(), 'edit')
 
 
+# Entity yang menu entity-nya juga menu BACA umum (STAFF/MGR memegang `view` untuk profil sendiri/bawahan).
+# Payload submission-nya memuat PII penuh, jadi akses "sebagai maker" butuh aksi tulis, BUKAN `view`.
+_ENTITY_VIEW_NEEDS_WRITE = frozenset({'hr_employee'})
+
+
+async def _has_entity_menu(request: Request, entity_type: str, menu_key: str, action: str) -> bool:
+    if action == 'view' and entity_type in _ENTITY_VIEW_NEEDS_WRITE:
+        return await has_menu(request, menu_key, 'tambah') or await has_menu(request, menu_key, 'edit')
+    return await has_menu(request, menu_key, action)
+
+
 async def _check_dynamic_menu(request: Request, entity_type: str, action: str) -> None:
     """Resolve entity_type → menu_key, lalu cek `action`. entity_type tak dikenal → 403."""
     menu_key = _ENTITY_MENU.get(entity_type)
@@ -104,6 +119,11 @@ async def _check_dynamic_menu(request: Request, entity_type: str, action: str) -
             status_code=403,
             content=err('MENU_DENIED', f"entity_type tidak diizinkan: '{entity_type}'"),
         )
+    if action == 'view' and entity_type in _ENTITY_VIEW_NEEDS_WRITE:
+        if await _has_entity_menu(request, entity_type, menu_key, 'view'):
+            return
+        await require_menu(menu_key, action='tambah')(request)  # raise 401/403
+        return
     await require_menu(menu_key, action=action)(request)
 
 
@@ -139,7 +159,7 @@ async def _viewable_entity_types(request: Request) -> list[str]:
     """Daftar entity_type di `_ENTITY_MENU` yang menu-nya boleh dilihat (`view`) user ini."""
     return [
         et for et, menu_key in _ENTITY_MENU.items()
-        if await has_menu(request, menu_key, 'view')
+        if await _has_entity_menu(request, et, menu_key, 'view')
     ]
 
 
@@ -151,7 +171,7 @@ async def _hidden_entity_types(request: Request) -> list[str]:
         if await has_menu(request, approver_menu, 'view'):
             continue
         own = _ENTITY_MENU.get(entity_type)
-        if own and await has_menu(request, own, 'view'):
+        if own and await _has_entity_menu(request, entity_type, own, 'view'):
             continue
         hidden.append(entity_type)
     return hidden
@@ -338,6 +358,9 @@ async def list_entity_config(
 # ---------------------------------------------------------------------------
 
 _GA_SERVER_COMPUTED_ENTITIES = frozenset({'ga_asset_depreciation', 'ga_asset_mutation'})
+# [HR-EMPLOYEE] hr_employee hanya boleh lewat save-and-submit (guard server menghitung ulang payload).
+_HR_SAVE_AND_SUBMIT_ONLY = frozenset({'hr_employee'})
+_DIRECT_BLOCKED = _GA_SERVER_COMPUTED_ENTITIES | _HR_SAVE_AND_SUBMIT_ONLY
 
 
 @router.post('/submission/')
@@ -346,12 +369,12 @@ async def create_submission(request: Request):
     body = await request.json()
     entity_type = body.get('entity_type', '') if isinstance(body, dict) else ''
     await _check_dynamic_menu(request, entity_type, _submission_action(body))
-    if entity_type in _GA_SERVER_COMPUTED_ENTITIES:
+    if entity_type in _DIRECT_BLOCKED:
         return JSONResponse(
             status_code=400,
             content=err(
                 'DIRECT_SUBMISSION_DISABLED',
-                f"Pengajuan '{entity_type}' wajib melalui endpoint modul Aset Tetap.",
+                f"Pengajuan '{entity_type}' wajib melalui endpoint modul terkait (save-and-submit).",
             ),
         )
     s = _session(request)
@@ -492,12 +515,12 @@ async def update_submission(
     detail_data = detail.json()
     entity_type = (detail_data.get('data') or {}).get('entity_type', '')
     await _check_dynamic_menu(request, entity_type, 'edit')
-    if entity_type in _GA_SERVER_COMPUTED_ENTITIES:
+    if entity_type in _DIRECT_BLOCKED:
         return JSONResponse(
             status_code=400,
             content=err(
                 'DIRECT_SUBMISSION_DISABLED',
-                f"Perubahan '{entity_type}' wajib melalui endpoint modul Aset Tetap.",
+                f"Perubahan '{entity_type}' wajib melalui endpoint modul terkait (save-and-submit).",
             ),
         )
     s = _session(request)

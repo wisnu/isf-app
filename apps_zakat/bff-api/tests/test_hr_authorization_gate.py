@@ -68,8 +68,11 @@ def test_hr_ga_approver_constants_and_o5_boundary():
     assert mon_mod._ENTITY_MENU["ga_asset_mutation"] == "generalaffair.asset.list"
     assert mon_mod._ENTITY_APPROVER_MENU["ga_asset_depreciation"] == GA_ASSET_APPROVER
     assert mon_mod._ENTITY_APPROVER_MENU["ga_asset_mutation"] == GA_ASSET_APPROVER
-    assert not any(k.startswith("hr_") for k in mon_mod._ENTITY_MENU)
-    assert not any(k.startswith("hr_") for k in mon_mod._ENTITY_APPROVER_MENU)
+    # Grup 5: hr_employee terdaftar; entity payroll (hr_salary_param) menunggu Gelombang berikutnya
+    assert mon_mod._ENTITY_MENU["hr_employee"] == "hr.employees"
+    assert mon_mod._ENTITY_APPROVER_MENU["hr_employee"] == HR_EMP_APPROVER
+    assert [k for k in mon_mod._ENTITY_MENU if k.startswith("hr_")] == ["hr_employee"]
+    assert [k for k in mon_mod._ENTITY_APPROVER_MENU if k.startswith("hr_")] == ["hr_employee"]
 
 
 # ── Perluasan my-submissions (O3 = A) ─────────────────────────────────────────
@@ -157,6 +160,7 @@ def test_my_submissions_with_monitoring_view_hides_ungated_pii_entities():
             *_FUND_ENTITIES,
             "ga_asset_depreciation",
             "ga_asset_mutation",
+            "hr_employee",
         ]
         assert "include_entity_type" not in params
 
