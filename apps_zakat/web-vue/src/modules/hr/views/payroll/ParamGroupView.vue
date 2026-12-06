@@ -1,0 +1,188 @@
+<script setup lang="ts">
+import { Pencil, Plus, Search, Trash2 } from 'lucide-vue-next'
+import { onMounted, ref, shallowRef } from 'vue'
+
+import { api } from '@/shared/api/client'
+import Button from '@/shared/components/Button.vue'
+import Input from '@/shared/components/Input.vue'
+import Modal from '@/shared/components/Modal.vue'
+import TablePagination from '@/shared/components/TablePagination.vue'
+import { usePermission } from '@/shared/composables/usePermission'
+import { useToast } from '@/shared/composables/useToast'
+import type { MenuKey } from '@/shared/constants/menu-keys'
+
+import ConfirmDeleteModal from '../../components/ConfirmDeleteModal.vue'
+import { usePagedList } from '../../composables/usePagedList'
+import { usePayrollSubmit } from '../../composables/usePayrollSubmit'
+import type { ParamGroupRow } from '../../types/payroll'
+
+const MENU_KEY: MenuKey = 'hr.payroll.parameter-groups'
+const API_BASE = '/api/hr/payroll/parameter-groups'
+
+const toast = useToast()
+const { canAdd, canEdit, canDelete } = usePermission(MENU_KEY)
+const list = usePagedList<ParamGroupRow>(API_BASE, () => ({}), 'grup parameter gaji')
+const submit = usePayrollSubmit()
+
+const formOpen = shallowRef(false)
+const formMode = shallowRef<'create' | 'edit'>('create')
+const formError = shallowRef<string | null>(null)
+const form = ref({ parameter_group_id: '', description: '' })
+
+function openCreate() {
+  formMode.value = 'create'
+  formError.value = null
+  form.value = { parameter_group_id: '', description: '' }
+  formOpen.value = true
+}
+function openEdit(row: ParamGroupRow) {
+  formMode.value = 'edit'
+  formError.value = null
+  form.value = { parameter_group_id: row.parameter_group_id, description: row.description }
+  formOpen.value = true
+}
+
+async function save() {
+  const id = form.value.parameter_group_id.trim().toUpperCase()
+  const desc = form.value.description.trim()
+  if (!id || !desc) {
+    formError.value = 'Kode dan keterangan grup wajib diisi'
+    toast.error(formError.value)
+    return
+  }
+  const ok = await submit.run(
+    () =>
+      formMode.value === 'create'
+        ? api.post(API_BASE, { parameter_group_id: id, description: desc })
+        : api.put(`${API_BASE}/${encodeURIComponent(id)}`, { description: desc }),
+    'Gagal mengajukan grup parameter',
+  )
+  if (ok) formOpen.value = false
+  else formError.value = submit.error.value
+}
+
+const deleteTarget = ref<ParamGroupRow | null>(null)
+const deleteOpen = shallowRef(false)
+function openDelete(row: ParamGroupRow) {
+  deleteTarget.value = row
+  deleteOpen.value = true
+}
+
+onMounted(() => void list.load())
+</script>
+
+<template>
+  <div class="space-y-4">
+    <div class="rounded-xl border border-border bg-surface overflow-hidden">
+      <div class="px-4 py-2.5 border-b border-border flex flex-wrap items-center gap-2">
+        <div class="relative flex-1 min-w-[180px] max-w-xs">
+          <Search aria-hidden="true" class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted" />
+          <Input v-model="list.search.value" size="sm" class="w-full pl-8" placeholder="Cari kode atau keterangan..." aria-label="Cari grup parameter" />
+        </div>
+        <Button v-if="canAdd" size="sm" class="ml-auto" @click="openCreate">
+          <Plus aria-hidden="true" class="w-3.5 h-3.5" />
+          Tambah Grup
+        </Button>
+      </div>
+
+      <div class="px-4 py-2 border-b border-border flex items-center justify-between gap-2">
+        <span class="text-xs text-muted tabular-nums">
+          <template v-if="list.loading.value">Memuat...</template>
+          <template v-else-if="list.total.value > 0">
+            {{ (list.page.value - 1) * list.pageSize.value + 1 }}–{{ Math.min(list.page.value * list.pageSize.value, list.total.value) }} dari {{ list.total.value }} data
+          </template>
+          <template v-else>Tidak ada data</template>
+        </span>
+        <TablePagination
+          :page="list.page.value"
+          :total-pages="list.totalPages.value"
+          :total="list.total.value"
+          :page-size="list.pageSize.value"
+          :loading="list.loading.value"
+          @prev="list.prev"
+          @next="list.next"
+          @update:page-size="list.changePageSize"
+        />
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="text-2xs text-muted uppercase tracking-widest bg-surface-muted border-b border-border">
+            <tr>
+              <th class="px-4 py-2 text-left font-medium w-40">Kode Grup</th>
+              <th class="px-4 py-2 text-left font-medium">Keterangan</th>
+              <th class="px-4 py-2 text-right font-medium w-28">Aksi</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-border">
+            <tr v-if="list.loading.value">
+              <td colspan="3" class="px-4 py-8 text-center text-muted text-xs">Memuat...</td>
+            </tr>
+            <tr v-else-if="!list.rows.value.length">
+              <td colspan="3" class="px-4 py-8 text-center text-muted text-xs italic">Tidak ada data yang ditemukan.</td>
+            </tr>
+            <tr v-for="row in list.rows.value" :key="row.parameter_group_id" class="hover:bg-surface-muted/60 transition-colors">
+              <td class="px-4 py-1 text-xs font-mono text-secondary">{{ row.parameter_group_id }}</td>
+              <td class="px-4 py-1 text-xs font-medium text-foreground">{{ row.description }}</td>
+              <td class="px-4 py-1 text-right">
+                <div class="flex items-center justify-end gap-1">
+                  <button
+                    v-if="canEdit"
+                    type="button"
+                    aria-label="Edit grup parameter"
+                    title="Edit"
+                    class="rounded p-1.5 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-500/15 transition-colors"
+                    @click="openEdit(row)"
+                  >
+                    <Pencil aria-hidden="true" class="w-4 h-4" />
+                  </button>
+                  <button
+                    v-if="canDelete"
+                    type="button"
+                    aria-label="Hapus grup parameter"
+                    title="Hapus"
+                    class="rounded p-1.5 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/15 transition-colors"
+                    @click="openDelete(row)"
+                  >
+                    <Trash2 aria-hidden="true" class="w-4 h-4" />
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <Modal v-model:open="formOpen" :title="`${formMode === 'create' ? 'Tambah' : 'Edit'} Grup Parameter Gaji`" size="md">
+      <div class="space-y-4">
+        <div v-if="formError" role="alert" class="rounded border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/15 px-3 py-2 text-xs text-red-700 dark:text-red-300">{{ formError }}</div>
+        <p class="text-xs text-muted">Perubahan diajukan ke SPVGA dan baru berlaku setelah diotorisasi.</p>
+        <div class="flex flex-col gap-1">
+          <label for="pg-id" class="text-xs font-semibold text-muted uppercase tracking-wide">Kode Grup <span class="text-red-500">*</span></label>
+          <Input id="pg-id" v-model="form.parameter_group_id" maxlength="20" class="uppercase" :disabled="formMode === 'edit'" />
+        </div>
+        <div class="flex flex-col gap-1">
+          <label for="pg-desc" class="text-xs font-semibold text-muted uppercase tracking-wide">Keterangan <span class="text-red-500">*</span></label>
+          <Input id="pg-desc" v-model="form.description" maxlength="200" />
+        </div>
+      </div>
+      <template #footer>
+        <div class="flex justify-end gap-2">
+          <Button variant="outline" size="sm" :disabled="submit.saving.value" @click="formOpen = false">Batal</Button>
+          <Button size="sm" :disabled="submit.saving.value" @click="save">{{ submit.saving.value ? 'Mengajukan...' : 'Ajukan' }}</Button>
+        </div>
+      </template>
+    </Modal>
+
+    <ConfirmDeleteModal
+      v-if="deleteOpen && deleteTarget"
+      title="Ajukan Penghapusan Grup"
+      :description="`Ajukan penghapusan grup ${deleteTarget.parameter_group_id} — ${deleteTarget.description}? Berlaku setelah diotorisasi SPVGA; ditolak bila masih dipakai komponen.`"
+      :path="`${API_BASE}/${encodeURIComponent(deleteTarget.parameter_group_id)}`"
+      success-message="Diajukan, menunggu otorisasi SPVGA"
+      @close="deleteOpen = false"
+      @deleted="deleteOpen = false"
+    />
+  </div>
+</template>
