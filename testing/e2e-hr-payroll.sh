@@ -26,8 +26,8 @@ source "$(dirname "${BASH_SOURCE[0]}")/_internal-token.sh"  # S10 X-Requested-Wi
 #   (opsional: BFF_URL=http://localhost:7000 POLL_TIMEOUT=60 STAFF_USER=<user-staff>)
 #
 # CATATAN DATA: slip gaji terotorisasi TERKUNCI (tidak ada hapus/ubah). Slip uji dibuat pada periode
-# tahun 2099 (bulan pertama yang masih bebas) dan TETAP ADA di dev DB. Pembersihan manual (dev saja, psql oleh
-# operator): DELETE dari personalia.salaryitemhistory lalu personalia.salaryhistory WHERE yearperiod='2099'.
+# tahun berjalan + 1 (batas atas validasi api-python; bulan pertama yang masih bebas) dan TETAP ADA di dev DB. Pembersihan manual (dev saja, psql oleh
+# operator): DELETE dari personalia.salaryitemhistory lalu personalia.salaryhistory WHERE yearperiod=<tahun berjalan + 1> AND description='E2E slip uji'.
 # Script ini TIDAK mencetak nominal gaji, DSN, atau password.
 set -uo pipefail
 
@@ -241,7 +241,7 @@ if [[ -n "$EMP_POS" ]]; then
     expect_code "GET lookups/schemes" 200 "$R"
     SLIP_SCHEME="$(jget "$(body_of "$R")" "next((r.get('scheme_id') or r.get('salary_scheme_id') for r in ($ROWS_PY)),'')")"
 fi
-SLIP_SUB=""; SLIP_ID=""; SLIP_M=""; SLIP_Y=2099
+SLIP_SUB=""; SLIP_ID=""; SLIP_M=""; SLIP_Y=$(( $(date +%Y) + 1 ))  # api-python menolak tahun > tahun berjalan + 1
 if [[ -n "$EMP" && -n "$SLIP_SCHEME" ]]; then
     for M in 1 2 3 4 5 6 7 8 9 10 11 12; do
         PREV_BODY="{\"employee_id\":\"$EMP\",\"salary_scheme_id\":$SLIP_SCHEME,\"month_period\":$M,\"year_period\":$SLIP_Y}"
@@ -333,7 +333,12 @@ fi
 
 # ─── 6. Cleanup ───────────────────────────────────────────────────────────────
 section "6. Cleanup (hapus via submit + approve)"
-[[ -n "$SCHEME_ID" ]] && submit_and_approve "hapus skema uji" DELETE "$PAY/schemes/$SCHEME_ID" ""
+if [[ -n "$SCHEME_ID" && -n "$SLIP_ID" && "$SLIP_SCHEME" == "$SCHEME_ID" ]]; then
+    # Skema uji terpakai slip uji -> guard harus menolak hapus (409 IN_USE); skema dibiarkan.
+    expect_code "hapus skema uji yang dipakai slip -> 409 IN_USE" 409 "$(req "$J_ADM" DELETE "$PAY/schemes/$SCHEME_ID" "")"
+elif [[ -n "$SCHEME_ID" ]]; then
+    submit_and_approve "hapus skema uji" DELETE "$PAY/schemes/$SCHEME_ID" ""
+fi
 [[ -n "$ITEM_PID" ]]  && submit_and_approve "hapus item uji" DELETE "$PAY/parameters/$ITEM_PID" ""
 submit_and_approve "hapus variabel uji" DELETE "$PAY/variables/$VAR_CODE" "" || true
 submit_and_approve "hapus grup uji" DELETE "$PAY/parameter-groups/$GRP_ID" "" || true

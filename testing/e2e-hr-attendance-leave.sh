@@ -186,7 +186,7 @@ if [[ $RPT_OK -eq 1 ]]; then
     cd_hdr="$(grep -i '^content-disposition:' "$TMPH" | head -n1 | tr -d '\r')"
     if [[ "$http" == "200" ]]; then pass "GET export.xlsx -> 200"; else fail "GET export.xlsx -> $http"; fi
     if grep -qi 'spreadsheetml' <<<"$ct"; then pass "export content-type xlsx"; else fail "export content-type bukan xlsx ($ct)"; fi
-    if grep -q 'rekap-absensi.xlsx' <<<"$cd_hdr"; then pass "export Content-Disposition attachment rekap-absensi.xlsx"
+    if grep -qE 'attachment; filename="laporan-rekap-absensi-[0-9]{8}-[0-9]{6}\.xlsx"' <<<"$cd_hdr"; then pass "export Content-Disposition attachment laporan-rekap-absensi-<ts>.xlsx"
     else fail "export Content-Disposition tidak sesuai ($cd_hdr)"; fi
     XLSX_CHECK="$(python3 -I - "$TMPX" <<'PY' 2>&1
 import sys, zipfile
@@ -244,7 +244,8 @@ if [[ $MIG_OK -eq 1 ]]; then
     FIRST_EMP="$(jget "$(body_of "$R")" '((d.get("data") if isinstance(d.get("data"),list) else (d.get("data") or {}).get("rows")) or [{}])[0].get("employee_id") or ""')"
 
     # Whitelist body manual: field identitas/tak dikenal ditolak 422 sebelum menyentuh DB
-    expect_code "POST manual: field tak dikenal (is_hr_admin) -> 422" 422 \
+    # Field identitas (is_hr_admin) sengaja DIABAIKAN BFF (selalu dari session), bukan 422: karyawan X1 tidak ada -> 404.
+    expect_code "POST manual: is_hr_admin dari klien diabaikan -> 404 karyawan X1" 404 \
         "$(req "$J_ADM" POST "$ATT/manual" '{"employee_id":"X1","attendance_date":"2026-01-05","attendance_status":"H","is_hr_admin":true}')"
     expect_4xx "POST manual: tanggal format salah -> ditolak" \
         "$(req "$J_ADM" POST "$ATT/manual" '{"employee_id":"X1","attendance_date":"2026-13-45","attendance_status":"H"}')"
@@ -279,7 +280,7 @@ if [[ $MIG_OK -eq 1 ]]; then
     R="$(curl -s -b "$J_ADM" -X POST "$BFF_URL$ATT/import/preview" \
         -H "X-Requested-With: XMLHttpRequest" \
         -F "file=@$TMPF;filename=uji.txt;type=text/plain" -w '\n%{http_code}')"
-    expect_code "import preview berkas .txt -> 422" 422 "$R"
+    expect_code "import preview berkas .txt -> 415" 415 "$R"
 else
     skip "import: $SKIP_MIG_MSG"
 fi
@@ -343,8 +344,8 @@ else
             expect_code "POST manual duplikat -> 409" 409 "$(req "$J_ADM" POST "$ATT/manual" "$MAN_BODY")"
             if [[ -n "$MAN_ID" ]]; then
                 expect_code "GET kehadiran by-id hasil manual" 200 "$(req "$J_ADM" GET "$ATT/$MAN_ID")"
-                expect_code "PUT kehadiran (update notes)" 200 \
-                    "$(req "$J_ADM" PUT "$ATT/$MAN_ID" '{"notes":"E2E uji ubah"}')"
+                expect_code "PUT kehadiran (full replace, ubah notes)" 200 \
+                    "$(req "$J_ADM" PUT "$ATT/$MAN_ID" '{"attendance_status":"H","arrive_time":"08:00","return_time":"16:00","notes":"E2E uji ubah"}')"
             fi
         elif [[ "$C" == "409" ]]; then
             pass "POST manual -> 409 (data $E2E_MANUAL_DATE sudah ada, idempoten)"
