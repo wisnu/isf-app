@@ -322,7 +322,19 @@ async def test_missing_stock_row_created_under_advisory_lock_then_relocked(conn)
     i_adv = next(i for i, q in enumerate(qs) if "hashtextextended" in q and "atk-stock" in str(conn.log[i][1]))
     i_ins = next(i for i, q in enumerate(qs) if q.startswith("INSERT INTO personalia.inventorystock"))
     assert i_adv < i_ins
-    assert conn.lock_order.count(3) == 2  # lock gagal → buat → lock ulang
+    assert conn.lock_order.count(3) == 1  # dibuat dulu (fase 1), lalu dikunci sekali
+
+
+@pytest.mark.asyncio
+async def test_all_missing_stock_rows_created_before_any_row_lock(conn):
+    # Cegah deadlock: advisory lock global seq inventorystock tidak boleh diambil
+    # setelah row lock stok dipegang. inv 3 belum punya baris; inv 1 sudah.
+    await _mk(conn, "receipts", [(1, Decimal("1")), (3, Decimal("2"))])
+    qs = [q for q, _ in conn.log]
+    i_ins = next(i for i, q in enumerate(qs) if q.startswith("INSERT INTO personalia.inventorystock"))
+    i_first_lock = next(i for i, q in enumerate(qs) if q == svc._LOCK_STOCK_SQL)
+    assert i_ins < i_first_lock
+    assert conn.lock_order[:2] == [1, 3]
 
 
 @pytest.mark.asyncio
@@ -493,6 +505,31 @@ async def test_opname_is_immutable_put_409(conn):
                                      _body([(1, Decimal("9"))]), actor="U", scope_branch="001")
     assert ei.value.status == 409
     assert _stock(conn, 1) == 3.0
+
+
+@pytest.mark.parametrize("tx_type", ["receipts", "returns", "usages", "disposals", "stock-opnames"])
+@pytest.mark.asyncio
+async def test_create_backdated_before_last_opname_rejected_409(conn, tx_type):
+    await _mk(conn, "stock-opnames", [(1, Decimal("8"))], d="2026-12-05")
+    before = copy.deepcopy(conn.s["stocks"])
+    with pytest.raises(svc.StationeryError) as ei:
+        await _mk(conn, tx_type, [(1, Decimal("1"))], d="2026-12-04")
+    assert ei.value.status == 409 and ei.value.code == "OPNAME_LOCKED"
+    assert conn.s["stocks"] == before  # stok terkini tidak tertimpa/berubah
+
+
+@pytest.mark.parametrize("tx_type", ["receipts", "usages", "stock-opnames"])
+@pytest.mark.asyncio
+async def test_create_on_same_day_as_last_opname_allowed(conn, tx_type):
+    await _mk(conn, "stock-opnames", [(1, Decimal("8"))], d="2026-12-05")
+    await _mk(conn, tx_type, [(1, Decimal("1"))], d="2026-12-05")
+
+
+@pytest.mark.asyncio
+async def test_create_backdated_allowed_when_opname_only_in_other_branch(conn):
+    conn.s["stocks"].append({"id": 151, "invid": 1, "branch": "002", "qty": 1.0})
+    await _mk(conn, "stock-opnames", [(1, Decimal("3"))], d="2026-12-10", branch="002")
+    await _mk(conn, "receipts", [(1, Decimal("1"))], d="2026-12-01", branch="001")
 
 
 # ── Edit (PUT) ───────────────────────────────────────────────────────────────

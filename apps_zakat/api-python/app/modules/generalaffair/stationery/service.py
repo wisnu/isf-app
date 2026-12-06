@@ -535,12 +535,16 @@ async def _lock_stocks(conn: Any, inv_ids: set[int], branch: str) -> dict[int, d
 
     Baris yang belum ada dibuat dulu (qty 0) lalu dikunci. Return {inv_id: {id, qty}}.
     """
+    # Fase 1: buat semua baris yang belum ada SEBELUM mengunci baris apa pun.
+    # `_ensure_stock_row` mengambil advisory lock global (seq inventorystock); bila itu
+    # terjadi setelah sebagian row lock dipegang, dua transaksi bisa saling tunggu (40P01).
+    # Urutan lock tetap: advisory stok → row lock invid ASC → txno → seq transaksi.
+    for inv_id in sorted(inv_ids):
+        await _ensure_stock_row(conn, inv_id, branch)
+    # Fase 2: kunci baris terurut invid ASC.
     locked: dict[int, dict] = {}
     for inv_id in sorted(inv_ids):
         row = await conn.fetchrow(_LOCK_STOCK_SQL, inv_id, branch)
-        if row is None:
-            await _ensure_stock_row(conn, inv_id, branch)
-            row = await conn.fetchrow(_LOCK_STOCK_SQL, inv_id, branch)
         if row is None:  # pragma: no cover - defensif
             raise StationeryError(500, "INTERNAL_ERROR", "Baris stok tidak dapat dibuat")
         locked[inv_id] = {"id": row["invstockid"], "qty": _dec(row["qty"])}
@@ -617,6 +621,24 @@ def _edit_block_reason(
         return (
             f"Transaksi bertanggal {tx_date.isoformat()} tidak dapat diubah karena sudah "
             f"dilewati Stock Opname tanggal {last_opname.isoformat()}"
+        )
+    return None
+
+
+def _create_block_reason(
+    kind: TxKind, tx_date: date, last_opname: date | None
+) -> str | None:
+    """Transaksi baru tidak boleh bertanggal sebelum Stock Opname terakhir cabang.
+
+    Hari yang sama diizinkan: Rekap memakai batas `transactionid` opname sehingga
+    transaksi setelah opname di hari yang sama tidak double-count. Opname baru yang
+    bertanggal mundur akan menimpa stok terkini dengan angka lampau → ditolak.
+    """
+    if last_opname is not None and tx_date < last_opname:
+        label = "Stock Opname" if kind.direction == "set" else "Transaksi"
+        return (
+            f"{label} bertanggal {tx_date.isoformat()} tidak dapat dibuat karena sebelum "
+            f"Stock Opname terakhir tanggal {last_opname.isoformat()}"
         )
     return None
 
@@ -722,6 +744,11 @@ async def create_transaction(tx_type: str, body: TxBody, *, actor: str, branch: 
     async with _db.transaction() as conn:
         atk = await _load_atk(conn, inv_ids)
         stocks = await _lock_stocks(conn, inv_ids, branch)
+        # Tolak transaksi bertanggal mundur sebelum Stock Opname terakhir cabang
+        # (dicek setelah lock stok agar opname yang commit lebih dulu terlihat).
+        reason = _create_block_reason(kind, body.transaction_date, await _last_opname_date(conn, branch))
+        if reason:
+            raise _conflict(reason, "OPNAME_LOCKED")
         qty_before: dict[int, Decimal] = {}
         new_qty: dict[int, Decimal] = {}
         for it in body.items:
