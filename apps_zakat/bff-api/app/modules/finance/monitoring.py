@@ -35,6 +35,9 @@ _ENTITY_MENU: dict[str, str] = {
     'ga_asset_mutation':     'generalaffair.asset.list',
     # [HR-EMPLOYEE] Tambah/ubah karyawan: maker = menu hr.employees (aksi dari payload.action)
     'hr_employee':           'hr.employees',
+    # [HR-PAYROLL] Parameter/skema/variabel gaji (RBAC per `kind` — lihat _PAYROLL_PARAM_KIND_MENU) & slip gaji
+    'hr_payroll_param':      'hr.payroll.parameters',
+    'hr_salary_slip':        'hr.payroll.slips',
 }
 
 # Gate approver per-entity (grup FUND-011). Entity yang terdaftar di sini hanya boleh
@@ -52,6 +55,7 @@ _APPROVER_MENU_FUND_TARGET = 'fundraising.approval.target'
 # setelah dispatcher & hold guard siap (Grup 1 GA aset sudah terdaftar, Grup 5 karyawan, Grup 7/8 payroll).
 _APPROVER_MENU_HR_EMPLOYEE = 'hr.approval.employee'
 _APPROVER_MENU_HR_PAYROLL = 'hr.approval.payroll_param'
+_APPROVER_MENU_HR_SALARY_SLIP = 'hr.approval.salary_slip'
 _APPROVER_MENU_GA_ASSET = 'generalaffair.approval.asset'
 _ENTITY_APPROVER_MENU: dict[str, str] = {
     'donor_individual': _APPROVER_MENU_FUND_MASTER,
@@ -65,6 +69,9 @@ _ENTITY_APPROVER_MENU: dict[str, str] = {
     'ga_asset_mutation':     _APPROVER_MENU_GA_ASSET,
     # [HR-EMPLOYEE] approver SPVGA
     'hr_employee':           _APPROVER_MENU_HR_EMPLOYEE,
+    # [HR-PAYROLL] approver SPVGA
+    'hr_payroll_param':      _APPROVER_MENU_HR_PAYROLL,
+    'hr_salary_slip':        _APPROVER_MENU_HR_SALARY_SLIP,
 }
 _MENU_MONITORING = 'finance.monitoring.authorization'
 
@@ -100,7 +107,7 @@ def _submission_action(body: dict, default: str = 'tambah') -> str:
 
 # Entity yang menu entity-nya juga menu BACA umum (STAFF/MGR memegang `view` untuk profil sendiri/bawahan).
 # Payload submission-nya memuat PII penuh, jadi akses "sebagai maker" butuh aksi tulis, BUKAN `view`.
-_ENTITY_VIEW_NEEDS_WRITE = frozenset({'hr_employee'})
+_ENTITY_VIEW_NEEDS_WRITE = frozenset({'hr_employee', 'hr_payroll_param', 'hr_salary_slip'})
 
 
 async def _has_entity_menu(request: Request, entity_type: str, menu_key: str, action: str) -> bool:
@@ -109,9 +116,35 @@ async def _has_entity_menu(request: Request, entity_type: str, menu_key: str, ac
     return await has_menu(request, menu_key, action)
 
 
-async def _check_dynamic_menu(request: Request, entity_type: str, action: str) -> None:
-    """Resolve entity_type → menu_key, lalu cek `action`. entity_type tak dikenal → 403."""
-    menu_key = _ENTITY_MENU.get(entity_type)
+# [HR-PAYROLL] RBAC submit `hr_payroll_param` per `payload.kind` (sub-key menu) + aksi dari `payload.action`.
+_PAYROLL_PARAM_KIND_MENU: dict[str, str] = {
+    'group':    'hr.payroll.parameter-groups',
+    'item':     'hr.payroll.parameters',
+    'scheme':   'hr.payroll.schemes',
+    'variable': 'hr.payroll.variables',
+}
+
+
+async def _payroll_param_menu(request: Request, payload: object) -> str:
+    """Menu maker untuk payload `hr_payroll_param` menurut `kind`. kind tak dikenal → 422 (fail-closed)."""
+    kind = payload.get('kind') if isinstance(payload, dict) else None
+    menu_key = _PAYROLL_PARAM_KIND_MENU.get(kind) if isinstance(kind, str) else None
+    if not menu_key:
+        await _require_login(request)
+        raise AppHTTPError(
+            status_code=422,
+            content=err('VALIDATION_ERROR', "payload.kind tidak dikenal untuk 'hr_payroll_param'"),
+        )
+    return menu_key
+
+
+async def _check_dynamic_menu(
+    request: Request, entity_type: str, action: str, *, menu_key_override: str | None = None,
+) -> None:
+    """Resolve entity_type → menu_key, lalu cek `action`. entity_type tak dikenal → 403.
+
+    `menu_key_override`: sub-key menu yang sudah ditentukan dari payload (mis. `hr_payroll_param` per kind)."""
+    menu_key = menu_key_override or _ENTITY_MENU.get(entity_type)
     if not menu_key:
         # Pastikan 401 untuk yang belum login, lalu 403 (tidak ada fallback menu).
         await _require_login(request)
@@ -359,7 +392,8 @@ async def list_entity_config(
 
 _GA_SERVER_COMPUTED_ENTITIES = frozenset({'ga_asset_depreciation', 'ga_asset_mutation'})
 # [HR-EMPLOYEE] hr_employee hanya boleh lewat save-and-submit (guard server menghitung ulang payload).
-_HR_SAVE_AND_SUBMIT_ONLY = frozenset({'hr_employee'})
+# [HR-PAYROLL] hr_payroll_param & hr_salary_slip: payload kanonik disusun BFF/guard server (item & total dihitung ulang).
+_HR_SAVE_AND_SUBMIT_ONLY = frozenset({'hr_employee', 'hr_payroll_param', 'hr_salary_slip'})
 _DIRECT_BLOCKED = _GA_SERVER_COMPUTED_ENTITIES | _HR_SAVE_AND_SUBMIT_ONLY
 
 
@@ -591,7 +625,10 @@ async def save_and_submit(request: Request):
     body = await request.json()
     entity_type = body.get('entity_type', '') if isinstance(body, dict) else ''
     # entity_type tak dikenal → 403 (tidak ada fallback ke menu monitoring).
-    await _check_dynamic_menu(request, entity_type, _submission_action(body))
+    override = None
+    if entity_type == 'hr_payroll_param':
+        override = await _payroll_param_menu(request, body.get('payload') if isinstance(body, dict) else None)
+    await _check_dynamic_menu(request, entity_type, _submission_action(body), menu_key_override=override)
     s = _session(request)
     params = {'user_id': s['user_id'], 'branch_code': resolve_branch(request, _requested_branch(body))}
     url = f"{settings.api_python_base_url}/api/finance/monitoring/authorization/save-and-submit/"
@@ -610,10 +647,20 @@ async def update_and_submit(submission_id: int, request: Request):
     )
     if detail.status_code != 200:
         return JSONResponse(status_code=detail.status_code, content=detail.json())
-    entity_type = (detail.json().get('data') or {}).get('entity_type', '')
-    await _check_dynamic_menu(request, entity_type, 'edit')
-    s = _session(request)
+    detail_row = detail.json().get('data') or {}
+    entity_type = detail_row.get('entity_type', '')
     body = await request.json()
+    if entity_type == 'hr_payroll_param':
+        # Revisi: hak `edit` pada kind submission asal DAN pada kind/aksi payload baru (tak boleh pindah kind).
+        stored = await _payroll_param_menu(request, detail_row.get('payload'))
+        await _check_dynamic_menu(request, entity_type, 'edit', menu_key_override=stored)
+        new_payload = body.get('payload') if isinstance(body, dict) else None
+        new_menu = await _payroll_param_menu(request, new_payload)
+        await _check_dynamic_menu(request, entity_type, _submission_action(body, 'edit'),
+                                  menu_key_override=new_menu)
+    else:
+        await _check_dynamic_menu(request, entity_type, 'edit')
+    s = _session(request)
     url = f"{settings.api_python_base_url}/api/finance/monitoring/authorization/save-and-submit/{submission_id}"
     async with internal_client(timeout=30.0) as client:
         resp = await client.put(url, json=body, params={**branch_scope(request), 'user_id': s['user_id']})
