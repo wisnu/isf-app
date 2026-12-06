@@ -42,6 +42,12 @@ _ENTITY_MENU: dict[str, str] = {
 _APPROVER_MENU_FUND_MASTER = 'fundraising.approval.master'  # SPVPHP — donor, marketer
 # [FUND-MIGRATION 009] approver Target Penghimpunan = SPVADM (menu izin tanpa halaman)
 _APPROVER_MENU_FUND_TARGET = 'fundraising.approval.target'
+# [HR-AUTHZ] menu izin approver HR & GA (tanpa halaman/route; target SPVGA — ADR-0003).
+# Registrasi entity ke _ENTITY_MENU / _ENTITY_APPROVER_MENU dilakukan di grup masing-masing
+# setelah dispatcher & hold guard siap (Grup 1 untuk GA aset, Grup 5 karyawan, Grup 7/8 payroll).
+_APPROVER_MENU_HR_EMPLOYEE = 'hr.approval.employee'
+_APPROVER_MENU_HR_PAYROLL = 'hr.approval.payroll_param'
+_APPROVER_MENU_GA_ASSET = 'generalaffair.approval.asset'
 _ENTITY_APPROVER_MENU: dict[str, str] = {
     'donor_individual': _APPROVER_MENU_FUND_MASTER,
     'donor_corporate':  _APPROVER_MENU_FUND_MASTER,
@@ -121,6 +127,14 @@ async def _require_decider(request: Request) -> str:
         if await has_menu(request, menu, 'edit'):
             return request.session.get('user_id', '')
     return await require_menu(_MENU_MONITORING, action='edit')(request)
+
+
+async def _viewable_entity_types(request: Request) -> list[str]:
+    """Daftar entity_type di `_ENTITY_MENU` yang menu-nya boleh dilihat (`view`) user ini."""
+    return [
+        et for et, menu_key in _ENTITY_MENU.items()
+        if await has_menu(request, menu_key, 'view')
+    ]
 
 
 async def _hidden_entity_types(request: Request) -> list[str]:
@@ -353,11 +367,27 @@ async def my_submissions(
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=25, ge=1, le=200),
 ):
-    """List own submissions. Menu check is dynamic based on entity_type query param."""
+    """List own submissions.
+
+    - Jika `entity_type` diisi: cek hak `view` pada menu entity terkait.
+    - Jika `entity_type` kosong: izinkan pemegang `finance.monitoring.authorization:view`
+      (menyembunyikan entity bergate yang tidak berhak dilihat) ATAU pemegang minimal
+      satu menu di `_ENTITY_MENU` (difilter ketat ke `include_entity_type` entity haknya).
+    """
+    include_entities: list[str] | None = None
+    exclude_entities: list[str] | None = None
     if entity_type:
         await _check_dynamic_menu(request, entity_type, 'view')
     else:
-        await require_menu(_MENU_MONITORING, action='view')(request)
+        await _require_login(request)
+        if await has_menu(request, _MENU_MONITORING, 'view'):
+            exclude_entities = await _hidden_entity_types(request) or None
+        else:
+            allowed = await _viewable_entity_types(request)
+            if allowed:
+                include_entities = allowed
+            else:
+                await require_menu(_MENU_MONITORING, action='view')(request)
     s = _session(request)
     params: dict = {
         'submitted_by': s['user_id'],
@@ -366,6 +396,10 @@ async def my_submissions(
     }
     if entity_type:
         params['entity_type'] = entity_type
+    if include_entities is not None:
+        params['include_entity_type'] = include_entities
+    if exclude_entities:
+        params['exclude_entity_type'] = exclude_entities
     if status:
         params['status'] = status
     if date_from:

@@ -26,11 +26,12 @@ const DOMAIN_LABELS: Record<string, string> = {
   finance:       'Keuangan',
   distribution:  'Program / Penyaluran',
   fundraising:   'Penghimpunan',
+  hr:            'HR & Kepegawaian',
   generalaffair: 'Administrasi & Umum',
   appadmin:      'Pengaturan Akses',
   dashboard:     'Dashboard',
 }
-const DOMAIN_ORDER = ['finance', 'distribution', 'fundraising', 'generalaffair', 'appadmin', 'dashboard']
+const DOMAIN_ORDER = ['finance', 'distribution', 'fundraising', 'hr', 'generalaffair', 'appadmin', 'dashboard']
 
 function getDomain(menuKey: string): string { return menuKey.split('.')[0] ?? 'other' }
 function getDomainLabel(menuKey: string): string {

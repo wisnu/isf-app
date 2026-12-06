@@ -137,6 +137,10 @@ export const MENU_KEYS = [
   'fundraising.report.hc-recap',
   'fundraising.report.marketer-data',
   'fundraising.report.marketer-target',
+  // [HR-AUTHZ] menu izin approver HR & GA (tanpa halaman/route; target SPVGA — ADR-0003)
+  'hr.approval.employee',
+  'hr.approval.payroll_param',
+  'generalaffair.approval.asset',
 ] as const
 
 export type MenuKey = typeof MENU_KEYS[number]

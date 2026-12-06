@@ -3,6 +3,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 import { financeRoutes }       from '@/modules/finance/routes'
 import { appadminRoutes }      from '@/modules/appadmin/routes'
 import { generalaffairRoutes } from '@/modules/generalaffair/routes'
+import { hrRoutes }            from '@/modules/hr/routes'
 import { fundraisingRoutes }   from '@/modules/fundraising/routes'
 import { distributionRoutes }  from '@/modules/distribution/routes'
 import { registerGuards }      from '@/app/router/guards'
@@ -34,6 +35,7 @@ const router = createRouter({
     ...financeRoutes,
     ...appadminRoutes,
     ...generalaffairRoutes,
+    ...hrRoutes,
     ...fundraisingRoutes,
     ...distributionRoutes,
 
