@@ -5,6 +5,7 @@
 
 volumes:
   bff-data:
+  hr-files:   # file HR (Job Desk, file legal PA/Target/PPK) — harus persisten antar deploy
 
 services:
   api-python:
@@ -20,6 +21,9 @@ services:
       DOMAIN: zakat
       DATABASE_URL: ${DATABASE_URL_ZAKAT:?Set DATABASE_URL_ZAKAT in EasyPanel Environment}
       ISF_AUTH_DATABASE_URL: ${ISF_AUTH_DATABASE_URL_ZAKAT:?Set ISF_AUTH_DATABASE_URL_ZAKAT in EasyPanel Environment}
+      JOBDESK_REPO_DIR: /data/hr-files
+    volumes:
+      - hr-files:/data/hr-files
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request, sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/health', timeout=2).status == 200 else 1)"]
       interval: 10s

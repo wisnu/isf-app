@@ -61,7 +61,7 @@ function setValue(index: number, key: string, value: string) {
               v-else-if="c.type === 'select'"
               :model-value="row[c.key] ?? ''"
               :aria-label="c.label"
-              @update:model-value="(v: unknown) => setValue(i, c.key, String(v ?? ""))"
+              @update:model-value="(v: unknown) => setValue(i, c.key, String(v ?? ''))"
             >
               <option value="">— Pilih —</option>
               <option v-for="o in c.options" :key="o.value" :value="String(o.value)">{{ o.label }}</option>
