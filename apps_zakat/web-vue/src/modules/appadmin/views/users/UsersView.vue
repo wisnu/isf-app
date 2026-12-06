@@ -11,6 +11,7 @@ import { api, ApiError } from '@/shared/api/client'
 import { useAuthStore } from '@/app/stores/auth.store'
 
 import UserForceLogoutModal from '../../components/users/UserForceLogoutModal.vue'
+import UserEmployeeModal from '../../components/users/UserEmployeeModal.vue'
 import UserFormModal from '../../components/users/UserFormModal.vue'
 import UserLimitModal from '../../components/users/UserLimitModal.vue'
 import UserPasswordModal from '../../components/users/UserPasswordModal.vue'
@@ -44,6 +45,8 @@ const showStatusModal = shallowRef(false)
 const statusTarget = ref<UserListItem | null>(null)
 const showForceLogoutModal = shallowRef(false)
 const forceLogoutTarget = ref<UserListItem | null>(null)
+const showEmployeeModal = shallowRef(false)
+const employeeTarget = ref<UserListItem | null>(null)
 const showLimitModal = shallowRef(false)
 const limitTarget = ref<UserListItem | null>(null)
 const limitRows = ref<LimitItem[]>([])
@@ -97,6 +100,7 @@ function onUserSaved() { showModal.value = false; loadData() }
 function openPasswordReset(row: UserListItem) { passwordTarget.value = row; showPasswordModal.value = true }
 function openStatusToggle(row: UserListItem) { statusTarget.value = row; showStatusModal.value = true }
 function onStatusSaved() { showStatusModal.value = false; loadData() }
+function openEmployee(row: UserListItem) { employeeTarget.value = row; showEmployeeModal.value = true }
 function openForceLogout(row: UserListItem) { forceLogoutTarget.value = row; showForceLogoutModal.value = true }
 
 async function openLimitModal(row: UserListItem) {
@@ -188,6 +192,7 @@ onMounted(async () => {
         @limit="openLimitModal"
         @force-logout="openForceLogout"
         @toggle-status="openStatusToggle"
+        @employee="openEmployee"
       />
     </div>
 
@@ -216,6 +221,12 @@ onMounted(async () => {
       :target="forceLogoutTarget"
       @close="showForceLogoutModal = false"
       @done="showForceLogoutModal = false"
+    />
+    <UserEmployeeModal
+      v-if="showEmployeeModal && employeeTarget"
+      :target="employeeTarget"
+      @close="showEmployeeModal = false"
+      @saved="showEmployeeModal = false"
     />
     <UserLimitModal
       v-if="showLimitModal && limitTarget"

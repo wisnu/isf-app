@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { KeyRound, LogOut, Pencil, Sliders, UserCheck, UserX } from 'lucide-vue-next'
+import { computed } from 'vue'
+import { IdCard, KeyRound, LogOut, Pencil, Sliders, UserCheck, UserX } from 'lucide-vue-next'
 
 import { usePermission } from '@/shared/composables/usePermission'
 import type { MenuKey } from '@/shared/constants/menu-keys'
@@ -14,12 +15,15 @@ const emit = defineEmits<{
   (e: 'limit', row: UserListItem): void
   (e: 'force-logout', row: UserListItem): void
   (e: 'toggle-status', row: UserListItem): void
+  (e: 'employee', row: UserListItem): void
 }>()
 
 const auth = useAuthStore()
 // Force logout butuh aksi `edit` pada menu appadmin.users.edit (sama dengan BFF).
 const USERS_EDIT_MENU: MenuKey = 'appadmin.users.edit'
 const { canEdit: canForceLogout } = usePermission(USERS_EDIT_MENU)
+// Pemetaan karyawan: hanya ADM (K7/O2) — server menegakkan ulang.
+const canMapEmployee = computed(() => canForceLogout.value && (auth.user?.roles ?? []).includes('ADM'))
 </script>
 
 <template>
@@ -111,6 +115,14 @@ const { canEdit: canForceLogout } = usePermission(USERS_EDIT_MENU)
                 @click="emit('limit', row)"
               >
                 <Sliders aria-hidden="true" class="w-3.5 h-3.5" />
+              </button>
+              <button aria-label="Pemetaan Karyawan"
+                v-if="canMapEmployee"
+                class="rounded border border-border p-1 text-muted hover:border-teal-500 hover:text-teal-600 dark:hover:text-teal-400 transition"
+                title="Pemetaan Karyawan"
+                @click="emit('employee', row)"
+              >
+                <IdCard aria-hidden="true" class="w-3.5 h-3.5" />
               </button>
               <button aria-label="Paksa Logout"
                 v-if="canForceLogout"

@@ -27,6 +27,10 @@ XLS_MIME = "application/vnd.ms-excel"
 # Ekstensi Excel yang diterima endpoint upload keuangan.
 EXCEL_EXT: frozenset[str] = frozenset({"xlsx", "xls"})
 
+# Ekstensi Job Desk HR (Grup 4, K8) — batas ukuran 10 MB (`JOBDESK_MAX_BYTES`).
+JOBDESK_EXT: frozenset[str] = frozenset({"doc", "docx", "pdf"})
+JOBDESK_MAX_BYTES = 10 * 1024 * 1024
+
 # MIME yang dianggap sah per ekstensi. Browser/OS sering mengirim octet-stream atau
 # kosong untuk file Excel, jadi itu diterima — signature file tetap dicek.
 _GENERIC_MIME = {"", "application/octet-stream", "binary/octet-stream"}
@@ -34,6 +38,10 @@ _MIME_BY_EXT: dict[str, set[str]] = {
     "xlsx": {XLSX_MIME, "application/zip", "application/x-zip-compressed"} | _GENERIC_MIME,
     "xls": {XLS_MIME, "application/msexcel", "application/x-msexcel", "application/x-excel",
             "application/x-ms-excel"} | _GENERIC_MIME,
+    "doc": {"application/msword", "application/x-msword"} | _GENERIC_MIME,
+    "docx": {"application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+             "application/zip", "application/x-zip-compressed"} | _GENERIC_MIME,
+    "pdf": {"application/pdf", "application/x-pdf"} | _GENERIC_MIME,
     "csv": {"text/csv", "text/plain", "application/csv", "application/vnd.ms-excel"} | _GENERIC_MIME,
 }
 
@@ -41,6 +49,9 @@ _MIME_BY_EXT: dict[str, set[str]] = {
 _SIGNATURE_BY_EXT: dict[str, tuple[bytes, ...]] = {
     "xlsx": (b"PK\x03\x04",),
     "xls": (b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1",),
+    "doc": (b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1",),
+    "docx": (b"PK\x03\x04",),
+    "pdf": (b"%PDF-",),
 }
 
 

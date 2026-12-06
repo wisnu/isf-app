@@ -163,6 +163,12 @@ export const MENU_KEYS = [
   'hr.approval.employee',
   'hr.approval.payroll_param',
   'generalaffair.approval.asset',
+  // [HR-ORG-MASTER] Parameter Organisasi & Master HR (Grup 4)
+  'hr.master.work-unit',
+  'hr.master.position',
+  'hr.master.work-unit-position',
+  'hr.parameter.work-hours',
+  'hr.parameter.attendance-codes',
 ] as const
 
 export type MenuKey = typeof MENU_KEYS[number]

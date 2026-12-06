@@ -1,7 +1,7 @@
 # SUMMARY — Parameter Organisasi & Master HR (`hr`, Portal Zakat)
 
-**Tanggal**: 2026-12-06 · **Status**: Fase A (DOCS ONLY — selesai) · **Portal**: `zakat` (`mziss_laz`, `isf_auth_zakat`)
-**Dokumen terkait**: `MIGRATION_ANALYSIS.md`, `specs.md`, `plan.md` (folder ini). Tidak ada kode, file legacy, atau DB yang diubah.
+**Tanggal**: 2026-12-06 · **Status**: Fase A (docs — selesai) · Fase B (implementasi kode — selesai, belum di-apply ke DB/container) · **Portal**: `zakat` (`mziss_laz`, `isf_auth_zakat`)
+**Dokumen terkait**: `MIGRATION_ANALYSIS.md`, `specs.md`, `plan.md` (folder ini). Fase B: kode api-python/BFF/web-vue + migrasi/seed ditulis di branch `feat/hr-org-master` (lihat "Catatan Implementasi" di `plan.md`); SQL belum di-apply.
 
 ## 1. Cakupan & Kompleksitas
 - **6 sub-modul legacy** di `docs/legacy-apps/personalia/menus/personalia.mnu`:

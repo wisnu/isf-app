@@ -1,14 +1,34 @@
-import { BriefcaseBusiness } from 'lucide-vue-next'
+import { BriefcaseBusiness, Network, Settings } from 'lucide-vue-next'
 import type { DomainConfig } from '@/shared/constants/domains'
 
-// Fondasi domain HR & Kepegawaian (Grup 9 — ADR-0003).
-// Grup & item menu operasional ditambahkan oleh Grup 4–8.
+// Path = route path di modules/hr/routes.ts (sama dengan isf_auth.menu.route_path).
+// Grup lain (karyawan, kehadiran, cuti, penggajian) ditambahkan oleh Grup 5–8.
 export const hrMenu: DomainConfig = {
   id: 'hr',
   label: 'HR & Kepegawaian',
   sub: 'Karyawan, kehadiran, cuti & penggajian',
   icon: BriefcaseBusiness,
   locked: false,
-  defaultRoute: '/hr',
-  groups: [],
+  defaultRoute: '/hr/master/work-units',
+  groups: [
+    {
+      id: 'master',
+      label: 'Master Organisasi',
+      icon: Network,
+      items: [
+        { label: 'Bidang Kerja', to: '/hr/master/work-units', menu_key: 'hr.master.work-unit' },
+        { label: 'Level Jabatan', to: '/hr/master/positions', menu_key: 'hr.master.position' },
+        { label: 'Jabatan Bidang Kerja', to: '/hr/master/work-unit-positions', menu_key: 'hr.master.work-unit-position' },
+      ],
+    },
+    {
+      id: 'parameter',
+      label: 'Parameter HR',
+      icon: Settings,
+      items: [
+        { label: 'Jam Kerja', to: '/hr/parameter/work-hours', menu_key: 'hr.parameter.work-hours' },
+        { label: 'Kode Absensi', to: '/hr/parameter/attendance-codes', menu_key: 'hr.parameter.attendance-codes' },
+      ],
+    },
+  ],
 }

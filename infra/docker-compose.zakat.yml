@@ -12,6 +12,9 @@ networks:
 volumes:
   bff-data:
     name: isf-zakat-bff-data
+  # File HR (Job Desk, K8) — persisten; container api-python perlu di-recreate saat aktivasi.
+  hr-files:
+    name: isf-zakat-hr-files
 
 services:
 
@@ -32,10 +35,12 @@ services:
       DOMAIN: zakat
       DATABASE_URL: ${DATABASE_URL_ZAKAT:-postgresql://transaction:CHANGE_ME@host.containers.internal:5432/mziss_laz}
       ISF_AUTH_DATABASE_URL: ${ISF_AUTH_DATABASE_URL_ZAKAT:-postgresql://postgres:CHANGE_ME@host.containers.internal:5432/isf_auth_zakat}
+      JOBDESK_REPO_DIR: ${JOBDESK_REPO_DIR:-/data/hr-files}  # Job Desk HR (named volume hr-files)
     ports:
       - "127.0.0.1:8000:8000"
     volumes:
       - ../apps_zakat/api-python:/app
+      - hr-files:/data/hr-files
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request, sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/health', timeout=2).status == 200 else 1)"]
       interval: 10s

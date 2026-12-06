@@ -70,3 +70,8 @@ class UserLimitItem(BaseModel):
 class UserLimitsUpdateRequest(BaseModel):
     limits: list[dict]   # [{jenis_limit, nilai_limit}]
     updated_by: str | None = None  # wajib — dicek require_actor di router
+
+
+class UserEmployeeRequest(BaseModel):
+    employee_id: str | None = None  # None/kosong = hapus pemetaan
+    updated_by: str | None = None   # wajib — dicek require_actor di service
