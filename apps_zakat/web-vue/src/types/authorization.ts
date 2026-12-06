@@ -59,12 +59,17 @@ export function isActivelyProcessing(row: ManualCheckRow | null | undefined): bo
   return !!row && row.status === 'PROCESSING' && !needsManualCheck(row)
 }
 
-// ── Gate approver per-entity (grup FUND-011) ─────────────────────────────────
+// ── Gate approver per-entity (grup FUND-011 & perluasan HR/GA ADR-0003) ─────
 /**
  * Entity yang hanya boleh diputuskan (otorisasi/tolak) oleh pemegang menu approver-nya.
  * Cermin `_ENTITY_APPROVER_MENU` di BFF monitoring.py (BFF + api-python yang menegakkan; ini
  * hanya untuk menyembunyikan aksi yang pasti ditolak). Entity yang tak terdaftar = cukup
- * menu monitoring (entity finance). Entity fund baru: tambah di sini DAN di BFF.
+ * menu monitoring (entity finance).
+ *
+ * Catatan ADR-0003 (O5): menu izin approver HR/GA (`hr.approval.employee`,
+ * `hr.approval.payroll_param`, `generalaffair.approval.asset`) sudah disiapkan, sedangkan
+ * pemetaan entity `hr_*` / `ga_asset_*` didaftarkan pada grup fitur masing-masing
+ * (Grup 1, 5, 7/8) seiring pendaftaran di BFF `_ENTITY_APPROVER_MENU`.
  */
 export const ENTITY_APPROVER_MENU: Readonly<Record<string, string>> = {
   donor_individual: 'fundraising.approval.master',

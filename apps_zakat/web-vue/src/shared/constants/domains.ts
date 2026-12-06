@@ -1,7 +1,7 @@
 import type { FunctionalComponent } from 'vue'
 import type { MenuKey } from './menu-keys'
 
-export type DomainId = 'finance' | 'generalaffair' | 'fundraising' | 'distribution' | 'appadmin'
+export type DomainId = 'finance' | 'generalaffair' | 'hr' | 'fundraising' | 'distribution' | 'appadmin'
 
 export interface NavItem {
   label: string
@@ -37,17 +37,19 @@ export interface DomainConfig {
 import { financeMenu }       from '@/modules/finance/menu'
 import { appadminMenu }      from '@/modules/appadmin/menu'
 import { generalaffairMenu } from '@/modules/generalaffair/menu'
+import { hrMenu }            from '@/modules/hr/menu'
 import { distributionMenu }  from '@/modules/distribution/menu'
 import { fundraisingMenu }   from '@/modules/fundraising/menu'
 
 export const DOMAIN_MAP: Record<DomainId, DomainConfig> = {
-  finance:      financeMenu,
-  appadmin:     appadminMenu,
+  finance:       financeMenu,
+  appadmin:      appadminMenu,
   generalaffair: generalaffairMenu,
-  distribution: distributionMenu,
-  fundraising:  fundraisingMenu,
+  hr:            hrMenu,
+  distribution:  distributionMenu,
+  fundraising:   fundraisingMenu,
 }
 
 export const DOMAIN_ORDER: DomainId[] = [
-  'finance', 'distribution', 'fundraising', 'generalaffair', 'appadmin',
+  'finance', 'distribution', 'fundraising', 'hr', 'generalaffair', 'appadmin',
 ]

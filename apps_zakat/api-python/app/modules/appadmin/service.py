@@ -42,7 +42,6 @@ async def list_role_menu() -> RoleMenuSnapshot:
                (SELECT count(DISTINCT id_user) FROM enterprise.listperanuser WHERE id_peran = p.id_peran) AS user_count
         FROM enterprise.peran p
         WHERE p.status_peran = 'A'
-          AND EXISTS (SELECT 1 FROM enterprise.listperanuser WHERE id_peran = p.id_peran)
         ORDER BY user_count DESC, p.id_peran
         """
     )
@@ -176,7 +175,6 @@ async def list_role_menu_permission(role_id: str) -> RoleMenuPermissionSnapshot:
                (SELECT count(DISTINCT id_user) FROM enterprise.listperanuser WHERE id_peran = p.id_peran) AS user_count
         FROM enterprise.peran p
         WHERE p.status_peran = 'A'
-          AND EXISTS (SELECT 1 FROM enterprise.listperanuser WHERE id_peran = p.id_peran)
         ORDER BY user_count DESC, p.id_peran
         """
     )
@@ -275,12 +273,13 @@ async def replace_role_menu_permission(
     )
 
 
-_DOMAIN_ORDER = ["finance", "distribution", "fundraising", "generalaffair", "appadmin", "dashboard"]
+_DOMAIN_ORDER = ["finance", "distribution", "fundraising", "hr", "generalaffair", "appadmin", "dashboard"]
 _DOMAIN_SORT  = {d: i for i, d in enumerate(_DOMAIN_ORDER)}
 _DOMAIN_LABEL = {
     "finance":       "KEUANGAN",
     "distribution":  "PROGRAM / PENYALURAN",
     "fundraising":   "PENGHIMPUNAN",
+    "hr":            "HR & KEPEGAWAIAN",
     "generalaffair": "ADMINISTRASI & UMUM",
     "appadmin":      "PENGATURAN AKSES",
     "dashboard":     "DASHBOARD",
@@ -321,7 +320,6 @@ async def export_role_menu_permission_excel(
             SELECT p.id_peran AS role_id, p.nama_peran AS role_name
             FROM enterprise.peran p
             WHERE p.status_peran = 'A'
-              AND EXISTS (SELECT 1 FROM enterprise.listperanuser WHERE id_peran = p.id_peran)
             ORDER BY p.id_peran
             """
         )
