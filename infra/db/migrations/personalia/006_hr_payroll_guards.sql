@@ -114,7 +114,7 @@ DECLARE
   v_bad INTEGER;
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'ck_salaryitemhistory_value_nonneg'
-                   AND conrelid = 'personalia.salaryitemhistory'::regclass) THEN
+                   AND conrelid = CAST('personalia.salaryitemhistory' AS regclass)) THEN
     SELECT COUNT(*) INTO v_bad FROM personalia.salaryitemhistory
     WHERE salaryitemvalue IS NOT NULL
       AND NOT (salaryitemvalue >= 0 AND salaryitemvalue < CAST('Infinity' AS DOUBLE PRECISION));
@@ -129,7 +129,7 @@ BEGIN
   END IF;
 
   IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'ck_salaryitemscheme_value_nonneg'
-                   AND conrelid = 'personalia.salaryitemscheme'::regclass) THEN
+                   AND conrelid = CAST('personalia.salaryitemscheme' AS regclass)) THEN
     SELECT COUNT(*) INTO v_bad FROM personalia.salaryitemscheme
     WHERE itemvalue IS NOT NULL
       AND NOT (itemvalue >= 0 AND itemvalue < CAST('Infinity' AS DOUBLE PRECISION));
