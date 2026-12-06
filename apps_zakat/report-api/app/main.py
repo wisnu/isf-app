@@ -8,6 +8,7 @@ from app.modules.distribution.router import router as distribution_router
 from app.modules.fundraising.router import router as fundraising_router
 from app.modules.generalaffair.document.router import router as ga_document_router
 from app.modules.generalaffair.assets.router import router as ga_assets_report_router
+from app.modules.generalaffair.stationery.router import router as ga_stationery_report_router
 from app.shared.db import (
     close_dwh_pool,
     close_pool,
@@ -61,3 +62,4 @@ app.include_router(distribution_router, prefix="/api")
 app.include_router(fundraising_router, prefix="/api")
 app.include_router(ga_document_router, prefix="/api")
 app.include_router(ga_assets_report_router, prefix="/api")
+app.include_router(ga_stationery_report_router, prefix="/api")
