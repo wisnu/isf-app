@@ -1,4 +1,4 @@
-import { BriefcaseBusiness, Network, Settings } from 'lucide-vue-next'
+import { BriefcaseBusiness, FileBarChart, Network, Settings, Users } from 'lucide-vue-next'
 import type { DomainConfig } from '@/shared/constants/domains'
 
 // Path = route path di modules/hr/routes.ts (sama dengan isf_auth.menu.route_path).
@@ -11,6 +11,17 @@ export const hrMenu: DomainConfig = {
   locked: false,
   defaultRoute: '/hr/master/work-units',
   groups: [
+    {
+      id: 'employee',
+      label: 'Karyawan',
+      icon: Users,
+      items: [
+        { label: 'Data Karyawan', to: '/hr/employees', menu_key: 'hr.employees' },
+        { label: 'Penempatan', to: '/hr/placements', menu_key: 'hr.placements' },
+        { label: 'Pelatihan', to: '/hr/trainings', menu_key: 'hr.trainings' },
+        { label: 'Prestasi', to: '/hr/achievements', menu_key: 'hr.achievements' },
+      ],
+    },
     {
       id: 'master',
       label: 'Master Organisasi',
@@ -28,6 +39,14 @@ export const hrMenu: DomainConfig = {
       items: [
         { label: 'Jam Kerja', to: '/hr/parameter/work-hours', menu_key: 'hr.parameter.work-hours' },
         { label: 'Kode Absensi', to: '/hr/parameter/attendance-codes', menu_key: 'hr.parameter.attendance-codes' },
+      ],
+    },
+    {
+      id: 'report',
+      label: 'Laporan HR',
+      icon: FileBarChart,
+      items: [
+        { label: 'Laporan Daftar Karyawan', to: '/hr/reports/employee-list', menu_key: 'hr.report.employee-list' },
       ],
     },
   ],

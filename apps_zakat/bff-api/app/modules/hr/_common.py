@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import logging
 from typing import Annotated, Any
 
@@ -9,7 +10,9 @@ import httpx
 from fastapi import File, Path, Request, UploadFile, Query
 from fastapi.responses import JSONResponse, Response
 
+from app.services.auth import AppHTTPError, current_user_id_or_401, has_menu
 from app.services.proxy import post_multipart_api_python, stream_api_python
+from app.services.session_ctx import branch_scope, session_user_id
 from app.services.upload import JOBDESK_EXT, JOBDESK_MAX_BYTES, read_upload
 from app.shared.response import err
 
@@ -81,3 +84,49 @@ async def download_jobdesk(path: str) -> Response:
 
 
 JobdeskFile = File(...)
+
+
+# ── Tier PII & scope (Grup 5, D2/D3) ─────────────────────────────────────────
+_FULL_ROLES = frozenset({"ADM", "ADMIN", "GA", "SPVGA"})
+_SUPERVISOR_ROLES = frozenset({"MGR", "GM", "DIR"})
+IntId = Annotated[int, Path(ge=1, le=2_147_483_647)]
+PhotoType = Annotated[str, Path(pattern=r"^(profile|signature|initial_paraf)$")]
+
+
+def pii_tier_for(request: Request) -> str:
+    """Tier PII dari role session (fail-closed: selain HR/atasan = `self`)."""
+    roles = {str(r).strip().upper() for r in (request.session.get("roles") or [])}
+    if roles & _FULL_ROLES:
+        return "full"
+    if roles & _SUPERVISOR_ROLES:
+        return "supervisor"
+    return "self"
+
+
+def read_scope(request: Request) -> dict[str, str]:
+    """Param baca untuk api-python/report-api: tier, viewer & scope cabang SEMUA dari session."""
+    return {
+        **branch_scope(request),
+        "pii_tier": pii_tier_for(request),
+        "viewer_user_id": session_user_id(request),
+    }
+
+
+async def require_login_dep(request: Request) -> str:
+    user_id, error = await current_user_id_or_401(request)
+    if error is not None:
+        raise AppHTTPError(status_code=error.status_code, content=json.loads(error.body))
+    return str(user_id)
+
+
+def require_any_menu_actions(*pairs: tuple[str, str]):
+    """Dependency: login + salah satu pasangan (menu_key, action) diizinkan; selain itu 403 MENU_DENIED."""
+
+    async def _check(request: Request) -> str:
+        user_id = await require_login_dep(request)
+        for menu_key, action in pairs:
+            if await has_menu(request, menu_key, action):
+                return user_id
+        raise AppHTTPError(status_code=403, content=err("MENU_DENIED", "Menu tidak diizinkan"))
+
+    return _check

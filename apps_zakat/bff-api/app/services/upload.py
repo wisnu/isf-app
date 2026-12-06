@@ -31,6 +31,10 @@ EXCEL_EXT: frozenset[str] = frozenset({"xlsx", "xls"})
 JOBDESK_EXT: frozenset[str] = frozenset({"doc", "docx", "pdf"})
 JOBDESK_MAX_BYTES = 10 * 1024 * 1024
 
+# Foto karyawan HR (profil/tanda tangan/paraf) — JPEG/PNG, maks 2 MB.
+PHOTO_EXT: frozenset[str] = frozenset({"jpg", "jpeg", "png"})
+PHOTO_MAX_BYTES = 2 * 1024 * 1024
+
 # MIME yang dianggap sah per ekstensi. Browser/OS sering mengirim octet-stream atau
 # kosong untuk file Excel, jadi itu diterima — signature file tetap dicek.
 _GENERIC_MIME = {"", "application/octet-stream", "binary/octet-stream"}
@@ -42,6 +46,9 @@ _MIME_BY_EXT: dict[str, set[str]] = {
     "docx": {"application/vnd.openxmlformats-officedocument.wordprocessingml.document",
              "application/zip", "application/x-zip-compressed"} | _GENERIC_MIME,
     "pdf": {"application/pdf", "application/x-pdf"} | _GENERIC_MIME,
+    "jpg": {"image/jpeg", "image/pjpeg"} | _GENERIC_MIME,
+    "jpeg": {"image/jpeg", "image/pjpeg"} | _GENERIC_MIME,
+    "png": {"image/png"} | _GENERIC_MIME,
     "csv": {"text/csv", "text/plain", "application/csv", "application/vnd.ms-excel"} | _GENERIC_MIME,
 }
 
@@ -52,6 +59,9 @@ _SIGNATURE_BY_EXT: dict[str, tuple[bytes, ...]] = {
     "doc": (b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1",),
     "docx": (b"PK\x03\x04",),
     "pdf": (b"%PDF-",),
+    "jpg": (b"\xff\xd8\xff",),
+    "jpeg": (b"\xff\xd8\xff",),
+    "png": (b"\x89PNG\r\n\x1a\n",),
 }
 
 
