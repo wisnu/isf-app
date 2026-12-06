@@ -93,6 +93,11 @@ from app.modules.hr.master.positions.router import router as hr_positions_router
 from app.modules.hr.master.work_unit_positions.router import router as hr_work_unit_positions_router
 from app.modules.hr.parameter.work_hours.router import router as hr_work_hours_router
 from app.modules.hr.parameter.attendance_codes.router import router as hr_attendance_codes_router
+from app.modules.hr.employees.router import router as hr_employees_router
+from app.modules.hr.lookups.router import router as hr_lookups_router
+from app.modules.hr.career.router import router as hr_career_router
+from app.modules.hr.training.router import router as hr_training_router
+from app.modules.hr.achievement.router import router as hr_achievement_router
 
 # ── Shared ────────────────────────────────────────────────────────────────────
 from app.shared.db import close_pool, init_isf_auth_pool, init_pool, ping
@@ -263,3 +268,8 @@ app.include_router(hr_positions_router,           prefix="/api")
 app.include_router(hr_work_unit_positions_router, prefix="/api")
 app.include_router(hr_work_hours_router,          prefix="/api")
 app.include_router(hr_attendance_codes_router,    prefix="/api")
+app.include_router(hr_employees_router, prefix="/api")
+app.include_router(hr_lookups_router, prefix="/api")
+app.include_router(hr_career_router, prefix="/api")
+app.include_router(hr_training_router, prefix="/api")
+app.include_router(hr_achievement_router, prefix="/api")
