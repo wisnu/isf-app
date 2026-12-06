@@ -108,6 +108,9 @@ from app.modules.hr.master import router as hr_master_router
 from app.modules.hr.parameter import router as hr_parameter_router
 from app.modules.hr.reports import router as hr_reports_router
 from app.modules.hr.training import router as hr_training_router
+from app.modules.hr.attendance import router as hr_attendance_router
+from app.modules.hr.attendance_report import router as hr_attendance_report_router
+from app.modules.hr.leave import router as hr_leave_router
 
 from app.services.audit import AuditWriter
 from app.services.auth import register_exception_handlers
@@ -290,6 +293,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(hr_achievement_router)
     app.include_router(hr_lookups_router)
     app.include_router(hr_reports_router)
+    app.include_router(hr_attendance_router)
+    app.include_router(hr_attendance_report_router)
+    app.include_router(hr_leave_router)
 
     return app
 
