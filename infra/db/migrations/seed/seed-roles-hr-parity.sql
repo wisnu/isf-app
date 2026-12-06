@@ -7,7 +7,7 @@
 -- Menambahkan 4 role legacy personalia.mnu yang belum ada di enterprise.peran:
 --   MGR, GM, DIR, STAFF (status_peran = 'A').
 -- ADM tetap role bisnis utama di enterprise.peran; ADMIN tetap super-admin di isf_auth.
--- Idempoten (ON CONFLICT DO NOTHING).
+-- Idempoten (ON CONFLICT DO NOTHING). Batas kolom: nama_peran 30, deskripsi 50, terminal_input 15.
 
 BEGIN;
 
@@ -21,10 +21,10 @@ INSERT INTO enterprise.peran (
   terminal_input
 )
 VALUES
-  ('MGR',   'MANAGER',          'Manager — review karyawan, kinerja, absensi & pengajuan cuti', 'A', 'SYSTEM', NOW(), 'seed-hr-parity'),
-  ('GM',    'GENERAL MANAGER',  'General Manager — review karyawan, kinerja & pengajuan cuti',  'A', 'SYSTEM', NOW(), 'seed-hr-parity'),
-  ('DIR',   'DIREKTUR',         'Direktur — review karyawan, kinerja & pengajuan cuti',         'A', 'SYSTEM', NOW(), 'seed-hr-parity'),
-  ('STAFF', 'STAFF / KARYAWAN', 'Staff / Karyawan — self-service profil, penilaian kinerja & cuti', 'A', 'SYSTEM', NOW(), 'seed-hr-parity')
+  ('MGR',   'MANAGER',          'Manager: review karyawan, kinerja, absensi, cuti', 'A', 'SYSTEM', NOW(), 'seed-hr-parity'),
+  ('GM',    'GENERAL MANAGER',  'General Manager: review karyawan, kinerja, cuti',  'A', 'SYSTEM', NOW(), 'seed-hr-parity'),
+  ('DIR',   'DIREKTUR',         'Direktur: review karyawan, kinerja, cuti',         'A', 'SYSTEM', NOW(), 'seed-hr-parity'),
+  ('STAFF', 'STAFF / KARYAWAN', 'Staff: self-service profil, kinerja, cuti', 'A', 'SYSTEM', NOW(), 'seed-hr-parity')
 ON CONFLICT (id_peran) DO NOTHING;
 
 COMMIT;
