@@ -174,6 +174,14 @@ export const MENU_KEYS = [
   'hr.trainings',
   'hr.achievements',
   'hr.report.employee-list',
+  // [HR-PAYROLL] Penggajian (Grup 7)
+  'hr.payroll.parameter-groups',
+  'hr.payroll.parameters',
+  'hr.payroll.schemes',
+  'hr.payroll.variables',
+  'hr.payroll.slips',
+  'hr.report.payroll-recap',
+  'hr.approval.salary_slip',
 ] as const
 
 export type MenuKey = typeof MENU_KEYS[number]

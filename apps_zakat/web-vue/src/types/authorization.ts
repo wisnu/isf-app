@@ -81,6 +81,9 @@ export const ENTITY_APPROVER_MENU: Readonly<Record<string, string>> = {
   // [GA-ASSET] approver Depresiasi & Mutasi Aset Tetap = SPVGA (ADR-0003 O2=A)
   ga_asset_depreciation: 'generalaffair.approval.asset',
   ga_asset_mutation: 'generalaffair.approval.asset',
+  // [HR-PAYROLL] approver Parameter Penggajian & Slip Gaji = SPVGA (ADR-0003)
+  hr_payroll_param: 'hr.approval.payroll_param',
+  hr_salary_slip: 'hr.approval.salary_slip',
 }
 
 /** True bila user boleh memutuskan submission `entityType` (`menuActions` = auth.menuActions). */

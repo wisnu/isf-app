@@ -87,4 +87,65 @@ export const hrRoutes: RouteRecordRaw[] = [
     component: () => import('./views/reports/EmployeeReportView.vue'),
     meta: { title: 'Laporan Daftar Karyawan', menu_key: 'hr.report.employee-list', domain: 'hr' },
   },
+  // [HR-PAYROLL] Penggajian (Grup 7)
+  {
+    path: '/hr/payroll/parameter-groups',
+    name: 'hr-payroll-parameter-groups',
+    component: () => import('./views/payroll/ParamGroupView.vue'),
+    meta: { title: 'Grup Parameter Gaji', menu_key: 'hr.payroll.parameter-groups', domain: 'hr' },
+  },
+  {
+    path: '/hr/payroll/parameters',
+    name: 'hr-payroll-parameters',
+    component: () => import('./views/payroll/ParamItemView.vue'),
+    meta: { title: 'Komponen Gaji & Tunjangan', menu_key: 'hr.payroll.parameters', domain: 'hr' },
+  },
+  {
+    path: '/hr/payroll/schemes',
+    name: 'hr-payroll-schemes',
+    component: () => import('./views/payroll/SchemeListView.vue'),
+    meta: { title: 'Rencana Gaji & Tunjangan', menu_key: 'hr.payroll.schemes', domain: 'hr' },
+  },
+  {
+    path: '/hr/payroll/schemes/new',
+    name: 'hr-payroll-schemes-new',
+    component: () => import('./views/payroll/SchemeFormView.vue'),
+    meta: { title: 'Tambah Rencana Gaji', menu_key: 'hr.payroll.schemes', domain: 'hr' },
+  },
+  {
+    path: '/hr/payroll/schemes/:id/edit',
+    name: 'hr-payroll-schemes-edit',
+    component: () => import('./views/payroll/SchemeFormView.vue'),
+    meta: { title: 'Edit Rencana Gaji', menu_key: 'hr.payroll.schemes', domain: 'hr' },
+  },
+  {
+    path: '/hr/payroll/variables',
+    name: 'hr-payroll-variables',
+    component: () => import('./views/payroll/VariableView.vue'),
+    meta: { title: 'Variabel Penggajian', menu_key: 'hr.payroll.variables', domain: 'hr' },
+  },
+  {
+    path: '/hr/payroll/slips',
+    name: 'hr-payroll-slips',
+    component: () => import('./views/payroll/SlipListView.vue'),
+    meta: { title: 'Slip & Riwayat Penggajian', menu_key: 'hr.payroll.slips', domain: 'hr' },
+  },
+  {
+    path: '/hr/payroll/slips/new',
+    name: 'hr-payroll-slips-new',
+    component: () => import('./views/payroll/SlipFormView.vue'),
+    meta: { title: 'Buat Slip Gaji', menu_key: 'hr.payroll.slips', domain: 'hr' },
+  },
+  {
+    path: '/hr/payroll/slips/:id',
+    name: 'hr-payroll-slips-detail',
+    component: () => import('./views/payroll/SlipDetailView.vue'),
+    meta: { title: 'Detail Slip Gaji', menu_key: 'hr.payroll.slips', domain: 'hr' },
+  },
+  {
+    path: '/hr/reports/payroll-recap',
+    name: 'hr-reports-payroll-recap',
+    component: () => import('./views/reports/PayrollRecapReportView.vue'),
+    meta: { title: 'Laporan Rekap Gaji Karyawan', menu_key: 'hr.report.payroll-recap', domain: 'hr' },
+  },
 ]

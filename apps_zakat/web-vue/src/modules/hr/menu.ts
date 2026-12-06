@@ -1,4 +1,4 @@
-import { BriefcaseBusiness, FileBarChart, Network, Settings, Users } from 'lucide-vue-next'
+import { BriefcaseBusiness, FileBarChart, Network, Settings, Users, Wallet } from 'lucide-vue-next'
 import type { DomainConfig } from '@/shared/constants/domains'
 
 // Path = route path di modules/hr/routes.ts (sama dengan isf_auth.menu.route_path).
@@ -42,11 +42,24 @@ export const hrMenu: DomainConfig = {
       ],
     },
     {
+      id: 'payroll',
+      label: 'Penggajian',
+      icon: Wallet,
+      items: [
+        { label: 'Grup Parameter Gaji', to: '/hr/payroll/parameter-groups', menu_key: 'hr.payroll.parameter-groups' },
+        { label: 'Komponen Gaji & Tunjangan', to: '/hr/payroll/parameters', menu_key: 'hr.payroll.parameters' },
+        { label: 'Rencana Gaji & Tunjangan', to: '/hr/payroll/schemes', menu_key: 'hr.payroll.schemes' },
+        { label: 'Variabel Penggajian', to: '/hr/payroll/variables', menu_key: 'hr.payroll.variables' },
+        { label: 'Slip & Riwayat Penggajian', to: '/hr/payroll/slips', menu_key: 'hr.payroll.slips' },
+      ],
+    },
+    {
       id: 'report',
       label: 'Laporan HR',
       icon: FileBarChart,
       items: [
         { label: 'Laporan Daftar Karyawan', to: '/hr/reports/employee-list', menu_key: 'hr.report.employee-list' },
+        { label: 'Laporan Rekap Gaji Karyawan', to: '/hr/reports/payroll-recap', menu_key: 'hr.report.payroll-recap' },
       ],
     },
   ],
