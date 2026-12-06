@@ -476,8 +476,7 @@ async def export_appraisal(
 # ── File legal (PDF) ──────────────────────────────────────────────────────────
 
 def _legal_dir() -> Path:
-    base = (settings.jobdesk_repo_dir or "").strip()
-    return Path(base) / "performance"
+    return uploads.subdir(settings.jobdesk_repo_dir, "performance")
 
 
 async def set_legal_file(
