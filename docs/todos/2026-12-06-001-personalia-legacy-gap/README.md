@@ -1,6 +1,6 @@
 # Gap Migrasi Legacy `personalia` (Administrasi & Umum + HR) → isf-app
 
-**Tanggal:** 2026-12-06 · **Portal:** zakat (`mziss_laz_dev`, `isf_auth_zakat_dev`) · **Status:** FASE A SELESAI · K1–K10 DISETUJUI · FASE B GELOMBANG 1 (GRUP 1, 2, 9) DI `dev` (SQL BELUM APPLY) · GELOMBANG 2 (GRUP 3, 4) SIAP LANJUT  
+**Tanggal:** 2026-12-06 · **Portal:** zakat (`mziss_laz_dev`, `isf_auth_zakat_dev`) · **Status:** FASE A SELESAI · K1–K10 DISETUJUI · FASE B GELOMBANG 1 (GRUP 1, 2, 9) DI `dev` (SQL BELUM APPLY) · GELOMBANG 2 (GRUP 3, 4) BERJALAN (keputusan detail disetujui)  
 **Handoff / Checkpoint Claude Code:** [CHECKPOINT.md](CHECKPOINT.md)
 
 Sumber legacy: `docs/legacy-apps/personalia/menus/personalia.mnu` (menu utama, 173 `.dfr`/`.svr`) + `menus/popupmenus/` + `menus/Backup/personalia.mnu` (audit fitur orphaned).
@@ -81,6 +81,13 @@ Keputusan arsitektur: migrasi dipisah menjadi **2 domain**:
 | **K8** | Workflow Cuti & Storage Dokumen HR | 4, 6, 8 | Cuti 2-tahap (`Review` → `Aktivasi`, `maker != approver/activator`, `FOR UPDATE`, status ditolak `'T'` bukan hard-delete); Job Desk & dokumen PA/PPK/Target disimpan di disk terkanonik (`read_upload` + `Path.resolve()`) | Gabung cuti 1 tahap / pindah ke `otorisasi`; simpan file di `BYTEA` / S3 |
 | **K9** | Strategi ID & Anomali Data Dev | 2–8 | Pakai `nextval('personalia.seq_*')` / advisory lock di app (tanpa tergantung `id_gen` yang tertinggal); query pakai `INNER JOIN` aman; bersihkan orphan dev kritis (384 `performanceworkunitparameter`, 238 `performanceitem`, duplikat `targetachievement`, 78 `inventorystock` `NULL`) sebelum/saat migrasi | Sinkronkan seluruh `personalia.id_gen` via migration & biarkan orphan tanpa cleanup |
 | **K10** | Cetak Dokumen RTF/XLS Legacy & `ADR-0003` | 5, 7, 8, 9 | Ganti cetak RTF `.doc` (Kartu Karyawan, Pelatihan, Slip Gaji, PA) dengan print HTML Vue aman + export `.xlsx` (`safe_cell()`); buat `docs/adr/0003-otorisasi-hr-ga-dan-domain-hr.md` saat Fase B mulai | Generate PDF server-side (WeasyPrint/ReportLab) untuk slip gaji & PA |
+
+### Keputusan Detail Gelombang 2 (disetujui user 2026-12-06)
+
+- **Grup 3 (ATK, `004` §7)** — seluruh Opsi A: (#1) 4 transaksi mutasi hanya boleh di-edit bila `transaction_date` tidak mendahului Stock Opname terakhir cabang (lock `FOR UPDATE`, stok ≥ 0), Stock Opname *immutable*, tanpa DELETE fisik; (#2/#3) sesuai K3; (#4) perbaiki swap `R`/`T`, acuan stok awal = opname terakhir + batas `transactionid` (tanpa double-count) + banner periode efektif; (#5) `transactionno` auto via `personalia.custom_idgen` (`TRANSACTION`, `FOR UPDATE`/advisory lock) read-only di UI, label `"No. PO / Invoice"`; (#6) tabel kosong `invreceivetransaction`/`normalinv*` arsip read-only; (#7) `resolve_branch` seragam termasuk 5 laporan; (#8) Master ATK + stok cabang satu halaman (`generalaffair.parameter.stationery-item`). `sort_order` menu ATK: **1014–1025**.
+- **Grup 4 (HR Org Master, `005` §7)** — O1/O2 = K7 (`employee_id` di `appadmin/users`, mutasi khusus `ADM`), O3 = K8, O5 = domain `hr` Grup 9; **O4** blokir nonaktif (409) bila ada child unit/karyawan aktif; **O6** input `HH:MM`, simpan `HH.MM` di `parameterglobal`; **O7** assignment manual (tanpa sync cartesian). `sort_order` menu HR: **1101–1106**.
+- **Storage Job Desk (K8)** — helper `read_upload` belum ada (dibuat di Grup 4, reusable Grup 6/8); file disimpan di **named volume compose** baru (`JOBDESK_REPO_DIR`, mis. `isf-zakat-hr-files` → `/data/hr-files`) di `docker-compose.zakat.yml` + `infra/.env.example` (container perlu di-recreate saat aktivasi).
+- **K7 lintas DB** — mapping user↔employee menulis `isf_auth` + `personalia.logincorporate` (non-atomik): wajib urutan tulis + kompensasi bila langkah kedua gagal, dan diuji.
 
 ---
 

@@ -17,7 +17,7 @@ Dokumen ini disiapkan agar sesi **Claude Code** berikutnya dapat langsung melanj
 | **Fase A (Analisis + Specs + Plan)** | Seluruh 9 grup kerja (`002`–`010`) + tracker `001` | **SELESAI** | Commit `b20640d` (docs-only, bebas secret/DSN) |
 | **Keputusan Arsitektur (`K1–K10`)** | Semua opsi rekomendasi | **DISETUJUI USER** | Disetujui penuh pada 2026-12-06; detail di [README.md §4](README.md#4-keputusan-terbuka--status-persetujuan-k1k10) |
 | **Fase B — Gelombang 1** | **Grup 9** (Fondasi `hr` & AuthZ), **Grup 2** (Hubungan Eksternal), **Grup 1** (Aset Tetap & Depresiasi) | **MERGED KE `dev` & TERVERIFIKASI** | Commit `8a106f1`, `b6b9e6d`, `8e5b27b`, `0ff8341`, `6a1e0b9`, `8433dae`, `57fa060` (**SQL BELUM DI-APPLY ke DB dev & container BELUM di-restart**) |
-| **Fase B — Gelombang 2** | **Grup 3** (`generalaffair` Inventaris ATK + 5 Laporan) & **Grup 4** (`hr` Parameter Organisasi & Master HR) | **SIAP DIKERJAKAN** *(user memilih lanjut B)* | Specs & plan siap di folder `2026-12-06-004` & `2026-12-06-005` |
+| **Fase B — Gelombang 2** | **Grup 3** (`generalaffair` Inventaris ATK + 5 Laporan) & **Grup 4** (`hr` Parameter Organisasi & Master HR) | **BERJALAN** *(keputusan detail 004 §7 #1–8 & 005 O1–O7 disetujui — lihat README §4)* | Worktree `feat/ga-atk-inventory` & `feat/hr-org-master` dari `dev` |
 | **Fase B — Gelombang 3** | **Grup 5** (`hr` Data Karyawan, Karier, Pelatihan & Laporan) | **MENUNGGU GEL. 2** | Butuh Grup 4 (`workunit`, `position`, `logincorporate`) + Grup 9 (`hr_employee`) |
 | **Fase B — Gelombang 4** | **Grup 6** (Kehadiran & Cuti), **Grup 7** (Penggajian AST), **Grup 8** (Kinerja PA/PPK) | **MENUNGGU GEL. 3** | Butuh Grup 4 & Grup 5 (`employee`, `workunit`, `logincorporate`) |
 
