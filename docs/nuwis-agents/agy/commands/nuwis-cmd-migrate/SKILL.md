@@ -44,9 +44,9 @@ Semua langkah dijalankan berurutan. Langkah paralel ditandai [PARALEL].
    - Stream laporan jika report module
    - Gunakan .agents/skills/nuwis-skill-bff-proxy/SKILL.md
 
-6. @nuwis-seed-gen — generate menu + role_menu seed SQL:
+6. @nuwis-seed-gen — generate menu + `role_menu_permission` seed SQL:
    - Gunakan .agents/skills/nuwis-skill-seed-sql/SKILL.md
-   - Verifikasi 3-way consistency (registry.ts + router.ts + seed)
+   - Verifikasi 3-way consistency (`menu-keys.ts` + `modules/*/routes.ts` + seed)
 
 7. @nuwis-ui-builder — generate halaman Vue:
    - Input: menu_key (dari seed), endpoint (dari BFF), fields (dari MIGRATION_ANALYSIS)
@@ -68,11 +68,11 @@ Semua langkah dijalankan berurutan. Langkah paralel ditandai [PARALEL].
 
 11. Tampilkan instruksi apply:
     ```bash
-    # Apply DB migration (jika ada):
-    psql -U transaction -d mziss_{portal} -f infra/db/migrations/V{NNN}__...sql
+    # Apply DB migration (jika ada, baca DSN dari infra/.env):
+    bash -c 'set -a && source infra/.env && set +a && psql "${DATABASE_URL_ZAKAT/host.containers.internal/localhost}" -f infra/db/migrations/V{NNN}__...sql'
 
-    # Apply seed:
-    psql -U transaction -d isf_auth_{portal} -f infra/db/migrations/seed/{slug}-seed.sql
+    # Apply seed (dev zakat gunakan ISF_AUTH_DATABASE_URL_ZAKAT → isf_auth_zakat_dev):
+    bash -c 'set -a && source infra/.env && set +a && psql "${ISF_AUTH_DATABASE_URL_ZAKAT/host.containers.internal/localhost}" -f infra/db/migrations/seed/{slug}-seed.sql'
 
     # Restart:
     cd infra && podman-compose -f docker-compose.{portal}.yml restart api-python bff-api web-vue

@@ -27,14 +27,14 @@ Jika {ARGUMEN} adalah nama fitur (bukan flag `--setup` atau `--all`):
 
 @nuwis-userguide — generate satu halaman panduan:
 
-1. Temukan Vue page yang cocok di `apps_{portal}/web-vue/src/pages/`
-   - Cari berdasarkan nama: misal "penghimpunan" → `PenghimpunanPage.vue` atau `PenghimpunanDanaPage.vue`
+1. Temukan Vue page yang cocok di `apps_{portal}/web-vue/src/modules/*/views/`
+   - Cari berdasarkan nama: misal "penghimpunan" → `FundCollectionListView.vue` / `FundCollectionCreateView.vue`
    - Jika portal tidak disebutkan, default ke zakat
 
 2. Baca context dari kode:
-   - Vue page (label, field, tombol)
-   - `router/index.ts` (path, menu_key)
-   - Seed SQL di `infra/db/migrations/seed/` (roles yang punya akses)
+   - Vue view (label, field, tombol)
+   - `modules/{domain}/routes.ts` (path, `meta.menu_key`)
+   - Seed SQL di `infra/db/migrations/seed/` (roles di `role_menu_permission` yang punya akses)
    - MIGRATION_ANALYSIS di `docs/todos/` jika ada
 
 3. Gunakan skill `.agents/skills/nuwis-skill-mkdocs-isf/SKILL.md`:
@@ -90,8 +90,8 @@ Jika {ARGUMEN} mengandung `--all`:
 
 @nuwis-userguide — generate docs untuk semua fitur:
 
-1. Scan `apps_{portal}/web-vue/src/pages/` — daftar semua `.vue` files
-   - Skip: `LoginPage.vue`, file di `dashboard/` yang berisi widgets saja
+1. Scan `apps_{portal}/web-vue/src/modules/` — daftar semua `*View.vue` files
+   - Skip: `LoginView.vue`, `NoTenantView.vue`, file di `dashboard/` yang berisi widgets saja
    - Default portal: zakat (atau gunakan `--portal=wakaf` jika disebutkan)
 
 2. Untuk setiap page yang valid:

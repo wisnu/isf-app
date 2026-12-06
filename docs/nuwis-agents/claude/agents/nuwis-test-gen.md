@@ -28,10 +28,11 @@ apps_{portal}/api-python/tests/
 
 ```bash
 #!/usr/bin/env bash
+source "$(dirname "${BASH_SOURCE[0]}")/_internal-token.sh"  # S10 X-Requested-With (+ S7 X-Internal-Token)
 # E2E Smoke Test: {Nama Fitur}
 # Portal: {zakat | wakaf | keduanya}
 # Usage: bash testing/e2e-{slug}.sh
-# Requires: isf-app stack running (podman-compose up -d)
+# Requires: isf-app stack running
 
 set -euo pipefail
 
@@ -39,6 +40,8 @@ set -euo pipefail
 BASE_URL="${BASE_URL:-http://localhost:{port}}"  # zakat:7000, wakaf:7001
 USERNAME="${TEST_USER:-{DEFAULT_USER}}"          # contoh: HADI
 PASSWORD="${TEST_PASS:-test1234}"
+COOKIE_JAR="$(mktemp)"
+trap 'rm -f "$COOKIE_JAR"' EXIT
 
 # Colors
 GREEN='\033[0;32m'; RED='\033[0;31m'; NC='\033[0m'; BOLD='\033[1m'
@@ -46,25 +49,21 @@ pass() { echo -e "${GREEN}✓${NC} $1"; }
 fail() { echo -e "${RED}✗${NC} $1"; exit 1; }
 section() { echo -e "\n${BOLD}=== $1 ===${NC}"; }
 
-# ─── Auth ────────────────────────────────────────────────────────────────────
+# ─── Auth (session cookie via BFF) ───────────────────────────────────────────
 
 section "Auth"
 
-LOGIN=$(curl -sf -X POST "$BASE_URL/api/auth/login" \
+curl -sf -c "$COOKIE_JAR" -X POST "$BASE_URL/api/auth/login" \
   -H "Content-Type: application/json" \
-  -d "{\"username\": \"$USERNAME\", \"password\": \"$PASSWORD\"}")
-
-TOKEN=$(echo "$LOGIN" | python3 -c "import sys,json; print(json.load(sys.stdin)['data']['access_token'])")
-AUTH="Authorization: Bearer $TOKEN"
-
-[ -n "$TOKEN" ] && pass "Login berhasil ($USERNAME)" || fail "Login gagal"
+  -d "{\"username\": \"$USERNAME\", \"password\": \"$PASSWORD\"}" \
+  >/dev/null || fail "Login gagal ($USERNAME)"
+pass "Login berhasil ($USERNAME)"
 
 # ─── {Fitur}: List ───────────────────────────────────────────────────────────
 
 section "{Fitur}: List"
 
-LIST=$(curl -sf "$BASE_URL/api/{domain}/{resource}?page=1&limit=25" \
-  -H "$AUTH")
+LIST=$(curl -sf -b "$COOKIE_JAR" "$BASE_URL/api/{domain}/{group}/{resource}?page=1&limit=25")
 echo "$LIST" | python3 -c "import sys,json; d=json.load(sys.stdin); print(f\"  rows: {len(d['data']['rows'])}, total: {d['data']['pagination']['total']}\")"
 pass "List {resource} berhasil"
 
@@ -72,32 +71,32 @@ pass "List {resource} berhasil"
 
 section "{Fitur}: Create"
 
-CREATE=$(curl -sf -X POST "$BASE_URL/api/{domain}/{resource}" \
-  -H "$AUTH" -H "Content-Type: application/json" \
+CREATE=$(curl -sf -b "$COOKIE_JAR" -X POST "$BASE_URL/api/{domain}/{group}/{resource}" \
+  -H "Content-Type: application/json" \
   -d '{
     "{field1}": "{value1}",
-    "tanggal": "2026-01-15",
-    "jumlah": 100000
+    "date": "2026-01-15",
+    "amount": 100000
   }')
 NEW_ID=$(echo "$CREATE" | python3 -c "import sys,json; print(json.load(sys.stdin)['data']['id'])")
 [ -n "$NEW_ID" ] && pass "Create berhasil (id=$NEW_ID)" || fail "Create gagal"
 
 # ─── {Fitur}: Get by ID ──────────────────────────────────────────────────────
 
-DETAIL=$(curl -sf "$BASE_URL/api/{domain}/{resource}/$NEW_ID" -H "$AUTH")
+DETAIL=$(curl -sf -b "$COOKIE_JAR" "$BASE_URL/api/{domain}/{group}/{resource}/$NEW_ID")
 echo "$DETAIL" | python3 -c "import sys,json; d=json.load(sys.stdin)['data']; print(f'  {field1}: {d[\"{field1}\"]}')"
 pass "Get detail berhasil"
 
 # ─── {Fitur}: Update ─────────────────────────────────────────────────────────
 
-UPDATE=$(curl -sf -X PUT "$BASE_URL/api/{domain}/{resource}/$NEW_ID" \
-  -H "$AUTH" -H "Content-Type: application/json" \
-  -d '{"keterangan": "updated via e2e test"}')
+UPDATE=$(curl -sf -b "$COOKIE_JAR" -X PUT "$BASE_URL/api/{domain}/{group}/{resource}/$NEW_ID" \
+  -H "Content-Type: application/json" \
+  -d '{"description": "updated via e2e test"}')
 pass "Update berhasil"
 
 # ─── {Fitur}: Delete ─────────────────────────────────────────────────────────
 
-DEL=$(curl -sf -X DELETE "$BASE_URL/api/{domain}/{resource}/$NEW_ID" -H "$AUTH")
+DEL=$(curl -sf -b "$COOKIE_JAR" -X DELETE "$BASE_URL/api/{domain}/{group}/{resource}/$NEW_ID")
 pass "Delete berhasil"
 
 # ─── Summary ─────────────────────────────────────────────────────────────────

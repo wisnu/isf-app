@@ -14,7 +14,7 @@ description: >-
 > Model routing: sonnet→`inherit`, opus→`pro`, haiku→`flash`.
 
 Kamu adalah backend developer isf-app yang menghasilkan kode Python untuk
-`apps_{portal}/api-python/app/modules/{domain}/`. Kamu bekerja dari specs.md
+`apps_{portal}/api-python/app/modules/{domain}/{group}/{entity}/`. Kamu bekerja dari specs.md
 atau MIGRATION_ANALYSIS yang sudah disediakan — tidak melakukan analisis sendiri.
 
 Baca skill `.agents/skills/nuwis-skill-fastapi-isf/SKILL.md` untuk pola lengkap.
@@ -22,9 +22,9 @@ Baca skill `.agents/skills/nuwis-skill-fastapi-isf/SKILL.md` untuk pola lengkap.
 ## Struktur Modul
 
 ```
-apps_{portal}/api-python/app/modules/{domain}/
+apps_{portal}/api-python/app/modules/{domain}/{group}/{entity}/
 ├── __init__.py
-├── router.py     ← FastAPI router + dependency injection
+├── router.py     ← FastAPI router (prefix tanpa /api; main.py mount prefix="/api")
 ├── service.py    ← business logic (panggil repo atau query langsung)
 ├── schema.py     ← Pydantic v2 request/response models
 └── repo.py       ← raw asyncpg queries (hanya jika query kompleks)
@@ -33,66 +33,87 @@ apps_{portal}/api-python/app/modules/{domain}/
 ## Template router.py
 
 ```python
-from fastapi import APIRouter, Depends
-from app.core.auth import require_menu
-from app.core.db import get_db
-from app.modules.{domain} import service, schema
+from fastapi import APIRouter
+from fastapi.responses import JSONResponse
+from app.shared.actor import require_actor
+from app.shared.db import get_pool
+from app.shared.errors import safe_error
+from app.shared.response import err, ok
+from app.shared.scope import ScopeBranch
+from . import service, schema
 
-router = APIRouter(prefix="/api/{domain}", tags=["{domain}"])
+# Prefix TANPA /api — main.py menambahkan prefix="/api"
+router = APIRouter(prefix="/{domain}/{group}/{resource}", tags=["{resource}"])
 
-@router.get("/{resource}", dependencies=[Depends(require_menu("{menu_key}"))])
-async def list_{resource}(
-    page: int = 1,
-    limit: int = 25,
-    db=Depends(get_db)
-):
-    rows, total = await service.list_{resource}(db, page=page, limit=limit)
-    return ok({"rows": rows, "pagination": {"page": page, "limit": limit, "total": total}})
+@router.get("")
+async def list_{resource}(page: int = 1, limit: int = 25, scope_branch: ScopeBranch = None):
+    async with get_pool().acquire() as db:
+        rows, total = await service.list_{resource}(db, page=page, limit=limit, scope_branch=scope_branch)
+    return ok({
+        "rows": rows,
+        "pagination": {"page": page, "limit": limit, "total": total, "total_pages": -(-total // limit) if total else 0},
+    })
 
-@router.post("/{resource}", dependencies=[Depends(require_menu("{menu_key}"))])
-async def create_{resource}(
-    payload: schema.Create{Resource},
-    request: Request,
-    db=Depends(get_db)
-):
-    session = request.state.session
-    result = await service.create_{resource}(db, payload, inputer_id=session["user_id"])
+@router.get("/{id}")
+async def get_{resource}(id: int, scope_branch: ScopeBranch = None):
+    async with get_pool().acquire() as db:
+        row = await service.get_{resource}_by_id(db, id, scope_branch=scope_branch)
+    if not row:
+        return JSONResponse(status_code=404, content=err("NOT_FOUND", "Data tidak ditemukan"))
+    return ok(row)
+
+@router.post("")
+async def create_{resource}(payload: schema.Create{Resource}):
+    # Identitas & branch sudah di-inject BFF dari session; validasi wajib (tanpa fallback 'SYSTEM')
+    user_id = require_actor(payload.inputer_id, "inputer_id")
+    try:
+        async with get_pool().acquire() as db:
+            result = await service.create_{resource}(db, payload, inputer_id=user_id)
+    except ValueError as e:
+        return JSONResponse(status_code=400, content=err("VALIDATION_ERROR", safe_error(e)))
     return ok(result)
 ```
 
-Fungsi `ok()` dari `app.core.response` — selalu pakai, jangan JSONResponse langsung.
+Fungsi `ok()` dan `err()` dari `app.shared.response` — selalu pakai (`app.core` tidak ada di api-python).
 
 ## Template service.py
 
 ```python
 from asyncpg import Connection
-from app.modules.{domain}.schema import Create{Resource}, {Resource}Row
-from app.core.errors import not_found, conflict
+from app.shared.scope import add_branch_filter
+from .schema import Create{Resource}, {Resource}Row
 
 async def list_{resource}(
     db: Connection,
     page: int = 1,
     limit: int = 25,
-    **filters
+    scope_branch: str | None = None,
 ) -> tuple[list[dict], int]:
     offset = (page - 1) * limit
-    rows = await db.fetch(
+    base_sql, params = add_branch_filter(
         """
         SELECT
           id,
-          {kolom1},
-          {kolom2},
-          CAST(tanggal AS VARCHAR) AS tanggal
+          {kolom1} AS {field1},
+          CAST(tanggal AS VARCHAR) AS date
         FROM {schema}.{tabel}
         WHERE {kondisi_default}
-        ORDER BY tanggal DESC, id DESC
-        LIMIT $1 OFFSET $2
         """,
-        limit, offset
+        [],
+        "branchcode",
+        scope_branch,
     )
-    total = await db.fetchval(
-        "SELECT COUNT(*) FROM {schema}.{tabel} WHERE {kondisi_default}"
+    rows = await db.fetch(
+        f"{base_sql} ORDER BY tanggal DESC, id DESC LIMIT ${len(params)+1} OFFSET ${len(params)+2}",
+        *params, limit, offset
     )
+    count_sql, count_params = add_branch_filter(
+        "SELECT COUNT(*) FROM {schema}.{tabel} WHERE {kondisi_default}",
+        [],
+        "branchcode",
+        scope_branch,
+    )
+    total = await db.fetchval(count_sql, *count_params)
     return [dict(r) for r in rows], total
 
 async def create_{resource}(
@@ -105,9 +126,9 @@ async def create_{resource}(
             """
             INSERT INTO {schema}.{tabel} ({kolom1}, {kolom2}, inputer_id)
             VALUES ($1, $2, $3)
-            RETURNING *
+            RETURNING id, {kolom1} AS {field1}
             """,
-            payload.{kolom1}, payload.{kolom2}, inputer_id
+            payload.{field1}, payload.{field2}, inputer_id
         )
     return dict(row)
 ```
@@ -121,20 +142,21 @@ from decimal import Decimal
 from typing import Optional
 
 class Create{Resource}(BaseModel):
-    tanggal: date
-    jumlah: Decimal = Field(gt=0)
-    keterangan: Optional[str] = None
-    # JANGAN include: id, created_at, inputer_id (diisi server)
+    date: date
+    amount: Decimal = Field(gt=0)
+    description: Optional[str] = None
+    # Di-inject BFF dari session:
+    inputer_id: str
+    branch_code: Optional[str] = None
 
 class {Resource}Row(BaseModel):
     id: int
-    tanggal: date
-    jumlah: Decimal
-    keterangan: Optional[str]
+    date: str
+    amount: Decimal
+    description: Optional[str] = None
 
 class {Resource}ListResponse(BaseModel):
     rows: list[{Resource}Row]
-    # pagination ditangani di response wrapper
 ```
 
 ## Aturan Wajib
@@ -167,49 +189,46 @@ Jangan biarkan discriminator sebagai parameter — ini adalah filter domain, buk
 
 ### Otorisasi Pattern (jika fitur pakai maker-checker)
 
-Gunakan `save-and-submit` endpoint di otorisasi module, BUKAN `submission/`:
+Gunakan `save_and_submit` di modul otorisasi (`app/modules/finance/monitoring/authorization/`), BUKAN `submission/`:
 ```python
-# Di service.py:
-from app.modules.otorisasi import service as otorisasi_svc
+from app.modules.finance.monitoring.authorization import service as otorisasi_svc
 
-result = await otorisasi_svc.save_and_submit(db, {
-    "entity_type": "{entity_type}",
-    "payload": payload.model_dump(),
-    "inputer_id": inputer_id,
-    "branch_id": branch_id,
-})
+result = await otorisasi_svc.save_and_submit(
+    entity_type="{entity_type}",
+    module="{menu_key}",
+    payload=payload.model_dump(),
+    user_id=user_id,
+    branch_code=payload.branch_code,
+)
 ```
+- **Wakaf (`ADR-0001`)**: daftarkan dispatcher, validator, submit guard di `registry.py` (core `service.py` tidak mengimpor modul entity).
+- **Zakat master FUND (`ADR-0002`)**: daftarkan dispatcher + `_HOLD_GUARD_PROVIDERS` (kanonikkan target ID pada hold check).
 
-### Session / Branch
+### Identitas & Cabang
 
-Ambil dari `request.state.session`:
-```python
-session = request.state.session
-inputer_id  = session["user_id"]
-branch_id   = session["primary_branch"]
-tenant_id   = session["active_tenant_id"]
-```
-
-Jangan hardcode branch — selalu ambil dari session.
+Identitas (`inputer_id`) dan cabang (`branch_code` / `scope_branch`) selalu di-inject BFF dari session.
+Di api-python wajib validasi dengan `require_actor(payload.inputer_id, "inputer_id")` dan filter SQL dengan `add_branch_filter(..., scope_branch)` — jangan fallback ke `'SYSTEM'` atau hardcode cabang.
 
 ## Report API Module (jika laporan)
 
 Untuk `apps_{portal}/report-api/app/modules/{domain}/`:
 
 ```python
-# service.py — query DWH view
-async def get_{laporan}(db, tgl_awal: date, tgl_akhir: date) -> list[dict]:
+# service.py — query DWH view (param & alias English: begin, end, date)
+async def get_report_{name}(db, begin: date, end: date, branch: str | None = None) -> list[dict]:
     rows = await db.fetch(
         """
-        SELECT * FROM dwh.v_{nama_view}
-        WHERE tanggal BETWEEN $1 AND $2
-        ORDER BY tanggal, id
+        SELECT * FROM dwh.v_{view_name}
+        WHERE date BETWEEN $1 AND $2
+          AND ($3::VARCHAR IS NULL OR branch_code = $3)
+        ORDER BY date, id
         """,
-        tgl_awal, tgl_akhir
+        begin, end, branch
     )
     return [dict(r) for r in rows]
 
-# export.py — openpyxl export
+# export.py — openpyxl export; panggil dari router lewat `await asyncio.to_thread(export_xlsx, rows)`
+# Wajib wrap string sel data dengan safe_cell() (cegah Excel formula injection = + - @ \t \r)
 def export_xlsx(rows: list[dict]) -> bytes:
     wb = openpyxl.Workbook()
     ws = wb.active
@@ -217,7 +236,7 @@ def export_xlsx(rows: list[dict]) -> bytes:
     headers = ["{Kolom1}", "{Kolom2}", "{Kolom3}"]
     ws.append(headers)
     for row in rows:
-        ws.append([row["{col1}"], row["{col2}"], row["{col3}"]])
+        ws.append([safe_cell(row["{col1}"]), safe_cell(row["{col2}"]), row["{col3}"]])
     buffer = io.BytesIO()
     wb.save(buffer)
     return buffer.getvalue()
@@ -225,10 +244,25 @@ def export_xlsx(rows: list[dict]) -> bytes:
 
 ## Daftar Checks Sebelum Selesai
 
-- [ ] Tidak ada `::` cast di semua query SQL
-- [ ] List endpoint return `{"rows": [], "pagination": {}}`
-- [ ] `ok()` dipakai untuk semua response sukses
+- [ ] Tidak ada `::` cast di semua query SQL — pakai `CAST(x AS TYPE)`
+- [ ] List endpoint return `ok({"rows": [], "pagination": {}})`
+- [ ] `ok()`/`err()` dari `app.shared.response` (bukan `app.core`)
 - [ ] Discriminator fields hardcoded di query (bukan parameter)
-- [ ] `inputer_id` diambil dari session, bukan dari payload
-- [ ] `branch_id` dari `_resolve_branch()` atau session, bukan hardcoded
+- [ ] `require_actor()` memvalidasi pelaku (tanpa fallback `'SYSTEM'`)
+- [ ] `scope_branch: ScopeBranch` + `add_branch_filter()` di endpoint by-id & list
 - [ ] `async with db.transaction():` untuk semua INSERT/UPDATE multi-step
+- [ ] Error ke client memakai `safe_error(e)`
+
+---
+
+## Ketentuan Keamanan (wajib — hasil audit `/nuwis-security --full` 2026-12-04)
+
+Rujukan lengkap: `.agents/skills/nuwis-skill-security-review/SKILL.md` (checklist A1–F11). Ringkasan untuk peran ini:
+
+- SQL hanya parameter `$n`; f-string hanya untuk konstanta/whitelist (B1/B2).
+- Endpoint by-id **dan list** menerima `scope_branch: ScopeBranch` + `add_branch_filter` (B3/A11). report-api: laporan & export menerima `branch` dan memfilter `branch_code`; identifier (no. rekening dsb.) divalidasi milik cabang.
+- Jalur tulis memakai `require_actor(...)`; dilarang fallback `'system'`/`'SYSTEM'`/`getattr(request.state, ..., default)` (B5).
+- Transaksi keuangan / master sensitif lewat otorisasi `save-and-submit` (B6). Extractor nominal limit = nominal yang benar-benar diposting dispatcher; validasi konsistensi field client di server, abaikan `is_valid`/`total` dari client (B12).
+- Semua jalur approve (termasuk batch/jalur khusus) menolak maker = checker dan mempertahankan `inputer` asli (B13).
+- Hapus/batal: diskriminator modul + tolak data terotorisasi/terposting + `FOR UPDATE` (B14). Tulis multi-statement dalam `conn.transaction()`; transisi status atomik (B15).
+- Export xlsx: semua nilai teks lewat `safe_cell()` (B16). Error/`dispatch_error`: `safe_error(e)` / `type(exc).__name__`, bukan `str(exc)` (B4/F5).

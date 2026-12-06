@@ -70,7 +70,7 @@ Tabel: {schema}.{table}
 DWH View: dwh.v_{nama} (hanya jika laporan)
 
 ## Menu Key
-Key: {domain}.{sub}.{action}  ← daftarkan di lib/menu/registry.ts
+Key: {domain}.{sub}.{feature}  ← daftarkan di shared/constants/menu-keys.ts
 Label: {label UI}
 Roles: [ADMIN, KEU, ACC, ...]
 ```
@@ -84,21 +84,21 @@ Roles: [ADMIN, KEU, ACC, ...]
 - [ ] infra/db/migrations/dwh/v_{nama}.sql  ← laporan saja
 
 ## Layer 2 — Python API (nuwis-python-builder, haiku)
-- [ ] apps_{portal}/api-python/app/modules/{domain}/router.py
-- [ ] apps_{portal}/api-python/app/modules/{domain}/service.py
-- [ ] apps_{portal}/api-python/app/modules/{domain}/schema.py
+- [ ] apps_{portal}/api-python/app/modules/{domain}/{group}/{entity}/router.py
+- [ ] apps_{portal}/api-python/app/modules/{domain}/{group}/{entity}/service.py
+- [ ] apps_{portal}/api-python/app/modules/{domain}/{group}/{entity}/schema.py
 
 ## Layer 3 — BFF (nuwis-bff-builder, haiku)
-- [ ] apps_{portal}/bff-api/app/routers/{domain}.py
+- [ ] apps_{portal}/bff-api/app/modules/{domain}/{group}.py
 
 ## Layer 4 — Seed (nuwis-seed-gen, haiku)
 - [ ] infra/db/migrations/seed/{slug}-seed.sql
 
 ## Layer 5 — UI (nuwis-ui-builder, haiku)
-- [ ] apps_{portal}/web-vue/src/pages/{domain}/{Nama}Page.vue
-- [ ] Entry di src/router/index.ts
-- [ ] Entry di src/lib/menu/registry.ts
-- [ ] Entry di AppSidebar (jika menu baru)
+- [ ] apps_{portal}/web-vue/src/modules/{domain}/views/{group}/{Name}View.vue
+- [ ] Entry di src/modules/{domain}/routes.ts (meta.menu_key tanpa `as MenuKey`)
+- [ ] Entry di src/shared/constants/menu-keys.ts
+- [ ] Entry di src/modules/{domain}/menu.ts (jika menu baru)
 
 ## Layer 6 — Test (nuwis-test-gen, haiku)
 - [ ] testing/e2e-{slug}.sh
@@ -114,7 +114,7 @@ Jalankan sesuai plan.md. Layer 1+2 bisa paralel jika tidak ada dependency.
 **Handoff ke nuwis-python-builder:**
 ```
 PORTAL: [zakat|wakaf]
-MODULE: apps_{portal}/api-python/app/modules/{domain}/
+MODULE: apps_{portal}/api-python/app/modules/{domain}/{group}/{entity}/
 ENDPOINTS: [dari specs.md]
 BUSINESS_LOGIC: [dari MIGRATION_ANALYSIS.SAVE_LOGIC jika migrasi]
 DB_TABLES: [dari specs.md]
@@ -124,7 +124,7 @@ DISCRIMINATORS: [dari MIGRATION_ANALYSIS jika ada — JANGAN hilangkan]
 **Handoff ke nuwis-ui-builder:**
 ```
 PORTAL: [zakat|wakaf]
-PAGE: apps_{portal}/web-vue/src/pages/{domain}/{Nama}Page.vue
+PAGE: apps_{portal}/web-vue/src/modules/{domain}/views/{group}/{Name}View.vue
 MENU_KEY: {menu_key yang sudah dikonfirmasi dari seed}
 API_ENDPOINT: [dari specs.md — path yang sudah dikonfirmasi dari BFF]
 FIELDS: [dari specs.md atau MIGRATION_ANALYSIS.FORM_FIELDS]
@@ -134,7 +134,8 @@ UI_FLOW: [pre-fill, validasi, discriminator filter jika ada]
 ## Langkah 6 — Verifikasi
 
 Setelah semua layer selesai:
-1. Apply seed: `psql -U transaction -d isf_auth_{portal} -f infra/db/migrations/seed/{slug}-seed.sql`
+1. Apply seed (baca DSN dari `infra/.env`; untuk dev zakat gunakan `ISF_AUTH_DATABASE_URL_ZAKAT` → `isf_auth_zakat_dev`):
+   `bash -c 'set -a && source infra/.env && set +a && psql "${ISF_AUTH_DATABASE_URL_ZAKAT/host.containers.internal/localhost}" -f infra/db/migrations/seed/{slug}-seed.sql'`
 2. Restart: `cd infra && podman-compose -f docker-compose.{portal}.yml restart api-python bff-api web-vue`
 3. Jalankan: `bash testing/e2e-{slug}.sh`
 4. Panggil `nuwis-validator` dengan MIGRATION_ANALYSIS sebagai referensi (jika migrasi)

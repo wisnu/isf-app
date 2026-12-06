@@ -27,8 +27,8 @@ Build fitur baru (bukan migrasi legacy): $ARGUMENTS
    - Gunakan .claude/skills/nuwis-skill-bff-proxy.md
 
 4. @nuwis-seed-gen:
-   - Menu + role_menu seed
-   - Verifikasi 3-way consistency
+   - Menu + `role_menu_permission` seed
+   - Verifikasi 3-way consistency (`menu-keys.ts` + `modules/*/routes.ts` + seed)
    - Gunakan .claude/skills/nuwis-skill-seed-sql.md
 
 5. @nuwis-ui-builder:

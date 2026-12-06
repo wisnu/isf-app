@@ -137,9 +137,10 @@ Default rows per page: **25**.
 ```
 
 ```typescript
-import { dmy } from '@/shared/utils/date'
+import { dmy, dmyShort } from '@/shared/utils/date'
 import DateField from '@/shared/components/DateField.vue'
 ```
+> Gunakan `dmyShort()` untuk format tanggal ringkas di header (`DD Mmm YYYY`, bulan Indonesia); untuk tabel/display standar selalu gunakan `dmy()` (`DD-MM-YYYY`).
 
 ---
 
@@ -217,10 +218,9 @@ Gunakan `usePermission()` composable untuk menyembunyikan tombol sesuai aksi yan
 
 ```typescript
 import { usePermission } from '@/shared/composables/usePermission'
-import { MENU_KEYS } from '@/shared/constants/menu-keys'
 
 // Di <script setup>:
-const { canView, canAdd, canEdit, canDelete, canDetail } = usePermission(MENU_KEYS.FINANCE_FUND_COLLECTION)
+const { canView, canAdd, canEdit, canDelete, canDetail } = usePermission('finance.transactions.fund_collection')
 ```
 
 ```vue
@@ -263,13 +263,17 @@ Cek `shared/components/` sebelum buat komponen baru:
 | Komponen | Import | Gunakan untuk |
 |---|---|---|
 | `Button` | `@/shared/components/Button.vue` | Semua tombol |
-| `Input` | `@/shared/components/Input.vue` | Text input |
+| `Input` | `@/shared/components/Input.vue` | Text input (`v-model` menerima `string \| number \| null`, mendukung `.number`/`.trim`) |
+| `Select` | `@/shared/components/Select.vue` | Dropdown pendek (≤ ±15 opsi: status, bulan, valuta; `v-model` boleh number/null) |
+| `AmountInput` | `@/shared/components/AmountInput.vue` | Input nominal uang (`v-model: number \| null`, pemisah ribuan otomatis) |
 | `Card` | `@/shared/components/Card.vue` | Container card |
 | `Alert` | `@/shared/components/Alert.vue` | Error/warning messages |
 | `DateField` | `@/shared/components/DateField.vue` | Semua date input |
-| `SearchSelect` | `@/shared/components/SearchSelect.vue` | Dropdown dengan search (combobox) |
-| `Modal` | `@/shared/components/Modal.vue` | Dialog/modal |
+| `SearchSelect` | `@/shared/components/SearchSelect.vue` | Dropdown panjang dengan search (combobox) |
+| `Modal` | `@/shared/components/Modal.vue` | Dialog/modal — dua pola: `<Modal v-if="show" @close="…">` + `#header`, atau `<Modal v-model:open="show" title="…" size="sm\|md\|lg\|xl\|2xl\|3xl">` (`#footer` opsional, auto scroll `max-h-[90vh]`) |
 | `TablePagination` | `@/shared/components/TablePagination.vue` | Pagination display wrapper |
+
+> Semua kontrol form (`Input`, `Select`, `SearchSelect`, `DateField`, `AmountInput`) memiliki tinggi seragam **`h-9`** agar sejajar dalam satu baris.
 
 ---
 
@@ -499,11 +503,11 @@ Pola `SearchSelect`: `*SelectedValue = shallowRef('')` + `*Options = computed(()
 ### 12.5 Ikon aksi baris (edit/hapus) di tabel detail
 
 ```vue
-<button class="rounded p-1.5 text-indigo-500 hover:bg-indigo-50 dark:hover:bg-indigo-500/15 hover:text-indigo-700 dark:hover:text-indigo-300" title="Edit" @click="...">
-  <Pencil class="h-4 w-4" />
+<button aria-label="Edit" class="rounded p-1.5 text-indigo-500 hover:bg-indigo-50 dark:hover:bg-indigo-500/15 hover:text-indigo-700 dark:hover:text-indigo-300" title="Edit" @click="...">
+  <Pencil class="h-4 w-4" aria-hidden="true" />
 </button>
-<button class="rounded p-1.5 text-red-500 hover:bg-red-50 dark:hover:bg-red-500/15 hover:text-red-700 dark:hover:text-red-300" title="Hapus" @click="...">
-  <Trash2 class="h-4 w-4" />
+<button aria-label="Hapus" class="rounded p-1.5 text-red-500 hover:bg-red-50 dark:hover:bg-red-500/15 hover:text-red-700 dark:hover:text-red-300" title="Hapus" @click="...">
+  <Trash2 class="h-4 w-4" aria-hidden="true" />
 </button>
 ```
 
@@ -534,21 +538,21 @@ Pola `SearchSelect`: `*SelectedValue = shallowRef('')` + `*Options = computed(()
 Setiap halaman baru wajib lewat 3 langkah yang **harus sinkron** (3-way consistency):
 
 1. **`shared/constants/menu-keys.ts`** — daftarkan key di `MENU_KEYS` (bahasa Inggris, mis. `finance.cash`).
-2. **`modules/{domain}/routes.ts`** — tambah route bernama (named route, kebab, prefix domain Inggris). Route **tidak** masuk `router/index.ts` langsung — masuk ke file routes modul yang sudah di-spread di `app/router/index.ts`:
+2. **`modules/{domain}/routes.ts`** — tambah route bernama (named route, kebab, prefix domain Inggris). Route **tidak** masuk `app/router/index.ts` langsung — masuk ke file routes modul yang sudah di-spread di `app/router/index.ts`. `src/types/router.d.ts` mengaugmentasi `RouteMeta.menu_key?: MenuKey`, sehingga literal string divalidasi langsung oleh `vue-tsc --noEmit` (**JANGAN** tulis `as MenuKey`):
    ```ts
    // modules/finance/routes.ts
    {
      path: '/finance/master/cash/create',
      name: 'finance-cash-create',
      component: () => import('./views/master/cash/CashCreateView.vue'),
-     meta: { title: 'Tambah Kas', menu_key: 'finance.cash' as MenuKey, domain: 'finance' },
+     meta: { title: 'Tambah Kas', menu_key: 'finance.cash', domain: 'finance' },
    },
    ```
-3. **seed SQL** (`infra/db/migrations/isf_auth/seed-menu-*.sql`) — `menu` + `role_menu` (ditangani `nuwis-seed-gen`).
+3. **seed SQL** (`infra/db/migrations/seed/{slug}-seed.sql`) — `isf_auth.menu` + `isf_auth.role_menu_permission` (ditangani `nuwis-seed-gen`).
 
 ### `meta` wajib
 - `title` — **string ini yang muncul di breadcrumb** app header. Wajib diisi & deskriptif.
-- `menu_key` — `as MenuKey`; dipakai guard `beforeEach` untuk RBAC (Rule 8).
+- `menu_key` — `MenuKey` literal (dicek langsung oleh `vue-tsc` via `src/types/router.d.ts`, tanpa `as MenuKey`); dipakai guard `beforeEach` untuk RBAC (Rule 8).
 - `public: true` / `requiresNoTenant: true` hanya untuk login/no-tenant.
 
 ### Breadcrumb — JANGAN render judul halaman sendiri
@@ -619,18 +623,18 @@ async function tampilkan() {
 ## Rule 8: Role-Based UI
 
 ```vue
-<script setup>
+<script setup lang="ts">
 import { useAuthStore } from '@/app/stores/auth.store'
-import { MENU_KEYS } from '@/shared/constants/menu-keys'
+import { usePermission } from '@/shared/composables/usePermission'
 
 const auth = useAuthStore()
+const { canAdd } = usePermission('finance.transactions.fund_collection')
 </script>
 
 <template>
-  <!-- BENAR — v-if dari auth store: -->
-  <Button v-if="auth.menus.includes(MENU_KEYS.keuangan.transaksi.tambah)">
-    Tambah
-  </Button>
+  <!-- BENAR — v-if via usePermission() atau auth.hasMenu(): -->
+  <Button v-if="canAdd">Tambah</Button>
+  <Button v-if="auth.hasMenu('finance.monitoring.authorization')">Otorisasi</Button>
 
   <!-- SALAH — CSS hide: -->
   <Button :style="{ display: canAdd ? 'block' : 'none' }">  <!-- JANGAN -->
@@ -638,6 +642,39 @@ const auth = useAuthStore()
   <!-- SALAH — computed dari role: -->
   <Button v-if="auth.roles.includes('ADMIN')">  <!-- Gunakan menus[], bukan roles[] -->
 </template>
+```
+
+---
+
+## Rule 14: Theme Tokens, Dark Mode, Typography & Accessibility (WAJIB)
+
+Sumber: `src/styles.css`. Dark mode **didukung penuh** — token otomatis berganti nilai di `.dark`, jadi gunakan token semantik dan **jangan** menulis pasangan `dark:` untuk warna netral.
+
+| Kebutuhan | Kelas | ≈ lama |
+|---|---|---|
+| Teks utama | `text-foreground` | zinc/slate-700…900 |
+| Teks sekunder | `text-secondary` | zinc/slate-600 |
+| Label, keterangan, count bar | `text-muted` | zinc/slate-500 |
+| Placeholder, ikon redup, empty state | `text-subtle` | zinc/slate-300…400 |
+| Latar halaman | `bg-background` | — |
+| Kartu, tabel, toolbar, input | `bg-surface` | `bg-white` |
+| Header tabel, hover baris, disabled | `bg-surface-muted` | zinc/slate-50…100 |
+| Garis default (`border` tanpa warna) | `border-border` | zinc/slate-100…200 |
+| Border input / kontrol | `border-border-strong` | zinc/slate-300…400 |
+
+- ❌ **Jangan** pakai `zinc-*` / `slate-*` / `gray-*` / `neutral-*` / `stone-*` / `bg-white` untuk warna netral.
+  Pengecualian: elemen yang **selalu gelap** (pita judul form `bg-slate-800`, domain rail) — beri class `dark` pada kontainernya.
+- **Tint warna** (badge, alert, item aktif) wajib berpasangan dengan `dark:` (`bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300`).
+- **Chart**: jangan hardcode hex — gunakan `useChartTheme()` (`@/shared/composables/useChartTheme`), palet `--color-chart-1..8` di `:root`.
+- **Tipografi**: font **Inter** (self-host). Skala teks data: sel tabel `text-xs` (12px), header tabel/badge/caption `text-2xs` (11px). ❌ **Jangan** pakai `text-[Npx]` arbitrer.
+- **Inline `style="..."` dilarang** — gunakan kelas Tailwind (mis. `<Column class="min-w-[9rem] text-right">`).
+- **Aksesibilitas**: tombol ikon-saja wajib punya `aria-label` dan `<Icon aria-hidden="true" />`; modal pakai `role="dialog"` + `aria-labelledby`; baris tabel klik-able mendukung `tabindex="0"` + `@keydown.enter`.
+- **Alias shadcn** (`text-muted-foreground`, `bg-muted`, `ring-ring`, `border-input`) ada untuk kompatibilitas kode lama; kode baru memakai token kanonik di tabel atas.
+
+Cek otomatis dari `apps_{portal}/web-vue` (harus lulus 0 temuan dan tanpa error TS):
+```bash
+node scripts/codemod-visual-tokens.mjs --check
+npx vue-tsc --noEmit
 ```
 
 ---

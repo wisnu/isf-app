@@ -431,6 +431,22 @@ Test: `TestClient` tanpa token berjalan karena env test tidak mengisi `INTERNAL_
 
 ---
 
+## Otorisasi (Maker-Checker) — Pola Portal & Entity Gate
+
+Rujukan keputusan: `docs/adr/0001-otorisasi-wakaf-port-generik.md` (wakaf) & `docs/adr/0002-otorisasi-fund-master-data.md` (zakat FUND).
+
+### Portal Wakaf — Core Generik + Registry (`ADR-0001`)
+- `finance/monitoring/authorization/` dipisah menjadi **core generik** (`schema.py`, `repo.py`, `service.py`, `router.py`, tanpa import modul entity apa pun) + **`registry.py`** (`register_defaults()` mendaftarkan `_DISPATCHERS`, `_VALIDATORS`, `_SUBMIT_GUARDS`, `ENTITY_AMOUNT_EXTRACTOR`, `ENTITY_TRANSACTION_CODE`).
+- `save_and_submit` **fail-closed (400)** untuk `entity_type` tanpa dispatcher terdaftar; endpoint tulis langsung untuk entitas terotorisasi (seperti `budget_owner`) dihapus.
+
+### Entity Master FUND / Zakat — Dispatcher, Hold Guard & Approver Gate (`ADR-0002`)
+1. **Dispatcher** (`modules/fundraising/<domain>/authorization.py`): validasi ulang payload di dalam dispatcher (jangan percaya payload client), ambil `branch_code` dari submission, isi kolom pelaku (`input_user`) dari `user_id` (= maker `submitted_by`, **bukan** approver), tegakkan cabang pada `update`, dan jangan menimpa kolom yang ditoggle langsung (mis. status aktif/nonaktif).
+2. **Submit guard & Hold** (`_HOLD_GUARD_PROVIDERS` di `finance/monitoring/authorization/service.py` — otomatis masuk `HOLD_GUARDED_ENTITIES` sehingga tidak pernah bypass limit): validasi sinkron (422) + `SELECT ... FOR UPDATE` baris target + **409** bila sudah ada submission `PENDING`/`PROCESSING` untuk ID target tersebut. **Kanonikkan ID** (mis. `int(raw_id)`) agar input non-kanonik seperti `"05"` tidak lolos dari hold `"5"`.
+3. **Per-entity approver gate**: BFF meneruskan `allow_entity_type` / `deny_entity_type` ke api-python; penegakan wajib di dalam transaksi `FOR UPDATE` (approve, reject, bulk) dan di query list/detail agar PII entity ber-gate (mis. `donor_individual`, `donor_corporate`) tersembunyi dari role lain.
+4. **Snapshot `before`**: jangan percaya snapshot `before` dari payload client — drawer UI membandingkan payload dengan data saat ini dari server.
+
+---
+
 ## Pendaftaran Router
 
 ```python
@@ -460,6 +476,7 @@ async def get_report_{name}(db, begin: date, end: date) -> list[dict]:
     return [dict(r) for r in rows]
 
 # export.py — openpyxl xlsx export (dipanggil router via asyncio.to_thread, lihat Keamanan)
+# Gunakan helper safe_cell() pada setiap nilai teks data untuk mencegah Excel formula injection (= + - @ \t \r) (B16)
 import openpyxl, io
 
 def export_xlsx(rows: list[dict], filename: str) -> bytes:
@@ -469,7 +486,7 @@ def export_xlsx(rows: list[dict], filename: str) -> bytes:
     if rows:
         ws.append(list(rows[0].keys()))  # header dari keys
         for row in rows:
-            ws.append(list(row.values()))
+            ws.append([safe_cell(v) if isinstance(v, str) else v for v in row.values()])
     buf = io.BytesIO()
     wb.save(buf)
     return buf.getvalue()

@@ -45,6 +45,9 @@ kredensial & session, pemisahan cabang (branch RBAC), maker-checker (otorisasi).
 
 ## Checklist Spesifik isf-app (cek ini DULU)
 
+> Audit penuh (`--full`): pecah per layer/portal (BFF zakat, api-python zakat, web-vue+report-api+infra, wakaf)
+> dan bandingkan zakat ↔ wakaf — perbaikan sering hanya diterapkan di satu portal.
+
 ### A. BFF — otorisasi & cabang (paling sering bocor)
 | # | Cek | Temuan bila dilanggar |
 |---|---|---|
@@ -58,6 +61,8 @@ kredensial & session, pemisahan cabang (branch RBAC), maker-checker (otorisasi).
 | A8 | Upload hanya via `read_upload(file, allowed_ext=...)` | MEDIUM/HIGH `unsafe_upload` |
 | A9 | Path proxy ke api-python tidak menyisipkan input mentah yang bisa `../` keluar dari prefix modul | MEDIUM `path_traversal` |
 | A10 | Pengecualian CSRF (`app/shared/csrf.py`) atau CORS `allow_origins` tidak dilonggarkan (`*` + credentials) | HIGH `csrf` |
+| A11 | Scope cabang juga di route **laporan, list, dashboard, export** — bukan hanya by-id. Identifier yang menunjuk data cabang (`account`/no. rekening, `batch_id`, `mustahiq_id`) divalidasi milik cabang hasil `resolve_branch`, tidak diteruskan mentah. Lookup yang mengembalikan identifier (daftar rekening dll.) ikut di-scope | HIGH `branch_bypass` (audit 2026-12-04: `/cash-mutation`, laporan penyaluran, list batch) |
+| A12 | Path param string ke URL internal di-`quote(x, safe="")` | LOW `path_traversal` |
 
 ### B. api-python / report-api — query & logika
 | # | Cek | Temuan |
@@ -73,6 +78,12 @@ kredensial & session, pemisahan cabang (branch RBAC), maker-checker (otorisasi).
 | B9 | Limit otorisasi (`ENTITY_TRANSACTION_CODE`) tidak bisa dilewati dengan memecah/mengubah `entity_type` dari payload | HIGH `maker_checker_bypass` |
 | B10 | `subprocess`, `eval`, `pickle`, `yaml.load` (non-safe), openpyxl formula dari input user (CSV/Excel injection `=...` pada export) | HIGH `rce` / MEDIUM `formula_injection` |
 | B11 | Middleware `internal_auth` tidak dikecualikan untuk path baru selain `/health`/`/ready` | HIGH `authn_bypass` |
+| B12 | Nominal untuk **cek limit otorisasi** dihitung dari field yang **benar-benar diposting** dispatcher (mis. Σ produk per baris), bukan dari `amount`/`total`/`is_valid` kiriman client; server memvalidasi konsistensi (`abs(amount − Σ) < 0.005`), menolak negatif/NaN/inf | HIGH `maker_checker_bypass` (audit 2026-12-04: ZIS Multi Bank) |
+| B13 | Larangan maker = checker berlaku di **semua** jalur approve (otorisasi, batch upload, jalur khusus), dicek di api-python sebelum klaim status; `inputer` hasil posting tetap pembuat, bukan approver | HIGH `maker_checker_bypass` |
+| B14 | Hapus/batal transaksi: filter diskriminator modul (`transactioncode`), tolak `authstatus='A'`/`isposted='T'` (arahkan ke jalur reversal yang membalik jurnal & saldo), `SELECT ... FOR UPDATE` di dalam transaksi | HIGH `maker_checker_bypass` / integritas buku besar |
+| B15 | Tulis multi-statement (header + item + hierarchy + saldo) dalam satu `conn.transaction()`; cek-lalu-ubah status memakai `UPDATE ... WHERE status IN (...) RETURNING` / `FOR UPDATE` (cegah double-click) | MEDIUM `race_condition` |
+| B16 | Export xlsx: semua nilai teks data ditulis lewat helper `safe_cell()` (prefix `'` untuk awalan `= + - @ \t \r`) | MEDIUM `formula_injection` |
+| B17 | Gate approver per-entity (`_ENTITY_APPROVER_MENU` → `allow_entity_type`/`deny_entity_type`) ditegakkan di dalam transaksi `FOR UPDATE` (approve/reject/bulk) dan di list/detail (sembunyikan PII); hold guard mengkanonikkan target ID (mis. `"05"` → `5`) agar ID non-kanonik tak lolos 409; `save_and_submit` fail-closed (400) untuk `entity_type` tanpa dispatcher (wakaf D1); jangan percaya snapshot `before` dari client (ADR-0001/0002) | HIGH `maker_checker_bypass` / `idor` |
 
 ### C. Auth / session (bff-api `services/auth.py`, `isf_auth`)
 | # | Cek | Temuan |
@@ -82,6 +93,10 @@ kredensial & session, pemisahan cabang (branch RBAC), maker-checker (otorisasi).
 | C3 | Endpoint admin user/role (`appadmin`) mencegah user menaikkan role/menu dirinya sendiri | HIGH `privilege_escalation` |
 | C4 | Query lintas tenant memfilter `active_tenant_id` | HIGH `tenant_isolation` |
 | C5 | Perbandingan token/secret memakai `hmac.compare_digest` | MEDIUM |
+| C6 | **Semua** jalur login (password, Google SSO, jalur baru) menolak user tanpa tenant/membership **sebelum** `establish_session`; tidak ada cookie sah untuk user yang diblokir | MEDIUM `authz_bypass` (audit 2026-12-04) |
+| C7 | Admin user/role: tolak ubah roles/branches/`branch_access`/status/password untuk **diri sendiri**; role admin hanya diberikan/dicabut oleh pemegang role itu; role-menu tidak boleh mengubah role milik actor; semua mutasi user diaudit (metadata saja) | MEDIUM/HIGH `privilege_escalation` |
+| C8 | Logout membatalkan session di server (naikkan `session_version`), bukan hanya `session.clear()` | LOW |
+| C9 | Google SSO mewajibkan `email_verified`; parameter `error` callback di-allowlist + `quote()` + dibatasi panjangnya sebelum masuk audit/redirect | LOW |
 
 ### D. Frontend (web-vue)
 | # | Cek | Temuan |
@@ -102,6 +117,8 @@ kredensial & session, pemisahan cabang (branch RBAC), maker-checker (otorisasi).
 | E2 | `infra/.env` masuk git | HIGH |
 | E3 | Script `testing/*.sh` / log mencetak DSN atau password | MEDIUM |
 | E4 | Workflow `.github/workflows/*` memakai `pull_request_target` + checkout head PR, atau interpolasi `${{ github.event.* }}` ke `run:` | HIGH (hanya bila jalur serangan konkret) |
+| E5 | Stack yang **bisa diakses publik** (overlay easypanel/Traefik, termasuk dev) wajib `APP_ENV=production` + `SESSION_SECRET`/`INTERNAL_API_TOKEN` via `${VAR:?}` (tanpa fallback default). Fallback `dev-secret-*-change-me` hanya untuk stack lokal | HIGH `hardcoded_secret` / `session_forgery` (audit 2026-12-04: H1) |
+| E6 | Seed akun dev ber-password lemah hanya dengan flag eksplisit, tidak otomatis karena `APP_ENV != production` | LOW |
 
 ### F. Logging & data sensitif
 Data yang dianggap **sensitif** di isf-app:

@@ -1,7 +1,7 @@
 # isf-app ZISWAF — Agent Instructions for Codex CLI
 #
 # Template manual — edit sesuai kebutuhan, atau auto-generate dengan:
-#   bash docs/nuwis-agents/install-codex.sh
+#   bash docs/nuwis-agents/codex/install.sh
 #
 # Format @file/path: Codex akan membaca file tersebut secara langsung.
 # Gunakan --refs-only jika ingin AGENTS.md tetap kecil.
@@ -13,13 +13,12 @@
 
 2 portals × 2 databases:
 
-| Portal | Business DB    | Auth DB           | Web  | BFF  |
-|--------|---------------|-------------------|------|------|
-| Zakat  | `mziss_laz`   | `isf_auth_zakat`  | 5173 | 7000 |
-| Wakaf  | `mziss_wakaf` | `isf_auth_wakaf`  | 5174 | 7001 |
+| Portal | Business DB (dev / prod) | Auth DB (dev / prod) | Web  | BFF  |
+|--------|-----------------------------|------------------------|------|------|
+| Zakat  | `mziss_laz_dev` / `mziss_laz` | `isf_auth_zakat_dev` / `isf_auth_zakat` | 5173 | 7000 |
+| Wakaf  | `mziss_wakaf`               | `isf_auth_wakaf`       | 5174 | 7001 |
 
-DB credentials: `transaction:CHANGE_ME`
-Frontend ONLY calls bff-api (`VITE_API_BASE_URL`). Never call api-python/report-api directly from browser.
+DB credentials & DSN live in `infra/.env` (gitignored). Frontend ONLY calls bff-api (`VITE_API_BASE_URL`). Never call api-python/report-api directly from browser.
 
 ---
 
@@ -27,14 +26,15 @@ Frontend ONLY calls bff-api (`VITE_API_BASE_URL`). Never call api-python/report-
 
 1. **Pagination on top** — `<Paginator>` standalone above `<DataTable>`, default 25 rows, never `:paginator="true"`
 2. **TypeScript + `<script setup lang="ts">`** — no Options API, no `.js` in `src/`
-3. **API via `lib/api/client.ts` only** — `GET()/POST()/blob()`; never raw `fetch()`/axios
-4. **Dates** — `DateField.vue` for input (v-model = ISO), `dmy()` from `lib/date.ts` for display
+3. **API via `shared/api/client.ts` only** — `GET()/POST()/blob()`; never raw `fetch()`/axios
+4. **Dates** — `DateField.vue` for input (v-model = ISO), `dmy()` / `dmyShort()` from `shared/utils/date.ts` for display
 5. **Report pages** — NO data on mount; only fetch when user clicks "Tampilkan"
-6. **Menu keys** — all in `lib/menu/registry.ts`; every route needs `meta.menu_key`
+6. **Menu keys** — all in `shared/constants/menu-keys.ts`; every route in `modules/{domain}/routes.ts` needs `meta.menu_key` (typed via `types/router.d.ts`, no `as MenuKey`)
 7. **Async feedback** — `loading=true` → success toast → error toast → `finally` reset loading
-8. **Role UI via `v-if`** — check `auth.menus[]`; never CSS `display:none`
-9. **Existing components first** — check `components/ui/` before creating new
-10. **Portal isolation** — never cross-apply zakat seed/migration to wakaf
+8. **Role UI via `v-if`** — `usePermission()` / `auth.hasMenu()`; never CSS `display:none`
+9. **Existing components first** — check `shared/components/` before creating new
+10. **Portal isolation** — never cross-apply zakat seed/migration to wakaf (dev experiments → `mziss_laz_dev` / `isf_auth_zakat_dev`)
+11. **Theme tokens & dark mode** — use `bg-surface`, `text-muted`, `border-border`, `text-2xs`, no raw `zinc/slate/bg-white`/`text-[Npx]`/inline `style=""`
 
 ---
 
@@ -48,57 +48,57 @@ Frontend ONLY calls bff-api (`VITE_API_BASE_URL`). Never call api-python/report-
 | State | Pinia 2.2 |
 | Routing | Vue Router 4.4 (named routes only) |
 | Icons | Lucide (NOT PrimeIcons) |
-| HTTP | `lib/api/client.ts` custom fetch wrapper |
+| HTTP | `shared/api/client.ts` custom fetch wrapper |
 
 ---
 
 ## Workflow: Fitur Baru (7 Layers, Sequential)
 
-@docs/nuwis-agents/agents/nuwis-architect.md
+@docs/nuwis-agents/claude/agents/nuwis-architect.md
 
 Builder instructions:
-- @docs/nuwis-agents/agents/nuwis-python-builder.md
-- @docs/nuwis-agents/agents/nuwis-bff-builder.md
-- @docs/nuwis-agents/agents/nuwis-db-migrator.md
-- @docs/nuwis-agents/agents/nuwis-seed-gen.md
-- @docs/nuwis-agents/agents/nuwis-ui-builder.md
-- @docs/nuwis-agents/agents/nuwis-test-gen.md
+- @docs/nuwis-agents/claude/agents/nuwis-python-builder.md
+- @docs/nuwis-agents/claude/agents/nuwis-bff-builder.md
+- @docs/nuwis-agents/claude/agents/nuwis-db-migrator.md
+- @docs/nuwis-agents/claude/agents/nuwis-seed-gen.md
+- @docs/nuwis-agents/claude/agents/nuwis-ui-builder.md
+- @docs/nuwis-agents/claude/agents/nuwis-test-gen.md
 
 ---
 
 ## Workflow: Migrasi Legacy
 
-@docs/nuwis-agents/agents/nuwis-legacy-reader.md
-@docs/nuwis-agents/agents/nuwis-schema-analyst.md
-@docs/nuwis-agents/agents/nuwis-validator.md
+@docs/nuwis-agents/claude/agents/nuwis-legacy-reader.md
+@docs/nuwis-agents/claude/agents/nuwis-schema-analyst.md
+@docs/nuwis-agents/claude/agents/nuwis-validator.md
 
 ---
 
 ## Domain Conventions
 
 Vue ISF conventions:
-@docs/nuwis-agents/skills/nuwis-skill-vue-isf.md
+@docs/nuwis-agents/claude/skills/nuwis-skill-vue-isf.md
 
 FastAPI ISF conventions:
-@docs/nuwis-agents/skills/nuwis-skill-fastapi-isf.md
+@docs/nuwis-agents/claude/skills/nuwis-skill-fastapi-isf.md
 
 BFF proxy conventions:
-@docs/nuwis-agents/skills/nuwis-skill-bff-proxy.md
+@docs/nuwis-agents/claude/skills/nuwis-skill-bff-proxy.md
 
 DB migration conventions:
-@docs/nuwis-agents/skills/nuwis-skill-pg-migration.md
+@docs/nuwis-agents/claude/skills/nuwis-skill-pg-migration.md
 
 Seed SQL conventions:
-@docs/nuwis-agents/skills/nuwis-skill-seed-sql.md
+@docs/nuwis-agents/claude/skills/nuwis-skill-seed-sql.md
 
 E2E test conventions:
-@docs/nuwis-agents/skills/nuwis-skill-e2e-script.md
+@docs/nuwis-agents/claude/skills/nuwis-skill-e2e-script.md
 
 Parity check (legacy vs new):
-@docs/nuwis-agents/skills/nuwis-skill-parity-check.md
+@docs/nuwis-agents/claude/skills/nuwis-skill-parity-check.md
 
 Security review (setelah implementasi, sebelum commit/PR):
-@docs/nuwis-agents/skills/nuwis-skill-security-review.md
+@docs/nuwis-agents/claude/skills/nuwis-skill-security-review.md
 
 ---
 

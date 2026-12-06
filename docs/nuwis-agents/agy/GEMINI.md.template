@@ -8,27 +8,28 @@
 **App**: isf-app — ZISWAF Platform (Zakat + Wakaf)
 **Services**: web-vue (Vue 3), bff-api (BFF), api-python (business logic), report-api (laporan)
 
-| Portal | Business DB    | Auth DB           | Web  | BFF  |
-|--------|---------------|-------------------|------|------|
-| Zakat  | `mziss_laz`   | `isf_auth_zakat`  | 5173 | 7000 |
-| Wakaf  | `mziss_wakaf` | `isf_auth_wakaf`  | 5174 | 7001 |
+| Portal | Business DB (dev / prod) | Auth DB (dev / prod) | Web  | BFF  |
+|--------|-----------------------------|------------------------|------|------|
+| Zakat  | `mziss_laz_dev` / `mziss_laz` | `isf_auth_zakat_dev` / `isf_auth_zakat` | 5173 | 7000 |
+| Wakaf  | `mziss_wakaf`               | `isf_auth_wakaf`       | 5174 | 7001 |
 
-DB credentials: `transaction:CHANGE_ME`
+Kredensial & DSN DB ada di `infra/.env` (gitignored, baca runtime tanpa echo/log — detail di `.agents/rules/dev-environment.md`).
 Frontend ONLY calls bff-api (`VITE_API_BASE_URL`). Never call api-python/report-api directly.
 
 ## Non-Negotiable Rules
 
-1. **Pagination on top** — `<Paginator>` standalone above `<DataTable>`, default 25 rows
+1. **Pagination on top** — `<TablePagination>` / `<Paginator>` standalone above table, default 25 rows
 2. **TypeScript + `<script setup lang="ts">`** — no Options API, no `.js` in `src/`
-3. **API via `lib/api/client.ts` only** — `GET()/POST()/blob()`; never raw `fetch()`/axios
-4. **Dates** — `DateField.vue` for input (v-model = ISO), `dmy()` from `lib/date.ts` for display
+3. **API via `shared/api/client.ts` only** — `GET()/POST()/blob()`; never raw `fetch()`/axios
+4. **Dates** — `DateField.vue` for input (v-model = ISO), `dmy()` / `dmyShort()` from `shared/utils/date.ts` for display
 5. **Report pages** — NO data on mount; fetch only when user clicks "Tampilkan"
-6. **Menu keys** — all in `lib/menu/registry.ts`; every route needs `meta.menu_key`
+6. **Menu keys** — all in `shared/constants/menu-keys.ts`; every route in `modules/{domain}/routes.ts` needs `meta.menu_key` (typed by `types/router.d.ts`, no `as MenuKey`)
 7. **Async feedback** — `loading=true` → success toast → error toast → `finally` reset loading
-8. **Role UI via `v-if`** — check `auth.menus[]`; never CSS `display:none`
-9. **Existing components first** — check `components/ui/` before creating new
-10. **Portal isolation** — never cross-apply zakat seed/migration to wakaf
+8. **Role UI via `v-if`** — `usePermission()` / `auth.hasMenu()`; never CSS `display:none`
+9. **Existing components first** — check `shared/components/` (`Button`, `Input`, `Select`, `AmountInput`, `DateField`, `SearchSelect`, `Modal`, `TablePagination`) before creating new
+10. **Portal isolation** — never cross-apply zakat seed/migration to wakaf (dev experiments → `mziss_laz_dev` / `isf_auth_zakat_dev`)
 11. **Naming English** — folder, route, API path, JSON field, menu_key in English; Bahasa Indonesia hanya untuk teks UI
+12. **Theme tokens & dark mode** — pakai `bg-surface`, `text-foreground`/`text-muted`, `border-border`, `text-2xs` (11px), no raw `zinc/slate/bg-white`/`text-[Npx]`/inline `style=""`; verifikasi `node scripts/codemod-visual-tokens.mjs --check`
 
 ## nuwis-* di AGY
 
@@ -43,7 +44,7 @@ file-based agent / slash command kustom).
 | `nuwis-skill-fastapi-isf` | api-python / report-api module |
 | `nuwis-skill-bff-proxy` | BFF routes |
 | `nuwis-skill-pg-migration` | DB migration / DWH view |
-| `nuwis-skill-seed-sql` | Seed menu + role_menu |
+| `nuwis-skill-seed-sql` | Seed menu + role_menu_permission |
 | `nuwis-skill-e2e-script` | `testing/e2e-*.sh` |
 | `nuwis-skill-parity-check` | Validasi legacy vs baru |
 | `nuwis-skill-security-review` | Security review diff / PR / fitur |
@@ -68,7 +69,7 @@ invoke_subagent(TypeName="self", Model=<model>, Role="<nuwis-role>",
 | `nuwis-db-migrator` | `flash` | Migration DDL / DWH view |
 | `nuwis-python-builder` | `flash` | Modul api-python |
 | `nuwis-bff-builder` | `flash` | Route BFF |
-| `nuwis-seed-gen` | `flash` | Seed menu + role_menu |
+| `nuwis-seed-gen` | `flash` | Seed menu + role_menu_permission |
 | `nuwis-ui-builder` | `flash` | Halaman Vue |
 | `nuwis-test-gen` | `flash` | E2E script |
 | `nuwis-doc-gen` | `flash` | specs/plan/dokumentasi |

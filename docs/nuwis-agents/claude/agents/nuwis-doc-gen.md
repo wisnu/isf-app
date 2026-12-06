@@ -122,6 +122,14 @@ sequenceDiagram
 |---|---|---|
 | `{domain}.{sub}.{action}` | `{Label}` | {ROLE1}, {ROLE2} |
 
+## Keamanan
+
+- **Menu key & aksi**: `{domain}.{sub}.{feature}` (`view`, `tambah`, `edit`, `hapus`, `detail`)
+- **Scope cabang**: `resolve_branch` / `branch_scope` untuk endpoint list, by-id, laporan, export
+- **Maker-checker**: pakai `save-and-submit` + extractor limit / hold guard (jika sensitif)
+- **Identitas pelaku**: selalu dari session BFF (`session_json` → `require_actor`)
+- **PII / Export**: kolom sensitif yang diperbolehkan keluar
+
 ## Catatan Implementasi
 
 - {catatan penting yang tidak obvious dari specs di atas}
@@ -155,17 +163,17 @@ psql -U transaction -d mziss_{portal} -f infra/db/migrations/V{NNN}__{slug}.sql
 
 ## Layer 2 — Python API (nuwis-python-builder, haiku)
 
-- [ ] `apps_{portal}/api-python/app/modules/{domain}/__init__.py`
-- [ ] `apps_{portal}/api-python/app/modules/{domain}/router.py`
-- [ ] `apps_{portal}/api-python/app/modules/{domain}/service.py`
-- [ ] `apps_{portal}/api-python/app/modules/{domain}/schema.py`
-- [ ] Daftarkan router di `apps_{portal}/api-python/app/main.py`
+- [ ] `apps_{portal}/api-python/app/modules/{domain}/{group}/{entity}/__init__.py`
+- [ ] `apps_{portal}/api-python/app/modules/{domain}/{group}/{entity}/router.py`
+- [ ] `apps_{portal}/api-python/app/modules/{domain}/{group}/{entity}/service.py`
+- [ ] `apps_{portal}/api-python/app/modules/{domain}/{group}/{entity}/schema.py`
+- [ ] Daftarkan router di `apps_{portal}/api-python/app/main.py` (`prefix="/api"`)
 
 ---
 
 ## Layer 3 — BFF (nuwis-bff-builder, haiku)
 
-- [ ] `apps_{portal}/bff-api/app/routers/{domain}.py`
+- [ ] `apps_{portal}/bff-api/app/modules/{domain}/{group}.py`
 - [ ] Daftarkan router di `apps_{portal}/bff-api/app/main.py`
 
 ---
@@ -174,26 +182,27 @@ psql -U transaction -d mziss_{portal} -f infra/db/migrations/V{NNN}__{slug}.sql
 
 - [ ] `infra/db/migrations/seed/{slug}-seed.sql`
 
-**Apply setelah selesai**:
+**Apply setelah selesai** (baca DSN dari `infra/.env`):
 ```bash
-psql -U transaction -d isf_auth_{portal} -f infra/db/migrations/seed/{slug}-seed.sql
+bash -c 'set -a && source infra/.env && set +a && psql "${ISF_AUTH_DATABASE_URL_ZAKAT/host.containers.internal/localhost}" -f infra/db/migrations/seed/{slug}-seed.sql'
 ```
 
 ---
 
 ## Layer 5 — UI (nuwis-ui-builder, haiku)
 
-- [ ] `apps_{portal}/web-vue/src/pages/{domain}/{Nama}Page.vue`
-- [ ] Entry di `apps_{portal}/web-vue/src/router/index.ts`
-- [ ] Entry di `apps_{portal}/web-vue/src/lib/menu/registry.ts`
-- [ ] Entry di `AppSidebar.vue` (jika menu level 1/2 baru)
+- [ ] `apps_{portal}/web-vue/src/modules/{domain}/views/{group}/{Name}View.vue`
+- [ ] Entry di `apps_{portal}/web-vue/src/modules/{domain}/routes.ts`
+- [ ] Entry di `apps_{portal}/web-vue/src/shared/constants/menu-keys.ts`
+- [ ] Entry di `apps_{portal}/web-vue/src/modules/{domain}/menu.ts` (jika menu baru)
 
 ---
 
-## Layer 6 — Test (nuwis-test-gen, haiku)
+## Layer 6 — Test & Security
 
 - [ ] `testing/e2e-{slug}.sh`
 - [ ] `apps_{portal}/api-python/tests/test_{module}.py` (jika logic kompleks)
+- [ ] Security review (`/nuwis-security {slug}`) lulus tanpa HIGH
 
 ---
 
@@ -242,7 +251,7 @@ bash testing/e2e-{slug}.sh
 - {Konsekuensi negatif yang diterima}
 ```
 
-Simpan ADR di `docs/todos/{YYYY-MM-DD}-{NNN}-{slug}/adr-{NNN}.md`.
+Simpan ADR kanonik di `docs/adr/{NNNN}-{slug}.md` (atau ADR khusus todo di `docs/todos/{YYYY-MM-DD}-{NNN}-{slug}/adr-{NNN}.md`).
 
 ---
 

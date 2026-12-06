@@ -77,6 +77,7 @@ kredensial & session, pemisahan cabang (branch RBAC), maker-checker (otorisasi).
 | B14 | Hapus/batal transaksi: filter diskriminator modul (`transactioncode`), tolak `authstatus='A'`/`isposted='T'` (arahkan ke jalur reversal yang membalik jurnal & saldo), `SELECT ... FOR UPDATE` di dalam transaksi | HIGH `maker_checker_bypass` / integritas buku besar |
 | B15 | Tulis multi-statement (header + item + hierarchy + saldo) dalam satu `conn.transaction()`; cek-lalu-ubah status memakai `UPDATE ... WHERE status IN (...) RETURNING` / `FOR UPDATE` (cegah double-click) | MEDIUM `race_condition` |
 | B16 | Export xlsx: semua nilai teks data ditulis lewat helper `safe_cell()` (prefix `'` untuk awalan `= + - @ \t \r`) | MEDIUM `formula_injection` |
+| B17 | Gate approver per-entity (`_ENTITY_APPROVER_MENU` → `allow_entity_type`/`deny_entity_type`) ditegakkan di dalam transaksi `FOR UPDATE` (approve/reject/bulk) dan di list/detail (sembunyikan PII); hold guard mengkanonikkan target ID (mis. `"05"` → `5`) agar ID non-kanonik tak lolos 409; `save_and_submit` fail-closed (400) untuk `entity_type` tanpa dispatcher (wakaf D1); jangan percaya snapshot `before` dari client (ADR-0001/0002) | HIGH `maker_checker_bypass` / `idor` |
 
 ### C. Auth / session (bff-api `services/auth.py`, `isf_auth`)
 | # | Cek | Temuan |

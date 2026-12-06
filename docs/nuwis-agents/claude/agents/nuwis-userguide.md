@@ -24,16 +24,16 @@ mkdocs.yml config, dan konvensi penulisan sebelum mulai menulis.
 Baca file-file berikut (yang tersedia, skip jika tidak ada):
 
 ### 1a. Vue page
-Path: `apps_{portal}/web-vue/src/pages/{domain}/{Nama}Page.vue`
+Path: `apps_{portal}/web-vue/src/modules/{domain}/views/{group}/{Name}View.vue`
 
 Ekstrak:
 - **Label tombol** — teks di `<Button>` tag (Tambah, Simpan, Export, Tampilkan, dll)
-- **Nama kolom tabel** — teks di `<Column header="...">` 
+- **Nama kolom tabel** — teks di `<Column header="...">` atau `<th>`
 - **Label form field** — teks di `<label>` atau atribut `placeholder`
 - **Alur form** — apa yang terjadi di `onMounted`, submit, dan conditional renders
 
 ### 1b. Router
-Path: `apps_{portal}/web-vue/src/router/index.ts`
+Path: `apps_{portal}/web-vue/src/modules/{domain}/routes.ts`
 
 Cari route yang cocok. Ekstrak:
 - `path` → URL halaman (untuk link di panduan)
@@ -42,7 +42,7 @@ Cari route yang cocok. Ekstrak:
 ### 1c. Seed SQL
 Path: `infra/db/migrations/seed/` (scan file yang berisi menu_key fitur)
 
-Ekstrak dari `isf_auth.role_menu`:
+Ekstrak dari `isf_auth.role_menu_permission`:
 - Role code yang punya akses ke `menu_key` fitur ini
 - Map ke nama peran (lihat tabel di bawah)
 
@@ -100,6 +100,9 @@ Contoh:
 | DIST | Distribusi |
 | SPVDIST | Supervisor Distribusi |
 | FUND | Penghimpunan |
+| PHP | Penghimpunan |
+| SPVPHP | Supervisor Penghimpunan |
+| SPVADM | Supervisor Administrasi |
 | MGR | Manager |
 | AUDIT | Auditor |
 | UPZ | Unit Pengumpul Zakat |
@@ -176,9 +179,9 @@ Output: daftar semua file yang dibuat.
 
 Jika diminta generate docs untuk semua fitur:
 
-1. Scan `apps_{portal}/web-vue/src/pages/` — daftar semua `.vue` files
-2. Untuk setiap file, ekstrak menu_key dari `router/index.ts`
-3. Skip: `LoginPage.vue`, layout files, komponen (bukan pages)
+1. Scan `apps_{portal}/web-vue/src/modules/` — daftar semua `*View.vue` files
+2. Untuk setiap file, ekstrak `menu_key` dari `modules/{domain}/routes.ts`
+3. Skip: `LoginView.vue`, `NoTenantView.vue`, layout files, komponen (`components/`)
 4. Generate satu halaman MkDocs per Vue page
 5. Update nav di `mkdocs.yml` dengan semua halaman baru
 

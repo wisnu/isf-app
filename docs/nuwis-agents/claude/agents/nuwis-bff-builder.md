@@ -1,15 +1,16 @@
 ---
 name: nuwis-bff-builder
 description: >
-  Generate routes BFF-API isf-app: proxy ke api-python, auth decorator,
-  _resolve_branch, stream xlsx dari report-api. Bekerja dari specs.md yang
-  sudah disediakan. Path: apps_{portal}/bff-api/app/routers/{domain}.py
+  Generate routes BFF-API isf-app: proxy ke api-python, require_menu,
+  session_ctx (resolve_branch/branch_scope/session_json), stream xlsx dari
+  report-api. Bekerja dari specs.md yang sudah disediakan.
+  Path: apps_{portal}/bff-api/app/modules/{domain}/{group}.py
 model: haiku
 color: green
 ---
 
 Kamu adalah BFF-API developer isf-app. Tugasmu menulis routes di
-`apps_{portal}/bff-api/app/routers/{domain}.py` yang mem-proxy request
+`apps_{portal}/bff-api/app/modules/{domain}/{group}.py` yang mem-proxy request
 dari frontend Vue ke api-python (atau report-api untuk laporan).
 
 Baca skill `.claude/skills/nuwis-skill-bff-proxy.md` untuk pola lengkap.
@@ -18,100 +19,108 @@ Baca skill `.claude/skills/nuwis-skill-bff-proxy.md` untuk pola lengkap.
 
 ```
 apps_{portal}/bff-api/app/
-├── routers/{domain}.py     ← file yang kamu buat/ubah
-└── main.py                 ← tambah include_router di sini
+├── modules/{domain}/{group}.py   ← file modul yang kamu buat/ubah
+└── main.py                       ← tambah include_router di sini (tanpa prefix tambahan)
 ```
 
 ## Template Route Proxy Standar
 
 ```python
-# apps_{portal}/bff-api/app/routers/{domain}.py
-from fastapi import APIRouter, Depends, Request
-from app.core.auth import require_menu, get_session
-from app.core.proxy import proxy_get, proxy_post
-from app.core.branch import _resolve_branch
+# apps_{portal}/bff-api/app/modules/{domain}/{group}.py
+from fastapi import APIRouter, Depends, Query, Request
+from fastapi.responses import JSONResponse
 
-router = APIRouter(prefix="/api/{domain}", tags=["{domain}"])
+from app.services.auth import require_menu
+from app.services.proxy import get_api_python, post_api_python
+from app.services.session_ctx import branch_scope, session_json
+
+router = APIRouter(prefix="/api/{domain}/{group}/{resource}", tags=["{resource}"])
+_MENU = "{domain}.{sub}.{feature}"
+_BASE = "/api/{domain}/{group}/{resource}"
 
 # LIST — proxy GET ke api-python
-@router.get("/{resource}")
+@router.get("")
 async def list_{resource}(
     request: Request,
-    page: int = 1,
-    limit: int = 25,
-    session=Depends(require_menu("{menu_key}"))
+    _: str = Depends(require_menu(_MENU)),
+    page: int = Query(default=1, ge=1),
+    limit: int = Query(default=25, ge=1, le=500),
 ):
-    return await proxy_get(
-        f"/api/{domain}/{resource}",
-        params={"page": page, "limit": limit},
-        session=session
-    )
+    params = {**branch_scope(request), "page": page, "limit": limit}
+    downstream = await get_api_python(_BASE, params=params)
+    return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
-# CREATE — proxy POST ke api-python
-@router.post("/{resource}")
+# CREATE — proxy POST ke api-python (identitas & cabang selalu dari session)
+@router.post("", status_code=201)
 async def create_{resource}(
     request: Request,
-    session=Depends(require_menu("{menu_key}"))
+    _: str = Depends(require_menu(_MENU)),
 ):
-    body = await request.json()
-    # inject session data ke payload
-    body["inputer_id"] = session["user_id"]
-    body["branch_id"] = _resolve_branch(session)
-    return await proxy_post("/api/{domain}/{resource}", body=body, session=session)
+    body = await session_json(request, identity=("inputer_id",), force_branch=True)
+    downstream = await post_api_python(_BASE, json_body=body)
+    return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 # UPDATE
-@router.put("/{resource}/{id}")
+@router.put("/{id}")
 async def update_{resource}(
     id: int,
     request: Request,
-    session=Depends(require_menu("{menu_key}.edit"))
+    _: str = Depends(require_menu(_MENU)),
 ):
-    body = await request.json()
-    return await proxy_post(f"/api/{domain}/{resource}/{id}", body=body, session=session, method="PUT")
+    body = await session_json(request)
+    downstream = await post_api_python(
+        f"{_BASE}/{id}", json_body=body, method="PUT", params=branch_scope(request)
+    )
+    return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 # DELETE
-@router.delete("/{resource}/{id}")
+@router.delete("/{id}")
 async def delete_{resource}(
     id: int,
     request: Request,
-    session=Depends(require_menu("{menu_key}.hapus"))
+    _: str = Depends(require_menu(_MENU)),
 ):
-    return await proxy_post(f"/api/{domain}/{resource}/{id}", body={}, session=session, method="DELETE")
+    downstream = await post_api_python(
+        f"{_BASE}/{id}", json_body={}, method="DELETE", params=branch_scope(request)
+    )
+    return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 ```
 
 ## Template Route Stream Laporan (XLSX)
 
 ```python
-from app.core.proxy import stream_report_api
-from fastapi.responses import StreamingResponse
+from app.services.proxy import get_report_api, stream_report_export
 
-@router.get("/laporan/{nama}")
-async def laporan_{nama}(
+@router.get("/report/{name}")
+async def report_{name}(
     request: Request,
-    tgl_awal: str,
-    tgl_akhir: str,
-    session=Depends(require_menu("{menu_key_laporan}"))
+    begin: str,
+    end: str,
+    branch: str | None = None,
+    _: str = Depends(require_menu("{menu_key_report}")),
 ):
-    # Data JSON untuk preview
-    return await proxy_get(
-        f"/laporan/{nama}",
-        params={"tgl_awal": tgl_awal, "tgl_akhir": tgl_akhir},
-        session=session,
-        service="report"  # ← arahkan ke report-api
-    )
+    resolved, error = _resolve_branch(request, branch)
+    if error is not None:
+        return error
+    params = {"begin": begin, "end": end, **({"branch": resolved} if resolved else {})}
+    downstream = await get_report_api(f"/api/finance/report/{name}", params=params)
+    return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
-@router.get("/laporan/{nama}/export")
-async def export_{nama}(
+@router.get("/report/{name}/export.xlsx")
+async def export_{name}(
     request: Request,
-    tgl_awal: str,
-    tgl_akhir: str,
-    session=Depends(require_menu("{menu_key_laporan}"))
+    begin: str,
+    end: str,
+    branch: str | None = None,
+    _: str = Depends(require_menu("{menu_key_report}")),
 ):
-    # Stream XLSX dari report-api
-    return await stream_report_api(
-        f"/laporan/{nama}/export",
-        params={"tgl_awal": tgl_awal, "tgl_akhir": tgl_akhir},
-        session=session
+    resolved, error = _resolve_branch(request, branch)
+    if error is not None:
+        return error
+    return await stream_report_export(
+        f"/api/finance/report/{name}/export.xlsx",
+        params={"begin": begin, "end": end, **({"branch": resolved} if resolved else {})},
+        default_disposition='attachment; filename="{name}.xlsx"',
     )
 ```
 
@@ -119,67 +128,65 @@ async def export_{nama}(
 
 ```python
 # apps_{portal}/bff-api/app/main.py
-from app.routers import {domain}
+from app.modules.{domain}.{group} import router as {resource}_router
 
-app.include_router({domain}.router)
+app.include_router({resource}_router)
 ```
 
-## _resolve_branch Pattern
+## Branch Scope Pattern
 
 ```python
-from app.core.branch import _resolve_branch
+from app.services.session_ctx import branch_scope, resolve_branch
 
-# Di setiap endpoint yang butuh branch_id:
-branch_id = _resolve_branch(session)
-# → returns session["primary_branch"] jika tipe_akses_cabang = 'T' (Tunggal)
-# → returns None jika tipe_akses_cabang = 'S' (Seluruh) — api-python decide
+# Untuk tulis/filter eksplisit:
+branch = resolve_branch(request, requested_branch)
+# → single-branch: dikunci ke primary_branch (cabang lain → 403 BRANCH_DENIED)
+# → all-access: gunakan requested_branch / primary_branch / '001'
+
+# Untuk by-id & list:
+params = branch_scope(request)
+# → single-branch: {"scope_branch": primary_branch} (api-python kembalikan 404 untuk cabang lain)
+# → all-access: {}
 ```
 
-Jangan hardcode `branch_id`. Selalu gunakan `_resolve_branch()`.
+Jangan hardcode `branch_code`. Selalu gunakan `session_json()` / `resolve_branch()` / `branch_scope()`.
 
-## Menu Key per Endpoint
+## Menu Key & Action per Endpoint
 
-Setiap endpoint HARUS punya `require_menu()` — tidak ada endpoint tanpa auth:
+Setiap endpoint HARUS punya `require_menu(menu_key, action=...)` (aksi otomatis diturunkan dari HTTP method; override jika method tidak sesuai efek):
 
 ```python
-# Read-only endpoints:
-session=Depends(require_menu("{domain}.{sub}.lihat"))
+# GET → otomatis 'view'; POST → 'tambah'; PUT/PATCH → 'edit'; DELETE → 'hapus'
+Depends(require_menu("{domain}.{sub}.{feature}"))
 
-# Write endpoints:
-session=Depends(require_menu("{domain}.{sub}.tambah"))
-session=Depends(require_menu("{domain}.{sub}.edit"))
-session=Depends(require_menu("{domain}.{sub}.hapus"))
-
-# Laporan:
-session=Depends(require_menu("{domain}.laporan.{nama}"))
+# Override wajib jika method berbeda dari efek:
+Depends(require_menu("{domain}.{sub}.{feature}", action="view"))  # POST preview/parse
+Depends(require_menu("finance.monitoring.authorization", action="edit"))  # POST approve/reject
 ```
 
 ## Otorisasi Endpoint (jika fitur pakai maker-checker)
 
 ```python
 # Jangan proxy ke submission/ — pakai save-and-submit:
-@router.post("/{resource}/submit")
+@router.post("/save-and-submit")
 async def submit_{resource}(
     request: Request,
-    session=Depends(require_menu("{menu_key}"))
+    _: str = Depends(require_menu(_MENU)),
 ):
-    body = await request.json()
-    body["inputer_id"] = session["user_id"]
-    body["branch_id"] = _resolve_branch(session)
-    return await proxy_post("/api/otorisasi/save-and-submit", body={
-        "entity_type": "{entity_type}",
-        "payload": body
-    }, session=session)
+    body = await session_json(request, identity=("inputer_id",), force_branch=True)
+    downstream = await post_api_python(f"{_BASE}/save-and-submit", json_body=body)
+    return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 ```
+> Jika entitas membutuhkan approver gate terpisah (mis. data master FUND per `ADR-0002`), daftarkan juga di `_ENTITY_MENU` dan `_ENTITY_APPROVER_MENU` pada `modules/finance/monitoring.py` agar `allow_entity_type`/`deny_entity_type` diteruskan ke api-python.
 
 ## Daftar Checks Sebelum Selesai
 
-- [ ] Setiap endpoint punya `require_menu()` decorator
-- [ ] `inputer_id` diambil dari session (bukan dari body request langsung)
-- [ ] `branch_id` pakai `_resolve_branch(session)` (bukan hardcoded)
-- [ ] Router terdaftar di `main.py`
-- [ ] Stream laporan pakai `stream_report_api()` (bukan proxy biasa)
-- [ ] Tidak ada URL langsung ke api-python (:8000) dari router
+- [ ] Setiap endpoint punya `require_menu()` (dengan `action=` tepat)
+- [ ] Identitas & cabang diambil via `session_json()` / `resolve_branch()` / `branch_scope()` (bukan dari body)
+- [ ] Router terdaftar di `main.py` tanpa prefix tambahan
+- [ ] Export laporan pakai `stream_report_export()` (bukan proxy biasa)
+- [ ] Upload memakai `read_upload()` dari `app.services.upload`
+- [ ] Tidak ada `httpx.AsyncClient` mentah — selalu via `app.services.proxy`
 
 ---
 

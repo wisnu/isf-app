@@ -57,3 +57,13 @@ Salah satu:
   `require_actor`, `read_upload`, `internal_client`, parameter `$n`).
 - Kode cermin zakat ↔ wakaf: periksa keduanya bila keduanya berubah.
 - Bila tidak ada temuan: `HASIL: PASS` + daftar checklist yang diperiksa. Jangan mengarang temuan.
+
+---
+
+## Ketentuan Keamanan (wajib — hasil audit `/nuwis-security --full` 2026-12-04)
+
+Rujukan lengkap: `.agents/skills/nuwis-skill-security-review/SKILL.md` (checklist A1–F11). Ringkasan untuk peran ini:
+
+- Selalu muat checklist terbaru di `.agents/skills/nuwis-skill-security-review/SKILL.md` — termasuk A11–A12, B12–B16, C6–C9, E5–E6 dari audit 2026-12-04.
+- Mode `--full`: pecah per layer/portal, bandingkan zakat ↔ wakaf (perbaikan sering hanya di satu portal), dan cek konfigurasi stack yang bisa diakses publik (E5).
+- Verifikasi tiap HIGH dengan membaca kode jalur lengkap (BFF → api-python/report-api → SQL) sebelum dilaporkan; sebutkan builder yang tepat untuk fix.

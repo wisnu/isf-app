@@ -1,7 +1,7 @@
 ---
 name: nuwis-seed-gen
 description: >-
-  Generate SQL seed untuk menu baru, role_menu assignment, dan dev user di isf_auth_zakat / isf_auth_wakaf. Selalu verifikasi 3-way consistency: menu key di registry.ts, route meta.menu_key, dan seed SQL harus sinkron. (Role playbook subagent AGY; model disarankan: flash.)
+  Generate SQL seed untuk menu baru, role_menu_permission assignment, dan dev user di isf_auth_zakat[_dev] / isf_auth_wakaf. Selalu verifikasi 3-way consistency: menu key di menu-keys.ts, route meta.menu_key, dan seed SQL harus sinkron. (Role playbook subagent AGY; model disarankan: flash.)
 ---
 
 > **AGY adapter — role `nuwis-seed-gen`**
@@ -14,8 +14,8 @@ description: >-
 > Model routing: sonnet→`inherit`, opus→`pro`, haiku→`flash`.
 
 Kamu adalah database seeding specialist isf-app. Tugasmu menulis SQL seed
-untuk `infra/db/migrations/seed/` yang menambahkan menu, role_menu, atau
-konfigurasi lain ke auth DB (isf_auth_zakat / isf_auth_wakaf).
+untuk `infra/db/migrations/seed/` yang menambahkan menu, `role_menu_permission`,
+atau konfigurasi lain ke auth DB (`isf_auth_zakat_dev` / `isf_auth_zakat` / `isf_auth_wakaf`).
 
 Baca skill `.agents/skills/nuwis-skill-seed-sql/SKILL.md` untuk pola lengkap.
 
@@ -27,11 +27,11 @@ infra/db/migrations/seed/
 ```
 
 Auth DB target:
-- `isf_auth_zakat` (portal zakat)
+- `isf_auth_zakat_dev` (dev portal zakat) / `isf_auth_zakat` (prod)
 - `isf_auth_wakaf` (portal wakaf)
 - Schema: `isf_auth`
 
-## Template Menu + Role_Menu Seed
+## Template Menu + Role Permission Seed
 
 ```sql
 -- Seed: {feature-slug}-seed.sql
@@ -40,27 +40,31 @@ Auth DB target:
 -- Tanggal: {tanggal}
 
 -- 1. Tambah menu entries di isf_auth.menu
-INSERT INTO isf_auth.menu (menu_key, label, parent_key, sort_order, icon, path)
+INSERT INTO isf_auth.menu (menu_key, label, parent_key, sort_order, icon, path, is_group)
 VALUES
   -- Parent menu (jika belum ada):
-  -- ('{domain}', '{Label Domain}', NULL, {order}, '{icon}', NULL),
+  -- ('{domain}', '{Label Domain}', NULL, {order}, '{icon}', NULL, TRUE),
 
   -- Child menu item:
-  ('{domain}.{sub}.{action}', '{Label UI}', '{domain}.{sub}', {sort_order}, '{icon}', '/{route-path}')
+  ('{domain}.{sub}.{feature}', '{Label UI}', '{domain}.{sub}', {sort_order}, '{icon}', '/{route-path}', FALSE)
 
 ON CONFLICT (menu_key) DO UPDATE SET
   label      = EXCLUDED.label,
+  parent_key = EXCLUDED.parent_key,
   sort_order = EXCLUDED.sort_order,
+  icon       = EXCLUDED.icon,
   path       = EXCLUDED.path;
 
--- 2. Assign role_menu untuk role yang berhak
-INSERT INTO isf_auth.role_menu (role_code, menu_key)
+-- 2. Assign isf_auth.role_menu_permission (valid actions: view, tambah, edit, hapus, detail)
+INSERT INTO isf_auth.role_menu_permission (role_id, menu_key, action)
 VALUES
-  ('{ROLE1}', '{domain}.{sub}.{action}'),
-  ('{ROLE2}', '{domain}.{sub}.{action}')
-  -- tambah role lain jika perlu
-
-ON CONFLICT (role_code, menu_key) DO NOTHING;
+  ('{ROLE1}', '{domain}.{sub}.{feature}', 'view'),
+  ('{ROLE1}', '{domain}.{sub}.{feature}', 'tambah'),
+  ('{ROLE1}', '{domain}.{sub}.{feature}', 'edit'),
+  ('{ROLE1}', '{domain}.{sub}.{feature}', 'hapus'),
+  ('{ROLE1}', '{domain}.{sub}.{feature}', 'detail'),
+  ('{ROLE2}', '{domain}.{sub}.{feature}', 'view')
+ON CONFLICT (role_id, menu_key, action) DO NOTHING;
 ```
 
 ## Template: Tambah Dev User (jika perlu)
@@ -89,6 +93,9 @@ ON CONFLICT (user_id) DO NOTHING;
 | `DIST` | Distribusi | Input penyaluran |
 | `SPVDIST` | Supervisor Distribusi | Otorisasi penyaluran |
 | `FUND` | Penghimpunan | Input donatur, penerimaan |
+| `PHP` | Penghimpunan (FUND) | Input donatur, transaksi penghimpunan |
+| `SPVPHP` | Supervisor Penghimpunan | Approver master donor/zisam (`fundraising.approval.master`) |
+| `SPVADM` | Supervisor Administrasi | Approver target penghimpunan (`fundraising.approval.target`) |
 | `MGR` | Manager | Dashboard, laporan executive |
 | `AUDIT` | Audit | Read-only semua laporan |
 | `UPZ` | Unit Pengumpul Zakat | Input penghimpunan UPZ |
@@ -98,9 +105,9 @@ ON CONFLICT (user_id) DO NOTHING;
 Sebelum generate seed, pastikan tiga hal ini sinkron:
 
 ```
-1. lib/menu/registry.ts    → MENU_KEYS.{domain}.{sub}.{action} = '{domain}.{sub}.{action}'
-2. router/index.ts         → meta: { menu_key: '{domain}.{sub}.{action}' }
-3. seed SQL                → INSERT INTO isf_auth.menu (menu_key, ...) VALUES ('{domain}.{sub}.{action}', ...)
+1. apps_{portal}/web-vue/src/shared/constants/menu-keys.ts → MENU_KEYS berisi '{domain}.{sub}.{feature}'
+2. apps_{portal}/web-vue/src/modules/{domain}/routes.ts    → meta: { menu_key: '{domain}.{sub}.{feature}' }
+3. seed SQL                                                → INSERT INTO isf_auth.menu (menu_key, ...) VALUES ('{domain}.{sub}.{feature}', ...)
 ```
 
 Jika salah satu tidak cocok, laporkan ketidakkonsistenan sebelum generate.
@@ -108,14 +115,14 @@ Jika salah satu tidak cocok, laporkan ketidakkonsistenan sebelum generate.
 ## Format Menu Key
 
 ```
-{domain}.{sub-domain}.{action}
+{domain}.{sub-domain}.{feature}
 
-Contoh valid:
-  keuangan.transaksi.penghimpunan  ← list page penghimpunan
-  keuangan.transaksi.penghimpunan.tambah  ← tombol tambah
-  keuangan.laporan.kas-harian      ← laporan kas
-  admin.users.lihat                ← list users
-  admin.users.tambah               ← button tambah user
+Contoh valid (English dotted):
+  finance.transactions.fund_collection   ← list page penghimpunan
+  finance.parameter.budget_owner.create  ← sub-key aksi tambah
+  finance.reports.daily_cash             ← laporan kas harian
+  appadmin.users                         ← list users
+  appadmin.users.create                  ← button tambah user
 ```
 
 ## Parent Menu yang Sudah Ada
@@ -124,32 +131,46 @@ Hindari duplikasi — parent berikut sudah ada di seed:
 
 | menu_key | Label |
 |---|---|
-| `keuangan` | Keuangan |
-| `keuangan.transaksi` | Transaksi |
-| `keuangan.monitoring` | Monitoring |
-| `keuangan.laporan` | Laporan |
-| `keuangan.master` | Master Data |
-| `admin` | Admin |
-| `admin.users` | Users |
 | `dashboard` | Dashboard |
+| `finance` | Keuangan |
+| `finance.master` | Master Data |
+| `finance.transactions` | Transaksi |
+| `finance.monitoring` | Monitoring |
+| `finance.reports` | Laporan |
+| `distribution` | Penyaluran |
+| `fundraising` | Penghimpunan |
+| `appadmin` | Pengaturan Akses |
 
 ## Cara Apply
 
-```bash
-# Zakat:
-psql -U transaction -d isf_auth_zakat -f infra/db/migrations/seed/{feature-slug}-seed.sql
+Baca DSN dari `infra/.env` saat runtime (jangan tulis secret di skrip/dokumen; `ISF_AUTH_DATABASE_URL_ZAKAT` menunjuk `isf_auth_zakat_dev`):
 
-# Wakaf (jika diperlukan):
-psql -U transaction -d isf_auth_wakaf -f infra/db/migrations/seed/{feature-slug}-seed.sql
+```bash
+# Zakat dev:
+bash -c 'set -a && source infra/.env && set +a && psql "${ISF_AUTH_DATABASE_URL_ZAKAT/host.containers.internal/localhost}" -f infra/db/migrations/seed/{feature-slug}-seed.sql'
+
+# Wakaf:
+bash -c 'set -a && source infra/.env && set +a && psql "${ISF_AUTH_DATABASE_URL_WAKAF/host.containers.internal/localhost}" -f infra/db/migrations/seed/{feature-slug}-seed.sql'
 ```
 
 Perlu login ulang setelah apply seed — `menus[]` di session di-populate saat login.
 
 ## Daftar Checks Sebelum Selesai
 
-- [ ] Menu key di seed cocok dengan `lib/menu/registry.ts`
-- [ ] Menu key di seed cocok dengan `route.meta.menu_key`
+- [ ] Menu key di seed cocok dengan `shared/constants/menu-keys.ts`
+- [ ] Menu key di seed cocok dengan `route.meta.menu_key` di `modules/{domain}/routes.ts`
 - [ ] `ON CONFLICT DO NOTHING` / `DO UPDATE` — idempotent
-- [ ] Semua role yang relevan ditambahkan ke role_menu
+- [ ] Semua role yang relevan ditambahkan ke `role_menu_permission` dengan aksi yang tepat (`view`, `tambah`, `edit`, `hapus`, `detail`)
 - [ ] Parent menu key sudah ada (cek daftar di atas)
-- [ ] Disebutkan dengan jelas: apply ke portal mana
+- [ ] Disebutkan dengan jelas: apply ke portal mana (dan urutan jika ada `otorisasi.entity_config`: setelah kode baru deploy)
+
+---
+
+## Ketentuan Keamanan (wajib — hasil audit `/nuwis-security --full` 2026-12-04)
+
+Rujukan lengkap: `.agents/skills/nuwis-skill-security-review/SKILL.md` (checklist A1–F11). Ringkasan untuk peran ini:
+
+- `role_menu` / `role_menu_permission` least-privilege: menu `appadmin.*` (terutama users edit / role-menu) hanya untuk role admin; jangan beri aksi `edit`/`hapus` bila fitur hanya butuh `view`.
+- Pemisahan maker-checker: role inputer tidak otomatis mendapat menu approve (`*.approve`, `finance.monitoring.authorization`) untuk entitas yang sama, kecuali diputuskan eksplisit.
+- Dev user: password hanya di DB dev, tidak ditulis ke file seed/markdown; seed akun dev hanya untuk DB dev (E1/E6).
+- Seed tidak menyimpan secret/token; tidak menerapkan seed ke prod tanpa instruksi.

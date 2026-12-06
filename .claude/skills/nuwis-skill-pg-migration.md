@@ -199,3 +199,7 @@ COMMENT ON VIEW dwh.v_{view_name} IS '{Deskripsi singkat view ini untuk laporan 
 ```
 
 Jangan assume konfigurasi COA/balancesum sama antara zakat dan wakaf.
+
+### Aturan Operasional Tambahan
+- **Owner sequence**: saat membuat tabel/sequence baru atau mengubah owner tabel, pastikan owner sequence (`ALTER SEQUENCE ... OWNER TO ...`) sama dengan owner tabel agar tidak gagal izin saat runtime.
+- **Migrasi schema `otorisasi` (wakaf)**: apply `infra/db/migrations/otorisasi/001`–`006` + `008` (**lewati `007`**); rujukan: `infra/db/migrations/otorisasi/README.md` dan `docs/adr/0001-otorisasi-wakaf-port-generik.md`.

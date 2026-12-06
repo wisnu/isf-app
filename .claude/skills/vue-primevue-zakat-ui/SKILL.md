@@ -28,12 +28,12 @@ generating any Vue component, page, or layout in this project.
 
 - **Vue 3.5** — `<script setup lang="ts">` + Composition API. No Options API. No `.js` files in `src/`.
 - **PrimeVue 4.5** — **unstyled mode**. Zero default styles. Used for headless complex components only.
-- **reka-ui** — shadcn-vue pattern. Used for primitives alongside `components/ui/`.
+- **reka-ui** — shadcn-vue pattern. Used for primitives alongside `shared/components/`.
 - **Tailwind CSS v4** — ALL visual styling. Layout, spacing, colors, responsive.
 - **Pinia 2.2** — All shared state. No Vuex.
 - **Vue Router 4.4** — Named routes only. Every protected route has `meta.menu_key`.
 - **Lucide icons** — Only icon library. No PrimeIcons, no Heroicons.
-- **`lib/api/client.ts`** — Only HTTP layer. No Axios, no raw `fetch()`.
+- **`shared/api/client.ts`** — Only HTTP layer. No Axios, no raw `fetch()`.
 
 > ⚠️ CRITICAL: PrimeVue is UNSTYLED. Never assume or generate PrimeVue default
 > theme classes. All visual appearance comes from Tailwind utilities.
@@ -45,13 +45,13 @@ generating any Vue component, page, or layout in this project.
 | What | Tool |
 |---|---|
 | Headless complex components (DataTable, Dialog, Steps, Paginator) | PrimeVue (unstyled) |
-| Primitives (Button, Input, Card, Alert, Badge, Modal) | `components/ui/` + reka-ui |
+| Primitives (Button, Input, Card, Alert, Badge, Modal) | `shared/components/` + reka-ui |
 | All visual styling, layout, spacing, colors | Tailwind CSS |
 | Charts | Chart.js via vue-chartjs |
 | Icons | Lucide icons only |
-| HTTP calls | `lib/api/client.ts` — GET/POST/blob |
+| HTTP calls | `shared/api/client.ts` — GET/POST/blob |
 
-Never install new UI libraries. Use what exists in `components/ui/` first.
+Never install new UI libraries. Use what exists in `shared/components/` first.
 
 ---
 
@@ -119,9 +119,9 @@ Every list page MUST follow this structure:
 
 ## #4 Rule — Date Handling
 
-- **Display in template:** always `dmy(isoString)` from `lib/date.ts` → `DD-MM-YYYY`
+- **Display in template:** always `dmy(isoString)` from `shared/utils/date.ts` → `DD-MM-YYYY` (or `dmyShort()` for short header format `DD Mmm YYYY`)
 - **API payload / v-model:** always ISO `YYYY-MM-DD`
-- **User date input:** always `<DateField v-model="..." />` from `components/ui/DateField.vue`
+- **User date input:** always `<DateField v-model="..." />` from `shared/components/DateField.vue`
 - Never format dates inline — never use `new Date().toLocaleDateString()` in templates
 
 ```vue
@@ -138,7 +138,7 @@ Every list page MUST follow this structure:
 
 ## #5 Rule — Use Existing UI Components
 
-Before building anything new, check `components/ui/` for:
+Before building anything new, check `shared/components/` for:
 
 | Need | Component |
 |---|---|
@@ -151,9 +151,9 @@ Before building anything new, check `components/ui/` for:
 > Semua kontrol form setinggi **h-9** (`Input`, `Select`, `SearchSelect`, `DateField`, `AmountInput`) agar sejajar dalam satu baris.
 | Pagination display | `TablePagination.vue` |
 | Modal / dialog | `Modal.vue` — dua pola: (a) `<Modal v-if="show" @close=…>` + slot `#header`; (b) `<Modal v-model:open="show" title="…" size="sm\|md\|lg\|xl\|2xl\|3xl">`. Slot `#footer` opsional; body scroll otomatis (max 90vh) |
-| Button, Card, Input, Alert | `components/ui/` primitives |
+| Button, Card, Input, Alert | `shared/components/` primitives |
 
-Only create a new `components/ui/` file if nothing fits.
+Only create a new `shared/components/` file if nothing fits.
 
 ---
 
@@ -180,7 +180,7 @@ const loading = ref(false)
 async function fetchReport() {
   loading.value = true
   try {
-    const res = await GET('/api/report/...')
+    const res = await GET('/api/finance/report/...')
     data.value = res.data
   } finally {
     loading.value = false
@@ -194,41 +194,41 @@ async function fetchReport() {
 
 ## #7 Rule — Menu Keys
 
-- All menu keys live in `lib/menu/registry.ts` as `MENU_KEYS` constant
-- Every protected route must have `meta.menu_key` referencing a key from registry
-- Never hardcode menu key strings outside the registry file
+- All menu keys live in `shared/constants/menu-keys.ts` (`MENU_KEYS` const tuple + `MenuKey` type)
+- Every protected route must have `meta.menu_key` (validated directly by `vue-tsc` via `src/types/router.d.ts` — do NOT use `as MenuKey`)
+- Never hardcode menu key strings outside valid `MENU_KEYS`
 
 ```ts
-// lib/menu/registry.ts
-export const MENU_KEYS = {
-  DASHBOARD: 'dashboard',
-  KEUANGAN_COA: 'keuangan.coa',
-  KEUANGAN_LAPORAN_KAS: 'keuangan.report.kas',
+// shared/constants/menu-keys.ts
+export const MENU_KEYS = [
+  'dashboard.overview',
+  'finance.coa',
+  'finance.reports.daily_cash',
   // add new keys here
-}
+] as const
 
-// router/index.ts
-{ path: '/keuangan/coa', component: CoaPage, meta: { menu_key: MENU_KEYS.KEUANGAN_COA } }
+// modules/finance/routes.ts
+{ path: '/finance/master/coa', name: 'finance-coa', component: CoaView, meta: { title: 'COA', menu_key: 'finance.coa', domain: 'finance' } }
 ```
 
 ---
 
 ## #8 Rule — API Calls
 
-Use `lib/api/client.ts` exclusively:
+Use `shared/api/client.ts` exclusively:
 
 ```ts
-import { GET, POST, blob } from '@/lib/api/client'
+import { GET, POST, blob } from '@/shared/api/client'
 
 // fetch list
-const res = await GET('/api/coa', { page: 1, limit: 25 })
+const res = await GET('/api/finance/master/coa', { page: 1, limit: 25 })
 // res.data → array, res.pagination → { page, limit, total, total_pages }
 
 // mutation
-const res = await POST('/api/coa', payload)
+const res = await POST('/api/finance/master/coa', payload)
 
 // download xlsx
-const file = await blob('/api/report/kas/export.xlsx', params)
+const file = await blob('/api/finance/report/daily-cash/export.xlsx', params)
 ```
 
 Handle API response shape:
@@ -303,7 +303,7 @@ Sidebar menggunakan `visibleChildren()` untuk filter item berdasarkan `auth.hasM
 - Section heading (Monitoring, Transaksi, dll) → **disembunyikan otomatis** jika tidak ada item visible di bawahnya
 - Parent item (Keuangan, Laporan) → **disembunyikan** jika semua children tersembunyi
 
-Saat menambah menu baru: daftarkan `menu_key` di `lib/menu/registry.ts` terlebih dahulu.
+Saat menambah menu baru: daftarkan `menu_key` di `shared/constants/menu-keys.ts` terlebih dahulu.
 
 ---
 
@@ -413,10 +413,10 @@ Use `lg:` as the single pivot between mobile and desktop layout variants.
 | Pages / Views | `[Feature]View.vue` | `CoaView.vue` |
 | List views | `[Feature]ListView.vue` | `MuzakkiListView.vue` |
 | Laporan views | `Laporan[Name]View.vue` | `LaporanKasView.vue` |
-| Reusable UI | `components/ui/[Name].vue` | `SearchSelect.vue` |
-| Widget (chart) | `components/widgets/[Name]Widget.vue` | `PenghimpunanWidget.vue` |
-| Composables | `lib/use[Name].ts` | `useFetch.ts` |
-| Stores | `stores/[feature].ts` | `stores/auth.ts` |
+| Reusable UI | `shared/components/[Name].vue` | `SearchSelect.vue` |
+| Widget (chart) | `modules/{domain}/components/widgets/[Name]Widget.vue` | `PenghimpunanWidget.vue` |
+| Composables | `shared/composables/use[Name].ts` | `useFetch.ts` |
+| Stores | `app/stores/[feature].store.ts` | `app/stores/auth.store.ts` |
 
 > **Konvensi sufiks**: Semua file halaman menggunakan suffix **`View.vue`** (bukan `Page.vue`).
 > Contoh: `RegularProgramView.vue`, `ProposalListView.vue`, `MustahiqCorporateView.vue`.
@@ -437,7 +437,7 @@ All files use **TypeScript** (`.ts`, `<script setup lang="ts">`).
 
 > ⚠️ **DataTable untuk laporan saja.** Transaction list pages (Penyaluran, Penghimpunan, Otorisasi) menggunakan **native `<table>`** — bukan PrimeVue DataTable.
 
-All other UI (buttons, inputs, cards) → use `components/ui/` instead of PrimeVue.
+All other UI (buttons, inputs, cards) → use `shared/components/` instead of PrimeVue.
 
 ---
 
@@ -694,11 +694,11 @@ node scripts/codemod-visual-tokens.mjs --check   # tanpa --check = perbaiki otom
 
 ## Adding a New Laporan Page (Frontend Steps Only)
 
-1. Create `src/modules/finance/views/reports/Laporan[Name]View.vue`
+1. Create `src/modules/finance/views/reports/Report[Name]View.vue`
    - Filter form at top
    - "Tampilkan" button to trigger fetch (no auto-load on mount)
    - DataTable with top Paginator
-   - Export xlsx button → calls `blob('/api/report/[name]/export.xlsx', params)`
-2. Add menu key to `lib/menu/registry.ts`
-3. Add route to `router/index.ts` with `meta.menu_key`
-4. Add sidebar entry under "Laporan" group in `AppSidebar.vue`
+   - Export xlsx button → calls `blob('/api/finance/report/[name]/export.xlsx', params)`
+2. Add menu key to `src/shared/constants/menu-keys.ts`
+3. Add route to `src/modules/{domain}/routes.ts` with `meta.menu_key`
+4. Add sidebar entry under "Laporan" group in `src/modules/{domain}/menu.ts`

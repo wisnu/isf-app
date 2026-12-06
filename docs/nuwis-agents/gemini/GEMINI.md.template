@@ -14,12 +14,12 @@
 
 2 portals × 2 databases:
 
-| Portal | Business DB    | Auth DB           | Web  | BFF  |
-|--------|---------------|-------------------|------|------|
-| Zakat  | `mziss_laz`   | `isf_auth_zakat`  | 5173 | 7000 |
-| Wakaf  | `mziss_wakaf` | `isf_auth_wakaf`  | 5174 | 7001 |
+| Portal | Business DB (dev / prod) | Auth DB (dev / prod) | Web  | BFF  |
+|--------|-----------------------------|------------------------|------|------|
+| Zakat  | `mziss_laz_dev` / `mziss_laz` | `isf_auth_zakat_dev` / `isf_auth_zakat` | 5173 | 7000 |
+| Wakaf  | `mziss_wakaf`               | `isf_auth_wakaf`       | 5174 | 7001 |
 
-DB credentials: `transaction:CHANGE_ME`
+DB credentials & DSN live in `infra/.env` (gitignored; read at runtime without printing).
 Frontend ONLY calls bff-api (`VITE_API_BASE_URL`). Never call api-python/report-api directly.
 
 ---
@@ -28,14 +28,15 @@ Frontend ONLY calls bff-api (`VITE_API_BASE_URL`). Never call api-python/report-
 
 1. **Pagination on top** — `<Paginator>` standalone above `<DataTable>`, default 25 rows
 2. **TypeScript + `<script setup lang="ts">`** — no Options API, no `.js` in `src/`
-3. **API via `lib/api/client.ts` only** — `GET()/POST()/blob()`; never raw `fetch()`/axios
-4. **Dates** — `DateField.vue` for input (v-model = ISO), `dmy()` from `lib/date.ts` for display
+3. **API via `shared/api/client.ts` only** — `GET()/POST()/blob()`; never raw `fetch()`/axios
+4. **Dates** — `DateField.vue` for input (v-model = ISO), `dmy()` / `dmyShort()` from `shared/utils/date.ts` for display
 5. **Report pages** — NO data on mount; fetch only when user clicks "Tampilkan"
-6. **Menu keys** — all in `lib/menu/registry.ts`; every route needs `meta.menu_key`
+6. **Menu keys** — all in `shared/constants/menu-keys.ts`; every route in `modules/{domain}/routes.ts` needs `meta.menu_key` (typed via `types/router.d.ts`, no `as MenuKey`)
 7. **Async feedback** — `loading=true` → success toast → error toast → `finally` reset loading
-8. **Role UI via `v-if`** — check `auth.menus[]`; never CSS `display:none`
-9. **Existing components first** — check `components/ui/` before creating new
-10. **Portal isolation** — never cross-apply zakat seed/migration to wakaf
+8. **Role UI via `v-if`** — `usePermission()` / `auth.hasMenu()`; never CSS `display:none`
+9. **Existing components first** — check `shared/components/` before creating new
+10. **Portal isolation** — never cross-apply zakat seed/migration to wakaf (dev experiments → `mziss_laz_dev` / `isf_auth_zakat_dev`)
+11. **Theme tokens & dark mode** — `bg-surface`, `text-muted`, `border-border`, `text-2xs`, no raw `zinc/slate/bg-white`/`text-[Npx]`/inline `style=""`
 
 ---
 
@@ -49,7 +50,7 @@ Frontend ONLY calls bff-api (`VITE_API_BASE_URL`). Never call api-python/report-
 | State | Pinia 2.2 |
 | Routing | Vue Router 4.4 (named routes only) |
 | Icons | Lucide (NOT PrimeIcons) |
-| HTTP | `lib/api/client.ts` custom fetch wrapper |
+| HTTP | `shared/api/client.ts` custom fetch wrapper |
 
 ---
 
@@ -78,10 +79,10 @@ Untuk fitur baru, ikuti urutan layer ini. Tanyakan portal (zakat/wakaf/keduanya)
 
 1. **Specs + Plan** — Buat `docs/todos/YYYY-MM-DD-NNN-{slug}/specs.md` + `plan.md`. Tunggu konfirmasi user sebelum implementasi.
 2. **DB** (jika tabel baru / laporan) — `infra/db/migrations/V{NNN}__{nama}.sql`, DWH view jika laporan
-3. **Python API** — `apps_{portal}/api-python/app/modules/{domain}/` — router, service, schema
-4. **BFF** — `apps_{portal}/bff-api/app/routers/{domain}.py` — proxy + auth decorator
-5. **Seed** — `infra/db/migrations/seed/{slug}-seed.sql` — menu + role_menu. Konfirmasi menu_key sebelum UI.
-6. **UI** — `apps_{portal}/web-vue/src/pages/{domain}/{Nama}Page.vue` — Vue 3, ikuti skill `nuwis-vue-isf`
+3. **Python API** — `apps_{portal}/api-python/app/modules/{domain}/{group}/{entity}/` — router, service, schema
+4. **BFF** — `apps_{portal}/bff-api/app/modules/{domain}/{group}.py` — proxy + `require_menu` + `session_ctx`
+5. **Seed** — `infra/db/migrations/seed/{slug}-seed.sql` — menu + `role_menu_permission`. Konfirmasi menu_key sebelum UI.
+6. **UI** — `apps_{portal}/web-vue/src/modules/{domain}/views/{group}/{Name}View.vue` — Vue 3, ikuti skill `nuwis-vue-isf`
 7. **Test** — `testing/e2e-{slug}.sh` — curl-based E2E script
 8. **Security** — aktifkan skill `nuwis-security-review`, review semua file yang diubah; temuan HIGH = blocker
 
@@ -109,7 +110,7 @@ Baca docs/legacy-apps/{modul}/*.{mnu,svr,dfr}
 1. aktifkan skill nuwis-pg-migration → buat dwh.v_{nama} di infra/db/migrations/dwh/
 2. aktifkan skill nuwis-fastapi-isf → buat report-api module (service + router + export)
 3. aktifkan skill nuwis-bff-proxy → tambah route BFF (require_menu + stream_report_export untuk xlsx)
-4. aktifkan skill nuwis-seed-sql → seed menu + role_menu
+4. aktifkan skill nuwis-seed-sql → seed menu + role_menu_permission
 5. aktifkan skill nuwis-vue-isf → buat LaporanXPage.vue (no auto-load, DateField, dmy())
 ```
 

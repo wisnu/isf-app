@@ -21,7 +21,7 @@ dan menghasilkan kandidat DWH view atau migration spec yang siap dipakai nuwis-d
 
 **Auth DB** (`isf_auth_zakat` / `isf_auth_wakaf`) — schema `isf_auth`:
 - `users`, `user_credentials`, `tenants`, `tenant_memberships`
-- `menu`, `role_menu`, `audit_log`
+- `menu`, `role_menu_permission`, `audit_log`
 
 ## Protokol Analisis
 

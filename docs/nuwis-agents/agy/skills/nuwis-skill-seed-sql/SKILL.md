@@ -1,7 +1,7 @@
 ---
 name: nuwis-skill-seed-sql
 description: >-
-  Pola seed SQL menu + role_menu isf-app (menu_key English dotted, 3-way consistency registry.ts/router/seed). Gunakan sebelum menulis infra/db/migrations/seed/*.sql.
+  Pola seed SQL menu + role_menu_permission isf-app (menu_key English dotted, 3-way consistency menu-keys.ts/routes.ts/seed). Gunakan sebelum menulis infra/db/migrations/seed/*.sql.
 ---
 
 # Skill: nuwis-skill-seed-sql
@@ -13,21 +13,23 @@ description: >-
 
 - **menu_key**: English dotted → `finance.transactions.fund_collection`. JANGAN `keuangan.penghimpunan`.
 - **route_path**: English kebab-case, cocok dengan Vue Router → `/finance/transactions/fund-collection`.
-- **entity_type** (di `otorisasi.entity_config`): pakai nilai yang **sudah ada/disepakati** (`penghimpunan`, `penyaluran`, `budget_owner`, …) — ini kode BEKU, harus identik dengan key dispatcher di `authorization/service.py:_register_defaults()` dan literal di frontend. Jangan terjemahkan.
-- **`id_peran`**: nama kolom DB asli di `isf_auth.role_menu` (BUKAN `role_code`) — pakai apa adanya.
+- **entity_type** (di `otorisasi.entity_config`): pakai nilai yang **sudah ada/disepakati** (`penghimpunan`, `penyaluran`, `budget_owner`, `donor_individual`, `donor_corporate`, …) — ini kode BEKU, harus identik dengan key dispatcher di registry otorisasi dan literal di frontend. Jangan terjemahkan.
+- **`role_id` & `action`**: kolom di `isf_auth.role_menu_permission` (valid `action`: `'view'`, `'tambah'`, `'edit'`, `'hapus'`, `'detail'`).
 - **label** menu: Bahasa Indonesia (teks UI) — mis. `'Penerimaan Amil'`.
 
-> 3-way consistency wajib: `menu_key` di registry.ts ↔ route `meta.menu_key` ↔ seed SQL ini.
+> 3-way consistency wajib: `menu_key` di `shared/constants/menu-keys.ts` ↔ route `meta.menu_key` di `modules/{domain}/routes.ts` ↔ seed SQL ini.
 > Glossary: `docs/todos/2026-06-20-002-refactor-naming-english/glossary.md`
 
 ---
 
 ## Database Target
 
-| Portal | Database | Schema |
-|---|---|---|
-| Zakat | `isf_auth_zakat` | `isf_auth` |
-| Wakaf | `isf_auth_wakaf` | `isf_auth` |
+| Portal | Business DB (dev / prod) | Auth DB (dev / prod) | Schema Auth |
+|---|---|---|---|
+| Zakat | `mziss_laz_dev` / `mziss_laz` | `isf_auth_zakat_dev` / `isf_auth_zakat` | `isf_auth` |
+| Wakaf | `mziss_wakaf` | `isf_auth_wakaf` | `isf_auth` |
+
+> **Isolasi dev vs prod**: seed/eksperimen dev di portal zakat **hanya** diterapkan ke `isf_auth_zakat_dev` / `mziss_laz_dev` (lihat `.agents/rules/dev-environment.md`). Jangan menyentuh DB produksi tanpa instruksi eksplisit.
 
 ---
 
@@ -104,35 +106,39 @@ ON CONFLICT (role_id, menu_key, action) DO NOTHING;
 
 ## Parent Menu yang Sudah Ada (jangan duplikasi)
 
-Cek dengan: `psql -d isf_auth_zakat -c "SELECT menu_key, label FROM isf_auth.menu WHERE parent_key IS NULL OR is_group = TRUE ORDER BY sort_order;"`
+Cek dengan:
+```bash
+bash -c 'set -a && source infra/.env && set +a && psql "${ISF_AUTH_DATABASE_URL_ZAKAT/host.containers.internal/localhost}" -c "SELECT menu_key, label FROM isf_auth.menu WHERE parent_key IS NULL OR is_group = TRUE ORDER BY sort_order;"'
+```
 
 Yang umumnya sudah ada:
 
 | menu_key | Label | Sort |
 |---|---|---|
 | `dashboard` | Dashboard | 1 |
-| `keuangan` | Keuangan | 10 |
-| `keuangan.master` | Master Data | 11 |
-| `keuangan.transaksi` | Transaksi | 12 |
-| `keuangan.monitoring` | Monitoring | 13 |
-| `keuangan.laporan` | Laporan | 14 |
-| `admin` | Admin | 90 |
-| `admin.users` | Manajemen User | 91 |
+| `finance` | Keuangan | 10 |
+| `finance.master` | Master Data | 11 |
+| `finance.transactions` | Transaksi | 12 |
+| `finance.monitoring` | Monitoring | 13 |
+| `finance.reports` | Laporan | 14 |
+| `distribution` | Penyaluran | 20 |
+| `fundraising` | Penghimpunan | 30 |
+| `appadmin` | Pengaturan Akses | 90 |
 
 ---
 
 ## Format Menu Key
 
 ```
-{domain}.{sub-domain}.{action}
+{domain}.{sub-domain}.{feature}
 
-Level 1: {domain}                    → keuangan, admin, dashboard
-Level 2: {domain}.{sub}              → keuangan.transaksi, keuangan.laporan
-Level 3: {domain}.{sub}.{fitur}      → keuangan.transaksi.penghimpunan
-Level 4: {domain}.{sub}.{fitur}.{op} → keuangan.transaksi.penghimpunan.tambah
+Level 1: {domain}                      → finance, distribution, fundraising, appadmin, dashboard
+Level 2: {domain}.{sub}                → finance.transactions, finance.reports
+Level 3: {domain}.{sub}.{feature}      → finance.transactions.fund_collection
+Level 4: {domain}.{sub}.{feature}.{op} → appadmin.users.create, finance.parameter.budget_owner.edit
 
-Untuk button-level permission (tambah/edit/hapus), buat menu_key level 4.
-Tidak perlu path untuk level 4 — isi NULL.
+Permission per aksi dikelola via kolom `action` ('view', 'tambah', 'edit', 'hapus', 'detail')
+di `isf_auth.role_menu_permission`. Sub-key level 4 dipakai bila izin UI/BFF dipecah per sub-key (mis. `budget_owner.create`, `appadmin.users.edit`; isi `path = NULL`).
 ```
 
 ---
@@ -166,14 +172,14 @@ Dev users yang sudah ada (password `test1234`):
 Sebelum apply seed, verifikasi ketiganya cocok:
 
 ```
-1. lib/menu/registry.ts:
-   MENU_KEYS.keuangan.transaksi.penghimpunan = 'keuangan.transaksi.penghimpunan'
+1. apps_{portal}/web-vue/src/shared/constants/menu-keys.ts:
+   MENU_KEYS = [ ..., 'finance.transactions.fund_collection', ... ]
 
-2. router/index.ts:
-   { meta: { menu_key: 'keuangan.transaksi.penghimpunan' } }
+2. apps_{portal}/web-vue/src/modules/{domain}/routes.ts:
+   { meta: { menu_key: 'finance.transactions.fund_collection' } }   // divalidasi RouteMeta, tanpa `as MenuKey`
 
 3. seed SQL:
-   INSERT INTO isf_auth.menu VALUES ('keuangan.transaksi.penghimpunan', ...)
+   INSERT INTO isf_auth.menu VALUES ('finance.transactions.fund_collection', ...)
 ```
 
 Jika ada ketidakcocokan, laporkan sebelum apply.
@@ -182,28 +188,27 @@ Jika ada ketidakcocokan, laporkan sebelum apply.
 
 ## Cara Apply
 
-**WAJIB pakai `-h localhost`** — peer auth di Unix socket akan gagal dengan "Peer authentication failed".
+Baca DSN dari `infra/.env` saat runtime (ganti `host.containers.internal` → `localhost`) — **jangan** hardcode password atau mencetak DSN ke terminal/file.
 
 ```bash
-# Zakat — menu seed:
-PGPASSWORD=CHANGE_ME psql -U transaction -h localhost -d isf_auth_zakat \
-  -f infra/db/migrations/seed/{feature-slug}-seed.sql
+# Zakat dev — menu & role_menu_permission seed (`ISF_AUTH_DATABASE_URL_ZAKAT` menunjuk `isf_auth_zakat_dev`):
+bash -c 'set -a && source infra/.env && set +a && psql "${ISF_AUTH_DATABASE_URL_ZAKAT/host.containers.internal/localhost}" -f infra/db/migrations/seed/{feature-slug}-seed.sql'
 
 # Wakaf — menu seed:
-PGPASSWORD=CHANGE_ME psql -U transaction -h localhost -d isf_auth_wakaf \
-  -f infra/db/migrations/seed/{feature-slug}-seed.sql
+bash -c 'set -a && source infra/.env && set +a && psql "${ISF_AUTH_DATABASE_URL_WAKAF/host.containers.internal/localhost}" -f infra/db/migrations/seed/{feature-slug}-seed.sql'
 
-# otorisasi.entity_config ada di BUSINESS DB (mziss_laz / mziss_wakaf), BUKAN auth DB:
-PGPASSWORD=CHANGE_ME psql -U transaction -h localhost -d mziss_laz \
-  -f infra/db/migrations/seed/seed-entity-config-{slug}.sql
+# otorisasi.entity_config ada di BUSINESS DB (mziss_laz[_dev] / mziss_wakaf), BUKAN auth DB.
+# WAJIB di-apply SETELAH kode dispatcher baru berjalan (ADR-0002):
+bash -c 'set -a && source infra/.env && set +a && psql "${DATABASE_URL_ZAKAT/host.containers.internal/localhost}" -f infra/db/migrations/seed/seed-entity-config-{slug}.sql'
 
-# Verifikasi menu + role:
-PGPASSWORD=CHANGE_ME psql -U transaction -h localhost -d isf_auth_zakat -c \
-  "SELECT m.menu_key, m.label, rm.id_peran
-   FROM isf_auth.menu m
-   LEFT JOIN isf_auth.role_menu rm ON rm.menu_key = m.menu_key
-   WHERE m.menu_key LIKE '{domain}.%'
-   ORDER BY m.menu_key, rm.id_peran;"
+# Verifikasi menu + role permissions:
+bash -c 'set -a && source infra/.env && set +a && psql "${ISF_AUTH_DATABASE_URL_ZAKAT/host.containers.internal/localhost}" -c "
+  SELECT m.menu_key, m.label, rmp.role_id, rmp.action
+  FROM isf_auth.menu m
+  LEFT JOIN isf_auth.role_menu_permission rmp ON rmp.menu_key = m.menu_key
+  WHERE m.menu_key LIKE '\''{domain}.%'\''
+  ORDER BY m.menu_key, rmp.role_id, rmp.action;
+"'
 ```
 
 **Penting**: menus[] di session di-populate saat login. User harus logout + login
@@ -215,6 +220,6 @@ setelah seed diapply agar menu baru muncul.
 
 | Tabel | Kolom PK / FK | Catatan |
 |---|---|---|
-| `isf_auth.role_menu` | `id_peran` (BUKAN `role_code`) | PK: `(id_peran, menu_key)` |
-| `isf_auth.menu` | `menu_key` (PK) | FK dari role_menu |
-| `otorisasi.entity_config` | `entity_type` (PK) | Ada di **mziss_laz/mziss_wakaf**, bukan auth DB |
+| `isf_auth.role_menu_permission` | `(role_id, menu_key, action)` | Aksi valid: `view`, `tambah`, `edit`, `hapus`, `detail` (`role_menu` lama sudah dihapus) |
+| `isf_auth.menu` | `menu_key` (PK) | FK dari `role_menu_permission` |
+| `otorisasi.entity_config` | `entity_type` (PK) | Ada di **mziss_laz[_dev]/mziss_wakaf**, bukan auth DB; apply **setelah** kode baru deploy |

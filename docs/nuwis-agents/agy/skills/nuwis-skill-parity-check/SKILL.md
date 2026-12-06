@@ -37,15 +37,15 @@ Checklist per field:
 ### Dimensi 2: Role Coverage
 
 **Sumber**: `MIGRATION_ANALYSIS.FITUR_LIST[].ROLES`
-**Target**: `isf_auth.role_menu`
+**Target**: `isf_auth.role_menu_permission`
 
 ```sql
 -- Verifikasi:
-SELECT rm.role_code, m.menu_key
-FROM isf_auth.role_menu rm
-JOIN isf_auth.menu m ON m.menu_key = rm.menu_key
+SELECT rmp.role_id, m.menu_key, rmp.action
+FROM isf_auth.role_menu_permission rmp
+JOIN isf_auth.menu m ON m.menu_key = rmp.menu_key
 WHERE m.menu_key LIKE '{domain}.%'
-ORDER BY m.menu_key, rm.role_code;
+ORDER BY m.menu_key, rmp.role_id, rmp.action;
 ```
 
 ### Dimensi 3: Discriminator Coverage (KRITIS)
@@ -126,8 +126,8 @@ grep ":" apps_{portal}/api-python/app/modules/{domain}/schema.py | grep -v "clas
 # 2. Cek discriminator di service.py:
 grep -n "WHERE\|AND" apps_{portal}/api-python/app/modules/{domain}/service.py | grep -i "type\|status"
 
-# 3. Cek role di seed:
-psql -d isf_auth_zakat -c "SELECT role_code FROM isf_auth.role_menu WHERE menu_key = '{menu_key}'"
+# 3. Cek role di seed (baca DSN dari infra/.env tanpa mencetak secret):
+bash -c 'set -a && source infra/.env && set +a && psql "${ISF_AUTH_DATABASE_URL_ZAKAT/host.containers.internal/localhost}" -c "SELECT role_id, action FROM isf_auth.role_menu_permission WHERE menu_key = '\''{menu_key}'\''"'
 
 # 4. Cek field di Vue form:
 grep "v-model" apps_{portal}/web-vue/src/modules/{domain}/views/{subpath}/{Nama}View.vue
@@ -147,5 +147,6 @@ Beberapa hal yang sengaja tidak diimplementasi 1:1:
 | Hardcoded branch di form | `_resolve_branch()` | Security |
 | Client-side validation di `_intr.py` | Pydantic schema | Validation di server |
 | Error message format DAF | `HTTPException` + `err()` | Standarisasi |
+| Legacy tanpa kontrol keamanan (tanpa filter cabang, tanpa maker-checker, hapus transaksi terposting, inputer manual) | `resolve_branch`/`scope_branch`, otorisasi `save-and-submit`, reversal untuk transaksi terposting, `require_actor` | Deviasi keamanan disengaja (wajib checklist A–F) |
 
 Gap-gap ini acceptable dan tidak perlu dilaporkan sebagai issue.

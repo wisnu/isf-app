@@ -19,9 +19,9 @@ Baca skill `.claude/skills/nuwis-skill-parity-check.md` untuk metodologi lengkap
 
 1. **MIGRATION_ANALYSIS** — output dari nuwis-legacy-reader (atau file yang disimpan)
 2. **File implementasi baru** — baca dari codebase:
-   - `apps_{portal}/web-vue/src/pages/{domain}/{Nama}Page.vue`
-   - `apps_{portal}/api-python/app/modules/{domain}/`
-   - `apps_{portal}/bff-api/app/routers/{domain}.py`
+   - `apps_{portal}/web-vue/src/modules/{domain}/views/{group}/{Name}View.vue`
+   - `apps_{portal}/api-python/app/modules/{domain}/{group}/{entity}/`
+   - `apps_{portal}/bff-api/app/modules/{domain}/{group}.py`
    - `infra/db/migrations/seed/{slug}-seed.sql`
 
 ## Dimensi Validasi
@@ -38,7 +38,7 @@ Setiap field dari `FORM_FIELDS` di MIGRATION_ANALYSIS harus ada di implementasi:
 
 Setiap role dari `AllowedGroups` harus ada di seed SQL:
 
-| Legacy Role | ISF Role Code | Di seed SQL | Di role_menu | Status |
+| Legacy Role | ISF Role Code | Di seed SQL | Di `role_menu_permission` | Status |
 |---|---|---|---|---|
 | `{ROLE}` | `{ROLE_CODE}` | ✅/❌ | ✅/❌ | ✅/❌ |
 

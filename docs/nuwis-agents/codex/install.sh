@@ -40,7 +40,7 @@ build_agents_md() {
   cat <<'HEADER'
 # isf-app ZISWAF — Agent Instructions for Codex CLI
 # Generated from docs/nuwis-agents/ — do not edit manually
-# Regenerate: bash docs/nuwis-agents/install-codex.sh
+# Regenerate: bash docs/nuwis-agents/codex/install.sh
 
 > This file is read automatically by Codex CLI at session start.
 > For Claude Code, see CLAUDE.md instead.
@@ -57,9 +57,9 @@ HEADER
 **Portal Wakaf**: port 5174 / bff 7001 / api 8001 / report 8011
 
 2 portals, 2 databases each:
-- Business DB: `mziss_laz` (zakat) / `mziss_wakaf` (wakaf)
-- Auth DB: `isf_auth_zakat` / `isf_auth_wakaf`
-- DB credentials on this host: `transaction:CHANGE_ME`
+- Business DB: `mziss_laz_dev` / `mziss_laz` (zakat) / `mziss_wakaf` (wakaf)
+- Auth DB: `isf_auth_zakat_dev` / `isf_auth_zakat` / `isf_auth_wakaf`
+- Credentials & DSN: stored in `infra/.env` (gitignored; never hardcode or echo)
 
 Frontend ONLY talks to bff-api via `VITE_API_BASE_URL`. Never call api-python directly.
 
@@ -69,16 +69,17 @@ SECTION
   cat <<'SECTION'
 ## Non-Negotiable Rules
 
-1. **Pagination on top** — never `:paginator="true"` on DataTable; use standalone `<Paginator>` above table; default 25 rows
+1. **Pagination on top** — never `:paginator="true"` on DataTable; use standalone `<Paginator>` / `<TablePagination>` above table; default 25 rows
 2. **TypeScript everywhere** — `.vue` with `<script setup lang="ts">`, no Options API, no `.js` in src/
-3. **API via client.ts only** — `GET()/POST()/blob()` from `lib/api/client.ts`; never raw fetch/axios
-4. **Date: dmy() for display, ISO for storage** — `DateField.vue` for input, `dmy()` from `lib/date.ts` for display
+3. **API via client.ts only** — `GET()/POST()/blob()` from `shared/api/client.ts`; never raw fetch/axios
+4. **Date: dmy() for display, ISO for storage** — `DateField.vue` for input, `dmy()` / `dmyShort()` from `shared/utils/date.ts` for display
 5. **Report pages no auto-load** — data fetched only when user clicks "Tampilkan"
-6. **Menu keys in registry** — all keys in `lib/menu/registry.ts`, every route needs `meta.menu_key`
+6. **Menu keys in registry** — all keys in `shared/constants/menu-keys.ts`, every route in `modules/{domain}/routes.ts` needs `meta.menu_key` (no `as MenuKey`)
 7. **Async feedback mandatory** — loading=true → success toast → error toast → finally reset; no alert()/console.log
-8. **Role-based UI via v-if** — check auth store `menus[]`, never CSS display:none
-9. **Use existing components first** — DateField, SearchSelect, TablePagination, Modal, Button, Card from `components/ui/`
-10. **Portal isolation** — never cross-apply zakat seed/migration to wakaf; process separately
+8. **Role-based UI via v-if** — `usePermission()` / `auth.hasMenu()`, never CSS display:none
+9. **Use existing components first** — DateField, SearchSelect, Select, AmountInput, TablePagination, Modal, Button, Input, Card from `shared/components/`
+10. **Portal isolation** — never cross-apply zakat seed/migration to wakaf; dev experiments → `mziss_laz_dev` / `isf_auth_zakat_dev`
+11. **Theme tokens & dark mode** — `bg-surface`, `text-muted`, `border-border`, `text-2xs`, no raw `zinc/slate/bg-white`/`text-[Npx]`/inline `style=""`
 
 SECTION
 

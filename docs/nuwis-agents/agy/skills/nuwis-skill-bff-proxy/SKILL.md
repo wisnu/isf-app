@@ -307,6 +307,14 @@ async def approve(submission_id: int, request: Request,
     ...
 ```
 
+### Registry Menu & Approver Gate per-Entity (`ADR-0001` & `ADR-0002`)
+- **`_ENTITY_MENU`** (`modules/finance/monitoring.py`):
+  - **Zakat**: memetakan `entity_type` → parent menu key (aksi diturunkan dari `payload.action`).
+  - **Wakaf**: memetakan `(entity_type, payload.action)` → `(sub-key, action)`, mis. `("budget_owner", "create") → ("finance.parameter.budget_owner.create", "tambah")`. Entity/aksi tak dikenal → **403 fail-closed**.
+- **`_ENTITY_APPROVER_MENU`** (gate approver terpisah untuk entity sensitif/PII seperti `donor_individual`, `donor_corporate` → `fundraising.approval.master` untuk `SPVPHP`, atau `collection_target` → `fundraising.approval.target` untuk `SPVADM`):
+  - Gate simetris meneruskan `allow_entity_type` (untuk approver khusus entity tanpa `finance.monitoring.authorization:edit`) atau `deny_entity_type` (untuk approver finance yang tidak punya menu approver entity tsb.) ke api-python, serta memfilter daftar pending/detail agar PII tidak bocor.
+- **Route tulis domain** (contoh `POST/PUT /api/fundraising/donors`): buang key reserved dari body client, injeksikan identitas & cabang dari session/DB, forward ke `save-and-submit`, dan kembalikan **202** `{submission_id, status}`.
+
 ---
 
 ## Error Responses

@@ -24,9 +24,10 @@ Verifikasi implementasi fitur: {ARGUMEN}
    - Hasilkan parity report
 
 2. Cek 3-way consistency (tanpa agent):
-   - grep menu_key di lib/menu/registry.ts
-   - grep meta.menu_key di router/index.ts
-   - psql check: SELECT menu_key FROM isf_auth.menu WHERE menu_key LIKE '...'
+   - grep menu_key di `apps_{portal}/web-vue/src/shared/constants/menu-keys.ts`
+   - grep `meta.menu_key` di `apps_{portal}/web-vue/src/modules/*/routes.ts`
+   - psql check (baca DSN dari `infra/.env` tanpa mencetak secret):
+     `SELECT m.menu_key, rmp.role_id, rmp.action FROM isf_auth.menu m LEFT JOIN isf_auth.role_menu_permission rmp ON rmp.menu_key = m.menu_key WHERE m.menu_key LIKE '...'`
 
 3. @nuwis-security-reviewer — security review fitur "{ARGUMEN}":
    - Lingkup: file di docs/todos/*-{ARGUMEN}/plan.md

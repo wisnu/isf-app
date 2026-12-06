@@ -15,7 +15,7 @@ Adaptasi `../claude/` ke sistem kustomisasi Antigravity.
 Kenapa semuanya jadi skill: AGY hanya mengenali rules, skills, plugins, hooks, dan MCP.
 Subagent dibuat saat runtime (`invoke_subagent` / `define_subagent`), dan slash command
 kustom tidak tersedia. Skill dimuat bertahap (hanya nama + deskripsi masuk konteks),
-jadi 27 skill tidak membebani konteks.
+jadi 30 skill (10 knowledge + 13 role + 7 command) tidak membebani konteks.
 
 ## Install
 

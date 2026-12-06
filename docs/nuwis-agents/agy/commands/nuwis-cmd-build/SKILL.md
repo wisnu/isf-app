@@ -40,8 +40,8 @@ Build fitur baru (bukan migrasi legacy): {ARGUMEN}
    - Gunakan .agents/skills/nuwis-skill-bff-proxy/SKILL.md
 
 4. @nuwis-seed-gen:
-   - Menu + role_menu seed
-   - Verifikasi 3-way consistency
+   - Menu + `role_menu_permission` seed
+   - Verifikasi 3-way consistency (`menu-keys.ts` + `modules/*/routes.ts` + seed)
    - Gunakan .agents/skills/nuwis-skill-seed-sql/SKILL.md
 
 5. @nuwis-ui-builder:
