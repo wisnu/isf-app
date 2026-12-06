@@ -6,7 +6,7 @@ Status setiap fitur tercatat di `README.md` masing-masing folder.
 
 | Folder | Fitur | Status |
 |--------|-------|--------|
-| [2026-12-06-001-personalia-legacy-gap](2026-12-06-001-personalia-legacy-gap/) | Gap migrasi legacy `personalia` (`generalaffair` + `hr`) — induk grup 002–010 | FASE A SELESAI (docs-only); menunggu konfirmasi `K1–K10` |
+| [2026-12-06-001-personalia-legacy-gap](2026-12-06-001-personalia-legacy-gap/) | Gap migrasi legacy `personalia` (`generalaffair` + `hr`) — induk grup 002–010 | FASE B GEL. 1 (Grup 1, 2, 9) di `dev` (SQL belum apply); Gel. 2 (Grup 3, 4) siap — [CHECKPOINT](2026-12-06-001-personalia-legacy-gap/CHECKPOINT.md) |
 | [2026-12-04-013-fund-legacy-gap](2026-12-04-013-fund-legacy-gap/) | Gap migrasi legacy `fund` (Penghimpunan) — induk grup 007–012 | SEMUA GRUP di dev + DB dev; prod belum |
 | [2026-12-04-005-dashboard-consolidation](2026-12-04-005-dashboard-consolidation/) | Dashboard per cabang + menu Dashboard Konsolidasi (zakat) | SELESAI di dev; prod belum; mirror wakaf berjalan |
 | [2026-12-04-006-wakaf-budget-owner-maker-checker](2026-12-04-006-wakaf-budget-owner-maker-checker/) | Maker-checker budget owner wakaf (port otorisasi generik) | Kode di dev; aktivasi DB wakaf berjalan |
