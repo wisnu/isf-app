@@ -514,3 +514,44 @@ def test_training_card_forwards_scope_params():
         c.get("/api/hr/employees/E1/training-card/export.xlsx?pii_tier=full")
         p = s.call_args.kwargs["params"]
         assert p == {"scope_branch": "001", "pii_tier": "supervisor", "viewer_user_id": "REAL"}
+
+
+# ── Security review: payload submission hr_employee memuat PII penuh ─────────
+
+def test_hr_employee_submission_detail_denied_for_read_only_hr_menu():
+    """STAFF/MGR/GM/DIR (hanya `hr.employees` view) tidak boleh membaca payload submission orang lain."""
+    from unittest.mock import AsyncMock, patch
+
+    import httpx
+
+    from tests.test_security_hardening import _SINGLE, _full_client
+
+    base = "/api/finance/monitoring/authorization"
+    row = httpx.Response(200, json={"data": {"id": 7, "entity_type": "hr_employee",
+                                             "payload": {"identity_number": "x"}}, "meta": {}})
+    menus = lambda **k: [{"menu_key": m, "actions": list(a)} for m, a in k.items()]  # noqa: E731
+    with patch("app.modules.finance.monitoring.get_api_python", new=AsyncMock(return_value=row)):
+        for actions in (("view",), ("view", "detail")):
+            r = _full_client(menus(**{"hr.employees": actions}), _SINGLE).get(f"{base}/submission/7")
+            assert r.status_code == 403, actions
+        # maker HR (tambah/edit) tetap boleh; approver SPVGA boleh
+        assert _full_client(menus(**{"hr.employees": ("view", "tambah")}), _SINGLE).get(
+            f"{base}/submission/7").status_code == 200
+        assert _full_client(menus(**{"hr.approval.employee": ("view",), "finance.monitoring.authorization": ("view",)}),
+                            _SINGLE).get(f"{base}/submission/7").status_code == 200
+
+
+def test_hr_employee_hidden_in_pending_list_for_read_only_hr_menu():
+    from unittest.mock import AsyncMock, patch
+
+    import httpx
+
+    from tests.test_security_hardening import _SINGLE, _full_client
+
+    menus = [{"menu_key": "hr.employees", "actions": ["view", "detail"]}]
+    with patch("app.modules.finance.monitoring.get_api_python", new=AsyncMock(return_value=httpx.Response(
+            200, json={"data": [], "pagination": {}, "meta": {}}))) as mock:
+        r = _full_client(menus, _SINGLE).get("/api/finance/monitoring/authorization/pending/")
+        assert r.status_code in (200, 403)
+        if r.status_code == 200:
+            mock.assert_not_called()
