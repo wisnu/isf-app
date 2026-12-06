@@ -17,6 +17,8 @@
 --   Target/PPK: HR penuh (view,detail,tambah,edit); STAFF/MGR/GM/DIR sama, tier akses data dibatasi di api-python.
 --   PA: tambah (buat penilaian) = ADM/ADMIN/GA/SPVGA/MGR/GM/DIR; penilai harus atasan langsung/berjenjang atau HR, bukan diri sendiri.
 --   File legal PA: edit (upload) hanya HR; STAFF/MGR/GM/DIR view/detail.
+--   Slot legal Target/Pencapaian/PPK (`*_legal`): upload hanya HR (tier full) — ditegakkan api-python
+--     (performance/_common.py require_legal_writer), walau STAFF/MGR/GM/DIR punya `edit` targets/plans (keputusan user 2026-12-06).
 --   Role MGR/GM/DIR/STAFF berasal dari seed-roles-hr-parity.sql (prasyarat; tidak diubah di sini).
 --   sort_order 1161-1167 (rentang Grup 8: 1161-1179).
 -- Setelah apply: user logout + login (menus[] adalah snapshot sesi). Idempoten.

@@ -1,17 +1,21 @@
 <script setup lang="ts">
 import { Search, Upload } from 'lucide-vue-next'
-import { onMounted, ref, shallowRef, watch } from 'vue'
+import { computed, onMounted, ref, shallowRef, watch } from 'vue'
 
 import Button from '@/shared/components/Button.vue'
 import Input from '@/shared/components/Input.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
+import { useAuthStore } from '@/app/stores/auth.store'
 import { usePermission } from '@/shared/composables/usePermission'
 import { dmy } from '@/shared/utils/date'
 
 import FileSlotLinks from '../../components/FileSlotLinks.vue'
 import PerformanceUploadModal from '../../components/PerformanceUploadModal.vue'
 import { usePagedList } from '../../composables/usePagedList'
-import { TARGET_SLOTS, type TargetRow } from '../../types/performance'
+import { TARGET_SLOTS, uploadableSlots, type TargetRow } from '../../types/performance'
+
+const auth = useAuthStore()
+const uploadSlots = computed(() => uploadableSlots(TARGET_SLOTS, auth.user?.roles))
 
 const BASE = '/api/hr/performance/targets'
 const { canAdd, canEdit } = usePermission('hr.performance.targets')
@@ -130,7 +134,7 @@ onMounted(() => void list.load())
       v-if="uploading"
       title="Unggah File Sasaran Kerja"
       :base-path="BASE"
-      :slots="TARGET_SLOTS"
+      :slots="uploadSlots"
       :employee-id="preset?.employee_id"
       :period-year="preset?.period_year"
       @close="uploading = false"

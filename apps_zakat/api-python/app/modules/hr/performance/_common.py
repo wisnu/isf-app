@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any
 
 from app.core import uploads
-from app.modules.hr.errors import conflict, invalid
+from app.modules.hr.errors import HrError, conflict, invalid
 from app.shared.config import settings
 from app.shared.db import fetch_one
 from app.shared.xlsx import safe_cell
@@ -46,6 +46,17 @@ def norm_year(value: str | int | None) -> str:
     if not _YEAR_RE.fullmatch(v):
         raise invalid("Tahun periode harus 4 digit (mis. 2026).")
     return v
+
+
+LEGAL_SLOTS = frozenset({"target_legal", "achievement_legal", "edp_legal"})
+
+
+def require_legal_writer(slot: str, pii_tier: str) -> None:
+    """Slot arsip legal (`*_legal`) hanya boleh diunggah HR (tier `full`) — keputusan user 2026-12-06.
+
+    Pemilik/atasan tetap boleh mengunggah slot dokumen kerja (target/achievement/edp) dan mengunduh legal."""
+    if (slot or "").strip() in LEGAL_SLOTS and pii_tier != "full":
+        raise HrError(403, "FORBIDDEN", "File legal hanya dapat diunggah oleh HR.")
 
 
 def slot_spec(slots: dict[str, tuple[str, str, str]], slot: str) -> tuple[str, str, str]:

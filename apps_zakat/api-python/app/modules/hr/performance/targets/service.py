@@ -102,6 +102,7 @@ async def set_file(
     actor: str, scope_branch: str | None, pii_tier: str, viewer_user_id: str | None,
 ) -> dict:
     """Upsert record (employee, tahun) + simpan file slot; file lama dihapus setelah commit."""
+    common.require_legal_writer(slot, pii_tier)  # sebelum file disimpan ke disk
     year = common.norm_year(period_year)
     column, date_col, _kind = common.slot_spec(common.TARGET_SLOTS, slot)
     eid = (employee_id or "").strip()

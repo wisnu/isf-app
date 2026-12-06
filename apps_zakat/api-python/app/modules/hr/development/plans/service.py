@@ -81,6 +81,7 @@ async def set_file(
     employee_id: str, period_year: str, slot: str, data: bytes, ext: str, document_date: date, *,
     actor: str, scope_branch: str | None, pii_tier: str, viewer_user_id: str | None,
 ) -> dict:
+    common.require_legal_writer(slot, pii_tier)  # sebelum file disimpan ke disk
     year = common.norm_year(period_year)
     column, _date_col, _kind = common.slot_spec(common.EDP_SLOTS, slot)
     eid = (employee_id or "").strip()

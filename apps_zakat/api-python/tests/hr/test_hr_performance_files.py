@@ -456,3 +456,34 @@ def test_ids_g8_aliases_have_unique_locks():
     assert len(keys) == len(ids._ID_SOURCES)
     for a in ("performanceappraisal", "performanceitem", "targetachievement", "employeedevelopmentprogram"):
         assert ids._lock_key(a) >= 8_008_000 and ids._ID_SOURCES[a][2] == f"personalia.seq_{a}"
+
+
+# ── Slot legal hanya HR (keputusan user 2026-12-06) ───────────────────────────
+
+@pytest.mark.parametrize("tier,viewer,sup", [("self", "E1", None), ("supervisor", "MGR1", "MGR1")])
+@pytest.mark.parametrize("svc,slot", [
+    (targets, "target_legal"), (targets, "achievement_legal"), (plans, "edp_legal"),
+])
+def test_legal_slot_upload_hr_only(monkeypatch, tmp_path, tier, viewer, sup, svc, slot):
+    db = mk(monkeypatch, handler_factory(viewer=viewer, emp_supervisor=sup), tmp_path)
+    with pytest.raises(HrError) as e:
+        run(svc.set_file("E1", "2026", slot, b"%PDF-1.4 x", "pdf", date(2026, 1, 5), actor="U",
+                         scope_branch="001", pii_tier=tier, viewer_user_id="u"))
+    assert e.value.status == 403 and e.value.code == "FORBIDDEN"
+    # ditolak sebelum menyentuh DB maupun disk
+    assert not db.writes and list((tmp_path / "performance").glob("*")) == []
+
+
+def test_legal_slot_upload_allowed_for_hr(monkeypatch, tmp_path):
+    db = mk(monkeypatch, handler_factory(), tmp_path)
+    res = run(targets.set_file("E1", "2026", "target_legal", b"%PDF-1.4 x", "pdf", date(2026, 1, 5), actor="HR",
+                               scope_branch=None, pii_tier="full", viewer_user_id="u"))
+    assert res["slot"] == "target_legal" and db.writes
+
+
+def test_owner_still_uploads_work_document_slots(monkeypatch, tmp_path):
+    for slot in ("target",):
+        db = mk(monkeypatch, handler_factory(viewer="E1"), tmp_path)
+        run(targets.set_file("E1", "2026", slot, b"PK\x03\x04x", "xlsx", date(2026, 1, 5), actor="STAFF1",
+                             scope_branch="001", pii_tier="self", viewer_user_id="staff1"))
+        assert db.writes

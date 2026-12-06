@@ -154,6 +154,15 @@ export const EDP_SLOTS: FileSlot[] = [
   { slot: 'edp_legal', label: 'Legal Program Pengembangan', accept: ['pdf'] },
 ]
 
+/** Role tier HR `full` (selaras `_FULL_ROLES` BFF hr/_common.py). */
+export const HR_FULL_ROLES: readonly string[] = ['ADM', 'ADMIN', 'GA', 'SPVGA']
+
+/** Slot `*_legal` hanya boleh diunggah HR (api-python menolak 403 untuk tier lain). */
+export function uploadableSlots(slots: FileSlot[], roles: readonly string[] | undefined): FileSlot[] {
+  const isHr = (roles ?? []).some((r) => HR_FULL_ROLES.includes(r))
+  return isHr ? slots : slots.filter((s) => !s.slot.endsWith('_legal'))
+}
+
 export function lookupRows<T>(res: T[] | { rows: T[] }): T[] {
   return Array.isArray(res) ? res : res.rows
 }

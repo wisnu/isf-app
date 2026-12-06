@@ -31,7 +31,8 @@
 --   seed SQL     : [x] FILE INI
 --
 -- Matriks izin per role:
---   ADM, GA, SPVGA : seluruh 10 menu, aksi penuh sesuai tabel di atas (tanpa hapus).
+--   ADM, ADMIN, GA, SPVGA : seluruh 10 menu, aksi penuh sesuai tabel di atas (tanpa hapus).
+--                    (ADMIN ditambahkan 2026-12-06 atas keputusan user, selaras Grup 5 & 7.)
 --   QAC            : hr.report.attendance-recap (view) saja.
 --   STAFF          : hr.attendance.clock (view, tambah); hr.attendance.list (view, detail; own-only di BFF/API);
 --                    hr.leave.request (view, tambah); hr.leave.history (view, detail; own-only).
@@ -89,6 +90,31 @@ VALUES
   ('ADM', 'hr.leave.history', 'view'),
   ('ADM', 'hr.leave.history', 'detail'),
   ('ADM', 'hr.report.attendance-recap', 'view'),
+  -- ADMIN: sama dengan ADM (keputusan user 2026-12-06, selaras Grup 5 & 7)
+  ('ADMIN', 'hr.attendance.clock', 'view'),
+  ('ADMIN', 'hr.attendance.clock', 'tambah'),
+  ('ADMIN', 'hr.attendance.list', 'view'),
+  ('ADMIN', 'hr.attendance.list', 'detail'),
+  ('ADMIN', 'hr.attendance.list', 'edit'),
+  ('ADMIN', 'hr.attendance.manual', 'view'),
+  ('ADMIN', 'hr.attendance.manual', 'tambah'),
+  ('ADMIN', 'hr.attendance.manual', 'edit'),
+  ('ADMIN', 'hr.attendance.import', 'view'),
+  ('ADMIN', 'hr.attendance.import', 'tambah'),
+  ('ADMIN', 'hr.leave.quota', 'view'),
+  ('ADMIN', 'hr.leave.quota', 'tambah'),
+  ('ADMIN', 'hr.leave.quota', 'edit'),
+  ('ADMIN', 'hr.leave.request', 'view'),
+  ('ADMIN', 'hr.leave.request', 'tambah'),
+  ('ADMIN', 'hr.leave.review', 'view'),
+  ('ADMIN', 'hr.leave.review', 'detail'),
+  ('ADMIN', 'hr.leave.review', 'edit'),
+  ('ADMIN', 'hr.leave.activation', 'view'),
+  ('ADMIN', 'hr.leave.activation', 'detail'),
+  ('ADMIN', 'hr.leave.activation', 'edit'),
+  ('ADMIN', 'hr.leave.history', 'view'),
+  ('ADMIN', 'hr.leave.history', 'detail'),
+  ('ADMIN', 'hr.report.attendance-recap', 'view'),
   ('GA', 'hr.attendance.clock', 'view'),
   ('GA', 'hr.attendance.clock', 'tambah'),
   ('GA', 'hr.attendance.list', 'view'),
