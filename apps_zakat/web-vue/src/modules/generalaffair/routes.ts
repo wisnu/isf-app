@@ -120,6 +120,79 @@ export const generalaffairRoutes: RouteRecordRaw[] = [
     component: () => import('./views/assets/AssetReportView.vue'),
     meta: { title: 'Laporan Daftar Aset', menu_key: 'generalaffair.report.asset-list' },
   },
+  // Alat Tulis Kantor (ATK)
+  {
+    path: '/generalaffair/parameter/stationery-unit',
+    name: 'generalaffair-stationery-unit',
+    component: () => import('./views/stationery/StationeryUnitListView.vue'),
+    meta: { title: 'Satuan Unit ATK', menu_key: 'generalaffair.parameter.stationery-unit' },
+  },
+  {
+    path: '/generalaffair/parameter/stationery-item',
+    name: 'generalaffair-stationery-item',
+    component: () => import('./views/stationery/StationeryItemListView.vue'),
+    meta: { title: 'Daftar Alat Tulis Kantor', menu_key: 'generalaffair.parameter.stationery-item' },
+  },
+  {
+    path: '/generalaffair/stationery/receipt',
+    name: 'generalaffair-stationery-receipt',
+    component: () => import('./views/stationery/StationeryReceiptView.vue'),
+    meta: { title: 'Penerimaan ATK', menu_key: 'generalaffair.stationery.receipt' },
+  },
+  {
+    path: '/generalaffair/stationery/return',
+    name: 'generalaffair-stationery-return',
+    component: () => import('./views/stationery/StationeryReturnView.vue'),
+    meta: { title: 'Retur ATK', menu_key: 'generalaffair.stationery.return' },
+  },
+  {
+    path: '/generalaffair/stationery/usage',
+    name: 'generalaffair-stationery-usage',
+    component: () => import('./views/stationery/StationeryUsageView.vue'),
+    meta: { title: 'Pemakaian ATK', menu_key: 'generalaffair.stationery.usage' },
+  },
+  {
+    path: '/generalaffair/stationery/disposal',
+    name: 'generalaffair-stationery-disposal',
+    component: () => import('./views/stationery/StationeryDisposalView.vue'),
+    meta: { title: 'ATK Hilang/Rusak', menu_key: 'generalaffair.stationery.disposal' },
+  },
+  {
+    path: '/generalaffair/stationery/stock-opname',
+    name: 'generalaffair-stationery-stock-opname',
+    component: () => import('./views/stationery/StationeryStockOpnameView.vue'),
+    meta: { title: 'Stock Opname ATK', menu_key: 'generalaffair.stationery.stock-opname' },
+  },
+  {
+    path: '/generalaffair/report/stationery-receipt',
+    name: 'generalaffair-report-stationery-receipt',
+    component: () => import('./views/stationery/StationeryReceiptReportView.vue'),
+    meta: { title: 'Lap. Penerimaan ATK', menu_key: 'generalaffair.report.stationery-receipt' },
+  },
+  {
+    path: '/generalaffair/report/stationery-return',
+    name: 'generalaffair-report-stationery-return',
+    component: () => import('./views/stationery/StationeryReturnReportView.vue'),
+    meta: { title: 'Lap. Retur ATK', menu_key: 'generalaffair.report.stationery-return' },
+  },
+  {
+    path: '/generalaffair/report/stationery-usage',
+    name: 'generalaffair-report-stationery-usage',
+    component: () => import('./views/stationery/StationeryUsageReportView.vue'),
+    meta: { title: 'Lap. Pemakaian ATK', menu_key: 'generalaffair.report.stationery-usage' },
+  },
+  {
+    path: '/generalaffair/report/stationery-disposal',
+    name: 'generalaffair-report-stationery-disposal',
+    component: () => import('./views/stationery/StationeryDisposalReportView.vue'),
+    meta: { title: 'Lap. ATK Hilang/Rusak', menu_key: 'generalaffair.report.stationery-disposal' },
+  },
+  {
+    path: '/generalaffair/report/stationery-recap',
+    name: 'generalaffair-report-stationery-recap',
+    component: () => import('./views/stationery/StationeryRecapReportView.vue'),
+    meta: { title: 'Lap. Rekap ATK', menu_key: 'generalaffair.report.stationery-recap' },
+  },
   // Hubungan Eksternal
   {
     path: '/generalaffair/external-relations/regions',

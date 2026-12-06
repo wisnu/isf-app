@@ -1,6 +1,6 @@
 # SUMMARY — Inventaris Alat Tulis Kantor (ATK) & 5 Laporan ATK
 
-**Portal**: Zakat (`mziss_laz`, `isf_auth_zakat`) · **Domain**: `generalaffair` · **Status**: Fase A (DOCS ONLY)
+**Portal**: Zakat (`mziss_laz`, `isf_auth_zakat`) · **Domain**: `generalaffair` · **Status**: Fase B SELESAI di branch `feat/ga-atk-inventory` (belum di-apply ke DB; menunggu review/merge)
 **Dokumen**: [MIGRATION_ANALYSIS.md](MIGRATION_ANALYSIS.md) · [specs.md](specs.md) · [plan.md](plan.md)
 
 ## Cakupan & Kompleksitas
@@ -36,3 +36,12 @@
 6. **Tabel Legacy Kosong (`invreceivetransaction`/`normalinv*`)**: *(Rek. A)* Tetap pakai 7 tabel aktif sesuai `.mdt`; `normalinvtransactitem` dibiarkan arsip read-only.
 7. **Visibilitas Cabang `QAC` & `SPVGA`**: *(Rek. A)* Terapkan `resolve_branch()` di semua endpoint termasuk 5 laporan; `QAC`/`SPVGA` pusat memakai `branch_access='all'` di profil user.
 8. **Konsolidasi Menu & Dead Files**: *(Rek. A)* Gabung 2 menu daftar ATK menjadi 1 halaman Master ATK + stok cabang; abaikan `fStockOpnameATK`, `MnuPemakaianATK`, `pMnuInventoryUnit`.
+
+## Status Implementasi Fase B (2026-12-06)
+
+Keputusan #1–#8 = Opsi A (terkunci). Deviasi dari plan awal:
+- Migration bernama `personalia/002_inventorystock_integrity.sql` (bukan `V001__...`); hanya inventorystock (NOT NULL + UNIQUE(invid, branchcode)) + index laporan. UNIQUE `invunitcode`/`invcode` & backfill `inventoryunit.status` TIDAK dibuat (di luar keputusan terkunci) — butuh keputusan terpisah.
+- E2E: `testing/e2e-ga-atk-inventory.sh` (bukan `e2e-ga-atk.sh`). Seed: `seed-menu-ga-atk-inventory.sql`.
+- Tambah BFF `GET /api/generalaffair/stationery/branches/lookup` untuk filter cabang (role laporan QAC).
+- Rekap menambah field `opname_adjustment_qty`; PUT divalidasi atas stok bersih per item; tanggal opname = tolak edit bila tanggal lama/baru <= opname terakhir cabang.
+- Yang BELUM: apply SQL ke DB dev, E2E dijalankan di stack hidup, user guide.
