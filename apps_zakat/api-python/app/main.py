@@ -98,6 +98,8 @@ from app.modules.hr.lookups.router import router as hr_lookups_router
 from app.modules.hr.career.router import router as hr_career_router
 from app.modules.hr.training.router import router as hr_training_router
 from app.modules.hr.achievement.router import router as hr_achievement_router
+from app.modules.hr.attendance.router import router as hr_attendance_router
+from app.modules.hr.leave.router import router as hr_leave_router
 
 # ── Shared ────────────────────────────────────────────────────────────────────
 from app.shared.db import close_pool, init_isf_auth_pool, init_pool, ping
@@ -273,3 +275,5 @@ app.include_router(hr_lookups_router, prefix="/api")
 app.include_router(hr_career_router, prefix="/api")
 app.include_router(hr_training_router, prefix="/api")
 app.include_router(hr_achievement_router, prefix="/api")
+app.include_router(hr_attendance_router, prefix="/api")
+app.include_router(hr_leave_router, prefix="/api")

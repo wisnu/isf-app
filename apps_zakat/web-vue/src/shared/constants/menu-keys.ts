@@ -174,6 +174,17 @@ export const MENU_KEYS = [
   'hr.trainings',
   'hr.achievements',
   'hr.report.employee-list',
+  // [PERSONALIA-MIGRATION] Grup 6 Kehadiran & Cuti Kerja (seed-menu-hr-attendance-leave.sql)
+  'hr.attendance.clock',
+  'hr.attendance.list',
+  'hr.attendance.manual',
+  'hr.attendance.import',
+  'hr.leave.quota',
+  'hr.leave.request',
+  'hr.leave.review',
+  'hr.leave.activation',
+  'hr.leave.history',
+  'hr.report.attendance-recap',
 ] as const
 
 export type MenuKey = typeof MENU_KEYS[number]
