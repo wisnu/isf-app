@@ -273,3 +273,13 @@ app.include_router(hr_lookups_router, prefix="/api")
 app.include_router(hr_career_router, prefix="/api")
 app.include_router(hr_training_router, prefix="/api")
 app.include_router(hr_achievement_router, prefix="/api")
+from app.modules.hr.performance.parameters.router import router as hr_performance_parameters_router
+from app.modules.hr.performance.unit_weights.router import router as hr_performance_unit_weights_router
+from app.modules.hr.performance.targets.router import router as hr_performance_targets_router
+from app.modules.hr.development.plans.router import router as hr_development_plans_router
+app.include_router(hr_performance_parameters_router, prefix="/api")
+app.include_router(hr_performance_unit_weights_router, prefix="/api")
+app.include_router(hr_performance_targets_router, prefix="/api")
+app.include_router(hr_development_plans_router, prefix="/api")
+from app.modules.hr.performance.appraisals.router import router as hr_performance_appraisals_router
+app.include_router(hr_performance_appraisals_router, prefix="/api")
