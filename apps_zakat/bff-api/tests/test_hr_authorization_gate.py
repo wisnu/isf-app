@@ -23,6 +23,7 @@ TARGET_APPROVER = "fundraising.approval.target"
 
 HR_EMP_APPROVER = "hr.approval.employee"
 HR_PAY_APPROVER = "hr.approval.payroll_param"
+HR_SLIP_APPROVER = "hr.approval.salary_slip"
 GA_ASSET_APPROVER = "generalaffair.approval.asset"
 
 _HR_GA_ENTITIES = {
@@ -30,6 +31,8 @@ _HR_GA_ENTITIES = {
     "ga_asset_mutation": GA_ASSET_APPROVER,
     "hr_employee": HR_EMP_APPROVER,
     "hr_salary_param": HR_PAY_APPROVER,
+    "hr_payroll_param": HR_PAY_APPROVER,
+    "hr_salary_slip": HR_SLIP_APPROVER,
 }
 _FUND_ENTITIES = [
     "donor_individual",
@@ -71,8 +74,15 @@ def test_hr_ga_approver_constants_and_o5_boundary():
     # Grup 5: hr_employee terdaftar; entity payroll (hr_salary_param) menunggu Gelombang berikutnya
     assert mon_mod._ENTITY_MENU["hr_employee"] == "hr.employees"
     assert mon_mod._ENTITY_APPROVER_MENU["hr_employee"] == HR_EMP_APPROVER
-    assert [k for k in mon_mod._ENTITY_MENU if k.startswith("hr_")] == ["hr_employee"]
-    assert [k for k in mon_mod._ENTITY_APPROVER_MENU if k.startswith("hr_")] == ["hr_employee"]
+    # Grup 7: hr_payroll_param & hr_salary_slip terdaftar (maker + approver SPVGA)
+    assert mon_mod._ENTITY_MENU["hr_payroll_param"] == "hr.payroll.parameters"
+    assert mon_mod._ENTITY_MENU["hr_salary_slip"] == "hr.payroll.slips"
+    assert mon_mod._ENTITY_APPROVER_MENU["hr_payroll_param"] == HR_PAY_APPROVER
+    assert mon_mod._ENTITY_APPROVER_MENU["hr_salary_slip"] == "hr.approval.salary_slip"
+    assert [k for k in mon_mod._ENTITY_MENU if k.startswith("hr_")] == [
+        "hr_employee", "hr_payroll_param", "hr_salary_slip"]
+    assert [k for k in mon_mod._ENTITY_APPROVER_MENU if k.startswith("hr_")] == [
+        "hr_employee", "hr_payroll_param", "hr_salary_slip"]
 
 
 # ── Perluasan my-submissions (O3 = A) ─────────────────────────────────────────
@@ -161,6 +171,8 @@ def test_my_submissions_with_monitoring_view_hides_ungated_pii_entities():
             "ga_asset_depreciation",
             "ga_asset_mutation",
             "hr_employee",
+            "hr_payroll_param",
+            "hr_salary_slip",
         ]
         assert "include_entity_type" not in params
 
@@ -179,6 +191,7 @@ def test_spvga_gets_allow_list_only_for_hr_ga_entities(monkeypatch):
         MON: ("view",),
         HR_EMP_APPROVER: ("view", "edit", "detail"),
         HR_PAY_APPROVER: ("view", "edit", "detail"),
+        HR_SLIP_APPROVER: ("view", "edit", "detail"),
         GA_ASSET_APPROVER: ("view", "edit", "detail"),
     })
     c = _full_client(spvga_menus, _SINGLE)
@@ -196,6 +209,7 @@ def test_spvga_pending_and_detail_isolation(monkeypatch):
         MON: ("view",),
         HR_EMP_APPROVER: ("view", "edit", "detail"),
         HR_PAY_APPROVER: ("view", "edit", "detail"),
+        HR_SLIP_APPROVER: ("view", "edit", "detail"),
         GA_ASSET_APPROVER: ("view", "edit", "detail"),
     })
     c = _full_client(spvga_menus, _SINGLE)
