@@ -78,6 +78,9 @@ export const ENTITY_APPROVER_MENU: Readonly<Record<string, string>> = {
   zisam_external: 'fundraising.approval.master', // [FUND-ZISAM]
   // [FUND-MIGRATION 009] approver Target Penghimpunan = SPVADM
   collection_target: 'fundraising.approval.target',
+  // [GA-ASSET] approver Depresiasi & Mutasi Aset Tetap = SPVGA (ADR-0003 O2=A)
+  ga_asset_depreciation: 'generalaffair.approval.asset',
+  ga_asset_mutation: 'generalaffair.approval.asset',
 }
 
 /** True bila user boleh memutuskan submission `entityType` (`menuActions` = auth.menuActions). */

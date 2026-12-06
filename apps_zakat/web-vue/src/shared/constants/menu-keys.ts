@@ -100,6 +100,11 @@ export const MENU_KEYS = [
   'generalaffair.document.outgoing',
   'generalaffair.report.incoming-document',
   'generalaffair.report.outgoing-document',
+  // [GA-ASSET] Aset Tetap & Depresiasi (generalaffair.approval.asset didefinisikan di blok [HR-AUTHZ])
+  'generalaffair.parameter.asset-type',
+  'generalaffair.asset.list',
+  'generalaffair.asset.depreciation',
+  'generalaffair.report.asset-list',
   // Fundraising — Penghimpunan
   'fundraising.donor.corporate',
   'fundraising.donor.individual',

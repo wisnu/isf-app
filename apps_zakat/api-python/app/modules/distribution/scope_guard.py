@@ -97,6 +97,11 @@ DOCUMENT: ScopeEntity = (
     'SELECT 1 FROM personalia.dokumen d WHERE d.dokumenid = $1',
     'd.branchcode',
 )
+FIXED_ASSET: ScopeEntity = (
+    "SELECT 1 FROM personalia.depreciableasset d "
+    "WHERE d.deprassetid = $1 AND d.deprassettype = 'F'",
+    'd.branchcode',
+)
 
 
 async def in_scope(entity: ScopeEntity, entity_id: int, scope_branch: str | None) -> bool:

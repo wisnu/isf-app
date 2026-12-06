@@ -26,6 +26,43 @@ export const generalaffairRoutes: RouteRecordRaw[] = [
     component: () => import('./views/document/JenisDokumenView.vue'),
     meta: { menu_key: 'generalaffair.parameter.document-type' },
   },
+  {
+    path: '/generalaffair/parameter/asset-type',
+    name: 'generalaffair-asset-type',
+    component: () => import('./views/assets/AssetTypeView.vue'),
+    meta: { title: 'Jenis Asset', menu_key: 'generalaffair.parameter.asset-type' },
+  },
+  // Aset Tetap
+  {
+    path: '/generalaffair/asset/list',
+    name: 'generalaffair-asset-list',
+    component: () => import('./views/assets/FixedAssetListView.vue'),
+    meta: { title: 'Daftar Asset', menu_key: 'generalaffair.asset.list' },
+  },
+  {
+    path: '/generalaffair/asset/list/new',
+    name: 'generalaffair-asset-create',
+    component: () => import('./views/assets/FixedAssetFormView.vue'),
+    meta: { title: 'Tambah Asset', menu_key: 'generalaffair.asset.list' },
+  },
+  {
+    path: '/generalaffair/asset/list/:id',
+    name: 'generalaffair-asset-detail',
+    component: () => import('./views/assets/FixedAssetDetailView.vue'),
+    meta: { title: 'Detail Asset', menu_key: 'generalaffair.asset.list' },
+  },
+  {
+    path: '/generalaffair/asset/list/:id/edit',
+    name: 'generalaffair-asset-edit',
+    component: () => import('./views/assets/FixedAssetFormView.vue'),
+    meta: { title: 'Ubah Asset', menu_key: 'generalaffair.asset.list' },
+  },
+  {
+    path: '/generalaffair/asset/depreciation',
+    name: 'generalaffair-asset-depreciation',
+    component: () => import('./views/assets/AssetDepreciationView.vue'),
+    meta: { title: 'Proses Depresiasi Asset', menu_key: 'generalaffair.asset.depreciation' },
+  },
   // Dokumen Masuk
   {
     path: '/generalaffair/document/incoming',
@@ -76,6 +113,12 @@ export const generalaffairRoutes: RouteRecordRaw[] = [
     name: 'generalaffair-report-outgoing-document',
     component: () => import('./views/document/LaporanDokumenKeluarView.vue'),
     meta: { menu_key: 'generalaffair.report.outgoing-document' },
+  },
+  {
+    path: '/generalaffair/report/asset-list',
+    name: 'generalaffair-report-asset-list',
+    component: () => import('./views/assets/AssetReportView.vue'),
+    meta: { title: 'Laporan Daftar Aset', menu_key: 'generalaffair.report.asset-list' },
   },
   // Hubungan Eksternal
   {

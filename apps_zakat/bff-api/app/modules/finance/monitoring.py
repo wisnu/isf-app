@@ -30,6 +30,9 @@ _ENTITY_MENU: dict[str, str] = {
     'zisam_external':      'fundraising.account-manager.external',
     # [FUND-MIGRATION 009] Target Penghimpunan: maker = ADM (edit)
     'collection_target':   'fundraising.target.collection',
+    # [GA-ASSET] Aset Tetap & Depresiasi: maker GA/ADM
+    'ga_asset_depreciation': 'generalaffair.asset.depreciation',
+    'ga_asset_mutation':     'generalaffair.asset.list',
 }
 
 # Gate approver per-entity (grup FUND-011). Entity yang terdaftar di sini hanya boleh
@@ -42,9 +45,9 @@ _ENTITY_MENU: dict[str, str] = {
 _APPROVER_MENU_FUND_MASTER = 'fundraising.approval.master'  # SPVPHP — donor, marketer
 # [FUND-MIGRATION 009] approver Target Penghimpunan = SPVADM (menu izin tanpa halaman)
 _APPROVER_MENU_FUND_TARGET = 'fundraising.approval.target'
-# [HR-AUTHZ] menu izin approver HR & GA (tanpa halaman/route; target SPVGA — ADR-0003).
-# Registrasi entity ke _ENTITY_MENU / _ENTITY_APPROVER_MENU dilakukan di grup masing-masing
-# setelah dispatcher & hold guard siap (Grup 1 untuk GA aset, Grup 5 karyawan, Grup 7/8 payroll).
+# [HR-AUTHZ] menu izin approver HR & GA (tanpa halaman/route; target SPVGA — ADR-0003 O2=A).
+# Registrasi entity HR ke _ENTITY_MENU / _ENTITY_APPROVER_MENU dilakukan di grup masing-masing
+# setelah dispatcher & hold guard siap (Grup 1 GA aset sudah terdaftar, Grup 5 karyawan, Grup 7/8 payroll).
 _APPROVER_MENU_HR_EMPLOYEE = 'hr.approval.employee'
 _APPROVER_MENU_HR_PAYROLL = 'hr.approval.payroll_param'
 _APPROVER_MENU_GA_ASSET = 'generalaffair.approval.asset'
@@ -55,6 +58,9 @@ _ENTITY_APPROVER_MENU: dict[str, str] = {
     'zisam_internal':   _APPROVER_MENU_FUND_MASTER,
     'zisam_external':   _APPROVER_MENU_FUND_MASTER,
     'collection_target': _APPROVER_MENU_FUND_TARGET,
+    # [GA-ASSET]
+    'ga_asset_depreciation': _APPROVER_MENU_GA_ASSET,
+    'ga_asset_mutation':     _APPROVER_MENU_GA_ASSET,
 }
 _MENU_MONITORING = 'finance.monitoring.authorization'
 
