@@ -13,11 +13,10 @@
 --                  /generalaffair/report/asset-list
 --   seed SQL     : [x] FILE INI
 --
--- Keputusan O3=(b) & O5=(a):
+-- Keputusan O3=(b), O5=(a), & K8 / ADR-0003 O2=A (SPVGA-only approver):
 --   - ADM, GA : view, detail, tambah, edit pada asset-type, asset.list, asset.depreciation
 --   - SPVGA   : view, detail pada menu aset + view, edit, detail pada generalaffair.approval.asset
---               + view pada finance.monitoring.authorization (gate approver ADR-0003)
---   - SPVADM  : view, edit, detail pada generalaffair.approval.asset + view pada finance.monitoring.authorization
+--               + view pada finance.monitoring.authorization (gate approver ADR-0003 / ADR-0004)
 --   - QAC     : view pada generalaffair.report.asset-list (bersama ADM, GA, SPVGA)
 
 BEGIN;
@@ -59,9 +58,9 @@ VALUES
   (
     'generalaffair.approval.asset',
     'Otorisasi Aset Tetap',
-    'Aset Tetap / Otorisasi',
+    'Administrasi & Umum / Otorisasi',
     NULL,
-    1010,
+    1090,
     'A'
   )
 ON CONFLICT (menu_key) DO UPDATE SET
@@ -115,17 +114,13 @@ VALUES
   ('SPVGA', 'generalaffair.report.asset-list', 'view'),
   ('QAC',   'generalaffair.report.asset-list', 'view'),
 
-  -- 5. Gate Approver Aset Tetap (SPVGA, SPVADM)
+  -- 5. Gate Approver Aset Tetap (SPVGA saja sesuai K8 / ADR-0003 O2=A)
   ('SPVGA',  'generalaffair.approval.asset', 'view'),
   ('SPVGA',  'generalaffair.approval.asset', 'edit'),
   ('SPVGA',  'generalaffair.approval.asset', 'detail'),
-  ('SPVADM', 'generalaffair.approval.asset', 'view'),
-  ('SPVADM', 'generalaffair.approval.asset', 'edit'),
-  ('SPVADM', 'generalaffair.approval.asset', 'detail'),
 
-  -- SPVGA & SPVADM perlu membuka halaman Otorisasi (HANYA view; edit tidak diberikan agar tidak bisa approve entity finance)
-  ('SPVGA',  'finance.monitoring.authorization', 'view'),
-  ('SPVADM', 'finance.monitoring.authorization', 'view')
+  -- SPVGA perlu membuka halaman Otorisasi (HANYA view; edit tidak diberikan agar tidak bisa approve entity finance)
+  ('SPVGA',  'finance.monitoring.authorization', 'view')
 ON CONFLICT (role_id, menu_key, action) DO NOTHING;
 
 -- Bump cache versi menu agar BFF me-reload permission lintas worker.

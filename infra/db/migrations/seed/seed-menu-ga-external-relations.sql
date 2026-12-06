@@ -26,7 +26,7 @@ VALUES
     'Perwakilan BPZIS & Kanwil',
     'Hubungan Eksternal',
     '/generalaffair/external-relations/regions',
-    1006,
+    1011,
     'A'
   ),
   (
@@ -34,7 +34,7 @@ VALUES
     'BAZNAS, FOZ & FORSIMTA',
     'Hubungan Eksternal',
     '/generalaffair/external-relations/islamic-organizations',
-    1007,
+    1012,
     'A'
   ),
   (
@@ -42,7 +42,7 @@ VALUES
     'Kantor Berita',
     'Hubungan Eksternal',
     '/generalaffair/external-relations/news-agencies',
-    1008,
+    1013,
     'A'
   )
 ON CONFLICT (menu_key) DO UPDATE SET

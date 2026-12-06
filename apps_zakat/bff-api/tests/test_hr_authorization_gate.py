@@ -26,9 +26,10 @@ HR_PAY_APPROVER = "hr.approval.payroll_param"
 GA_ASSET_APPROVER = "generalaffair.approval.asset"
 
 _HR_GA_ENTITIES = {
+    "ga_asset_depreciation": GA_ASSET_APPROVER,
+    "ga_asset_mutation": GA_ASSET_APPROVER,
     "hr_employee": HR_EMP_APPROVER,
     "hr_salary_param": HR_PAY_APPROVER,
-    "ga_asset_depreciation": GA_ASSET_APPROVER,
 }
 _FUND_ENTITIES = [
     "donor_individual",
@@ -62,9 +63,13 @@ def test_hr_ga_approver_constants_and_o5_boundary():
     assert mon_mod._APPROVER_MENU_HR_EMPLOYEE == HR_EMP_APPROVER
     assert mon_mod._APPROVER_MENU_HR_PAYROLL == HR_PAY_APPROVER
     assert mon_mod._APPROVER_MENU_GA_ASSET == GA_ASSET_APPROVER
-    # O5 = A: ga_asset_* dan hr_* belum didaftarkan di branch fondasi ini
-    assert not any(k.startswith(("ga_asset_", "hr_")) for k in mon_mod._ENTITY_MENU)
-    assert not any(k.startswith(("ga_asset_", "hr_")) for k in mon_mod._ENTITY_APPROVER_MENU)
+    # Grup 1 sudah terintegrasi ke _ENTITY_MENU & _ENTITY_APPROVER_MENU; entity hr_* menunggu Gelombang 3/4
+    assert mon_mod._ENTITY_MENU["ga_asset_depreciation"] == "generalaffair.asset.depreciation"
+    assert mon_mod._ENTITY_MENU["ga_asset_mutation"] == "generalaffair.asset.list"
+    assert mon_mod._ENTITY_APPROVER_MENU["ga_asset_depreciation"] == GA_ASSET_APPROVER
+    assert mon_mod._ENTITY_APPROVER_MENU["ga_asset_mutation"] == GA_ASSET_APPROVER
+    assert not any(k.startswith("hr_") for k in mon_mod._ENTITY_MENU)
+    assert not any(k.startswith("hr_") for k in mon_mod._ENTITY_APPROVER_MENU)
 
 
 # ── Perluasan my-submissions (O3 = A) ─────────────────────────────────────────
@@ -148,7 +153,11 @@ def test_my_submissions_with_monitoring_view_hides_ungated_pii_entities():
         assert r.status_code == 200
         params = mock.await_args.kwargs["params"]
         assert params["submitted_by"] == "U1"
-        assert params["exclude_entity_type"] == _FUND_ENTITIES
+        assert params["exclude_entity_type"] == [
+            *_FUND_ENTITIES,
+            "ga_asset_depreciation",
+            "ga_asset_mutation",
+        ]
         assert "include_entity_type" not in params
 
 
@@ -173,7 +182,7 @@ def test_spvga_gets_allow_list_only_for_hr_ga_entities(monkeypatch):
         r, p = _post(c, path, body)
         assert r.status_code == 200, path
         params = p.call_args.kwargs["params"]
-        assert params["allow_entity_type"] == list(_HR_GA_ENTITIES.keys()), path
+        assert set(params["allow_entity_type"]) == set(_HR_GA_ENTITIES.keys()), path
         assert "deny_entity_type" not in params, path
 
 
@@ -192,7 +201,7 @@ def test_spvga_pending_and_detail_isolation(monkeypatch):
         r = c.get(f"{BASE}/pending/")
         assert r.status_code == 200
         params = mock_list.await_args.kwargs["params"]
-        assert params["include_entity_type"] == list(_HR_GA_ENTITIES.keys())
+        assert set(params["include_entity_type"]) == set(_HR_GA_ENTITIES.keys())
         assert "exclude_entity_type" not in params
 
     for entity, expected in (

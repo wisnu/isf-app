@@ -1,9 +1,9 @@
-# ADR-0003: Otorisasi maker-checker Aset Tetap & Depresiasi (`generalaffair`, Portal Zakat)
+# ADR-0004: Otorisasi maker-checker Aset Tetap & Depresiasi (`generalaffair`, Portal Zakat)
 
-**Status**: Diterima (2026-12-06 — K1, K2, O1–O8)
+**Status**: Diterima (2026-12-06 — K1, K2, K8, O1–O8)
 **Tanggal**: 2026-12-06
 **Portal**: zakat (`mziss_laz`, `isf_auth_zakat`)
-**Terkait**: `docs/todos/2026-12-06-002-ga-fixed-asset-depreciation/` (`MIGRATION_ANALYSIS.md`, `specs.md`, `plan.md`) · ADR-0002 (gate approver per-entity)
+**Terkait**: `docs/todos/2026-12-06-002-ga-fixed-asset-depreciation/` (`MIGRATION_ANALYSIS.md`, `specs.md`, `plan.md`) · ADR-0002 (gate approver per-entity) · ADR-0003 (`docs/adr/0003-otorisasi-hr-ga-dan-domain-hr.md`, otorisasi HR/GA & `SPVGA`)
 
 ## Konteks
 
@@ -13,7 +13,7 @@ Legacy `personalia` (Delphi App Framework) mengeksekusi registrasi/mutasi aset, 
 
 1. **O1 (a) — Proses Depresiasi via `otorisasi` (`ga_asset_depreciation`)**:
    - `POST /api/generalaffair/assets/depreciation` hanya menerima `{ year, branch_code? }` dan selalu meneruskan ke `otorisasi.save_and_submit` (`entity_type='ga_asset_depreciation'`, `module='generalaffair'`, HTTP `202`).
-   - Maker: `GA` / `ADM` (`generalaffair.asset.depreciation:tambah`). Checker: `SPVGA` / `SPVADM` (`generalaffair.approval.asset:edit`).
+   - Maker: `GA` / `ADM` (`generalaffair.asset.depreciation:tambah`). Checker: `SPVGA` (`generalaffair.approval.asset:edit`, per keputusan K8 / ADR-0003 O2=A).
    - Tanpa bypass limit (`ga_asset_depreciation` tidak didaftarkan di `ENTITY_TRANSACTION_CODE` dan terdaftar di `_HOLD_GUARD_PROVIDERS` → `HOLD_GUARDED_ENTITIES`).
    - **Server-side Recalculation (B12)**: Jadwal dan nominal depresiasi dihitung ulang di server dari `personalia.depreciableasset` / `fixedasset` / `fixedassettype` / `glinterfacemember` baik saat submit maupun saat dispatcher mengeksekusi — nominal dari client diabaikan sepenuhnya.
    - **Jurnal GL `GT` (O7)**: Dispatcher menulis dalam satu `conn.transaction()` ke `personalia.{depreciationprocesslog, transaction, assettransaction, transactionitem, assettransactionitem}` dan `transaction.{transactionbatch, transaction, externaltransaction, transhistoryofchanges, transactionitem, journalblock, journal, journalitem}` dengan `accountinstance_id`, `isposted='T'`, `journalitemstatus='P'`, validasi tutup buku `accountingday` (`periode_status='A'`) & `accountingyear`, serta menyimpan `core_transactionid`.
@@ -24,7 +24,7 @@ Legacy `personalia` (Delphi App Framework) mengeksekusi registrasi/mutasi aset, 
 
 3. **Gate Approver Per-Entity (`generalaffair.approval.asset`, perluasan ADR-0002)**:
    - Daftarkan `ga_asset_depreciation` dan `ga_asset_mutation` di BFF `_ENTITY_APPROVER_MENU` → `generalaffair.approval.asset` dan di `web-vue/src/types/authorization.ts` (`ENTITY_APPROVER_MENU`).
-   - Approver finance (`SPVACC`/`SPVKEU`) menerima `deny_entity_type` sehingga tidak dapat menyetujui submission aset; `SPVGA`/`SPVADM` menerima `allow_entity_type` sehingga hanya dapat menyetujui submission aset. Penegakan dilakukan di dalam transaksi `FOR UPDATE` pada `api-python`.
+   - Approver finance (`SPVACC`/`SPVKEU`) maupun `SPVADM` menerima `deny_entity_type` sehingga tidak dapat menyetujui submission aset; `SPVGA` menerima `allow_entity_type` sehingga hanya dapat menyetujui submission HR/GA (termasuk aset). Penegakan dilakukan di dalam transaksi `FOR UPDATE` pada `api-python`.
 
 4. **Hold Guard & Kanonisasi ID (B6–B9, B13–B17)**:
    - `ga_asset_depreciation` dan `ga_asset_mutation` terdaftar di `_HOLD_GUARD_PROVIDERS`.
