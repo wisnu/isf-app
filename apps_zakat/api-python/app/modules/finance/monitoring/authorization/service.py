@@ -1,6 +1,7 @@
 from __future__ import annotations
 import asyncio
 import contextlib
+import copy
 import logging
 from typing import Callable
 from fastapi import HTTPException
@@ -143,10 +144,13 @@ async def submit_for_auth(submission_id: int, user_id: str) -> dict:
         raise HTTPException(403, 'Bukan submission Anda')
     if sub['status'] not in ('DRAFT', 'REJECTED'):
         raise HTTPException(400, f"Status '{sub['status']}' tidak bisa disubmit")
+    original_payload = copy.deepcopy(sub.get('payload') or {})
+    payload = copy.deepcopy(original_payload)
     async with _submit_guard(
-        sub['entity_type'], sub.get('payload') or {}, sub['branch_code'], submission_id,
+        sub['entity_type'], payload, sub['branch_code'], submission_id,
     ):
-        if not await repo.submit_submission(submission_id):
+        submit_kwargs = {'payload': payload} if payload != original_payload else {}
+        if not await repo.submit_submission(submission_id, **submit_kwargs):
             raise HTTPException(409, 'Status submission sudah berubah')
     return {'id': submission_id, 'status': 'PENDING'}
 

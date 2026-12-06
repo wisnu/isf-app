@@ -64,17 +64,28 @@ async def get_approval_log(submission_id: int) -> list[dict]:
     )
 
 
-async def submit_submission(submission_id: int) -> bool:
-    """DRAFT/REJECTED → PENDING secara atomik. False bila status sudah berubah."""
+async def submit_submission(submission_id: int, payload: dict | None = None) -> bool:
+    """DRAFT/REJECTED → PENDING secara atomik; simpan ulang payload bila diperbarui guard. False bila status sudah berubah."""
     async with get_pool().acquire() as conn:
-        row = await conn.fetchrow(
-            """UPDATE otorisasi.submission
-               SET status = 'PENDING', level_current = 1,
-                   submitted_at = NOW(), updated_at = NOW()
-               WHERE id = $1 AND status IN ('DRAFT', 'REJECTED')
-               RETURNING id""",
-            submission_id,
-        )
+        if payload is None:
+            row = await conn.fetchrow(
+                """UPDATE otorisasi.submission
+                   SET status = 'PENDING', level_current = 1,
+                       submitted_at = NOW(), updated_at = NOW()
+                   WHERE id = $1 AND status IN ('DRAFT', 'REJECTED')
+                   RETURNING id""",
+                submission_id,
+            )
+        else:
+            row = await conn.fetchrow(
+                """UPDATE otorisasi.submission
+                   SET status = 'PENDING', level_current = 1,
+                       payload = CAST($2 AS jsonb),
+                       submitted_at = NOW(), updated_at = NOW()
+                   WHERE id = $1 AND status IN ('DRAFT', 'REJECTED')
+                   RETURNING id""",
+                submission_id, json.dumps(payload),
+            )
         return row is not None
 
 

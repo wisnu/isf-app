@@ -180,3 +180,20 @@ def test_approver_gate_spvga_vs_spvacc_on_ga_entities():
 
     with patch("app.modules.finance.monitoring.get_api_python", new=AsyncMock(return_value=detail_resp)):
         assert spvga.get(f"{BASE_MON}/submission/5").status_code == 200
+
+
+def test_direct_submission_draft_and_edit_blocked_for_ga_asset_entities():
+    maker = _full_client(_menus(**{M_DEPR: ("view", "tambah", "edit"), M_LIST: ("view", "tambah", "edit")}), _SINGLE)
+    for et in ("ga_asset_depreciation", "ga_asset_mutation"):
+        r_post = maker.post(
+            f"{BASE_MON}/submission/",
+            json={"entity_type": et, "module": "generalaffair", "payload": {"year": 2026}},
+        )
+        assert r_post.status_code == 400
+        assert r_post.json()["error"]["code"] == "DIRECT_SUBMISSION_DISABLED"
+
+        detail_resp = httpx.Response(200, json={"data": {"id": 88, "entity_type": et, "payload": {}}, "meta": {}})
+        with patch("app.modules.finance.monitoring.get_api_python", new=AsyncMock(return_value=detail_resp)):
+            r_put = maker.put(f"{BASE_MON}/submission/88", json={"payload": {"year": 2026}})
+            assert r_put.status_code == 400
+            assert r_put.json()["error"]["code"] == "DIRECT_SUBMISSION_DISABLED"

@@ -442,3 +442,36 @@ async def test_ga_entity_approver_gate_spvga_vs_spvacc_and_self_approve():
             12, "SPVGA1", "single", None, allow_entity_types=["ga_asset_depreciation", "ga_asset_mutation"]
         )
         assert res["status"] == "PROCESSING" and res["needs_dispatch"] is True
+
+
+@pytest.mark.asyncio
+async def test_submit_for_auth_persists_guard_recomputed_depreciation_payload():
+    spoofed_sub = {
+        "id": 99,
+        "entity_type": "ga_asset_depreciation",
+        "status": "DRAFT",
+        "submitted_by": "GA1",
+        "branch_code": "001",
+        "payload": {
+            "year": 2026,
+            "summary": {"total_assets": 1, "total_transactions": 1, "total_amount": 1000},
+            "preview_rows": [{"asset_id": 1, "amount": 1000}],
+        },
+    }
+    server_calc = {
+        "summary": {"total_assets": 2, "total_transactions": 4, "total_amount": 5000000},
+        "rows": [{"asset_id": 10, "amount": 2500000}],
+    }
+    svc_mod = "app.modules.finance.monitoring.authorization.service"
+    auth_mod = "app.modules.generalaffair.assets.authorization"
+    submit_m = AsyncMock(return_value=True)
+    with patch(f"{svc_mod}.repo.get_submission", AsyncMock(return_value=spoofed_sub)), \
+         patch(f"{svc_mod}.repo.submit_submission", submit_m), \
+         patch(f"{auth_mod}.transaction", _fake_tx), \
+         patch(f"{auth_mod}._pending_depreciation", AsyncMock(return_value=None)), \
+         patch(f"{auth_mod}.service.calculate_depreciation_schedule", AsyncMock(return_value=server_calc)):
+        res = await auth_svc.submit_for_auth(99, "GA1")
+        assert res == {"id": 99, "status": "PENDING"}
+        persisted = submit_m.await_args.kwargs["payload"]
+        assert persisted["summary"] == server_calc["summary"]
+        assert persisted["preview_rows"] == server_calc["rows"]

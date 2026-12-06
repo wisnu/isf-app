@@ -337,12 +337,23 @@ async def list_entity_config(
 # Dynamic-menu endpoints (entity_type resolved from request)
 # ---------------------------------------------------------------------------
 
+_GA_SERVER_COMPUTED_ENTITIES = frozenset({'ga_asset_depreciation', 'ga_asset_mutation'})
+
+
 @router.post('/submission/')
 async def create_submission(request: Request):
     """Create submission. Menu check is dynamic based on entity_type in body."""
     body = await request.json()
     entity_type = body.get('entity_type', '') if isinstance(body, dict) else ''
     await _check_dynamic_menu(request, entity_type, _submission_action(body))
+    if entity_type in _GA_SERVER_COMPUTED_ENTITIES:
+        return JSONResponse(
+            status_code=400,
+            content=err(
+                'DIRECT_SUBMISSION_DISABLED',
+                f"Pengajuan '{entity_type}' wajib melalui endpoint modul Aset Tetap.",
+            ),
+        )
     s = _session(request)
     params = {'user_id': s['user_id'], 'branch_code': resolve_branch(request, _requested_branch(body))}
     url = f"{settings.api_python_base_url}/api/finance/monitoring/authorization/submission/"
@@ -481,6 +492,14 @@ async def update_submission(
     detail_data = detail.json()
     entity_type = (detail_data.get('data') or {}).get('entity_type', '')
     await _check_dynamic_menu(request, entity_type, 'edit')
+    if entity_type in _GA_SERVER_COMPUTED_ENTITIES:
+        return JSONResponse(
+            status_code=400,
+            content=err(
+                'DIRECT_SUBMISSION_DISABLED',
+                f"Perubahan '{entity_type}' wajib melalui endpoint modul Aset Tetap.",
+            ),
+        )
     s = _session(request)
     body = await request.json()
     params = {**branch_scope(request), 'user_id': s['user_id']}
