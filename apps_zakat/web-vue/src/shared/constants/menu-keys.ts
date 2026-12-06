@@ -137,6 +137,10 @@ export const MENU_KEYS = [
   'fundraising.report.hc-recap',
   'fundraising.report.marketer-data',
   'fundraising.report.marketer-target',
+  // [GA-EXTREL] General Affair — Hubungan Eksternal
+  'generalaffair.external-relations.region',
+  'generalaffair.external-relations.islamic-org',
+  'generalaffair.external-relations.news-agency',
   // [HR-AUTHZ] menu izin approver HR & GA (tanpa halaman/route; target SPVGA — ADR-0003)
   'hr.approval.employee',
   'hr.approval.payroll_param',
