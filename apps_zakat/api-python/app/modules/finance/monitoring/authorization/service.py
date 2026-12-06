@@ -78,6 +78,10 @@ def _register_defaults() -> None:
     register_dispatcher(
         'collection_target', collection_target_authorization.create_collection_target_from_payload,
     )
+    # [GA-ASSET] Aset Tetap & Depresiasi (Grup 1): maker GA/ADM, approver SPVGA/SPVADM, tanpa limit.
+    from app.modules.generalaffair.assets import authorization as ga_asset_authorization
+    register_dispatcher('ga_asset_depreciation', ga_asset_authorization.dispatch_depreciation)
+    register_dispatcher('ga_asset_mutation', ga_asset_authorization.dispatch_mutation)
     # coa, kas dispatcher ditambahkan saat modul master tersedia
 
 
@@ -99,6 +103,9 @@ _HOLD_GUARD_PROVIDERS: dict[str, str] = {
     'zisam_external':   'app.modules.fundraising.account_manager.authorization:external_submit_guard',
     # [FUND-MIGRATION 009]
     'collection_target': 'app.modules.fundraising.collection_target.authorization:collection_target_submit_guard',
+    # [GA-ASSET]
+    'ga_asset_depreciation': 'app.modules.generalaffair.assets.authorization:depreciation_submit_guard',
+    'ga_asset_mutation':     'app.modules.generalaffair.assets.authorization:mutation_submit_guard',
 }
 HOLD_GUARDED_ENTITIES = frozenset(_HOLD_GUARD_PROVIDERS)
 

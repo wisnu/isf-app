@@ -100,6 +100,12 @@ export const MENU_KEYS = [
   'generalaffair.document.outgoing',
   'generalaffair.report.incoming-document',
   'generalaffair.report.outgoing-document',
+  // [GA-ASSET] Aset Tetap & Depresiasi (catatan: cek agar tidak duplikat dengan grup lain saat merge)
+  'generalaffair.parameter.asset-type',
+  'generalaffair.asset.list',
+  'generalaffair.asset.depreciation',
+  'generalaffair.report.asset-list',
+  'generalaffair.approval.asset', // menu izin approver (SPVGA/SPVADM), tanpa halaman/route
   // Fundraising — Penghimpunan
   'fundraising.donor.corporate',
   'fundraising.donor.individual',

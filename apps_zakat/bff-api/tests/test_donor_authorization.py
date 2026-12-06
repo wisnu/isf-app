@@ -28,7 +28,8 @@ APPROVER = "fundraising.approval.master"
 MON = "finance.monitoring.authorization"
 DENY = ["donor_individual", "donor_corporate", "zisam_internal", "zisam_external"]  # [FUND-ZISAM]
 # [FUND-MIGRATION 009] entity target ikut daftar deny untuk approver tanpa menu approver-nya
-DENY_ALL = DENY + ["collection_target"]
+# [GA-ASSET] entity aset tetap ikut daftar deny untuk approver finance tanpa menu approver GA
+DENY_ALL = DENY + ["collection_target", "ga_asset_depreciation", "ga_asset_mutation"]
 BASE = "/api/finance/monitoring/authorization"
 _FULL = ("view", "tambah", "edit", "hapus", "detail")
 
@@ -204,8 +205,10 @@ def test_spvphp_with_approver_menu_has_no_deny_list():
                        ("/bulk/approve", {"ids": [1]}), ("/bulk/reject", {"ids": [1], "notes": "x"})]:
         r, p = _post(c, path, body)
         assert r.status_code == 200
-        # hanya entity target (approver-nya SPVADM) yang tetap ditolak; donor tidak
-        assert p.call_args.kwargs["params"]["deny_entity_type"] == ["collection_target"], path
+        # hanya entity target & GA asset (bukan wewenang SPVPHP) yang tetap ditolak; donor tidak
+        assert p.call_args.kwargs["params"]["deny_entity_type"] == [
+            "collection_target", "ga_asset_depreciation", "ga_asset_mutation"
+        ], path
 
 
 def test_approver_view_only_still_denied_for_decision():

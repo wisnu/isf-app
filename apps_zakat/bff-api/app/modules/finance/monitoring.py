@@ -30,6 +30,9 @@ _ENTITY_MENU: dict[str, str] = {
     'zisam_external':      'fundraising.account-manager.external',
     # [FUND-MIGRATION 009] Target Penghimpunan: maker = ADM (edit)
     'collection_target':   'fundraising.target.collection',
+    # [GA-ASSET] Aset Tetap & Depresiasi: maker GA/ADM
+    'ga_asset_depreciation': 'generalaffair.asset.depreciation',
+    'ga_asset_mutation':     'generalaffair.asset.list',
 }
 
 # Gate approver per-entity (grup FUND-011). Entity yang terdaftar di sini hanya boleh
@@ -42,6 +45,8 @@ _ENTITY_MENU: dict[str, str] = {
 _APPROVER_MENU_FUND_MASTER = 'fundraising.approval.master'  # SPVPHP — donor, marketer
 # [FUND-MIGRATION 009] approver Target Penghimpunan = SPVADM (menu izin tanpa halaman)
 _APPROVER_MENU_FUND_TARGET = 'fundraising.approval.target'
+# [GA-ASSET] approver Depresiasi & Mutasi Aset = SPVGA / SPVADM (menu izin tanpa halaman)
+_APPROVER_MENU_GA_ASSET = 'generalaffair.approval.asset'
 _ENTITY_APPROVER_MENU: dict[str, str] = {
     'donor_individual': _APPROVER_MENU_FUND_MASTER,
     'donor_corporate':  _APPROVER_MENU_FUND_MASTER,
@@ -49,6 +54,9 @@ _ENTITY_APPROVER_MENU: dict[str, str] = {
     'zisam_internal':   _APPROVER_MENU_FUND_MASTER,
     'zisam_external':   _APPROVER_MENU_FUND_MASTER,
     'collection_target': _APPROVER_MENU_FUND_TARGET,
+    # [GA-ASSET]
+    'ga_asset_depreciation': _APPROVER_MENU_GA_ASSET,
+    'ga_asset_mutation':     _APPROVER_MENU_GA_ASSET,
 }
 _MENU_MONITORING = 'finance.monitoring.authorization'
 

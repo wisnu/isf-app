@@ -57,6 +57,8 @@ const entityTypes = [
   { label: 'COA', value: 'coa' },
   { label: 'Kas', value: 'kas' },
   { label: 'Bank', value: 'bank' },
+  { label: 'Depresiasi Aset Tetap', value: 'ga_asset_depreciation' },
+  { label: 'Mutasi / Penghapusan Aset', value: 'ga_asset_mutation' },
 ]
 
 const idr = new Intl.NumberFormat('id-ID', { minimumFractionDigits: 0 })
@@ -81,6 +83,8 @@ function rowTotal(row: SubmissionRow & { _parsed?: Record<string, any> }): strin
   const total = items.reduce((s, i) => s + (i.amount ?? 0), 0)
   if (total > 0) return fmt(total)
   if (typeof p.total_amount === 'number' && p.total_amount > 0) return fmt(p.total_amount)
+  if (typeof p.summary?.total_amount === 'number' && p.summary.total_amount > 0) return fmt(p.summary.total_amount)
+  if (row.entity_type === 'ga_asset_mutation' && Number(p.init_value) > 0) return fmt(Number(p.init_value))
   return '—'
 }
 
@@ -179,6 +183,23 @@ function summaryFor(row: SubmissionRow & { _parsed?: Record<string, any> }): Sum
         p.account_name ? { label: 'Nama', value: p.account_name } : null,
         p.bank_account_no ? { label: 'No. Rek', value: p.bank_account_no } : null,
         (p.bank_name ?? p.bank_code) ? { label: 'Bank', value: p.bank_name ?? p.bank_code } : null,
+      )
+      break
+    // [GA-ASSET] Depresiasi & Mutasi Aset Tetap
+    case 'ga_asset_depreciation':
+      items.push(
+        { label: 'Aksi', value: 'PROSES', isAction: true },
+        p.year ? { label: 'Tahun', value: String(p.year) } : null,
+        p.summary?.total_assets != null ? { label: 'Aset', value: `${p.summary.total_assets} aset` } : null,
+        p.summary?.total_transactions != null ? { label: 'Item', value: `${p.summary.total_transactions} transaksi` } : null,
+      )
+      break
+    case 'ga_asset_mutation':
+      items.push(
+        p.action ? { label: 'Aksi', value: String(p.action).toUpperCase(), isAction: true } : null,
+        p.register_number ? { label: 'Reg', value: p.register_number } : null,
+        p.name ? { label: 'Aset', value: p.name } : null,
+        p.status === '2' ? { label: 'Status', value: 'Dihapuskan' } : null,
       )
       break
   }
