@@ -218,11 +218,19 @@ async def _get_unit(conn: Any, unit_id: int, *, lock: bool = False) -> dict | No
     return dict(row) if row else None
 
 
-async def _unit_code_taken(conn: Any, code: str, exclude_id: int | None) -> bool:
-    sql = "SELECT 1 FROM personalia.inventoryunit WHERE UPPER(invunitcode) = $1"
-    params: list[Any] = [code.upper()]
+async def _unit_code_taken(conn: Any, code: str, name: str, exclude_id: int | None) -> bool:
+    """Duplikat = kombinasi kode + nama (case/trim-insensitive).
+
+    Data legacy memakai kode satuan berulang dengan nama berbeda (mis. 11x `PCS`), jadi
+    kode saja bukan kunci unik; yang ditolak hanya entri yang benar-benar kembar.
+    """
+    sql = (
+        "SELECT 1 FROM personalia.inventoryunit "
+        "WHERE UPPER(TRIM(invunitcode)) = $1 AND UPPER(TRIM(invunitname)) = $2"
+    )
+    params: list[Any] = [code.strip().upper(), name.strip().upper()]
     if exclude_id is not None:
-        sql += " AND invunitid <> $2"
+        sql += " AND invunitid <> $3"
         params.append(exclude_id)
     return await conn.fetchrow(sql + " LIMIT 1", *params) is not None
 
@@ -233,8 +241,8 @@ async def create_unit(body: UnitBody, *, actor: str) -> dict:
     try:
         async with _db.transaction() as conn:
             await conn.execute("SELECT pg_advisory_xact_lock($1)", LOCK_INVENTORYUNIT + 1000)
-            if await _unit_code_taken(conn, code, None):
-                raise _conflict(f"Kode satuan '{code}' sudah dipakai", "DUPLICATE_CODE")
+            if await _unit_code_taken(conn, code, body.inv_unit_name, None):
+                raise _conflict(f"Satuan '{code}' dengan nama yang sama sudah ada", "DUPLICATE_CODE")
             new_id = await _next_seq_id(
                 conn,
                 lock_key=LOCK_INVENTORYUNIT,
@@ -251,7 +259,7 @@ async def create_unit(body: UnitBody, *, actor: str) -> dict:
             )
             return await _get_unit(conn, new_id) or {}
     except asyncpg.UniqueViolationError:
-        raise _conflict(f"Kode satuan '{code}' sudah dipakai", "DUPLICATE_CODE")
+        raise _conflict(f"Satuan '{code}' dengan nama yang sama sudah ada", "DUPLICATE_CODE")
 
 
 async def update_unit(unit_id: int, body: UnitBody, *, actor: str) -> dict:
@@ -262,8 +270,8 @@ async def update_unit(unit_id: int, body: UnitBody, *, actor: str) -> dict:
             await conn.execute("SELECT pg_advisory_xact_lock($1)", LOCK_INVENTORYUNIT + 1000)
             if not await _get_unit(conn, unit_id, lock=True):
                 raise _not_found("Satuan tidak ditemukan")
-            if await _unit_code_taken(conn, code, unit_id):
-                raise _conflict(f"Kode satuan '{code}' sudah dipakai", "DUPLICATE_CODE")
+            if await _unit_code_taken(conn, code, body.inv_unit_name, unit_id):
+                raise _conflict(f"Satuan '{code}' dengan nama yang sama sudah ada", "DUPLICATE_CODE")
             await conn.execute(
                 "UPDATE personalia.inventoryunit SET invunitcode = $2, invunitname = $3 "
                 "WHERE invunitid = $1",
@@ -273,7 +281,7 @@ async def update_unit(unit_id: int, body: UnitBody, *, actor: str) -> dict:
             )
             return await _get_unit(conn, unit_id) or {}
     except asyncpg.UniqueViolationError:
-        raise _conflict(f"Kode satuan '{code}' sudah dipakai", "DUPLICATE_CODE")
+        raise _conflict(f"Satuan '{code}' dengan nama yang sama sudah ada", "DUPLICATE_CODE")
 
 
 async def set_unit_status(unit_id: int, status: str, *, actor: str) -> dict:
@@ -412,11 +420,19 @@ async def get_item(inv_id: int, *, branch: str | None) -> dict | None:
     return _item_row(row, branch) if row else None
 
 
-async def _item_code_taken(conn: Any, code: str, exclude_id: int | None) -> bool:
-    sql = "SELECT 1 FROM personalia.inventory WHERE invtype = 'N' AND UPPER(invcode) = $1"
-    params: list[Any] = [code.upper()]
+async def _item_code_taken(conn: Any, code: str, name: str, exclude_id: int | None) -> bool:
+    """Duplikat = kombinasi kode + nama (case/trim-insensitive).
+
+    Di legacy `invcode` adalah kode kategori (mis. `BLPN` untuk 4 jenis bolpoin), bukan
+    kunci unik; menolak kode saja akan memblokir edit item legacy & pola input yang sah.
+    """
+    sql = (
+        "SELECT 1 FROM personalia.inventory WHERE invtype = 'N' "
+        "AND UPPER(TRIM(invcode)) = $1 AND UPPER(TRIM(invname)) = $2"
+    )
+    params: list[Any] = [code.strip().upper(), name.strip().upper()]
     if exclude_id is not None:
-        sql += " AND invid <> $2"
+        sql += " AND invid <> $3"
         params.append(exclude_id)
     return await conn.fetchrow(sql + " LIMIT 1", *params) is not None
 
@@ -435,8 +451,8 @@ async def create_item(body: ItemBody, *, actor: str, branch: str) -> dict:
     try:
         async with _db.transaction() as conn:
             await conn.execute("SELECT pg_advisory_xact_lock($1)", LOCK_INVENTORY + 1000)
-            if await _item_code_taken(conn, body.inv_code, None):
-                raise _conflict(f"Kode ATK '{body.inv_code}' sudah dipakai", "DUPLICATE_CODE")
+            if await _item_code_taken(conn, body.inv_code, body.inv_name, None):
+                raise _conflict(f"ATK '{body.inv_code}' dengan nama yang sama sudah ada", "DUPLICATE_CODE")
             await _require_active_unit(conn, body.inv_unit_id)
             inv_id = await _next_seq_id(
                 conn,
@@ -456,7 +472,7 @@ async def create_item(body: ItemBody, *, actor: str, branch: str) -> dict:
             # Stok awal cabang dengan branchcode benar (bug legacy `Branch_Code` diperbaiki).
             await _ensure_stock_row(conn, inv_id, branch)
     except asyncpg.UniqueViolationError:
-        raise _conflict(f"Kode ATK '{body.inv_code}' sudah dipakai", "DUPLICATE_CODE")
+        raise _conflict(f"ATK '{body.inv_code}' dengan nama yang sama sudah ada", "DUPLICATE_CODE")
     return await get_item(inv_id, branch=branch) or {}
 
 
@@ -472,8 +488,8 @@ async def update_item(inv_id: int, body: ItemBody, *, actor: str, branch: str | 
             )
             if not row:
                 raise _not_found("ATK tidak ditemukan")
-            if await _item_code_taken(conn, body.inv_code, inv_id):
-                raise _conflict(f"Kode ATK '{body.inv_code}' sudah dipakai", "DUPLICATE_CODE")
+            if await _item_code_taken(conn, body.inv_code, body.inv_name, inv_id):
+                raise _conflict(f"ATK '{body.inv_code}' dengan nama yang sama sudah ada", "DUPLICATE_CODE")
             await _require_active_unit(conn, body.inv_unit_id)
             await conn.execute(
                 "UPDATE personalia.inventory SET invcode = $2, invname = $3, invunitid = $4 "
@@ -484,7 +500,7 @@ async def update_item(inv_id: int, body: ItemBody, *, actor: str, branch: str | 
                 body.inv_unit_id,
             )
     except asyncpg.UniqueViolationError:
-        raise _conflict(f"Kode ATK '{body.inv_code}' sudah dipakai", "DUPLICATE_CODE")
+        raise _conflict(f"ATK '{body.inv_code}' dengan nama yang sama sudah ada", "DUPLICATE_CODE")
     return await get_item(inv_id, branch=branch) or {}
 
 
@@ -643,9 +659,14 @@ def _create_block_reason(
     return None
 
 
-async def _next_transaction_no(conn: Any, branch: str, tx_date: date) -> str:
-    """Nomor `{YYYY}{M}.{Branch}.{0000001}` via personalia.custom_idgen (idname='TRANSACTION')."""
-    idcode = f"{tx_date.year}{tx_date.month}.{branch}"
+async def _next_transaction_no(conn: Any, branch: str) -> str:
+    """Nomor `{YYYY}{M}.{Branch}.{0000001}` via personalia.custom_idgen (idname='TRANSACTION').
+
+    Parity `InventoryScp.py:GenerateTransactionNo`: prefix dari **tanggal input**
+    (jam server DB, sama dengan kolom `inputdate`), bukan `transaction_date`; bulan tanpa nol.
+    """
+    input_date = _to_date(await conn.fetchval("SELECT CAST(LOCALTIMESTAMP AS DATE)"))
+    idcode = f"{input_date.year}{input_date.month}.{branch}"
     await conn.fetchval(
         "SELECT pg_advisory_xact_lock(hashtextextended($1, 0))", f"atk-txno:{idcode}"
     )
@@ -762,7 +783,7 @@ async def create_transaction(tx_type: str, body: TxBody, *, actor: str, branch: 
                     raise _insufficient(atk[it.inv_id], cur, it.qty)
                 new_qty[it.inv_id] = nq
 
-        tx_no = await _next_transaction_no(conn, branch, body.transaction_date)
+        tx_no = await _next_transaction_no(conn, branch)
         tx_id = await _next_seq_id(
             conn,
             lock_key=LOCK_TRANSACTION,

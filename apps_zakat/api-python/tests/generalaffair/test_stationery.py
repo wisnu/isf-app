@@ -91,6 +91,8 @@ class FakeConn:
             return self.s["seq"][name]
         if "setval(" in q:
             return a[0]
+        if q == "SELECT CAST(LOCALTIMESTAMP AS DATE)":
+            return getattr(self, "today", __import__("datetime").date(2026, 12, 6))
         if "CAST(MAX(t.transactiondate) AS DATE)" in q:
             dates = [t["date"] for i, t in self.s["tx"].items()
                      if self.s["itx"][i]["type"] == "S" and t["branch"] == a[0]]
@@ -118,16 +120,18 @@ class FakeConn:
                 return None
             return {"unit_id": a[0], "inv_unit_code": u["code"], "inv_unit_name": u["name"],
                     "status": u["status"] or "A"}
-        if q.startswith("SELECT 1 FROM personalia.inventoryunit WHERE UPPER(invunitcode)"):
+        if q.startswith("SELECT 1 FROM personalia.inventoryunit WHERE UPPER(TRIM(invunitcode))"):
             for i, u in self.s["units"].items():
-                if u["code"].upper() == a[0] and (len(a) < 2 or i != a[1]):
+                if (u["code"].strip().upper() == a[0] and u["name"].strip().upper() == a[1]
+                        and (len(a) < 3 or i != a[2])):
                     return {"x": 1}
             return None
         if q.startswith("SELECT 1 FROM personalia.inventory WHERE invunitid"):
             return {"x": 1} if any(i["unit"] == a[0] for i in self.s["items"].values()) else None
-        if q.startswith("SELECT 1 FROM personalia.inventory WHERE invtype = 'N' AND UPPER(invcode)"):
+        if q.startswith("SELECT 1 FROM personalia.inventory WHERE invtype = 'N' AND UPPER(TRIM(invcode))"):
             for i, it in self.s["items"].items():
-                if it["code"].upper() == a[0] and (len(a) < 2 or i != a[1]):
+                if (it["code"].strip().upper() == a[0] and it["name"].strip().upper() == a[1]
+                        and (len(a) < 3 or i != a[2])):
                     return {"x": 1}
             return None
         if q.startswith("SELECT invid FROM personalia.inventory WHERE invid = $1"):
@@ -237,6 +241,9 @@ class FakeConn:
         if q.startswith("UPDATE personalia.inventoryunit SET invunitcode"):
             self.s["units"][a[0]].update(code=a[1], name=a[2])
             return
+        if q.startswith("UPDATE personalia.inventory SET invcode"):
+            self.s["items"][a[0]].update(code=a[1], name=a[2], unit=a[3])
+            return
         if q.startswith("INSERT INTO personalia.inventory "):
             self.s["items"][a[0]] = {"code": a[1], "name": a[2], "unit": a[3]}
             return
@@ -289,9 +296,13 @@ async def test_receipt_adds_stock_and_auto_number_from_custom_idgen(conn):
     assert r2["transaction_no"] == "202612.001.0000002"
     sqls = [q for q, _ in conn.log if "custom_idgen" in q and "SELECT last_id" in q]
     assert sqls and all("FOR UPDATE" in q for q in sqls)
-    # idcode per cabang & bulan; bulan tanpa zero-pad (legacy '20139.001')
-    r3 = await _mk(conn, "receipts", [(1, Decimal("1"))], d="2026-09-01")
-    assert r3["transaction_no"] == "20269.001.0000001"
+    # idcode per cabang & bulan; bulan tanpa zero-pad (legacy '20139.001').
+    # Parity InventoryScp.py: prefix dari TANGGAL INPUT (server), bukan transaction_date.
+    import datetime as _dt
+    conn.today = _dt.date(2027, 1, 3)
+    r3 = await _mk(conn, "receipts", [(1, Decimal("1"))], d="2026-12-20")
+    assert r3["transaction_no"] == "20271.001.0000001"
+    assert r3["transaction_date"] == "2026-12-20"
 
 
 @pytest.mark.asyncio
@@ -660,8 +671,11 @@ async def test_list_sql_has_discriminators_and_branch_filters(conn):
 @pytest.mark.asyncio
 async def test_unit_create_duplicate_409_and_ok(conn):
     with pytest.raises(svc.StationeryError) as ei:
-        await svc.create_unit(UnitBody(inv_unit_code="pcs", inv_unit_name="x"), actor="U")
+        await svc.create_unit(UnitBody(inv_unit_code="pcs ", inv_unit_name="pieces"), actor="U")
     assert ei.value.status == 409
+    # kode sama, nama beda → sah (pola legacy 11x 'PCS')
+    same_code = await svc.create_unit(UnitBody(inv_unit_code="PCS", inv_unit_name="Souvenir"), actor="U")
+    assert same_code["inv_unit_code"] == "PCS"
     u = await svc.create_unit(UnitBody(inv_unit_code="box", inv_unit_name="Box"), actor="U")
     assert u["inv_unit_code"] == "BOX" and u["status"] == "A"
 
@@ -682,7 +696,7 @@ async def test_unit_deactivate_in_use_409_unused_ok(conn):
 @pytest.mark.asyncio
 async def test_unit_update_dup_and_missing(conn):
     with pytest.raises(svc.StationeryError) as ei:
-        await svc.update_unit(2, UnitBody(inv_unit_code="PCS", inv_unit_name="Rim"), actor="U")
+        await svc.update_unit(2, UnitBody(inv_unit_code="PCS", inv_unit_name="pieces"), actor="U")
     assert ei.value.status == 409
     with pytest.raises(svc.StationeryError) as ei:
         await svc.update_unit(99, UnitBody(inv_unit_code="ZZ", inv_unit_name="Z"), actor="U")
@@ -703,8 +717,10 @@ async def test_create_item_creates_stock_row_with_correct_branch(conn):
 @pytest.mark.asyncio
 async def test_create_item_rejects_dup_code_inactive_unit_and_missing_branch(conn):
     with pytest.raises(svc.StationeryError) as ei:
-        await svc.create_item(ItemBody(inv_code="pen", inv_name="x", inv_unit_id=1), actor="U", branch="001")
+        await svc.create_item(ItemBody(inv_code="pen", inv_name="pulpen", inv_unit_id=1), actor="U", branch="001")
     assert ei.value.status == 409
+    # kode kategori sama, nama beda → sah (legacy BLPN/KRTS)
+    await svc.create_item(ItemBody(inv_code="pen", inv_name="pulpen gel", inv_unit_id=1), actor="U", branch="001")
     conn.s["units"][1]["status"] = "N"
     with pytest.raises(svc.StationeryError) as ei:
         await svc.create_item(ItemBody(inv_code="new", inv_name="x", inv_unit_id=1), actor="U", branch="001")
@@ -714,6 +730,19 @@ async def test_create_item_rejects_dup_code_inactive_unit_and_missing_branch(con
         await svc.create_item(ItemBody(inv_code="new", inv_name="x", inv_unit_id=1), actor="U", branch="")
     with pytest.raises(MissingIdentityError):
         await svc.create_item(ItemBody(inv_code="new", inv_name="x", inv_unit_id=1), actor="", branch="001")
+
+
+@pytest.mark.asyncio
+async def test_update_legacy_item_sharing_category_code_allowed(conn):
+    # dua item legacy berbagi kode kategori; edit salah satunya tidak boleh 409
+    conn.s["items"][7] = {"code": "PEN", "name": "PULPEN GEL", "unit": 1}
+    await svc.update_item(7, ItemBody(inv_code="PEN", inv_name="PULPEN GEL 0.5", inv_unit_id=1),
+                          actor="U", branch="001")
+    assert conn.s["items"][7]["name"] == "PULPEN GEL 0.5"
+    with pytest.raises(svc.StationeryError) as ei:  # jadi kembar persis dengan item 1 → 409
+        await svc.update_item(7, ItemBody(inv_code="pen", inv_name="pulpen", inv_unit_id=1),
+                              actor="U", branch="001")
+    assert ei.value.status == 409
 
 
 @pytest.mark.asyncio
