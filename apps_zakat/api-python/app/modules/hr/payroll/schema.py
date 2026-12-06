@@ -21,7 +21,7 @@ PARAM_KINDS = ("group", "item", "scheme", "variable")
 PARAM_ACTIONS = ("create", "edit", "delete", "set_status")
 
 MAX_SCHEME_ITEMS = 60
-MAX_FORMULA_STORED = 100      # kolom DB `formula`/`formuladefault` = VARCHAR(100)
+MAX_FORMULA_STORED = 200      # kolom DB `formula`/`formuladefault` dilebarkan ke VARCHAR(200) oleh migrasi 006
 MAX_MONEY = 1_000_000_000_000  # batas wajar nominal per item (Rp 1 triliun)
 MIN_YEAR = 2000
 

@@ -102,7 +102,7 @@ def test_canonicalize_delete_and_set_status():
     param("item", "create", {**ITEM, "parameter_name": "a\x00b"}),
     param("item", "create", {**ITEM, "default_formula": "__import__('os').system('id')"}),
     param("item", "create", {**ITEM, "default_formula": "().__class__"}),
-    param("item", "create", {**ITEM, "default_formula": "G" * 101}),     # melebihi kolom DB (100)
+    param("item", "create", {**ITEM, "default_formula": "G" * 201}),     # melebihi kolom DB (200)
     param("item", "create", {**ITEM, "default_formula": "GP/0"}),
     param("group", "create", {**GROUP, "parameter_group_id": "bad id!"}),
     param("group", "create", {**GROUP, "parameter_group_id": "G" * 21}),
