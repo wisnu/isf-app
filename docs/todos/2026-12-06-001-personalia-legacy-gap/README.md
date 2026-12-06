@@ -1,6 +1,6 @@
 # Gap Migrasi Legacy `personalia` (Administrasi & Umum + HR) → isf-app
 
-**Tanggal:** 2026-12-06 · **Portal:** zakat (`mziss_laz_dev`, `isf_auth_zakat_dev`) · **Status:** FASE A SELESAI · KEPUTUSAN K1–K10 DISETUJUI (2026-12-06) · FASE B GELOMBANG 1 BERJALAN
+**Tanggal:** 2026-12-06 · **Portal:** zakat (`mziss_laz_dev`, `isf_auth_zakat_dev`) · **Status:** FASE A SELESAI · KEPUTUSAN K1–K10 DISETUJUI · FASE B GELOMBANG 1 (GRUP 1, 2, 9) MERGED KE `dev` & TERVERIFIKASI (BELUM APPLY DB / RESTART CONTAINER)
 
 Sumber legacy: `docs/legacy-apps/personalia/menus/personalia.mnu` (menu utama, 173 `.dfr`/`.svr`) + `menus/popupmenus/` + `menus/Backup/personalia.mnu` (audit fitur orphaned).
 Pembanding: `apps_zakat/{web-vue,bff-api,api-python,report-api}/` (`generalaffair/document/`) dan schema `personalia` (88 tabel) di `mziss_laz_dev`.
@@ -93,3 +93,39 @@ Mengikuti prioritas user (**P1 Aset Tetap → P2 Hubungan Eksternal → sisa**) 
 | **Gelombang 2 (`generalaffair` selesai + `hr` inti)** | **Grup 3** ∥ **Grup 4** | Inventaris ATK + 5 Laporan (`generalaffair`), Parameter Organisasi & Master HR (`hr`) | Fondasi `hr` (Grup 9) |
 | **Gelombang 3 (`hr` transaksi & karyawan)** | **Grup 5** | Data Karyawan, Karier, Pelatihan, Prestasi & Laporan (`hr`) | Grup 4 (`workunit`, `position`, `logincorporate`) + Grup 9 (`hr_employee`) |
 | **Gelombang 4 (`hr` operasional & evaluasi)** | **Grup 6** ∥ **Grup 7** ∥ **Grup 8** | Kehadiran & Cuti, Penggajian (AST formula), Penilaian Kinerja PA/PPK/Target (`hr`) | Grup 4 & Grup 5 (`employee`, `workunit`, `logincorporate`) |
+
+---
+
+## 6. Progres & Verifikasi Fase B Gelombang 1 (Grup 9, Grup 2, Grup 1)
+
+**Status:** **MERGED KE `dev` & TERVERIFIKASI** (belum di-apply ke DB dev, container belum di-restart, belum di-push).
+
+### Commit Integrasi di `dev`
+- `8a106f1` — `[PERSONALIA-MIGRATION] merge(hr-authz): Gelombang 1 Grup 9 fondasi domain hr & otorisasi HR/GA` (`docs/adr/0003-otorisasi-hr-ga-dan-domain-hr.md`)
+- `b6b9e6d` — `[PERSONALIA-MIGRATION] merge(ga-external-relations): Gelombang 1 Grup 2 Hubungan Eksternal`
+- `8e5b27b` — `[PERSONALIA-MIGRATION] merge(ga-fixed-asset): Gelombang 1 Grup 1 Aset Tetap & Depresiasi`
+- `0ff8341` — `[PERSONALIA-MIGRATION] fix(wave1-integration): selaraskan ADR-0004, seed SPVGA-only K8, sort_order GA, dan test gate` (`docs/adr/0004-otorisasi-generalaffair-asset.md`)
+- `6a1e0b9` — `[PERSONALIA-MIGRATION] fix(security): persist guard-recomputed payload pada submit_for_auth dan blokir draft langsung aset GA`
+- `8433dae` — `[PERSONALIA-MIGRATION] fix(wave1-integration): sesuaikan pola SQL scope_guard FIXED_ASSET & mock tx test`
+
+### Security Review & Full Regression (`dev` @ `8433dae`)
+- **Security review (`nuwis-security-reviewer`, `b20640d..HEAD`)**: **0 HIGH, 1 MEDIUM** (`B12`/`B17`: jalur 2-langkah draft+submit tidak mem-persist hasil hitung `_submit_guard` di `repo.submit_submission`, plus BFF mengizinkan `POST/PUT /submission/` langsung untuk entity aset GA) — **diperbaiki di `6a1e0b9`**.
+- **`api-python` full pytest (`docker run --rm`)**: **938 passed, 16 skipped, 0 failed**.
+- **`report-api` full pytest (`docker run --rm`)**: **199 passed, 0 failed**.
+- **`bff-api` pytest (`test_hr_authorization_gate`, `test_ga_external_relations`, `test_ga_fixed_asset`, `test_donor_authorization`, `test_collection_target_bff`, `test_monitoring_dispatch_fields`)**: **60 passed, 0 failed**.
+- **`web-vue` (`npx vue-tsc --noEmit`)**: **exit 0 (0 error)**.
+- **`codemod-visual-tokens.mjs --check` pada seluruh file Vue Gelombang 1**: **`cek: 0 file`** (exit 0).
+- **E2E scripts (`bash -n`)**: `testing/e2e-hr-ga-authorization.sh`, `testing/e2e-ga-external-relations.sh`, `testing/e2e-ga-fixed-asset.sh` **exit 0**; zero changes di `apps_wakaf/`, `infra/.env`, `docs/legacy-apps/`.
+
+### Urutan Apply ke Environment Dev Portal Zakat (Menunggu Konfirmasi User)
+1. **Restart container Zakat**: `isf-zakat-api-python`, `isf-zakat-report-api`, `isf-zakat-bff-api`, `isf-zakat-web-vue`.
+2. **Apply ke Business DB (`mziss_laz_dev`)**:
+   1. `infra/db/migrations/seed/seed-roles-hr-parity.sql`
+   2. `infra/db/migrations/personalia/001_asset_depreciation_guards.sql`
+   3. `infra/db/migrations/dwh/v_ga_fixed_asset.sql`
+   4. `infra/db/migrations/seed/seed-entity-config-ga-asset.sql`
+3. **Apply ke Auth DB (`isf_auth_zakat_dev`)**:
+   1. `infra/db/migrations/seed/seed-menu-hr-otorisasi.sql`
+   2. `infra/db/migrations/seed/seed-menu-ga-external-relations.sql`
+   3. `infra/db/migrations/seed/seed-menu-ga-fixed-asset.sql`
+4. **Verifikasi live**: logout + login ulang user uji (refresh snapshot `menus[]`), lalu jalankan `testing/e2e-hr-ga-authorization.sh`, `testing/e2e-ga-external-relations.sh`, dan `testing/e2e-ga-fixed-asset.sh`.
