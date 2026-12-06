@@ -235,3 +235,26 @@ D1 = K4 (`hr_employee` save-and-submit, approver **SPVGA saja**), D2 = K5 (tier 
 - **Grup 7 (`008`)**: K1 = K6 (tunda Kesehatan/Reimburse), K2 = K4 (otorisasi `hr_payroll_param` & `hr_salary_slip`, approver SPVGA via `hr.approval.payroll_param` / `hr.approval.salary_slip`), K3 = K5, K4 tanpa GL (temuan §3.1), K5 AST whitelist (tanpa `eval`), K6 = K9 (`INNER JOIN`, orphan read-only).
 - **Grup 8 (`009`)**: **O1** penilai = atasan langsung/berjenjang atau HR Admin, tolak self-appraisal; O2 = K5 (persetujuan karyawan 1× final); **O3** upload `.doc/.docx/.xls/.xlsx/.pdf` + template `.xlsx` (`safe_cell()`); O4 = K8 (volume `isf-zakat-hr-files`, subfolder); O5 = K9 cleanup orphan; O6 = K10; O7 = K5; **O8** `last_salary` disembunyikan dari Target/PA.
 - **Eksekusi**: 3 worktree paralel. Pembagian anti-bentrok: `sort_order` G6 **1121–1139**, G7 **1141–1159** (+ `hr.approval.salary_slip` 512), G8 **1161–1179**; migrasi `personalia/` G6 **005**, G7 **006**, G8 **007**; file HR di volume `/data/hr-files` subfolder per modul (`attendance/`, `performance/`).
+
+---
+
+## 11. Fase B Gelombang 4 — Grup 6 Kehadiran & Cuti, Grup 7 Penggajian, Grup 8 Kinerja
+
+**Status:** **MERGED KE `dev` & AKTIF DI DEV** (belum di-push; produksi belum di-apply).
+
+### Commit
+- Merge `b4d5ecb` (Grup 6, `feat/hr-attendance-leave`), `6c53801` (Grup 7, `feat/hr-payroll` — dikerjakan lewat 4 sub-worktree db/api/bff/ui, kontrak `docs/todos/2026-12-06-008-hr-payroll-reimbursement/contract.md`), `17aa47f` (Grup 8, `feat/hr-performance`). Konflik hanya di file append (`main.py` ×3, `hr/{menu,routes}.ts`, `menu-keys.ts`) — diselesaikan gabungan.
+- `46d4ae4` fix N1 (upload Target/PPK/legal PA diteruskan BFF sebagai **PUT**; sebelumnya POST → 405, tak tertangkap karena tes memock proxy). `1845081` fix N4 (satu kunci advisory `attendanceid` untuk attendance & leave; basis kunci ID Grup 8 → `8_008_000`). `ff40a41` ekspektasi E2E diselaraskan dengan perilaku live.
+
+### Verifikasi
+- **Security review gabungan (`nuwis-security-reviewer`, `de0d41d..HEAD`)**: **0 HIGH, 0 MEDIUM** (Grup 7 juga direview terpisah oleh sub-agennya: PASS). Catatan: **N1** & **N4** diperbaiki (di atas); **N2** slot `*_legal` Target/PPK dapat ditimpa pemilik/atasan (seed menyebut disengaja — perlu konfirmasi bisnis); **N3** `.doc/.xls` OLE2 hanya dicek magic bytes (hardening opsional, preseden Job Desk); **N5** zip-bomb via header = hard exclusion DoS.
+- **api-python 1651 passed / 16 skipped**, **report-api 278 passed**, **bff-api 1266 passed** (+77 error lingkungan `socket.gaierror`, sama dengan baseline), `vue-tsc` 0.
+- **Apply dev** (`ON_ERROR_STOP`): `mziss_laz_dev` ← `personalia/005`, `dwh/v_hr_attendance_recap`, `personalia/006`, `dwh/v_hr_payroll_recap`, `seed-entity-config-hr-payroll`, `personalia/007` (backup `zz_bak_20261206_{performanceitem,performanceworkunitparameter,targetachievement}` lalu hapus 238 + 384 orphan + 3 duplikat), `dwh/v_hr_performance_appraisal`; `isf_auth_zakat_dev` ← `seed-menu-hr-{attendance-leave,payroll,performance}` (24 menu). Unique index `uq_attendance_employee_date`, `uq_salaryhistory_submission_id`, `uq_performanceappraisal_employee_year` terbentuk. 4 container di-restart (healthy).
+- **E2E live**: `e2e-hr-attendance-leave.sh` PASS 51 (read-only) / 52 (`E2E_MUTATE=1`), SKIP 3; `e2e-hr-payroll.sh` PASS 66, SKIP 1; `e2e-hr-performance.sh` PASS 30, SKIP 6; upload sukses N1 diverifikasi manual (PUT `target_legal` → 200). Regresi E2E lama: `hr-org-master`, `hr-ga-authorization`, `ga-external-relations`, `hr-employee-career` PASS; `ga-atk-inventory` & `ga-fixed-asset` gagal karena **state hari yang sama** (opname bertanggal hari ini dari run sebelumnya → `OPNAME_LOCKED`; submission depresiasi #37 masih PENDING → hold guard 409) — bukan regresi (kode `generalaffair` tidak berubah di Gelombang 4).
+- SKIP tersisa = belum ada user dev `STAFF`/`MGR` yang ter-map `personalia.logincorporate` (uji ESS/own-only), dan prasyarat data opsional (`WORK_UNIT_ID`, `TARGET_EMP_ID`, `APPR_EMP_ID`, `SELF_EMP_ID`).
+
+### Terbuka
+- **Keputusan bisnis**: (a) role `ADMIN` tidak di-seed untuk menu Grup 6 (Grup 5 & 7 memberinya akses); (b) N2 slot legal Target/PPK HR-only atau tidak; (c) HR/ADM tanpa `edit` `hr.performance.appraisal-reviews` (sesuai K5 — konfirmasi).
+- **Gap fungsional**: tab PA/PPK/Target di Detail Karyawan (Grup 5) belum dibuat; `ENTITY_APPROVER_MENU` FE belum memuat `hr_employee`; `application_date` cuti dari klien belum divalidasi terhadap tanggal server; index `personalia.attendance(attendancedate)` disarankan untuk rekap tanpa filter cabang; Kesehatan/Reimburse ditunda (K1 = K6).
+- **Produksi**: `personalia/005` hanya NOTICE (tanpa unique index) bila ada duplikat absensi → cek duplikat dulu; `personalia/007` menghapus orphan/duplikat (dengan backup) → inspeksi ulang jumlah baris di `mziss_laz` sebelum apply; endpoint rekap gaji bergantung pada seed menu (jangan beri `hr.report.payroll-recap` ke `STAFF`).
+- **Data uji di dev**: slip & skema `E2E` tahun berjalan + 1 (terkunci), absensi manual `E2E uji`, file `target_legal` + `target_date` baris target lama `23021975/2013` tertimpa uji upload, tabel `zz_bak_20261206_*`. Skrip E2E ATK & aset tidak idempoten di hari yang sama.

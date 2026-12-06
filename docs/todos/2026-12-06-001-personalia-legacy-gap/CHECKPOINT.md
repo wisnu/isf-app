@@ -1,6 +1,6 @@
 # CHECKPOINT — Migrasi Legacy `personalia` (`generalaffair` + `hr`, Portal Zakat)
 
-**Tanggal Checkpoint:** 2026-12-06 (WITA / UTC+8) — update pasca Gelombang 2  
+**Tanggal Checkpoint:** 2026-12-06 (WITA / UTC+8) — update pasca Gelombang 4  
 **Branch aktif:** `dev` (repo `/home/ubuntu/workshop/isf-app`, clean working tree, **belum di-push**)  
 **Target Portal:** **Zakat saja** (`apps_zakat/`, DB dev `mziss_laz_dev` & `isf_auth_zakat_dev`). Jangan menyentuh `apps_wakaf/`, `infra/.env`, atau `docs/legacy-apps/`.  
 **Dokumen Induk:** [README.md](README.md) · **Daftar Todos:** [docs/todos/README.md](../README.md)
@@ -19,7 +19,7 @@ Dokumen ini disiapkan agar sesi **Claude Code** berikutnya dapat langsung melanj
 | **Fase B — Gelombang 1** | **Grup 9** (Fondasi `hr` & AuthZ), **Grup 2** (Hubungan Eksternal), **Grup 1** (Aset Tetap & Depresiasi) | **AKTIF di dev** | Commit `8a106f1`, `b6b9e6d`, `8e5b27b`, `0ff8341`, `6a1e0b9`, `8433dae`, `57fa060` (**SQL BELUM DI-APPLY ke DB dev & container BELUM di-restart**) |
 | **Fase B — Gelombang 2** | **Grup 3** (`generalaffair` Inventaris ATK + 5 Laporan) & **Grup 4** (`hr` Parameter Organisasi & Master HR) | **MERGED KE `dev` & TERVERIFIKASI** | `20285d3`, `35a573b`, `82fdf98`, `30e5c4c` — detail & urutan apply di [README.md §7](README.md#7-progres--verifikasi-fase-b-gelombang-2-grup-3-grup-4) — **AKTIF di dev** (SQL applied, container recreated, 5 E2E live lulus; [README §8](README.md#8-aktivasi-dev-gelombang-1--2--tindak-lanjut-2026-12-06-disetujui-user)) |
 | **Fase B — Gelombang 3** | **Grup 5** (`hr` Data Karyawan, Karier, Pelatihan & Laporan) | **AKTIF di dev** | Merge `4165a46` + `fix(hr-pii)`; E2E live 71 cek lulus; review 0 HIGH/0 MEDIUM — [README §9](README.md#9-fase-b-gelombang-3--grup-5-data-karyawan-karier-pelatihan--prestasi) |
-| **Fase B — Gelombang 4** | **Grup 6** (Kehadiran & Cuti), **Grup 7** (Penggajian AST), **Grup 8** (Kinerja PA/PPK) | **SIAP DIKERJAKAN** | Prasyarat Grup 4 & 5 aktif di dev; rujukan `007`, `008`, `009` |
+| **Fase B — Gelombang 4** | **Grup 6** (Kehadiran & Cuti), **Grup 7** (Penggajian AST), **Grup 8** (Kinerja PA/PPK) | **AKTIF di dev** | Merge `b4d5ecb`, `6c53801`, `17aa47f` + fix `46d4ae4`, `1845081`; review 0 HIGH/0 MEDIUM; SQL 005–007 applied; 3 E2E live lulus — [README §11](README.md#11-fase-b-gelombang-4--grup-6-kehadiran--cuti-grup-7-penggajian-grup-8-kinerja) |
 
 ---
 
@@ -131,6 +131,10 @@ Kerjakan **2 grup paralel** (masing-masing di worktree/branch terpisah dari `dev
 - `hc wait` hanya menerima **satu** terminal dan berhenti setelah `--timeout` (default 180 s) — cek `AGENT-REPORT.md`/status sebelum menganggap selesai.
 - Migrasi `personalia/` paralel bisa bentrok nomor — cek saat merge (Gelombang 2: HR → `003`).
 - Gelombang 3 (Grup 5) memakai `app/core/uploads.py` (Grup 4) & `employee_id` mapping di `appadmin/users`.
+
+## 4c. Status Pasca Gelombang 4 (semua 9 grup sudah di `dev`)
+- Semua grup Fase B (1–9) ter-merge & aktif di dev; belum di-push, produksi belum di-apply.
+- Sisa pekerjaan: keputusan bisnis & gap di README §9 "Terbuka" dan §11 "Terbuka"; user dev `STAFF`/`MGR` ber-mapping `logincorporate` untuk uji ESS; rencana apply produksi (urutan SQL per gelombang di README §6–§11, pra-cek duplikat/orphan di `mziss_laz`) — **butuh persetujuan terpisah**.
 
 ## 5. Prompt Siap-Pakai untuk Memulai di Claude Code
 
