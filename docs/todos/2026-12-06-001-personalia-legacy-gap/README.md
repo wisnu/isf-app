@@ -1,6 +1,6 @@
 # Gap Migrasi Legacy `personalia` (Administrasi & Umum + HR) → isf-app
 
-**Tanggal:** 2026-12-06 · **Portal:** zakat (`mziss_laz_dev`, `isf_auth_zakat_dev`) · **Status:** FASE A SELESAI · K1–K10 DISETUJUI · FASE B GELOMBANG 1 (GRUP 1, 2, 9) DI `dev` (SQL BELUM APPLY) · GELOMBANG 1–2 AKTIF DI DEV (SQL APPLIED, E2E LIVE LULUS) · GELOMBANG 3 (GRUP 5) BERJALAN  
+**Tanggal:** 2026-12-06 · **Portal:** zakat (`mziss_laz_dev`, `isf_auth_zakat_dev`) · **Status:** FASE A SELESAI · K1–K10 DISETUJUI · FASE B GELOMBANG 1 (GRUP 1, 2, 9) DI `dev` (SQL BELUM APPLY) · GELOMBANG 1–3 AKTIF DI DEV (SQL APPLIED, E2E LIVE LULUS) · GELOMBANG 4 (GRUP 6–8) SIAP  
 **Handoff / Checkpoint Claude Code:** [CHECKPOINT.md](CHECKPOINT.md)
 
 Sumber legacy: `docs/legacy-apps/personalia/menus/personalia.mnu` (menu utama, 173 `.dfr`/`.svr`) + `menus/popupmenus/` + `menus/Backup/personalia.mnu` (audit fitur orphaned).
@@ -38,10 +38,10 @@ Keputusan arsitektur: migrasi dipisah menjadi **2 domain**:
 | **3** | **3** | `generalaffair` | **AKTIF di dev** | **Inventaris ATK + 5 Laporan**: Satuan Unit, Daftar ATK & Stok Cabang, Penerimaan/Retur/Pemakaian/Hilang-Rusak/Stock Opname, 5 Laporan ATK | **Tinggi** | CRUD + Mutasi Stok + 5 Report | `inventory` 78, `inventoryunit` 36, `inventorystock` 148 (78 `NULL`), `inventorytransaction` 51, items 195 | [004-ga-atk-inventory](../2026-12-06-004-ga-atk-inventory/) |
 | **4** | **9** | `hr` + `ga` | **AKTIF di dev** | **Fondasi Domain `hr`, Otorisasi HR/GA & Role Parity**: `domains.ts`, `RoleMenuView.vue`, `_ENTITY_APPROVER_MENU` (`ADR-0002`), role `MGR/GM/DIR/STAFF`, pembatasan `SPVGA` | **Sedang–Tinggi** | Arsitektur & Otorisasi | `otorisasi.entity_config` 0 HR/GA; 1 pending legacy `HR002`; 4 role baru belum di DB | [010-hr-ga-authorization-parity](../2026-12-06-010-hr-ga-authorization-parity/) |
 | **5** | **4** | `hr` | **AKTIF di dev** | **Parameter Organisasi & Master HR**: Bidang Kerja, Level Jabatan (+ Job Desk), Jabatan–Bidang Kerja, Jam Kerja, Kode Absensi, Pemetaan Login Karyawan | **Sedang** | CRUD + Upload Job Desk | `workunit` 28, `position` 2, `workunitposition` 9, `parameterglobal` 11, `attendancesymbols` 49, `logincorporate` 2 (yatim) | [005-hr-org-master-parameter](../2026-12-06-005-hr-org-master-parameter/) |
-| **6** | **5** | `hr` | **BERJALAN (Gelombang 3)** | **Data Karyawan, Karier, Pelatihan & Prestasi**: Master Karyawan (`HR001`/`HR002`), Penempatan, Grade, Kontrak, Aktif/Nonaktif, Pelatihan, Prestasi, Laporan Daftar Karyawan | **Tinggi** | CRUD + Otorisasi (`HR001`/`HR002`) + 1 Report | `employee` 49, `careerhistory` 54, `rankhistory` 58, `contracthistory` 4, `training` 104, `employeetraining` 109 (5 orphan) | [006-hr-employee-career](../2026-12-06-006-hr-employee-career/) |
-| **7** | **6** | `hr` | **MENUNGGU GELOMBANG 4** | **Kehadiran & Cuti Kerja**: Absensi Karyawan/Manual HRD/Import Excel/Peragaan, Rekap Absensi, Plafond & Ganti Tahun Cuti, Pengajuan/Tinjauan/Aktivasi/Histori Cuti (`R/M/P`) | **Tinggi** | CRUD + Import Excel + Approval 2-Tahap + 1 Report | `attendance` 5.060, `offwork` 26 (`R` 24, `P` 2, `M` 0), `offworkplafond` 30 (tahun `2020`) | [007-hr-attendance-leave](../2026-12-06-007-hr-attendance-leave/) |
-| **8** | **7** | `hr` | **MENUNGGU GELOMBANG 4** | **Penggajian & Kesehatan/Reimburse**: Grup/Item/Rencana Gaji (`HR005–HR011`), Variabel Gaji, Buat Slip & Riwayat Gaji, Rekap Gaji, *(audit Kesehatan/Reimburse orphaned)* | **Tinggi** | CRUD + Otorisasi + Formula AST + 1 Report | `salaryhistory` 97 (`2013–2025`), `salaryitemhistory` 1.163 (12 orphan), `salaryscheme` 1; `healthplafond` 3 (orphan) | [008-hr-payroll-reimbursement](../2026-12-06-008-hr-payroll-reimbursement/) |
-| **9** | **8** | `hr` | **MENUNGGU GELOMBANG 4** | **Penilaian Kinerja (PA), PPK & Sasaran Kerja**: Ukuran Kinerja & Bobot Unit, Download/Upload Target & Pencapaian, PPK, Input/Approval/Upload File Legal PA | **Tinggi** | CRUD + Upload/Download + Approval PA | `performanceparameter` 44, `performanceworkunitparameter` 464 (384 orphan), `performanceappraisal` 0, `performanceitem` 238 (orphan), `targetachievement` 8 | [009-hr-performance-development](../2026-12-06-009-hr-performance-development/) |
+| **6** | **5** | `hr` | **AKTIF di dev** | **Data Karyawan, Karier, Pelatihan & Prestasi**: Master Karyawan (`HR001`/`HR002`), Penempatan, Grade, Kontrak, Aktif/Nonaktif, Pelatihan, Prestasi, Laporan Daftar Karyawan | **Tinggi** | CRUD + Otorisasi (`HR001`/`HR002`) + 1 Report | `employee` 49, `careerhistory` 54, `rankhistory` 58, `contracthistory` 4, `training` 104, `employeetraining` 109 (5 orphan) | [006-hr-employee-career](../2026-12-06-006-hr-employee-career/) |
+| **7** | **6** | `hr` | **SIAP GELOMBANG 4** | **Kehadiran & Cuti Kerja**: Absensi Karyawan/Manual HRD/Import Excel/Peragaan, Rekap Absensi, Plafond & Ganti Tahun Cuti, Pengajuan/Tinjauan/Aktivasi/Histori Cuti (`R/M/P`) | **Tinggi** | CRUD + Import Excel + Approval 2-Tahap + 1 Report | `attendance` 5.060, `offwork` 26 (`R` 24, `P` 2, `M` 0), `offworkplafond` 30 (tahun `2020`) | [007-hr-attendance-leave](../2026-12-06-007-hr-attendance-leave/) |
+| **8** | **7** | `hr` | **SIAP GELOMBANG 4** | **Penggajian & Kesehatan/Reimburse**: Grup/Item/Rencana Gaji (`HR005–HR011`), Variabel Gaji, Buat Slip & Riwayat Gaji, Rekap Gaji, *(audit Kesehatan/Reimburse orphaned)* | **Tinggi** | CRUD + Otorisasi + Formula AST + 1 Report | `salaryhistory` 97 (`2013–2025`), `salaryitemhistory` 1.163 (12 orphan), `salaryscheme` 1; `healthplafond` 3 (orphan) | [008-hr-payroll-reimbursement](../2026-12-06-008-hr-payroll-reimbursement/) |
+| **9** | **8** | `hr` | **SIAP GELOMBANG 4** | **Penilaian Kinerja (PA), PPK & Sasaran Kerja**: Ukuran Kinerja & Bobot Unit, Download/Upload Target & Pencapaian, PPK, Input/Approval/Upload File Legal PA | **Tinggi** | CRUD + Upload/Download + Approval PA | `performanceparameter` 44, `performanceworkunitparameter` 464 (384 orphan), `performanceappraisal` 0, `performanceitem` 238 (orphan), `targetachievement` 8 | [009-hr-performance-development](../2026-12-06-009-hr-performance-development/) |
 
 ---
 
@@ -99,8 +99,8 @@ Mengikuti prioritas user (**P1 Aset Tetap → P2 Hubungan Eksternal → sisa**) 
 |---|---|---|---|---|
 | **Gelombang 1 (Prioritas Utama + Fondasi)** | **Grup 1 (P1)** ∥ **Grup 2 (P2)** ∥ **Grup 9** | **AKTIF di dev** | Aset Tetap & Depresiasi (`generalaffair`), Hubungan Eksternal (`generalaffair`), Fondasi Domain `hr` + Gate Otorisasi HR/GA + Role Parity | Konfirmasi `K1–K10` |
 | **Gelombang 2 (`generalaffair` selesai + `hr` inti)** | **Grup 3** ∥ **Grup 4** | **AKTIF di dev** | Inventaris ATK + 5 Laporan (`generalaffair`), Parameter Organisasi & Master HR (`hr`) | Fondasi `hr` (Grup 9) |
-| **Gelombang 3 (`hr` transaksi & karyawan)** | **Grup 5** | **BERJALAN** | Data Karyawan, Karier, Pelatihan, Prestasi & Laporan (`hr`) | Grup 4 (`workunit`, `position`, `logincorporate`) + Grup 9 (`hr_employee`) |
-| **Gelombang 4 (`hr` operasional & evaluasi)** | **Grup 6** ∥ **Grup 7** ∥ **Grup 8** | **MENUNGGU GEL. 3** | Kehadiran & Cuti, Penggajian (AST formula), Penilaian Kinerja PA/PPK/Target (`hr`) | Grup 4 & Grup 5 (`employee`, `workunit`, `logincorporate`) |
+| **Gelombang 3 (`hr` transaksi & karyawan)** | **Grup 5** | **AKTIF di dev** | Data Karyawan, Karier, Pelatihan, Prestasi & Laporan (`hr`) | Grup 4 (`workunit`, `position`, `logincorporate`) + Grup 9 (`hr_employee`) |
+| **Gelombang 4 (`hr` operasional & evaluasi)** | **Grup 6** ∥ **Grup 7** ∥ **Grup 8** | **SIAP** | Kehadiran & Cuti, Penggajian (AST formula), Penilaian Kinerja PA/PPK/Target (`hr`) | Grup 4 & Grup 5 (`employee`, `workunit`, `logincorporate`) |
 
 ---
 
@@ -201,3 +201,28 @@ Regresi pasca-perbaikan: api-python **1047 passed**, report-api **219 passed**, 
 - 1 pending legacy `HR002` di `enterprise.otorentri` — tangani di Grup 5 sebelum cut-over.
 - Produksi (`mziss_laz`, `isf_auth_zakat`) **belum** di-apply — butuh persetujuan terpisah.
 - Data uji E2E tertinggal di dev (unit/item ATK `E2E*`/`U*`, termasuk satuan `Dup` id 38 dari run awal).
+
+---
+
+## 9. Fase B Gelombang 3 — Grup 5 Data Karyawan, Karier, Pelatihan & Prestasi
+
+**Status:** **MERGED KE `dev` & AKTIF DI DEV** (belum di-push; produksi belum di-apply).
+
+### Keputusan
+D1 = K4 (`hr_employee` save-and-submit, approver **SPVGA saja**), D2 = K5 (tier PII di API/BFF: `STAFF` diri via `logincorporate`, `MGR/GM/DIR` bawahan langsung via `employee.supervisorid` tanpa gaji/NIK/rekening/agama/status nikah, fail-closed tanpa mapping), D3 `individu.branchcode`, D4 = K9, D5 Opsi A (toleransi orphan, hapus child di Edit), D6 = K10. `sort_order` 1111–1115.
+
+### Commit
+- `09c6841`, `27c3072`, `3b22581` (branch `feat/hr-employee-career`) → merge `4165a46`. `3b22581` menutup **HIGH** (self review): payload submission `hr_employee` (NIK/gaji/rekening) terbaca role yang hanya punya `hr.employees:view` → kini butuh `tambah`/`edit` atau menu approver (`_ENTITY_VIEW_NEEDS_WRITE`).
+- `fix(hr-pii)` — agama, status nikah, tanggungan, riwayat aktif disembunyikan dari tier atasan (N1 review independen).
+
+### Verifikasi
+- **Security review independen (`nuwis-security-reviewer`, `5845cc9..HEAD`)**: **0 HIGH, 0 MEDIUM**. Catatan: N1 ditindaklanjuti; N2 grade/penempatan/kontrak/pelatihan/prestasi/foto = tulis langsung (sesuai D1); N3 `employeetraining.trainingid` = PK (1:1, hapus aman — diverifikasi di dev); N4 laporan memuat HP pribadi untuk role HR (parity).
+- **api-python 1184 passed**, **report-api 231 passed**, **bff-api 930 passed** (+77 error lingkungan `socket.gaierror`, jumlah sama dengan baseline), `vue-tsc` 0, visual tokens 0.
+- **Apply dev**: `dwh/v_hr_employee_list.sql` (49 baris), `seed-entity-config-hr-employee.sql` → `mziss_laz_dev`; `seed-menu-hr-employee-career.sql` → `isf_auth_zakat_dev`; 4 container di-restart (healthy).
+- **E2E live `testing/e2e-hr-employee-career.sh`: PASS (71 cek)**; SKIP uji lintas cabang (data dev hanya cabang 001).
+
+### Terbuka
+- Label enum pendidikan/agama/pernikahan (`web-vue/src/modules/hr/types/employee.ts`) perlu konfirmasi bisnis.
+- Foto karyawan diunggah langsung (bukan maker-checker) — keputusan builder di luar spec.
+- Pending legacy `HR002` (`enterprise.otorentri`, 1 baris): tidak di-dispatch otomatis; usul — input ulang lewat form Ubah Karyawan baru, lalu operator DB menandai baris legacy selesai.
+- Data uji E2E di dev (karyawan `E2E…`).

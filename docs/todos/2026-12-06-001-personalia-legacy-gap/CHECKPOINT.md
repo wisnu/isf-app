@@ -18,8 +18,8 @@ Dokumen ini disiapkan agar sesi **Claude Code** berikutnya dapat langsung melanj
 | **Keputusan Arsitektur (`K1–K10`)** | Semua opsi rekomendasi | **DISETUJUI USER** | Disetujui penuh pada 2026-12-06; detail di [README.md §4](README.md#4-keputusan-terbuka--status-persetujuan-k1k10) |
 | **Fase B — Gelombang 1** | **Grup 9** (Fondasi `hr` & AuthZ), **Grup 2** (Hubungan Eksternal), **Grup 1** (Aset Tetap & Depresiasi) | **AKTIF di dev** | Commit `8a106f1`, `b6b9e6d`, `8e5b27b`, `0ff8341`, `6a1e0b9`, `8433dae`, `57fa060` (**SQL BELUM DI-APPLY ke DB dev & container BELUM di-restart**) |
 | **Fase B — Gelombang 2** | **Grup 3** (`generalaffair` Inventaris ATK + 5 Laporan) & **Grup 4** (`hr` Parameter Organisasi & Master HR) | **MERGED KE `dev` & TERVERIFIKASI** | `20285d3`, `35a573b`, `82fdf98`, `30e5c4c` — detail & urutan apply di [README.md §7](README.md#7-progres--verifikasi-fase-b-gelombang-2-grup-3-grup-4) — **AKTIF di dev** (SQL applied, container recreated, 5 E2E live lulus; [README §8](README.md#8-aktivasi-dev-gelombang-1--2--tindak-lanjut-2026-12-06-disetujui-user)) |
-| **Fase B — Gelombang 3** | **Grup 5** (`hr` Data Karyawan, Karier, Pelatihan & Laporan) | **BERJALAN** | Worktree `feat/hr-employee-career` (herdr `hr-employee-career`); D1–D6 = K4/K5/`resolve_branch`/K9/Opsi A/K10; `sort_order` 1111–1115 |
-| **Fase B — Gelombang 4** | **Grup 6** (Kehadiran & Cuti), **Grup 7** (Penggajian AST), **Grup 8** (Kinerja PA/PPK) | **MENUNGGU GEL. 3** | Butuh Grup 4 & Grup 5 (`employee`, `workunit`, `logincorporate`) |
+| **Fase B — Gelombang 3** | **Grup 5** (`hr` Data Karyawan, Karier, Pelatihan & Laporan) | **AKTIF di dev** | Merge `4165a46` + `fix(hr-pii)`; E2E live 71 cek lulus; review 0 HIGH/0 MEDIUM — [README §9](README.md#9-fase-b-gelombang-3--grup-5-data-karyawan-karier-pelatihan--prestasi) |
+| **Fase B — Gelombang 4** | **Grup 6** (Kehadiran & Cuti), **Grup 7** (Penggajian AST), **Grup 8** (Kinerja PA/PPK) | **SIAP DIKERJAKAN** | Prasyarat Grup 4 & 5 aktif di dev; rujukan `007`, `008`, `009` |
 
 ---
 
