@@ -99,7 +99,7 @@ DOCUMENT: ScopeEntity = (
 )
 FIXED_ASSET: ScopeEntity = (
     "SELECT 1 FROM personalia.depreciableasset d "
-    "WHERE d.deprassetid = $1 AND d.deprassettype = 'F'",
+    "WHERE d.deprassettype = 'F' AND d.deprassetid = $1",
     'd.branchcode',
 )
 

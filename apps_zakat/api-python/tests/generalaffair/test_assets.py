@@ -462,12 +462,14 @@ async def test_submit_for_auth_persists_guard_recomputed_depreciation_payload():
         "summary": {"total_assets": 2, "total_transactions": 4, "total_amount": 5000000},
         "rows": [{"asset_id": 10, "amount": 2500000}],
     }
+    conn = MagicMock()
+    conn.execute = AsyncMock()
     svc_mod = "app.modules.finance.monitoring.authorization.service"
     auth_mod = "app.modules.generalaffair.assets.authorization"
     submit_m = AsyncMock(return_value=True)
     with patch(f"{svc_mod}.repo.get_submission", AsyncMock(return_value=spoofed_sub)), \
          patch(f"{svc_mod}.repo.submit_submission", submit_m), \
-         patch(f"{auth_mod}.transaction", _fake_tx), \
+         patch(f"{auth_mod}.transaction", lambda: _fake_tx(conn)), \
          patch(f"{auth_mod}._pending_depreciation", AsyncMock(return_value=None)), \
          patch(f"{auth_mod}.service.calculate_depreciation_schedule", AsyncMock(return_value=server_calc)):
         res = await auth_svc.submit_for_auth(99, "GA1")
