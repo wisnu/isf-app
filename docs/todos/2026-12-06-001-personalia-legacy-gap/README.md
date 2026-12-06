@@ -1,6 +1,6 @@
 # Gap Migrasi Legacy `personalia` (Administrasi & Umum + HR) → isf-app
 
-**Tanggal:** 2026-12-06 · **Portal:** zakat (`mziss_laz_dev`, `isf_auth_zakat_dev`) · **Status:** FASE A SELESAI · K1–K10 DISETUJUI · FASE B GELOMBANG 1 (GRUP 1, 2, 9) DI `dev` (SQL BELUM APPLY) · GELOMBANG 1–3 AKTIF DI DEV (SQL APPLIED, E2E LIVE LULUS) · GELOMBANG 4 (GRUP 6–8) SIAP  
+**Tanggal:** 2026-12-06 · **Portal:** zakat (`mziss_laz_dev`, `isf_auth_zakat_dev`) · **Status:** FASE A SELESAI · K1–K10 DISETUJUI · FASE B GELOMBANG 1 (GRUP 1, 2, 9) DI `dev` (SQL BELUM APPLY) · GELOMBANG 1–3 AKTIF DI DEV (SQL APPLIED, E2E LIVE LULUS) · GELOMBANG 4 (GRUP 6–8) BERJALAN  
 **Handoff / Checkpoint Claude Code:** [CHECKPOINT.md](CHECKPOINT.md)
 
 Sumber legacy: `docs/legacy-apps/personalia/menus/personalia.mnu` (menu utama, 173 `.dfr`/`.svr`) + `menus/popupmenus/` + `menus/Backup/personalia.mnu` (audit fitur orphaned).
@@ -226,3 +226,12 @@ D1 = K4 (`hr_employee` save-and-submit, approver **SPVGA saja**), D2 = K5 (tier 
 - Foto karyawan diunggah langsung (bukan maker-checker) — keputusan builder di luar spec.
 - Pending legacy `HR002` (`enterprise.otorentri`, 1 baris): tidak di-dispatch otomatis; usul — input ulang lewat form Ubah Karyawan baru, lalu operator DB menandai baris legacy selesai.
 - Data uji E2E di dev (karyawan `E2E…`).
+
+---
+
+## 10. Keputusan & Koordinasi Gelombang 4 (disetujui user 2026-12-06)
+
+- **Grup 6 (`007`)**: O1/O5 = K5, O2 = K7, O3/O4 = K8, O8 perbaikan `WHERE` year-rollover + `scope_branch`; **O6** import Excel format single-employee legacy + `preview_token`; **O7** nominal lembur/makan malam dipisah dari metrik jam; **O9** `QAC` tetap view `hr.report.attendance-recap`; **O10** aktivasi cuti `ON CONFLICT DO NOTHING`.
+- **Grup 7 (`008`)**: K1 = K6 (tunda Kesehatan/Reimburse), K2 = K4 (otorisasi `hr_payroll_param` & `hr_salary_slip`, approver SPVGA via `hr.approval.payroll_param` / `hr.approval.salary_slip`), K3 = K5, K4 tanpa GL (temuan §3.1), K5 AST whitelist (tanpa `eval`), K6 = K9 (`INNER JOIN`, orphan read-only).
+- **Grup 8 (`009`)**: **O1** penilai = atasan langsung/berjenjang atau HR Admin, tolak self-appraisal; O2 = K5 (persetujuan karyawan 1× final); **O3** upload `.doc/.docx/.xls/.xlsx/.pdf` + template `.xlsx` (`safe_cell()`); O4 = K8 (volume `isf-zakat-hr-files`, subfolder); O5 = K9 cleanup orphan; O6 = K10; O7 = K5; **O8** `last_salary` disembunyikan dari Target/PA.
+- **Eksekusi**: 3 worktree paralel. Pembagian anti-bentrok: `sort_order` G6 **1121–1139**, G7 **1141–1159** (+ `hr.approval.salary_slip` 512), G8 **1161–1179**; migrasi `personalia/` G6 **005**, G7 **006**, G8 **007**; file HR di volume `/data/hr-files` subfolder per modul (`attendance/`, `performance/`).
