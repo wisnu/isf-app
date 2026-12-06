@@ -76,7 +76,8 @@ async def upload_file(
         form["document_date"] = document_date.isoformat()
     return await post_multipart_api_python(
         path, data=form, file_content=data, filename=f"upload.{ext}",
-        content_type="application/octet-stream", params=params)
+        content_type="application/octet-stream", params=params,
+        method="PUT")  # api-python: @router.put (targets/plans files, appraisal legal-file)
 
 
 async def download_file(path: str, params: dict, fallback_name: str) -> Response:

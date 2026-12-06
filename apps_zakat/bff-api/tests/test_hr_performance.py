@@ -263,12 +263,15 @@ def test_upload_forwards_session_identity_and_hides_client_filename():
         assert kw["data"] == {"updated_by": "U1", "document_date": "2026-12-01"}
         assert kw["params"]["pii_tier"] == "self" and kw["params"]["viewer_user_id"] == "U1"
         assert m.call_args.args[0] == "/api/hr/performance/targets/E1/2026/files/target"
+        assert kw["method"] == "PUT"  # api-python @router.put (POST → 405)
         r = _put(c, "/api/hr/development/plans/E1/2026/files/edp", OLE, "x.xls")
         assert r.status_code == 200 and m.call_args.kwargs["filename"] == "upload.xls"
+        assert m.call_args.kwargs["method"] == "PUT"
         r = c.put("/api/hr/performance/appraisals/3/legal-file", files=_files(PDF, "z.pdf", "application/pdf"))
         assert r.status_code == 200
         assert m.call_args.kwargs["data"] == {"updated_by": "U1"}
         assert m.call_args.kwargs["filename"] == "upload.pdf"
+        assert m.call_args.kwargs["method"] == "PUT"
 
 
 # ── Download ─────────────────────────────────────────────────────────────────

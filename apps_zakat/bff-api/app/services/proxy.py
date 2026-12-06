@@ -139,15 +139,16 @@ async def post_multipart_api_python(
     filename: str = 'upload',
     content_type: str = 'application/octet-stream',
     params: dict | None = None,
+    method: str = 'POST',
 ) -> httpx.Response:
-    """POST multipart/form-data ke api-python (untuk upload file).
+    """POST (default) / PUT multipart/form-data ke api-python (untuk upload file).
 
     Query string WAJIB lewat `params=` (di-encode httpx) — jangan disusun manual
     ke `path`."""
     url = f"{settings.api_python_base_url}{path}"
     files = {file_field: (filename, file_content, content_type)}
     async with internal_client(timeout=30.0) as client:
-        return await client.post(url, data=data, files=files, params=params)
+        return await client.request(method, url, data=data, files=files, params=params)
 
 
 async def stream_api_python(path: str, params: dict | None = None) -> httpx.Response:
