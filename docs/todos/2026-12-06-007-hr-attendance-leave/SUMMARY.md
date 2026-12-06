@@ -1,6 +1,6 @@
 # SUMMARY — Kehadiran (Absensi) & Cuti Kerja (`hr`, Portal Zakat)
 
-**Tanggal**: 2026-12-06 · **Status**: Fase A (DOCS ONLY — selesai) · **Portal**: `zakat` (`mziss_laz`)
+**Tanggal**: 2026-12-06 · **Status**: Fase B (implementasi selesai di branch `feat/hr-attendance-leave`; SQL 005 + seed BELUM di-apply; E2E belum dijalankan) · **Portal**: `zakat` (`mziss_laz`)
 **Dokumen terkait**: `MIGRATION_ANALYSIS.md`, `specs.md`, `plan.md` (folder ini). Tidak ada kode aplikasi, file legacy, atau DB yang diubah.
 
 ## 1. Cakupan & Kompleksitas
@@ -31,3 +31,9 @@
 8. **O8**: Perbaiki missing `WHERE` di `year-rollover` dan batasi per `scope_branch` (**rekomendasi**) vs `branch_access='all'` saja?
 9. **O9**: Pertahankan akses `QAC` di `hr.report.attendance-recap` (**rekomendasi**) vs `ADM/GA/SPVGA` saja?
 10. **O10**: Aktivasi cuti memakai `ON CONFLICT DO NOTHING` saat generate `attendance` (**rekomendasi**) vs overwrite (`UPSERT`)?
+
+## 5. Status Fase B (2026-12-06)
+- Keputusan O1–O10 terkunci (lihat AGENT-BRIEF). Layer 1–7 selesai: migrasi `personalia/005`, DWH `v_hr_attendance_recap`, seed `seed-menu-hr-attendance-leave.sql` (sort_order 1121–1130), api-python `hr/{attendance,leave}`, report-api `hr/attendance_recap`, BFF `hr/{attendance,leave,attendance_report}`, UI 9 halaman + modal, E2E `testing/e2e-hr-attendance-leave.sh`.
+- Test: api-python 1324 passed/16 skipped, report-api 256 passed, bff (file HR) 71 passed, vue-tsc exit 0, codemod 0 pelanggaran.
+- Security review: tanpa HIGH/MEDIUM; 2 LOW diperbaiki (rollover klaim, batas int32); 2 LOW dicatat (guard index unique 005 senyap, audit before/after plafond).
+- Belum: apply 005 + seed ke dev, jalankan E2E, uji ESS dengan user STAFF/MGR termapping.
