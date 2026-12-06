@@ -5,6 +5,8 @@ import CollectionTargetPayload from '@/modules/finance/components/authorization/
 import DonorPayload from '@/modules/finance/components/authorization/payload/DonorPayload.vue'
 import GaAssetPayload from '@/modules/finance/components/authorization/payload/GaAssetPayload.vue'
 import HrEmployeePayload from '@/modules/finance/components/authorization/payload/HrEmployeePayload.vue'
+import HrPayrollParamPayload from '@/modules/finance/components/authorization/payload/HrPayrollParamPayload.vue'
+import HrSalarySlipPayload from '@/modules/finance/components/authorization/payload/HrSalarySlipPayload.vue'
 
 /**
  * Renderer payload khusus per `entity_type` di SubmissionDetailDrawer.
@@ -27,4 +29,7 @@ export const PAYLOAD_RENDERERS: Readonly<Record<string, Component>> = {
   ga_asset_mutation: GaAssetPayload,
   // [HR-EMPLOYEE-CAREER] Karyawan (create/edit)
   hr_employee: HrEmployeePayload,
+  // [HR-PAYROLL] Parameter Penggajian & Slip Gaji
+  hr_payroll_param: HrPayrollParamPayload,
+  hr_salary_slip: HrSalarySlipPayload,
 }

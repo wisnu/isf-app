@@ -59,6 +59,8 @@ const entityTypes = [
   { label: 'Bank', value: 'bank' },
   { label: 'Depresiasi Aset Tetap', value: 'ga_asset_depreciation' },
   { label: 'Mutasi / Penghapusan Aset', value: 'ga_asset_mutation' },
+  { label: 'Parameter Penggajian', value: 'hr_payroll_param' },
+  { label: 'Slip Gaji', value: 'hr_salary_slip' },
 ]
 
 const idr = new Intl.NumberFormat('id-ID', { minimumFractionDigits: 0 })

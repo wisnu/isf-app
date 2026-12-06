@@ -86,6 +86,10 @@ def _register_defaults() -> None:
     # [HR-EMPLOYEE] Tambah/ubah karyawan (Grup 5, ADR-0003): approver SPVGA, tanpa limit.
     from app.modules.hr.employees import authorization as hr_employee_authorization
     register_dispatcher('hr_employee', hr_employee_authorization.dispatch_employee)
+    # [HR-PAYROLL] Parameter penggajian & slip gaji (Grup 7, ADR-0003): approver SPVGA, tanpa limit, tanpa GL.
+    from app.modules.hr.payroll import authorization as hr_payroll_authorization
+    register_dispatcher('hr_payroll_param', hr_payroll_authorization.dispatch_param)
+    register_dispatcher('hr_salary_slip', hr_payroll_authorization.dispatch_slip)
     # coa, kas dispatcher ditambahkan saat modul master tersedia
 
 
@@ -112,6 +116,9 @@ _HOLD_GUARD_PROVIDERS: dict[str, str] = {
     'ga_asset_mutation':     'app.modules.generalaffair.assets.authorization:mutation_submit_guard',
     # [HR-EMPLOYEE]
     'hr_employee':           'app.modules.hr.employees.authorization:employee_submit_guard',
+    # [HR-PAYROLL]
+    'hr_payroll_param':      'app.modules.hr.payroll.authorization:param_submit_guard',
+    'hr_salary_slip':        'app.modules.hr.payroll.authorization:slip_submit_guard',
 }
 HOLD_GUARDED_ENTITIES = frozenset(_HOLD_GUARD_PROVIDERS)
 

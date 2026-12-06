@@ -6,6 +6,12 @@
 
 ---
 
+> **STATUS FASE B (2026-12-06):** Layer 1–6 + E2E script **SELESAI** di branch `feat/hr-payroll`; perubahan dari rencana awal ada di [contract.md](./contract.md)
+> (otorisasi `save-and-submit` menggantikan `auth_status` internal; menu `hr.payroll.approval` & seluruh Kesehatan/Reimburse **dibatalkan** — K1=K6; migrasi bernama
+> `personalia/006_hr_payroll_guards.sql`; seed `seed-menu-hr-payroll.sql` + `seed-entity-config-hr-payroll.sql`; sort_order 1141–1146 & 512). Belum: apply SQL ke dev,
+> eksekusi E2E live, `/nuwis-verify`, merge ke `dev`. Checklist asli di bawah dipertahankan sebagai catatan historis.
+
+
 ## Layer 0 — Gate Keputusan & Persiapan (sebelum coding)
 
 - [ ] Konfirmasi keputusan terbuka **K1–K6** di `specs.md §8` dengan user / arsitek (terutama **K1**: apakah Kesehatan/Reimburse ditunda atau diaktifkan kembali, dan **K2**: maker-checker slip gaji & parameter)
