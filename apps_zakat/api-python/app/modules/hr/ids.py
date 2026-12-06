@@ -36,7 +36,7 @@ _ID_SOURCES: dict[str, tuple[str, str, str]] = {
 }
 
 _LOCK_BASE = 8_005_000  # + indeks alias → kunci advisory unik per tabel (Grup 5: indeks 0-9)
-_LOCK_BASE_G8 = 8_007_000  # Grup 8: kunci terpisah agar tidak bentrok dgn Grup 5 / grup paralel
+_LOCK_BASE_G8 = 8_008_000  # Grup 8 (8_007_000+ dipakai payroll/authorization.py Grup 7)
 _G8_ALIASES = ("performanceappraisal", "performanceitem", "targetachievement", "employeedevelopmentprogram")
 _ALIASES = list(_ID_SOURCES)
 

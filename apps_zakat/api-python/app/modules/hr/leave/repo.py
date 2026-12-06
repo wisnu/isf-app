@@ -12,13 +12,15 @@ from __future__ import annotations
 from datetime import date, datetime
 from typing import Any
 
+from app.modules.hr.attendance.repo import LOCK_KEY_ATTENDANCE_ID
 from app.modules.hr.common import like_pattern
 from app.shared.db import fetch_all, fetch_one
 
 # alias → (tabel, kolom PK, sequence, kunci advisory). Whitelist konstan (bukan input user).
 _ID_SOURCES: dict[str, tuple[str, str, str, int]] = {
     "offwork": ("personalia.offwork", "offworkid", "personalia.seq_offwork", 8_006_001),
-    "attendance": ("personalia.attendance", "attendanceid", "personalia.seq_attendance", 8_006_002),
+    "attendance": ("personalia.attendance", "attendanceid", "personalia.seq_attendance",
+                   LOCK_KEY_ATTENDANCE_ID),  # sama dengan attendance/repo.py agar clock-in & aktivasi cuti tidak bentrok
 }
 
 

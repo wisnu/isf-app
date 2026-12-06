@@ -455,4 +455,4 @@ def test_ids_g8_aliases_have_unique_locks():
     keys = {ids._lock_key(a) for a in ids._ID_SOURCES}
     assert len(keys) == len(ids._ID_SOURCES)
     for a in ("performanceappraisal", "performanceitem", "targetachievement", "employeedevelopmentprogram"):
-        assert ids._lock_key(a) >= 8_007_000 and ids._ID_SOURCES[a][2] == f"personalia.seq_{a}"
+        assert ids._lock_key(a) >= 8_008_000 and ids._ID_SOURCES[a][2] == f"personalia.seq_{a}"

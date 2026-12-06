@@ -19,7 +19,7 @@ from app.shared.db import execute, fetch_all, fetch_one
 from app.shared.scope import add_branch_filter
 
 PREVIEW_TTL_MINUTES = 30
-_LOCK_KEY_ATTENDANCE_ID = 8_005_200  # kunci advisory unik untuk generator attendanceid
+LOCK_KEY_ATTENDANCE_ID = 8_005_200  # kunci advisory tunggal generator attendanceid (dipakai juga leave/repo.py)
 _EMP_JOIN = (
     "FROM personalia.attendance a "
     "JOIN personalia.employee e ON e.employeeid = a.employeeid "
@@ -255,7 +255,7 @@ async def existing_attendance_dates(employee_id: str, date_from: date, date_to: 
 
 async def next_attendance_id(conn: Any) -> int:
     """nextval('personalia.seq_attendance') di bawah advisory lock; sequence disinkronkan bila tertinggal."""
-    await execute("SELECT pg_advisory_xact_lock($1)", _LOCK_KEY_ATTENDANCE_ID, conn=conn)
+    await execute("SELECT pg_advisory_xact_lock($1)", LOCK_KEY_ATTENDANCE_ID, conn=conn)
     current = (await fetch_one(
         "SELECT COALESCE(MAX(a.attendanceid), 0) AS cur FROM personalia.attendance a", conn=conn
     ))["cur"]
