@@ -36,6 +36,8 @@ SENSITIVE_FIELDS = frozenset({
     "personal_phone", "personal_email", "mobile_personal", "address_street", "address_kelurahan",
     "address_kecamatan", "address_city", "address_postal_code", "families",
     "has_signature", "has_initial_paraf", "birth_date", "birth_place",
+    # Data pribadi spesifik/keluarga (UU PDP) — atasan tidak perlu melihatnya untuk bawahan.
+    "religion", "marital", "dependent", "nonactive_description", "active_histories",
 })
 
 

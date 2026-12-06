@@ -113,7 +113,8 @@ async def test_supervisor_sees_subordinate_masked_but_not_others(monkeypatch):
     r = await svc.get_employee("E1", scope_branch=None, pii_tier="supervisor", viewer_user_id="mgr1")
     assert r["access_level"] == "limited"
     for k in ("basic_salary", "identity_number", "account_no", "personal_phone", "personal_email",
-              "address_street", "families", "has_signature", "has_initial_paraf", "birth_date"):
+              "address_street", "families", "has_signature", "has_initial_paraf", "birth_date",
+              "religion", "marital", "dependent", "nonactive_description", "active_histories"):
         assert k not in r, k
     assert r["full_name"] == "Budi" and r["work_unit_id"] == "IT"
     with pytest.raises(HrError) as ei:
