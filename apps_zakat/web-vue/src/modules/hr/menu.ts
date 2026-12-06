@@ -1,4 +1,4 @@
-import { BriefcaseBusiness, FileBarChart, Network, Settings, Users } from 'lucide-vue-next'
+import { BriefcaseBusiness, CalendarClock, FileBarChart, Network, Plane, Settings, Users } from 'lucide-vue-next'
 import type { DomainConfig } from '@/shared/constants/domains'
 
 // Path = route path di modules/hr/routes.ts (sama dengan isf_auth.menu.route_path).
@@ -47,6 +47,32 @@ export const hrMenu: DomainConfig = {
       icon: FileBarChart,
       items: [
         { label: 'Laporan Daftar Karyawan', to: '/hr/reports/employee-list', menu_key: 'hr.report.employee-list' },
+        // [PERSONALIA-MIGRATION] Grup 6 — laporan rekap absensi (item terakhir grup Laporan)
+        { label: 'Rekap Absensi', to: '/hr/report/attendance-recap', menu_key: 'hr.report.attendance-recap' },
+      ],
+    },
+    // [PERSONALIA-MIGRATION] Grup 6 — Kehadiran & Cuti Kerja
+    {
+      id: 'attendance',
+      label: 'Kehadiran',
+      icon: CalendarClock,
+      items: [
+        { label: 'Absensi Harian', to: '/hr/attendance/clock', menu_key: 'hr.attendance.clock' },
+        { label: 'Daftar & Rekap Kehadiran', to: '/hr/attendance/list', menu_key: 'hr.attendance.list' },
+        { label: 'Absensi Manual HRD', to: '/hr/attendance/manual', menu_key: 'hr.attendance.manual' },
+        { label: 'Import Absensi Excel', to: '/hr/attendance/import', menu_key: 'hr.attendance.import' },
+      ],
+    },
+    {
+      id: 'leave',
+      label: 'Cuti Kerja',
+      icon: Plane,
+      items: [
+        { label: 'Plafond & Tutup Tahun', to: '/hr/leave/quotas', menu_key: 'hr.leave.quota' },
+        { label: 'Pengajuan Cuti', to: '/hr/leave/requests/new', menu_key: 'hr.leave.request' },
+        { label: 'Tinjauan Pengajuan', to: '/hr/leave/review', menu_key: 'hr.leave.review' },
+        { label: 'Aktivasi Cuti', to: '/hr/leave/activation', menu_key: 'hr.leave.activation' },
+        { label: 'Riwayat Cuti', to: '/hr/leave/history', menu_key: 'hr.leave.history' },
       ],
     },
   ],

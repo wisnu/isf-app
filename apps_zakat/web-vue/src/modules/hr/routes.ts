@@ -87,4 +87,65 @@ export const hrRoutes: RouteRecordRaw[] = [
     component: () => import('./views/reports/EmployeeReportView.vue'),
     meta: { title: 'Laporan Daftar Karyawan', menu_key: 'hr.report.employee-list', domain: 'hr' },
   },
+  // [PERSONALIA-MIGRATION] Grup 6 — Kehadiran & Cuti Kerja (path final: seed-menu-hr-attendance-leave.sql)
+  {
+    path: '/hr/attendance/clock',
+    name: 'hr-attendance-clock',
+    component: () => import('./views/attendance/AttendanceClockView.vue'),
+    meta: { title: 'Absensi Harian', menu_key: 'hr.attendance.clock', domain: 'hr' },
+  },
+  {
+    path: '/hr/attendance/list',
+    name: 'hr-attendance-list',
+    component: () => import('./views/attendance/AttendanceListView.vue'),
+    meta: { title: 'Daftar & Rekap Kehadiran', menu_key: 'hr.attendance.list', domain: 'hr' },
+  },
+  {
+    path: '/hr/attendance/manual',
+    name: 'hr-attendance-manual',
+    component: () => import('./views/attendance/AttendanceListView.vue'),
+    meta: { title: 'Absensi Manual HRD', menu_key: 'hr.attendance.manual', domain: 'hr' },
+  },
+  {
+    path: '/hr/attendance/import',
+    name: 'hr-attendance-import',
+    component: () => import('./views/attendance/AttendanceImportView.vue'),
+    meta: { title: 'Import Absensi Excel', menu_key: 'hr.attendance.import', domain: 'hr' },
+  },
+  {
+    path: '/hr/leave/quotas',
+    name: 'hr-leave-quota',
+    component: () => import('./views/leave/LeaveQuotaView.vue'),
+    meta: { title: 'Plafond & Tutup Tahun Cuti', menu_key: 'hr.leave.quota', domain: 'hr' },
+  },
+  {
+    path: '/hr/leave/requests/new',
+    name: 'hr-leave-request',
+    component: () => import('./views/leave/LeaveRequestView.vue'),
+    meta: { title: 'Pengajuan Cuti Kerja', menu_key: 'hr.leave.request', domain: 'hr' },
+  },
+  {
+    path: '/hr/leave/review',
+    name: 'hr-leave-review',
+    component: () => import('./views/leave/LeaveReviewView.vue'),
+    meta: { title: 'Tinjauan Pengajuan Cuti', menu_key: 'hr.leave.review', domain: 'hr' },
+  },
+  {
+    path: '/hr/leave/activation',
+    name: 'hr-leave-activation',
+    component: () => import('./views/leave/LeaveActivationView.vue'),
+    meta: { title: 'Aktivasi Cuti Kerja', menu_key: 'hr.leave.activation', domain: 'hr' },
+  },
+  {
+    path: '/hr/leave/history',
+    name: 'hr-leave-history',
+    component: () => import('./views/leave/LeaveHistoryView.vue'),
+    meta: { title: 'Riwayat Cuti Kerja', menu_key: 'hr.leave.history', domain: 'hr' },
+  },
+  {
+    path: '/hr/report/attendance-recap',
+    name: 'hr-report-attendance-recap',
+    component: () => import('./views/report/AttendanceRecapReportView.vue'),
+    meta: { title: 'Laporan Rekapitulasi Absensi', menu_key: 'hr.report.attendance-recap', domain: 'hr' },
+  },
 ]
