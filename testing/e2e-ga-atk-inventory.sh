@@ -75,7 +75,8 @@ check_stock() { # check_stock <code> <expected> <label>
   num_eq "$got" "$2" && pass "$3 — stok=$got" || fail "$3 — stok=$got, diharapkan $2"
 }
 
-SUF="$(date +%s)"
+# 6 digit terakhir epoch: kode satuan/ATK maks 10 karakter (E2E+6 = 9, U+6 = 7).
+SUF="$(date +%s | tail -c 7)"
 CODE="E2E$SUF"
 
 # ── 1. Login ─────────────────────────────────────────────────────────────────
@@ -90,8 +91,9 @@ UNIT_CODE="U$SUF"
 req "$OP_COOKIE" POST "$B/units" "{\"inv_unit_code\": \"$UNIT_CODE\", \"inv_unit_name\": \"Unit E2E $SUF\"}"
 expect 201 "Create unit"
 UNIT_ID=$(jget "d['data']['unit_id']")
-req "$OP_COOKIE" POST "$B/units" "{\"inv_unit_code\": \"$UNIT_CODE\", \"inv_unit_name\": \"Dup\"}"
-expect 409 "Kode unit duplikat ditolak"
+# Duplikat = kode + nama sama (kode saja boleh berulang, pola legacy 11x PCS).
+req "$OP_COOKIE" POST "$B/units" "{\"inv_unit_code\": \"$UNIT_CODE\", \"inv_unit_name\": \"Unit E2E $SUF\"}"
+expect 409 "Satuan duplikat (kode+nama) ditolak"
 req "$OP_COOKIE" PUT "$B/units/$UNIT_ID" "{\"inv_unit_code\": \"$UNIT_CODE\", \"inv_unit_name\": \"Unit E2E Edit $SUF\"}"
 expect 200 "Update unit"
 req "$OP_COOKIE" GET "$B/units?search=$UNIT_CODE&status=all"
@@ -103,8 +105,9 @@ section "Master ATK"
 req "$OP_COOKIE" POST "$B/items" "{\"inv_code\": \"$CODE\", \"inv_name\": \"ATK E2E $SUF\", \"inv_unit_id\": $UNIT_ID}"
 expect 201 "Create ATK"
 INV_ID=$(jget "d['data']['inv_id']")
-req "$OP_COOKIE" POST "$B/items" "{\"inv_code\": \"$CODE\", \"inv_name\": \"Dup\", \"inv_unit_id\": $UNIT_ID}"
-expect 409 "Kode ATK duplikat ditolak"
+# Duplikat = kode + nama sama (kode kategori boleh berulang, pola legacy BLPN/KRTS).
+req "$OP_COOKIE" POST "$B/items" "{\"inv_code\": \"$CODE\", \"inv_name\": \"ATK E2E $SUF\", \"inv_unit_id\": $UNIT_ID}"
+expect 409 "ATK duplikat (kode+nama) ditolak"
 req "$OP_COOKIE" PUT "$B/items/$INV_ID" "{\"inv_code\": \"$CODE\", \"inv_name\": \"ATK E2E Edit $SUF\", \"inv_unit_id\": $UNIT_ID}"
 expect 200 "Update ATK"
 req "$OP_COOKIE" GET "$B/items?search=$CODE"

@@ -86,7 +86,8 @@ has_menu_key() {
     local json_text="$1" key="$2"
     python3 -c 'import json,sys
 d=json.loads(sys.stdin.read())
-menus=(d.get("data") or {}).get("menus") or []
+data=d.get("data") or {}
+menus=(data.get("user") or {}).get("menus") or data.get("menus") or []
 keys={m if isinstance(m,str) else m.get("menu_key") for m in menus}
 sys.exit(0 if sys.argv[1] in keys else 1)' "$key" <<<"$json_text" 2>/dev/null
 }
