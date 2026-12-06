@@ -1,6 +1,6 @@
 # Gap Migrasi Legacy `personalia` (Administrasi & Umum + HR) → isf-app
 
-**Tanggal:** 2026-12-06 · **Portal:** zakat (`mziss_laz_dev`, `isf_auth_zakat_dev`) · **Status:** FASE A SELESAI · K1–K10 DISETUJUI · FASE B GELOMBANG 1 (GRUP 1, 2, 9) DI `dev` (SQL BELUM APPLY) · GELOMBANG 2 (GRUP 3, 4) BERJALAN (keputusan detail disetujui)  
+**Tanggal:** 2026-12-06 · **Portal:** zakat (`mziss_laz_dev`, `isf_auth_zakat_dev`) · **Status:** FASE A SELESAI · K1–K10 DISETUJUI · FASE B GELOMBANG 1 (GRUP 1, 2, 9) DI `dev` (SQL BELUM APPLY) · GELOMBANG 2 (GRUP 3, 4) DI `dev` (SQL BELUM APPLY) · GELOMBANG 3 (GRUP 5) SIAP  
 **Handoff / Checkpoint Claude Code:** [CHECKPOINT.md](CHECKPOINT.md)
 
 Sumber legacy: `docs/legacy-apps/personalia/menus/personalia.mnu` (menu utama, 173 `.dfr`/`.svr`) + `menus/popupmenus/` + `menus/Backup/personalia.mnu` (audit fitur orphaned).
@@ -35,10 +35,10 @@ Keputusan arsitektur: migrasi dipisah menjadi **2 domain**:
 |---|---|---|---|---|---|---|---|---|
 | **P1** | **1** | `generalaffair` | **SELESAI di `dev`** *(SQL belum apply)* | **Aset Tetap & Depresiasi**: Jenis Asset + 9 GL Interface, List/Mutasi/Hapus Aset, Proses Depresiasi + Jurnal `GT`, Laporan Daftar Aset | **Tinggi** | CRUD + Otorisasi (`O1`/`O2`) + 1 Report + GL `GT` | `fixedasset` 187, `fixedassettype` 23, `assettransaction` 6.891, `depreciationprocesslog` 33 | [002-ga-fixed-asset-depreciation](../2026-12-06-002-ga-fixed-asset-depreciation/) |
 | **P2** | **2** | `generalaffair` | **SELESAI di `dev`** *(SQL belum apply)* | **Hubungan Eksternal**: Perwakilan BPZIS & Kanwil, BAZNAS/FOZ/FORSIMTA, Kantor Berita & Wartawan | **Sedang** | CRUD Master–Detail (STI) | `regionarea` 4, `regionrepresentation` 2, `externalorganization` 6, `externalcontact` 4, `individu` 55 (shared) | [003-ga-external-relations](../2026-12-06-003-ga-external-relations/) |
-| **3** | **3** | `generalaffair` | **SIAP GELOMBANG 2** | **Inventaris ATK + 5 Laporan**: Satuan Unit, Daftar ATK & Stok Cabang, Penerimaan/Retur/Pemakaian/Hilang-Rusak/Stock Opname, 5 Laporan ATK | **Tinggi** | CRUD + Mutasi Stok + 5 Report | `inventory` 78, `inventoryunit` 36, `inventorystock` 148 (78 `NULL`), `inventorytransaction` 51, items 195 | [004-ga-atk-inventory](../2026-12-06-004-ga-atk-inventory/) |
+| **3** | **3** | `generalaffair` | **SELESAI di `dev`** *(SQL belum apply)* | **Inventaris ATK + 5 Laporan**: Satuan Unit, Daftar ATK & Stok Cabang, Penerimaan/Retur/Pemakaian/Hilang-Rusak/Stock Opname, 5 Laporan ATK | **Tinggi** | CRUD + Mutasi Stok + 5 Report | `inventory` 78, `inventoryunit` 36, `inventorystock` 148 (78 `NULL`), `inventorytransaction` 51, items 195 | [004-ga-atk-inventory](../2026-12-06-004-ga-atk-inventory/) |
 | **4** | **9** | `hr` + `ga` | **SELESAI di `dev`** *(SQL belum apply)* | **Fondasi Domain `hr`, Otorisasi HR/GA & Role Parity**: `domains.ts`, `RoleMenuView.vue`, `_ENTITY_APPROVER_MENU` (`ADR-0002`), role `MGR/GM/DIR/STAFF`, pembatasan `SPVGA` | **Sedang–Tinggi** | Arsitektur & Otorisasi | `otorisasi.entity_config` 0 HR/GA; 1 pending legacy `HR002`; 4 role baru belum di DB | [010-hr-ga-authorization-parity](../2026-12-06-010-hr-ga-authorization-parity/) |
-| **5** | **4** | `hr` | **SIAP GELOMBANG 2** | **Parameter Organisasi & Master HR**: Bidang Kerja, Level Jabatan (+ Job Desk), Jabatan–Bidang Kerja, Jam Kerja, Kode Absensi, Pemetaan Login Karyawan | **Sedang** | CRUD + Upload Job Desk | `workunit` 28, `position` 2, `workunitposition` 9, `parameterglobal` 11, `attendancesymbols` 49, `logincorporate` 2 (yatim) | [005-hr-org-master-parameter](../2026-12-06-005-hr-org-master-parameter/) |
-| **6** | **5** | `hr` | **MENUNGGU GELOMBANG 3** | **Data Karyawan, Karier, Pelatihan & Prestasi**: Master Karyawan (`HR001`/`HR002`), Penempatan, Grade, Kontrak, Aktif/Nonaktif, Pelatihan, Prestasi, Laporan Daftar Karyawan | **Tinggi** | CRUD + Otorisasi (`HR001`/`HR002`) + 1 Report | `employee` 49, `careerhistory` 54, `rankhistory` 58, `contracthistory` 4, `training` 104, `employeetraining` 109 (5 orphan) | [006-hr-employee-career](../2026-12-06-006-hr-employee-career/) |
+| **5** | **4** | `hr` | **SELESAI di `dev`** *(SQL belum apply)* | **Parameter Organisasi & Master HR**: Bidang Kerja, Level Jabatan (+ Job Desk), Jabatan–Bidang Kerja, Jam Kerja, Kode Absensi, Pemetaan Login Karyawan | **Sedang** | CRUD + Upload Job Desk | `workunit` 28, `position` 2, `workunitposition` 9, `parameterglobal` 11, `attendancesymbols` 49, `logincorporate` 2 (yatim) | [005-hr-org-master-parameter](../2026-12-06-005-hr-org-master-parameter/) |
+| **6** | **5** | `hr` | **SIAP GELOMBANG 3** | **Data Karyawan, Karier, Pelatihan & Prestasi**: Master Karyawan (`HR001`/`HR002`), Penempatan, Grade, Kontrak, Aktif/Nonaktif, Pelatihan, Prestasi, Laporan Daftar Karyawan | **Tinggi** | CRUD + Otorisasi (`HR001`/`HR002`) + 1 Report | `employee` 49, `careerhistory` 54, `rankhistory` 58, `contracthistory` 4, `training` 104, `employeetraining` 109 (5 orphan) | [006-hr-employee-career](../2026-12-06-006-hr-employee-career/) |
 | **7** | **6** | `hr` | **MENUNGGU GELOMBANG 4** | **Kehadiran & Cuti Kerja**: Absensi Karyawan/Manual HRD/Import Excel/Peragaan, Rekap Absensi, Plafond & Ganti Tahun Cuti, Pengajuan/Tinjauan/Aktivasi/Histori Cuti (`R/M/P`) | **Tinggi** | CRUD + Import Excel + Approval 2-Tahap + 1 Report | `attendance` 5.060, `offwork` 26 (`R` 24, `P` 2, `M` 0), `offworkplafond` 30 (tahun `2020`) | [007-hr-attendance-leave](../2026-12-06-007-hr-attendance-leave/) |
 | **8** | **7** | `hr` | **MENUNGGU GELOMBANG 4** | **Penggajian & Kesehatan/Reimburse**: Grup/Item/Rencana Gaji (`HR005–HR011`), Variabel Gaji, Buat Slip & Riwayat Gaji, Rekap Gaji, *(audit Kesehatan/Reimburse orphaned)* | **Tinggi** | CRUD + Otorisasi + Formula AST + 1 Report | `salaryhistory` 97 (`2013–2025`), `salaryitemhistory` 1.163 (12 orphan), `salaryscheme` 1; `healthplafond` 3 (orphan) | [008-hr-payroll-reimbursement](../2026-12-06-008-hr-payroll-reimbursement/) |
 | **9** | **8** | `hr` | **MENUNGGU GELOMBANG 4** | **Penilaian Kinerja (PA), PPK & Sasaran Kerja**: Ukuran Kinerja & Bobot Unit, Download/Upload Target & Pencapaian, PPK, Input/Approval/Upload File Legal PA | **Tinggi** | CRUD + Upload/Download + Approval PA | `performanceparameter` 44, `performanceworkunitparameter` 464 (384 orphan), `performanceappraisal` 0, `performanceitem` 238 (orphan), `targetachievement` 8 | [009-hr-performance-development](../2026-12-06-009-hr-performance-development/) |
@@ -98,8 +98,8 @@ Mengikuti prioritas user (**P1 Aset Tetap → P2 Hubungan Eksternal → sisa**) 
 | Gelombang | Grup | Status | Fokus Build (`/nuwis-migrate` per worktree) | Prasyarat |
 |---|---|---|---|---|
 | **Gelombang 1 (Prioritas Utama + Fondasi)** | **Grup 1 (P1)** ∥ **Grup 2 (P2)** ∥ **Grup 9** | **SELESAI di `dev`** *(SQL belum apply)* | Aset Tetap & Depresiasi (`generalaffair`), Hubungan Eksternal (`generalaffair`), Fondasi Domain `hr` + Gate Otorisasi HR/GA + Role Parity | Konfirmasi `K1–K10` |
-| **Gelombang 2 (`generalaffair` selesai + `hr` inti)** | **Grup 3** ∥ **Grup 4** | **SIAP LANJUT** *(user memilih opsi B)* | Inventaris ATK + 5 Laporan (`generalaffair`), Parameter Organisasi & Master HR (`hr`) | Fondasi `hr` (Grup 9) |
-| **Gelombang 3 (`hr` transaksi & karyawan)** | **Grup 5** | **MENUNGGU GEL. 2** | Data Karyawan, Karier, Pelatihan, Prestasi & Laporan (`hr`) | Grup 4 (`workunit`, `position`, `logincorporate`) + Grup 9 (`hr_employee`) |
+| **Gelombang 2 (`generalaffair` selesai + `hr` inti)** | **Grup 3** ∥ **Grup 4** | **SELESAI di `dev`** *(SQL belum apply)* | Inventaris ATK + 5 Laporan (`generalaffair`), Parameter Organisasi & Master HR (`hr`) | Fondasi `hr` (Grup 9) |
+| **Gelombang 3 (`hr` transaksi & karyawan)** | **Grup 5** | **SIAP** | Data Karyawan, Karier, Pelatihan, Prestasi & Laporan (`hr`) | Grup 4 (`workunit`, `position`, `logincorporate`) + Grup 9 (`hr_employee`) |
 | **Gelombang 4 (`hr` operasional & evaluasi)** | **Grup 6** ∥ **Grup 7** ∥ **Grup 8** | **MENUNGGU GEL. 3** | Kehadiran & Cuti, Penggajian (AST formula), Penilaian Kinerja PA/PPK/Target (`hr`) | Grup 4 & Grup 5 (`employee`, `workunit`, `logincorporate`) |
 
 ---
@@ -137,3 +137,33 @@ Mengikuti prioritas user (**P1 Aset Tetap → P2 Hubungan Eksternal → sisa**) 
    2. `infra/db/migrations/seed/seed-menu-ga-external-relations.sql`
    3. `infra/db/migrations/seed/seed-menu-ga-fixed-asset.sql`
 4. **Verifikasi live**: logout + login ulang user uji (refresh snapshot `menus[]`), lalu jalankan `testing/e2e-hr-ga-authorization.sh`, `testing/e2e-ga-external-relations.sh`, dan `testing/e2e-ga-fixed-asset.sh`.
+
+---
+
+## 7. Progres & Verifikasi Fase B Gelombang 2 (Grup 3, Grup 4)
+
+**Status:** **MERGED KE `dev` & TERVERIFIKASI** (SQL belum di-apply, container belum di-recreate, belum di-push).
+
+### Commit Integrasi di `dev`
+- `20285d3` — docs: kunci keputusan detail Gelombang 2 (README §4)
+- `35a573b` — `merge(ga-atk-inventory)`: Grup 3 Inventaris ATK + 5 Laporan (`generalaffair/stationery`, 12 menu `sort_order` 1014–1025)
+- `82fdf98` — `merge(hr-org-master)`: Grup 4 Parameter Organisasi & Master HR (`hr/master`, `hr/parameter`, `employee_id` di `appadmin/users`, `app/core/uploads.py`, volume `isf-zakat-hr-files`; 5 menu `sort_order` 1101–1105). Konflik `api-python/app/main.py` diselesaikan; migrasi HR di-rename `003_hr_org_master_indexes.sql`.
+- `30e5c4c` — `fix(ga-atk-security)`: tolak transaksi/opname bertanggal mundur sebelum opname terakhir (409 `OPNAME_LOCKED`) + urutan lock stok anti-deadlock.
+
+### Security Review & Full Regression (`dev` @ `30e5c4c`)
+- **Security review (`nuwis-security-reviewer`, `20285d3..HEAD`)**: **0 HIGH, 1 MEDIUM** (B14/B15 POST ATK bertanggal mundur sebelum opname) — **diperbaiki di `30e5c4c`**. Authz BFF, branch scope ATK, IDOR, SQLi, upload/download Job Desk (ext+magic+10 MB, uuid, `resolve()`+`is_relative_to`), guard ADM/self-change pemetaan login, kompensasi lintas DB, `safe_cell()` xlsx: lolos.
+- **`api-python`**: **1036 passed, 16 skipped** (+10 test perbaikan ATK; suite ATK 58 passed). **`report-api`**: **219 passed**.
+- **`bff-api` full**: 786 passed, **77 error identik dengan baseline `20285d3`** (`socket.gaierror` DNS host DB di container sekali pakai — lingkungan, bukan regresi).
+- **`vue-tsc`**: exit 0 · **visual tokens**: `cek: 0 file` · **`bash -n`** `testing/e2e-ga-atk-inventory.sh`, `testing/e2e-hr-org-master.sh`: OK · 0 perubahan di `apps_wakaf/`, `infra/.env`, `docs/legacy-apps/`.
+
+### Urutan Apply ke Environment Dev (Menunggu Konfirmasi User)
+1. **`mziss_laz_dev`**: `personalia/002_inventorystock_integrity.sql` (RAISE bila duplikat; hapus 78 baris `NULL`) → `dwh/v_ga_atk_{receipt,return,usage,disposal,mutation}.sql` → `personalia/003_hr_org_master_indexes.sql` (cek `uq_logincorporate_employeeid`).
+2. **`isf_auth_zakat_dev`**: `seed/seed-menu-ga-atk-inventory.sql`, `seed/seed-menu-hr-org-master.sql` (logout + login).
+3. **Recreate** `isf-zakat-api-python` (volume `isf-zakat-hr-files` + `JOBDESK_REPO_DIR`; pastikan user container bisa menulis `/data/hr-files`), restart `report-api`, `bff-api`, `web-vue`.
+4. E2E live: `testing/e2e-ga-atk-inventory.sh`, `testing/e2e-hr-org-master.sh` (butuh user single-branch & `QAC` di dev).
+
+### Temuan Terbuka Gelombang 2
+- ATK: UNIQUE `invunitcode`/`invcode` + backfill `inventoryunit.status` (31 `NULL`) dari specs §4.1 belum dibuat — butuh keputusan.
+- ATK: format `transactionno` (`{YYYY}{M}.{cabang}.{0000001}`) disimpulkan dari data dev (`InventoryScp.py` tidak ditemukan) — verifikasi vs legacy.
+- HR: kompensasi lintas DB pemetaan login best-effort (gagal ganda → `MAPPING_SYNC_FAILED` + log CRITICAL, cek manual).
+- Panduan operator (`/nuwis-userguide`) & parity check (`/nuwis-verify`) Grup 3/4 belum dijalankan.
