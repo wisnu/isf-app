@@ -341,3 +341,12 @@ def test_downstream_non_json_gives_502():
         resp = c.get(f"{B}/receipts")
         assert resp.status_code == 502
         assert "boom" not in resp.text
+
+
+def test_branch_lookup_allows_report_only_role_and_denies_others():
+    stack, g, p, r = _patched()
+    with stack:
+        qac = _full_client(_menus(**{k: ("view",) for k in M_RPT.values()}), _SINGLE)
+        assert qac.get(f"{B}/branches/lookup").status_code == 200
+        none = _full_client(_menus(), _SINGLE)
+        assert none.get(f"{B}/branches/lookup").status_code == 403

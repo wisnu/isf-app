@@ -245,7 +245,7 @@ onMounted(() => { void loadData() })
           <div class="w-40"><DateField v-model="dateFrom" /></div>
           <div class="w-40"><DateField v-model="dateTo" /></div>
           <div v-if="isAllBranch" class="w-52">
-            <BranchSelect v-model="branchFilter" endpoint="/api/generalaffair/assets/lookup/branches" placeholder="Semua Cabang" />
+            <BranchSelect v-model="branchFilter" endpoint="/api/generalaffair/stationery/branches/lookup" placeholder="Semua Cabang" />
           </div>
         </div>
         <Button v-if="canAdd" size="sm" @click="openCreate">

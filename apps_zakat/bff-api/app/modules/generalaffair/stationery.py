@@ -20,7 +20,7 @@ from typing import Any
 from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import JSONResponse
 
-from app.services.auth import AppHTTPError, current_user_id_or_401, require_menu
+from app.services.auth import AppHTTPError, current_user_id_or_401, require_any_menu, require_menu
 from app.services.proxy import (
     get_api_python,
     get_report_api,
@@ -191,6 +191,17 @@ async def list_units(
     if search:
         params['search'] = search
     return _relay(await get_api_python(f'{_BASE}/units', params=params))
+
+
+@router.get('/stationery/branches/lookup')
+async def lookup_branches(
+    request: Request,
+    _: str = Depends(
+        require_any_menu(_UNIT_MENU, _ITEM_MENU, *_TX_MENU.values(), *_REPORT_MENU.values(), action='view')
+    ),
+):
+    """Daftar cabang untuk filter (user all-access). Dipakai semua halaman ATK, termasuk role QAC."""
+    return _relay(await get_api_python('/api/generalaffair/assets/lookup/branches'))
 
 
 @router.get('/stationery/units/lookup')

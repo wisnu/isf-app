@@ -131,7 +131,7 @@ async function exportXlsx() {
         </div>
         <div v-if="isAllBranch">
           <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Cabang</label>
-          <BranchSelect v-model="branch" endpoint="/api/generalaffair/assets/lookup/branches" placeholder="Semua Cabang" />
+          <BranchSelect v-model="branch" endpoint="/api/generalaffair/stationery/branches/lookup" placeholder="Semua Cabang" />
         </div>
       </div>
       <div class="flex flex-wrap items-center gap-2 pt-1">

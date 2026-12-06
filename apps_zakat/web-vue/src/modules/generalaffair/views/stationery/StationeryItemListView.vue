@@ -169,7 +169,7 @@ onMounted(() => { void loadData() })
             <Input v-model="searchInput" class="w-full pl-8" placeholder="Cari kode / nama ATK..." aria-label="Cari ATK" />
           </div>
           <div v-if="isAllBranch" class="w-52">
-            <BranchSelect v-model="branchFilter" endpoint="/api/generalaffair/assets/lookup/branches" placeholder="Semua Cabang" />
+            <BranchSelect v-model="branchFilter" endpoint="/api/generalaffair/stationery/branches/lookup" placeholder="Semua Cabang" />
           </div>
         </div>
         <Button v-if="canAdd" size="sm" @click="openCreate">
