@@ -1,4 +1,4 @@
-import { BriefcaseBusiness, CalendarClock, FileBarChart, Network, Plane, Settings, Target, Users, Wallet } from 'lucide-vue-next'
+import { BriefcaseBusiness, CalendarClock, FileBarChart, Network, Plane, Settings, Target, Users, Wallet, LayoutDashboard } from 'lucide-vue-next'
 import type { DomainConfig } from '@/shared/constants/domains'
 
 // Path = route path di modules/hr/routes.ts (sama dengan isf_auth.menu.route_path).
@@ -9,8 +9,16 @@ export const hrMenu: DomainConfig = {
   sub: 'Karyawan, kehadiran, cuti & penggajian',
   icon: BriefcaseBusiness,
   locked: false,
-  defaultRoute: '/hr/master/work-units',
+  defaultRoute: '/hr',
   groups: [
+    {
+      id: 'dashboard',
+      label: 'Dashboard',
+      icon: LayoutDashboard,
+      items: [
+        { label: 'Overview', to: '/hr' },
+      ],
+    },
     {
       id: 'employee',
       label: 'Karyawan',

@@ -1,4 +1,4 @@
-import { Inbox, BookOpen, FileDown, MessageSquare, Settings2, UserCog } from 'lucide-vue-next'
+import { Inbox, BookOpen, FileDown, MessageSquare, Settings2, UserCog, LayoutDashboard } from 'lucide-vue-next'
 import type { DomainConfig } from '@/shared/constants/domains'
 
 export const fundraisingMenu: DomainConfig = {
@@ -7,8 +7,16 @@ export const fundraisingMenu: DomainConfig = {
   sub: 'Data muzakki, donatur & penghimpunan dana',
   icon: Inbox,
   locked: false,
-  defaultRoute: '/fundraising/donors/corporate',
+  defaultRoute: '/fundraising',
   groups: [
+    {
+      id: 'dashboard',
+      label: 'Dashboard',
+      icon: LayoutDashboard,
+      items: [
+        { label: 'Overview', to: '/fundraising' },
+      ],
+    },
     {
       id: 'kegiatan',
       label: 'Kegiatan',

@@ -19,6 +19,13 @@ const legacyRedirects: RouteRecordRaw[] = ([
 }))
 
 export const generalaffairRoutes: RouteRecordRaw[] = [
+  // ── Dashboard modul (halaman awal) — tanpa menu_key: KPI & akses cepat di-gate per menu ──
+  {
+    path: '/generalaffair',
+    name: 'generalaffair-dashboard',
+    component: () => import('@/modules/generalaffair/views/DashboardView.vue'),
+    meta: { title: 'Dashboard Administrasi & Umum', domain: 'generalaffair' },
+  },
   // Parameter
   {
     path: '/generalaffair/parameter/document-type',

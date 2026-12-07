@@ -1,6 +1,13 @@
 import type { RouteRecordRaw } from 'vue-router'
 
 export const distributionRoutes: RouteRecordRaw[] = [
+  // ── Dashboard modul (halaman awal) — tanpa menu_key: KPI & akses cepat di-gate per menu ──
+  {
+    path: '/distribution',
+    name: 'distribution-dashboard',
+    component: () => import('@/modules/distribution/views/DashboardView.vue'),
+    meta: { title: 'Dashboard Penyaluran', domain: 'distribution' },
+  },
   // ── Mustahiq ─────────────────────────────────────────────────────────────
   {
     path: '/distribution/mustahiq/corporate',

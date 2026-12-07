@@ -1,4 +1,4 @@
-import { Building2, Settings, Users } from 'lucide-vue-next'
+import { Building2, Settings, Users, LayoutDashboard } from 'lucide-vue-next'
 import type { DomainConfig } from '@/shared/constants/domains'
 
 export const appadminMenu: DomainConfig = {
@@ -7,8 +7,16 @@ export const appadminMenu: DomainConfig = {
   sub: 'Manajemen user & hak akses',
   icon: Settings,
   locked: false,
-  defaultRoute: '/appadmin/users',
+  defaultRoute: '/appadmin',
   groups: [
+    {
+      id: 'dashboard',
+      label: 'Dashboard',
+      icon: LayoutDashboard,
+      items: [
+        { label: 'Overview', to: '/appadmin' },
+      ],
+    },
     {
       id: 'user-mgmt',
       label: 'Manajemen User',

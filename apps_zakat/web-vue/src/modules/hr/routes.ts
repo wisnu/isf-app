@@ -3,6 +3,13 @@ import type { RouteRecordRaw } from 'vue-router'
 // Route domain HR & Kepegawaian — path English kebab-case, meta.menu_key sama dengan
 // isf_auth.menu (seed-menu-hr-org-master.sql). Grup 5–8 menambahkan route lain di sini.
 export const hrRoutes: RouteRecordRaw[] = [
+  // ── Dashboard modul (halaman awal) — tanpa menu_key: KPI & akses cepat di-gate per menu ──
+  {
+    path: '/hr',
+    name: 'hr-dashboard',
+    component: () => import('@/modules/hr/views/DashboardView.vue'),
+    meta: { title: 'Dashboard HR & Kepegawaian', domain: 'hr' },
+  },
   {
     path: '/hr/master/work-units',
     name: 'hr-master-work-unit',

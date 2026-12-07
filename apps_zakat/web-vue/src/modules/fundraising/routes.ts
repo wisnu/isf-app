@@ -1,6 +1,13 @@
 import type { RouteRecordRaw } from 'vue-router'
 
 export const fundraisingRoutes: RouteRecordRaw[] = [
+  // ── Dashboard modul (halaman awal) — tanpa menu_key: KPI & akses cepat di-gate per menu ──
+  {
+    path: '/fundraising',
+    name: 'fundraising-dashboard',
+    component: () => import('@/modules/fundraising/views/DashboardView.vue'),
+    meta: { title: 'Dashboard Penghimpunan', domain: 'fundraising' },
+  },
   // ── Donor Korporat ──────────────────────────────────────────────────────────
   {
     path: '/fundraising/donors/corporate',

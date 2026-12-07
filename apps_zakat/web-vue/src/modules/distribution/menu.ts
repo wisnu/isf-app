@@ -1,4 +1,4 @@
-import { Users, BookOpen, FileText, BarChart2, Settings } from 'lucide-vue-next'
+import { Users, BookOpen, FileText, BarChart2, Settings, LayoutDashboard } from 'lucide-vue-next'
 import type { DomainConfig } from '@/shared/constants/domains'
 
 export const distributionMenu: DomainConfig = {
@@ -7,8 +7,16 @@ export const distributionMenu: DomainConfig = {
   sub: 'Manajemen penerima manfaat & distribusi',
   icon: Users,
   locked: false,
-  defaultRoute: '/distribution/mustahiq/corporate',
+  defaultRoute: '/distribution',
   groups: [
+    {
+      id: 'dashboard',
+      label: 'Dashboard',
+      icon: LayoutDashboard,
+      items: [
+        { label: 'Overview', to: '/distribution' },
+      ],
+    },
     {
       id: 'parameter',
       label: 'Parameter',

@@ -1,4 +1,4 @@
-import { BarChart2, Building2, FileText, FolderOpen, Globe, PenLine, Settings } from 'lucide-vue-next'
+import { BarChart2, Building2, FileText, FolderOpen, Globe, PenLine, Settings, LayoutDashboard } from 'lucide-vue-next'
 import type { DomainConfig } from '@/shared/constants/domains'
 
 // Path = route path di modules/generalaffair/routes.ts (sama dengan isf_auth.menu.route_path).
@@ -8,8 +8,16 @@ export const generalaffairMenu: DomainConfig = {
   sub: 'Kepegawaian, surat, aset & perlengkapan',
   icon: FolderOpen,
   locked: false,
-  defaultRoute: '/generalaffair/document/incoming',
+  defaultRoute: '/generalaffair',
   groups: [
+    {
+      id: 'dashboard',
+      label: 'Dashboard',
+      icon: LayoutDashboard,
+      items: [
+        { label: 'Overview', to: '/generalaffair' },
+      ],
+    },
     {
       id: 'parameter',
       label: 'Parameter',

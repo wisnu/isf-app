@@ -1,6 +1,13 @@
 import type { RouteRecordRaw } from 'vue-router'
 
 export const appadminRoutes: RouteRecordRaw[] = [
+  // ── Dashboard modul (halaman awal) — tanpa menu_key: KPI & akses cepat di-gate per menu ──
+  {
+    path: '/appadmin',
+    name: 'appadmin-dashboard',
+    component: () => import('@/modules/appadmin/views/DashboardView.vue'),
+    meta: { title: 'Dashboard Pengaturan Akses', domain: 'appadmin' },
+  },
   {
     path: '/appadmin/role-menu',
     name: 'appadmin-role-menu',
