@@ -4,6 +4,7 @@ import { useTemplateRef } from 'vue'
 
 import Button from '@/shared/components/Button.vue'
 import DateField from '@/shared/components/DateField.vue'
+import PageHeader from '@/shared/components/PageHeader.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
 
 import RealizationDeleteModal from './RealizationDeleteModal.vue'
@@ -33,17 +34,15 @@ function onSaved() {
 </script>
 
 <template>
-  <div class="p-4 sm:p-6 space-y-4">
-    <!-- Page Header -->
-    <div class="flex items-center justify-between">
-      <div class="flex items-center gap-2">
-        <h1 class="text-2xl font-bold tracking-tight">{{ pageTitle }}</h1>
-      </div>
-      <Button size="sm" class="gap-1.5" @click="formModal?.openCreate()">
-        <Plus class="w-4 h-4" />
-        Tambah
-      </Button>
-    </div>
+  <div class="space-y-4">
+    <PageHeader :title="pageTitle" subtitle="Kelola realisasi program penyaluran.">
+      <template #actions>
+        <Button size="sm" @click="formModal?.openCreate()">
+          <Plus aria-hidden="true" class="w-3.5 h-3.5" />
+          Tambah
+        </Button>
+      </template>
+    </PageHeader>
 
     <!-- Error -->
     <div v-if="errorMsg" class="rounded border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/15 px-4 py-2 text-sm text-red-700 dark:text-red-300">
