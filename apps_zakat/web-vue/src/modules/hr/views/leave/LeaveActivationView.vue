@@ -8,6 +8,7 @@ import Button from '@/shared/components/Button.vue'
 import DateField from '@/shared/components/DateField.vue'
 import Input from '@/shared/components/Input.vue'
 import Modal from '@/shared/components/Modal.vue'
+import PageHeader from '@/shared/components/PageHeader.vue'
 import Select from '@/shared/components/Select.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
 import { useToast } from '@/shared/composables/useToast'
@@ -127,7 +128,8 @@ onMounted(loadList)
 </script>
 
 <template>
-  <div class="p-3 sm:p-4 space-y-3">
+  <div class="space-y-4">
+    <PageHeader title="Aktivasi Cuti" subtitle="Aktifkan pengajuan cuti yang telah disetujui." />
     <Alert v-if="errorMsg" variant="destructive">{{ errorMsg }}</Alert>
 
     <div class="rounded-xl border border-border bg-surface overflow-hidden">

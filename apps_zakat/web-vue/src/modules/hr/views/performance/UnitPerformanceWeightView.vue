@@ -3,6 +3,7 @@ import { Pencil, Plus, Trash2 } from 'lucide-vue-next'
 import { onMounted, ref, shallowRef, watch } from 'vue'
 
 import Button from '@/shared/components/Button.vue'
+import PageHeader from '@/shared/components/PageHeader.vue'
 import SearchSelect from '@/shared/components/SearchSelect.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
 import { usePermission } from '@/shared/composables/usePermission'
@@ -53,15 +54,19 @@ onMounted(() => {
 
 <template>
   <div class="space-y-4">
+    <PageHeader title="Bobot Bidang Kerja" subtitle="Bobot parameter kinerja pada tiap bidang kerja.">
+      <template #actions>
+        <Button v-if="canAdd" size="sm" @click="openAdd">
+          <Plus aria-hidden="true" class="w-3.5 h-3.5" />
+          Tambah Bobot
+        </Button>
+      </template>
+    </PageHeader>
     <div class="rounded-xl border border-border bg-surface overflow-hidden">
       <div class="px-4 py-2.5 border-b border-border flex flex-wrap items-center gap-2">
         <div class="flex-1 min-w-[220px] max-w-sm">
           <SearchSelect v-model="workUnit" :options="lookups.workUnits.value" all-label="Semua bidang kerja" placeholder="Filter bidang kerja" />
         </div>
-        <Button v-if="canAdd" size="sm" class="ml-auto" @click="openAdd">
-          <Plus aria-hidden="true" class="w-3.5 h-3.5" />
-          Tambah Bobot
-        </Button>
       </div>
 
       <div class="px-4 py-2 border-b border-border flex items-center justify-between gap-2">

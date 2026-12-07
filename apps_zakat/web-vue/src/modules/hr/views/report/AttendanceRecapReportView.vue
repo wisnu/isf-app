@@ -7,6 +7,7 @@ import { api, ApiError } from '@/shared/api/client'
 import BranchSelect from '@/shared/components/BranchSelect.vue'
 import Button from '@/shared/components/Button.vue'
 import DateField from '@/shared/components/DateField.vue'
+import PageHeader from '@/shared/components/PageHeader.vue'
 import SearchSelect from '@/shared/components/SearchSelect.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
 import { useToast } from '@/shared/composables/useToast'
@@ -110,7 +111,15 @@ onMounted(() => { loadWorkUnits() })
 </script>
 
 <template>
-  <div class="p-3 sm:p-4 space-y-3">
+  <div class="space-y-4">
+    <PageHeader title="Rekap Absensi" subtitle="Rekapitulasi kehadiran karyawan per periode.">
+      <template #actions>
+        <Button variant="outline" size="sm" :disabled="!hasData || exporting" @click="exportXlsx">
+          <Download class="w-3.5 h-3.5 mr-1.5" aria-hidden="true" />
+          {{ exporting ? 'Mengekspor...' : 'Export Excel' }}
+        </Button>
+      </template>
+    </PageHeader>
     <!-- Filter -->
     <div class="rounded-xl border border-border bg-surface p-4 space-y-3">
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -141,10 +150,6 @@ onMounted(() => { loadWorkUnits() })
         <Button size="sm" :disabled="loading" @click="applyFilter">
           <Search class="w-3.5 h-3.5 mr-1.5" aria-hidden="true" />
           {{ loading ? 'Memuat...' : 'Tampilkan' }}
-        </Button>
-        <Button variant="outline" size="sm" :disabled="!hasData || exporting" @click="exportXlsx">
-          <Download class="w-3.5 h-3.5 mr-1.5" aria-hidden="true" />
-          {{ exporting ? 'Mengekspor...' : 'Export Excel' }}
         </Button>
       </div>
     </div>

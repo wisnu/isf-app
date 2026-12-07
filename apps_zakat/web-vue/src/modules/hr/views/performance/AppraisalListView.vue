@@ -5,6 +5,7 @@ import { useRoute, useRouter } from 'vue-router'
 
 import Button from '@/shared/components/Button.vue'
 import Input from '@/shared/components/Input.vue'
+import PageHeader from '@/shared/components/PageHeader.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
 import { usePermission } from '@/shared/composables/usePermission'
 import { dmy } from '@/shared/utils/date'
@@ -42,6 +43,14 @@ onMounted(() => void list.load())
 
 <template>
   <div class="space-y-4">
+    <PageHeader title="Penilaian Kinerja" subtitle="Penilaian kinerja (PA) karyawan per tahun.">
+      <template #actions>
+        <Button v-if="canCreate" size="sm" @click="router.push({ name: 'hr-performance-appraisal-new' })">
+          <Plus aria-hidden="true" class="w-3.5 h-3.5" />
+          Buat Penilaian
+        </Button>
+      </template>
+    </PageHeader>
     <div class="rounded-xl border border-border bg-surface overflow-hidden">
       <div class="px-4 py-2.5 border-b border-border flex flex-wrap items-center gap-2">
         <div class="relative flex-1 min-w-[180px] max-w-xs">
@@ -49,10 +58,6 @@ onMounted(() => void list.load())
           <Input v-model="list.search.value" class="w-full pl-8" placeholder="Cari NIP atau nama..." />
         </div>
         <Input v-model="year" class="w-28" maxlength="4" placeholder="Tahun" aria-label="Filter tahun" />
-        <Button v-if="canCreate" size="sm" class="ml-auto" @click="router.push({ name: 'hr-performance-appraisal-new' })">
-          <Plus aria-hidden="true" class="w-3.5 h-3.5" />
-          Buat Penilaian
-        </Button>
       </div>
 
       <div class="px-4 py-2 border-b border-border flex items-center justify-between gap-2">

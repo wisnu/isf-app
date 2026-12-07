@@ -8,6 +8,7 @@ import Button from '@/shared/components/Button.vue'
 import DateField from '@/shared/components/DateField.vue'
 import Input from '@/shared/components/Input.vue'
 import Modal from '@/shared/components/Modal.vue'
+import PageHeader from '@/shared/components/PageHeader.vue'
 import Select from '@/shared/components/Select.vue'
 import SearchSelect from '@/shared/components/SearchSelect.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
@@ -258,7 +259,14 @@ onMounted(loadList)
 </script>
 
 <template>
-  <div class="p-3 sm:p-4 space-y-3">
+  <div class="space-y-4">
+    <PageHeader title="Plafond & Tutup Tahun" subtitle="Kelola plafond cuti karyawan dan proses tutup tahun.">
+      <template #actions>
+        <Button v-if="canAdd" size="sm" @click="openCreate">
+          <Plus class="w-3.5 h-3.5 mr-1" aria-hidden="true" /> Tambah Plafond
+        </Button>
+      </template>
+    </PageHeader>
     <Alert v-if="errorMsg" variant="destructive">{{ errorMsg }}</Alert>
 
     <div class="rounded-xl border border-border bg-surface overflow-hidden">
@@ -279,9 +287,6 @@ onMounted(loadList)
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <Button size="sm" :disabled="loading" @click="applyFilter">Tampilkan</Button>
-            <Button v-if="canAdd" variant="outline" size="sm" @click="openCreate">
-              <Plus class="w-3.5 h-3.5 mr-1" aria-hidden="true" /> Tambah Plafond
-            </Button>
             <Button v-if="canEdit" variant="outline" size="sm" :disabled="busy" @click="syncMissing">
               <RefreshCw class="w-3.5 h-3.5 mr-1" aria-hidden="true" /> Sinkron Karyawan Baru
             </Button>

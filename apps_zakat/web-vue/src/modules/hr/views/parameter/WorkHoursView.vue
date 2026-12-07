@@ -5,6 +5,7 @@ import { computed, onMounted, shallowRef } from 'vue'
 import { api, ApiError } from '@/shared/api/client'
 import Button from '@/shared/components/Button.vue'
 import Input from '@/shared/components/Input.vue'
+import PageHeader from '@/shared/components/PageHeader.vue'
 import { usePermission } from '@/shared/composables/usePermission'
 import { useToast } from '@/shared/composables/useToast'
 import type { MenuKey } from '@/shared/constants/menu-keys'
@@ -73,6 +74,7 @@ onMounted(() => void load())
 
 <template>
   <div class="max-w-md space-y-4">
+    <PageHeader title="Jam Kerja" subtitle="Jam kerja standar untuk modul kehadiran." />
     <div v-if="errorMsg" class="rounded border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/15 px-3 py-2 text-xs text-red-700 dark:text-red-300">{{ errorMsg }}</div>
     <div class="rounded-xl border border-border bg-surface p-5 space-y-4">
       <p class="text-xs text-muted">Jam kerja standar dipakai modul kehadiran. Isi dengan format 24 jam (HH:MM).</p>

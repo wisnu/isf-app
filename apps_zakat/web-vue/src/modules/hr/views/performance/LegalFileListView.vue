@@ -4,6 +4,7 @@ import { onMounted, shallowRef, useTemplateRef, watch } from 'vue'
 
 import { api, ApiError } from '@/shared/api/client'
 import Input from '@/shared/components/Input.vue'
+import PageHeader from '@/shared/components/PageHeader.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
 import { usePermission } from '@/shared/composables/usePermission'
 import { useToast } from '@/shared/composables/useToast'
@@ -75,6 +76,7 @@ onMounted(() => void list.load())
 
 <template>
   <div class="space-y-4">
+    <PageHeader title="File Legal PA" subtitle="Berkas legal penilaian kinerja (PDF) per karyawan." />
     <input ref="fileInput" type="file" accept=".pdf" class="hidden" @change="onFile" />
     <div class="rounded-xl border border-border bg-surface overflow-hidden">
       <div class="px-4 py-2.5 border-b border-border flex flex-wrap items-center gap-2">

@@ -7,6 +7,7 @@ import Alert from '@/shared/components/Alert.vue'
 import Button from '@/shared/components/Button.vue'
 import DateField from '@/shared/components/DateField.vue'
 import Input from '@/shared/components/Input.vue'
+import PageHeader from '@/shared/components/PageHeader.vue'
 import Select from '@/shared/components/Select.vue'
 import { useToast } from '@/shared/composables/useToast'
 import { usePermission } from '@/shared/composables/usePermission'
@@ -164,7 +165,8 @@ onMounted(loadQuota)
 </script>
 
 <template>
-  <div class="p-3 sm:p-4 space-y-3 max-w-4xl">
+  <div class="space-y-4 max-w-4xl">
+    <PageHeader title="Pengajuan Cuti" subtitle="Ajukan cuti dan lihat saldo cuti Anda." />
     <Alert v-if="quotaError" variant="destructive">{{ quotaError }}</Alert>
 
     <!-- Panel saldo (diri sendiri) -->

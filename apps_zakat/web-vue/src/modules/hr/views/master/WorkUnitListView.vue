@@ -6,6 +6,7 @@ import { api, ApiError } from '@/shared/api/client'
 import Button from '@/shared/components/Button.vue'
 import DateField from '@/shared/components/DateField.vue'
 import Input from '@/shared/components/Input.vue'
+import PageHeader from '@/shared/components/PageHeader.vue'
 import Modal from '@/shared/components/Modal.vue'
 import SearchSelect from '@/shared/components/SearchSelect.vue'
 import Select from '@/shared/components/Select.vue'
@@ -181,21 +182,25 @@ onMounted(() => {
 
 <template>
   <div class="space-y-4">
+    <PageHeader title="Bidang Kerja" subtitle="Master bidang kerja dan struktur induknya.">
+      <template #actions>
+        <Button v-if="canAdd" size="sm" @click="openCreate">
+          <Plus aria-hidden="true" class="w-3.5 h-3.5" />
+          Tambah Bidang Kerja
+        </Button>
+      </template>
+    </PageHeader>
     <div class="rounded-xl border border-border bg-surface overflow-hidden">
       <div class="px-4 py-2.5 border-b border-border flex flex-wrap items-center gap-2">
         <div class="relative flex-1 min-w-[180px] max-w-xs">
           <Search aria-hidden="true" class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted" />
           <Input v-model="list.search.value" size="sm" class="w-full pl-8" placeholder="Cari kode, nama, atau induk..." />
         </div>
-        <Select v-model="statusFilter" size="sm" aria-label="Status">
+        <Select v-model="statusFilter" size="sm" class="w-44" aria-label="Status">
           <option value="">Semua Status</option>
           <option value="A">Aktif</option>
           <option value="N">Nonaktif</option>
         </Select>
-        <Button v-if="canAdd" size="sm" class="ml-auto" @click="openCreate">
-          <Plus aria-hidden="true" class="w-3.5 h-3.5" />
-          Tambah Bidang Kerja
-        </Button>
       </div>
 
       <div class="px-4 py-2 border-b border-border flex items-center justify-between gap-2">

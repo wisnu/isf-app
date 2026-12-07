@@ -5,6 +5,7 @@ import { computed, onMounted, ref, shallowRef } from 'vue'
 import { useAuthStore } from '@/app/stores/auth.store'
 import { api, ApiError, type QueryParams } from '@/shared/api/client'
 import Button from '@/shared/components/Button.vue'
+import PageHeader from '@/shared/components/PageHeader.vue'
 import SearchSelect from '@/shared/components/SearchSelect.vue'
 import Select from '@/shared/components/Select.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
@@ -117,6 +118,14 @@ onMounted(() => void lookups.loadWorkUnits()) // hanya lookup filter; data lapor
 
 <template>
   <div class="space-y-4">
+    <PageHeader title="Laporan Daftar Karyawan" subtitle="Daftar karyawan berdasarkan filter bidang kerja, status, dan cabang.">
+      <template #actions>
+        <Button variant="outline" size="sm" :disabled="!hasData || exporting" @click="exportXlsx">
+          <Download aria-hidden="true" class="w-3.5 h-3.5 mr-1" />
+          {{ exporting ? 'Mengekspor...' : 'Export Excel' }}
+        </Button>
+      </template>
+    </PageHeader>
     <div class="rounded-xl border border-border bg-surface p-4">
       <div class="flex flex-wrap items-end gap-4">
         <div class="flex flex-col gap-1 w-56">
@@ -149,10 +158,6 @@ onMounted(() => void lookups.loadWorkUnits()) // hanya lookup filter; data lapor
           </Select>
         </div>
         <Button :disabled="loading" @click="show">{{ loading ? 'Memuat...' : 'Tampilkan' }}</Button>
-        <Button variant="outline" :disabled="!hasData || exporting" @click="exportXlsx">
-          <Download aria-hidden="true" class="w-3.5 h-3.5 mr-1" />
-          {{ exporting ? 'Mengekspor...' : 'Export Excel' }}
-        </Button>
       </div>
     </div>
 

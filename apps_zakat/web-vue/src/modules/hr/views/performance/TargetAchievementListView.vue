@@ -4,6 +4,7 @@ import { computed, onMounted, ref, shallowRef, watch } from 'vue'
 
 import Button from '@/shared/components/Button.vue'
 import Input from '@/shared/components/Input.vue'
+import PageHeader from '@/shared/components/PageHeader.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
 import { useAuthStore } from '@/app/stores/auth.store'
 import { usePermission } from '@/shared/composables/usePermission'
@@ -53,6 +54,14 @@ onMounted(() => void list.load())
 
 <template>
   <div class="space-y-4">
+    <PageHeader title="Sasaran Kerja" subtitle="Sasaran dan capaian kerja karyawan per tahun.">
+      <template #actions>
+        <Button v-if="canAdd || canEdit" size="sm" @click="openUpload(null)">
+          <Upload aria-hidden="true" class="w-3.5 h-3.5" />
+          Unggah File
+        </Button>
+      </template>
+    </PageHeader>
     <div class="rounded-xl border border-border bg-surface overflow-hidden">
       <div class="px-4 py-2.5 border-b border-border flex flex-wrap items-center gap-2">
         <div class="relative flex-1 min-w-[180px] max-w-xs">
@@ -60,10 +69,6 @@ onMounted(() => void list.load())
           <Input v-model="list.search.value" class="w-full pl-8" placeholder="Cari NIP atau nama..." />
         </div>
         <Input v-model="year" class="w-28" maxlength="4" placeholder="Tahun" aria-label="Filter tahun" />
-        <Button v-if="canAdd || canEdit" size="sm" class="ml-auto" @click="openUpload(null)">
-          <Upload aria-hidden="true" class="w-3.5 h-3.5" />
-          Unggah File
-        </Button>
       </div>
 
       <div class="px-4 py-2 border-b border-border flex items-center justify-between gap-2">

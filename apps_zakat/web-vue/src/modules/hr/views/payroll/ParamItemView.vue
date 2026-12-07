@@ -5,6 +5,7 @@ import { computed, onMounted, ref, shallowRef, watch } from 'vue'
 import { api, ApiError } from '@/shared/api/client'
 import Button from '@/shared/components/Button.vue'
 import Input from '@/shared/components/Input.vue'
+import PageHeader from '@/shared/components/PageHeader.vue'
 import Modal from '@/shared/components/Modal.vue'
 import SearchSelect from '@/shared/components/SearchSelect.vue'
 import Select from '@/shared/components/Select.vue'
@@ -156,6 +157,14 @@ onMounted(() => {
 
 <template>
   <div class="space-y-4">
+    <PageHeader title="Komponen Gaji & Tunjangan" subtitle="Master komponen gaji dan tunjangan beserta nilai default.">
+      <template #actions>
+        <Button v-if="canAdd" size="sm" @click="openCreate">
+          <Plus aria-hidden="true" class="w-3.5 h-3.5" />
+          Tambah Komponen
+        </Button>
+      </template>
+    </PageHeader>
     <div class="rounded-xl border border-border bg-surface overflow-hidden">
       <div class="px-4 py-2.5 border-b border-border flex flex-wrap items-center gap-2">
         <div class="relative flex-1 min-w-[180px] max-w-xs">
@@ -165,21 +174,17 @@ onMounted(() => {
         <div class="w-52">
           <SearchSelect v-model="groupFilter" :options="groupOptions" all-label="Semua Grup" placeholder="Grup" />
         </div>
-        <Select v-model="periodFilter" size="sm" aria-label="Periode">
+        <Select v-model="periodFilter" size="sm" class="w-44" aria-label="Periode">
           <option value="">Semua Periode</option>
           <option value="H">Harian</option>
           <option value="B">Bulanan</option>
           <option value="I">Insidentil</option>
         </Select>
-        <Select v-model="activeFilter" size="sm" aria-label="Keaktifan">
+        <Select v-model="activeFilter" size="sm" class="w-44" aria-label="Keaktifan">
           <option value="">Aktif &amp; Nonaktif</option>
           <option value="T">Aktif</option>
           <option value="F">Nonaktif</option>
         </Select>
-        <Button v-if="canAdd" size="sm" class="ml-auto" @click="openCreate">
-          <Plus aria-hidden="true" class="w-3.5 h-3.5" />
-          Tambah Komponen
-        </Button>
       </div>
 
       <div class="px-4 py-2 border-b border-border flex items-center justify-between gap-2">

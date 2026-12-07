@@ -6,6 +6,7 @@ import { api, ApiError } from '@/shared/api/client'
 import Alert from '@/shared/components/Alert.vue'
 import Button from '@/shared/components/Button.vue'
 import Input from '@/shared/components/Input.vue'
+import PageHeader from '@/shared/components/PageHeader.vue'
 import { useToast } from '@/shared/composables/useToast'
 import { usePermission } from '@/shared/composables/usePermission'
 import type { MenuKey } from '@/shared/constants/menu-keys'
@@ -65,7 +66,8 @@ onMounted(loadToday)
 </script>
 
 <template>
-  <div class="p-3 sm:p-4 space-y-3 max-w-3xl">
+  <div class="space-y-4 max-w-3xl">
+    <PageHeader title="Absensi Harian" subtitle="Catat jam masuk dan pulang Anda hari ini." />
     <Alert v-if="errorMsg" variant="destructive">{{ errorMsg }}</Alert>
 
     <div class="rounded-xl border border-border bg-surface overflow-hidden">

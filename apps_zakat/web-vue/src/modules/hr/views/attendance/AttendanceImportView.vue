@@ -5,6 +5,7 @@ import { computed, ref, shallowRef } from 'vue'
 import { api, ApiError } from '@/shared/api/client'
 import Alert from '@/shared/components/Alert.vue'
 import Button from '@/shared/components/Button.vue'
+import PageHeader from '@/shared/components/PageHeader.vue'
 import { useToast } from '@/shared/composables/useToast'
 import { usePermission } from '@/shared/composables/usePermission'
 import type { MenuKey } from '@/shared/constants/menu-keys'
@@ -117,7 +118,8 @@ function resetAll() {
 </script>
 
 <template>
-  <div class="p-3 sm:p-4 space-y-3">
+  <div class="space-y-4">
+    <PageHeader title="Import Absensi Excel" subtitle="Unggah file Excel absensi per karyawan, tinjau, lalu proses import." />
     <Alert v-if="errorMsg" variant="destructive">{{ errorMsg }}</Alert>
 
     <!-- Langkah 1: pilih file -->

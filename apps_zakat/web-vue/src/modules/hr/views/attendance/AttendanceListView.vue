@@ -10,6 +10,7 @@ import Button from '@/shared/components/Button.vue'
 import DateField from '@/shared/components/DateField.vue'
 import Input from '@/shared/components/Input.vue'
 import Modal from '@/shared/components/Modal.vue'
+import PageHeader from '@/shared/components/PageHeader.vue'
 import Select from '@/shared/components/Select.vue'
 import SearchSelect from '@/shared/components/SearchSelect.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
@@ -268,7 +269,14 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="p-3 sm:p-4 space-y-3">
+  <div class="space-y-4">
+    <PageHeader title="Daftar & Rekap Kehadiran" subtitle="Lihat detail dan rekap kehadiran karyawan per periode.">
+      <template #actions>
+        <Button v-if="isHrAdmin" size="sm" @click="openManual">
+          <Plus class="w-3.5 h-3.5 mr-1" aria-hidden="true" /> Absensi Manual
+        </Button>
+      </template>
+    </PageHeader>
     <Alert v-if="errorMsg" variant="destructive">{{ errorMsg }}</Alert>
 
     <div class="rounded-xl border border-border bg-surface overflow-hidden">
@@ -306,9 +314,6 @@ onMounted(() => {
             <Button size="sm" :disabled="loading" @click="applyFilter">
               <Search class="w-3.5 h-3.5 mr-1" aria-hidden="true" />
               Tampilkan
-            </Button>
-            <Button v-if="isHrAdmin" variant="outline" size="sm" @click="openManual">
-              <Plus class="w-3.5 h-3.5 mr-1" aria-hidden="true" /> Absensi Manual
             </Button>
           </div>
         </div>

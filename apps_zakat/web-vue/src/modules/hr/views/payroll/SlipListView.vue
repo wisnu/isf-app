@@ -6,6 +6,7 @@ import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/app/stores/auth.store'
 import Button from '@/shared/components/Button.vue'
 import Input from '@/shared/components/Input.vue'
+import PageHeader from '@/shared/components/PageHeader.vue'
 import Select from '@/shared/components/Select.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
 import { usePermission } from '@/shared/composables/usePermission'
@@ -44,25 +45,29 @@ onMounted(() => void list.load())
 
 <template>
   <div class="space-y-4">
+    <PageHeader title="Slip & Riwayat Penggajian" subtitle="Slip gaji dan riwayat penggajian karyawan.">
+      <template #actions>
+        <Button v-if="canAdd" size="sm" @click="router.push({ name: 'hr-payroll-slips-new' })">
+          <Plus aria-hidden="true" class="w-3.5 h-3.5" />
+          Buat Slip Gaji
+        </Button>
+      </template>
+    </PageHeader>
     <div class="rounded-xl border border-border bg-surface overflow-hidden">
       <div class="px-4 py-2.5 border-b border-border flex flex-wrap items-center gap-2">
         <div class="relative flex-1 min-w-[180px] max-w-xs">
           <Search aria-hidden="true" class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted" />
           <Input v-model="list.search.value" size="sm" class="w-full pl-8" placeholder="Cari NIP atau nama..." aria-label="Cari slip gaji" />
         </div>
-        <Select v-model="month" size="sm" aria-label="Bulan">
+        <Select v-model="month" size="sm" class="w-44" aria-label="Bulan">
           <option value="">Semua Bulan</option>
           <option v-for="(n, i) in MONTH_NAMES" :key="n" :value="String(i + 1)">{{ n }}</option>
         </Select>
         <Input v-model="year" size="sm" class="w-24" inputmode="numeric" maxlength="4" placeholder="Tahun" aria-label="Tahun" />
-        <Select v-if="canPickBranch" v-model="branch" size="sm" aria-label="Cabang">
+        <Select v-if="canPickBranch" v-model="branch" size="sm" class="w-44" aria-label="Cabang">
           <option value="">Semua Cabang</option>
           <option v-for="b in auth.user?.branches ?? []" :key="b" :value="b">{{ b }}</option>
         </Select>
-        <Button v-if="canAdd" size="sm" class="ml-auto" @click="router.push({ name: 'hr-payroll-slips-new' })">
-          <Plus aria-hidden="true" class="w-3.5 h-3.5" />
-          Buat Slip Gaji
-        </Button>
       </div>
 
       <div class="px-4 py-2 border-b border-border flex items-center justify-between gap-2">

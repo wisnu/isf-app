@@ -6,6 +6,7 @@ import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/app/stores/auth.store'
 import Button from '@/shared/components/Button.vue'
 import Input from '@/shared/components/Input.vue'
+import PageHeader from '@/shared/components/PageHeader.vue'
 import SearchSelect from '@/shared/components/SearchSelect.vue'
 import Select from '@/shared/components/Select.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
@@ -47,6 +48,14 @@ onMounted(() => {
 
 <template>
   <div class="space-y-4">
+    <PageHeader title="Data Karyawan" subtitle="Kelola data induk karyawan.">
+      <template #actions>
+        <Button v-if="canAdd" size="sm" @click="router.push({ name: 'hr-employees-new' })">
+          <Plus aria-hidden="true" class="w-3.5 h-3.5" />
+          Tambah Karyawan
+        </Button>
+      </template>
+    </PageHeader>
     <div class="rounded-xl border border-border bg-surface overflow-hidden">
       <div class="px-4 py-2.5 border-b border-border flex flex-wrap items-center gap-2">
         <div class="relative flex-1 min-w-[180px] max-w-xs">
@@ -56,26 +65,22 @@ onMounted(() => {
         <div class="w-52">
           <SearchSelect v-model="workUnit" :options="lookups.workUnits.value" all-label="Semua Bidang Kerja" placeholder="Bidang kerja" />
         </div>
-        <Select v-model="status" size="sm" aria-label="Status karyawan">
+        <Select v-model="status" size="sm" class="w-44" aria-label="Status karyawan">
           <option value="">Semua Status</option>
           <option value="T">Tetap</option>
           <option value="K">Kontrak</option>
           <option value="M">Magang</option>
           <option value="S">Staff Ahli</option>
         </Select>
-        <Select v-model="active" size="sm" aria-label="Aktif">
+        <Select v-model="active" size="sm" class="w-44" aria-label="Aktif">
           <option value="">Aktif &amp; Nonaktif</option>
           <option value="T">Aktif</option>
           <option value="F">Nonaktif</option>
         </Select>
-        <Select v-if="canPickBranch" v-model="branch" size="sm" aria-label="Cabang">
+        <Select v-if="canPickBranch" v-model="branch" size="sm" class="w-44" aria-label="Cabang">
           <option value="">Semua Cabang</option>
           <option v-for="b in auth.user?.branches ?? []" :key="b" :value="b">{{ b }}</option>
         </Select>
-        <Button v-if="canAdd" size="sm" class="ml-auto" @click="router.push({ name: 'hr-employees-new' })">
-          <Plus aria-hidden="true" class="w-3.5 h-3.5" />
-          Tambah Karyawan
-        </Button>
       </div>
 
       <div class="px-4 py-2 border-b border-border flex items-center justify-between gap-2">
