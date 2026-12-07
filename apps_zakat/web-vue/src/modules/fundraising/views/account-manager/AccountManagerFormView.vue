@@ -395,32 +395,32 @@ onMounted(() => {
           </Button>
         </div>
         <div class="overflow-x-auto rounded-lg border border-border">
-          <table class="w-full text-xs">
-            <thead class="bg-surface-muted text-subtle font-semibold">
+          <table class="data-table">
+            <thead>
               <tr>
-                <th class="px-3 py-2 text-left w-32">Tahun</th>
-                <th class="px-3 py-2 text-right">Target</th>
-                <th v-if="!isCreate" class="px-3 py-2 text-right">Realisasi</th>
-                <th v-if="!isView" class="px-3 py-2 w-12"></th>
+                <th class="w-32">Tahun</th>
+                <th class="text-right">Target</th>
+                <th v-if="!isCreate" class="text-right">Realisasi</th>
+                <th v-if="!isView" class="w-12"></th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-border">
+            <tbody>
               <tr v-if="form.targets.length === 0">
-                <td :colspan="isView ? 3 : (isCreate ? 3 : 4)" class="px-3 py-6 text-center text-muted-foreground italic">Belum ada target.</td>
+                <td :colspan="isView ? 3 : (isCreate ? 3 : 4)" class="py-6 text-center text-muted-foreground italic">Belum ada target.</td>
               </tr>
               <tr v-for="(t, i) in form.targets" :key="i">
-                <td class="px-3 py-1.5">
+                <td>
                   <template v-if="isView">{{ t.year }}</template>
                   <Input v-else v-model="t.year" size="sm" class="w-full" type="number" />
                 </td>
-                <td class="px-3 py-1.5 text-right">
+                <td class="text-right">
                   <template v-if="isView">{{ rp(t.target_amount) }}</template>
                   <Input v-else v-model="t.target_amount" size="sm" class="w-full text-right" type="number" />
                 </td>
-                <td v-if="!isCreate" class="px-3 py-1.5 text-right text-muted-foreground">
+                <td v-if="!isCreate" class="text-right text-muted-foreground">
                   {{ t.target_id != null ? rp(t.realization_amount) : '—' }}
                 </td>
-                <td v-if="!isView" class="px-3 py-1.5 text-right">
+                <td v-if="!isView" class="text-right">
                   <button aria-label="Hapus target" class="p-1 rounded hover:bg-red-50 dark:hover:bg-red-500/15 text-muted-foreground hover:text-red-600" @click="removeTarget(i)">
                     <Trash2 aria-hidden="true" class="w-3.5 h-3.5" />
                   </button>

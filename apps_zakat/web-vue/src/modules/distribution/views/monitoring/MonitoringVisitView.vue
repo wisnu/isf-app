@@ -202,37 +202,36 @@ async function openDelete(row: MonitoringVisitRow) {
 
         <!-- Table -->
         <div class="overflow-x-auto">
-          <table class="w-full text-sm">
-            <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border">
+          <table class="data-table">
+            <thead>
               <tr>
-                <th class="px-4 py-2 text-left font-medium">Tanggal</th>
-                <th class="px-4 py-2 text-left font-medium">Mustahiq</th>
-                <th class="px-4 py-2 text-left font-medium">Program</th>
-                <th class="px-4 py-2 text-left font-medium">Detail Program</th>
-                <th class="px-4 py-2 text-left font-medium">Lokasi</th>
-                <th class="px-4 py-2 text-right font-medium w-32">Aksi</th>
+                <th>Tanggal</th>
+                <th>Mustahiq</th>
+                <th>Program</th>
+                <th>Detail Program</th>
+                <th>Lokasi</th>
+                <th class="text-right w-32 col-actions">Aksi</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-border">
+            <tbody>
               <tr v-if="loading">
-                <td colspan="6" class="px-4 py-8 text-center text-muted-foreground text-xs">Memuat...</td>
+                <td colspan="6" class="py-8 text-center text-muted-foreground">Memuat...</td>
               </tr>
               <tr v-else-if="!rows.length">
-                <td colspan="6" class="px-4 py-8 text-center text-muted-foreground text-xs italic">
+                <td colspan="6" class="py-8 text-center text-muted-foreground italic">
                   Tidak ada data yang ditemukan.
                 </td>
               </tr>
               <tr
                 v-for="row in rows"
                 :key="row.visit_id"
-                class="hover:bg-muted/30 transition-colors"
               >
-                <td class="px-4 py-1 text-xs">{{ dmy(row.visit_date) }}</td>
-                <td class="px-4 py-1 text-xs">{{ row.mustahiq_name }}</td>
-                <td class="px-4 py-1 text-xs">{{ row.program_name || '–' }}</td>
-                <td class="px-4 py-1 text-xs">{{ row.mustahiq_product_name || '–' }}</td>
-                <td class="px-4 py-1 text-xs">{{ row.visit_location }}</td>
-                <td class="px-4 py-1 text-right">
+                <td>{{ dmy(row.visit_date) }}</td>
+                <td>{{ row.mustahiq_name }}</td>
+                <td>{{ row.program_name || '–' }}</td>
+                <td>{{ row.mustahiq_product_name || '–' }}</td>
+                <td>{{ row.visit_location }}</td>
+                <td class="text-right">
                   <div class="flex items-center justify-end gap-1">
                     <button aria-label="Lihat"
                       class="p-1 rounded hover:bg-muted transition-colors"

@@ -199,53 +199,52 @@ async function confirmDelete() {
 
       <!-- Tabel Daftar Batch -->
       <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border">
+        <table class="data-table">
+          <thead>
             <tr>
-              <th class="px-4 py-2 text-left font-medium">ID</th>
-              <th class="px-4 py-2 text-left font-medium">Tgl Upload</th>
-              <th class="px-4 py-2 text-left font-medium">User Upload</th>
-              <th class="px-4 py-2 text-left font-medium">File</th>
-              <th class="px-4 py-2 text-left font-medium">Keterangan</th>
-              <th class="px-4 py-2 text-right font-medium">Jumlah Item</th>
-              <th class="px-4 py-2 text-right font-medium">Total Nominal</th>
-              <th class="px-4 py-2 text-left font-medium">Status</th>
-              <th class="px-4 py-2 text-right font-medium w-24">Aksi</th>
+              <th>ID</th>
+              <th>Tgl Upload</th>
+              <th>User Upload</th>
+              <th>File</th>
+              <th>Keterangan</th>
+              <th class="text-right">Jumlah Item</th>
+              <th class="text-right">Total Nominal</th>
+              <th>Status</th>
+              <th class="text-right w-24 col-actions">Aksi</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-border">
+          <tbody>
             <tr v-if="!hasLoaded">
-              <td colspan="9" class="px-4 py-8 text-center text-muted-foreground text-xs italic">
+              <td colspan="9" class="py-8 text-center text-muted-foreground italic">
                 Pilih rentang tanggal dan klik "Tampilkan" untuk melihat daftar batch Upload ZIS Multi Bank.
               </td>
             </tr>
             <tr v-else-if="loading">
-              <td colspan="9" class="px-4 py-8 text-center text-muted-foreground text-xs">
+              <td colspan="9" class="py-8 text-center text-muted-foreground">
                 Memuat data...
               </td>
             </tr>
             <tr v-else-if="!rows.length">
-              <td colspan="9" class="px-4 py-8 text-center text-muted-foreground text-xs italic">
+              <td colspan="9" class="py-8 text-center text-muted-foreground italic">
                 Tidak ada data batch pada rentang tanggal yang dipilih.
               </td>
             </tr>
             <tr
               v-for="row in rows"
               :key="row.batch_id"
-              class="hover:bg-muted/30 transition-colors"
             >
-              <td class="px-4 py-1 text-xs tabular-nums font-mono">#{{ row.batch_id }}</td>
-              <td class="px-4 py-1 text-xs tabular-nums">{{ row.upload_date ? dmy(row.upload_date) : '—' }}</td>
-              <td class="px-4 py-1 text-xs">{{ row.upload_user || '—' }}</td>
-              <td class="px-4 py-1 text-xs">{{ row.filename || '—' }}</td>
-              <td class="px-4 py-1 text-xs max-w-[260px] truncate" :title="row.description">
+              <td class="tabular-nums font-mono">#{{ row.batch_id }}</td>
+              <td class="tabular-nums">{{ row.upload_date ? dmy(row.upload_date) : '—' }}</td>
+              <td>{{ row.upload_user || '—' }}</td>
+              <td>{{ row.filename || '—' }}</td>
+              <td class="max-w-[260px] truncate" :title="row.description">
                 {{ row.description || '—' }}
               </td>
-              <td class="px-4 py-1 text-xs text-right tabular-nums">{{ row.total_record }}</td>
-              <td class="px-4 py-1 text-xs text-right tabular-nums font-medium">
+              <td class="text-right tabular-nums">{{ row.total_record }}</td>
+              <td class="text-right tabular-nums font-medium">
                 Rp {{ fmt(row.total_amount) }}
               </td>
-              <td class="px-4 py-1 text-xs">
+              <td>
                 <span
                   class="inline-flex items-center px-1.5 py-px rounded text-2xs font-semibold"
                   :class="statusClass(row.auth_status)"
@@ -253,7 +252,7 @@ async function confirmDelete() {
                   {{ statusLabel(row.auth_status) }}
                 </span>
               </td>
-              <td class="px-4 py-1 text-right">
+              <td class="text-right">
                 <div class="inline-flex items-center gap-1">
                   <button aria-label="Lihat Detail"
                     type="button"

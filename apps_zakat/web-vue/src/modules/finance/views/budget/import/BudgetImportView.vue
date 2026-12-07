@@ -408,33 +408,32 @@ loadPeriods()
         </div>
 
         <div class="overflow-x-auto">
-          <table class="w-full text-sm">
-            <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border">
+          <table class="data-table">
+            <thead>
               <tr>
-                <th class="px-3 py-2 text-left font-medium">Baris</th>
-                <th class="px-3 py-2 text-left font-medium">Status</th>
-                <th class="px-3 py-2 text-left font-medium">Kode Pemilik</th>
-                <th class="px-3 py-2 text-left font-medium">Kelompok Kegiatan</th>
-                <th class="px-3 py-2 text-left font-medium">Rincian Kebutuhan</th>
-                <th class="px-3 py-2 text-left font-medium">Kode Budget</th>
-                <th class="px-3 py-2 text-right font-medium">Nilai Anggaran</th>
-                <th class="px-3 py-2 text-left font-medium">Keterangan</th>
+                <th>Baris</th>
+                <th>Status</th>
+                <th>Kode Pemilik</th>
+                <th>Kelompok Kegiatan</th>
+                <th>Rincian Kebutuhan</th>
+                <th>Kode Budget</th>
+                <th class="text-right">Nilai Anggaran</th>
+                <th>Keterangan</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-border">
+            <tbody>
               <tr v-if="!pagedRows.length">
-                <td colspan="8" class="px-4 py-8 text-center text-muted text-xs italic">
+                <td colspan="8" class="py-8 text-center text-muted italic">
                   Tidak ada baris untuk ditampilkan.
                 </td>
               </tr>
               <tr
                 v-for="r in pagedRows"
                 :key="r.row_number"
-                class="hover:bg-muted/30 transition-colors"
                 :class="r.errors.length ? 'bg-red-50/60 dark:bg-red-950/20' : ''"
               >
-                <td class="px-3 py-1 text-xs tabular-nums">{{ r.row_number }}</td>
-                <td class="px-3 py-1 text-xs">
+                <td class="tabular-nums">{{ r.row_number }}</td>
+                <td>
                   <span
                     class="inline-flex items-center px-1.5 py-px rounded text-2xs font-semibold"
                     :class="r.errors.length ? 'bg-red-100 dark:bg-red-500/20 text-red-700 dark:text-red-300' : 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'"
@@ -442,12 +441,12 @@ loadPeriods()
                     {{ r.errors.length ? 'Error' : 'Valid' }}
                   </span>
                 </td>
-                <td class="px-3 py-1 text-xs font-mono">{{ r.owner_code || '—' }}</td>
-                <td class="px-3 py-1 text-xs max-w-[220px] truncate" :title="r.item_group">{{ r.item_group || '—' }}</td>
-                <td class="px-3 py-1 text-xs max-w-[220px] truncate" :title="r.item_name">{{ r.item_name || '—' }}</td>
-                <td class="px-3 py-1 text-xs font-mono">{{ r.budget_code || '—' }}</td>
-                <td class="px-3 py-1 text-xs text-right tabular-nums">{{ fmt(r.amount) }}</td>
-                <td class="px-3 py-1 text-xs text-red-600 dark:text-red-400">
+                <td class="font-mono">{{ r.owner_code || '—' }}</td>
+                <td class="max-w-[220px] truncate" :title="r.item_group">{{ r.item_group || '—' }}</td>
+                <td class="max-w-[220px] truncate" :title="r.item_name">{{ r.item_name || '—' }}</td>
+                <td class="font-mono">{{ r.budget_code || '—' }}</td>
+                <td class="text-right tabular-nums">{{ fmt(r.amount) }}</td>
+                <td class="text-red-600 dark:text-red-400">
                   <ul v-if="r.errors.length" class="list-disc ml-4">
                     <li v-for="(msg, i) in r.errors" :key="i">{{ msg }}</li>
                   </ul>

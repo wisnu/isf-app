@@ -69,31 +69,31 @@ const total = computed(() => rows.value.reduce((s, r) => s + r.next, 0))
 
     <div class="px-6 pb-5">
       <div class="overflow-x-auto rounded-lg border border-border">
-        <table class="w-full text-xs">
-          <thead class="bg-surface-muted text-subtle font-semibold">
+        <table class="data-table">
+          <thead>
             <tr>
-              <th class="px-3 py-2 text-left">Program</th>
-              <th class="px-3 py-2 text-right">Target Diajukan</th>
-              <th class="px-3 py-2 text-right">Target Saat Ini</th>
+              <th>Program</th>
+              <th class="text-right">Target Diajukan</th>
+              <th class="text-right">Target Saat Ini</th>
             </tr>
           </thead>
           <tbody>
-            <tr v-for="r in rows" :key="r.id" class="border-t border-border">
-              <td class="px-3 py-2">
+            <tr v-for="r in rows" :key="r.id">
+              <td>
                 {{ r.name }}
                 <span v-if="r.changed" class="ml-1 rounded bg-amber-100 px-1 text-2xs font-semibold text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">berubah</span>
               </td>
-              <td class="px-3 py-2 text-right tabular-nums font-medium">{{ formatIdr(r.next) }}</td>
-              <td class="px-3 py-2 text-right tabular-nums text-subtle">{{ r.before === null ? '—' : formatIdr(r.before) }}</td>
+              <td class="text-right tabular-nums font-medium">{{ formatIdr(r.next) }}</td>
+              <td class="text-right tabular-nums text-subtle">{{ r.before === null ? '—' : formatIdr(r.before) }}</td>
             </tr>
             <tr v-if="!rows.length">
-              <td colspan="3" class="px-3 py-3 text-center text-subtle italic">Tidak ada item.</td>
+              <td colspan="3" class="text-center text-subtle italic">Tidak ada item.</td>
             </tr>
           </tbody>
           <tfoot v-if="rows.length" class="border-t border-border bg-surface-muted/50 font-semibold">
             <tr>
-              <td class="px-3 py-2 text-right">Total item diajukan</td>
-              <td class="px-3 py-2 text-right tabular-nums">{{ formatIdr(total) }}</td>
+              <td class="text-right">Total item diajukan</td>
+              <td class="text-right tabular-nums">{{ formatIdr(total) }}</td>
               <td></td>
             </tr>
           </tfoot>

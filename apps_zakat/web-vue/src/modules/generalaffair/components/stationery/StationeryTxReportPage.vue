@@ -193,43 +193,43 @@ onMounted(async () => {
       </div>
 
       <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border bg-surface-muted">
+        <table class="data-table">
+          <thead>
             <tr>
-              <th class="px-4 py-2 text-left font-medium">No. Transaksi</th>
-              <th class="px-4 py-2 text-left font-medium">Tanggal</th>
-              <th class="px-4 py-2 text-left font-medium">Cabang</th>
-              <th v-if="isReceipt" class="px-4 py-2 text-left font-medium">No. PO / Invoice</th>
-              <th v-if="isReceipt" class="px-4 py-2 text-left font-medium">Penerima</th>
-              <th class="px-4 py-2 text-left font-medium">Kode</th>
-              <th class="px-4 py-2 text-left font-medium">Nama ATK</th>
-              <th class="px-4 py-2 text-left font-medium">Satuan</th>
-              <th class="px-4 py-2 text-right font-medium">Qty</th>
-              <th class="px-4 py-2 text-left font-medium">Keterangan</th>
-              <th class="px-4 py-2 text-left font-medium">Diinput</th>
+              <th>No. Transaksi</th>
+              <th>Tanggal</th>
+              <th>Cabang</th>
+              <th v-if="isReceipt">No. PO / Invoice</th>
+              <th v-if="isReceipt">Penerima</th>
+              <th>Kode</th>
+              <th>Nama ATK</th>
+              <th>Satuan</th>
+              <th class="text-right">Qty</th>
+              <th>Keterangan</th>
+              <th>Diinput</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-border">
+          <tbody>
             <tr v-if="loading">
-              <td :colspan="colCount" class="px-4 py-8 text-center text-muted text-xs">Memuat...</td>
+              <td :colspan="colCount" class="py-8 text-center text-muted">Memuat...</td>
             </tr>
             <tr v-else-if="!rows.length">
-              <td :colspan="colCount" class="px-4 py-8 text-center text-muted text-xs italic">
+              <td :colspan="colCount" class="py-8 text-center text-muted italic">
                 Tidak ada data sesuai filter.
               </td>
             </tr>
-            <tr v-for="r in rows" :key="r.transaction_item_id" class="hover:bg-surface-muted/60 transition-colors">
-              <td class="px-4 py-1 text-xs font-mono text-secondary">{{ r.transaction_no }}</td>
-              <td class="px-4 py-1 text-xs whitespace-nowrap">{{ dmy(r.transaction_date) }}</td>
-              <td class="px-4 py-1 text-xs font-mono text-secondary">{{ r.branch_code }}</td>
-              <td v-if="isReceipt" class="px-4 py-1 text-xs text-secondary">{{ r.po_number || '—' }}</td>
-              <td v-if="isReceipt" class="px-4 py-1 text-xs text-secondary">{{ r.receive_by || '—' }}</td>
-              <td class="px-4 py-1 text-xs font-mono">{{ r.inv_code }}</td>
-              <td class="px-4 py-1 text-xs font-medium text-foreground">{{ r.inv_name }}</td>
-              <td class="px-4 py-1 text-xs text-secondary">{{ r.unit_code || '—' }}</td>
-              <td class="px-4 py-1 text-xs text-right tabular-nums">{{ r.qty }}</td>
-              <td class="px-4 py-1 text-xs text-secondary">{{ r.item_description || r.tx_description || '—' }}</td>
-              <td class="px-4 py-1 text-xs text-secondary">{{ r.input_user || '—' }}</td>
+            <tr v-for="r in rows" :key="r.transaction_item_id">
+              <td class="font-mono text-secondary">{{ r.transaction_no }}</td>
+              <td class="whitespace-nowrap">{{ dmy(r.transaction_date) }}</td>
+              <td class="font-mono text-secondary">{{ r.branch_code }}</td>
+              <td v-if="isReceipt" class="text-secondary">{{ r.po_number || '—' }}</td>
+              <td v-if="isReceipt" class="text-secondary">{{ r.receive_by || '—' }}</td>
+              <td class="font-mono">{{ r.inv_code }}</td>
+              <td class="font-medium text-foreground">{{ r.inv_name }}</td>
+              <td class="text-secondary">{{ r.unit_code || '—' }}</td>
+              <td class="text-right tabular-nums">{{ r.qty }}</td>
+              <td class="text-secondary">{{ r.item_description || r.tx_description || '—' }}</td>
+              <td class="text-secondary">{{ r.input_user || '—' }}</td>
             </tr>
           </tbody>
         </table>

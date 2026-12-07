@@ -176,32 +176,32 @@ function resetAll() {
 
       <div class="px-4 py-2 border-b border-border text-2xs text-muted uppercase tracking-widest">Baris valid</div>
       <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border bg-surface-muted">
+        <table class="data-table">
+          <thead>
             <tr>
-              <th class="px-4 py-2 text-left font-medium">Baris</th>
-              <th class="px-4 py-2 text-left font-medium">Tanggal</th>
-              <th class="px-4 py-2 text-left font-medium">Status</th>
-              <th class="px-4 py-2 text-left font-medium">Simbol</th>
-              <th class="px-4 py-2 text-left font-medium">Masuk</th>
-              <th class="px-4 py-2 text-left font-medium">Pulang</th>
-              <th class="px-4 py-2 text-right font-medium">Telat (mnt)</th>
-              <th class="px-4 py-2 text-right font-medium">Lembur (mnt)</th>
+              <th>Baris</th>
+              <th>Tanggal</th>
+              <th>Status</th>
+              <th>Simbol</th>
+              <th>Masuk</th>
+              <th>Pulang</th>
+              <th class="text-right">Telat (mnt)</th>
+              <th class="text-right">Lembur (mnt)</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-border">
+          <tbody>
             <tr v-if="!preview.rows.length">
-              <td colspan="8" class="px-4 py-8 text-center text-muted text-xs italic">Tidak ada baris yang valid.</td>
+              <td colspan="8" class="py-8 text-center text-muted italic">Tidak ada baris yang valid.</td>
             </tr>
-            <tr v-for="r in preview.rows" :key="r.line" class="hover:bg-surface-muted transition-colors">
-              <td class="px-4 py-1 text-xs tabular-nums">{{ r.line }}</td>
-              <td class="px-4 py-1 text-xs whitespace-nowrap">{{ dmy(r.attendance_date) }}</td>
-              <td class="px-4 py-1 text-xs">{{ ATTENDANCE_STATUS_LABEL[r.attendance_status] }}</td>
-              <td class="px-4 py-1 text-xs font-mono">{{ r.attendance_symbol }}</td>
-              <td class="px-4 py-1 text-xs tabular-nums">{{ r.arrive_time || '—' }}</td>
-              <td class="px-4 py-1 text-xs tabular-nums">{{ r.return_time || '—' }}</td>
-              <td class="px-4 py-1 text-xs text-right tabular-nums">{{ r.late_minutes }}</td>
-              <td class="px-4 py-1 text-xs text-right tabular-nums">{{ r.overtime_minutes }}</td>
+            <tr v-for="r in preview.rows" :key="r.line">
+              <td class="tabular-nums">{{ r.line }}</td>
+              <td class="whitespace-nowrap">{{ dmy(r.attendance_date) }}</td>
+              <td>{{ ATTENDANCE_STATUS_LABEL[r.attendance_status] }}</td>
+              <td class="font-mono">{{ r.attendance_symbol }}</td>
+              <td class="tabular-nums">{{ r.arrive_time || '—' }}</td>
+              <td class="tabular-nums">{{ r.return_time || '—' }}</td>
+              <td class="text-right tabular-nums">{{ r.late_minutes }}</td>
+              <td class="text-right tabular-nums">{{ r.overtime_minutes }}</td>
             </tr>
           </tbody>
         </table>
@@ -210,19 +210,19 @@ function resetAll() {
       <template v-if="preview.invalid_rows.length">
         <div class="px-4 py-2 border-t border-b border-border text-2xs text-muted uppercase tracking-widest">Baris tidak valid (tidak akan diimpor)</div>
         <div class="overflow-x-auto">
-          <table class="w-full text-sm">
-            <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border bg-surface-muted">
+          <table class="data-table">
+            <thead>
               <tr>
-                <th class="px-4 py-2 text-left font-medium">Baris</th>
-                <th class="px-4 py-2 text-left font-medium">Tanggal</th>
-                <th class="px-4 py-2 text-left font-medium">Alasan</th>
+                <th>Baris</th>
+                <th>Tanggal</th>
+                <th>Alasan</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-border">
-              <tr v-for="r in preview.invalid_rows" :key="`${r.line}-${r.reason}`" class="hover:bg-surface-muted transition-colors">
-                <td class="px-4 py-1 text-xs tabular-nums">{{ r.line }}</td>
-                <td class="px-4 py-1 text-xs whitespace-nowrap">{{ r.attendance_date ? dmy(r.attendance_date) : '—' }}</td>
-                <td class="px-4 py-1 text-xs text-red-700 dark:text-red-300">{{ reasonText(r.reason) }}</td>
+            <tbody>
+              <tr v-for="r in preview.invalid_rows" :key="`${r.line}-${r.reason}`">
+                <td class="tabular-nums">{{ r.line }}</td>
+                <td class="whitespace-nowrap">{{ r.attendance_date ? dmy(r.attendance_date) : '—' }}</td>
+                <td class="text-red-700 dark:text-red-300">{{ reasonText(r.reason) }}</td>
               </tr>
             </tbody>
           </table>
@@ -243,31 +243,31 @@ function resetAll() {
         Sebagian baris gagal diimpor. Periksa daftar di bawah; tanggal yang sudah ada tidak ditimpa.
       </Alert>
       <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border bg-surface-muted">
+        <table class="data-table">
+          <thead>
             <tr>
-              <th class="px-4 py-2 text-left font-medium">Tanggal</th>
-              <th class="px-4 py-2 text-left font-medium">Hasil</th>
-              <th class="px-4 py-2 text-left font-medium">Keterangan</th>
+              <th>Tanggal</th>
+              <th>Hasil</th>
+              <th>Keterangan</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-border">
+          <tbody>
             <tr v-if="!result.succeeded.length && !result.failed.length">
-              <td colspan="3" class="px-4 py-8 text-center text-muted text-xs italic">Tidak ada baris yang diproses.</td>
+              <td colspan="3" class="py-8 text-center text-muted italic">Tidak ada baris yang diproses.</td>
             </tr>
-            <tr v-for="s in result.succeeded" :key="`ok-${s.attendance_id}`" class="hover:bg-surface-muted transition-colors">
-              <td class="px-4 py-1 text-xs whitespace-nowrap">{{ dmy(s.attendance_date) }}</td>
-              <td class="px-4 py-1 text-xs">
+            <tr v-for="s in result.succeeded" :key="`ok-${s.attendance_id}`">
+              <td class="whitespace-nowrap">{{ dmy(s.attendance_date) }}</td>
+              <td>
                 <span class="inline-flex items-center px-1.5 py-px rounded text-2xs font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">Berhasil</span>
               </td>
-              <td class="px-4 py-1 text-xs text-secondary">{{ ATTENDANCE_STATUS_LABEL[s.attendance_status] }}</td>
+              <td class="text-secondary">{{ ATTENDANCE_STATUS_LABEL[s.attendance_status] }}</td>
             </tr>
-            <tr v-for="f in result.failed" :key="`fail-${f.attendance_date}`" class="hover:bg-surface-muted transition-colors">
-              <td class="px-4 py-1 text-xs whitespace-nowrap">{{ dmy(f.attendance_date) }}</td>
-              <td class="px-4 py-1 text-xs">
+            <tr v-for="f in result.failed" :key="`fail-${f.attendance_date}`">
+              <td class="whitespace-nowrap">{{ dmy(f.attendance_date) }}</td>
+              <td>
                 <span class="inline-flex items-center px-1.5 py-px rounded text-2xs font-semibold bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-300">Gagal</span>
               </td>
-              <td class="px-4 py-1 text-xs text-secondary">{{ reasonText(f.reason) }}</td>
+              <td class="text-secondary">{{ reasonText(f.reason) }}</td>
             </tr>
           </tbody>
         </table>

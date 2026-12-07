@@ -229,28 +229,28 @@ onMounted(loadDetail)
 
         <div class="rounded-xl border border-border bg-surface overflow-hidden">
           <div class="overflow-x-auto">
-            <table class="w-full text-sm">
-              <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border bg-surface-muted">
+            <table class="data-table">
+              <thead>
                 <tr>
-                  <th class="px-4 py-2 text-left font-medium">Periode</th>
-                  <th class="px-4 py-2 text-center font-medium">Ke-</th>
-                  <th class="px-4 py-2 text-left font-medium">No. Transaksi</th>
-                  <th class="px-4 py-2 text-left font-medium">Keterangan</th>
-                  <th class="px-4 py-2 text-right font-medium">Nominal Penyusutan</th>
+                  <th>Periode</th>
+                  <th class="text-center">Ke-</th>
+                  <th>No. Transaksi</th>
+                  <th>Keterangan</th>
+                  <th class="text-right">Nominal Penyusutan</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-border">
+              <tbody>
                 <tr v-if="!history.length">
-                  <td colspan="5" class="px-4 py-8 text-center text-muted text-xs italic">
+                  <td colspan="5" class="py-8 text-center text-muted italic">
                     Belum ada riwayat penyusutan untuk aset ini.
                   </td>
                 </tr>
-                <tr v-for="h in history" :key="h.transaction_item_id" class="hover:bg-surface-muted/60 transition-colors">
-                  <td class="px-4 py-1 text-xs whitespace-nowrap">{{ dmy(h.depr_periode) }}</td>
-                  <td class="px-4 py-1 text-xs text-center tabular-nums">{{ h.depr_sequence }}</td>
-                  <td class="px-4 py-1 text-xs font-mono text-secondary">{{ h.transaction_no || '—' }}</td>
-                  <td class="px-4 py-1 text-xs text-foreground">{{ h.description || '—' }}</td>
-                  <td class="px-4 py-1 text-xs text-right font-semibold tabular-nums">{{ rp(h.amount) }}</td>
+                <tr v-for="h in history" :key="h.transaction_item_id">
+                  <td class="whitespace-nowrap">{{ dmy(h.depr_periode) }}</td>
+                  <td class="text-center tabular-nums">{{ h.depr_sequence }}</td>
+                  <td class="font-mono text-secondary">{{ h.transaction_no || '—' }}</td>
+                  <td class="text-foreground cell-text">{{ h.description || '—' }}</td>
+                  <td class="text-right font-semibold tabular-nums">{{ rp(h.amount) }}</td>
                 </tr>
               </tbody>
             </table>

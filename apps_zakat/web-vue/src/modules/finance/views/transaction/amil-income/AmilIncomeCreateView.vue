@@ -413,23 +413,23 @@ onMounted(() => {
 
         <!-- Items table -->
         <div class="overflow-x-auto">
-          <table class="w-full text-xs">
-            <thead class="border-b border-border bg-surface-muted text-xs font-semibold uppercase tracking-wide text-muted dark:bg-surface-muted/50">
+          <table class="data-table">
+            <thead>
               <tr>
-                <th class="px-3 py-1.5 text-left">Akun Pendapatan (430xxx)</th>
-                <th class="px-3 py-1.5 text-left">Deskripsi</th>
-                <th class="px-3 py-1.5 text-right w-36">Jumlah</th>
-                <th class="px-3 py-1.5 w-16"></th>
+                <th>Akun Pendapatan (430xxx)</th>
+                <th>Deskripsi</th>
+                <th class="text-right w-36">Jumlah</th>
+                <th class="w-16"></th>
               </tr>
             </thead>
             <tbody>
               <tr v-if="formItems.length === 0">
-                <td colspan="4" class="px-3 py-6 text-center text-xs text-subtle">
+                <td colspan="4" class="py-6 text-center text-subtle">
                   Belum ada item — klik tombol tambah di atas
                 </td>
               </tr>
-              <tr v-for="(item, idx) in formItems" :key="idx" class="border-t border-border hover:bg-indigo-50/40 even:bg-surface-muted/50">
-                <td class="px-3 py-1.5">
+              <tr v-for="(item, idx) in formItems" :key="idx">
+                <td>
                   <div class="flex flex-col gap-1">
                     <input
                       :value="item.account_code"
@@ -451,17 +451,17 @@ onMounted(() => {
                     </div>
                   </div>
                 </td>
-                <td class="px-3 py-1.5">
+                <td>
                   <Input
                     size="sm"
                     v-model="item.description"
                     placeholder="Opsional"
                   />
                 </td>
-                <td class="px-3 py-1.5">
+                <td>
                   <AmountInput v-model="item.amount" />
                 </td>
-                <td class="px-3 py-1.5 text-center">
+                <td class="text-center">
                   <button aria-label="Hapus baris"
                     v-if="formItems.length > 1"
                     class="rounded p-1.5 text-red-500 hover:bg-red-50 dark:hover:bg-red-500/15 hover:text-red-700 dark:hover:text-red-300"

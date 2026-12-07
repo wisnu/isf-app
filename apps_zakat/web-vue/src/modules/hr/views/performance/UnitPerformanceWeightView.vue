@@ -85,29 +85,29 @@ onMounted(() => {
       </div>
 
       <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead class="text-2xs text-muted uppercase tracking-widest bg-surface-muted border-b border-border">
+        <table class="data-table">
+          <thead>
             <tr>
-              <th class="px-4 py-2 text-left font-medium w-32">Bidang Kerja</th>
-              <th class="px-4 py-2 text-left font-medium">Parameter</th>
-              <th class="px-4 py-2 text-left font-medium">Induk</th>
-              <th class="px-4 py-2 text-right font-medium w-24">Bobot (%)</th>
-              <th class="px-4 py-2 text-right font-medium w-24">Aksi</th>
+              <th class="w-32">Bidang Kerja</th>
+              <th>Parameter</th>
+              <th>Induk</th>
+              <th class="text-right w-24">Bobot (%)</th>
+              <th class="text-right w-24 col-actions">Aksi</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-border">
+          <tbody>
             <tr v-if="list.loading.value">
-              <td colspan="5" class="px-4 py-8 text-center text-muted text-xs">Memuat...</td>
+              <td colspan="5" class="py-8 text-center text-muted">Memuat...</td>
             </tr>
             <tr v-else-if="!list.rows.value.length">
-              <td colspan="5" class="px-4 py-8 text-center text-muted text-xs italic">Tidak ada data yang ditemukan.</td>
+              <td colspan="5" class="py-8 text-center text-muted italic">Tidak ada data yang ditemukan.</td>
             </tr>
-            <tr v-for="row in list.rows.value" :key="`${row.work_unit_id}|${row.parameter_id}`" class="hover:bg-surface-muted/60 transition-colors">
-              <td class="px-4 py-1 text-xs font-mono text-secondary">{{ row.work_unit_id }}</td>
-              <td class="px-4 py-1 text-xs font-medium text-foreground">{{ row.parameter_id }} — {{ row.parameter_name ?? '—' }}</td>
-              <td class="px-4 py-1 text-xs text-secondary">{{ row.parent_name ?? row.parent_id ?? '—' }}</td>
-              <td class="px-4 py-1 text-xs text-right tabular-nums">{{ row.weight_percentage }}</td>
-              <td class="px-4 py-1 text-right">
+            <tr v-for="row in list.rows.value" :key="`${row.work_unit_id}|${row.parameter_id}`">
+              <td class="font-mono text-secondary">{{ row.work_unit_id }}</td>
+              <td class="font-medium text-foreground">{{ row.parameter_id }} — {{ row.parameter_name ?? '—' }}</td>
+              <td class="text-secondary">{{ row.parent_name ?? row.parent_id ?? '—' }}</td>
+              <td class="text-right tabular-nums">{{ row.weight_percentage }}</td>
+              <td class="text-right">
                 <div class="flex items-center justify-end gap-1">
                   <button
                     v-if="canEdit"

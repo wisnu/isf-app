@@ -262,7 +262,6 @@ onMounted(() => {
             v-model="searchInput"
             type="text"
             placeholder="Cari kode / nama program..."
-           
           />
           <button aria-label="Hapus pencarian" v-if="searchInput" class="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground" @click="searchInput = ''">
             <X aria-hidden="true" class="w-3 h-3" />
@@ -287,32 +286,32 @@ onMounted(() => {
 
       <!-- Table -->
       <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead class="text-xs font-semibold text-secondary dark:text-muted bg-surface-muted dark:bg-surface-muted/50 border-b border-border">
+        <table class="data-table">
+          <thead>
             <tr>
-              <th class="px-4 py-2 text-left font-medium w-28">Kode</th>
-              <th class="px-4 py-2 text-left font-medium">Nama Program</th>
-              <th class="px-4 py-2 text-left font-medium w-36">Jenis Program</th>
-              <th class="px-4 py-2 text-left font-medium w-40">Grup</th>
-              <th class="px-4 py-2 text-left font-medium w-24">Jenis Dana</th>
-              <th class="px-4 py-2 text-left font-medium w-20">Status</th>
-              <th class="px-4 py-2 text-right font-medium w-24">Aksi</th>
+              <th class="w-28">Kode</th>
+              <th>Nama Program</th>
+              <th class="w-36">Jenis Program</th>
+              <th class="w-40">Grup</th>
+              <th class="w-24">Jenis Dana</th>
+              <th class="w-20">Status</th>
+              <th class="text-right w-24 col-actions">Aksi</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-border">
+          <tbody>
             <tr v-if="loading">
-              <td colspan="7" class="px-4 py-8 text-center text-muted-foreground text-xs">Memuat...</td>
+              <td colspan="7" class="py-8 text-center text-muted-foreground">Memuat...</td>
             </tr>
             <tr v-else-if="rows.length === 0">
-              <td colspan="7" class="px-4 py-8 text-center text-muted-foreground text-xs italic">Belum ada data program penyaluran.</td>
+              <td colspan="7" class="py-8 text-center text-muted-foreground italic">Belum ada data program penyaluran.</td>
             </tr>
-            <tr v-for="row in rows" :key="row.program_id" class="hover:bg-background/60">
-              <td class="px-4 py-1.5 font-mono text-xs font-medium">{{ row.code || '—' }}</td>
-              <td class="px-4 py-1.5 font-medium">{{ row.name || '—' }}</td>
-              <td class="px-4 py-1.5 text-xs">{{ row.program_type_name || row.program_type || '—' }}</td>
-              <td class="px-4 py-1.5 text-xs text-muted-foreground">{{ row.program_group_name || '—' }}</td>
-              <td class="px-4 py-1.5 text-xs">{{ row.fund_category_name || row.fund_category || '—' }}</td>
-              <td class="px-4 py-1.5">
+            <tr v-for="row in rows" :key="row.program_id">
+              <td class="font-mono font-medium">{{ row.code || '—' }}</td>
+              <td class="font-medium">{{ row.name || '—' }}</td>
+              <td>{{ row.program_type_name || row.program_type || '—' }}</td>
+              <td class="text-muted-foreground">{{ row.program_group_name || '—' }}</td>
+              <td>{{ row.fund_category_name || row.fund_category || '—' }}</td>
+              <td>
                 <span
                   :class="[
                     'inline-flex items-center px-2 py-0.5 rounded-full text-2xs font-medium',
@@ -322,7 +321,7 @@ onMounted(() => {
                   ]"
                 >{{ row.status === 'A' ? 'Aktif' : 'Non Aktif' }}</span>
               </td>
-              <td class="px-4 py-1.5">
+              <td>
                 <div class="flex items-center justify-end gap-0.5">
                   <button aria-label="Ubah" class="p-1.5 rounded hover:bg-muted text-muted-foreground hover:text-blue-600 dark:hover:text-blue-400 transition-colors" title="Ubah" @click="openEdit(row)">
                     <Pencil aria-hidden="true" class="w-3.5 h-3.5" />

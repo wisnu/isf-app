@@ -314,32 +314,32 @@ onMounted(async () => {
 
       <!-- Table -->
       <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border bg-surface-muted">
+        <table class="data-table">
+          <thead>
             <tr>
-              <th class="px-4 py-2 text-left font-medium">Kode</th>
-              <th class="px-4 py-2 text-left font-medium">Nama Jenis Aset</th>
-              <th class="px-4 py-2 text-left font-medium">Grup Aset</th>
-              <th class="px-4 py-2 text-right font-medium">Masa Manfaat</th>
-              <th class="px-4 py-2 text-center font-medium">Penyusutan</th>
-              <th class="px-4 py-2 text-right font-medium w-28">Aksi</th>
+              <th>Kode</th>
+              <th>Nama Jenis Aset</th>
+              <th>Grup Aset</th>
+              <th class="text-right">Masa Manfaat</th>
+              <th class="text-center">Penyusutan</th>
+              <th class="text-right w-28 col-actions">Aksi</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-border">
+          <tbody>
             <tr v-if="loading">
-              <td colspan="6" class="px-4 py-8 text-center text-muted text-xs">Memuat...</td>
+              <td colspan="6" class="py-8 text-center text-muted">Memuat...</td>
             </tr>
             <tr v-else-if="!rows.length">
-              <td colspan="6" class="px-4 py-8 text-center text-muted text-xs italic">
+              <td colspan="6" class="py-8 text-center text-muted italic">
                 Tidak ada jenis aset yang ditemukan.
               </td>
             </tr>
-            <tr v-for="row in rows" :key="row.asset_type_id" class="hover:bg-surface-muted/60 transition-colors">
-              <td class="px-4 py-1 text-xs font-mono text-secondary">{{ row.code || '—' }}</td>
-              <td class="px-4 py-1 text-xs font-medium text-foreground">{{ row.name }}</td>
-              <td class="px-4 py-1 text-xs text-secondary">{{ row.parent_type_name || '—' }}</td>
-              <td class="px-4 py-1 text-xs text-right tabular-nums">{{ row.depreciation_months }} bln</td>
-              <td class="px-4 py-1 text-xs text-center">
+            <tr v-for="row in rows" :key="row.asset_type_id">
+              <td class="font-mono text-secondary">{{ row.code || '—' }}</td>
+              <td class="font-medium text-foreground">{{ row.name }}</td>
+              <td class="text-secondary">{{ row.parent_type_name || '—' }}</td>
+              <td class="text-right tabular-nums">{{ row.depreciation_months }} bln</td>
+              <td class="text-center">
                 <span
                   class="inline-flex items-center px-1.5 py-px rounded text-2xs font-semibold"
                   :class="row.is_depreciable === 'T'
@@ -349,7 +349,7 @@ onMounted(async () => {
                   {{ row.is_depreciable === 'T' ? 'Disusutkan' : 'Non-Depresiasi' }}
                 </span>
               </td>
-              <td class="px-4 py-1 text-right">
+              <td class="text-right">
                 <div class="inline-flex items-center justify-end gap-1">
                   <button
                     v-if="canDetail"
@@ -437,19 +437,19 @@ onMounted(async () => {
             List GL Interface (Opsional untuk non-depresiasi, wajib saat proses depresiasi)
           </p>
           <div class="overflow-x-auto rounded-lg border border-border">
-            <table class="w-full text-xs">
-              <thead class="text-2xs text-muted uppercase tracking-widest bg-surface-muted border-b border-border">
+            <table class="data-table">
+              <thead>
                 <tr>
-                  <th class="px-3 py-2 text-left font-medium w-28">Kode</th>
-                  <th class="px-3 py-2 text-left font-medium">Deskripsi</th>
-                  <th class="px-3 py-2 text-left font-medium w-80">Akun GL (COA Detail)</th>
+                  <th class="w-28">Kode</th>
+                  <th>Deskripsi</th>
+                  <th class="w-80">Akun GL (COA Detail)</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-border">
+              <tbody>
                 <tr v-for="item in form.gl_interfaces" :key="item.code">
-                  <td class="px-3 py-1.5 font-mono text-secondary">{{ item.code }}</td>
-                  <td class="px-3 py-1.5 text-foreground">{{ item.description }}</td>
-                  <td class="px-3 py-1.5">
+                  <td class="font-mono text-secondary">{{ item.code }}</td>
+                  <td class="text-foreground cell-text">{{ item.description }}</td>
+                  <td>
                     <template v-if="modalMode === 'view'">
                       <span class="text-xs text-foreground">
                         {{ item.account_code ? `${item.account_code} — ${item.account_name}` : '—' }}

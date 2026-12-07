@@ -28,33 +28,32 @@ const canMapEmployee = computed(() => canForceLogout.value && (auth.user?.roles 
 
 <template>
   <div class="overflow-x-auto">
-    <table class="w-full text-sm">
-      <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border bg-surface-50">
+    <table class="data-table">
+      <thead>
         <tr>
-          <th class="px-4 py-2 text-left font-medium">ID User</th>
-          <th class="px-4 py-2 text-left font-medium">Nama</th>
-          <th class="px-4 py-2 text-left font-medium">Role</th>
-          <th class="px-4 py-2 text-left font-medium">Cabang Utama</th>
-          <th class="px-4 py-2 text-left font-medium">Akses Cabang</th>
-          <th class="px-4 py-2 text-left font-medium">Status</th>
-          <th class="px-4 py-2 text-left font-medium">Aksi</th>
+          <th>ID User</th>
+          <th>Nama</th>
+          <th>Role</th>
+          <th>Cabang Utama</th>
+          <th>Akses Cabang</th>
+          <th>Status</th>
+          <th class="col-actions">Aksi</th>
         </tr>
       </thead>
       <tbody>
         <tr v-if="loading">
-          <td colspan="7" class="px-4 py-8 text-center text-muted text-sm">Memuat data...</td>
+          <td colspan="7" class="py-8 text-center text-muted">Memuat data...</td>
         </tr>
         <tr v-else-if="rows.length === 0">
-          <td colspan="7" class="px-4 py-8 text-center text-muted text-sm">Tidak ada user ditemukan</td>
+          <td colspan="7" class="py-8 text-center text-muted">Tidak ada user ditemukan</td>
         </tr>
         <tr
           v-for="row in rows"
           :key="row.user_id"
-          class="border-t border-border hover:bg-surface-50 transition-colors"
         >
-          <td class="px-4 py-2 font-mono text-xs font-medium">{{ row.user_id }}</td>
-          <td class="px-4 py-2">{{ row.display_name }}</td>
-          <td class="px-4 py-2">
+          <td class="font-mono font-medium">{{ row.user_id }}</td>
+          <td>{{ row.display_name }}</td>
+          <td>
             <div class="flex flex-wrap gap-1">
               <span
                 v-for="rid in row.role_ids.slice(0, 3)"
@@ -68,8 +67,8 @@ const canMapEmployee = computed(() => canForceLogout.value && (auth.user?.roles 
               <span v-if="row.role_ids.length === 0" class="text-xs text-muted">—</span>
             </div>
           </td>
-          <td class="px-4 py-2 font-mono text-xs">{{ row.primary_branch ?? '—' }}</td>
-          <td class="px-4 py-2">
+          <td class="font-mono">{{ row.primary_branch ?? '—' }}</td>
+          <td>
             <span
               :class="row.branch_access === 'all'
                 ? 'bg-teal-50 dark:bg-teal-500/15 text-teal-700 dark:text-teal-300'
@@ -79,7 +78,7 @@ const canMapEmployee = computed(() => canForceLogout.value && (auth.user?.roles 
               {{ row.branch_access === 'all' ? 'Seluruh' : 'Tunggal' }}
             </span>
           </td>
-          <td class="px-4 py-2">
+          <td>
             <span
               :class="row.status === 'active'
                 ? 'bg-green-50 dark:bg-green-500/15 text-green-700 dark:text-green-300'
@@ -90,7 +89,7 @@ const canMapEmployee = computed(() => canForceLogout.value && (auth.user?.roles 
               <span v-if="row.is_locked" class="ml-1 text-2xs">(Terkunci)</span>
             </span>
           </td>
-          <td class="px-4 py-2">
+          <td>
             <div class="flex items-center gap-1">
               <button aria-label="Edit"
                 v-if="auth.hasMenu('appadmin.users.edit')"

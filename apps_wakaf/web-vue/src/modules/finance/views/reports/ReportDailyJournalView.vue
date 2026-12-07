@@ -198,34 +198,34 @@ onMounted(async () => {
         Tidak ada data untuk filter ini.
       </div>
       <div v-else-if="data" class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border bg-background/50">
+        <table class="data-table data-table-compact">
+          <thead>
             <tr>
-              <th class="text-left px-3 py-2 font-semibold">Tanggal</th>
-              <th class="text-left px-3 py-2 font-semibold">No. Transaksi</th>
-              <th class="text-left px-3 py-2 font-semibold">Akun</th>
-              <th class="text-left px-3 py-2 font-semibold">Sub-akun</th>
-              <th class="text-left px-3 py-2 font-semibold">Keterangan</th>
-              <th class="text-right px-3 py-2 font-semibold">Debet</th>
-              <th class="text-right px-3 py-2 font-semibold">Kredit</th>
-              <th class="text-left px-3 py-2 font-semibold">Inputer</th>
+              <th>Tanggal</th>
+              <th>No. Transaksi</th>
+              <th>Akun</th>
+              <th>Sub-akun</th>
+              <th>Keterangan</th>
+              <th class="text-right">Debet</th>
+              <th class="text-right">Kredit</th>
+              <th>Inputer</th>
             </tr>
           </thead>
           <tbody>
-            <tr v-for="(r, i) in data.rows" :key="i" class="border-b border-border/40 hover:bg-muted/5">
-              <td class="px-3 py-1.5 whitespace-nowrap tabular-nums">{{ r.journal_date }}</td>
-              <td class="px-3 py-1.5 font-mono text-xs whitespace-nowrap">{{ r.transactionno || '—' }}</td>
-              <td class="px-3 py-1.5">
+            <tr v-for="(r, i) in data.rows" :key="i">
+              <td class="whitespace-nowrap tabular-nums">{{ r.journal_date }}</td>
+              <td class="font-mono whitespace-nowrap">{{ r.transactionno || '—' }}</td>
+              <td>
                 <span class="font-mono text-xs text-muted">{{ r.account_code }}</span>
                 <span class="ml-1">{{ r.account_name }}</span>
               </td>
-              <td class="px-3 py-1.5 text-xs text-muted">
+              <td class="text-muted">
                 {{ [r.subaccountcode, r.subaccountname].filter(Boolean).join(' - ') || '—' }}
               </td>
-              <td class="px-3 py-1.5 max-w-[24rem] truncate" :title="r.description ?? ''">{{ r.description }}</td>
-              <td class="px-3 py-1.5 text-right tabular-nums">{{ fmt(r.debit_ekuiv) }}</td>
-              <td class="px-3 py-1.5 text-right tabular-nums">{{ fmt(r.credit_ekuiv) }}</td>
-              <td class="px-3 py-1.5 text-xs">{{ r.inputer || '—' }}</td>
+              <td class="max-w-[24rem] truncate" :title="r.description ?? ''">{{ r.description }}</td>
+              <td class="text-right tabular-nums">{{ fmt(r.debit_ekuiv) }}</td>
+              <td class="text-right tabular-nums">{{ fmt(r.credit_ekuiv) }}</td>
+              <td>{{ r.inputer || '—' }}</td>
             </tr>
           </tbody>
         </table>

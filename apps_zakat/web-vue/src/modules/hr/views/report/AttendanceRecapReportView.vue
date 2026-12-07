@@ -179,46 +179,46 @@ onMounted(() => { loadWorkUnits() })
       </div>
 
       <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border bg-surface-muted">
+        <table class="data-table data-table-compact">
+          <thead>
             <tr>
-              <th class="px-4 py-2 text-left font-medium">NIP</th>
-              <th class="px-4 py-2 text-left font-medium">Nama</th>
-              <th class="px-4 py-2 text-left font-medium">Bidang Kerja</th>
-              <th class="px-4 py-2 text-left font-medium">Jabatan</th>
-              <th class="px-4 py-2 text-left font-medium">Cabang</th>
-              <th class="px-4 py-2 text-right font-medium">Hadir</th>
-              <th class="px-4 py-2 text-right font-medium">Cuti</th>
-              <th class="px-4 py-2 text-right font-medium">Izin</th>
-              <th class="px-4 py-2 text-right font-medium">Sakit</th>
-              <th class="px-4 py-2 text-right font-medium">Alpa</th>
-              <th class="px-4 py-2 text-right font-medium">Tdk Efektif</th>
-              <th class="px-4 py-2 text-right font-medium">Lembur (jam)</th>
-              <th class="px-4 py-2 text-right font-medium">Total Hari</th>
+              <th>NIP</th>
+              <th>Nama</th>
+              <th>Bidang Kerja</th>
+              <th>Jabatan</th>
+              <th>Cabang</th>
+              <th class="text-right">Hadir</th>
+              <th class="text-right">Cuti</th>
+              <th class="text-right">Izin</th>
+              <th class="text-right">Sakit</th>
+              <th class="text-right">Alpa</th>
+              <th class="text-right">Tdk Efektif</th>
+              <th class="text-right">Lembur (jam)</th>
+              <th class="text-right">Total Hari</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-border">
+          <tbody>
             <tr v-if="loading">
-              <td colspan="13" class="px-4 py-8 text-center text-muted text-xs">Memuat...</td>
+              <td colspan="13" class="py-8 text-center text-muted">Memuat...</td>
             </tr>
             <tr v-else-if="!rows.length">
-              <td colspan="13" class="px-4 py-8 text-center text-muted text-xs italic">Tidak ada data rekap sesuai filter.</td>
+              <td colspan="13" class="py-8 text-center text-muted italic">Tidak ada data rekap sesuai filter.</td>
             </tr>
             <template v-else>
-              <tr v-for="r in rows" :key="r.employee_id" class="hover:bg-surface-muted/60 transition-colors">
-                <td class="px-4 py-1 text-xs font-mono text-secondary">{{ r.employee_id }}</td>
-                <td class="px-4 py-1 text-xs font-medium text-foreground">{{ r.full_name }}</td>
-                <td class="px-4 py-1 text-xs text-secondary">{{ r.work_unit_name || '—' }}</td>
-                <td class="px-4 py-1 text-xs text-secondary">{{ r.position_name || '—' }}</td>
-                <td class="px-4 py-1 text-xs text-secondary">{{ r.branch_code || '—' }}</td>
-                <td class="px-4 py-1 text-xs text-right tabular-nums">{{ r.present_count }}</td>
-                <td class="px-4 py-1 text-xs text-right tabular-nums">{{ r.leave_count }}</td>
-                <td class="px-4 py-1 text-xs text-right tabular-nums">{{ r.permit_count }}</td>
-                <td class="px-4 py-1 text-xs text-right tabular-nums">{{ r.sick_count }}</td>
-                <td class="px-4 py-1 text-xs text-right tabular-nums">{{ r.absent_count }}</td>
-                <td class="px-4 py-1 text-xs text-right tabular-nums">{{ r.ineffective_count }}</td>
-                <td class="px-4 py-1 text-xs text-right tabular-nums">{{ Number(r.total_overtime_hours).toFixed(2) }}</td>
-                <td class="px-4 py-1 text-xs text-right font-semibold tabular-nums">{{ r.total_days }}</td>
+              <tr v-for="r in rows" :key="r.employee_id">
+                <td class="font-mono text-secondary">{{ r.employee_id }}</td>
+                <td class="font-medium text-foreground">{{ r.full_name }}</td>
+                <td class="text-secondary">{{ r.work_unit_name || '—' }}</td>
+                <td class="text-secondary">{{ r.position_name || '—' }}</td>
+                <td class="text-secondary">{{ r.branch_code || '—' }}</td>
+                <td class="text-right tabular-nums">{{ r.present_count }}</td>
+                <td class="text-right tabular-nums">{{ r.leave_count }}</td>
+                <td class="text-right tabular-nums">{{ r.permit_count }}</td>
+                <td class="text-right tabular-nums">{{ r.sick_count }}</td>
+                <td class="text-right tabular-nums">{{ r.absent_count }}</td>
+                <td class="text-right tabular-nums">{{ r.ineffective_count }}</td>
+                <td class="text-right tabular-nums">{{ Number(r.total_overtime_hours).toFixed(2) }}</td>
+                <td class="text-right font-semibold tabular-nums">{{ r.total_days }}</td>
               </tr>
             </template>
           </tbody>

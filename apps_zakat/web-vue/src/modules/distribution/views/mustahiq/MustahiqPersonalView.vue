@@ -155,32 +155,32 @@ onMounted(loadData)
       </div>
 
       <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead class="text-xs font-semibold text-secondary dark:text-muted bg-surface-muted dark:bg-surface-muted/50 border-b border-border">
+        <table class="data-table">
+          <thead>
             <tr>
-              <th class="px-4 py-2 text-left font-medium w-28">No. Mustahiq</th>
-              <th class="px-4 py-2 text-left font-medium">Nama</th>
-              <th class="px-4 py-2 text-left font-medium max-w-xs">Alamat</th>
-              <th class="px-4 py-2 text-left font-medium w-36">Telepon</th>
-              <th class="px-4 py-2 text-center font-medium w-24">Status</th>
-              <th class="px-4 py-2 text-right font-medium w-36">Aksi</th>
+              <th class="w-28">No. Mustahiq</th>
+              <th>Nama</th>
+              <th class="max-w-xs">Alamat</th>
+              <th class="w-36">Telepon</th>
+              <th class="text-center w-24">Status</th>
+              <th class="text-right w-36 col-actions">Aksi</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-border">
-            <tr v-if="loading"><td colspan="6" class="px-4 py-8 text-center text-muted-foreground text-xs">Memuat...</td></tr>
-            <tr v-else-if="rows.length === 0"><td colspan="6" class="px-4 py-8 text-center text-muted-foreground text-xs italic">Belum ada data mustahiq individu.</td></tr>
-            <tr v-for="row in rows" :key="row.mustahiq_id" class="hover:bg-background/60">
-              <td class="px-4 py-1.5 font-mono text-xs text-muted-foreground">{{ row.no_mustahiq || '—' }}</td>
-              <td class="px-4 py-1.5 font-medium">{{ row.name || '—' }}</td>
-              <td class="px-4 py-1.5 text-xs text-muted-foreground max-w-xs truncate">{{ row.address || '—' }}</td>
-              <td class="px-4 py-1.5 text-xs">{{ row.phone_number || '—' }}</td>
-              <td class="px-4 py-1.5 text-center">
+          <tbody>
+            <tr v-if="loading"><td colspan="6" class="py-8 text-center text-muted-foreground">Memuat...</td></tr>
+            <tr v-else-if="rows.length === 0"><td colspan="6" class="py-8 text-center text-muted-foreground italic">Belum ada data mustahiq individu.</td></tr>
+            <tr v-for="row in rows" :key="row.mustahiq_id">
+              <td class="font-mono text-muted-foreground">{{ row.no_mustahiq || '—' }}</td>
+              <td class="font-medium">{{ row.name || '—' }}</td>
+              <td class="text-muted-foreground max-w-xs truncate">{{ row.address || '—' }}</td>
+              <td>{{ row.phone_number || '—' }}</td>
+              <td class="text-center">
                 <span class="inline-flex items-center px-1.5 py-px rounded text-2xs font-semibold"
                   :class="row.status === 'A' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300' : 'bg-surface-muted text-muted'">
                   {{ row.status === 'A' ? 'Aktif' : 'NonAktif' }}
                 </span>
               </td>
-              <td class="px-4 py-1.5">
+              <td>
                 <div class="flex items-center justify-end gap-0.5">
                   <button class="p-1.5 rounded hover:bg-muted text-muted-foreground hover:text-foreground text-2xs"
                     @click="router.push({ name: 'distribution-mustahiq-personal-detail', params: { id: row.mustahiq_id } })">Detail</button>

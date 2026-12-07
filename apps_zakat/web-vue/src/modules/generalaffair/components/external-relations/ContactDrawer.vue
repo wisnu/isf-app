@@ -338,33 +338,33 @@ async function confirmDelete() {
 
           <!-- Table -->
           <div class="overflow-x-auto">
-            <table class="w-full text-sm">
-              <thead class="text-2xs text-muted uppercase tracking-widest bg-surface-muted border-b border-border">
+            <table class="data-table">
+              <thead>
                 <tr>
-                  <th class="px-4 py-2 text-left font-medium">Nama</th>
-                  <th class="px-4 py-2 text-left font-medium">Alamat</th>
-                  <th class="px-4 py-2 text-left font-medium">Kota</th>
-                  <th class="px-4 py-2 text-left font-medium">No. HP/Telp</th>
-                  <th v-if="showEdit || showDelete" class="px-4 py-2 text-right font-medium w-24">Aksi</th>
+                  <th>Nama</th>
+                  <th>Alamat</th>
+                  <th>Kota</th>
+                  <th>No. HP/Telp</th>
+                  <th v-if="showEdit || showDelete" class="text-right w-24">Aksi</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-border">
+              <tbody>
                 <tr v-if="loading">
-                  <td :colspan="showEdit || showDelete ? 5 : 4" class="px-4 py-8 text-center text-muted text-xs">
+                  <td :colspan="showEdit || showDelete ? 5 : 4" class="py-8 text-center text-muted">
                     Memuat...
                   </td>
                 </tr>
                 <tr v-else-if="!rows.length">
-                  <td :colspan="showEdit || showDelete ? 5 : 4" class="px-4 py-8 text-center text-muted text-xs italic">
+                  <td :colspan="showEdit || showDelete ? 5 : 4" class="py-8 text-center text-muted italic">
                     Belum ada {{ contactLabel.toLowerCase() }}.
                   </td>
                 </tr>
-                <tr v-for="row in rows" :key="contactIdOf(row)" class="hover:bg-surface-muted/60 transition-colors">
-                  <td class="px-4 py-1 text-xs font-medium text-foreground">{{ row.name }}</td>
-                  <td class="px-4 py-1 text-xs text-secondary">{{ formatAddress(row) }}</td>
-                  <td class="px-4 py-1 text-xs text-secondary">{{ row.address_city || '—' }}</td>
-                  <td class="px-4 py-1 text-xs text-secondary tabular-nums">{{ row.phone_number || '—' }}</td>
-                  <td v-if="showEdit || showDelete" class="px-4 py-1 text-right">
+                <tr v-for="row in rows" :key="contactIdOf(row)">
+                  <td class="font-medium text-foreground">{{ row.name }}</td>
+                  <td class="text-secondary">{{ formatAddress(row) }}</td>
+                  <td class="text-secondary">{{ row.address_city || '—' }}</td>
+                  <td class="text-secondary tabular-nums">{{ row.phone_number || '—' }}</td>
+                  <td v-if="showEdit || showDelete" class="text-right">
                     <div class="flex items-center justify-end gap-1">
                       <button
                         v-if="showEdit"

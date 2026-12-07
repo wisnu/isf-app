@@ -246,34 +246,34 @@ onMounted(loadYears)
         <!-- Preview table -->
         <div class="rounded-xl border border-border bg-surface overflow-hidden">
           <div class="overflow-x-auto">
-            <table class="w-full text-sm">
-              <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border bg-surface-muted">
+            <table class="data-table">
+              <thead>
                 <tr>
-                  <th class="px-4 py-2 text-left font-medium w-12">No</th>
-                  <th class="px-4 py-2 text-left font-medium">Tgl Proses</th>
-                  <th class="px-4 py-2 text-left font-medium">No. Register</th>
-                  <th class="px-4 py-2 text-left font-medium">Nama Asset</th>
-                  <th class="px-4 py-2 text-left font-medium">Model</th>
-                  <th class="px-4 py-2 text-left font-medium">Jenis Asset</th>
-                  <th class="px-4 py-2 text-center font-medium">Ke-</th>
-                  <th class="px-4 py-2 text-right font-medium">Nilai Penyusutan</th>
+                  <th class="w-12">No</th>
+                  <th>Tgl Proses</th>
+                  <th>No. Register</th>
+                  <th>Nama Asset</th>
+                  <th>Model</th>
+                  <th>Jenis Asset</th>
+                  <th class="text-center">Ke-</th>
+                  <th class="text-right">Nilai Penyusutan</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-border">
+              <tbody>
                 <tr v-if="!previewRows.length">
-                  <td colspan="8" class="px-4 py-8 text-center text-muted text-xs italic">
+                  <td colspan="8" class="py-8 text-center text-muted italic">
                     Tidak ada aset jatuh tempo depresiasi pada periode ini.
                   </td>
                 </tr>
-                <tr v-for="r in previewRows" :key="`${r.asset_id}-${r.depreciation_sequence}`" class="hover:bg-surface-muted/60 transition-colors">
-                  <td class="px-4 py-1 text-xs tabular-nums text-muted">{{ r.data_no }}</td>
-                  <td class="px-4 py-1 text-xs whitespace-nowrap">{{ dmy(r.process_date) }}</td>
-                  <td class="px-4 py-1 text-xs font-mono text-secondary">{{ r.register_number }}</td>
-                  <td class="px-4 py-1 text-xs font-medium text-foreground">{{ r.asset_name }}</td>
-                  <td class="px-4 py-1 text-xs text-secondary">{{ r.model || '—' }}</td>
-                  <td class="px-4 py-1 text-xs text-secondary">{{ r.asset_type_name }}</td>
-                  <td class="px-4 py-1 text-xs text-center tabular-nums">{{ r.depreciation_sequence }}</td>
-                  <td class="px-4 py-1 text-xs text-right font-semibold tabular-nums">{{ rp(r.amount) }}</td>
+                <tr v-for="r in previewRows" :key="`${r.asset_id}-${r.depreciation_sequence}`">
+                  <td class="tabular-nums text-muted">{{ r.data_no }}</td>
+                  <td class="whitespace-nowrap">{{ dmy(r.process_date) }}</td>
+                  <td class="font-mono text-secondary">{{ r.register_number }}</td>
+                  <td class="font-medium text-foreground">{{ r.asset_name }}</td>
+                  <td class="text-secondary">{{ r.model || '—' }}</td>
+                  <td class="text-secondary">{{ r.asset_type_name }}</td>
+                  <td class="text-center tabular-nums">{{ r.depreciation_sequence }}</td>
+                  <td class="text-right font-semibold tabular-nums">{{ rp(r.amount) }}</td>
                 </tr>
               </tbody>
             </table>
@@ -305,31 +305,31 @@ onMounted(loadYears)
       </div>
 
       <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border bg-surface-muted">
+        <table class="data-table">
+          <thead>
             <tr>
-              <th class="px-4 py-2 text-left font-medium">ID Proses</th>
-              <th class="px-4 py-2 text-left font-medium">Waktu Proses</th>
-              <th class="px-4 py-2 text-left font-medium">User</th>
-              <th class="px-4 py-2 text-right font-medium">Jml Transaksi</th>
-              <th class="px-4 py-2 text-right font-medium">Total Penyusutan</th>
+              <th>ID Proses</th>
+              <th>Waktu Proses</th>
+              <th>User</th>
+              <th class="text-right">Jml Transaksi</th>
+              <th class="text-right">Total Penyusutan</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-border">
+          <tbody>
             <tr v-if="logsLoading">
-              <td colspan="5" class="px-4 py-8 text-center text-muted text-xs">Memuat...</td>
+              <td colspan="5" class="py-8 text-center text-muted">Memuat...</td>
             </tr>
             <tr v-else-if="!logs.length">
-              <td colspan="5" class="px-4 py-8 text-center text-muted text-xs italic">
+              <td colspan="5" class="py-8 text-center text-muted italic">
                 Belum ada riwayat proses depresiasi.
               </td>
             </tr>
-            <tr v-for="l in logs" :key="l.process_id" class="hover:bg-surface-muted/60 transition-colors">
-              <td class="px-4 py-1 text-xs font-mono text-secondary">#{{ l.process_id }}</td>
-              <td class="px-4 py-1 text-xs whitespace-nowrap">{{ dmyt(l.process_time || l.process_date) }}</td>
-              <td class="px-4 py-1 text-xs text-foreground">{{ l.user_id }}</td>
-              <td class="px-4 py-1 text-xs text-right tabular-nums">{{ l.total_transactions }}</td>
-              <td class="px-4 py-1 text-xs text-right font-semibold tabular-nums">{{ rp(l.total_amount) }}</td>
+            <tr v-for="l in logs" :key="l.process_id">
+              <td class="font-mono text-secondary">#{{ l.process_id }}</td>
+              <td class="whitespace-nowrap">{{ dmyt(l.process_time || l.process_date) }}</td>
+              <td class="text-foreground">{{ l.user_id }}</td>
+              <td class="text-right tabular-nums">{{ l.total_transactions }}</td>
+              <td class="text-right font-semibold tabular-nums">{{ rp(l.total_amount) }}</td>
             </tr>
           </tbody>
         </table>

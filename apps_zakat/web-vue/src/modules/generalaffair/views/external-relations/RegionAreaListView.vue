@@ -264,28 +264,28 @@ onMounted(() => {
 
       <!-- Table -->
       <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead class="text-2xs text-muted uppercase tracking-widest bg-surface-muted border-b border-border">
+        <table class="data-table">
+          <thead>
             <tr>
-              <th class="px-4 py-2 text-left font-medium w-36">Kode Wilayah</th>
-              <th class="px-4 py-2 text-left font-medium">Nama Wilayah</th>
-              <th class="px-4 py-2 text-center font-medium w-32">Perwakilan</th>
-              <th class="px-4 py-2 text-right font-medium w-32">Aksi</th>
+              <th class="w-36">Kode Wilayah</th>
+              <th>Nama Wilayah</th>
+              <th class="text-center w-32">Perwakilan</th>
+              <th class="text-right w-32 col-actions">Aksi</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-border">
+          <tbody>
             <tr v-if="loading">
-              <td colspan="4" class="px-4 py-8 text-center text-muted text-xs">Memuat...</td>
+              <td colspan="4" class="py-8 text-center text-muted">Memuat...</td>
             </tr>
             <tr v-else-if="!rows.length">
-              <td colspan="4" class="px-4 py-8 text-center text-muted text-xs italic">
+              <td colspan="4" class="py-8 text-center text-muted italic">
                 Tidak ada data yang ditemukan.
               </td>
             </tr>
-            <tr v-for="row in rows" :key="row.region_area_id" class="hover:bg-surface-muted/60 transition-colors">
-              <td class="px-4 py-1 text-xs font-mono text-secondary">{{ row.region_area_code }}</td>
-              <td class="px-4 py-1 text-xs font-medium text-foreground">{{ row.region_area_name }}</td>
-              <td class="px-4 py-1 text-center">
+            <tr v-for="row in rows" :key="row.region_area_id">
+              <td class="font-mono text-secondary">{{ row.region_area_code }}</td>
+              <td class="font-medium text-foreground">{{ row.region_area_name }}</td>
+              <td class="text-center">
                 <button
                   type="button"
                   class="inline-flex items-center gap-1 rounded px-2 py-0.5 text-2xs font-semibold bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-500/25 transition-colors tabular-nums"
@@ -295,7 +295,7 @@ onMounted(() => {
                   {{ row.representative_count }}
                 </button>
               </td>
-              <td class="px-4 py-1 text-right">
+              <td class="text-right">
                 <div class="flex items-center justify-end gap-1">
                   <button
                     type="button"

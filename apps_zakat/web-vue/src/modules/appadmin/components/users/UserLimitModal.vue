@@ -55,19 +55,19 @@ async function saveLimit() {
         Nilai <strong>0</strong> = semua transaksi selalu butuh persetujuan supervisor.
       </p>
 
-      <table class="w-full text-sm border border-border rounded">
-        <thead class="text-2xs text-muted uppercase tracking-widest bg-surface-50 border-b border-border">
+      <table class="data-table border border-border rounded">
+        <thead>
           <tr>
-            <th class="px-3 py-2 text-left">Jenis Limit</th>
-            <th class="px-3 py-2 text-right">Nilai Limit (Rp)</th>
+            <th>Jenis Limit</th>
+            <th class="text-right">Nilai Limit (Rp)</th>
           </tr>
         </thead>
         <tbody>
-          <tr v-for="(lim, i) in limitRows" :key="lim.jenis_limit" class="border-t border-border">
-            <td class="px-3 py-2 text-xs">
+          <tr v-for="(lim, i) in limitRows" :key="lim.jenis_limit">
+            <td>
               {{ JENIS_LIMIT_LABEL[lim.jenis_limit] ?? lim.jenis_limit }}
             </td>
-            <td class="px-3 py-2">
+            <td>
               <Input size="sm" class="w-full text-right"
                 v-model.number="limitRows[i].nilai_limit"
                 type="number"

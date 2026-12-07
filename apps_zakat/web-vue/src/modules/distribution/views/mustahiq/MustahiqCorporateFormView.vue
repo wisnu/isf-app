@@ -271,35 +271,35 @@ onMounted(async () => {
             </button>
           </div>
           <div class="overflow-x-auto">
-            <table class="w-full text-xs">
-              <thead class="bg-muted/30 border-b border-border">
+            <table class="data-table">
+              <thead>
                 <tr>
-                  <th class="px-4 py-2 text-left font-medium">No. Rekening</th>
-                  <th class="px-4 py-2 text-left font-medium">Nama Rekening</th>
-                  <th class="px-4 py-2 text-left font-medium">Bank</th>
-                  <th class="px-4 py-2 text-center font-medium w-20">Default</th>
-                  <th class="px-4 py-2 w-10"></th>
+                  <th>No. Rekening</th>
+                  <th>Nama Rekening</th>
+                  <th>Bank</th>
+                  <th class="text-center w-20">Default</th>
+                  <th class="w-10"></th>
                 </tr>
               </thead>
               <tbody>
                 <tr v-if="form.bank_accounts.length === 0">
-                  <td colspan="5" class="px-4 py-4 text-center text-muted-foreground italic">Belum ada rekening. Klik "Tambah Rekening" untuk menambah.</td>
+                  <td colspan="5" class="py-4 text-center text-muted-foreground italic">Belum ada rekening. Klik "Tambah Rekening" untuk menambah.</td>
                 </tr>
-                <tr v-for="(ba, i) in form.bank_accounts" :key="i" class="border-t border-border">
-                  <td class="px-3 py-2">
+                <tr v-for="(ba, i) in form.bank_accounts" :key="i">
+                  <td>
                     <Input v-model="ba.account_no" size="sm" class="h-8 px-2 text-xs" />
                   </td>
-                  <td class="px-3 py-2">
+                  <td>
                     <Input v-model="ba.account_name" size="sm" class="h-8 px-2 text-xs" />
                   </td>
-                  <td class="px-3 py-2">
+                  <td>
                     <SearchSelect :model-value="ba.bank_code" :options="bankOptions" all-label="— Pilih bank —"
                       @update:model-value="ba.bank_code = $event" />
                   </td>
-                  <td class="px-3 py-2 text-center">
+                  <td class="text-center">
                     <input type="checkbox" :checked="ba.is_default === 'T'" @change="setDefaultBank(i)" class="accent-primary" />
                   </td>
-                  <td class="px-3 py-2">
+                  <td>
                     <button aria-label="Hapus baris" type="button" @click="removeBankRow(i)" class="text-muted-foreground hover:text-red-600 dark:hover:text-red-400 transition-colors">
                       <X aria-hidden="true" class="w-3.5 h-3.5" />
                     </button>

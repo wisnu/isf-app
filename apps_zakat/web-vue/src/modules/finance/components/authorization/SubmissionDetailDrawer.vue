@@ -363,49 +363,49 @@ const hasDesc   = computed(() => items.value.some(i => i.description))
                 <span class="text-sm font-bold text-foreground">{{ fmtRp(totalAmount) }}</span>
               </div>
               <div class="overflow-x-auto rounded-lg border border-border">
-                <table class="w-full text-xs">
-                  <thead class="bg-surface-muted text-subtle font-semibold">
+                <table class="data-table">
+                  <thead>
                     <tr>
-                      <th class="px-3 py-2 text-left w-7">#</th>
-                      <th class="px-3 py-2 text-left">Produk / Rekening</th>
-                      <th v-if="submission.entity_type === 'penghimpunan'" class="px-3 py-2 text-left">Jenis Dana</th>
-                      <th v-if="hasAshnaf" class="px-3 py-2 text-left">Ashnaf</th>
-                      <th v-if="hasAmil" class="px-3 py-2 text-right">% Amil</th>
-                      <th class="px-3 py-2 text-right">Jumlah</th>
-                      <th v-if="hasDesc" class="px-3 py-2 text-left">Ket.</th>
+                      <th class="w-7">#</th>
+                      <th>Produk / Rekening</th>
+                      <th v-if="submission.entity_type === 'penghimpunan'">Jenis Dana</th>
+                      <th v-if="hasAshnaf">Ashnaf</th>
+                      <th v-if="hasAmil" class="text-right">% Amil</th>
+                      <th class="text-right">Jumlah</th>
+                      <th v-if="hasDesc">Ket.</th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr v-for="(item, i) in items" :key="i"
-                        class="border-t border-border hover:bg-surface-muted/60">
-                      <td class="px-3 py-2 text-subtle">{{ i + 1 }}</td>
-                      <td class="px-3 py-2">
+                       >
+                      <td class="text-subtle">{{ i + 1 }}</td>
+                      <td>
                         <p class="font-medium text-foreground">
                           {{ item.product_name || `Produk #${item.product_id}` }}
                         </p>
                         <p v-if="item.account_no" class="text-subtle">{{ item.account_no }}</p>
                       </td>
-                      <td v-if="submission.entity_type === 'penghimpunan'" class="px-3 py-2 text-muted">
+                      <td v-if="submission.entity_type === 'penghimpunan'" class="text-muted">
                         {{ item.fund_entity != null ? (FUND_ENTITY[Number(item.fund_entity)] ?? item.fund_entity) : '—' }}
                       </td>
-                      <td v-if="hasAshnaf" class="px-3 py-2 text-muted">
+                      <td v-if="hasAshnaf" class="text-muted">
                         {{ item.ashnaf ? (ASHNAF[item.ashnaf] ?? item.ashnaf) : '—' }}
                       </td>
-                      <td v-if="hasAmil" class="px-3 py-2 text-right text-muted">
+                      <td v-if="hasAmil" class="text-right text-muted">
                         {{ item.percentage_of_amil ? item.percentage_of_amil + '%' : '—' }}
                       </td>
-                      <td class="px-3 py-2 text-right font-semibold text-foreground whitespace-nowrap">
+                      <td class="text-right font-semibold text-foreground whitespace-nowrap">
                         {{ fmtRp(item.amount) }}
                       </td>
-                      <td v-if="hasDesc" class="px-3 py-2 text-muted max-w-[140px] truncate">
+                      <td v-if="hasDesc" class="text-muted max-w-[140px] truncate">
                         {{ item.description || '—' }}
                       </td>
                     </tr>
                     <!-- Total row -->
-                    <tr class="border-t-2 border-border bg-surface-muted">
+                    <tr class="border-t-2 bg-surface-muted">
                       <td :colspan="2 + (submission.entity_type === 'penghimpunan' ? 1 : 0) + (hasAshnaf ? 1 : 0) + (hasAmil ? 1 : 0)"
-                          class="px-3 py-2.5 text-right text-xs font-semibold text-muted">Total</td>
-                      <td class="px-3 py-2.5 text-right text-sm font-bold text-foreground whitespace-nowrap">
+                          class="text-right font-semibold text-muted">Total</td>
+                      <td class="text-right font-bold text-foreground whitespace-nowrap">
                         {{ fmtRp(totalAmount) }}
                       </td>
                       <td v-if="hasDesc" />

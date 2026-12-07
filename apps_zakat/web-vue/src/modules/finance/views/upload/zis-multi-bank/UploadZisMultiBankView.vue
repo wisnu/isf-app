@@ -404,47 +404,46 @@ async function submitBatch() {
           </div>
 
           <div class="overflow-x-auto">
-            <table class="w-full text-sm whitespace-nowrap">
-              <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border">
+            <table class="data-table whitespace-nowrap">
+              <thead>
                 <tr>
-                  <th class="px-3 py-2 text-left font-medium">No</th>
-                  <th class="px-3 py-2 text-left font-medium">Status</th>
-                  <th class="px-3 py-2 text-left font-medium">No. Rekening</th>
-                  <th class="px-3 py-2 text-left font-medium">Tgl Transaksi</th>
-                  <th class="px-3 py-2 text-left font-medium">Keterangan</th>
-                  <th class="px-3 py-2 text-right font-medium">Nominal</th>
-                  <th class="px-3 py-2 text-left font-medium">Donatur (Ekstrak)</th>
-                  <th class="px-3 py-2 text-left font-medium">Status Donatur</th>
-                  <th class="px-3 py-2 text-right font-medium">Z. Profesi</th>
-                  <th class="px-3 py-2 text-right font-medium">Z. Maal</th>
-                  <th class="px-3 py-2 text-right font-medium">Z. Fitrah</th>
-                  <th class="px-3 py-2 text-right font-medium">Z. Perusahaan</th>
-                  <th class="px-3 py-2 text-right font-medium">Infaq</th>
-                  <th class="px-3 py-2 text-right font-medium">Infaq Terikat</th>
-                  <th class="px-3 py-2 text-right font-medium">DPU</th>
-                  <th class="px-3 py-2 text-right font-medium">Anak Yatim</th>
-                  <th class="px-3 py-2 text-right font-medium">Anak Asuh</th>
-                  <th class="px-3 py-2 text-right font-medium">T. Wakaf</th>
-                  <th class="px-3 py-2 text-right font-medium">T. Qurban</th>
-                  <th class="px-3 py-2 text-right font-medium">Qurban</th>
-                  <th class="px-3 py-2 text-right font-medium">Non Halal</th>
-                  <th class="px-3 py-2 text-right font-medium">Fidyah</th>
-                  <th class="px-3 py-2 text-left font-medium">Keterangan Validasi</th>
+                  <th>No</th>
+                  <th>Status</th>
+                  <th>No. Rekening</th>
+                  <th>Tgl Transaksi</th>
+                  <th>Keterangan</th>
+                  <th class="text-right">Nominal</th>
+                  <th>Donatur (Ekstrak)</th>
+                  <th>Status Donatur</th>
+                  <th class="text-right">Z. Profesi</th>
+                  <th class="text-right">Z. Maal</th>
+                  <th class="text-right">Z. Fitrah</th>
+                  <th class="text-right">Z. Perusahaan</th>
+                  <th class="text-right">Infaq</th>
+                  <th class="text-right">Infaq Terikat</th>
+                  <th class="text-right">DPU</th>
+                  <th class="text-right">Anak Yatim</th>
+                  <th class="text-right">Anak Asuh</th>
+                  <th class="text-right">T. Wakaf</th>
+                  <th class="text-right">T. Qurban</th>
+                  <th class="text-right">Qurban</th>
+                  <th class="text-right">Non Halal</th>
+                  <th class="text-right">Fidyah</th>
+                  <th>Keterangan Validasi</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-border">
+              <tbody>
                 <tr v-if="!pagedRows.length">
-                  <td colspan="23" class="px-4 py-8 text-center text-muted-foreground text-xs italic">
+                  <td colspan="23" class="py-8 text-center text-muted-foreground italic">
                     Tidak ada data transaksi (pastikan TotalKredit &gt; 0 mulai baris 2).
                   </td>
                 </tr>
                 <tr
                   v-for="r in pagedRows"
                   :key="r.row_no"
-                  class="hover:bg-muted/30 transition-colors"
                 >
-                  <td class="px-3 py-1 text-xs tabular-nums">{{ r.row_no }}</td>
-                  <td class="px-3 py-1 text-xs">
+                  <td class="tabular-nums">{{ r.row_no }}</td>
+                  <td>
                     <span
                       class="inline-flex items-center px-1.5 py-px rounded text-2xs font-semibold"
                       :class="r.is_valid
@@ -454,12 +453,12 @@ async function submitBatch() {
                       {{ r.is_valid ? 'Valid' : 'Invalid' }}
                     </span>
                   </td>
-                  <td class="px-3 py-1 text-xs font-mono">{{ r.bank_account_no || '—' }}</td>
-                  <td class="px-3 py-1 text-xs tabular-nums">{{ r.transaction_date ? dmy(r.transaction_date) : '—' }}</td>
-                  <td class="px-3 py-1 text-xs max-w-[220px] truncate" :title="r.description">{{ r.description }}</td>
-                  <td class="px-3 py-1 text-xs text-right tabular-nums font-medium">{{ fmt(r.amount) }}</td>
-                  <td class="px-3 py-1 text-xs">{{ r.donor_name_from_desc || '—' }}</td>
-                  <td class="px-3 py-1 text-xs">
+                  <td class="font-mono">{{ r.bank_account_no || '—' }}</td>
+                  <td class="tabular-nums">{{ r.transaction_date ? dmy(r.transaction_date) : '—' }}</td>
+                  <td class="max-w-[220px] truncate" :title="r.description">{{ r.description }}</td>
+                  <td class="text-right tabular-nums font-medium">{{ fmt(r.amount) }}</td>
+                  <td>{{ r.donor_name_from_desc || '—' }}</td>
+                  <td>
                     <span
                       class="inline-flex items-center px-1.5 py-px rounded text-2xs font-semibold"
                       :class="r.is_donor_registered === 'T'
@@ -477,21 +476,21 @@ async function submitBatch() {
                       }}
                     </span>
                   </td>
-                  <td class="px-3 py-1 text-xs text-right tabular-nums">{{ fmt(r.zakat_profesi) }}</td>
-                  <td class="px-3 py-1 text-xs text-right tabular-nums">{{ fmt(r.zakat_maal) }}</td>
-                  <td class="px-3 py-1 text-xs text-right tabular-nums">{{ fmt(r.zakat_fitrah) }}</td>
-                  <td class="px-3 py-1 text-xs text-right tabular-nums">{{ fmt(r.zakat_perusahaan) }}</td>
-                  <td class="px-3 py-1 text-xs text-right tabular-nums">{{ fmt(r.infaq) }}</td>
-                  <td class="px-3 py-1 text-xs text-right tabular-nums">{{ fmt(r.infaq_terikat) }}</td>
-                  <td class="px-3 py-1 text-xs text-right tabular-nums">{{ fmt(r.dpu) }}</td>
-                  <td class="px-3 py-1 text-xs text-right tabular-nums">{{ fmt(r.anak_yatim) }}</td>
-                  <td class="px-3 py-1 text-xs text-right tabular-nums">{{ fmt(r.anak_asuh) }}</td>
-                  <td class="px-3 py-1 text-xs text-right tabular-nums">{{ fmt(r.titipan_wakaf) }}</td>
-                  <td class="px-3 py-1 text-xs text-right tabular-nums">{{ fmt(r.titipan_qurban) }}</td>
-                  <td class="px-3 py-1 text-xs text-right tabular-nums">{{ fmt(r.qurban) }}</td>
-                  <td class="px-3 py-1 text-xs text-right tabular-nums">{{ fmt(r.non_halal) }}</td>
-                  <td class="px-3 py-1 text-xs text-right tabular-nums">{{ fmt(r.fidyah) }}</td>
-                  <td class="px-3 py-1 text-xs text-red-600 dark:text-red-400">{{ r.is_valid ? 'Valid' : r.process_message }}</td>
+                  <td class="text-right tabular-nums">{{ fmt(r.zakat_profesi) }}</td>
+                  <td class="text-right tabular-nums">{{ fmt(r.zakat_maal) }}</td>
+                  <td class="text-right tabular-nums">{{ fmt(r.zakat_fitrah) }}</td>
+                  <td class="text-right tabular-nums">{{ fmt(r.zakat_perusahaan) }}</td>
+                  <td class="text-right tabular-nums">{{ fmt(r.infaq) }}</td>
+                  <td class="text-right tabular-nums">{{ fmt(r.infaq_terikat) }}</td>
+                  <td class="text-right tabular-nums">{{ fmt(r.dpu) }}</td>
+                  <td class="text-right tabular-nums">{{ fmt(r.anak_yatim) }}</td>
+                  <td class="text-right tabular-nums">{{ fmt(r.anak_asuh) }}</td>
+                  <td class="text-right tabular-nums">{{ fmt(r.titipan_wakaf) }}</td>
+                  <td class="text-right tabular-nums">{{ fmt(r.titipan_qurban) }}</td>
+                  <td class="text-right tabular-nums">{{ fmt(r.qurban) }}</td>
+                  <td class="text-right tabular-nums">{{ fmt(r.non_halal) }}</td>
+                  <td class="text-right tabular-nums">{{ fmt(r.fidyah) }}</td>
+                  <td class="text-red-600 dark:text-red-400">{{ r.is_valid ? 'Valid' : r.process_message }}</td>
                 </tr>
               </tbody>
             </table>
@@ -501,22 +500,22 @@ async function submitBatch() {
         <!-- Tab 2: Data Invalid -->
         <template v-else>
           <div class="overflow-x-auto">
-            <table class="w-full text-sm">
-              <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border">
+            <table class="data-table">
+              <thead>
                 <tr>
-                  <th class="px-4 py-2 text-left font-medium w-20">No</th>
-                  <th class="px-4 py-2 text-left font-medium">Keterangan Validasi</th>
+                  <th class="w-20">No</th>
+                  <th>Keterangan Validasi</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-border">
+              <tbody>
                 <tr v-if="!invalidRows.length">
-                  <td colspan="2" class="px-4 py-8 text-center text-muted-foreground text-xs italic">
+                  <td colspan="2" class="py-8 text-center text-muted-foreground italic">
                     Semua baris data valid. Silakan isi Keterangan Batch dan klik Proses Transaksi.
                   </td>
                 </tr>
-                <tr v-for="inv in invalidRows" :key="inv.row_no" class="hover:bg-muted/30 transition-colors">
-                  <td class="px-4 py-1 text-xs tabular-nums font-semibold">{{ inv.row_no }}</td>
-                  <td class="px-4 py-1 text-xs text-red-600 dark:text-red-400">{{ inv.invalid_message }}</td>
+                <tr v-for="inv in invalidRows" :key="inv.row_no">
+                  <td class="tabular-nums font-semibold">{{ inv.row_no }}</td>
+                  <td class="text-red-600 dark:text-red-400">{{ inv.invalid_message }}</td>
                 </tr>
               </tbody>
             </table>

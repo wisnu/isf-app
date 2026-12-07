@@ -126,37 +126,37 @@ onMounted(loadList)
       </div>
 
       <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border bg-surface-muted">
+        <table class="data-table">
+          <thead>
             <tr>
-              <th class="px-4 py-2 text-left font-medium">No.</th>
-              <th class="px-4 py-2 text-left font-medium">NIP</th>
-              <th class="px-4 py-2 text-left font-medium">Nama</th>
-              <th class="px-4 py-2 text-left font-medium">Jenis</th>
-              <th class="px-4 py-2 text-left font-medium">Tgl Pengajuan</th>
-              <th class="px-4 py-2 text-left font-medium">Periode</th>
-              <th class="px-4 py-2 text-right font-medium">Hari</th>
-              <th class="px-4 py-2 text-left font-medium">Status</th>
-              <th class="px-4 py-2 text-right font-medium w-16">Aksi</th>
+              <th>No.</th>
+              <th>NIP</th>
+              <th>Nama</th>
+              <th>Jenis</th>
+              <th>Tgl Pengajuan</th>
+              <th>Periode</th>
+              <th class="text-right">Hari</th>
+              <th>Status</th>
+              <th class="text-right w-16 col-actions">Aksi</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-border">
+          <tbody>
             <tr v-if="loading">
-              <td colspan="9" class="px-4 py-8 text-center text-muted text-xs">Memuat...</td>
+              <td colspan="9" class="py-8 text-center text-muted">Memuat...</td>
             </tr>
             <tr v-else-if="!rows.length">
-              <td colspan="9" class="px-4 py-8 text-center text-muted text-xs italic">Tidak ada riwayat cuti.</td>
+              <td colspan="9" class="py-8 text-center text-muted italic">Tidak ada riwayat cuti.</td>
             </tr>
             <template v-else>
-              <tr v-for="r in rows" :key="r.offwork_id" class="hover:bg-surface-muted transition-colors">
-                <td class="px-4 py-1 text-xs tabular-nums">#{{ r.offwork_id }}</td>
-                <td class="px-4 py-1 text-xs font-mono text-secondary">{{ r.employee_id }}</td>
-                <td class="px-4 py-1 text-xs font-medium text-foreground">{{ r.full_name }}</td>
-                <td class="px-4 py-1 text-xs">{{ LEAVE_TYPE_LABEL[r.leave_type] }}</td>
-                <td class="px-4 py-1 text-xs whitespace-nowrap">{{ dmy(r.application_date) }}</td>
-                <td class="px-4 py-1 text-xs whitespace-nowrap">{{ dmy(r.offwork_begin) }} – {{ dmy(r.offwork_end) }}</td>
-                <td class="px-4 py-1 text-xs text-right tabular-nums">{{ r.interval_day }}</td>
-                <td class="px-4 py-1 text-xs">
+              <tr v-for="r in rows" :key="r.offwork_id">
+                <td class="tabular-nums">#{{ r.offwork_id }}</td>
+                <td class="font-mono text-secondary">{{ r.employee_id }}</td>
+                <td class="font-medium text-foreground">{{ r.full_name }}</td>
+                <td>{{ LEAVE_TYPE_LABEL[r.leave_type] }}</td>
+                <td class="whitespace-nowrap">{{ dmy(r.application_date) }}</td>
+                <td class="whitespace-nowrap">{{ dmy(r.offwork_begin) }} – {{ dmy(r.offwork_end) }}</td>
+                <td class="text-right tabular-nums">{{ r.interval_day }}</td>
+                <td>
                   <span
                     class="inline-flex items-center px-1.5 py-px rounded text-2xs font-semibold"
                     :class="r.application_status === 'T'
@@ -166,7 +166,7 @@ onMounted(loadList)
                     {{ statusLabel(r) }}
                   </span>
                 </td>
-                <td class="px-4 py-1 text-right">
+                <td class="text-right">
                   <div class="flex items-center justify-end gap-1">
                     <button
                       v-if="canDetail"

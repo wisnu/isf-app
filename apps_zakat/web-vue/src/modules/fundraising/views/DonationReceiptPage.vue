@@ -103,27 +103,27 @@ onMounted(load)
         <div class="flex gap-2"><span class="w-36 text-muted">Keterangan</span><span>: {{ receipt.description || '—' }}</span></div>
       </div>
 
-      <table class="w-full border border-border text-xs mb-4">
-        <thead class="bg-muted/30">
+      <table class="data-table border border-border mb-4">
+        <thead>
           <tr>
-            <th class="px-2 py-1 text-left w-10">No</th>
-            <th class="px-2 py-1 text-left">Kode Akun</th>
-            <th class="px-2 py-1 text-left">Keterangan</th>
-            <th class="px-2 py-1 text-right">Jumlah</th>
+            <th class="w-10">No</th>
+            <th>Kode Akun</th>
+            <th>Keterangan</th>
+            <th class="text-right">Jumlah</th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-border">
+        <tbody>
           <tr v-for="l in receipt.lines" :key="l.line">
-            <td class="px-2 py-1">{{ l.line }}</td>
-            <td class="px-2 py-1 font-mono">{{ l.account_code }}</td>
-            <td class="px-2 py-1">{{ l.description || l.account_name || '—' }}</td>
-            <td class="px-2 py-1 text-right font-mono">{{ fmt(l.amount) }}</td>
+            <td>{{ l.line }}</td>
+            <td class="font-mono">{{ l.account_code }}</td>
+            <td class="cell-text">{{ l.description || l.account_name || '—' }}</td>
+            <td class="text-right font-mono">{{ fmt(l.amount) }}</td>
           </tr>
         </tbody>
         <tfoot>
-          <tr class="font-semibold border-t border-border">
-            <td colspan="3" class="px-2 py-1 text-right">Total</td>
-            <td class="px-2 py-1 text-right font-mono">{{ receipt.currency_symbol }} {{ fmt(receipt.total) }}</td>
+          <tr class="font-semibold">
+            <td colspan="3" class="text-right">Total</td>
+            <td class="text-right font-mono">{{ receipt.currency_symbol }} {{ fmt(receipt.total) }}</td>
           </tr>
         </tfoot>
       </table>

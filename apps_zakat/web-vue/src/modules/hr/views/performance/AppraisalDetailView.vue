@@ -140,19 +140,19 @@ onMounted(() => void load())
       </div>
 
       <div class="rounded-xl border border-border bg-surface overflow-hidden">
-        <table class="w-full text-sm">
-          <thead class="text-2xs text-muted uppercase tracking-widest bg-surface-muted border-b border-border">
+        <table class="data-table">
+          <thead>
             <tr>
-              <th class="px-4 py-2 text-left font-medium">Faktor Penilaian</th>
-              <th class="px-4 py-2 text-right font-medium w-20">Nilai</th>
-              <th class="px-4 py-2 text-right font-medium w-24">Bobot (%)</th>
-              <th class="px-4 py-2 text-right font-medium w-24">Subtotal</th>
-              <th class="px-4 py-2 text-left font-medium w-28">Skala</th>
+              <th>Faktor Penilaian</th>
+              <th class="text-right w-20">Nilai</th>
+              <th class="text-right w-24">Bobot (%)</th>
+              <th class="text-right w-24">Subtotal</th>
+              <th class="w-28">Skala</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-border">
+          <tbody>
             <tr v-if="!data.items.length">
-              <td colspan="5" class="px-4 py-8 text-center text-muted text-xs italic">Tidak ada rincian penilaian.</td>
+              <td colspan="5" class="py-8 text-center text-muted italic">Tidak ada rincian penilaian.</td>
             </tr>
             <AppraisalItemRows :nodes="data.items" :depth="0" />
           </tbody>

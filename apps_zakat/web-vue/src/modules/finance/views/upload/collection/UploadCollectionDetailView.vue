@@ -157,37 +157,36 @@ async function confirmApprove() {
       </div>
 
       <div class="overflow-x-auto rounded-lg border border-border">
-        <table class="w-full text-sm">
-          <thead class="text-xs font-semibold text-secondary dark:text-muted bg-surface-muted dark:bg-surface-muted/50 border-b border-border">
+        <table class="data-table">
+          <thead>
             <tr>
-              <th class="px-2 py-1.5 text-left font-semibold">No</th>
-              <th class="px-2 py-1.5 text-left font-semibold">Rekening</th>
-              <th class="px-2 py-1.5 text-left font-semibold">Tanggal</th>
-              <th class="min-w-[160px] px-2 py-1.5 text-left font-semibold">Keterangan</th>
-              <th class="px-2 py-1.5 text-left font-semibold">Ref</th>
-              <th class="px-2 py-1.5 text-right font-semibold">Total</th>
-              <th class="px-2 py-1.5 text-left font-semibold">Status</th>
-              <th class="px-2 py-1.5 text-left font-semibold">No Transaksi</th>
+              <th>No</th>
+              <th>Rekening</th>
+              <th>Tanggal</th>
+              <th class="min-w-[160px]">Keterangan</th>
+              <th>Ref</th>
+              <th class="text-right">Total</th>
+              <th>Status</th>
+              <th>No Transaksi</th>
             </tr>
           </thead>
           <tbody>
             <tr
               v-for="item in detail.items"
               :key="item.batch_item_id"
-              class="border-t border-border hover:bg-background"
             >
-              <td class="px-2 py-1">{{ item.row_no }}</td>
-              <td class="px-2 py-1">{{ item.no_rekening }}</td>
-              <td class="whitespace-nowrap px-2 py-1">{{ dmy(item.tanggal) }}</td>
+              <td>{{ item.row_no }}</td>
+              <td>{{ item.no_rekening }}</td>
+              <td class="whitespace-nowrap">{{ dmy(item.tanggal) }}</td>
               <td
-                class="max-w-[200px] truncate px-2 py-1"
+                class="max-w-[200px] truncate"
                 :title="item.keterangan"
               >
                 {{ item.keterangan }}
               </td>
-              <td class="px-2 py-1">{{ item.no_ref }}</td>
-              <td class="px-2 py-1 text-right">{{ fmt(item.total_kredit) }}</td>
-              <td class="px-2 py-1">
+              <td>{{ item.no_ref }}</td>
+              <td class="text-right">{{ fmt(item.total_kredit) }}</td>
+              <td>
                 <span
                   :class="[
                     'rounded px-1 py-0.5 text-2xs font-medium uppercase',
@@ -198,7 +197,7 @@ async function confirmApprove() {
                   >{{ item.status }}</span
                 >
               </td>
-              <td class="px-2 py-1 font-mono text-2xs">
+              <td class="font-mono">
                 {{ item.transaction_no ?? '—' }}
               </td>
             </tr>

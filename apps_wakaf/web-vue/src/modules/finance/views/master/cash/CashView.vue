@@ -126,34 +126,33 @@ const stats = computed(() => ({
     <Card>
       <CardContent class="p-0">
         <div class="overflow-x-auto">
-          <table class="w-full text-sm">
-            <thead class="text-xs text-muted uppercase tracking-wide">
-              <tr class="border-b border-border">
-                <th class="text-left px-4 py-2 font-medium w-24">Kode</th>
-                <th class="text-left px-4 py-2 font-medium">Nama Kas</th>
-                <th class="text-left px-4 py-2 font-medium max-md:hidden">Pemegang</th>
-                <th class="text-right px-4 py-2 font-medium">Saldo</th>
-                <th class="text-left px-4 py-2 font-medium max-md:hidden whitespace-nowrap">Update Terakhir</th>
-                <th class="text-center px-4 py-2 font-medium w-20">Status</th>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th class="w-24">Kode</th>
+                <th>Nama Kas</th>
+                <th class="max-md:hidden">Pemegang</th>
+                <th class="text-right">Saldo</th>
+                <th class="max-md:hidden">Update Terakhir</th>
+                <th class="text-center w-20">Status</th>
               </tr>
             </thead>
             <tbody>
               <tr
                 v-for="a in accounts"
                 :key="a.id"
-                class="border-b border-border last:border-0 hover:bg-background/60"
                 :class="{ 'opacity-60': !a.active }"
               >
-                <td class="px-4 py-2 font-mono text-xs tabular-nums whitespace-nowrap">{{ a.code }}</td>
-                <td class="px-4 py-2 font-medium">{{ a.name }}</td>
-                <td class="px-4 py-2 text-muted text-xs max-md:hidden">{{ a.holder }}</td>
-                <td class="px-4 py-2 text-right font-medium tabular-nums whitespace-nowrap">
+                <td class="font-mono tabular-nums whitespace-nowrap">{{ a.code }}</td>
+                <td class="font-medium">{{ a.name }}</td>
+                <td class="text-muted max-md:hidden">{{ a.holder }}</td>
+                <td class="text-right font-medium tabular-nums whitespace-nowrap">
                   {{ formatIdr(a.balance) }}
                 </td>
-                <td class="px-4 py-2 text-muted text-xs max-md:hidden whitespace-nowrap">
+                <td class="text-muted max-md:hidden whitespace-nowrap">
                   {{ formatDate(a.updatedAt) }}
                 </td>
-                <td class="px-4 py-2 text-center">
+                <td class="text-center">
                   <span
                     class="text-2xs uppercase tracking-wide px-2 py-0.5 rounded font-medium"
                     :class="

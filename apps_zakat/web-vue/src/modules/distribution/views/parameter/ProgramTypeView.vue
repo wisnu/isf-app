@@ -189,7 +189,6 @@ onMounted(() => { loadData() })
             v-model="searchInput"
             type="text"
             placeholder="Cari kode / nama..."
-           
           />
           <button aria-label="Hapus pencarian" v-if="searchInput" class="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground" @click="searchInput = ''">
             <X aria-hidden="true" class="w-3 h-3" />
@@ -214,28 +213,28 @@ onMounted(() => { loadData() })
 
       <!-- Table -->
       <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead class="text-xs font-semibold text-secondary dark:text-muted bg-surface-muted dark:bg-surface-muted/50 border-b border-border">
+        <table class="data-table">
+          <thead>
             <tr>
-              <th class="px-4 py-2 text-left font-medium w-32">Kode</th>
-              <th class="px-4 py-2 text-left font-medium">Nama Jenis Program</th>
-              <th class="px-4 py-2 text-left font-medium max-w-xs">Deskripsi</th>
-              <th class="px-4 py-2 text-left font-medium w-24">Status</th>
-              <th class="px-4 py-2 text-right font-medium w-24">Aksi</th>
+              <th class="w-32">Kode</th>
+              <th>Nama Jenis Program</th>
+              <th class="max-w-xs">Deskripsi</th>
+              <th class="w-24">Status</th>
+              <th class="text-right w-24 col-actions">Aksi</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-border">
+          <tbody>
             <tr v-if="loading">
-              <td colspan="5" class="px-4 py-8 text-center text-muted-foreground text-xs">Memuat...</td>
+              <td colspan="5" class="py-8 text-center text-muted-foreground">Memuat...</td>
             </tr>
             <tr v-else-if="rows.length === 0">
-              <td colspan="5" class="px-4 py-8 text-center text-muted-foreground text-xs italic">Belum ada data jenis program.</td>
+              <td colspan="5" class="py-8 text-center text-muted-foreground italic">Belum ada data jenis program.</td>
             </tr>
-            <tr v-for="row in rows" :key="row.program_type_id" class="hover:bg-background/60">
-              <td class="px-4 py-1.5 font-mono text-xs font-medium">{{ row.code || '—' }}</td>
-              <td class="px-4 py-1.5 font-medium">{{ row.name || '—' }}</td>
-              <td class="px-4 py-1.5 text-xs text-muted-foreground max-w-xs truncate">{{ row.description || '—' }}</td>
-              <td class="px-4 py-1.5">
+            <tr v-for="row in rows" :key="row.program_type_id">
+              <td class="font-mono font-medium">{{ row.code || '—' }}</td>
+              <td class="font-medium">{{ row.name || '—' }}</td>
+              <td class="text-muted-foreground max-w-xs truncate">{{ row.description || '—' }}</td>
+              <td>
                 <span
                   :class="[
                     'inline-flex items-center px-2 py-0.5 rounded-full text-2xs font-medium',
@@ -245,7 +244,7 @@ onMounted(() => { loadData() })
                   ]"
                 >{{ row.status === 'A' ? 'Aktif' : 'Non Aktif' }}</span>
               </td>
-              <td class="px-4 py-1.5">
+              <td>
                 <div class="flex items-center justify-end gap-0.5">
                   <button aria-label="Ubah"
                     class="p-1.5 rounded hover:bg-muted text-muted-foreground hover:text-blue-600 dark:hover:text-blue-400 transition-colors"

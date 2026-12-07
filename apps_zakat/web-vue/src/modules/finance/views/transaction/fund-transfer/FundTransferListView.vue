@@ -159,54 +159,53 @@ function authClass(status: string) {
 
       <!-- Tabel -->
       <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead class="text-xs font-semibold text-secondary dark:text-muted bg-surface-muted dark:bg-surface-muted/50 border-b border-border">
+        <table class="data-table">
+          <thead>
             <tr>
-              <th class="px-4 py-2 text-left font-medium">No. Transaksi</th>
-              <th class="px-4 py-2 text-left font-medium">Tanggal</th>
-              <th class="px-4 py-2 text-left font-medium">Rekening Sumber</th>
-              <th class="px-4 py-2 text-left font-medium">Rekening Tujuan</th>
-              <th class="px-4 py-2 text-right font-medium">Nominal</th>
-              <th class="px-4 py-2 text-center font-medium">Status</th>
-              <th class="px-4 py-2 text-left font-medium">Input Oleh</th>
+              <th>No. Transaksi</th>
+              <th>Tanggal</th>
+              <th>Rekening Sumber</th>
+              <th>Rekening Tujuan</th>
+              <th class="text-right">Nominal</th>
+              <th class="text-center">Status</th>
+              <th>Input Oleh</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-border">
+          <tbody>
             <tr v-if="loading">
-              <td colspan="7" class="px-4 py-8 text-center text-muted-foreground text-xs">Memuat...</td>
+              <td colspan="7" class="py-8 text-center text-muted-foreground">Memuat...</td>
             </tr>
             <tr v-else-if="!rows.length && !hasLoaded">
-              <td colspan="7" class="px-4 py-8 text-center text-muted-foreground text-xs italic">
+              <td colspan="7" class="py-8 text-center text-muted-foreground italic">
                 Pilih periode dan klik Tampilkan untuk melihat data.
               </td>
             </tr>
             <tr v-else-if="!rows.length">
-              <td colspan="7" class="px-4 py-8 text-center text-muted-foreground text-xs italic">
+              <td colspan="7" class="py-8 text-center text-muted-foreground italic">
                 Tidak ada transaksi dalam periode ini.
               </td>
             </tr>
             <tr
               v-for="row in rows"
               :key="row.transactionid"
-              class="hover:bg-muted/30 transition-colors"
             >
-              <td class="px-4 py-2 text-xs font-mono">{{ row.transaction_no ?? '-' }}</td>
-              <td class="px-4 py-2 text-xs">{{ dmy(row.actual_date) }}</td>
-              <td class="px-4 py-2 text-xs">
+              <td class="font-mono">{{ row.transaction_no ?? '-' }}</td>
+              <td>{{ dmy(row.actual_date) }}</td>
+              <td>
                 <span class="font-mono text-2xs text-muted-foreground">{{ row.source_cash_account_no }}</span>
                 <span v-if="row.source_account_name" class="ml-1">{{ row.source_account_name }}</span>
               </td>
-              <td class="px-4 py-2 text-xs">
+              <td>
                 <span class="font-mono text-2xs text-muted-foreground">{{ row.dest_cash_account_no }}</span>
                 <span v-if="row.dest_account_name" class="ml-1">{{ row.dest_account_name }}</span>
               </td>
-              <td class="px-4 py-2 text-xs text-right font-tabular">{{ fmt(row.amount) }}</td>
-              <td class="px-4 py-2 text-xs text-center">
+              <td class="text-right font-tabular">{{ fmt(row.amount) }}</td>
+              <td class="text-center">
                 <span :class="['inline-block px-2 py-1 rounded text-2xs font-semibold', authClass(row.auth_status)]">
                   {{ authLabel(row.auth_status) }}
                 </span>
               </td>
-              <td class="px-4 py-2 text-xs">{{ row.inputer }}</td>
+              <td>{{ row.inputer }}</td>
             </tr>
           </tbody>
         </table>

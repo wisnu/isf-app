@@ -357,14 +357,14 @@ async function exportXlsx() {
 
         <!-- Table -->
         <div v-if="data" class="overflow-x-auto">
-          <table class="w-full">
-            <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border">
+          <table class="data-table">
+            <thead>
               <tr>
-                <th class="text-left px-3 py-1.5 font-semibold w-24">Kode</th>
-                <th class="text-left px-3 py-1.5 font-semibold">Nama Akun</th>
-                <th class="text-left px-3 py-1.5 font-semibold w-24">Tipe</th>
-                <th class="text-left px-3 py-1.5 font-semibold w-20 max-md:hidden">Parent</th>
-                <th class="text-center px-3 py-1.5 font-semibold w-24">
+                <th class="w-24">Kode</th>
+                <th>Nama Akun</th>
+                <th class="w-24">Tipe</th>
+                <th class="w-20 max-md:hidden">Parent</th>
+                <th class="text-center w-24">
                   <Tooltip side="bottom" content-class="max-w-xs">
                     <template #trigger>
                       <span class="inline-flex items-center gap-1 cursor-help select-none" tabindex="0">
@@ -385,7 +385,7 @@ async function exportXlsx() {
                     </div>
                   </Tooltip>
                 </th>
-                <th class="text-center px-3 py-1.5 font-semibold w-12">Aksi</th>
+                <th class="text-center w-12 col-actions">Aksi</th>
               </tr>
             </thead>
             <tbody>

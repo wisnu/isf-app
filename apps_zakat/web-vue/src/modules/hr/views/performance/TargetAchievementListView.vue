@@ -87,33 +87,33 @@ onMounted(() => void list.load())
       </div>
 
       <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead class="text-2xs text-muted uppercase tracking-widest bg-surface-muted border-b border-border">
+        <table class="data-table">
+          <thead>
             <tr>
-              <th class="px-4 py-2 text-left font-medium w-28">NIP</th>
-              <th class="px-4 py-2 text-left font-medium">Nama</th>
-              <th class="px-4 py-2 text-left font-medium w-20">Tahun</th>
-              <th class="px-4 py-2 text-left font-medium w-28">Tgl Sasaran</th>
-              <th class="px-4 py-2 text-left font-medium w-28">Tgl Capaian</th>
-              <th class="px-4 py-2 text-left font-medium">File</th>
-              <th v-if="canAdd || canEdit" class="px-4 py-2 text-right font-medium w-20">Aksi</th>
+              <th class="w-28">NIP</th>
+              <th>Nama</th>
+              <th class="w-20">Tahun</th>
+              <th class="w-28">Tgl Sasaran</th>
+              <th class="w-28">Tgl Capaian</th>
+              <th>File</th>
+              <th v-if="canAdd || canEdit" class="text-right w-20">Aksi</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-border">
+          <tbody>
             <tr v-if="list.loading.value">
-              <td colspan="7" class="px-4 py-8 text-center text-muted text-xs">Memuat...</td>
+              <td colspan="7" class="py-8 text-center text-muted">Memuat...</td>
             </tr>
             <tr v-else-if="!list.rows.value.length">
-              <td colspan="7" class="px-4 py-8 text-center text-muted text-xs italic">Tidak ada data yang ditemukan.</td>
+              <td colspan="7" class="py-8 text-center text-muted italic">Tidak ada data yang ditemukan.</td>
             </tr>
-            <tr v-for="row in list.rows.value" :key="row.target_id" class="hover:bg-surface-muted/60 transition-colors">
-              <td class="px-4 py-1 text-xs font-mono text-secondary">{{ row.employee_id }}</td>
-              <td class="px-4 py-1 text-xs font-medium text-foreground">{{ row.full_name ?? '—' }}</td>
-              <td class="px-4 py-1 text-xs tabular-nums">{{ row.period_year }}</td>
-              <td class="px-4 py-1 text-xs tabular-nums">{{ dmy(row.target_date) }}</td>
-              <td class="px-4 py-1 text-xs tabular-nums">{{ dmy(row.achievement_date) }}</td>
-              <td class="px-4 py-1"><FileSlotLinks :base-path="BASE" :id="row.target_id" :items="slots(row)" /></td>
-              <td v-if="canAdd || canEdit" class="px-4 py-1 text-right">
+            <tr v-for="row in list.rows.value" :key="row.target_id">
+              <td class="font-mono text-secondary">{{ row.employee_id }}</td>
+              <td class="font-medium text-foreground">{{ row.full_name ?? '—' }}</td>
+              <td class="tabular-nums">{{ row.period_year }}</td>
+              <td class="tabular-nums">{{ dmy(row.target_date) }}</td>
+              <td class="tabular-nums">{{ dmy(row.achievement_date) }}</td>
+              <td><FileSlotLinks :base-path="BASE" :id="row.target_id" :items="slots(row)" /></td>
+              <td v-if="canAdd || canEdit" class="text-right">
                 <button
                   type="button"
                   aria-label="Unggah file"

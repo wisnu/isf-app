@@ -88,19 +88,19 @@ const diffRows = computed<DiffRow[]>(() => {
         <p class="text-sm font-medium text-foreground font-mono">{{ v(before.owner_code) }}</p>
       </div>
       <div class="overflow-x-auto rounded-lg border border-border">
-        <table class="w-full text-xs">
-          <thead class="bg-surface-muted text-2xs uppercase tracking-widest text-subtle">
+        <table class="data-table">
+          <thead>
             <tr>
-              <th class="px-3 py-2 text-left font-medium">Field</th>
-              <th class="px-3 py-2 text-left font-medium">Sebelum</th>
-              <th class="px-3 py-2 text-left font-medium">Sesudah</th>
+              <th>Field</th>
+              <th>Sebelum</th>
+              <th>Sesudah</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-border">
+          <tbody>
             <tr v-for="r in diffRows" :key="r.label">
-              <td class="px-3 py-1.5 text-muted">{{ r.label }}</td>
-              <td class="px-3 py-1.5 text-secondary" :class="r.changed ? 'line-through' : ''">{{ r.before }}</td>
-              <td class="px-3 py-1.5" :class="r.changed ? 'font-semibold text-foreground' : 'text-secondary'">
+              <td class="text-muted">{{ r.label }}</td>
+              <td class="text-secondary" :class="r.changed ? 'line-through' : ''">{{ r.before }}</td>
+              <td :class="r.changed ? 'font-semibold text-foreground' : 'text-secondary'">
                 {{ r.after }}
               </td>
             </tr>

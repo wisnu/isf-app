@@ -204,25 +204,25 @@ onMounted(() => void list.load())
       </div>
 
       <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead class="text-2xs text-muted uppercase tracking-widest bg-surface-muted border-b border-border">
+        <table class="data-table">
+          <thead>
             <tr>
-              <th class="px-4 py-2 text-left font-medium w-36">Kode</th>
-              <th class="px-4 py-2 text-left font-medium">Keterangan</th>
-              <th class="px-4 py-2 text-left font-medium w-28">Job Desk</th>
-              <th class="px-4 py-2 text-left font-medium w-28">Status</th>
-              <th class="px-4 py-2 text-left font-medium w-32">Tgl Nonaktif</th>
-              <th class="px-4 py-2 text-right font-medium w-36">Aksi</th>
+              <th class="w-36">Kode</th>
+              <th>Keterangan</th>
+              <th class="w-28">Job Desk</th>
+              <th class="w-28">Status</th>
+              <th class="w-32">Tgl Nonaktif</th>
+              <th class="text-right w-36 col-actions">Aksi</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-border">
-            <tr v-if="list.loading.value"><td colspan="6" class="px-4 py-8 text-center text-muted text-xs">Memuat...</td></tr>
-            <tr v-else-if="!list.rows.value.length"><td colspan="6" class="px-4 py-8 text-center text-muted text-xs italic">Tidak ada data yang ditemukan.</td></tr>
-            <tr v-for="row in list.rows.value" :key="row.position_id" class="hover:bg-surface-muted/60 transition-colors">
-              <td class="px-4 py-1 text-xs font-mono text-secondary">{{ row.position_id }}</td>
-              <td class="px-4 py-1 text-xs font-medium text-foreground">{{ row.description }}</td>
-              <td class="px-4 py-1 text-xs">{{ row.has_jobdesk ? 'Ada' : '—' }}</td>
-              <td class="px-4 py-1">
+          <tbody>
+            <tr v-if="list.loading.value"><td colspan="6" class="py-8 text-center text-muted">Memuat...</td></tr>
+            <tr v-else-if="!list.rows.value.length"><td colspan="6" class="py-8 text-center text-muted italic">Tidak ada data yang ditemukan.</td></tr>
+            <tr v-for="row in list.rows.value" :key="row.position_id">
+              <td class="font-mono text-secondary">{{ row.position_id }}</td>
+              <td class="font-medium text-foreground cell-text">{{ row.description }}</td>
+              <td>{{ row.has_jobdesk ? 'Ada' : '—' }}</td>
+              <td>
                 <span
                   :class="row.status === 'A'
                     ? 'bg-green-50 dark:bg-green-500/15 text-green-700 dark:text-green-300'
@@ -230,8 +230,8 @@ onMounted(() => void list.load())
                   class="inline-flex items-center rounded-full px-2 py-0.5 text-2xs font-medium"
                 >{{ row.status === 'A' ? 'Aktif' : 'Nonaktif' }}</span>
               </td>
-              <td class="px-4 py-1 text-xs tabular-nums">{{ dmy(row.nonactive_date) }}</td>
-              <td class="px-4 py-1 text-right">
+              <td class="tabular-nums">{{ dmy(row.nonactive_date) }}</td>
+              <td class="text-right">
                 <div class="flex items-center justify-end gap-1">
                   <button v-if="canDetail" type="button" aria-label="Lihat detail" title="Detail" class="rounded p-1.5 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-500/15 transition-colors" @click="openDetail(row)">
                     <Eye aria-hidden="true" class="w-4 h-4" />

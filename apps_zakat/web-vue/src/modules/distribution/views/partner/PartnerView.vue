@@ -285,7 +285,6 @@ onMounted(() => { loadData() })
             v-model="searchInput"
             type="text"
             placeholder="Cari nama / alamat / telepon..."
-           
           />
           <button aria-label="Hapus pencarian" v-if="searchInput" class="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground" @click="searchInput = ''">
             <X aria-hidden="true" class="w-3 h-3" />
@@ -310,27 +309,27 @@ onMounted(() => { loadData() })
 
       <!-- Table -->
       <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead class="text-xs font-semibold text-secondary dark:text-muted bg-surface-muted dark:bg-surface-muted/50 border-b border-border">
+        <table class="data-table">
+          <thead>
             <tr>
-              <th class="px-4 py-2 text-left font-medium">Nama Mitra</th>
-              <th class="px-4 py-2 text-left font-medium max-w-xs">Alamat</th>
-              <th class="px-4 py-2 text-left font-medium w-40">Telepon</th>
-              <th class="px-4 py-2 text-right font-medium w-28">Aksi</th>
+              <th>Nama Mitra</th>
+              <th class="max-w-xs">Alamat</th>
+              <th class="w-40">Telepon</th>
+              <th class="text-right w-28 col-actions">Aksi</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-border">
+          <tbody>
             <tr v-if="loading">
-              <td colspan="4" class="px-4 py-8 text-center text-muted-foreground text-xs">Memuat...</td>
+              <td colspan="4" class="py-8 text-center text-muted-foreground">Memuat...</td>
             </tr>
             <tr v-else-if="rows.length === 0">
-              <td colspan="4" class="px-4 py-8 text-center text-muted-foreground text-xs italic">Belum ada data mitra.</td>
+              <td colspan="4" class="py-8 text-center text-muted-foreground italic">Belum ada data mitra.</td>
             </tr>
-            <tr v-for="row in rows" :key="row.partner_id" class="hover:bg-background/60">
-              <td class="px-4 py-1.5 font-medium">{{ row.name || '—' }}</td>
-              <td class="px-4 py-1.5 text-xs text-muted-foreground max-w-xs truncate">{{ row.address || '—' }}</td>
-              <td class="px-4 py-1.5 text-xs">{{ row.phone_number || '—' }}</td>
-              <td class="px-4 py-1.5">
+            <tr v-for="row in rows" :key="row.partner_id">
+              <td class="font-medium">{{ row.name || '—' }}</td>
+              <td class="text-muted-foreground max-w-xs truncate">{{ row.address || '—' }}</td>
+              <td>{{ row.phone_number || '—' }}</td>
+              <td>
                 <div class="flex items-center justify-end gap-0.5">
                   <button
                     class="p-1.5 rounded hover:bg-muted text-muted-foreground hover:text-foreground transition-colors text-2xs"

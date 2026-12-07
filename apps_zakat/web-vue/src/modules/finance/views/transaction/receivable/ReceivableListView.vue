@@ -286,30 +286,30 @@ onMounted(load)
 
       <!-- DataTable -->
       <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border">
+        <table class="data-table">
+          <thead>
             <tr>
-              <th class="px-4 py-2 font-medium text-left">No. Transaksi / Draft</th>
-              <th class="px-4 py-2 font-medium text-left">Tanggal</th>
-              <th class="px-4 py-2 font-medium text-left">Jenis</th>
-              <th class="px-4 py-2 font-medium text-left">Debitur</th>
-              <th class="px-4 py-2 font-medium text-left">Tipe Debitur</th>
-              <th class="px-4 py-2 font-medium text-right">Nominal</th>
-              <th class="px-4 py-2 font-medium text-center">Status</th>
-              <th class="px-4 py-2 font-medium text-right">Aksi</th>
+              <th>No. Transaksi / Draft</th>
+              <th>Tanggal</th>
+              <th>Jenis</th>
+              <th>Debitur</th>
+              <th>Tipe Debitur</th>
+              <th class="text-right">Nominal</th>
+              <th class="text-center">Status</th>
+              <th class="text-right col-actions">Aksi</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-border">
+          <tbody>
             <tr v-if="loading && !hasLoaded">
-              <td colspan="8" class="px-4 py-8 text-center text-muted text-xs">Memuat...</td>
+              <td colspan="8" class="py-8 text-center text-muted">Memuat...</td>
             </tr>
             <tr v-else-if="!hasLoaded">
-              <td colspan="8" class="px-4 py-8 text-center text-muted text-xs italic">
+              <td colspan="8" class="py-8 text-center text-muted italic">
                 Pilih tanggal dan klik Tampilkan untuk melihat data.
               </td>
             </tr>
             <tr v-else-if="txRows.length === 0 && subRows.length === 0">
-              <td colspan="8" class="px-4 py-8 text-center text-muted text-xs italic">
+              <td colspan="8" class="py-8 text-center text-muted italic">
                 Tidak ada transaksi piutang dalam periode ini.
               </td>
             </tr>
@@ -318,18 +318,18 @@ onMounted(load)
             <tr
               v-for="row in subRows"
               :key="`sub-${row.id}`"
-              class="bg-amber-50/40 dark:bg-amber-900/10 hover:bg-amber-50/70 transition-colors"
+              class="bg-amber-50/40 dark:bg-amber-900/10"
             >
-              <td class="px-4 py-1 font-mono text-xs text-subtle">Draft #{{ row.id }}</td>
-              <td class="px-4 py-1 text-xs">{{ dmy(row.actual_date) }}</td>
-              <td class="px-4 py-1 text-xs">{{ typeLabel(row.transaction_type) }}</td>
-              <td class="px-4 py-1 text-xs">{{ row.debtor_name }}</td>
-              <td class="px-4 py-1 text-xs">{{ debtorTypeLabel(row.debtor_type) }}</td>
-              <td class="px-4 py-1 text-xs text-right font-medium tabular-nums">{{ fmt(row.amount) }}</td>
-              <td class="px-4 py-1 text-center">
+              <td class="font-mono text-subtle">Draft #{{ row.id }}</td>
+              <td>{{ dmy(row.actual_date) }}</td>
+              <td>{{ typeLabel(row.transaction_type) }}</td>
+              <td>{{ row.debtor_name }}</td>
+              <td>{{ debtorTypeLabel(row.debtor_type) }}</td>
+              <td class="text-right font-medium tabular-nums">{{ fmt(row.amount) }}</td>
+              <td class="text-center">
                 <StatusBadge :status="row.status" />
               </td>
-              <td class="px-4 py-1 text-right">
+              <td class="text-right">
                 <div class="flex items-center justify-end gap-1.5 flex-wrap">
                   <template v-if="row.status === 'DRAFT'">
                     <button
@@ -369,15 +369,14 @@ onMounted(load)
             <tr
               v-for="row in txRows"
               :key="`tx-${row.id}`"
-              class="hover:bg-muted/30 transition-colors"
             >
-              <td class="px-4 py-1 font-mono text-xs">{{ row.transaction_no ?? '-' }}</td>
-              <td class="px-4 py-1 text-xs">{{ dmy(row.actual_date) }}</td>
-              <td class="px-4 py-1 text-xs">{{ typeLabel(row.transaction_type || row.transaction_code) }}</td>
-              <td class="px-4 py-1 text-xs">{{ row.debtor_name }}</td>
-              <td class="px-4 py-1 text-xs">{{ debtorTypeLabel(row.debtor_type) }}</td>
-              <td class="px-4 py-1 text-xs text-right font-medium tabular-nums">{{ fmt(row.amount) }}</td>
-              <td class="px-4 py-1 text-center">
+              <td class="font-mono">{{ row.transaction_no ?? '-' }}</td>
+              <td>{{ dmy(row.actual_date) }}</td>
+              <td>{{ typeLabel(row.transaction_type || row.transaction_code) }}</td>
+              <td>{{ row.debtor_name }}</td>
+              <td>{{ debtorTypeLabel(row.debtor_type) }}</td>
+              <td class="text-right font-medium tabular-nums">{{ fmt(row.amount) }}</td>
+              <td class="text-center">
                 <span
                   class="inline-flex items-center px-1.5 py-px rounded text-2xs font-semibold"
                   :class="txStatusMeta(row.status).cls"
@@ -385,7 +384,7 @@ onMounted(load)
                   {{ txStatusMeta(row.status).label }}
                 </span>
               </td>
-              <td class="px-4 py-1 text-right">
+              <td class="text-right">
                 <div class="flex items-center justify-end gap-1.5">
                   <button
                     v-if="row.status !== 'CANCELLED' && auth.hasMenu('finance.transactions.receivable')"

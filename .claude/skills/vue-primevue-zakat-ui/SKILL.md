@@ -463,11 +463,15 @@ space-y-0                          ← tidak ada gap antar bagian (border menyam
 
   <!-- Table -->
   overflow-x-auto rounded-b border
-    <table class="w-full text-xs">           ← 12px
-      <thead text-2xs text-muted uppercase tracking-widest border-b border-border>   ← 11px
+    <table class="data-table">               ← standar global di styles.css (12px sel, 11px header UPPERCASE)
+      <thead> <th>…</th> <th class="text-right">…</th> <th class="text-right col-actions">Aksi</th>
       <tbody>
-        submission rows: border-b border-border bg-amber-50/40 dark:bg-amber-500/10
-        transaction rows: cursor-pointer border-b border-border last:border-0 hover:bg-surface-muted
+        submission rows: bg-amber-50/40 dark:bg-amber-500/10   (warna khusus saja)
+        transaction rows: cursor-pointer                        (border & hover dari .data-table)
+    ⚠️ JANGAN tulis padding/font/hover/border di th/td/tr — sudah diatur `.data-table`.
+       Boleh: text-right/center, w-*/min-w-*, pl-* (indent), font-mono, warna teks/badge.
+       Sel tidak wrap (1 baris); teks bebas panjang (keterangan/alamat) → <td class="cell-text">.
+       Kolom Aksi terakhir → th.col-actions (sticky kanan). Laporan/drawer → `data-table data-table-compact`.
 ```
 
 ### State wajib
@@ -532,14 +536,14 @@ function goto(target: number) {
 ### Table header standar
 
 ```vue
-<thead class="text-2xs text-muted uppercase tracking-widest border-b border-border">
+<thead>
   <tr>
-    <th class="px-4 py-2 text-left">No. Transaksi / Draft</th>
-    <th class="px-4 py-2 text-left">Tanggal</th>
+    <th>No. Transaksi / Draft</th>
+    <th>Tanggal</th>
     <!-- kolom per fitur -->
-    <th class="px-4 py-2 text-right">Jumlah</th>
-    <th class="px-4 py-2 text-center">Status</th>
-    <th class="px-4 py-2 text-left">Aksi</th>
+    <th class="text-right">Jumlah</th>
+    <th class="text-center">Status</th>
+    <th class="col-actions">Aksi</th>
   </tr>
 </thead>
 ```
@@ -547,11 +551,11 @@ function goto(target: number) {
 ### Submission row standar (amber tint, draft label)
 
 ```vue
-<tr class="border-t bg-amber-50/40 dark:bg-amber-900/10">
-  <td class="px-4 py-2 font-mono text-xs text-subtle">Draft #{{ row.id }}</td>
+<tr class="bg-amber-50/40 dark:bg-amber-900/10">
+  <td class="font-mono text-subtle">Draft #{{ row.id }}</td>
   <!-- ... -->
-  <td class="px-4 py-2 text-center"><StatusBadge :status="row.status" /></td>
-  <td class="px-4 py-2">
+  <td class="text-center"><StatusBadge :status="row.status" /></td>
+  <td>
     <!-- DRAFT: Submit + Edit -->
     <template v-if="row.status === 'DRAFT'">
       <button class="rounded border border-primary px-2 py-0.5 text-xs font-medium text-primary hover:bg-primary hover:text-white transition disabled:opacity-50"
@@ -579,8 +583,8 @@ function goto(target: number) {
 ### Transaction row standar (hover, clickable ke detail)
 
 ```vue
-<tr class="cursor-pointer border-t hover:bg-surface-muted" @click="openDetail(row)">
-  <td class="px-4 py-2 font-mono text-xs">{{ row.transaction_no ?? '-' }}</td>
+<tr class="cursor-pointer" @click="openDetail(row)">
+  <td class="font-mono text-xs">{{ row.transaction_no ?? '-' }}</td>
   <!-- ... -->
 </tr>
 ```
@@ -589,7 +593,7 @@ function goto(target: number) {
 
 ```vue
 <tr v-if="!hasLoaded">
-  <td :colspan="8" class="px-4 py-8 text-center text-subtle">
+  <td :colspan="8" class="py-8 text-center text-subtle">
     Pilih tanggal dan klik Tampilkan untuk melihat data.
   </td>
 </tr>

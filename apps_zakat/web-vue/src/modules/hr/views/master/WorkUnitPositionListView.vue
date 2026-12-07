@@ -155,22 +155,22 @@ onMounted(() => {
       </div>
 
       <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead class="text-2xs text-muted uppercase tracking-widest bg-surface-muted border-b border-border">
+        <table class="data-table">
+          <thead>
             <tr>
-              <th class="px-4 py-2 text-left font-medium">Bidang Kerja</th>
-              <th class="px-4 py-2 text-left font-medium">Jabatan</th>
-              <th class="px-4 py-2 text-left font-medium w-56">Job Desk Khusus</th>
-              <th class="px-4 py-2 text-right font-medium w-20">Aksi</th>
+              <th>Bidang Kerja</th>
+              <th>Jabatan</th>
+              <th class="w-56">Job Desk Khusus</th>
+              <th class="text-right w-20 col-actions">Aksi</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-border">
-            <tr v-if="list.loading.value"><td colspan="4" class="px-4 py-8 text-center text-muted text-xs">Memuat...</td></tr>
-            <tr v-else-if="!list.rows.value.length"><td colspan="4" class="px-4 py-8 text-center text-muted text-xs italic">Tidak ada data yang ditemukan.</td></tr>
-            <tr v-for="row in list.rows.value" :key="`${row.work_unit_id}|${row.position_id}`" class="hover:bg-surface-muted/60 transition-colors">
-              <td class="px-4 py-1 text-xs"><span class="font-mono text-secondary">{{ row.work_unit_id }}</span> — {{ row.work_unit_name }}</td>
-              <td class="px-4 py-1 text-xs"><span class="font-mono text-secondary">{{ row.position_id }}</span> — {{ row.position_name }}</td>
-              <td class="px-4 py-1">
+          <tbody>
+            <tr v-if="list.loading.value"><td colspan="4" class="py-8 text-center text-muted">Memuat...</td></tr>
+            <tr v-else-if="!list.rows.value.length"><td colspan="4" class="py-8 text-center text-muted italic">Tidak ada data yang ditemukan.</td></tr>
+            <tr v-for="row in list.rows.value" :key="`${row.work_unit_id}|${row.position_id}`">
+              <td><span class="font-mono text-secondary">{{ row.work_unit_id }}</span> — {{ row.work_unit_name }}</td>
+              <td><span class="font-mono text-secondary">{{ row.position_id }}</span> — {{ row.position_name }}</td>
+              <td>
                 <JobdeskControl
                   :base-path="`${API_BASE}/${encodeURIComponent(row.work_unit_id)}/${encodeURIComponent(row.position_id)}`"
                   :has-jobdesk="row.has_jobdesk"
@@ -179,7 +179,7 @@ onMounted(() => {
                   @changed="list.load"
                 />
               </td>
-              <td class="px-4 py-1 text-right">
+              <td class="text-right">
                 <button v-if="canDelete" type="button" aria-label="Hapus pasangan" title="Hapus" class="rounded p-1.5 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/15 transition-colors" @click="openDelete(row)">
                   <Trash2 aria-hidden="true" class="w-4 h-4" />
                 </button>

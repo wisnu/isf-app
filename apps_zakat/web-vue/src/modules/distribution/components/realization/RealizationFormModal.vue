@@ -129,28 +129,27 @@ defineExpose({ openCreate, openEdit, openView })
       <div v-if="form.details.length > 0">
         <p class="mb-2 text-xs font-semibold text-secondary uppercase tracking-wide">Detail Realisasi ({{ form.details.length }})</p>
         <div class="overflow-x-auto rounded border">
-          <table class="w-full text-xs">
-            <thead class="bg-surface-muted border-b text-2xs uppercase tracking-widest text-muted">
+          <table class="data-table">
+            <thead>
               <tr>
-                <th class="px-3 py-2 text-left">Program</th>
-                <th class="px-3 py-2 text-left">Mustahiq</th>
-                <th class="px-3 py-2 text-left">Sumber Dana</th>
-                <th class="px-3 py-2 text-right">Nominal Memo</th>
-                <th class="px-3 py-2 text-right">Nominal Realisasi</th>
-                <th v-if="formMode !== 'view'" class="px-3 py-2 text-center"></th>
+                <th>Program</th>
+                <th>Mustahiq</th>
+                <th>Sumber Dana</th>
+                <th class="text-right">Nominal Memo</th>
+                <th class="text-right">Nominal Realisasi</th>
+                <th v-if="formMode !== 'view'" class="text-center"></th>
               </tr>
             </thead>
             <tbody>
               <tr
                 v-for="d in form.details"
                 :key="d._key"
-                class="border-b last:border-0"
               >
-                <td class="px-3 py-2">{{ d.program_detail_name || d.product_name }}</td>
-                <td class="px-3 py-2 text-muted">{{ d.mustahiq_name }}</td>
-                <td class="px-3 py-2 text-muted">{{ d.account_name || d.account_no || '-' }}</td>
-                <td class="px-3 py-2 text-right font-mono">{{ formatIdr(d.memo_amount) }}</td>
-                <td class="px-3 py-2 text-right font-mono">
+                <td>{{ d.program_detail_name || d.product_name }}</td>
+                <td class="text-muted">{{ d.mustahiq_name }}</td>
+                <td class="text-muted">{{ d.account_name || d.account_no || '-' }}</td>
+                <td class="text-right font-mono">{{ formatIdr(d.memo_amount) }}</td>
+                <td class="text-right font-mono">
                   <template v-if="formMode === 'view'">
                     {{ formatIdr(d.realization_amount) }}
                   </template>
@@ -162,7 +161,7 @@ defineExpose({ openCreate, openEdit, openView })
                     />
                   </template>
                 </td>
-                <td v-if="formMode !== 'view'" class="px-3 py-2 text-center">
+                <td v-if="formMode !== 'view'" class="text-center">
                   <button aria-label="Hapus baris" class="text-red-400 hover:text-red-600 dark:hover:text-red-400 transition" @click="removeDetail(d._key)">
                     <X aria-hidden="true" class="w-3.5 h-3.5" />
                   </button>

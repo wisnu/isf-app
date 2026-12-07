@@ -584,24 +584,24 @@ onMounted(() => {
 
         <!-- Items table -->
         <div class="overflow-x-auto">
-          <table class="w-full text-xs">
-            <thead class="border-b border-border bg-surface-muted text-xs font-semibold uppercase tracking-wide text-muted dark:bg-surface-muted/50">
+          <table class="data-table">
+            <thead>
               <tr>
-                <th class="px-3 py-1.5 text-left">Akun Beban (31xxxx)</th>
-                <th class="px-3 py-1.5 text-left">Deskripsi</th>
-                <th class="px-3 py-1.5 text-left">Budget</th>
-                <th class="px-3 py-1.5 text-right w-36">Jumlah</th>
-                <th class="px-3 py-1.5 w-16"></th>
+                <th>Akun Beban (31xxxx)</th>
+                <th>Deskripsi</th>
+                <th>Budget</th>
+                <th class="text-right w-36">Jumlah</th>
+                <th class="w-16"></th>
               </tr>
             </thead>
             <tbody>
               <tr v-if="formItems.length === 0">
-                <td colspan="5" class="px-3 py-6 text-center text-xs text-subtle">
+                <td colspan="5" class="py-6 text-center text-subtle">
                   Belum ada item — klik tombol tambah di atas
                 </td>
               </tr>
-              <tr v-for="(item, idx) in formItems" :key="idx" class="border-t border-border hover:bg-indigo-50/40 even:bg-surface-muted/50">
-                <td class="px-3 py-1.5">
+              <tr v-for="(item, idx) in formItems" :key="idx">
+                <td>
                   <div class="flex flex-col gap-1">
                     <input
                       :value="glAccountSearchInput"
@@ -624,14 +624,14 @@ onMounted(() => {
                     <div v-if="item.account_code" class="text-xs text-emerald-600 dark:text-emerald-400">✓ {{ item.account_code }}</div>
                   </div>
                 </td>
-                <td class="px-3 py-1.5">
+                <td>
                   <Input
                     size="sm"
                     v-model="item.description"
                     placeholder="Deskripsi item"
                   />
                 </td>
-                <td class="px-3 py-1.5">
+                <td>
                   <div class="flex flex-col gap-1">
                     <input
                       :value="budgetSearchInput"
@@ -654,14 +654,14 @@ onMounted(() => {
                     <div v-if="item.budget_code" class="text-xs text-emerald-600 dark:text-emerald-400">✓ {{ item.budget_code }}</div>
                   </div>
                 </td>
-                <td class="px-3 py-1.5 text-right">
+                <td class="text-right">
                   <AmountInput
                     v-model="item.amount"
                     placeholder="0"
                     class="text-right"
                   />
                 </td>
-                <td class="px-3 py-1.5 text-center">
+                <td class="text-center">
                   <button aria-label="Hapus baris"
                     v-if="formItems.length > 1"
                     class="rounded p-1 text-red-500 hover:bg-red-50 dark:hover:bg-red-500/15"

@@ -226,33 +226,32 @@ onMounted(loadItems)
 
       <!-- Table -->
       <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead class="text-xs font-semibold text-secondary dark:text-muted bg-surface-muted dark:bg-surface-muted/50 border-b border-border">
+        <table class="data-table">
+          <thead>
             <tr>
-              <th class="px-4 py-2 text-left font-medium">Kode Item</th>
-              <th class="px-4 py-2 text-left font-medium">Nama Item</th>
-              <th class="px-4 py-2 text-center font-medium">Level</th>
-              <th class="px-4 py-2 text-left font-medium">Induk</th>
-              <th class="px-4 py-2 text-right font-medium w-20">Aksi</th>
+              <th>Kode Item</th>
+              <th>Nama Item</th>
+              <th class="text-center">Level</th>
+              <th>Induk</th>
+              <th class="text-right w-20 col-actions">Aksi</th>
             </tr>
           </thead>
           <tbody>
             <tr v-if="loading">
-              <td colspan="5" class="px-4 py-8 text-center text-muted">Memuat...</td>
+              <td colspan="5" class="py-8 text-center text-muted">Memuat...</td>
             </tr>
             <tr v-else-if="rows.length === 0">
-              <td colspan="5" class="px-4 py-8 text-center text-muted italic">
+              <td colspan="5" class="py-8 text-center text-muted italic">
                 Tidak ada item yang ditemukan.
               </td>
             </tr>
             <tr
               v-for="row in rows"
               :key="row.item_id"
-              class="border-b border-border last:border-0 hover:bg-background/60"
             >
-              <td class="px-4 py-1 font-mono text-xs">{{ row.item_code }}</td>
-              <td class="px-4 py-1 text-xs">{{ row.item_name }}</td>
-              <td class="px-4 py-1 text-center text-xs">
+              <td class="font-mono">{{ row.item_code }}</td>
+              <td>{{ row.item_name }}</td>
+              <td class="text-center">
                 <span
                   class="inline-block text-2xs font-semibold px-1.5 py-px rounded"
                   :class="row.item_level === 1 ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300' : 'bg-surface-muted text-foreground dark:bg-surface/30 dark:text-secondary'"
@@ -260,8 +259,8 @@ onMounted(loadItems)
                   {{ row.item_level === 1 ? 'Kelompok' : 'Detail' }}
                 </span>
               </td>
-              <td class="px-4 py-1 text-xs">{{ row.parent_name ?? '—' }}</td>
-              <td class="px-4 py-1">
+              <td>{{ row.parent_name ?? '—' }}</td>
+              <td>
                 <div class="flex items-center justify-end gap-1">
                   <Tooltip side="top">
                     <template #trigger>

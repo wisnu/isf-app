@@ -240,61 +240,61 @@ onMounted(load)
 
     <!-- Table -->
     <div class="overflow-x-auto rounded-b border">
-      <table class="w-full text-sm">
-        <thead class="text-xs font-semibold text-secondary dark:text-muted bg-surface-muted dark:bg-surface-muted/50 border-b border-border">
+      <table class="data-table">
+        <thead>
           <tr>
-            <th class="px-4 py-2 font-medium text-left">ID</th>
-            <th class="px-4 py-2 font-medium text-left">Jenis</th>
-            <th class="px-4 py-2 font-medium text-left">Operasi</th>
-            <th class="px-4 py-2 font-medium text-left">Ringkasan</th>
-            <th class="px-4 py-2 font-medium text-left">Disubmit</th>
-            <th class="px-4 py-2 font-medium text-center">Level</th>
-            <th class="px-4 py-2 font-medium text-center">Status</th>
-            <th class="px-4 py-2 font-medium text-left">Aksi</th>
+            <th>ID</th>
+            <th>Jenis</th>
+            <th>Operasi</th>
+            <th>Ringkasan</th>
+            <th>Disubmit</th>
+            <th class="text-center">Level</th>
+            <th class="text-center">Status</th>
+            <th class="col-actions">Aksi</th>
           </tr>
         </thead>
         <tbody>
           <tr v-if="loading && !rows.length">
-            <td colspan="8" class="px-4 py-8 text-center text-subtle">Memuat...</td>
+            <td colspan="8" class="py-8 text-center text-subtle">Memuat...</td>
           </tr>
           <tr v-else-if="hasLoaded && rows.length === 0">
-            <td colspan="8" class="px-4 py-8 text-center text-subtle">
+            <td colspan="8" class="py-8 text-center text-subtle">
               Tidak ada submission pada periode ini.
             </td>
           </tr>
           <tr v-else-if="!hasLoaded">
-            <td colspan="8" class="px-4 py-8 text-center text-subtle italic">
+            <td colspan="8" class="py-8 text-center text-subtle italic">
               Pilih filter lalu klik Tampilkan
             </td>
           </tr>
           <tr
             v-for="row in rows"
             :key="row.id"
-            class="focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary cursor-pointer border-b border-border last:border-0 hover:bg-background/60"
+            class="focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary cursor-pointer"
             tabindex="0" @keydown.enter.self="openDetail(row)" @click="openDetail(row)"
           >
-            <td class="px-4 py-2 font-mono text-xs text-subtle">#{{ row.id }}</td>
-            <td class="px-4 py-2 font-medium text-sm">{{ row.entity_label ?? row.entity_type }}</td>
-            <td class="px-4 py-2">
+            <td class="font-mono text-subtle">#{{ row.id }}</td>
+            <td class="font-medium">{{ row.entity_label ?? row.entity_type }}</td>
+            <td>
               <span
                 v-if="actionBadge(row)"
                 :class="['inline-block rounded px-1.5 py-px text-2xs font-bold uppercase tracking-wide', actionBadge(row)!.cls]"
               >{{ actionBadge(row)!.text }}</span>
               <span v-else class="text-xs text-subtle">—</span>
             </td>
-            <td class="px-4 py-2 text-xs text-foreground dark:text-secondary max-w-[220px] truncate">
+            <td class="text-foreground dark:text-secondary max-w-[220px] truncate">
               {{ summaryText(row) }}
             </td>
-            <td class="px-4 py-2 text-xs text-muted">
+            <td class="text-muted">
               {{ row.submitted_at ? dmyt(row.submitted_at) : '—' }}
             </td>
-            <td class="px-4 py-2 text-center text-xs text-muted">
+            <td class="text-center text-muted">
               {{ row.level_current }}/{{ row.level_required }}
             </td>
-            <td class="px-4 py-2 text-center">
+            <td class="text-center">
               <StatusBadge :status="row.status" :manual-check="needsManualCheck(row)" />
             </td>
-            <td class="px-4 py-2">
+            <td>
               <button
                 class="text-xs font-medium text-primary hover:underline"
                 @click.stop="openDetail(row)"

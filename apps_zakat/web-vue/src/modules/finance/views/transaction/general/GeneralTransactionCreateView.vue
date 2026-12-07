@@ -261,33 +261,33 @@ async function submitForm() {
 
         <!-- Items table -->
         <div class="overflow-x-auto">
-          <table class="w-full text-xs">
-            <thead class="border-b border-border bg-surface-muted text-xs font-semibold uppercase tracking-wide text-muted dark:bg-surface-muted/50">
+          <table class="data-table">
+            <thead>
               <tr>
-                <th class="px-3 py-1.5 text-left">Jenis</th>
-                <th class="px-3 py-1.5 text-left">Referensi</th>
-                <th class="px-3 py-1.5 text-center w-28">Mutasi</th>
-                <th class="px-3 py-1.5 text-right w-36">Jumlah (IDR)</th>
-                <th class="px-3 py-1.5 text-left">Keterangan</th>
-                <th class="px-3 py-1.5 w-16"></th>
+                <th>Jenis</th>
+                <th>Referensi</th>
+                <th class="text-center w-28">Mutasi</th>
+                <th class="text-right w-36">Jumlah (IDR)</th>
+                <th>Keterangan</th>
+                <th class="w-16"></th>
               </tr>
             </thead>
             <tbody>
               <tr v-if="formItems.length === 0">
-                <td colspan="6" class="px-3 py-6 text-center text-xs text-subtle">
+                <td colspan="6" class="py-6 text-center text-subtle">
                   Belum ada item — klik tombol tambah di atas
                 </td>
               </tr>
-              <tr v-for="(item, idx) in formItems" :key="idx" class="border-t border-border hover:bg-indigo-50/40 even:bg-surface-muted/50">
-                <td class="px-3 py-1.5">
+              <tr v-for="(item, idx) in formItems" :key="idx">
+                <td>
                   <span :class="['rounded-full px-2 py-0.5 text-2xs font-bold', ITEM_BADGES[item.item_type]]">
                     {{ ITEM_LABELS[item.item_type] }}
                   </span>
                 </td>
-                <td class="px-3 py-1.5 max-w-[200px] truncate text-secondary" :title="itemRef(item)">
+                <td class="max-w-[200px] truncate text-secondary" :title="itemRef(item)">
                   {{ itemRef(item) }}
                 </td>
-                <td class="px-3 py-1.5 text-center">
+                <td class="text-center">
                   <span
                     class="font-semibold text-2xs"
                     :class="item.mutation_type === 'D' ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-600 dark:text-red-400'"
@@ -298,11 +298,11 @@ async function submitForm() {
                     {{ item.valuta }}
                   </span>
                 </td>
-                <td class="px-3 py-1.5 text-right font-mono font-semibold text-foreground">
+                <td class="text-right font-mono font-semibold text-foreground">
                   {{ (item.amount ?? 0).toLocaleString('id-ID') }}
                 </td>
-                <td class="px-3 py-1.5 max-w-[120px] truncate text-muted">{{ item.description || '—' }}</td>
-                <td class="px-3 py-1.5 text-center">
+                <td class="max-w-[120px] truncate text-muted">{{ item.description || '—' }}</td>
+                <td class="text-center">
                   <div class="flex justify-center gap-1">
                     <button aria-label="Edit"
                       class="rounded p-1.5 text-indigo-500 hover:bg-indigo-50 dark:hover:bg-indigo-500/15 hover:text-indigo-700 dark:hover:text-indigo-300"

@@ -210,30 +210,30 @@ onMounted(async () => {
           <span class="text-xs text-muted truncate flex-1 min-w-[12rem]" :title="tx.description ?? ''">{{ tx.description }}</span>
         </div>
         <!-- Items -->
-        <table class="w-full text-sm">
-          <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border/60">
+        <table class="data-table data-table-compact">
+          <thead>
             <tr>
-              <th class="text-left px-4 py-1.5 font-semibold">Ref Account</th>
-              <th class="text-center px-2 py-1.5 font-semibold w-12">D/K</th>
-              <th class="text-right px-4 py-1.5 font-semibold w-40">Nominal</th>
-              <th class="text-left px-4 py-1.5 font-semibold">Keterangan</th>
-              <th class="text-left px-4 py-1.5 font-semibold">Budget</th>
+              <th>Ref Account</th>
+              <th class="text-center w-12">D/K</th>
+              <th class="text-right w-40">Nominal</th>
+              <th>Keterangan</th>
+              <th>Budget</th>
             </tr>
           </thead>
           <tbody>
-            <tr v-for="(it, ii) in tx.items" :key="ii" class="border-b border-border/30 last:border-0">
-              <td class="px-4 py-1.5">
+            <tr v-for="(it, ii) in tx.items" :key="ii">
+              <td>
                 <span class="font-mono text-xs text-muted">{{ it.refaccountno }}</span>
                 <span class="ml-1">{{ it.refaccountname }}</span>
               </td>
-              <td class="px-2 py-1.5 text-center">
+              <td class="text-center">
                 <span :class="['text-2xs font-semibold px-1.5 py-px rounded', it.mutationtype === 'D' ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300' : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300']">
                   {{ it.mutationtype }}
                 </span>
               </td>
-              <td class="px-4 py-1.5 text-right tabular-nums">{{ fmt(it.amount) }}</td>
-              <td class="px-4 py-1.5 max-w-[20rem] truncate" :title="it.item_description ?? ''">{{ it.item_description }}</td>
-              <td class="px-4 py-1.5 text-xs text-muted">
+              <td class="text-right tabular-nums">{{ fmt(it.amount) }}</td>
+              <td class="max-w-[20rem] truncate" :title="it.item_description ?? ''">{{ it.item_description }}</td>
+              <td class="text-muted">
                 {{ [it.budget_code, it.budget_item_description].filter(Boolean).join(' - ') || '—' }}
               </td>
             </tr>

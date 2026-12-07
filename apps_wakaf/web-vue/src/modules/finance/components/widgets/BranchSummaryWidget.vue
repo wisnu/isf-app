@@ -92,13 +92,13 @@ const totals = computed(() =>
         Tidak ada data cabang.
       </div>
       <div v-else class="max-h-[28rem] overflow-auto">
-        <table class="w-full text-sm">
-          <thead class="sticky top-0 bg-surface">
-            <tr class="border-b border-border">
+        <table class="data-table">
+          <thead>
+            <tr>
               <th
                 v-for="col in columns"
                 :key="col.key"
-                class="cursor-pointer select-none py-2 pr-3 font-medium text-muted"
+                class="cursor-pointer select-none pr-3"
                 :class="col.numeric ? 'text-right' : 'text-left'"
                 @click="toggleSort(col.key)"
               >
@@ -112,20 +112,20 @@ const totals = computed(() =>
               </th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-border">
+          <tbody>
             <tr v-for="row in sorted" :key="row.branch_code">
-              <td class="py-2 pr-3">
+              <td class="pr-3">
                 <div class="font-medium text-foreground">{{ row.branch_code }}</div>
                 <div v-if="row.branch_name" class="text-xs text-muted">{{ row.branch_name }}</div>
               </td>
-              <td class="py-2 pr-3 text-right tabular-nums">{{ formatIdr(row.collection) }}</td>
-              <td class="py-2 pr-3 text-right tabular-nums">{{ formatIdr(row.distribution) }}</td>
-              <td class="py-2 pr-3 text-right tabular-nums">{{ formatIdr(row.balance) }}</td>
-              <td class="py-2 text-right tabular-nums">{{ formatNumber(row.authorization_pending) }}</td>
+              <td class="pr-3 text-right tabular-nums">{{ formatIdr(row.collection) }}</td>
+              <td class="pr-3 text-right tabular-nums">{{ formatIdr(row.distribution) }}</td>
+              <td class="pr-3 text-right tabular-nums">{{ formatIdr(row.balance) }}</td>
+              <td class="text-right tabular-nums">{{ formatNumber(row.authorization_pending) }}</td>
             </tr>
           </tbody>
           <tfoot>
-            <tr class="border-t-2 border-border font-bold">
+            <tr class="border-t-2 font-bold">
               <td class="pt-2 text-foreground">Total</td>
               <td class="pt-2 pr-3 text-right tabular-nums">{{ formatIdr(totals.collection) }}</td>
               <td class="pt-2 pr-3 text-right tabular-nums">{{ formatIdr(totals.distribution) }}</td>

@@ -164,13 +164,11 @@ onMounted(loadData)
           <Input size="sm" class="w-full pl-8"
             v-model="searchInput"
             placeholder="Cari ID / nama role..."
-           
           />
         </div>
 
         <Select size="sm"
           v-model="statusFilter"
-         
         >
           <option value="">Semua Status</option>
           <option value="active">Aktif</option>
@@ -211,38 +209,37 @@ onMounted(loadData)
 
       <!-- Table -->
       <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border bg-surface-50">
+        <table class="data-table">
+          <thead>
             <tr>
-              <th class="px-4 py-2 text-left font-medium">ID Role</th>
-              <th class="px-4 py-2 text-left font-medium">Nama Role</th>
-              <th class="px-4 py-2 text-left font-medium">Deskripsi</th>
-              <th class="px-4 py-2 text-center font-medium">Jumlah User</th>
-              <th class="px-4 py-2 text-left font-medium">Status</th>
-              <th class="px-4 py-2 text-left font-medium">Aksi</th>
+              <th>ID Role</th>
+              <th>Nama Role</th>
+              <th>Deskripsi</th>
+              <th class="text-center">Jumlah User</th>
+              <th>Status</th>
+              <th class="col-actions">Aksi</th>
             </tr>
           </thead>
           <tbody>
             <tr v-if="loading">
-              <td colspan="6" class="px-4 py-8 text-center text-muted text-sm">Memuat data...</td>
+              <td colspan="6" class="py-8 text-center text-muted">Memuat data...</td>
             </tr>
             <tr v-else-if="rows.length === 0">
-              <td colspan="6" class="px-4 py-8 text-center text-muted text-sm">Tidak ada role ditemukan</td>
+              <td colspan="6" class="py-8 text-center text-muted">Tidak ada role ditemukan</td>
             </tr>
             <tr
               v-for="row in rows"
               :key="row.role_id"
-              class="border-t border-border hover:bg-surface-50 transition-colors"
             >
-              <td class="px-4 py-2 font-mono text-xs font-medium">{{ row.role_id }}</td>
-              <td class="px-4 py-2">{{ row.role_name }}</td>
-              <td class="px-4 py-2 text-sm text-muted">{{ row.description ?? '—' }}</td>
-              <td class="px-4 py-2 text-center">
+              <td class="font-mono font-medium">{{ row.role_id }}</td>
+              <td>{{ row.role_name }}</td>
+              <td class="text-muted cell-text">{{ row.description ?? '—' }}</td>
+              <td class="text-center">
                 <span class="inline-flex items-center rounded-full bg-surface-100 px-2 py-0.5 text-xs font-medium">
                   {{ row.user_count }}
                 </span>
               </td>
-              <td class="px-4 py-2">
+              <td>
                 <span
                   :class="row.status === 'active' ? 'bg-green-50 dark:bg-green-500/15 text-green-700 dark:text-green-300' : 'bg-red-50 dark:bg-red-500/15 text-red-600 dark:text-red-400'"
                   class="inline-flex items-center rounded-full px-2 py-0.5 text-2xs font-medium"
@@ -250,7 +247,7 @@ onMounted(loadData)
                   {{ row.status === 'active' ? 'Aktif' : 'Tidak Aktif' }}
                 </span>
               </td>
-              <td class="px-4 py-2">
+              <td>
                 <div class="flex items-center gap-1">
                   <button aria-label="Edit"
                     v-if="auth.hasMenu('appadmin.roles.edit')"
@@ -294,7 +291,6 @@ onMounted(loadData)
             v-model="form.role_id"
             placeholder="Contoh: SPVDIST"
             :class="formErrors.role_id ? 'border-red-400' : 'border-border'"
-           
           />
           <p v-if="formErrors.role_id" class="mt-0.5 text-xs text-red-500">{{ formErrors.role_id }}</p>
         </div>
@@ -309,7 +305,6 @@ onMounted(loadData)
             v-model="form.role_name"
             placeholder="Nama role / peran"
             :class="formErrors.role_name ? 'border-red-400' : 'border-border'"
-           
           />
           <p v-if="formErrors.role_name" class="mt-0.5 text-xs text-red-500">{{ formErrors.role_name }}</p>
         </div>
@@ -319,7 +314,6 @@ onMounted(loadData)
           <Input size="sm" class="w-full"
             v-model="form.description"
             placeholder="Deskripsi singkat (opsional)"
-           
           />
         </div>
       </div>

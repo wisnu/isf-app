@@ -76,35 +76,35 @@ onMounted(() => void list.load())
       </div>
 
       <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead class="text-2xs text-muted uppercase tracking-widest bg-surface-muted border-b border-border">
+        <table class="data-table">
+          <thead>
             <tr>
-              <th class="px-4 py-2 text-left font-medium w-28">NIP</th>
-              <th class="px-4 py-2 text-left font-medium">Nama</th>
-              <th class="px-4 py-2 text-left font-medium w-20">Tahun</th>
-              <th class="px-4 py-2 text-left font-medium w-28">Tgl Penilaian</th>
-              <th class="px-4 py-2 text-right font-medium w-20">Nilai</th>
-              <th class="px-4 py-2 text-left font-medium w-28">Skala</th>
-              <th class="px-4 py-2 text-left font-medium w-44">Tanggapan Karyawan</th>
-              <th class="px-4 py-2 text-right font-medium w-16">Aksi</th>
+              <th class="w-28">NIP</th>
+              <th>Nama</th>
+              <th class="w-20">Tahun</th>
+              <th class="w-28">Tgl Penilaian</th>
+              <th class="text-right w-20">Nilai</th>
+              <th class="w-28">Skala</th>
+              <th class="w-44">Tanggapan Karyawan</th>
+              <th class="text-right w-16 col-actions">Aksi</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-border">
+          <tbody>
             <tr v-if="list.loading.value">
-              <td colspan="8" class="px-4 py-8 text-center text-muted text-xs">Memuat...</td>
+              <td colspan="8" class="py-8 text-center text-muted">Memuat...</td>
             </tr>
             <tr v-else-if="!list.rows.value.length">
-              <td colspan="8" class="px-4 py-8 text-center text-muted text-xs italic">Tidak ada data yang ditemukan.</td>
+              <td colspan="8" class="py-8 text-center text-muted italic">Tidak ada data yang ditemukan.</td>
             </tr>
-            <tr v-for="row in list.rows.value" :key="row.appraisal_id" class="hover:bg-surface-muted/60 transition-colors">
-              <td class="px-4 py-1 text-xs font-mono text-secondary">{{ row.employee_id }}</td>
-              <td class="px-4 py-1 text-xs font-medium text-foreground">{{ row.full_name ?? '—' }}</td>
-              <td class="px-4 py-1 text-xs tabular-nums">{{ row.year_period }}</td>
-              <td class="px-4 py-1 text-xs tabular-nums">{{ dmy(row.appraisal_date) }}</td>
-              <td class="px-4 py-1 text-xs text-right tabular-nums">{{ row.total_value ?? '—' }}</td>
-              <td class="px-4 py-1 text-xs">{{ row.general_value_scale ?? '—' }}</td>
-              <td class="px-4 py-1"><OpinionBadge :opinion="row.employee_opinion" /></td>
-              <td class="px-4 py-1 text-right">
+            <tr v-for="row in list.rows.value" :key="row.appraisal_id">
+              <td class="font-mono text-secondary">{{ row.employee_id }}</td>
+              <td class="font-medium text-foreground">{{ row.full_name ?? '—' }}</td>
+              <td class="tabular-nums">{{ row.year_period }}</td>
+              <td class="tabular-nums">{{ dmy(row.appraisal_date) }}</td>
+              <td class="text-right tabular-nums">{{ row.total_value ?? '—' }}</td>
+              <td>{{ row.general_value_scale ?? '—' }}</td>
+              <td><OpinionBadge :opinion="row.employee_opinion" /></td>
+              <td class="text-right">
                 <button
                   v-if="perm.canDetail.value || perm.canView.value"
                   type="button"

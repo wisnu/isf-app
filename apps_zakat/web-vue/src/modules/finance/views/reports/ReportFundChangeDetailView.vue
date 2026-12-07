@@ -126,21 +126,21 @@ onMounted(async () => {
         <div class="p-4 space-y-4">
           <template v-for="(sec, si) in f.sections" :key="si">
             <div v-if="sec.rows.length" class="overflow-x-auto">
-              <table class="w-full text-sm">
+              <table class="data-table data-table-compact">
                 <thead>
-                  <tr class="text-2xs uppercase tracking-widest text-muted border-b border-border/50">
+                  <tr class="uppercase tracking-widest text-muted">
                     <td class="px-3 py-1 font-semibold" colspan="3">{{ sec.title }}</td>
                   </tr>
                 </thead>
                 <tbody>
-                  <tr v-for="(r, ri) in sec.rows" :key="ri" class="border-b border-border/20">
-                    <td class="px-3 py-1 font-mono text-2xs text-muted whitespace-nowrap w-28">{{ r.account_code }}</td>
-                    <td class="px-3 py-1">{{ r.account_name }}</td>
-                    <td class="px-3 py-1 text-right tabular-nums whitespace-nowrap">{{ fmt(r.value) }}</td>
+                  <tr v-for="(r, ri) in sec.rows" :key="ri">
+                    <td class="font-mono text-muted whitespace-nowrap w-28">{{ r.account_code }}</td>
+                    <td>{{ r.account_name }}</td>
+                    <td class="text-right tabular-nums whitespace-nowrap">{{ fmt(r.value) }}</td>
                   </tr>
-                  <tr class="border-y border-border/40 font-semibold bg-background/20">
-                    <td class="px-3 py-1" colspan="2">Total {{ sec.title }}</td>
-                    <td class="px-3 py-1 text-right tabular-nums whitespace-nowrap">{{ fmt(sec.total) }}</td>
+                  <tr class="border-y font-semibold bg-background/20">
+                    <td colspan="2">Total {{ sec.title }}</td>
+                    <td class="text-right tabular-nums whitespace-nowrap">{{ fmt(sec.total) }}</td>
                   </tr>
                 </tbody>
               </table>

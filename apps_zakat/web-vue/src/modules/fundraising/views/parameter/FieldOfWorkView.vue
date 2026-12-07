@@ -198,25 +198,25 @@ onMounted(() => { void loadData() })
       </div>
 
       <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead class="text-xs font-semibold text-secondary dark:text-muted bg-surface-muted dark:bg-surface-muted/50 border-b border-border">
+        <table class="data-table">
+          <thead>
             <tr>
-              <th class="px-4 py-2 text-left font-medium">Nama Bidang Pekerjaan</th>
-              <th class="px-4 py-2 text-left font-medium w-32">Kode NPWZ</th>
-              <th v-if="canEdit || canDelete" class="px-4 py-2 text-right font-medium w-24">Aksi</th>
+              <th>Nama Bidang Pekerjaan</th>
+              <th class="w-32">Kode NPWZ</th>
+              <th v-if="canEdit || canDelete" class="text-right w-24">Aksi</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-border">
+          <tbody>
             <tr v-if="loading">
-              <td colspan="3" class="px-4 py-8 text-center text-muted-foreground text-xs">Memuat...</td>
+              <td colspan="3" class="py-8 text-center text-muted-foreground">Memuat...</td>
             </tr>
             <tr v-else-if="rows.length === 0">
-              <td colspan="3" class="px-4 py-8 text-center text-muted-foreground text-xs italic">Belum ada data bidang pekerjaan.</td>
+              <td colspan="3" class="py-8 text-center text-muted-foreground italic">Belum ada data bidang pekerjaan.</td>
             </tr>
-            <tr v-for="row in rows" :key="row.field_of_work_id" class="hover:bg-background/60">
-              <td class="px-4 py-1.5 font-medium">{{ row.name || '—' }}</td>
-              <td class="px-4 py-1.5 font-mono text-xs">{{ row.npwz_code || '—' }}</td>
-              <td v-if="canEdit || canDelete" class="px-4 py-1.5">
+            <tr v-for="row in rows" :key="row.field_of_work_id">
+              <td class="font-medium">{{ row.name || '—' }}</td>
+              <td class="font-mono">{{ row.npwz_code || '—' }}</td>
+              <td v-if="canEdit || canDelete">
                 <div class="flex items-center justify-end gap-0.5">
                   <button v-if="canEdit" aria-label="Ubah" title="Ubah" class="p-1.5 rounded hover:bg-muted text-muted-foreground hover:text-blue-600 dark:hover:text-blue-400 transition-colors" @click="openEdit(row)">
                     <Pencil aria-hidden="true" class="w-3.5 h-3.5" />

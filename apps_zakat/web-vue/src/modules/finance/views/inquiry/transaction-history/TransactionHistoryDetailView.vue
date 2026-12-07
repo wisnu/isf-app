@@ -190,29 +190,28 @@ async function doRepost() {
         <div class="px-3 py-2 text-xs font-semibold text-muted bg-surface border-b border-border">
           Jurnal Items {{ detail.journal_items.length === 0 ? '— belum ada jurnal' : '' }}
         </div>
-        <table v-if="detail.journal_items.length" class="w-full text-xs">
-          <thead class="text-xs font-semibold text-secondary dark:text-muted bg-surface-muted dark:bg-surface-muted/50 border-b border-border">
+        <table v-if="detail.journal_items.length" class="data-table">
+          <thead>
             <tr>
-              <th class="px-2 py-1.5 text-left font-semibold">No</th>
-              <th class="px-2 py-1.5 text-left font-semibold">Kode Akun</th>
-              <th class="px-2 py-1.5 text-left font-semibold min-w-[160px]">Nama Akun</th>
-              <th class="px-2 py-1.5 text-right font-semibold">Debit</th>
-              <th class="px-2 py-1.5 text-right font-semibold">Kredit</th>
-              <th class="px-2 py-1.5 text-left font-semibold">Keterangan</th>
+              <th>No</th>
+              <th>Kode Akun</th>
+              <th class="min-w-[160px]">Nama Akun</th>
+              <th class="text-right">Debit</th>
+              <th class="text-right">Kredit</th>
+              <th>Keterangan</th>
             </tr>
           </thead>
           <tbody>
             <tr
               v-for="ji in detail.journal_items"
               :key="ji.journalitem_no"
-              class="border-t border-border hover:bg-background"
             >
-              <td class="px-2 py-1">{{ ji.journalitem_no }}</td>
-              <td class="px-2 py-1 font-mono">{{ ji.fl_account ?? '—' }}</td>
-              <td class="px-2 py-1">{{ ji.account_name ?? ji.fl_account ?? '—' }}</td>
-              <td class="px-2 py-1 text-right">{{ ji.amount_debit ? fmt(ji.amount_debit) : '' }}</td>
-              <td class="px-2 py-1 text-right">{{ ji.amount_credit ? fmt(ji.amount_credit) : '' }}</td>
-              <td class="px-2 py-1 max-w-[180px] truncate" :title="ji.description ?? ''">
+              <td>{{ ji.journalitem_no }}</td>
+              <td class="font-mono">{{ ji.fl_account ?? '—' }}</td>
+              <td>{{ ji.account_name ?? ji.fl_account ?? '—' }}</td>
+              <td class="text-right">{{ ji.amount_debit ? fmt(ji.amount_debit) : '' }}</td>
+              <td class="text-right">{{ ji.amount_credit ? fmt(ji.amount_credit) : '' }}</td>
+              <td class="max-w-[180px] truncate" :title="ji.description ?? ''">
                 {{ ji.description ?? '' }}
               </td>
             </tr>

@@ -386,7 +386,6 @@ onMounted(() => {
             v-model="searchMustahiq"
             type="text"
             placeholder="Cari mustahiq..."
-           
           />
         </div>
 
@@ -394,7 +393,6 @@ onMounted(() => {
           <label class="text-xs font-medium text-muted-foreground">Status</label>
           <Select size="sm"
             v-model="statusFilter"
-           
           >
             <option value="">Semua</option>
             <option value="B">Baru</option>
@@ -425,44 +423,43 @@ onMounted(() => {
 
       <!-- Tabel (TIDAK pakai DataTable PrimeVue dengan paginator) -->
       <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border">
+        <table class="data-table">
+          <thead>
             <tr>
-              <th class="px-4 py-2 text-left font-medium">No Proposal</th>
-              <th class="px-4 py-2 text-left font-medium">Tgl Proposal</th>
-              <th class="px-4 py-2 text-left font-medium">Tgl Terima</th>
-              <th class="px-4 py-2 text-left font-medium">Mustahiq</th>
-              <th class="px-4 py-2 text-left font-medium">Deskripsi</th>
-              <th class="px-4 py-2 text-right font-medium">Nominal</th>
-              <th class="px-4 py-2 text-center font-medium">Status</th>
-              <th class="px-4 py-2 text-right font-medium w-24">Aksi</th>
+              <th>No Proposal</th>
+              <th>Tgl Proposal</th>
+              <th>Tgl Terima</th>
+              <th>Mustahiq</th>
+              <th>Deskripsi</th>
+              <th class="text-right">Nominal</th>
+              <th class="text-center">Status</th>
+              <th class="text-right w-24 col-actions">Aksi</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-border">
+          <tbody>
             <tr v-if="loading">
-              <td colspan="8" class="px-4 py-8 text-center text-muted-foreground text-xs">Memuat...</td>
+              <td colspan="8" class="py-8 text-center text-muted-foreground">Memuat...</td>
             </tr>
             <tr v-else-if="!rows.length">
-              <td colspan="8" class="px-4 py-8 text-center text-muted-foreground text-xs italic">
+              <td colspan="8" class="py-8 text-center text-muted-foreground italic">
                 Tidak ada data proposal yang ditemukan.
               </td>
             </tr>
             <tr
               v-for="row in rows"
               :key="row.proposal_id"
-              class="hover:bg-muted/30 transition-colors"
             >
-              <td class="px-4 py-1 text-xs font-mono">{{ row.proposal_no }}</td>
-              <td class="px-4 py-1 text-xs">{{ dmy(row.proposal_date) }}</td>
-              <td class="px-4 py-1 text-xs">{{ dmy(row.received_date) }}</td>
-              <td class="px-4 py-1 text-xs">{{ row.mustahiq_name }}</td>
-              <td class="px-4 py-1 text-xs text-muted-foreground truncate max-w-xs" :title="row.description">
+              <td class="font-mono">{{ row.proposal_no }}</td>
+              <td>{{ dmy(row.proposal_date) }}</td>
+              <td>{{ dmy(row.received_date) }}</td>
+              <td>{{ row.mustahiq_name }}</td>
+              <td class="text-muted-foreground truncate max-w-xs" :title="row.description">
                 {{ row.description.length > 60 ? row.description.slice(0, 60) + '…' : row.description }}
               </td>
-              <td class="px-4 py-1 text-xs text-right font-mono">
+              <td class="text-right font-mono">
                 {{ new Intl.NumberFormat('id-ID').format(row.nominal) }}
               </td>
-              <td class="px-4 py-1 text-center">
+              <td class="text-center">
                 <span
                   class="inline-flex items-center px-1.5 py-px rounded text-2xs font-semibold"
                   :class="row.status === 'B'
@@ -472,7 +469,7 @@ onMounted(() => {
                   {{ row.status === 'B' ? 'Baru' : 'Disetujui' }}
                 </span>
               </td>
-              <td class="px-4 py-1 text-right">
+              <td class="text-right">
                 <div class="flex items-center justify-end gap-1">
                   <button aria-label="Lihat"
                     class="p-1 rounded hover:bg-muted transition-colors"
@@ -559,7 +556,6 @@ onMounted(() => {
             <label class="block text-xs font-medium mb-1">Deskripsi <span class="text-red-500">*</span></label>
             <textarea class="w-full rounded-md border border-border-strong bg-surface px-3 py-2 text-sm text-foreground placeholder:text-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary h-16"
               v-model="form.description"
-             
               placeholder="Deskripsi proposal bantuan dana"
             />
           </div>
@@ -571,7 +567,6 @@ onMounted(() => {
                 v-model.number="form.nominal"
                 type="number"
                 min="0"
-               
                 placeholder="0"
               />
             </div>
@@ -580,7 +575,6 @@ onMounted(() => {
               <Input size="sm" class="w-full"
                 v-model="form.received_by"
                 type="text"
-               
                 placeholder="Nama penerima"
               />
             </div>
@@ -592,7 +586,6 @@ onMounted(() => {
               <Input size="sm" class="w-full"
                 v-model="form.reference_by"
                 type="text"
-               
                 placeholder="Nama referensi"
               />
             </div>
@@ -600,7 +593,6 @@ onMounted(() => {
               <label class="block text-xs font-medium mb-1">Posisi Referensi</label>
               <Select size="sm" class="w-full"
                 v-model.number="form.reference_position"
-               
               >
                 <option :value="null">— Pilih posisi —</option>
                 <option :value="1">Muzakki</option>

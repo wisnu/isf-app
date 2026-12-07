@@ -106,28 +106,28 @@ function onTypeChange(value: unknown) {
     <div v-if="searchLoading" class="py-6 text-center text-sm text-subtle">Memuat...</div>
     <div v-else-if="rows.length === 0" class="py-6 text-center text-sm text-subtle">Tidak ada data</div>
     <div v-else class="overflow-x-auto">
-      <table class="w-full text-sm border-collapse">
+      <table class="data-table border-collapse">
         <thead>
           <tr class="bg-surface-muted">
-            <th class="border px-3 py-2 text-xs text-left">No Memo</th>
-            <th class="border px-3 py-2 text-xs text-left">Tgl Realisasi</th>
-            <th class="border px-3 py-2 text-xs text-left">Keterangan</th>
-            <th class="border px-3 py-2 text-xs text-right">Nilai</th>
-            <th class="border px-3 py-2 text-xs text-center">Tipe</th>
+            <th class="border">No Memo</th>
+            <th class="border">Tgl Realisasi</th>
+            <th class="border">Keterangan</th>
+            <th class="border text-right">Nilai</th>
+            <th class="border text-center">Tipe</th>
           </tr>
         </thead>
         <tbody>
           <tr
             v-for="r in rows"
             :key="r.realization_id"
-            class="focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary cursor-pointer hover:bg-blue-50 dark:hover:bg-blue-900/30"
+            class="focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary cursor-pointer"
             tabindex="0" @keydown.enter.self="emit('select', r)" @click="emit('select', r)"
           >
-            <td class="border px-3 py-2 font-medium text-blue-700 dark:text-blue-400">{{ r.memo_number || '-' }}</td>
-            <td class="border px-3 py-2">{{ dmy(r.realization_date) }}</td>
-            <td class="border px-3 py-2 max-w-[200px] truncate">{{ r.realization_description || '-' }}</td>
-            <td class="border px-3 py-2 text-right font-mono">{{ formatAmount(r.realization_amount) }}</td>
-            <td class="border px-3 py-2 text-center">
+            <td class="border font-medium text-blue-700 dark:text-blue-400">{{ r.memo_number || '-' }}</td>
+            <td class="border">{{ dmy(r.realization_date) }}</td>
+            <td class="border max-w-[200px] truncate">{{ r.realization_description || '-' }}</td>
+            <td class="border text-right font-mono">{{ formatAmount(r.realization_amount) }}</td>
+            <td class="border text-center">
               <span
                 class="rounded-full px-2 py-0.5 text-xs font-semibold"
                 :class="r.realization_type === 'R' ? 'bg-blue-100 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300' : 'bg-orange-100 dark:bg-orange-500/20 text-orange-700 dark:text-orange-300'"

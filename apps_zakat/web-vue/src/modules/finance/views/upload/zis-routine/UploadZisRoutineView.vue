@@ -218,35 +218,35 @@ async function submitUntukOtorisasi() {
 
         <!-- Items table -->
         <div class="overflow-x-auto rounded-lg border border-border">
-          <table class="w-full text-sm">
-            <thead class="sticky top-0 z-10 text-xs font-semibold text-secondary dark:text-muted bg-surface-muted dark:bg-surface-muted/50 border-b border-border">
+          <table class="data-table">
+            <thead>
               <tr>
-                <th class="whitespace-nowrap px-3 py-1.5 text-left font-semibold">No</th>
-                <th class="whitespace-nowrap px-3 py-1.5 text-left font-semibold">NIP</th>
-                <th class="whitespace-nowrap px-3 py-1.5 text-left font-semibold">Nama</th>
-                <th class="whitespace-nowrap px-3 py-1.5 text-left font-semibold">Divisi</th>
-                <th class="whitespace-nowrap px-3 py-1.5 text-center font-semibold">L/P</th>
-                <th class="whitespace-nowrap px-3 py-1.5 text-right font-semibold">Zakat</th>
-                <th class="whitespace-nowrap px-3 py-1.5 text-right font-semibold">Infaq</th>
-                <th class="whitespace-nowrap px-3 py-1.5 text-right font-semibold">A. Asuh</th>
-                <th class="whitespace-nowrap px-3 py-1.5 text-right font-semibold">A. Yatim</th>
-                <th class="whitespace-nowrap px-3 py-1.5 text-right font-semibold">Taqurma</th>
-                <th class="whitespace-nowrap px-3 py-1.5 text-right font-semibold">Total</th>
+                <th>No</th>
+                <th>NIP</th>
+                <th>Nama</th>
+                <th>Divisi</th>
+                <th class="text-center">L/P</th>
+                <th class="text-right">Zakat</th>
+                <th class="text-right">Infaq</th>
+                <th class="text-right">A. Asuh</th>
+                <th class="text-right">A. Yatim</th>
+                <th class="text-right">Taqurma</th>
+                <th class="text-right">Total</th>
               </tr>
             </thead>
             <tbody>
-              <tr v-for="item in parseResult.items" :key="item.data_no" class="hover:bg-background border-t border-border">
-                <td class="px-3 py-1 text-center">{{ item.data_no }}</td>
-                <td class="px-3 py-1 font-mono text-xs">{{ item.employee_number }}</td>
-                <td class="px-3 py-1">{{ item.employee_name }}</td>
-                <td class="px-3 py-1">{{ item.business_area_code }}</td>
-                <td class="px-3 py-1 text-center">{{ item.gender }}</td>
-                <td class="px-3 py-1 text-right">{{ fmt(item.zakat_amount) }}</td>
-                <td class="px-3 py-1 text-right">{{ fmt(item.infaq_amount) }}</td>
-                <td class="px-3 py-1 text-right">{{ fmt(item.anak_asuh_amount) }}</td>
-                <td class="px-3 py-1 text-right">{{ fmt(item.anak_yatim_amount) }}</td>
-                <td class="px-3 py-1 text-right">{{ fmt(item.taqurma_amount) }}</td>
-                <td class="px-3 py-1 text-right font-medium">{{ fmt(item.total_amount) }}</td>
+              <tr v-for="item in parseResult.items" :key="item.data_no">
+                <td class="text-center">{{ item.data_no }}</td>
+                <td class="font-mono">{{ item.employee_number }}</td>
+                <td>{{ item.employee_name }}</td>
+                <td>{{ item.business_area_code }}</td>
+                <td class="text-center">{{ item.gender }}</td>
+                <td class="text-right">{{ fmt(item.zakat_amount) }}</td>
+                <td class="text-right">{{ fmt(item.infaq_amount) }}</td>
+                <td class="text-right">{{ fmt(item.anak_asuh_amount) }}</td>
+                <td class="text-right">{{ fmt(item.anak_yatim_amount) }}</td>
+                <td class="text-right">{{ fmt(item.taqurma_amount) }}</td>
+                <td class="text-right font-medium">{{ fmt(item.total_amount) }}</td>
               </tr>
             </tbody>
           </table>

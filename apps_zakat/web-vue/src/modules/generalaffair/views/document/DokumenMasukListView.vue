@@ -166,7 +166,6 @@ function openDeleteConfirm(row: DokumenMasukRow) {
           <Input size="sm" class="w-full pl-8"
             v-model="searchInput"
             placeholder="Cari..."
-           
           />
         </div>
         <div class="flex items-center gap-2">
@@ -210,41 +209,40 @@ function openDeleteConfirm(row: DokumenMasukRow) {
 
       <!-- Table -->
       <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border">
+        <table class="data-table">
+          <thead>
             <tr>
-              <th class="px-4 py-2 text-left font-medium">Nomor</th>
-              <th class="px-4 py-2 text-left font-medium">Pengirim</th>
-              <th class="px-4 py-2 text-left font-medium">Perihal</th>
-              <th class="px-4 py-2 text-left font-medium">Tgl Dokumen</th>
-              <th class="px-4 py-2 text-left font-medium">Tgl Terima</th>
-              <th class="px-4 py-2 text-left font-medium">Jenis</th>
-              <th class="px-4 py-2 text-left font-medium">Cabang</th>
-              <th class="px-4 py-2 text-right font-medium w-24">Aksi</th>
+              <th>Nomor</th>
+              <th>Pengirim</th>
+              <th>Perihal</th>
+              <th>Tgl Dokumen</th>
+              <th>Tgl Terima</th>
+              <th>Jenis</th>
+              <th>Cabang</th>
+              <th class="text-right w-24 col-actions">Aksi</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-border">
+          <tbody>
             <tr v-if="loading">
-              <td colspan="8" class="px-4 py-8 text-center text-muted-foreground text-xs">Memuat...</td>
+              <td colspan="8" class="py-8 text-center text-muted-foreground">Memuat...</td>
             </tr>
             <tr v-else-if="!rows.length">
-              <td colspan="8" class="px-4 py-8 text-center text-muted-foreground text-xs italic">
+              <td colspan="8" class="py-8 text-center text-muted-foreground italic">
                 Tidak ada data yang ditemukan.
               </td>
             </tr>
             <tr
               v-for="row in rows"
               :key="row.dokumen_id"
-              class="hover:bg-muted/30 transition-colors"
             >
-              <td class="px-4 py-1 text-xs">{{ row.nomor }}</td>
-              <td class="px-4 py-1 text-xs">{{ row.pengirim }}</td>
-              <td class="px-4 py-1 text-xs">{{ row.perihal }}</td>
-              <td class="px-4 py-1 text-xs">{{ dmy(row.tanggal_dokumen) }}</td>
-              <td class="px-4 py-1 text-xs">{{ dmy(row.tanggal_terima) }}</td>
-              <td class="px-4 py-1 text-xs">{{ row.nama_jenis_dokumen }}</td>
-              <td class="px-4 py-1 text-xs">{{ row.branch_code }}</td>
-              <td class="px-4 py-1 text-right">
+              <td>{{ row.nomor }}</td>
+              <td>{{ row.pengirim }}</td>
+              <td class="cell-text">{{ row.perihal }}</td>
+              <td>{{ dmy(row.tanggal_dokumen) }}</td>
+              <td>{{ dmy(row.tanggal_terima) }}</td>
+              <td>{{ row.nama_jenis_dokumen }}</td>
+              <td>{{ row.branch_code }}</td>
+              <td class="text-right">
                 <div class="flex items-center justify-end gap-1">
                   <button aria-label="Edit"
                     v-if="auth.menus.includes('generalaffair.document.incoming')"

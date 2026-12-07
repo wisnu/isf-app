@@ -372,16 +372,16 @@ loadAll()
 
     <!-- Matrix table -->
     <div v-else-if="allRoles.length && allMenus.length" class="overflow-x-auto border border-border rounded-lg">
-      <table class="w-full text-sm border-collapse">
+      <table class="data-table border-collapse">
         <thead>
           <tr class="bg-gray-800 dark:bg-surface text-white">
-            <th class="px-4 py-3 text-left font-semibold sticky left-0 bg-gray-800 dark:bg-surface min-w-64 w-72">
+            <th class="sticky left-0 min-w-64 w-72">
               Menu & Hak Akses
             </th>
             <th
               v-for="role in visibleRoles"
               :key="role.role_id"
-              class="px-4 py-3 text-center font-semibold min-w-28 whitespace-nowrap"
+              class="text-center min-w-28"
             >
               {{ role.role_name }}
             </th>
@@ -393,7 +393,7 @@ loadAll()
             <tr class="bg-gray-800 dark:bg-surface border-t-4 border-gray-600">
               <td
                 :colspan="visibleRoles.length + 1"
-                class="px-4 py-2 sticky left-0 bg-gray-800 dark:bg-surface"
+                class="sticky left-0 bg-gray-800 dark:bg-surface"
               >
                 <span class="text-sm font-bold text-white tracking-wide uppercase">
                   {{ group.label }}
@@ -402,10 +402,10 @@ loadAll()
             </tr>
             <template v-for="menu in group.items" :key="menu.menu_key">
               <!-- Menu header row -->
-              <tr class="bg-surface-muted dark:bg-surface-muted/60 border-t border-border-strong">
+              <tr class="bg-surface-muted dark:bg-surface-muted/60">
                 <td
                   :colspan="visibleRoles.length + 1"
-                  class="px-4 py-2 pl-6 sticky left-0 bg-surface-muted dark:bg-surface-muted/60"
+                  class="pl-6 sticky left-0 bg-surface-muted dark:bg-surface-muted/60"
                 >
                   <span class="text-sm font-semibold text-foreground">
                     📁 {{ menu.label }}
@@ -416,15 +416,15 @@ loadAll()
               <tr
                 v-for="actionRow in ACTION_ROWS"
                 :key="`${menu.menu_key}:${actionRow.key}`"
-                class="border-t border-border dark:border-border/50 hover:bg-surface-muted dark:hover:bg-surface-muted/20"
+                class="dark:border-border/50"
               >
-                <td class="px-4 py-1.5 pl-12 text-secondary sticky left-0 bg-surface hover:bg-surface-muted dark:hover:bg-surface-muted/20">
+                <td class="pl-12 text-secondary sticky left-0 bg-surface hover:bg-surface-muted dark:hover:bg-surface-muted/20">
                   <span class="text-subtle mr-1.5 text-xs">↳</span>{{ actionRow.label }}
                 </td>
                 <td
                   v-for="role in visibleRoles"
                   :key="role.role_id"
-                  class="py-1.5 text-center border-l border-border dark:border-border/30"
+                  class="text-center border-l border-border dark:border-border/30"
                   :class="isDirtyCell(role.role_id, menu.menu_key, actionRow.key)
                     ? 'bg-amber-50 dark:bg-amber-900/20'
                     : ''"

@@ -200,48 +200,48 @@ onMounted(() => {
           <Button size="sm" variant="outline" @click="addItem"><Plus aria-hidden="true" class="w-3.5 h-3.5" /> Tambah Komponen</Button>
         </div>
         <div class="overflow-x-auto">
-          <table class="w-full text-sm">
-            <thead class="text-2xs text-muted uppercase tracking-widest bg-surface-muted border-b border-border">
+          <table class="data-table">
+            <thead>
               <tr>
-                <th class="px-3 py-2 text-left font-medium">Nama</th>
-                <th class="px-3 py-2 text-left font-medium w-44">Jenis</th>
-                <th class="px-3 py-2 text-left font-medium w-28">Tipe</th>
-                <th class="px-3 py-2 text-left font-medium w-40">Nilai / Rumus</th>
-                <th class="px-3 py-2 text-left font-medium w-28">Status</th>
-                <th class="px-3 py-2 text-right font-medium w-14">Aksi</th>
+                <th>Nama</th>
+                <th class="w-44">Jenis</th>
+                <th class="w-28">Tipe</th>
+                <th class="w-40">Nilai / Rumus</th>
+                <th class="w-28">Status</th>
+                <th class="text-right w-14 col-actions">Aksi</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-border">
+            <tbody>
               <tr v-if="!items.length">
-                <td colspan="6" class="px-4 py-8 text-center text-muted text-xs italic">Belum ada komponen. Klik "Tambah Komponen".</td>
+                <td colspan="6" class="py-8 text-center text-muted italic">Belum ada komponen. Klik "Tambah Komponen".</td>
               </tr>
               <tr v-for="(it, idx) in items" :key="it.key">
-                <td class="px-3 py-1"><Input v-model="it.item_name" maxlength="50" :aria-label="`Nama komponen ${idx + 1}`" /></td>
-                <td class="px-3 py-1">
+                <td><Input v-model="it.item_name" maxlength="50" :aria-label="`Nama komponen ${idx + 1}`" /></td>
+                <td>
                   <Select v-model="it.description" :aria-label="`Jenis komponen ${idx + 1}`">
                     <option value="M">Pendapatan</option>
                     <option value="P">Potongan</option>
                     <option value="M;P">Pendapatan &amp; Potongan</option>
                   </Select>
                 </td>
-                <td class="px-3 py-1">
+                <td>
                   <Select v-model="it.item_type" :aria-label="`Tipe komponen ${idx + 1}`">
                     <option value="F">Tetap</option>
                     <option value="P">Persen</option>
                     <option value="R">Rumus</option>
                   </Select>
                 </td>
-                <td class="px-3 py-1">
+                <td>
                   <Input v-if="it.item_type === 'R'" v-model="it.formula" maxlength="200" class="font-mono" placeholder="Rumus" :aria-label="`Rumus komponen ${idx + 1}`" />
                   <Input v-else v-model="it.item_value" inputmode="decimal" :aria-label="`Nilai komponen ${idx + 1}`" />
                 </td>
-                <td class="px-3 py-1">
+                <td>
                   <Select v-model="it.is_active" :aria-label="`Status komponen ${idx + 1}`">
                     <option value="T">Aktif</option>
                     <option value="F">Nonaktif</option>
                   </Select>
                 </td>
-                <td class="px-3 py-1 text-right">
+                <td class="text-right">
                   <button
                     type="button"
                     :aria-label="`Hapus komponen ${idx + 1}`"

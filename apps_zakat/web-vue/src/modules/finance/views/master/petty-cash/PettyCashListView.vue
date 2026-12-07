@@ -339,41 +339,40 @@ onMounted(loadAccounts)
 
       <!-- Table -->
       <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead class="text-xs font-semibold text-secondary dark:text-muted bg-surface-muted dark:bg-surface-muted/50 border-b border-border">
+        <table class="data-table">
+          <thead>
             <tr>
-              <th class="px-4 py-2 font-medium text-left">No. Rekening</th>
-              <th class="px-4 py-2 font-medium text-left">Nama Rekening</th>
-              <th class="px-4 py-2 font-medium text-left">Kode Kas</th>
-              <th class="px-4 py-2 font-medium text-left">Cabang</th>
-              <th class="px-4 py-2 font-medium text-left">Valuta</th>
-              <th class="px-4 py-2 font-medium text-right">Saldo</th>
-              <th class="px-4 py-2 font-medium text-center">Status</th>
-              <th class="px-4 py-2 font-medium text-left">Aksi</th>
+              <th>No. Rekening</th>
+              <th>Nama Rekening</th>
+              <th>Kode Kas</th>
+              <th>Cabang</th>
+              <th>Valuta</th>
+              <th class="text-right">Saldo</th>
+              <th class="text-center">Status</th>
+              <th class="col-actions">Aksi</th>
             </tr>
           </thead>
           <tbody>
             <tr v-if="loading">
-              <td colspan="8" class="px-4 py-8 text-center text-muted">Memuat...</td>
+              <td colspan="8" class="py-8 text-center text-muted">Memuat...</td>
             </tr>
             <tr v-else-if="rows.length === 0">
-              <td colspan="8" class="px-4 py-8 text-center text-muted italic">Tidak ada rekening kas kecil yang ditemukan.</td>
+              <td colspan="8" class="py-8 text-center text-muted italic">Tidak ada rekening kas kecil yang ditemukan.</td>
             </tr>
             <tr
               v-for="r in rows"
               :key="r.account_no"
-              class="border-b border-border last:border-0 hover:bg-background/60"
             >
-              <td class="px-4 py-1 font-mono tabular-nums whitespace-nowrap text-muted">{{ r.account_no }}</td>
-              <td class="px-4 py-1">{{ r.account_name ?? '—' }}</td>
-              <td class="px-4 py-1 font-mono text-muted">{{ r.cash_code ?? '—' }}</td>
-              <td class="px-4 py-1 text-muted">{{ r.branch_code ?? '—' }}</td>
-              <td class="px-4 py-1">
+              <td class="font-mono tabular-nums whitespace-nowrap text-muted">{{ r.account_no }}</td>
+              <td>{{ r.account_name ?? '—' }}</td>
+              <td class="font-mono text-muted">{{ r.cash_code ?? '—' }}</td>
+              <td class="text-muted">{{ r.branch_code ?? '—' }}</td>
+              <td>
                 <span class="inline-block text-2xs font-semibold px-1.5 py-px rounded bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">
                   {{ r.currency_code ?? '—' }}
                 </span>
               </td>
-              <td class="px-4 py-1 text-right tabular-nums whitespace-nowrap font-medium">
+              <td class="text-right tabular-nums whitespace-nowrap font-medium">
                 <template v-if="r.currency_code === 'IDR'">
                   {{ r.balance != null ? formatIdr(r.balance) : '—' }}
                 </template>
@@ -381,7 +380,7 @@ onMounted(loadAccounts)
                   {{ r.balance != null ? r.balance.toLocaleString('id-ID', { minimumFractionDigits: 2 }) : '—' }}
                 </template>
               </td>
-              <td class="px-4 py-1 text-center">
+              <td class="text-center">
                 <span
                   v-if="r.status === 'A'"
                   class="inline-block text-2xs font-semibold px-1.5 py-px rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300"
@@ -391,7 +390,7 @@ onMounted(loadAccounts)
                   class="inline-block text-2xs font-semibold px-1.5 py-px rounded bg-surface-muted text-muted"
                 >Non-aktif</span>
               </td>
-              <td class="px-4 py-1">
+              <td>
                 <div class="flex items-center gap-1">
                   <Tooltip side="top">
                     <template #trigger>

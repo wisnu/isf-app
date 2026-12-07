@@ -92,25 +92,25 @@ onMounted(() => { void loadData() })
       </div>
 
       <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead class="text-xs font-semibold text-secondary dark:text-muted bg-surface-muted dark:bg-surface-muted/50 border-b border-border">
+        <table class="data-table">
+          <thead>
             <tr>
-              <th class="px-4 py-2 text-left font-medium w-32">Tahun Target</th>
-              <th class="px-4 py-2 text-right font-medium">Target Penghimpunan</th>
-              <th class="px-4 py-2 text-right font-medium w-28">Aksi</th>
+              <th class="w-32">Tahun Target</th>
+              <th class="text-right">Target Penghimpunan</th>
+              <th class="text-right w-28 col-actions">Aksi</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-border">
+          <tbody>
             <tr v-if="loading">
-              <td colspan="3" class="px-4 py-8 text-center text-muted-foreground text-xs">Memuat...</td>
+              <td colspan="3" class="py-8 text-center text-muted-foreground">Memuat...</td>
             </tr>
             <tr v-else-if="pageRows.length === 0">
-              <td colspan="3" class="px-4 py-8 text-center text-muted-foreground text-xs italic">Belum ada periode target penghimpunan.</td>
+              <td colspan="3" class="py-8 text-center text-muted-foreground italic">Belum ada periode target penghimpunan.</td>
             </tr>
-            <tr v-for="row in pageRows" :key="row.period_id" class="hover:bg-background/60">
-              <td class="px-4 py-1.5 font-medium tabular-nums">{{ row.period_code ?? row.period_year ?? '—' }}</td>
-              <td class="px-4 py-1.5 text-right tabular-nums">{{ formatIdr(row.total_target) }}</td>
-              <td class="px-4 py-1.5">
+            <tr v-for="row in pageRows" :key="row.period_id">
+              <td class="font-medium tabular-nums">{{ row.period_code ?? row.period_year ?? '—' }}</td>
+              <td class="text-right tabular-nums">{{ formatIdr(row.total_target) }}</td>
+              <td>
                 <div class="flex items-center justify-end gap-0.5">
                   <button aria-label="Lihat detail" title="Lihat detail" class="p-1.5 rounded hover:bg-muted text-muted-foreground hover:text-primary transition-colors" @click="openDetail(row, false)">
                     <Eye aria-hidden="true" class="w-3.5 h-3.5" />

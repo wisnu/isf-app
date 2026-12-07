@@ -144,27 +144,27 @@ onMounted(loadBsz)
       <!-- Detail table -->
       <div class="mb-6">
         <h2 class="text-sm font-bold uppercase tracking-wide text-foreground mb-3">Rincian Objek Zakat</h2>
-        <table class="w-full text-sm border border-border-strong">
+        <table class="data-table border border-border-strong">
           <thead>
             <tr class="bg-surface-muted">
-              <th class="border border-border-strong px-3 py-2 text-left text-xs font-semibold uppercase">No.</th>
-              <th class="border border-border-strong px-3 py-2 text-left text-xs font-semibold uppercase">Objek Zakat</th>
-              <th class="border border-border-strong px-3 py-2 text-center text-xs font-semibold uppercase">Thn. Perolehan</th>
-              <th class="border border-border-strong px-3 py-2 text-center text-xs font-semibold uppercase">Kadar (%)</th>
-              <th class="border border-border-strong px-3 py-2 text-right text-xs font-semibold uppercase">Dasar Pengenaan (Rp)</th>
-              <th class="border border-border-strong px-3 py-2 text-right text-xs font-semibold uppercase">Jumlah Zakat (Rp)</th>
+              <th class="border">No.</th>
+              <th class="border">Objek Zakat</th>
+              <th class="border text-center">Thn. Perolehan</th>
+              <th class="border text-center">Kadar (%)</th>
+              <th class="border text-right">Dasar Pengenaan (Rp)</th>
+              <th class="border text-right">Jumlah Zakat (Rp)</th>
             </tr>
           </thead>
           <tbody>
-            <tr v-for="item in bsz.items" :key="item.item" class="hover:bg-surface-muted">
-              <td class="border border-border-strong px-3 py-2 text-center">{{ item.item }}</td>
-              <td class="border border-border-strong px-3 py-2">{{ item.zakat_object }}</td>
-              <td class="border border-border-strong px-3 py-2 text-center">{{ item.year || '—' }}</td>
-              <td class="border border-border-strong px-3 py-2 text-center">{{ item.percentage }}</td>
-              <td class="border border-border-strong px-3 py-2 text-right tabular-nums">
+            <tr v-for="item in bsz.items" :key="item.item">
+              <td class="border border-border-strong text-center">{{ item.item }}</td>
+              <td class="border border-border-strong">{{ item.zakat_object }}</td>
+              <td class="border border-border-strong text-center">{{ item.year || '—' }}</td>
+              <td class="border border-border-strong text-center">{{ item.percentage }}</td>
+              <td class="border border-border-strong text-right tabular-nums">
                 {{ item.basic_value > 0 ? idr.format(item.basic_value) : '—' }}
               </td>
-              <td class="border border-border-strong px-3 py-2 text-right tabular-nums font-semibold"
+              <td class="border border-border-strong text-right tabular-nums font-semibold"
                 :class="item.zakah_value > 0 ? 'text-emerald-800 dark:text-emerald-300' : 'text-subtle'">
                 {{ item.zakah_value > 0 ? idr.format(item.zakah_value) : '—' }}
               </td>
@@ -172,10 +172,10 @@ onMounted(loadBsz)
           </tbody>
           <tfoot>
             <tr class="bg-surface-muted font-bold">
-              <td colspan="5" class="border border-border-strong px-3 py-2 text-right text-sm uppercase tracking-wide">
+              <td colspan="5" class="border border-border-strong text-right uppercase tracking-wide">
                 Jumlah Total Zakat
               </td>
-              <td class="border border-border-strong px-3 py-2 text-right tabular-nums text-emerald-800 dark:text-emerald-300">
+              <td class="border border-border-strong text-right tabular-nums text-emerald-800 dark:text-emerald-300">
                 {{ idr.format(totalZakat) }}
               </td>
             </tr>
@@ -186,21 +186,21 @@ onMounted(loadBsz)
       <!-- Transactions list -->
       <div v-if="bsz.transactions.length" class="mb-6">
         <h2 class="text-sm font-bold uppercase tracking-wide text-foreground mb-3">Transaksi yang Terhubung</h2>
-        <table class="w-full text-xs border border-border-strong">
+        <table class="data-table border border-border-strong">
           <thead>
             <tr class="bg-surface-muted">
-              <th class="border border-border-strong px-3 py-2 text-left font-semibold uppercase">No. Transaksi</th>
-              <th class="border border-border-strong px-3 py-2 text-left font-semibold uppercase">Tanggal</th>
-              <th class="border border-border-strong px-3 py-2 text-left font-semibold uppercase">Rekening</th>
-              <th class="border border-border-strong px-3 py-2 text-right font-semibold uppercase">Jumlah (Rp)</th>
+              <th class="border">No. Transaksi</th>
+              <th class="border">Tanggal</th>
+              <th class="border">Rekening</th>
+              <th class="border text-right">Jumlah (Rp)</th>
             </tr>
           </thead>
           <tbody>
             <tr v-for="t in bsz.transactions" :key="t.transaction_item_id">
-              <td class="border border-border-strong px-3 py-1.5 font-mono">{{ t.transaction_no }}</td>
-              <td class="border border-border-strong px-3 py-1.5">{{ dmy(t.transaction_date) }}</td>
-              <td class="border border-border-strong px-3 py-1.5">{{ t.account_name }}</td>
-              <td class="border border-border-strong px-3 py-1.5 text-right tabular-nums">{{ idr.format(t.amount) }}</td>
+              <td class="border border-border-strong font-mono">{{ t.transaction_no }}</td>
+              <td class="border border-border-strong">{{ dmy(t.transaction_date) }}</td>
+              <td class="border border-border-strong">{{ t.account_name }}</td>
+              <td class="border border-border-strong text-right tabular-nums">{{ idr.format(t.amount) }}</td>
             </tr>
           </tbody>
         </table>

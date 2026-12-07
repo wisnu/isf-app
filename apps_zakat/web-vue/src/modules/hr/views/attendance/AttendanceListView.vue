@@ -359,46 +359,46 @@ onMounted(() => {
 
       <!-- Tabel Detail -->
       <div v-if="tab === 'detail'" class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border bg-surface-muted">
+        <table class="data-table">
+          <thead>
             <tr>
-              <th class="px-4 py-2 text-left font-medium">Tanggal</th>
-              <th class="px-4 py-2 text-left font-medium">NIP</th>
-              <th class="px-4 py-2 text-left font-medium">Nama</th>
-              <th class="px-4 py-2 text-left font-medium">Bidang Kerja</th>
-              <th class="px-4 py-2 text-left font-medium">Status</th>
-              <th class="px-4 py-2 text-left font-medium">Masuk</th>
-              <th class="px-4 py-2 text-left font-medium">Pulang</th>
-              <th class="px-4 py-2 text-right font-medium">Jam Kerja</th>
-              <th class="px-4 py-2 text-right font-medium">Telat (mnt)</th>
-              <th class="px-4 py-2 text-right font-medium">Lembur (jam)</th>
-              <th v-if="isHrAdmin" class="px-4 py-2 text-center font-medium">Makan Malam</th>
-              <th class="px-4 py-2 text-right font-medium w-24">Aksi</th>
+              <th>Tanggal</th>
+              <th>NIP</th>
+              <th>Nama</th>
+              <th>Bidang Kerja</th>
+              <th>Status</th>
+              <th>Masuk</th>
+              <th>Pulang</th>
+              <th class="text-right">Jam Kerja</th>
+              <th class="text-right">Telat (mnt)</th>
+              <th class="text-right">Lembur (jam)</th>
+              <th v-if="isHrAdmin" class="text-center">Makan Malam</th>
+              <th class="text-right w-24 col-actions">Aksi</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-border">
+          <tbody>
             <tr v-if="loading">
-              <td :colspan="isHrAdmin ? 12 : 11" class="px-4 py-8 text-center text-muted text-xs">Memuat...</td>
+              <td :colspan="isHrAdmin ? 12 : 11" class="py-8 text-center text-muted">Memuat...</td>
             </tr>
             <tr v-else-if="!rows.length">
-              <td :colspan="isHrAdmin ? 12 : 11" class="px-4 py-8 text-center text-muted text-xs italic">
+              <td :colspan="isHrAdmin ? 12 : 11" class="py-8 text-center text-muted italic">
                 Tidak ada data kehadiran pada periode ini.
               </td>
             </tr>
             <template v-else>
-              <tr v-for="r in rows" :key="r.attendance_id" class="hover:bg-surface-muted transition-colors">
-                <td class="px-4 py-1 text-xs whitespace-nowrap">{{ dmy(r.attendance_date) }}</td>
-                <td class="px-4 py-1 text-xs font-mono text-secondary">{{ r.employee_id }}</td>
-                <td class="px-4 py-1 text-xs font-medium text-foreground">{{ r.full_name }}</td>
-                <td class="px-4 py-1 text-xs text-secondary">{{ r.work_unit_name || '—' }}</td>
-                <td class="px-4 py-1 text-xs">{{ ATTENDANCE_STATUS_LABEL[r.attendance_status] }}</td>
-                <td class="px-4 py-1 text-xs tabular-nums">{{ r.arrive_time || '—' }}</td>
-                <td class="px-4 py-1 text-xs tabular-nums">{{ r.return_time || '—' }}</td>
-                <td class="px-4 py-1 text-xs text-right tabular-nums">{{ fmtHours(r.work_hours) }}</td>
-                <td class="px-4 py-1 text-xs text-right tabular-nums">{{ r.late_minutes || '—' }}</td>
-                <td class="px-4 py-1 text-xs text-right tabular-nums">{{ fmtHours(r.overtime_hours) }}</td>
-                <td v-if="isHrAdmin" class="px-4 py-1 text-xs text-center">{{ r.meal_night ? 'Ya' : '—' }}</td>
-                <td class="px-4 py-1 text-right">
+              <tr v-for="r in rows" :key="r.attendance_id">
+                <td class="whitespace-nowrap">{{ dmy(r.attendance_date) }}</td>
+                <td class="font-mono text-secondary">{{ r.employee_id }}</td>
+                <td class="font-medium text-foreground">{{ r.full_name }}</td>
+                <td class="text-secondary">{{ r.work_unit_name || '—' }}</td>
+                <td>{{ ATTENDANCE_STATUS_LABEL[r.attendance_status] }}</td>
+                <td class="tabular-nums">{{ r.arrive_time || '—' }}</td>
+                <td class="tabular-nums">{{ r.return_time || '—' }}</td>
+                <td class="text-right tabular-nums">{{ fmtHours(r.work_hours) }}</td>
+                <td class="text-right tabular-nums">{{ r.late_minutes || '—' }}</td>
+                <td class="text-right tabular-nums">{{ fmtHours(r.overtime_hours) }}</td>
+                <td v-if="isHrAdmin" class="text-center">{{ r.meal_night ? 'Ya' : '—' }}</td>
+                <td class="text-right">
                   <div class="flex items-center justify-end gap-1">
                     <button
                       v-if="canDetail"
@@ -428,48 +428,48 @@ onMounted(() => {
 
       <!-- Tabel Rekap per karyawan (ringkasan periode yang sama) -->
       <div v-else class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border bg-surface-muted">
+        <table class="data-table">
+          <thead>
             <tr>
-              <th class="px-4 py-2 text-left font-medium">NIP</th>
-              <th class="px-4 py-2 text-left font-medium">Nama</th>
-              <th class="px-4 py-2 text-right font-medium">Hari</th>
-              <th class="px-4 py-2 text-right font-medium">Hadir</th>
-              <th class="px-4 py-2 text-right font-medium">Cuti</th>
-              <th class="px-4 py-2 text-right font-medium">Izin</th>
-              <th class="px-4 py-2 text-right font-medium">Sakit</th>
-              <th class="px-4 py-2 text-right font-medium">Alpa</th>
-              <th class="px-4 py-2 text-right font-medium">Tdk Efektif</th>
-              <th class="px-4 py-2 text-right font-medium">Hari Telat</th>
-              <th class="px-4 py-2 text-right font-medium">Menit Telat</th>
-              <th class="px-4 py-2 text-right font-medium">Lembur (jam)</th>
-              <th v-if="isHrAdmin" class="px-4 py-2 text-right font-medium">Makan Malam (hari)</th>
+              <th>NIP</th>
+              <th>Nama</th>
+              <th class="text-right">Hari</th>
+              <th class="text-right">Hadir</th>
+              <th class="text-right">Cuti</th>
+              <th class="text-right">Izin</th>
+              <th class="text-right">Sakit</th>
+              <th class="text-right">Alpa</th>
+              <th class="text-right">Tdk Efektif</th>
+              <th class="text-right">Hari Telat</th>
+              <th class="text-right">Menit Telat</th>
+              <th class="text-right">Lembur (jam)</th>
+              <th v-if="isHrAdmin" class="text-right">Makan Malam (hari)</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-border">
+          <tbody>
             <tr v-if="loading">
-              <td :colspan="isHrAdmin ? 13 : 12" class="px-4 py-8 text-center text-muted text-xs">Memuat...</td>
+              <td :colspan="isHrAdmin ? 13 : 12" class="py-8 text-center text-muted">Memuat...</td>
             </tr>
             <tr v-else-if="!summary.length">
-              <td :colspan="isHrAdmin ? 13 : 12" class="px-4 py-8 text-center text-muted text-xs italic">
+              <td :colspan="isHrAdmin ? 13 : 12" class="py-8 text-center text-muted italic">
                 Tidak ada data rekap pada periode ini.
               </td>
             </tr>
             <template v-else>
-              <tr v-for="s in summary" :key="s.employee_id" class="hover:bg-surface-muted transition-colors">
-                <td class="px-4 py-1 text-xs font-mono text-secondary">{{ s.employee_id }}</td>
-                <td class="px-4 py-1 text-xs font-medium text-foreground">{{ s.full_name }}</td>
-                <td class="px-4 py-1 text-xs text-right tabular-nums">{{ s.total_days }}</td>
-                <td class="px-4 py-1 text-xs text-right tabular-nums">{{ s.present_count }}</td>
-                <td class="px-4 py-1 text-xs text-right tabular-nums">{{ s.leave_count }}</td>
-                <td class="px-4 py-1 text-xs text-right tabular-nums">{{ s.permit_count }}</td>
-                <td class="px-4 py-1 text-xs text-right tabular-nums">{{ s.sick_count }}</td>
-                <td class="px-4 py-1 text-xs text-right tabular-nums">{{ s.absent_count }}</td>
-                <td class="px-4 py-1 text-xs text-right tabular-nums">{{ s.ineffective_count }}</td>
-                <td class="px-4 py-1 text-xs text-right tabular-nums">{{ s.late_days }}</td>
-                <td class="px-4 py-1 text-xs text-right tabular-nums">{{ s.late_minutes_total }}</td>
-                <td class="px-4 py-1 text-xs text-right tabular-nums">{{ fmtHours(s.overtime_hours_total) }}</td>
-                <td v-if="isHrAdmin" class="px-4 py-1 text-xs text-right tabular-nums">{{ s.meal_night_days }}</td>
+              <tr v-for="s in summary" :key="s.employee_id">
+                <td class="font-mono text-secondary">{{ s.employee_id }}</td>
+                <td class="font-medium text-foreground">{{ s.full_name }}</td>
+                <td class="text-right tabular-nums">{{ s.total_days }}</td>
+                <td class="text-right tabular-nums">{{ s.present_count }}</td>
+                <td class="text-right tabular-nums">{{ s.leave_count }}</td>
+                <td class="text-right tabular-nums">{{ s.permit_count }}</td>
+                <td class="text-right tabular-nums">{{ s.sick_count }}</td>
+                <td class="text-right tabular-nums">{{ s.absent_count }}</td>
+                <td class="text-right tabular-nums">{{ s.ineffective_count }}</td>
+                <td class="text-right tabular-nums">{{ s.late_days }}</td>
+                <td class="text-right tabular-nums">{{ s.late_minutes_total }}</td>
+                <td class="text-right tabular-nums">{{ fmtHours(s.overtime_hours_total) }}</td>
+                <td v-if="isHrAdmin" class="text-right tabular-nums">{{ s.meal_night_days }}</td>
               </tr>
             </template>
           </tbody>

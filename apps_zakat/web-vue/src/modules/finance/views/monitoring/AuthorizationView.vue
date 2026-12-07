@@ -451,10 +451,10 @@ function onRejected() { drawerOpen.value = false; load() }
 
     <!-- Table -->
     <div class="overflow-x-auto rounded-b border">
-      <table class="w-full text-sm">
-        <thead class="text-xs font-semibold text-secondary dark:text-muted bg-surface-muted dark:bg-surface-muted/50 border-b border-border">
+      <table class="data-table">
+        <thead>
           <tr>
-            <th class="w-10 px-4 py-2 text-left">
+            <th class="w-10">
               <input
                 type="checkbox"
                 :checked="allSelected"
@@ -464,33 +464,32 @@ function onRejected() { drawerOpen.value = false; load() }
                 @change="toggleAll"
               />
             </th>
-            <th class="px-4 py-2 font-medium text-left">Jenis</th>
-            <th class="px-4 py-2 font-medium text-left">Inputer</th>
-            <th class="px-4 py-2 font-medium text-left">Cabang</th>
-            <th class="px-4 py-2 font-medium text-left">Disubmit</th>
-            <th class="px-4 py-2 font-medium text-left">Operasi</th>
-            <th class="px-4 py-2 font-medium text-left">Ringkasan</th>
-            <th class="px-4 py-2 text-right">Total</th>
-            <th class="px-4 py-2 text-center">Level</th>
-            <th class="px-4 py-2 text-center">Status</th>
-            <th class="px-4 py-2 font-medium text-left">Aksi</th>
+            <th>Jenis</th>
+            <th>Inputer</th>
+            <th>Cabang</th>
+            <th>Disubmit</th>
+            <th>Operasi</th>
+            <th>Ringkasan</th>
+            <th class="text-right">Total</th>
+            <th class="text-center">Level</th>
+            <th class="text-center">Status</th>
+            <th class="col-actions">Aksi</th>
           </tr>
         </thead>
         <tbody>
           <tr v-if="loading && !rows.length">
-            <td colspan="11" class="px-4 py-8 text-center text-subtle">Memuat...</td>
+            <td colspan="11" class="py-8 text-center text-subtle">Memuat...</td>
           </tr>
           <tr v-else-if="hasLoaded && rows.length === 0">
-            <td colspan="11" class="px-4 py-8 text-center text-subtle">
+            <td colspan="11" class="py-8 text-center text-subtle">
               Tidak ada submission menunggu atau diproses.
             </td>
           </tr>
           <tr
             v-for="row in parsedRows"
             :key="row.id"
-            class="border-b border-border last:border-0 hover:bg-background/60"
           >
-            <td class="px-4 py-2">
+            <td>
               <input
                 v-if="isSelectable(row)"
                 type="checkbox"
@@ -506,12 +505,12 @@ function onRejected() { drawerOpen.value = false; load() }
                 :title="row.status === 'PENDING' ? 'Anda tidak berwenang mengotorisasi jenis submission ini' : needsManualCheck(row) ? 'Perlu cek manual — tidak bisa diotorisasi ulang' : 'Sedang diproses'"
               />
             </td>
-            <td class="px-4 py-2 font-medium">{{ row.entity_label }}</td>
-            <td class="px-4 py-2 text-secondary">{{ row.submitted_by }}</td>
-            <td class="px-4 py-2 text-secondary">{{ row.branch_code }}</td>
-            <td class="px-4 py-2 text-xs">{{ row.submitted_at ? dmyt(row.submitted_at) : '—' }}</td>
+            <td class="font-medium">{{ row.entity_label }}</td>
+            <td class="text-secondary">{{ row.submitted_by }}</td>
+            <td class="text-secondary">{{ row.branch_code }}</td>
+            <td>{{ row.submitted_at ? dmyt(row.submitted_at) : '—' }}</td>
             <!-- Kolom Operasi: CREATE / EDIT / DELETE -->
-            <td class="px-4 py-2">
+            <td>
               <template v-if="row._parsed.action">
                 <span
                   :class="[
@@ -526,7 +525,7 @@ function onRejected() { drawerOpen.value = false; load() }
               <span v-else class="text-xs text-subtle">—</span>
             </td>
             <!-- Kolom Ringkasan: detail tanpa action -->
-            <td class="px-4 py-2">
+            <td>
               <div class="space-y-0.5">
                 <div
                   v-for="item in summaryFor(row).filter(i => !i.isAction)"
@@ -539,14 +538,14 @@ function onRejected() { drawerOpen.value = false; load() }
                 <span v-if="!summaryFor(row).filter(i => !i.isAction).length" class="text-xs text-subtle">—</span>
               </div>
             </td>
-            <td class="px-4 py-2 text-right font-medium">{{ rowTotal(row) }}</td>
-            <td class="px-4 py-2 text-center text-xs text-muted">
+            <td class="text-right font-medium">{{ rowTotal(row) }}</td>
+            <td class="text-center text-muted">
               {{ row.level_current }}/{{ row.level_required }}
             </td>
-            <td class="px-4 py-2 text-center">
+            <td class="text-center">
               <StatusBadge :status="row.status" :manual-check="needsManualCheck(row)" />
             </td>
-            <td class="px-4 py-2">
+            <td>
               <button
                 class="text-xs font-medium text-primary hover:underline"
                 @click="openDetail(row)"

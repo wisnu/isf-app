@@ -120,3 +120,102 @@ body {
   background: var(--color-background);
   color: var(--color-foreground);
 }
+
+/*
+ * Standar tabel list data — SATU sumber gaya untuk semua <table> list (Rule #13).
+ * Pakai: <div class="overflow-x-auto"><table class="data-table">…</table></div>
+ * Jangan tulis ulang padding/ukuran font/hover di th/td/tr; cukup kelas perataan
+ * (text-right/text-center), lebar (w-*, min-w-*), dan warna khusus bila perlu.
+ *
+ *   header   11px UPPERCASE, abu, tidak pernah wrap, sticky di dalam wrapper scroll
+ *   sel      12px, tinggi baris 36px, garis bawah tipis, hover baris
+ *   th.col-actions (kolom Aksi terakhir) sticky kanan
+ *   sel tidak wrap (1 baris); teks panjang (keterangan/alamat) pakai td.cell-text
+ *   .data-table-compact  → baris rapat (laporan / tabel detail di drawer)
+ */
+@layer components {
+  .data-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    color: var(--color-foreground);
+  }
+  .data-table > thead > tr > th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 0.625rem 0.75rem;
+    background: var(--color-surface-muted);
+    border-bottom: 1px solid var(--color-border);
+    color: var(--color-muted);
+    font-size: var(--text-2xs);
+    line-height: var(--text-2xs--line-height);
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    text-align: left;
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+  /* Header bertingkat (colspan): hanya baris pertama yang sticky agar tidak saling tumpuk. */
+  .data-table > thead > tr:not(:first-child) > th {
+    position: static;
+  }
+  .data-table > tbody > tr > td,
+  .data-table > tfoot > tr > td {
+    padding: 0.375rem 0.75rem;
+    height: 2.25rem;
+    border-bottom: 1px solid var(--color-border);
+    vertical-align: middle;
+  }
+  .data-table > tbody > tr:last-child > td {
+    border-bottom: 0;
+  }
+  .data-table > tbody > tr {
+    transition: background-color 120ms;
+  }
+  .data-table > tbody > tr:hover > td {
+    background: color-mix(in srgb, var(--color-surface-muted) 70%, var(--color-surface));
+  }
+  .data-table > tfoot > tr > td {
+    border-top: 1px solid var(--color-border-strong);
+    border-bottom: 0;
+    background: var(--color-surface-muted);
+    font-weight: 600;
+  }
+  /* Satu baris per data; tabel melebar → wrapper overflow-x-auto yang scroll. */
+  .data-table > tbody > tr > td,
+  .data-table > tfoot > tr > td {
+    white-space: nowrap;
+  }
+  /* Teks bebas panjang (keterangan, alamat, uraian): boleh wrap, tapi tidak diperas < 14rem. */
+  .data-table > tbody > tr > td.cell-text {
+    white-space: normal;
+    min-width: 14rem;
+  }
+  /* Kolom Aksi (th.col-actions sebagai kolom terakhir) menempel di kanan saat tabel di-scroll horizontal. */
+  .data-table > thead > tr > th.col-actions:last-child,
+  .data-table:has(> thead > tr > th.col-actions:last-child) > tbody > tr > td:last-child:not([colspan]) {
+    position: sticky;
+    right: 0;
+    background: var(--color-surface);
+    box-shadow: inset 1px 0 0 var(--color-border);
+  }
+  .data-table > thead > tr > th.col-actions:last-child {
+    z-index: 2;
+    background: var(--color-surface-muted);
+  }
+  .data-table:has(> thead > tr > th.col-actions:last-child) > tbody > tr:hover > td:last-child:not([colspan]) {
+    background: color-mix(in srgb, var(--color-surface-muted) 70%, var(--color-surface));
+  }
+  .data-table.data-table-compact > thead > tr > th {
+    padding: 0.375rem 0.5rem;
+  }
+  .data-table.data-table-compact > tbody > tr > td,
+  .data-table.data-table-compact > tfoot > tr > td {
+    padding: 0.3125rem 0.5rem;
+    height: auto;
+  }
+}

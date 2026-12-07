@@ -198,33 +198,33 @@ onMounted(() => { void loadData() })
       </div>
 
       <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead class="text-2xs text-muted uppercase tracking-widest bg-surface-muted border-b border-border">
+        <table class="data-table">
+          <thead>
             <tr>
-              <th class="px-4 py-2 text-left font-medium w-40">Kode</th>
-              <th class="px-4 py-2 text-left font-medium">Nama ATK</th>
-              <th class="px-4 py-2 text-left font-medium">Satuan</th>
-              <th class="px-4 py-2 text-right font-medium">Stok</th>
-              <th class="px-4 py-2 text-left font-medium">Cabang</th>
-              <th v-if="canEdit" class="px-4 py-2 text-right font-medium w-20">Aksi</th>
+              <th class="w-40">Kode</th>
+              <th>Nama ATK</th>
+              <th>Satuan</th>
+              <th class="text-right">Stok</th>
+              <th>Cabang</th>
+              <th v-if="canEdit" class="text-right w-20">Aksi</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-border">
+          <tbody>
             <tr v-if="loading">
-              <td :colspan="canEdit ? 6 : 5" class="px-4 py-8 text-center text-muted text-xs">Memuat...</td>
+              <td :colspan="canEdit ? 6 : 5" class="py-8 text-center text-muted">Memuat...</td>
             </tr>
             <tr v-else-if="!rows.length">
-              <td :colspan="canEdit ? 6 : 5" class="px-4 py-8 text-center text-muted text-xs italic">
+              <td :colspan="canEdit ? 6 : 5" class="py-8 text-center text-muted italic">
                 Tidak ada data yang ditemukan.
               </td>
             </tr>
-            <tr v-for="row in rows" :key="row.inv_id" class="hover:bg-surface-muted/60 transition-colors">
-              <td class="px-4 py-1 text-xs font-mono text-secondary">{{ row.inv_code }}</td>
-              <td class="px-4 py-1 text-xs font-medium text-foreground">{{ row.inv_name }}</td>
-              <td class="px-4 py-1 text-xs text-secondary">{{ row.unit_name || row.unit_code || '—' }}</td>
-              <td class="px-4 py-1 text-xs text-right tabular-nums">{{ row.stock_qty }}</td>
-              <td class="px-4 py-1 text-xs font-mono text-secondary">{{ row.branch_code || 'Semua' }}</td>
-              <td v-if="canEdit" class="px-4 py-1 text-right">
+            <tr v-for="row in rows" :key="row.inv_id">
+              <td class="font-mono text-secondary">{{ row.inv_code }}</td>
+              <td class="font-medium text-foreground">{{ row.inv_name }}</td>
+              <td class="text-secondary">{{ row.unit_name || row.unit_code || '—' }}</td>
+              <td class="text-right tabular-nums">{{ row.stock_qty }}</td>
+              <td class="font-mono text-secondary">{{ row.branch_code || 'Semua' }}</td>
+              <td v-if="canEdit" class="text-right">
                 <button
                   type="button"
                   aria-label="Edit"

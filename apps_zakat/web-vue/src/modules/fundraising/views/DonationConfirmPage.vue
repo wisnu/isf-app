@@ -358,7 +358,6 @@ onMounted(() => {
           <Select size="sm"
             v-model="filters.branch_code"
             :disabled="auth.user?.branch_access === 'single'"
-           
           >
             <option value="">Pilih Cabang</option>
             <option v-for="b in auth.user?.branches" :key="b" :value="b">
@@ -384,7 +383,6 @@ onMounted(() => {
           <label class="text-xs font-medium">Kategori Pencarian</label>
           <Select size="sm"
             v-model="filters.search_category"
-           
           >
             <option value="0">Semua</option>
             <option value="1">Donatur ID</option>
@@ -399,7 +397,6 @@ onMounted(() => {
               v-model="filters.search_text"
               type="text"
               placeholder="Cari..."
-             
             />
             <button aria-label="Hapus pencarian"
               v-if="filters.search_text"
@@ -416,7 +413,6 @@ onMounted(() => {
             v-model="filters.description"
             type="text"
             placeholder="Cari keterangan..."
-           
           />
         </div>
       </div>
@@ -429,7 +425,6 @@ onMounted(() => {
             v-model="filters.amount_from"
             type="number"
             placeholder="0"
-           
           />
         </div>
         <div class="flex flex-col gap-1">
@@ -438,14 +433,12 @@ onMounted(() => {
             v-model="filters.amount_to"
             type="number"
             placeholder="0"
-           
           />
         </div>
         <div class="flex flex-col gap-1">
           <label class="text-xs font-medium">Limit</label>
           <Select size="sm"
             v-model.number="filters.limit"
-           
           >
             <option :value="10">10</option>
             <option :value="25">25</option>
@@ -493,44 +486,44 @@ onMounted(() => {
 
       <!-- Table Content -->
       <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border bg-muted/30">
+        <table class="data-table">
+          <thead>
             <tr>
-              <th class="px-4 py-2 text-left font-medium">No Transaksi</th>
-              <th class="px-4 py-2 text-left font-medium">Tgl Transaksi</th>
-              <th class="px-4 py-2 text-left font-medium">Donatur</th>
-              <th class="px-4 py-2 text-left font-medium">Kas/Bank</th>
-              <th class="px-4 py-2 text-left font-medium">Produk</th>
-              <th class="px-4 py-2 text-right font-medium">Nominal</th>
-              <th class="px-4 py-2 text-center font-medium">Otorisasi</th>
-              <th class="px-4 py-2 text-center font-medium">Posting</th>
-              <th class="px-4 py-2 text-right font-medium w-40">Aksi</th>
+              <th>No Transaksi</th>
+              <th>Tgl Transaksi</th>
+              <th>Donatur</th>
+              <th>Kas/Bank</th>
+              <th>Produk</th>
+              <th class="text-right">Nominal</th>
+              <th class="text-center">Otorisasi</th>
+              <th class="text-center">Posting</th>
+              <th class="text-right w-40 col-actions">Aksi</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-border">
+          <tbody>
             <tr v-if="loading">
-              <td colspan="9" class="px-4 py-8 text-center text-muted-foreground text-xs">
+              <td colspan="9" class="py-8 text-center text-muted-foreground">
                 Memuat...
               </td>
             </tr>
             <tr v-else-if="rows.length === 0">
-              <td colspan="9" class="px-4 py-8 text-center text-muted-foreground text-xs italic">
+              <td colspan="9" class="py-8 text-center text-muted-foreground italic">
                 Tidak ada transaksi donasi.
               </td>
             </tr>
-            <tr v-for="row in rows" :key="row.transaction_id" class="hover:bg-muted/30 transition-colors">
-              <td class="px-4 py-1 text-xs font-mono text-muted-foreground">{{ row.transaction_no }}</td>
-              <td class="px-4 py-1 text-xs">{{ dmy(row.actual_date) }}</td>
-              <td class="px-4 py-1 text-xs">
+            <tr v-for="row in rows" :key="row.transaction_id">
+              <td class="font-mono text-muted-foreground">{{ row.transaction_no }}</td>
+              <td>{{ dmy(row.actual_date) }}</td>
+              <td>
                 <div class="flex flex-col">
                   <span class="font-semibold">{{ row.donor_name || '—' }}</span>
                   <span v-if="row.donor_no" class="text-2xs text-muted-foreground">{{ row.donor_no }}</span>
                 </div>
               </td>
-              <td class="px-4 py-1 text-xs">{{ row.channel_name || '—' }}</td>
-              <td class="px-4 py-1 text-xs">{{ row.product_name || '—' }}</td>
-              <td class="px-4 py-1 text-right text-xs font-mono">{{ formatAmount(row.amount) }}</td>
-              <td class="px-4 py-1 text-center">
+              <td>{{ row.channel_name || '—' }}</td>
+              <td>{{ row.product_name || '—' }}</td>
+              <td class="text-right font-mono">{{ formatAmount(row.amount) }}</td>
+              <td class="text-center">
                 <span
                   class="inline-flex items-center px-1.5 py-px rounded text-2xs font-semibold"
                   :class="
@@ -542,7 +535,7 @@ onMounted(() => {
                   {{ row.auth_status === 'T' ? 'Terotorisasi' : 'Belum Otorisasi' }}
                 </span>
               </td>
-              <td class="px-4 py-1 text-center">
+              <td class="text-center">
                 <span
                   class="inline-flex items-center px-1.5 py-px rounded text-2xs font-semibold"
                   :class="row.is_posted === 'T' ? 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300' : 'bg-blue-100 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300'"
@@ -550,7 +543,7 @@ onMounted(() => {
                   {{ row.is_posted === 'T' ? 'Terposting' : 'Belum Posting' }}
                 </span>
               </td>
-              <td class="px-4 py-1 text-right">
+              <td class="text-right">
                 <div class="flex items-center justify-end gap-0.5">
                   <button aria-label="Detail"
                     v-if="perm.canDetail.value"
@@ -741,19 +734,19 @@ onMounted(() => {
           <div><p class="text-2xs text-muted-foreground">Posting</p><p>{{ detail.is_posted === 'T' ? 'Terposting' : 'Belum Posting' }} <span v-if="detail.journal_no" class="font-mono text-2xs">{{ detail.journal_no }}</span></p></div>
           <div class="col-span-2"><p class="text-2xs text-muted-foreground">Keterangan</p><p>{{ detail.description || '—' }}</p></div>
         </div>
-        <table class="w-full text-xs border border-border rounded">
-          <thead class="bg-muted/30 text-2xs uppercase text-muted">
-            <tr><th class="px-2 py-1 text-left">Akun</th><th class="px-2 py-1 text-left">Keterangan</th><th class="px-2 py-1 text-right">Nominal</th></tr>
+        <table class="data-table border border-border rounded">
+          <thead>
+            <tr><th>Akun</th><th>Keterangan</th><th class="text-right">Nominal</th></tr>
           </thead>
-          <tbody class="divide-y divide-border">
+          <tbody>
             <tr v-for="it in detail.items" :key="it.transaction_item_id">
-              <td class="px-2 py-1">{{ it.account_no }} {{ it.account_name }}</td>
-              <td class="px-2 py-1">{{ it.description || '—' }}</td>
-              <td class="px-2 py-1 text-right font-mono">{{ formatAmount(it.amount) }}</td>
+              <td>{{ it.account_no }} {{ it.account_name }}</td>
+              <td class="cell-text">{{ it.description || '—' }}</td>
+              <td class="text-right font-mono">{{ formatAmount(it.amount) }}</td>
             </tr>
           </tbody>
           <tfoot>
-            <tr class="font-semibold"><td colspan="2" class="px-2 py-1 text-right">Total</td><td class="px-2 py-1 text-right font-mono">{{ formatAmount(detail.amount) }}</td></tr>
+            <tr class="font-semibold"><td colspan="2" class="text-right">Total</td><td class="text-right font-mono">{{ formatAmount(detail.amount) }}</td></tr>
           </tfoot>
         </table>
         <p v-if="detail.auth_status !== 'F' || detail.is_posted === 'T'" class="text-2xs text-muted-foreground">

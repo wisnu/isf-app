@@ -327,34 +327,33 @@ onMounted(() => {
 
       <!-- Native table -->
       <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead class="text-xs font-semibold text-secondary dark:text-muted bg-surface-muted dark:bg-surface-muted/50 border-b border-border">
+        <table class="data-table">
+          <thead>
             <tr>
-              <th class="px-4 py-2 font-medium text-left w-28">Kode</th>
-              <th class="px-4 py-2 font-medium text-left">Nama Akun</th>
-              <th class="px-4 py-2 font-medium text-left w-28">Tipe</th>
-              <th class="px-4 py-2 font-medium text-left w-24">Parent</th>
-              <th class="px-4 py-2 font-medium text-center w-20">Sifat</th>
+              <th class="w-28">Kode</th>
+              <th>Nama Akun</th>
+              <th class="w-28">Tipe</th>
+              <th class="w-24">Parent</th>
+              <th class="text-center w-20">Sifat</th>
             </tr>
           </thead>
           <tbody>
             <tr v-if="loading">
-              <td colspan="5" class="px-4 py-8 text-center text-muted">Memuat...</td>
+              <td colspan="5" class="py-8 text-center text-muted">Memuat...</td>
             </tr>
             <tr v-else-if="pagedRows.length === 0">
-              <td colspan="5" class="px-4 py-8 text-center text-muted italic">
+              <td colspan="5" class="py-8 text-center text-muted italic">
                 Tidak ada akun yang cocok dengan filter.
               </td>
             </tr>
             <tr
               v-for="r in pagedRows"
               :key="r.code"
-              class="border-b border-border last:border-0 hover:bg-background/60"
             >
-              <td class="px-4 py-1 font-mono tabular-nums text-muted">
+              <td class="font-mono tabular-nums text-muted">
                 {{ r.code }}
               </td>
-              <td class="px-4 py-1">
+              <td>
                 <div
                   class="flex items-center gap-1 leading-snug"
                   :style="{ paddingLeft: Math.max(0, r.level ?? 0) * 14 + 'px' }"
@@ -364,15 +363,15 @@ onMounted(() => {
                   <span :class="!r.is_detail ? 'font-semibold' : ''">{{ r.name ?? '—' }}</span>
                 </div>
               </td>
-              <td class="px-4 py-1">
+              <td>
                 <span :class="['inline-block text-2xs font-semibold uppercase tracking-wide px-1.5 py-px rounded', typeBadgeClass(r.type_label)]">
                   {{ r.type_label }}
                 </span>
               </td>
-              <td class="px-4 py-1 font-mono text-muted/60">
+              <td class="font-mono text-muted/60">
                 {{ r.parent ?? '—' }}
               </td>
-              <td class="px-4 py-1 text-center">
+              <td class="text-center">
                 <span v-if="r.is_detail" class="inline-flex items-center gap-0.5 text-2xs font-medium px-1.5 py-px rounded bg-positive/10 text-positive border border-positive/20">
                   <Check class="w-2 h-2" /> DETAIL
                 </span>

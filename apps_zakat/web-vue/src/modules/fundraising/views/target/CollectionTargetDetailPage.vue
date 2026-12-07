@@ -124,23 +124,23 @@ onMounted(() => { void loadData() })
 
     <div class="rounded-xl border border-border bg-surface overflow-hidden">
       <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead class="text-xs font-semibold text-secondary dark:text-muted bg-surface-muted dark:bg-surface-muted/50 border-b border-border">
+        <table class="data-table">
+          <thead>
             <tr>
-              <th class="px-4 py-2 text-left font-medium">Program</th>
-              <th class="px-4 py-2 text-right font-medium w-64">Target Penghimpunan</th>
+              <th>Program</th>
+              <th class="text-right w-64">Target Penghimpunan</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-border">
+          <tbody>
             <tr v-if="loading">
-              <td colspan="2" class="px-4 py-8 text-center text-muted-foreground text-xs">Memuat...</td>
+              <td colspan="2" class="py-8 text-center text-muted-foreground">Memuat...</td>
             </tr>
             <tr v-else-if="!detail || detail.items.length === 0">
-              <td colspan="2" class="px-4 py-8 text-center text-muted-foreground text-xs italic">Tidak ada produk target.</td>
+              <td colspan="2" class="py-8 text-center text-muted-foreground italic">Tidak ada produk target.</td>
             </tr>
-            <tr v-for="it in detail?.items ?? []" :key="it.product_id" class="hover:bg-background/60">
-              <td class="px-4 py-1.5">{{ it.product_name ?? '—' }}</td>
-              <td class="px-4 py-1.5 text-right tabular-nums">
+            <tr v-for="it in detail?.items ?? []" :key="it.product_id">
+              <td>{{ it.product_name ?? '—' }}</td>
+              <td class="text-right tabular-nums">
                 <AmountInput
                   v-if="editMode"
                   v-model="draft[it.product_id]"
@@ -153,8 +153,8 @@ onMounted(() => { void loadData() })
           </tbody>
           <tfoot v-if="detail" class="border-t border-border bg-surface-muted/50 font-semibold">
             <tr>
-              <td class="px-4 py-2 text-right text-xs uppercase tracking-wide text-subtle">Total Target</td>
-              <td class="px-4 py-2 text-right tabular-nums">{{ formatIdr(liveTotal) }}</td>
+              <td class="text-right uppercase tracking-wide text-subtle">Total Target</td>
+              <td class="text-right tabular-nums">{{ formatIdr(liveTotal) }}</td>
             </tr>
           </tfoot>
         </table>

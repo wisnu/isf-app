@@ -27,31 +27,30 @@ defineProps<{ items: Transaction[] }>()
     </CardHeader>
     <CardContent class="p-0">
       <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead class="text-xs text-muted uppercase tracking-wide">
-            <tr class="border-b border-border">
-              <th class="text-left px-6 py-2 font-medium">Tanggal</th>
-              <th class="text-left px-6 py-2 font-medium">Jenis</th>
-              <th class="text-left px-6 py-2 font-medium max-md:hidden">Channel</th>
-              <th class="text-left px-6 py-2 font-medium">Donatur</th>
-              <th class="text-right px-6 py-2 font-medium">Nominal</th>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Tanggal</th>
+              <th>Jenis</th>
+              <th class="max-md:hidden">Channel</th>
+              <th>Donatur</th>
+              <th class="text-right">Nominal</th>
             </tr>
           </thead>
           <tbody>
             <tr
               v-for="tx in items"
               :key="tx.id"
-              class="border-b border-border last:border-0 hover:bg-background/60"
             >
-              <td class="px-6 py-2 text-muted tabular-nums whitespace-nowrap">
+              <td class="text-muted tabular-nums whitespace-nowrap">
                 {{ dmy(tx.date) }}
               </td>
-              <td class="px-6 py-2 whitespace-nowrap">{{ tx.type }}</td>
-              <td class="px-6 py-2 max-md:hidden text-muted whitespace-nowrap">
+              <td class="whitespace-nowrap">{{ tx.type }}</td>
+              <td class="max-md:hidden text-muted whitespace-nowrap">
                 {{ tx.channel }}
               </td>
-              <td class="px-6 py-2 truncate max-w-[180px]">{{ tx.donor }}</td>
-              <td class="px-6 py-2 text-right font-medium tabular-nums whitespace-nowrap">
+              <td class="truncate max-w-[180px]">{{ tx.donor }}</td>
+              <td class="text-right font-medium tabular-nums whitespace-nowrap">
                 {{ formatIdr(tx.amount) }}
               </td>
             </tr>

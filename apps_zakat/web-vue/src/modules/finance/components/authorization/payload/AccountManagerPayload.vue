@@ -134,17 +134,17 @@ const changedCount = computed(() => fields.value.filter(f => f.before !== null).
         <span v-if="targetsChanged" class="ml-1 rounded bg-amber-100 px-1 text-2xs font-semibold text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">berubah</span>
       </p>
       <div v-if="targets.length" class="overflow-x-auto rounded-lg border border-border">
-        <table class="w-full text-xs">
-          <thead class="bg-surface-muted text-subtle font-semibold">
+        <table class="data-table">
+          <thead>
             <tr>
-              <th class="px-3 py-2 text-left">Tahun</th>
-              <th class="px-3 py-2 text-right">Target</th>
+              <th>Tahun</th>
+              <th class="text-right">Target</th>
             </tr>
           </thead>
           <tbody>
-            <tr v-for="(t, i) in targets" :key="i" class="border-t border-border">
-              <td class="px-3 py-2">{{ t.year ?? '—' }}</td>
-              <td class="px-3 py-2 text-right font-semibold">{{ rp(t.target_amount) }}</td>
+            <tr v-for="(t, i) in targets" :key="i">
+              <td>{{ t.year ?? '—' }}</td>
+              <td class="text-right font-semibold">{{ rp(t.target_amount) }}</td>
             </tr>
           </tbody>
         </table>

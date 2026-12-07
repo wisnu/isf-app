@@ -317,40 +317,40 @@ onMounted(loadList)
       </div>
 
       <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border bg-surface-muted">
+        <table class="data-table">
+          <thead>
             <tr>
-              <th class="px-4 py-2 text-left font-medium">NIP</th>
-              <th class="px-4 py-2 text-left font-medium">Nama</th>
-              <th class="px-4 py-2 text-left font-medium">Cabang</th>
-              <th class="px-4 py-2 text-left font-medium">Tahun</th>
-              <th class="px-4 py-2 text-right font-medium">Plafond Lalu</th>
-              <th class="px-4 py-2 text-right font-medium">Plafond Tahun Ini</th>
-              <th class="px-4 py-2 text-left font-medium">Tunjangan Lalu</th>
-              <th class="px-4 py-2 text-left font-medium">Tunjangan Tahun Ini</th>
-              <th class="px-4 py-2 text-center font-medium">Cuti Besar</th>
-              <th class="px-4 py-2 text-right font-medium w-16">Aksi</th>
+              <th>NIP</th>
+              <th>Nama</th>
+              <th>Cabang</th>
+              <th>Tahun</th>
+              <th class="text-right">Plafond Lalu</th>
+              <th class="text-right">Plafond Tahun Ini</th>
+              <th>Tunjangan Lalu</th>
+              <th>Tunjangan Tahun Ini</th>
+              <th class="text-center">Cuti Besar</th>
+              <th class="text-right w-16 col-actions">Aksi</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-border">
+          <tbody>
             <tr v-if="loading">
-              <td colspan="10" class="px-4 py-8 text-center text-muted text-xs">Memuat...</td>
+              <td colspan="10" class="py-8 text-center text-muted">Memuat...</td>
             </tr>
             <tr v-else-if="!rows.length">
-              <td colspan="10" class="px-4 py-8 text-center text-muted text-xs italic">Tidak ada data plafond cuti.</td>
+              <td colspan="10" class="py-8 text-center text-muted italic">Tidak ada data plafond cuti.</td>
             </tr>
             <template v-else>
-              <tr v-for="r in rows" :key="r.employee_id" class="hover:bg-surface-muted transition-colors">
-                <td class="px-4 py-1 text-xs font-mono text-secondary">{{ r.employee_id }}</td>
-                <td class="px-4 py-1 text-xs font-medium text-foreground">{{ r.full_name }}</td>
-                <td class="px-4 py-1 text-xs text-secondary">{{ r.branch_code || '—' }}</td>
-                <td class="px-4 py-1 text-xs tabular-nums">{{ r.current_year }}</td>
-                <td class="px-4 py-1 text-xs text-right tabular-nums">{{ r.previous_year_plafond }}</td>
-                <td class="px-4 py-1 text-xs text-right tabular-nums">{{ r.current_year_plafond }}</td>
-                <td class="px-4 py-1 text-xs text-secondary">{{ allowanceText(r.is_previous_allowance_taken, r.previous_allowance_date) }}</td>
-                <td class="px-4 py-1 text-xs text-secondary">{{ allowanceText(r.is_current_allowance_taken, r.current_allowance_date) }}</td>
-                <td class="px-4 py-1 text-xs text-center">{{ r.is_cuti_besar ? 'Ya' : '—' }}</td>
-                <td class="px-4 py-1 text-right">
+              <tr v-for="r in rows" :key="r.employee_id">
+                <td class="font-mono text-secondary">{{ r.employee_id }}</td>
+                <td class="font-medium text-foreground">{{ r.full_name }}</td>
+                <td class="text-secondary">{{ r.branch_code || '—' }}</td>
+                <td class="tabular-nums">{{ r.current_year }}</td>
+                <td class="text-right tabular-nums">{{ r.previous_year_plafond }}</td>
+                <td class="text-right tabular-nums">{{ r.current_year_plafond }}</td>
+                <td class="text-secondary">{{ allowanceText(r.is_previous_allowance_taken, r.previous_allowance_date) }}</td>
+                <td class="text-secondary">{{ allowanceText(r.is_current_allowance_taken, r.current_allowance_date) }}</td>
+                <td class="text-center">{{ r.is_cuti_besar ? 'Ya' : '—' }}</td>
+                <td class="text-right">
                   <div class="flex items-center justify-end gap-1">
                     <button
                       v-if="canEdit"

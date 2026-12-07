@@ -172,33 +172,33 @@ function onPageChange(event: { page: number; rows: number }) {
       <!-- Table -->
       <div class="rounded-xl border border-border bg-surface overflow-hidden">
         <div class="overflow-x-auto">
-          <table class="w-full text-sm">
-            <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border bg-muted/30">
+          <table class="data-table data-table-compact">
+            <thead>
               <tr>
-                <th class="px-4 py-2 text-left font-medium">No</th>
-                <th class="px-4 py-2 text-left font-medium">Tgl Pengembalian</th>
-                <th class="px-4 py-2 text-right font-medium">Nominal Realisasi</th>
-                <th class="px-4 py-2 text-right font-medium">Nominal Kembali</th>
-                <th class="px-4 py-2 text-left font-medium">No Memo</th>
-                <th class="px-4 py-2 text-left font-medium">Keterangan</th>
-                <th class="px-4 py-2 text-left font-medium">Input Oleh</th>
+                <th>No</th>
+                <th>Tgl Pengembalian</th>
+                <th class="text-right">Nominal Realisasi</th>
+                <th class="text-right">Nominal Kembali</th>
+                <th>No Memo</th>
+                <th>Keterangan</th>
+                <th>Input Oleh</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-border">
+            <tbody>
               <tr v-if="loading">
-                <td colspan="7" class="px-4 py-8 text-center text-muted-foreground text-xs">Memuat...</td>
+                <td colspan="7" class="py-8 text-center text-muted-foreground">Memuat...</td>
               </tr>
               <tr v-else-if="!rows.length">
-                <td colspan="7" class="px-4 py-8 text-center text-muted-foreground text-xs italic">
+                <td colspan="7" class="py-8 text-center text-muted-foreground italic">
                   Tidak ada data yang ditemukan.
                 </td>
               </tr>
               <template v-for="(row, idx) in rows" :key="row.id">
-                <tr class="hover:bg-muted/30 transition-colors">
-                  <td class="px-4 py-1 text-xs">{{ (page - 1) * pageSize + idx + 1 }}</td>
-                  <td class="px-4 py-1 text-xs whitespace-nowrap">{{ dmy(row.return_date) }}</td>
-                  <td class="px-4 py-1 text-xs text-right tabular-nums whitespace-nowrap">{{ fmt(row.realization_amount) }}</td>
-                  <td class="px-4 py-1 text-xs text-right tabular-nums whitespace-nowrap">
+                <tr>
+                  <td>{{ (page - 1) * pageSize + idx + 1 }}</td>
+                  <td class="whitespace-nowrap">{{ dmy(row.return_date) }}</td>
+                  <td class="text-right tabular-nums whitespace-nowrap">{{ fmt(row.realization_amount) }}</td>
+                  <td class="text-right tabular-nums whitespace-nowrap">
                     {{ fmt(row.return_amount) }}
                     <button
                       v-if="row.cost_items && row.cost_items.length > 0"
@@ -208,13 +208,13 @@ function onPageChange(event: { page: number; rows: number }) {
                       {{ expandedRows.has(row.id) ? '▼' : '▶' }} {{ row.cost_items.length }} item
                     </button>
                   </td>
-                  <td class="px-4 py-1 text-xs">{{ row.memo_number }}</td>
-                  <td class="px-4 py-1 text-xs">{{ row.description || '-' }}</td>
-                  <td class="px-4 py-1 text-xs">{{ row.inputer }}</td>
+                  <td>{{ row.memo_number }}</td>
+                  <td class="cell-text">{{ row.description || '-' }}</td>
+                  <td>{{ row.inputer }}</td>
                 </tr>
                 <!-- Cost Items Expansion Row -->
                 <tr v-if="expandedRows.has(row.id) && row.cost_items && row.cost_items.length > 0" class="bg-muted/20">
-                  <td colspan="7" class="px-4 py-2">
+                  <td colspan="7">
                     <div class="text-2xs text-muted space-y-1">
                       <div v-for="(item, itemIdx) in row.cost_items" :key="itemIdx" class="flex justify-between">
                         <span>{{ item.cost_item_description }}</span>

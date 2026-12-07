@@ -336,7 +336,6 @@ onMounted(async () => {
             v-model="filterSearch"
             type="text"
             placeholder="Cari mustahiq / nama program..."
-           
           />
           <button aria-label="Hapus pencarian" v-if="filterSearch" class="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground" @click="filterSearch = ''">
             <X aria-hidden="true" class="w-3 h-3" />
@@ -388,35 +387,35 @@ onMounted(async () => {
 
       <!-- Table -->
       <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead class="text-xs font-semibold text-secondary dark:text-muted bg-surface-muted dark:bg-surface-muted/50 border-b border-border">
+        <table class="data-table">
+          <thead>
             <tr>
-              <th class="px-4 py-2 text-left font-medium w-24">Tgl Mulai</th>
-              <th class="px-4 py-2 text-left font-medium w-24">Tgl Selesai</th>
-              <th class="px-4 py-2 text-left font-medium">Nama Program</th>
-              <th class="px-4 py-2 text-left font-medium max-w-xs">Detail Program</th>
-              <th class="px-4 py-2 text-left font-medium">Mustahiq</th>
-              <th class="px-4 py-2 text-right font-medium w-36">Nominal</th>
-              <th class="px-4 py-2 text-right font-medium w-28">Aksi</th>
+              <th class="w-24">Tgl Mulai</th>
+              <th class="w-24">Tgl Selesai</th>
+              <th>Nama Program</th>
+              <th class="max-w-xs">Detail Program</th>
+              <th>Mustahiq</th>
+              <th class="text-right w-36">Nominal</th>
+              <th class="text-right w-28 col-actions">Aksi</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-border">
+          <tbody>
             <tr v-if="loading">
-              <td colspan="7" class="px-4 py-8 text-center text-muted-foreground text-xs">Memuat...</td>
+              <td colspan="7" class="py-8 text-center text-muted-foreground">Memuat...</td>
             </tr>
             <tr v-else-if="rows.length === 0">
-              <td colspan="7" class="px-4 py-8 text-center text-muted-foreground text-xs italic">Belum ada data program rutin.</td>
+              <td colspan="7" class="py-8 text-center text-muted-foreground italic">Belum ada data program rutin.</td>
             </tr>
-            <tr v-for="row in rows" :key="row.program_id" class="hover:bg-background/60">
-              <td class="px-4 py-1.5 text-xs tabular-nums">{{ row.date_start ? dmy(row.date_start) : '—' }}</td>
-              <td class="px-4 py-1.5 text-xs tabular-nums">{{ row.date_end ? dmy(row.date_end) : '—' }}</td>
-              <td class="px-4 py-1.5 text-xs">{{ row.product_name || '—' }}</td>
-              <td class="px-4 py-1.5 text-xs max-w-xs truncate" :title="row.program_detail_name ?? ''">{{ row.program_detail_name || '—' }}</td>
-              <td class="px-4 py-1.5 font-medium text-xs">{{ row.mustahiq_name || '—' }}</td>
-              <td class="px-4 py-1.5 text-xs text-right tabular-nums font-medium">
+            <tr v-for="row in rows" :key="row.program_id">
+              <td class="tabular-nums">{{ row.date_start ? dmy(row.date_start) : '—' }}</td>
+              <td class="tabular-nums">{{ row.date_end ? dmy(row.date_end) : '—' }}</td>
+              <td>{{ row.product_name || '—' }}</td>
+              <td class="max-w-xs truncate" :title="row.program_detail_name ?? ''">{{ row.program_detail_name || '—' }}</td>
+              <td class="font-medium">{{ row.mustahiq_name || '—' }}</td>
+              <td class="text-right tabular-nums font-medium">
                 {{ row.distribution_amount != null ? formatIdr(row.distribution_amount) : '—' }}
               </td>
-              <td class="px-4 py-1.5">
+              <td>
                 <div class="flex items-center justify-end gap-0.5">
                   <button
                     class="p-1.5 rounded hover:bg-muted text-muted-foreground hover:text-foreground transition-colors text-2xs"
@@ -478,7 +477,6 @@ onMounted(async () => {
             <Input size="sm" class="w-full"
               v-model="form.program_detail_name"
               type="text"
-             
               placeholder="Contoh: Beasiswa SD Kelas 3"
             />
           </div>
@@ -491,7 +489,6 @@ onMounted(async () => {
               type="number"
               min="0"
               step="1000"
-             
               placeholder="0"
             />
           </div>
@@ -503,7 +500,6 @@ onMounted(async () => {
               v-model="form.proposal_id"
               type="number"
               min="1"
-             
               placeholder="Nomor proposal"
             />
           </div>

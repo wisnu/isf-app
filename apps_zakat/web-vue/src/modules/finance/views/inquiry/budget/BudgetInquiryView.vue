@@ -208,40 +208,40 @@ onMounted(async () => {
           <span class="text-xs text-muted tabular-nums">{{ rows.length }} pemilik anggaran</span>
         </div>
         <div class="overflow-x-auto">
-          <table class="w-full text-sm">
-            <thead class="text-xs font-semibold text-secondary dark:text-muted bg-surface-muted dark:bg-surface-muted/50 border-b border-border">
+          <table class="data-table">
+            <thead>
               <tr>
-                <th class="px-4 py-2 text-center font-medium w-10">No</th>
-                <th class="px-4 py-2 text-left font-medium">Pemilik Anggaran</th>
-                <th class="px-4 py-2 text-right font-medium">Anggaran</th>
-                <th class="px-4 py-2 text-right font-medium">Realisasi</th>
-                <th class="px-4 py-2 text-right font-medium">Sisa</th>
-                <th class="px-4 py-2 text-right font-medium w-24">% Realisasi</th>
-                <th class="px-4 py-2 text-center font-medium w-16">Aksi</th>
+                <th class="text-center w-10">No</th>
+                <th>Pemilik Anggaran</th>
+                <th class="text-right">Anggaran</th>
+                <th class="text-right">Realisasi</th>
+                <th class="text-right">Sisa</th>
+                <th class="text-right w-24">% Realisasi</th>
+                <th class="text-center w-16 col-actions">Aksi</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-border">
+            <tbody>
               <tr v-if="loading">
-                <td colspan="7" class="px-4 py-8 text-center text-muted">Memuat...</td>
+                <td colspan="7" class="py-8 text-center text-muted">Memuat...</td>
               </tr>
               <tr v-else-if="rows.length === 0">
-                <td colspan="7" class="px-4 py-8 text-center text-muted italic">Tidak ada data untuk tahun ini.</td>
+                <td colspan="7" class="py-8 text-center text-muted italic">Tidak ada data untuk tahun ini.</td>
               </tr>
-              <tr v-for="(row, idx) in rows" :key="row.owner_id" class="hover:bg-muted/30">
-                <td class="px-4 py-1.5 text-center text-xs text-muted">{{ idx + 1 }}</td>
-                <td class="px-4 py-1.5 text-xs font-medium">{{ row.owner_name }}</td>
-                <td class="px-4 py-1.5 text-right text-xs tabular-nums">{{ formatIdr(row.total_budget) }}</td>
-                <td class="px-4 py-1.5 text-right text-xs tabular-nums">{{ formatIdr(row.total_realization) }}</td>
+              <tr v-for="(row, idx) in rows" :key="row.owner_id">
+                <td class="text-center text-muted">{{ idx + 1 }}</td>
+                <td class="font-medium">{{ row.owner_name }}</td>
+                <td class="text-right tabular-nums">{{ formatIdr(row.total_budget) }}</td>
+                <td class="text-right tabular-nums">{{ formatIdr(row.total_realization) }}</td>
                 <td
-                  class="px-4 py-1.5 text-right text-xs tabular-nums font-medium"
+                  class="text-right tabular-nums font-medium"
                   :class="row.remaining >= 0 ? '' : 'text-red-600 dark:text-red-400'"
                 >
                   {{ formatIdr(row.remaining) }}
                 </td>
-                <td class="px-4 py-1.5 text-right text-xs tabular-nums text-muted">
+                <td class="text-right tabular-nums text-muted">
                   {{ row.total_budget > 0 ? ((row.total_realization / row.total_budget) * 100).toFixed(1) + '%' : '—' }}
                 </td>
-                <td class="px-4 py-1.5 text-center">
+                <td class="text-center">
                   <Tooltip side="top">
                     <template #trigger>
                       <button aria-label="Lihat detail"
@@ -258,16 +258,16 @@ onMounted(async () => {
             </tbody>
             <tfoot v-if="rows.length > 0" class="border-t-2 border-border bg-muted/20">
               <tr class="font-semibold">
-                <td colspan="2" class="px-4 py-2 text-xs">Total</td>
-                <td class="px-4 py-2 text-right text-xs tabular-nums">{{ formatIdr(summary.total_budget) }}</td>
-                <td class="px-4 py-2 text-right text-xs tabular-nums">{{ formatIdr(summary.total_realization) }}</td>
+                <td colspan="2">Total</td>
+                <td class="text-right tabular-nums">{{ formatIdr(summary.total_budget) }}</td>
+                <td class="text-right tabular-nums">{{ formatIdr(summary.total_realization) }}</td>
                 <td
-                  class="px-4 py-2 text-right text-xs tabular-nums"
+                  class="text-right tabular-nums"
                   :class="summary.total_remaining >= 0 ? '' : 'text-red-600 dark:text-red-400'"
                 >
                   {{ formatIdr(summary.total_remaining) }}
                 </td>
-                <td class="px-4 py-2 text-right text-xs tabular-nums text-muted">
+                <td class="text-right tabular-nums text-muted">
                   {{ summary.total_budget > 0 ? ((summary.total_realization / summary.total_budget) * 100).toFixed(1) + '%' : '—' }}
                 </td>
                 <td />

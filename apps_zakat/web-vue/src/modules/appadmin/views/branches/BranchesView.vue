@@ -128,12 +128,10 @@ function onStatusSaved() { statusAction.value = null; loadData() }
             <Input size="sm" class="w-full pl-8"
               v-model="searchInput"
               placeholder="Cari kode/nama cabang..."
-             
             />
           </div>
           <Select size="sm"
             v-model="statusFilter"
-           
           >
             <option value="all">Semua</option>
             <option value="active">Aktif</option>
@@ -171,35 +169,34 @@ function onStatusSaved() { statusAction.value = null; loadData() }
 
       <!-- Tabel -->
       <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border">
+        <table class="data-table">
+          <thead>
             <tr>
-              <th class="px-4 py-2 text-left font-medium">Kode Cabang</th>
-              <th class="px-4 py-2 text-left font-medium">Nama Cabang</th>
-              <th class="px-4 py-2 text-left font-medium">Tipe Cabang</th>
-              <th class="px-4 py-2 text-left font-medium">Cabang Induk</th>
-              <th class="px-4 py-2 text-left font-medium">Status</th>
-              <th class="px-4 py-2 text-right font-medium w-32">Aksi</th>
+              <th>Kode Cabang</th>
+              <th>Nama Cabang</th>
+              <th>Tipe Cabang</th>
+              <th>Cabang Induk</th>
+              <th>Status</th>
+              <th class="text-right w-32 col-actions">Aksi</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-border">
+          <tbody>
             <tr v-if="loading">
-              <td colspan="6" class="px-4 py-8 text-center text-muted-foreground text-xs">Memuat...</td>
+              <td colspan="6" class="py-8 text-center text-muted-foreground">Memuat...</td>
             </tr>
             <tr v-else-if="!rows.length">
-              <td colspan="6" class="px-4 py-8 text-center text-muted-foreground text-xs italic">
+              <td colspan="6" class="py-8 text-center text-muted-foreground italic">
                 Tidak ada data yang ditemukan.
               </td>
             </tr>
             <tr
               v-for="row in rows"
               :key="row.branch_code"
-              class="hover:bg-muted/30 transition-colors"
             >
-              <td class="px-4 py-1 text-xs font-mono">{{ row.branch_code }}</td>
-              <td class="px-4 py-1 text-xs">{{ row.branch_name }}</td>
-              <td class="px-4 py-1 text-xs">{{ getBranchTypeLabel(row.branch_type) }}</td>
-              <td class="px-4 py-1 text-xs">
+              <td class="font-mono">{{ row.branch_code }}</td>
+              <td>{{ row.branch_name }}</td>
+              <td>{{ getBranchTypeLabel(row.branch_type) }}</td>
+              <td>
                 <template v-if="row.parent_branch_name">
                   {{ row.parent_branch_name }}
                 </template>
@@ -207,7 +204,7 @@ function onStatusSaved() { statusAction.value = null; loadData() }
                   <span class="text-muted-foreground italic">-</span>
                 </template>
               </td>
-              <td class="px-4 py-1 text-xs">
+              <td>
                 <span
                   :class="[
                     'inline-block px-1.5 py-px text-2xs font-semibold rounded',
@@ -219,7 +216,7 @@ function onStatusSaved() { statusAction.value = null; loadData() }
                   {{ row.is_active ? 'Aktif' : 'Tidak Aktif' }}
                 </span>
               </td>
-              <td class="px-4 py-1 text-right">
+              <td class="text-right">
                 <div class="flex items-center justify-end gap-1">
                   <button aria-label="Edit"
                     v-if="auth.menus.includes('appadmin.branch.edit' as MenuKey)"

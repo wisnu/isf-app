@@ -198,49 +198,49 @@ onMounted(() => {
       <!-- Table -->
       <div class="rounded-xl border border-border bg-surface overflow-hidden">
         <div class="overflow-x-auto">
-          <table class="w-full text-sm">
-            <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border bg-muted/30">
+          <table class="data-table data-table-compact">
+            <thead>
               <tr>
-                <th class="px-4 py-2 text-left font-medium">No</th>
-                <th class="px-4 py-2 text-left font-medium">Nama Mustahiq</th>
-                <th class="px-4 py-2 text-left font-medium">Jenis Program</th>
-                <th class="px-4 py-2 text-left font-medium">No Proposal</th>
-                <th class="px-4 py-2 text-left font-medium">Tgl Proposal</th>
-                <th class="px-4 py-2 text-left font-medium">Deskripsi</th>
-                <th class="px-4 py-2 text-right font-medium">Nominal</th>
-                <th class="px-4 py-2 text-left font-medium">Diterima Oleh</th>
-                <th class="px-4 py-2 text-left font-medium">Tgl Diterima</th>
-                <th class="px-4 py-2 text-left font-medium">Referensi</th>
-                <th class="px-4 py-2 text-left font-medium">Tgl Realisasi</th>
-                <th class="px-4 py-2 text-right font-medium">Nominal Realisasi</th>
-                <th class="px-4 py-2 text-left font-medium">No Memo</th>
-                <th class="px-4 py-2 text-left font-medium">Sumber Dana</th>
+                <th>No</th>
+                <th>Nama Mustahiq</th>
+                <th>Jenis Program</th>
+                <th>No Proposal</th>
+                <th>Tgl Proposal</th>
+                <th>Deskripsi</th>
+                <th class="text-right">Nominal</th>
+                <th>Diterima Oleh</th>
+                <th>Tgl Diterima</th>
+                <th>Referensi</th>
+                <th>Tgl Realisasi</th>
+                <th class="text-right">Nominal Realisasi</th>
+                <th>No Memo</th>
+                <th>Sumber Dana</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-border">
+            <tbody>
               <tr v-if="loading">
-                <td colspan="14" class="px-4 py-8 text-center text-muted-foreground text-xs">Memuat...</td>
+                <td colspan="14" class="py-8 text-center text-muted-foreground">Memuat...</td>
               </tr>
               <tr v-else-if="!rows.length">
-                <td colspan="14" class="px-4 py-8 text-center text-muted-foreground text-xs italic">
+                <td colspan="14" class="py-8 text-center text-muted-foreground italic">
                   Tidak ada data yang ditemukan.
                 </td>
               </tr>
-              <tr v-for="(row, idx) in rows" :key="row.id" class="hover:bg-muted/30 transition-colors">
-                <td class="px-4 py-1 text-xs">{{ (page - 1) * pageSize + idx + 1 }}</td>
-                <td class="px-4 py-1 text-xs">{{ row.mustahiq_name }}</td>
-                <td class="px-4 py-1 text-xs">{{ row.program_type }}</td>
-                <td class="px-4 py-1 text-xs">{{ row.proposal_number }}</td>
-                <td class="px-4 py-1 text-xs whitespace-nowrap">{{ dmy(row.proposal_date) }}</td>
-                <td class="px-4 py-1 text-xs">{{ row.description }}</td>
-                <td class="px-4 py-1 text-xs text-right tabular-nums whitespace-nowrap">{{ fmt(row.amount) }}</td>
-                <td class="px-4 py-1 text-xs">{{ row.received_by }}</td>
-                <td class="px-4 py-1 text-xs whitespace-nowrap">{{ row.received_date ? dmy(row.received_date) : '-' }}</td>
-                <td class="px-4 py-1 text-xs">{{ row.reference || '-' }}</td>
-                <td class="px-4 py-1 text-xs whitespace-nowrap">{{ row.realization_date ? dmy(row.realization_date) : '-' }}</td>
-                <td class="px-4 py-1 text-xs text-right tabular-nums whitespace-nowrap">{{ fmt(row.realization_amount) }}</td>
-                <td class="px-4 py-1 text-xs">{{ row.memo_number || '-' }}</td>
-                <td class="px-4 py-1 text-xs">{{ row.fund_source || '-' }}</td>
+              <tr v-for="(row, idx) in rows" :key="row.id">
+                <td>{{ (page - 1) * pageSize + idx + 1 }}</td>
+                <td>{{ row.mustahiq_name }}</td>
+                <td>{{ row.program_type }}</td>
+                <td>{{ row.proposal_number }}</td>
+                <td class="whitespace-nowrap">{{ dmy(row.proposal_date) }}</td>
+                <td class="cell-text">{{ row.description }}</td>
+                <td class="text-right tabular-nums whitespace-nowrap">{{ fmt(row.amount) }}</td>
+                <td>{{ row.received_by }}</td>
+                <td class="whitespace-nowrap">{{ row.received_date ? dmy(row.received_date) : '-' }}</td>
+                <td>{{ row.reference || '-' }}</td>
+                <td class="whitespace-nowrap">{{ row.realization_date ? dmy(row.realization_date) : '-' }}</td>
+                <td class="text-right tabular-nums whitespace-nowrap">{{ fmt(row.realization_amount) }}</td>
+                <td>{{ row.memo_number || '-' }}</td>
+                <td>{{ row.fund_source || '-' }}</td>
               </tr>
             </tbody>
           </table>

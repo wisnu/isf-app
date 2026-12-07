@@ -266,10 +266,10 @@ function onDrawerDone() { drawerOpen.value = false; load() }
       </div>
 
       <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border">
+        <table class="data-table">
+          <thead>
             <tr>
-              <th class="w-10 px-4 py-2 text-left">
+              <th class="w-10">
                 <input
                   type="checkbox"
                   :checked="allSelected"
@@ -279,28 +279,28 @@ function onDrawerDone() { drawerOpen.value = false; load() }
                   @change="toggleAll"
                 />
               </th>
-              <th class="px-4 py-2 text-left font-medium">Jenis</th>
-              <th class="px-4 py-2 text-left font-medium">Operasi</th>
-              <th class="px-4 py-2 text-left font-medium">Ringkasan</th>
-              <th class="px-4 py-2 text-left font-medium">Inputer</th>
-              <th class="px-4 py-2 text-left font-medium">Cabang</th>
-              <th class="px-4 py-2 text-left font-medium">Disubmit</th>
-              <th class="px-4 py-2 text-center font-medium">Level</th>
-              <th class="px-4 py-2 text-center font-medium">Status</th>
-              <th class="px-4 py-2 text-right font-medium">Aksi</th>
+              <th>Jenis</th>
+              <th>Operasi</th>
+              <th>Ringkasan</th>
+              <th>Inputer</th>
+              <th>Cabang</th>
+              <th>Disubmit</th>
+              <th class="text-center">Level</th>
+              <th class="text-center">Status</th>
+              <th class="text-right col-actions">Aksi</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-border">
+          <tbody>
             <tr v-if="loading && !rows.length">
-              <td colspan="10" class="px-4 py-8 text-center text-muted-foreground text-xs">Memuat...</td>
+              <td colspan="10" class="py-8 text-center text-muted-foreground">Memuat...</td>
             </tr>
             <tr v-else-if="!rows.length">
-              <td colspan="10" class="px-4 py-8 text-center text-muted-foreground text-xs italic">
+              <td colspan="10" class="py-8 text-center text-muted-foreground italic">
                 Tidak ada submission menunggu atau diproses.
               </td>
             </tr>
-            <tr v-for="row in rows" :key="row.id" class="hover:bg-muted/30 transition-colors">
-              <td class="px-4 py-1">
+            <tr v-for="row in rows" :key="row.id">
+              <td>
                 <input
                   v-if="isSelectable(row)"
                   type="checkbox"
@@ -316,8 +316,8 @@ function onDrawerDone() { drawerOpen.value = false; load() }
                   :title="needsManualCheck(row) ? 'Perlu cek manual — tidak bisa diotorisasi ulang' : 'Sedang diproses'"
                 />
               </td>
-              <td class="px-4 py-1 text-xs font-medium">{{ row.entity_label }}</td>
-              <td class="px-4 py-1">
+              <td class="font-medium">{{ row.entity_label }}</td>
+              <td>
                 <span
                   v-if="actionOf(row)"
                   class="inline-block rounded px-1.5 py-px text-2xs font-bold uppercase tracking-wide"
@@ -325,15 +325,15 @@ function onDrawerDone() { drawerOpen.value = false; load() }
                 >{{ ACTION_LABEL[actionOf(row)] ?? actionOf(row) }}</span>
                 <span v-else class="text-xs text-subtle">—</span>
               </td>
-              <td class="px-4 py-1 text-xs max-w-[240px] truncate">{{ summaryText(row) }}</td>
-              <td class="px-4 py-1 text-xs text-secondary">{{ row.submitted_by }}</td>
-              <td class="px-4 py-1 text-xs text-secondary">{{ row.branch_code }}</td>
-              <td class="px-4 py-1 text-xs whitespace-nowrap">{{ row.submitted_at ? dmyt(row.submitted_at) : '—' }}</td>
-              <td class="px-4 py-1 text-center text-xs text-muted">{{ row.level_current }}/{{ row.level_required }}</td>
-              <td class="px-4 py-1 text-center">
+              <td class="max-w-[240px] truncate">{{ summaryText(row) }}</td>
+              <td class="text-secondary">{{ row.submitted_by }}</td>
+              <td class="text-secondary">{{ row.branch_code }}</td>
+              <td class="whitespace-nowrap">{{ row.submitted_at ? dmyt(row.submitted_at) : '—' }}</td>
+              <td class="text-center text-muted">{{ row.level_current }}/{{ row.level_required }}</td>
+              <td class="text-center">
                 <StatusBadge :status="row.status" :manual-check="needsManualCheck(row)" />
               </td>
-              <td class="px-4 py-1 text-right">
+              <td class="text-right">
                 <button
                   type="button"
                   class="text-xs font-medium text-primary hover:underline"

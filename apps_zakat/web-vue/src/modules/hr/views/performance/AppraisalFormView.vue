@@ -151,20 +151,20 @@ async function save() {
     <div v-else-if="employeeId && !items.length && !error" class="text-xs text-muted italic">Unit kerja karyawan belum memiliki indikator kinerja.</div>
 
     <div v-if="items.length" class="rounded-xl border border-border bg-surface overflow-hidden">
-      <table class="w-full text-sm">
-        <thead class="text-2xs text-muted uppercase tracking-widest bg-surface-muted border-b border-border">
+      <table class="data-table">
+        <thead>
           <tr>
-            <th class="px-4 py-2 text-left font-medium">Faktor Penilaian</th>
-            <th class="px-4 py-2 text-left font-medium w-32">Nilai (0–5)</th>
+            <th>Faktor Penilaian</th>
+            <th class="w-32">Nilai (0–5)</th>
           </tr>
         </thead>
-        <tbody v-for="[group, rows] in groups" :key="group" class="divide-y divide-border">
+        <tbody v-for="[group, rows] in groups" :key="group">
           <tr class="bg-surface-muted/60">
-            <td colspan="2" class="px-4 py-1 text-xs font-semibold text-foreground">{{ group }}</td>
+            <td colspan="2" class="font-semibold text-foreground">{{ group }}</td>
           </tr>
           <tr v-for="it in rows" :key="it.parameter_id">
-            <td class="px-4 py-1 text-xs">{{ it.name }}</td>
-            <td class="px-4 py-1">
+            <td>{{ it.name }}</td>
+            <td>
               <Input v-model="values[it.parameter_id]" type="number" :aria-label="`Nilai ${it.name}`" />
             </td>
           </tr>

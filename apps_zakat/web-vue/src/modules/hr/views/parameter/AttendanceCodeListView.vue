@@ -151,23 +151,23 @@ onMounted(() => void list.load())
       </div>
 
       <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead class="text-2xs text-muted uppercase tracking-widest bg-surface-muted border-b border-border">
+        <table class="data-table">
+          <thead>
             <tr>
-              <th class="px-4 py-2 text-left font-medium w-32">Kode</th>
-              <th class="px-4 py-2 text-left font-medium">Keterangan</th>
-              <th class="px-4 py-2 text-left font-medium w-40">Status Absensi</th>
-              <th class="px-4 py-2 text-right font-medium w-28">Aksi</th>
+              <th class="w-32">Kode</th>
+              <th>Keterangan</th>
+              <th class="w-40">Status Absensi</th>
+              <th class="text-right w-28 col-actions">Aksi</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-border">
-            <tr v-if="list.loading.value"><td colspan="4" class="px-4 py-8 text-center text-muted text-xs">Memuat...</td></tr>
-            <tr v-else-if="!list.rows.value.length"><td colspan="4" class="px-4 py-8 text-center text-muted text-xs italic">Tidak ada data yang ditemukan.</td></tr>
-            <tr v-for="row in list.rows.value" :key="row.symbol" class="hover:bg-surface-muted/60 transition-colors">
-              <td class="px-4 py-1 text-xs font-mono text-secondary">{{ row.symbol }}</td>
-              <td class="px-4 py-1 text-xs font-medium text-foreground">{{ row.description }}</td>
-              <td class="px-4 py-1 text-xs">{{ row.attendance_status }} — {{ STATUS_LABEL[row.attendance_status] ?? '—' }}</td>
-              <td class="px-4 py-1 text-right">
+          <tbody>
+            <tr v-if="list.loading.value"><td colspan="4" class="py-8 text-center text-muted">Memuat...</td></tr>
+            <tr v-else-if="!list.rows.value.length"><td colspan="4" class="py-8 text-center text-muted italic">Tidak ada data yang ditemukan.</td></tr>
+            <tr v-for="row in list.rows.value" :key="row.symbol">
+              <td class="font-mono text-secondary">{{ row.symbol }}</td>
+              <td class="font-medium text-foreground cell-text">{{ row.description }}</td>
+              <td>{{ row.attendance_status }} — {{ STATUS_LABEL[row.attendance_status] ?? '—' }}</td>
+              <td class="text-right">
                 <div class="flex items-center justify-end gap-1">
                   <button v-if="canEdit" type="button" aria-label="Edit kode absensi" title="Edit" class="rounded p-1.5 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-500/15 transition-colors" @click="openEdit(row)">
                     <Pencil aria-hidden="true" class="w-4 h-4" />

@@ -166,31 +166,31 @@ async function submitUntukOtorisasi() {
         </div>
 
         <div class="overflow-x-auto rounded-lg border border-border">
-          <table class="w-full text-sm">
-            <thead class="sticky top-0 z-10 text-xs font-semibold text-secondary dark:text-muted bg-surface-muted dark:bg-surface-muted/50 border-b border-border">
+          <table class="data-table">
+            <thead>
               <tr>
-                <th class="whitespace-nowrap px-2 py-1.5 text-left font-semibold">No</th>
-                <th class="whitespace-nowrap px-2 py-1.5 text-left font-semibold">Rekening</th>
-                <th class="whitespace-nowrap px-2 py-1.5 text-left font-semibold">Tanggal</th>
-                <th class="min-w-[180px] whitespace-nowrap px-2 py-1.5 text-left font-semibold">Keterangan</th>
-                <th class="whitespace-nowrap px-2 py-1.5 text-left font-semibold">Ref</th>
-                <th class="whitespace-nowrap px-2 py-1.5 text-right font-semibold">Total</th>
-                <th class="whitespace-nowrap px-2 py-1.5 text-right font-semibold">Zakat P</th>
-                <th class="whitespace-nowrap px-2 py-1.5 text-right font-semibold">Zakat M</th>
-                <th class="whitespace-nowrap px-2 py-1.5 text-right font-semibold">Zakat F</th>
-                <th class="whitespace-nowrap px-2 py-1.5 text-right font-semibold">Zakat Per</th>
-                <th class="whitespace-nowrap px-2 py-1.5 text-right font-semibold">Infaq</th>
-                <th class="whitespace-nowrap px-2 py-1.5 text-right font-semibold">InfaqT</th>
-                <th class="whitespace-nowrap px-2 py-1.5 text-right font-semibold">DPU</th>
-                <th class="whitespace-nowrap px-2 py-1.5 text-right font-semibold">A.Yatim</th>
-                <th class="whitespace-nowrap px-2 py-1.5 text-right font-semibold">A.Asuh</th>
-                <th class="whitespace-nowrap px-2 py-1.5 text-right font-semibold">T.Wakaf</th>
-                <th class="whitespace-nowrap px-2 py-1.5 text-right font-semibold">T.Qurban</th>
-                <th class="whitespace-nowrap px-2 py-1.5 text-right font-semibold">Qurban</th>
-                <th class="whitespace-nowrap px-2 py-1.5 text-right font-semibold">NonHalal</th>
-                <th class="whitespace-nowrap px-2 py-1.5 text-right font-semibold">Fidyah</th>
-                <th class="whitespace-nowrap px-2 py-1.5 text-left font-semibold">Status</th>
-                <th class="whitespace-nowrap px-2 py-1.5 text-left font-semibold">Pesan</th>
+                <th>No</th>
+                <th>Rekening</th>
+                <th>Tanggal</th>
+                <th class="min-w-[180px]">Keterangan</th>
+                <th>Ref</th>
+                <th class="text-right">Total</th>
+                <th class="text-right">Zakat P</th>
+                <th class="text-right">Zakat M</th>
+                <th class="text-right">Zakat F</th>
+                <th class="text-right">Zakat Per</th>
+                <th class="text-right">Infaq</th>
+                <th class="text-right">InfaqT</th>
+                <th class="text-right">DPU</th>
+                <th class="text-right">A.Yatim</th>
+                <th class="text-right">A.Asuh</th>
+                <th class="text-right">T.Wakaf</th>
+                <th class="text-right">T.Qurban</th>
+                <th class="text-right">Qurban</th>
+                <th class="text-right">NonHalal</th>
+                <th class="text-right">Fidyah</th>
+                <th>Status</th>
+                <th>Pesan</th>
               </tr>
             </thead>
             <tbody>
@@ -199,49 +199,49 @@ async function submitUntukOtorisasi() {
                 :key="row.row_no"
                 :class="row.status === 'invalid' ? 'bg-red-50 dark:bg-red-500/15 opacity-50' : 'hover:bg-background'"
               >
-                <td class="px-2 py-1 text-center">{{ row.row_no }}</td>
-                <td class="px-2 py-1">{{ row.no_rekening }}</td>
-                <td class="whitespace-nowrap px-2 py-1">{{ dmy(row.tanggal) }}</td>
-                <td class="max-w-[200px] truncate px-2 py-1" :title="row.keterangan">
+                <td class="text-center">{{ row.row_no }}</td>
+                <td>{{ row.no_rekening }}</td>
+                <td class="whitespace-nowrap">{{ dmy(row.tanggal) }}</td>
+                <td class="max-w-[200px] truncate" :title="row.keterangan">
                   {{ row.keterangan }}
                 </td>
-                <td class="px-2 py-1">{{ row.no_ref }}</td>
-                <td class="px-2 py-1 text-right">{{ fmt(row.total_kredit) }}</td>
-                <td class="px-2 py-1 text-right">
+                <td>{{ row.no_ref }}</td>
+                <td class="text-right">{{ fmt(row.total_kredit) }}</td>
+                <td class="text-right">
                   {{ row.zakat_profesi ? fmt(row.zakat_profesi) : '' }}
                 </td>
-                <td class="px-2 py-1 text-right">
+                <td class="text-right">
                   {{ row.zakat_maal ? fmt(row.zakat_maal) : '' }}
                 </td>
-                <td class="px-2 py-1 text-right">
+                <td class="text-right">
                   {{ row.zakat_fitrah ? fmt(row.zakat_fitrah) : '' }}
                 </td>
-                <td class="px-2 py-1 text-right">
+                <td class="text-right">
                   {{ row.zakat_perusahaan ? fmt(row.zakat_perusahaan) : '' }}
                 </td>
-                <td class="px-2 py-1 text-right">{{ row.infaq ? fmt(row.infaq) : '' }}</td>
-                <td class="px-2 py-1 text-right">
+                <td class="text-right">{{ row.infaq ? fmt(row.infaq) : '' }}</td>
+                <td class="text-right">
                   {{ row.infaq_terikat ? fmt(row.infaq_terikat) : '' }}
                 </td>
-                <td class="px-2 py-1 text-right">{{ row.dpu ? fmt(row.dpu) : '' }}</td>
-                <td class="px-2 py-1 text-right">
+                <td class="text-right">{{ row.dpu ? fmt(row.dpu) : '' }}</td>
+                <td class="text-right">
                   {{ row.anak_yatim ? fmt(row.anak_yatim) : '' }}
                 </td>
-                <td class="px-2 py-1 text-right">
+                <td class="text-right">
                   {{ row.anak_asuh ? fmt(row.anak_asuh) : '' }}
                 </td>
-                <td class="px-2 py-1 text-right">
+                <td class="text-right">
                   {{ row.titipan_wakaf ? fmt(row.titipan_wakaf) : '' }}
                 </td>
-                <td class="px-2 py-1 text-right">
+                <td class="text-right">
                   {{ row.titipan_qurban ? fmt(row.titipan_qurban) : '' }}
                 </td>
-                <td class="px-2 py-1 text-right">{{ row.qurban ? fmt(row.qurban) : '' }}</td>
-                <td class="px-2 py-1 text-right">
+                <td class="text-right">{{ row.qurban ? fmt(row.qurban) : '' }}</td>
+                <td class="text-right">
                   {{ row.non_halal ? fmt(row.non_halal) : '' }}
                 </td>
-                <td class="px-2 py-1 text-right">{{ row.fidyah ? fmt(row.fidyah) : '' }}</td>
-                <td class="px-2 py-1">
+                <td class="text-right">{{ row.fidyah ? fmt(row.fidyah) : '' }}</td>
+                <td>
                   <span
                     :class="[
                       'rounded px-1.5 py-0.5 text-2xs font-medium uppercase',
@@ -250,7 +250,7 @@ async function submitUntukOtorisasi() {
                     >{{ row.status }}</span
                   >
                 </td>
-                <td class="max-w-[160px] truncate px-2 py-1 text-muted" :title="row.pesan">
+                <td class="max-w-[160px] truncate text-muted" :title="row.pesan">
                   {{ row.pesan }}
                 </td>
               </tr>

@@ -188,22 +188,22 @@ async function process() {
         />
       </div>
       <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border bg-muted/30">
+        <table class="data-table">
+          <thead>
             <tr>
-              <th class="px-4 py-2 text-left font-medium">Tgl Transaksi Terakhir</th>
-              <th class="px-4 py-2 text-left font-medium">ID Donatur</th>
-              <th class="px-4 py-2 text-left font-medium">Nama Donatur</th>
+              <th>Tgl Transaksi Terakhir</th>
+              <th>ID Donatur</th>
+              <th>Nama Donatur</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-border">
+          <tbody>
             <tr v-if="result.rows.length === 0">
-              <td colspan="3" class="px-4 py-8 text-center text-muted-foreground text-xs italic">Tidak ada data.</td>
+              <td colspan="3" class="py-8 text-center text-muted-foreground italic">Tidak ada data.</td>
             </tr>
-            <tr v-for="r in result.rows" :key="r.donor_id" class="hover:bg-muted/30">
-              <td class="px-4 py-1 text-xs">{{ dmy(r.last_transaction_date) }}</td>
-              <td class="px-4 py-1 text-xs font-mono text-muted-foreground">{{ r.donor_no || '—' }}</td>
-              <td class="px-4 py-1 text-xs">{{ r.donor_name || '—' }}</td>
+            <tr v-for="r in result.rows" :key="r.donor_id">
+              <td>{{ dmy(r.last_transaction_date) }}</td>
+              <td class="font-mono text-muted-foreground">{{ r.donor_no || '—' }}</td>
+              <td>{{ r.donor_name || '—' }}</td>
             </tr>
           </tbody>
         </table>

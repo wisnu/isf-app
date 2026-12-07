@@ -275,39 +275,39 @@ onMounted(() => { void loadData() })
       </div>
 
       <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead class="text-2xs text-muted uppercase tracking-widest bg-surface-muted border-b border-border">
+        <table class="data-table">
+          <thead>
             <tr>
-              <th class="px-4 py-2 text-left font-medium">No. Transaksi</th>
-              <th class="px-4 py-2 text-left font-medium">Tanggal</th>
-              <th v-if="cfg.isReceipt" class="px-4 py-2 text-left font-medium">No. PO / Invoice</th>
-              <th v-if="cfg.isReceipt" class="px-4 py-2 text-left font-medium">Penerima</th>
-              <th class="px-4 py-2 text-left font-medium">Keterangan</th>
-              <th class="px-4 py-2 text-right font-medium">Item</th>
-              <th class="px-4 py-2 text-right font-medium">Total Qty</th>
-              <th class="px-4 py-2 text-left font-medium">Cabang</th>
-              <th class="px-4 py-2 text-right font-medium w-24">Aksi</th>
+              <th>No. Transaksi</th>
+              <th>Tanggal</th>
+              <th v-if="cfg.isReceipt">No. PO / Invoice</th>
+              <th v-if="cfg.isReceipt">Penerima</th>
+              <th>Keterangan</th>
+              <th class="text-right">Item</th>
+              <th class="text-right">Total Qty</th>
+              <th>Cabang</th>
+              <th class="text-right w-24 col-actions">Aksi</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-border">
+          <tbody>
             <tr v-if="loading">
-              <td :colspan="cfg.isReceipt ? 9 : 7" class="px-4 py-8 text-center text-muted text-xs">Memuat...</td>
+              <td :colspan="cfg.isReceipt ? 9 : 7" class="py-8 text-center text-muted">Memuat...</td>
             </tr>
             <tr v-else-if="!rows.length">
-              <td :colspan="cfg.isReceipt ? 9 : 7" class="px-4 py-8 text-center text-muted text-xs italic">
+              <td :colspan="cfg.isReceipt ? 9 : 7" class="py-8 text-center text-muted italic">
                 Tidak ada data yang ditemukan.
               </td>
             </tr>
-            <tr v-for="row in rows" :key="row.transaction_id" class="hover:bg-surface-muted/60 transition-colors">
-              <td class="px-4 py-1 text-xs font-mono text-secondary">{{ row.transaction_no }}</td>
-              <td class="px-4 py-1 text-xs whitespace-nowrap">{{ dmy(row.transaction_date) }}</td>
-              <td v-if="cfg.isReceipt" class="px-4 py-1 text-xs text-secondary">{{ row.po_number || '—' }}</td>
-              <td v-if="cfg.isReceipt" class="px-4 py-1 text-xs text-secondary">{{ row.receive_by || '—' }}</td>
-              <td class="px-4 py-1 text-xs text-secondary">{{ row.description || '—' }}</td>
-              <td class="px-4 py-1 text-xs text-right tabular-nums">{{ row.item_count }}</td>
-              <td class="px-4 py-1 text-xs text-right tabular-nums">{{ row.total_qty }}</td>
-              <td class="px-4 py-1 text-xs font-mono text-secondary">{{ row.branch_code }}</td>
-              <td class="px-4 py-1 text-right">
+            <tr v-for="row in rows" :key="row.transaction_id">
+              <td class="font-mono text-secondary">{{ row.transaction_no }}</td>
+              <td class="whitespace-nowrap">{{ dmy(row.transaction_date) }}</td>
+              <td v-if="cfg.isReceipt" class="text-secondary">{{ row.po_number || '—' }}</td>
+              <td v-if="cfg.isReceipt" class="text-secondary">{{ row.receive_by || '—' }}</td>
+              <td class="text-secondary cell-text">{{ row.description || '—' }}</td>
+              <td class="text-right tabular-nums">{{ row.item_count }}</td>
+              <td class="text-right tabular-nums">{{ row.total_qty }}</td>
+              <td class="font-mono text-secondary">{{ row.branch_code }}</td>
+              <td class="text-right">
                 <button
                   type="button"
                   aria-label="Lihat detail"
@@ -341,25 +341,25 @@ onMounted(() => { void loadData() })
         </dl>
 
         <div class="overflow-x-auto rounded-lg border border-border">
-          <table class="w-full text-sm">
-            <thead class="text-2xs text-muted uppercase tracking-widest bg-surface-muted border-b border-border">
+          <table class="data-table">
+            <thead>
               <tr>
-                <th class="px-3 py-2 text-left font-medium">Kode</th>
-                <th class="px-3 py-2 text-left font-medium">Nama ATK</th>
-                <th class="px-3 py-2 text-left font-medium">Satuan</th>
-                <th v-if="cfg.isOpname" class="px-3 py-2 text-right font-medium">Qty Sistem</th>
-                <th class="px-3 py-2 text-right font-medium">{{ cfg.qtyLabel }}</th>
-                <th class="px-3 py-2 text-left font-medium">Keterangan</th>
+                <th>Kode</th>
+                <th>Nama ATK</th>
+                <th>Satuan</th>
+                <th v-if="cfg.isOpname" class="text-right">Qty Sistem</th>
+                <th class="text-right">{{ cfg.qtyLabel }}</th>
+                <th>Keterangan</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-border">
+            <tbody>
               <tr v-for="it in detail.items" :key="it.inv_id">
-                <td class="px-3 py-1 text-xs font-mono">{{ it.inv_code }}</td>
-                <td class="px-3 py-1 text-xs">{{ it.inv_name }}</td>
-                <td class="px-3 py-1 text-xs">{{ it.unit_code || '—' }}</td>
-                <td v-if="cfg.isOpname" class="px-3 py-1 text-xs text-right tabular-nums">{{ it.qty_before ?? '—' }}</td>
-                <td class="px-3 py-1 text-xs text-right tabular-nums">{{ it.qty }}</td>
-                <td class="px-3 py-1 text-xs text-secondary">{{ it.description || '—' }}</td>
+                <td class="font-mono">{{ it.inv_code }}</td>
+                <td>{{ it.inv_name }}</td>
+                <td>{{ it.unit_code || '—' }}</td>
+                <td v-if="cfg.isOpname" class="text-right tabular-nums">{{ it.qty_before ?? '—' }}</td>
+                <td class="text-right tabular-nums">{{ it.qty }}</td>
+                <td class="text-secondary cell-text">{{ it.description || '—' }}</td>
               </tr>
             </tbody>
           </table>
@@ -439,19 +439,19 @@ onMounted(() => { void loadData() })
             </Button>
           </div>
           <div class="overflow-x-auto rounded-lg border border-border">
-            <table class="w-full text-sm">
-              <thead class="text-2xs text-muted uppercase tracking-widest bg-surface-muted border-b border-border">
+            <table class="data-table">
+              <thead>
                 <tr>
-                  <th class="px-3 py-2 text-left font-medium">ATK</th>
-                  <th v-if="cfg.isOpname" class="px-3 py-2 text-right font-medium w-28">Qty Sistem</th>
-                  <th class="px-3 py-2 text-right font-medium w-32">{{ cfg.qtyLabel }}</th>
-                  <th class="px-3 py-2 text-left font-medium">Keterangan</th>
-                  <th class="px-3 py-2 w-12"><span class="sr-only">Hapus</span></th>
+                  <th>ATK</th>
+                  <th v-if="cfg.isOpname" class="text-right w-28">Qty Sistem</th>
+                  <th class="text-right w-32">{{ cfg.qtyLabel }}</th>
+                  <th>Keterangan</th>
+                  <th class="w-12"><span class="sr-only">Hapus</span></th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-border">
+              <tbody>
                 <tr v-for="(it, idx) in form.items" :key="idx">
-                  <td class="px-3 py-1.5 min-w-64">
+                  <td class="min-w-64">
                     <SearchSelect
                       v-model="it.inv_id"
                       :options="itemOptions"
@@ -459,10 +459,10 @@ onMounted(() => { void loadData() })
                       placeholder="Pilih ATK..."
                     />
                   </td>
-                  <td v-if="cfg.isOpname" class="px-3 py-1.5 text-xs text-right tabular-nums">
+                  <td v-if="cfg.isOpname" class="text-right tabular-nums">
                     {{ it.inv_id !== '' ? (lookupMap.get(it.inv_id)?.stock_qty ?? '—') : '—' }}
                   </td>
-                  <td class="px-3 py-1.5">
+                  <td>
                     <Input
                       v-model="it.qty"
                       type="number"
@@ -470,8 +470,8 @@ onMounted(() => { void loadData() })
                       :aria-label="`${cfg.qtyLabel} baris ${idx + 1}`"
                     />
                   </td>
-                  <td class="px-3 py-1.5"><Input v-model="it.description" :aria-label="`Keterangan baris ${idx + 1}`" /></td>
-                  <td class="px-3 py-1.5 text-center">
+                  <td><Input v-model="it.description" :aria-label="`Keterangan baris ${idx + 1}`" /></td>
+                  <td class="text-center">
                     <button
                       v-if="form.items.length > 1"
                       type="button"

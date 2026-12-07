@@ -160,75 +160,69 @@ onMounted(() => void load())
         <div class="rounded-xl border border-border bg-surface overflow-hidden"><div class="px-4 py-2 border-b border-border"><h3 class="text-xs font-semibold text-muted uppercase tracking-wide">Kepegawaian</h3></div><dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-1.5 p-4"><div class="grid grid-cols-[10rem_1fr] gap-2"><dt class="text-xs text-muted">Status Karyawan</dt><dd class="text-xs text-foreground break-words">{{ employmentStatusLabel(profile.employment_status) }}</dd></div><div class="grid grid-cols-[10rem_1fr] gap-2"><dt class="text-xs text-muted">Tgl Masuk</dt><dd class="text-xs text-foreground break-words">{{ dmy(profile.entry_date) || '—' }}</dd></div><div class="grid grid-cols-[10rem_1fr] gap-2"><dt class="text-xs text-muted">Bidang Kerja</dt><dd class="text-xs text-foreground break-words">{{ profile.work_unit_name ?? '—' }}</dd></div><div class="grid grid-cols-[10rem_1fr] gap-2"><dt class="text-xs text-muted">Jabatan</dt><dd class="text-xs text-foreground break-words">{{ profile.position_name ?? '—' }}</dd></div><div class="grid grid-cols-[10rem_1fr] gap-2"><dt class="text-xs text-muted">Grade</dt><dd class="text-xs text-foreground break-words">{{ fieldText(profile.rank) }}</dd></div><div class="grid grid-cols-[10rem_1fr] gap-2"><dt class="text-xs text-muted">Atasan</dt><dd class="text-xs text-foreground break-words">{{ profile.supervisor_id ? profile.supervisor_id + ' — ' + (profile.supervisor_name ?? '') : '—' }}</dd></div><div class="grid grid-cols-[10rem_1fr] gap-2"><dt class="text-xs text-muted">ID Absensi</dt><dd class="text-xs text-foreground break-words">{{ fieldText(profile.attendance_id) }}</dd></div><div class="grid grid-cols-[10rem_1fr] gap-2"><dt class="text-xs text-muted">Cabang</dt><dd class="text-xs text-foreground break-words">{{ fieldText(profile.branch_code) }}</dd></div><div class="grid grid-cols-[10rem_1fr] gap-2"><dt class="text-xs text-muted">Status</dt><dd class="text-xs text-foreground break-words">{{ isActive ? 'Aktif' : 'Nonaktif' }}</dd></div><div class="grid grid-cols-[10rem_1fr] gap-2"><dt class="text-xs text-muted">Tgl Nonaktif</dt><dd class="text-xs text-foreground break-words">{{ dmy(profile.nonactive_date) || '—' }}</dd></div><div class="grid grid-cols-[10rem_1fr] gap-2"><dt class="text-xs text-muted">Ket. Nonaktif</dt><dd class="text-xs text-foreground break-words">{{ fieldText(profile.nonactive_description) }}</dd></div></dl></div>
         <div class="rounded-xl border border-border bg-surface overflow-hidden">
           <div class="px-4 py-2 border-b border-border flex items-center justify-between"><h3 class="text-xs font-semibold text-muted uppercase tracking-wide">Keluarga</h3></div>
-          <div class="overflow-x-auto"><table class="w-full text-sm">
-            <thead class="text-2xs text-muted uppercase tracking-widest bg-surface-muted border-b border-border"><tr><th class="px-4 py-2 text-left font-medium">Hubungan</th><th class="px-4 py-2 text-left font-medium">Nama</th><th class="px-4 py-2 text-left font-medium">Tempat Lahir</th><th class="px-4 py-2 text-left font-medium">Tgl Lahir</th><th class="px-4 py-2 text-left font-medium">Pendidikan</th><th class="px-4 py-2 text-left font-medium">Pekerjaan</th></tr></thead>
-            <tbody class="divide-y divide-border">
-              <tr v-if="profile.families === undefined"><td colspan="6" class="px-4 py-4 text-center text-muted text-xs italic">Tidak tersedia</td></tr><tr v-else-if="!profile.families.length"><td colspan="6" class="px-4 py-8 text-center text-muted text-xs italic">Belum ada data.</td></tr>
-              <tr v-for="(r, idx) in profile.families ?? []" :key="r.id ?? idx" class="hover:bg-surface-muted/60 transition-colors">
-                <td class="px-4 py-1 text-xs">{{ relationshipLabel(r.relationship) }}</td><td class="px-4 py-1 text-xs">{{ r.family_name }}</td><td class="px-4 py-1 text-xs">{{ r.birth_place ?? '—' }}</td><td class="px-4 py-1 text-xs"><span class="tabular-nums">{{ dmy(r.birth_date) }}</span></td><td class="px-4 py-1 text-xs">{{ educationLabel(r.education) }}</td><td class="px-4 py-1 text-xs">{{ r.work_sector ?? '—' }}</td>
-                
+          <div class="overflow-x-auto"><table class="data-table">
+            <thead><tr><th>Hubungan</th><th>Nama</th><th>Tempat Lahir</th><th>Tgl Lahir</th><th>Pendidikan</th><th>Pekerjaan</th></tr></thead>
+            <tbody>
+              <tr v-if="profile.families === undefined"><td colspan="6" class="py-4 text-center text-muted italic">Tidak tersedia</td></tr><tr v-else-if="!profile.families.length"><td colspan="6" class="py-8 text-center text-muted italic">Belum ada data.</td></tr>
+              <tr v-for="(r, idx) in profile.families ?? []" :key="r.id ?? idx">
+                <td>{{ relationshipLabel(r.relationship) }}</td><td>{{ r.family_name }}</td><td>{{ r.birth_place ?? '—' }}</td><td><span class="tabular-nums">{{ dmy(r.birth_date) }}</span></td><td>{{ educationLabel(r.education) }}</td><td>{{ r.work_sector ?? '—' }}</td>
               </tr>
             </tbody></table></div></div> <div class="rounded-xl border border-border bg-surface overflow-hidden">
           <div class="px-4 py-2 border-b border-border flex items-center justify-between"><h3 class="text-xs font-semibold text-muted uppercase tracking-wide">Pendidikan Formal</h3></div>
-          <div class="overflow-x-auto"><table class="w-full text-sm">
-            <thead class="text-2xs text-muted uppercase tracking-widest bg-surface-muted border-b border-border"><tr><th class="px-4 py-2 text-left font-medium">Tahun</th><th class="px-4 py-2 text-left font-medium">Institusi</th><th class="px-4 py-2 text-left font-medium">Jenjang</th></tr></thead>
-            <tbody class="divide-y divide-border">
-              <tr v-if="!(profile.formal_educations ?? []).length"><td colspan="3" class="px-4 py-8 text-center text-muted text-xs italic">Belum ada data.</td></tr>
-              <tr v-for="(r, idx) in profile.formal_educations ?? []" :key="r.id ?? idx" class="hover:bg-surface-muted/60 transition-colors">
-                <td class="px-4 py-1 text-xs">{{ r.edu_year ?? '—' }}</td><td class="px-4 py-1 text-xs">{{ r.institution ?? '—' }}</td><td class="px-4 py-1 text-xs">{{ educationLabel(r.education_level) }}</td>
-                
+          <div class="overflow-x-auto"><table class="data-table">
+            <thead><tr><th>Tahun</th><th>Institusi</th><th>Jenjang</th></tr></thead>
+            <tbody>
+              <tr v-if="!(profile.formal_educations ?? []).length"><td colspan="3" class="py-8 text-center text-muted italic">Belum ada data.</td></tr>
+              <tr v-for="(r, idx) in profile.formal_educations ?? []" :key="r.id ?? idx">
+                <td>{{ r.edu_year ?? '—' }}</td><td>{{ r.institution ?? '—' }}</td><td>{{ educationLabel(r.education_level) }}</td>
               </tr>
             </tbody></table></div></div> <div class="rounded-xl border border-border bg-surface overflow-hidden">
           <div class="px-4 py-2 border-b border-border flex items-center justify-between"><h3 class="text-xs font-semibold text-muted uppercase tracking-wide">Pendidikan Non-Formal</h3></div>
-          <div class="overflow-x-auto"><table class="w-full text-sm">
-            <thead class="text-2xs text-muted uppercase tracking-widest bg-surface-muted border-b border-border"><tr><th class="px-4 py-2 text-left font-medium">Tahun</th><th class="px-4 py-2 text-left font-medium">Institusi</th><th class="px-4 py-2 text-left font-medium">Nama</th></tr></thead>
-            <tbody class="divide-y divide-border">
-              <tr v-if="!(profile.nonformal_educations ?? []).length"><td colspan="3" class="px-4 py-8 text-center text-muted text-xs italic">Belum ada data.</td></tr>
-              <tr v-for="(r, idx) in profile.nonformal_educations ?? []" :key="r.id ?? idx" class="hover:bg-surface-muted/60 transition-colors">
-                <td class="px-4 py-1 text-xs">{{ r.edu_year ?? '—' }}</td><td class="px-4 py-1 text-xs">{{ r.institution ?? '—' }}</td><td class="px-4 py-1 text-xs">{{ r.name }}</td>
-                
+          <div class="overflow-x-auto"><table class="data-table">
+            <thead><tr><th>Tahun</th><th>Institusi</th><th>Nama</th></tr></thead>
+            <tbody>
+              <tr v-if="!(profile.nonformal_educations ?? []).length"><td colspan="3" class="py-8 text-center text-muted italic">Belum ada data.</td></tr>
+              <tr v-for="(r, idx) in profile.nonformal_educations ?? []" :key="r.id ?? idx">
+                <td>{{ r.edu_year ?? '—' }}</td><td>{{ r.institution ?? '—' }}</td><td>{{ r.name }}</td>
               </tr>
             </tbody></table></div></div> <div class="rounded-xl border border-border bg-surface overflow-hidden">
           <div class="px-4 py-2 border-b border-border flex items-center justify-between"><h3 class="text-xs font-semibold text-muted uppercase tracking-wide">Riwayat Pekerjaan</h3></div>
-          <div class="overflow-x-auto"><table class="w-full text-sm">
-            <thead class="text-2xs text-muted uppercase tracking-widest bg-surface-muted border-b border-border"><tr><th class="px-4 py-2 text-left font-medium">Tahun</th><th class="px-4 py-2 text-left font-medium">Instansi</th><th class="px-4 py-2 text-left font-medium">Jabatan</th><th class="px-4 py-2 text-left font-medium">Uraian</th></tr></thead>
-            <tbody class="divide-y divide-border">
-              <tr v-if="!(profile.work_experiences ?? []).length"><td colspan="4" class="px-4 py-8 text-center text-muted text-xs italic">Belum ada data.</td></tr>
-              <tr v-for="(r, idx) in profile.work_experiences ?? []" :key="r.id ?? idx" class="hover:bg-surface-muted/60 transition-colors">
-                <td class="px-4 py-1 text-xs">{{ r.year ?? '—' }}</td><td class="px-4 py-1 text-xs">{{ r.institution }}</td><td class="px-4 py-1 text-xs">{{ r.position ?? '—' }}</td><td class="px-4 py-1 text-xs">{{ r.job_desk ?? '—' }}</td>
-                
+          <div class="overflow-x-auto"><table class="data-table">
+            <thead><tr><th>Tahun</th><th>Instansi</th><th>Jabatan</th><th>Uraian</th></tr></thead>
+            <tbody>
+              <tr v-if="!(profile.work_experiences ?? []).length"><td colspan="4" class="py-8 text-center text-muted italic">Belum ada data.</td></tr>
+              <tr v-for="(r, idx) in profile.work_experiences ?? []" :key="r.id ?? idx">
+                <td>{{ r.year ?? '—' }}</td><td>{{ r.institution }}</td><td>{{ r.position ?? '—' }}</td><td>{{ r.job_desk ?? '—' }}</td>
               </tr>
             </tbody></table></div></div> <div class="rounded-xl border border-border bg-surface overflow-hidden">
           <div class="px-4 py-2 border-b border-border flex items-center justify-between"><h3 class="text-xs font-semibold text-muted uppercase tracking-wide">Riwayat Organisasi</h3></div>
-          <div class="overflow-x-auto"><table class="w-full text-sm">
-            <thead class="text-2xs text-muted uppercase tracking-widest bg-surface-muted border-b border-border"><tr><th class="px-4 py-2 text-left font-medium">Tahun</th><th class="px-4 py-2 text-left font-medium">Organisasi</th><th class="px-4 py-2 text-left font-medium">Jabatan</th><th class="px-4 py-2 text-left font-medium">Uraian</th></tr></thead>
-            <tbody class="divide-y divide-border">
-              <tr v-if="!(profile.organization_experiences ?? []).length"><td colspan="4" class="px-4 py-8 text-center text-muted text-xs italic">Belum ada data.</td></tr>
-              <tr v-for="(r, idx) in profile.organization_experiences ?? []" :key="r.id ?? idx" class="hover:bg-surface-muted/60 transition-colors">
-                <td class="px-4 py-1 text-xs">{{ r.year ?? '—' }}</td><td class="px-4 py-1 text-xs">{{ r.institution }}</td><td class="px-4 py-1 text-xs">{{ r.position ?? '—' }}</td><td class="px-4 py-1 text-xs">{{ r.job_desk ?? '—' }}</td>
-                
+          <div class="overflow-x-auto"><table class="data-table">
+            <thead><tr><th>Tahun</th><th>Organisasi</th><th>Jabatan</th><th>Uraian</th></tr></thead>
+            <tbody>
+              <tr v-if="!(profile.organization_experiences ?? []).length"><td colspan="4" class="py-8 text-center text-muted italic">Belum ada data.</td></tr>
+              <tr v-for="(r, idx) in profile.organization_experiences ?? []" :key="r.id ?? idx">
+                <td>{{ r.year ?? '—' }}</td><td>{{ r.institution }}</td><td>{{ r.position ?? '—' }}</td><td>{{ r.job_desk ?? '—' }}</td>
               </tr>
             </tbody></table></div></div> <div class="rounded-xl border border-border bg-surface overflow-hidden">
           <div class="px-4 py-2 border-b border-border flex items-center justify-between"><h3 class="text-xs font-semibold text-muted uppercase tracking-wide">Training & Seminar</h3></div>
-          <div class="overflow-x-auto"><table class="w-full text-sm">
-            <thead class="text-2xs text-muted uppercase tracking-widest bg-surface-muted border-b border-border"><tr><th class="px-4 py-2 text-left font-medium">Tahun</th><th class="px-4 py-2 text-left font-medium">Materi</th><th class="px-4 py-2 text-left font-medium">Penyelenggara</th><th class="px-4 py-2 text-left font-medium">Status</th></tr></thead>
-            <tbody class="divide-y divide-border">
-              <tr v-if="!(profile.training_seminars ?? []).length"><td colspan="4" class="px-4 py-8 text-center text-muted text-xs italic">Belum ada data.</td></tr>
-              <tr v-for="(r, idx) in profile.training_seminars ?? []" :key="r.id ?? idx" class="hover:bg-surface-muted/60 transition-colors">
-                <td class="px-4 py-1 text-xs">{{ r.year ?? '—' }}</td><td class="px-4 py-1 text-xs">{{ r.topic }}</td><td class="px-4 py-1 text-xs">{{ r.institution ?? '—' }}</td><td class="px-4 py-1 text-xs">{{ r.status ?? '—' }}</td>
-                
+          <div class="overflow-x-auto"><table class="data-table">
+            <thead><tr><th>Tahun</th><th>Materi</th><th>Penyelenggara</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr v-if="!(profile.training_seminars ?? []).length"><td colspan="4" class="py-8 text-center text-muted italic">Belum ada data.</td></tr>
+              <tr v-for="(r, idx) in profile.training_seminars ?? []" :key="r.id ?? idx">
+                <td>{{ r.year ?? '—' }}</td><td>{{ r.topic }}</td><td>{{ r.institution ?? '—' }}</td><td>{{ r.status ?? '—' }}</td>
               </tr>
             </tbody></table></div></div>
       </div>
       <div v-else-if="tab === 'career'"><div class="rounded-xl border border-border bg-surface overflow-hidden">
           <div class="px-4 py-2 border-b border-border flex items-center justify-between"><h3 class="text-xs font-semibold text-muted uppercase tracking-wide">Riwayat Penempatan / Karier</h3><Button v-if="plc.canAdd.value && isActive" size="sm" @click="modal = { kind: 'placement', mode: 'create' }"><Plus aria-hidden="true" class="w-3.5 h-3.5" /> Tambah Penempatan</Button></div>
-          <div class="overflow-x-auto"><table class="w-full text-sm">
-            <thead class="text-2xs text-muted uppercase tracking-widest bg-surface-muted border-b border-border"><tr><th class="px-4 py-2 text-left font-medium">Bidang Kerja</th><th class="px-4 py-2 text-left font-medium">Jabatan</th><th class="px-4 py-2 text-left font-medium">Tgl Efektif</th><th class="px-4 py-2 text-right font-medium w-24">Aksi</th></tr></thead>
-            <tbody class="divide-y divide-border">
-              <tr v-if="!(profile.career_histories ?? []).length"><td colspan="4" class="px-4 py-8 text-center text-muted text-xs italic">Belum ada data.</td></tr>
-              <tr v-for="(r, idx) in profile.career_histories ?? []" :key="r.id ?? idx" class="hover:bg-surface-muted/60 transition-colors">
-                <td class="px-4 py-1 text-xs">{{ r.work_unit_name ?? '—' }}</td><td class="px-4 py-1 text-xs">{{ r.position_name ?? '—' }}</td><td class="px-4 py-1 text-xs"><span class="tabular-nums">{{ dmy(r.effective_date) }}</span></td>
-                <td class="px-4 py-1 text-right">
+          <div class="overflow-x-auto"><table class="data-table">
+            <thead><tr><th>Bidang Kerja</th><th>Jabatan</th><th>Tgl Efektif</th><th class="text-right w-24 col-actions">Aksi</th></tr></thead>
+            <tbody>
+              <tr v-if="!(profile.career_histories ?? []).length"><td colspan="4" class="py-8 text-center text-muted italic">Belum ada data.</td></tr>
+              <tr v-for="(r, idx) in profile.career_histories ?? []" :key="r.id ?? idx">
+                <td>{{ r.work_unit_name ?? '—' }}</td><td>{{ r.position_name ?? '—' }}</td><td><span class="tabular-nums">{{ dmy(r.effective_date) }}</span></td>
+                <td class="text-right">
                   <div class="flex items-center justify-end gap-1">
                     <button v-if="plc.canEdit.value" type="button" aria-label="Edit penempatan" title="Edit" class="rounded p-1.5 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-500/15 transition-colors" @click="modal = { kind: 'placement', mode: 'edit', row: r }">
                       <Pencil aria-hidden="true" class="w-4 h-4" />
@@ -242,13 +236,13 @@ onMounted(() => void load())
             </tbody></table></div></div></div>
       <div v-else-if="tab === 'grade'"><div class="rounded-xl border border-border bg-surface overflow-hidden">
           <div class="px-4 py-2 border-b border-border flex items-center justify-between"><h3 class="text-xs font-semibold text-muted uppercase tracking-wide">Riwayat Grade</h3><Button v-if="emp.canEdit.value && isActive" size="sm" @click="modal = { kind: 'grade', mode: 'create' }"><Plus aria-hidden="true" class="w-3.5 h-3.5" /> Tambah Grade</Button></div>
-          <div class="overflow-x-auto"><table class="w-full text-sm">
-            <thead class="text-2xs text-muted uppercase tracking-widest bg-surface-muted border-b border-border"><tr><th class="px-4 py-2 text-left font-medium">Grade</th><th class="px-4 py-2 text-left font-medium">Tgl Efektif</th><th class="px-4 py-2 text-right font-medium w-24">Aksi</th></tr></thead>
-            <tbody class="divide-y divide-border">
-              <tr v-if="!(profile.rank_histories ?? []).length"><td colspan="3" class="px-4 py-8 text-center text-muted text-xs italic">Belum ada data.</td></tr>
-              <tr v-for="(r, idx) in profile.rank_histories ?? []" :key="r.id ?? idx" class="hover:bg-surface-muted/60 transition-colors">
-                <td class="px-4 py-1 text-xs">{{ r.rank ?? '—' }}</td><td class="px-4 py-1 text-xs"><span class="tabular-nums">{{ dmy(r.effective_date) }}</span></td>
-                <td class="px-4 py-1 text-right">
+          <div class="overflow-x-auto"><table class="data-table">
+            <thead><tr><th>Grade</th><th>Tgl Efektif</th><th class="text-right w-24 col-actions">Aksi</th></tr></thead>
+            <tbody>
+              <tr v-if="!(profile.rank_histories ?? []).length"><td colspan="3" class="py-8 text-center text-muted italic">Belum ada data.</td></tr>
+              <tr v-for="(r, idx) in profile.rank_histories ?? []" :key="r.id ?? idx">
+                <td>{{ r.rank ?? '—' }}</td><td><span class="tabular-nums">{{ dmy(r.effective_date) }}</span></td>
+                <td class="text-right">
                   <div class="flex items-center justify-end gap-1">
                     <button v-if="emp.canEdit.value" type="button" aria-label="Edit grade" title="Edit" class="rounded p-1.5 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-500/15 transition-colors" @click="modal = { kind: 'grade', mode: 'edit', row: r }">
                       <Pencil aria-hidden="true" class="w-4 h-4" />
@@ -262,24 +256,23 @@ onMounted(() => void load())
             </tbody></table></div></div></div>
       <div v-else-if="tab === 'contract'"><div class="rounded-xl border border-border bg-surface overflow-hidden">
           <div class="px-4 py-2 border-b border-border flex items-center justify-between"><h3 class="text-xs font-semibold text-muted uppercase tracking-wide">Riwayat Kontrak Kerja</h3><Button v-if="emp.canEdit.value && isActive && profile.employment_status === 'K'" size="sm" @click="modal = { kind: 'contract' }"><Plus aria-hidden="true" class="w-3.5 h-3.5" /> Tambah Kontrak</Button></div>
-          <div class="overflow-x-auto"><table class="w-full text-sm">
-            <thead class="text-2xs text-muted uppercase tracking-widest bg-surface-muted border-b border-border"><tr><th class="px-4 py-2 text-left font-medium">No. Kontrak</th><th class="px-4 py-2 text-left font-medium">Mulai</th><th class="px-4 py-2 text-left font-medium">Akhir</th><th class="px-4 py-2 text-left font-medium">Keterangan</th></tr></thead>
-            <tbody class="divide-y divide-border">
-              <tr v-if="!(profile.contract_histories ?? []).length"><td colspan="4" class="px-4 py-8 text-center text-muted text-xs italic">Belum ada data.</td></tr>
-              <tr v-for="r in profile.contract_histories ?? []" :key="r.contract_no" class="hover:bg-surface-muted/60 transition-colors">
-                <td class="px-4 py-1 text-xs"><span class="font-mono">{{ r.contract_no }}</span></td><td class="px-4 py-1 text-xs"><span class="tabular-nums">{{ dmy(r.start_date) }}</span></td><td class="px-4 py-1 text-xs"><span class="tabular-nums">{{ dmy(r.end_date) }}</span></td><td class="px-4 py-1 text-xs">{{ r.description ?? '—' }}</td>
-                
+          <div class="overflow-x-auto"><table class="data-table">
+            <thead><tr><th>No. Kontrak</th><th>Mulai</th><th>Akhir</th><th>Keterangan</th></tr></thead>
+            <tbody>
+              <tr v-if="!(profile.contract_histories ?? []).length"><td colspan="4" class="py-8 text-center text-muted italic">Belum ada data.</td></tr>
+              <tr v-for="r in profile.contract_histories ?? []" :key="r.contract_no">
+                <td><span class="font-mono">{{ r.contract_no }}</span></td><td><span class="tabular-nums">{{ dmy(r.start_date) }}</span></td><td><span class="tabular-nums">{{ dmy(r.end_date) }}</span></td><td class="cell-text">{{ r.description ?? '—' }}</td>
               </tr>
             </tbody></table></div></div></div>
       <div v-else-if="tab === 'training'"><div class="rounded-xl border border-border bg-surface overflow-hidden">
           <div class="px-4 py-2 border-b border-border flex items-center justify-between"><h3 class="text-xs font-semibold text-muted uppercase tracking-wide">Pelatihan</h3><Button v-if="trn.canAdd.value && isActive" size="sm" @click="modal = { kind: 'training', mode: 'create' }"><Plus aria-hidden="true" class="w-3.5 h-3.5" /> Tambah Pelatihan</Button></div>
-          <div class="overflow-x-auto"><table class="w-full text-sm">
-            <thead class="text-2xs text-muted uppercase tracking-widest bg-surface-muted border-b border-border"><tr><th class="px-4 py-2 text-left font-medium">Materi</th><th class="px-4 py-2 text-left font-medium">Penyelenggara</th><th class="px-4 py-2 text-left font-medium">Mulai</th><th class="px-4 py-2 text-left font-medium">Selesai</th><th class="px-4 py-2 text-left font-medium">Lokasi</th><th class="px-4 py-2 text-left font-medium">Biaya</th><th class="px-4 py-2 text-right font-medium w-24">Aksi</th></tr></thead>
-            <tbody class="divide-y divide-border">
-              <tr v-if="!(profile.trainings ?? []).length"><td colspan="7" class="px-4 py-8 text-center text-muted text-xs italic">Belum ada data.</td></tr>
-              <tr v-for="(r, idx) in profile.trainings ?? []" :key="r.id ?? idx" class="hover:bg-surface-muted/60 transition-colors">
-                <td class="px-4 py-1 text-xs">{{ r.topic ?? '—' }}</td><td class="px-4 py-1 text-xs">{{ r.institution ?? '—' }}</td><td class="px-4 py-1 text-xs"><span class="tabular-nums">{{ dmy(r.start_date) }}</span></td><td class="px-4 py-1 text-xs"><span class="tabular-nums">{{ dmy(r.end_date) }}</span></td><td class="px-4 py-1 text-xs">{{ r.location ?? '—' }}</td><td class="px-4 py-1 text-xs"><span class="tabular-nums">{{ rupiah(r.cost_amount) }}</span></td>
-                <td class="px-4 py-1 text-right">
+          <div class="overflow-x-auto"><table class="data-table">
+            <thead><tr><th>Materi</th><th>Penyelenggara</th><th>Mulai</th><th>Selesai</th><th>Lokasi</th><th>Biaya</th><th class="text-right w-24 col-actions">Aksi</th></tr></thead>
+            <tbody>
+              <tr v-if="!(profile.trainings ?? []).length"><td colspan="7" class="py-8 text-center text-muted italic">Belum ada data.</td></tr>
+              <tr v-for="(r, idx) in profile.trainings ?? []" :key="r.id ?? idx">
+                <td>{{ r.topic ?? '—' }}</td><td>{{ r.institution ?? '—' }}</td><td><span class="tabular-nums">{{ dmy(r.start_date) }}</span></td><td><span class="tabular-nums">{{ dmy(r.end_date) }}</span></td><td>{{ r.location ?? '—' }}</td><td><span class="tabular-nums">{{ rupiah(r.cost_amount) }}</span></td>
+                <td class="text-right">
                   <div class="flex items-center justify-end gap-1">
                     <button v-if="trn.canEdit.value && !!r.topic" type="button" aria-label="Edit pelatihan" title="Edit" class="rounded p-1.5 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-500/15 transition-colors" @click="modal = { kind: 'training', mode: 'edit', row: r }">
                       <Pencil aria-hidden="true" class="w-4 h-4" />
@@ -293,13 +286,13 @@ onMounted(() => void load())
             </tbody></table></div></div></div>
       <div v-else-if="tab === 'achievement'"><div class="rounded-xl border border-border bg-surface overflow-hidden">
           <div class="px-4 py-2 border-b border-border flex items-center justify-between"><h3 class="text-xs font-semibold text-muted uppercase tracking-wide">Prestasi</h3><Button v-if="ach.canAdd.value && isActive" size="sm" @click="modal = { kind: 'achievement', mode: 'create' }"><Plus aria-hidden="true" class="w-3.5 h-3.5" /> Tambah Prestasi</Button></div>
-          <div class="overflow-x-auto"><table class="w-full text-sm">
-            <thead class="text-2xs text-muted uppercase tracking-widest bg-surface-muted border-b border-border"><tr><th class="px-4 py-2 text-left font-medium">Prestasi</th><th class="px-4 py-2 text-left font-medium">Tanggal</th><th class="px-4 py-2 text-left font-medium">Instansi</th><th class="px-4 py-2 text-right font-medium w-24">Aksi</th></tr></thead>
-            <tbody class="divide-y divide-border">
-              <tr v-if="!(profile.achievements ?? []).length"><td colspan="4" class="px-4 py-8 text-center text-muted text-xs italic">Belum ada data.</td></tr>
-              <tr v-for="(r, idx) in profile.achievements ?? []" :key="r.id ?? idx" class="hover:bg-surface-muted/60 transition-colors">
-                <td class="px-4 py-1 text-xs">{{ r.achievement_name }}</td><td class="px-4 py-1 text-xs"><span class="tabular-nums">{{ dmy(r.achievement_date) }}</span></td><td class="px-4 py-1 text-xs">{{ r.institution ?? '—' }}</td>
-                <td class="px-4 py-1 text-right">
+          <div class="overflow-x-auto"><table class="data-table">
+            <thead><tr><th>Prestasi</th><th>Tanggal</th><th>Instansi</th><th class="text-right w-24 col-actions">Aksi</th></tr></thead>
+            <tbody>
+              <tr v-if="!(profile.achievements ?? []).length"><td colspan="4" class="py-8 text-center text-muted italic">Belum ada data.</td></tr>
+              <tr v-for="(r, idx) in profile.achievements ?? []" :key="r.id ?? idx">
+                <td>{{ r.achievement_name }}</td><td><span class="tabular-nums">{{ dmy(r.achievement_date) }}</span></td><td>{{ r.institution ?? '—' }}</td>
+                <td class="text-right">
                   <div class="flex items-center justify-end gap-1">
                     <button v-if="ach.canEdit.value" type="button" aria-label="Edit prestasi" title="Edit" class="rounded p-1.5 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-500/15 transition-colors" @click="modal = { kind: 'achievement', mode: 'edit', row: r }">
                       <Pencil aria-hidden="true" class="w-4 h-4" />
@@ -313,13 +306,12 @@ onMounted(() => void load())
             </tbody></table></div></div></div>
       <div v-else-if="tab === 'activation'"><div class="rounded-xl border border-border bg-surface overflow-hidden">
           <div class="px-4 py-2 border-b border-border flex items-center justify-between"><h3 class="text-xs font-semibold text-muted uppercase tracking-wide">Riwayat Aktivasi</h3></div>
-          <div class="overflow-x-auto"><table class="w-full text-sm">
-            <thead class="text-2xs text-muted uppercase tracking-widest bg-surface-muted border-b border-border"><tr><th class="px-4 py-2 text-left font-medium">Status</th><th class="px-4 py-2 text-left font-medium">Tanggal</th><th class="px-4 py-2 text-left font-medium">Keterangan</th></tr></thead>
-            <tbody class="divide-y divide-border">
-              <tr v-if="!(profile.active_histories ?? []).length"><td colspan="3" class="px-4 py-8 text-center text-muted text-xs italic">Belum ada data.</td></tr>
-              <tr v-for="(r, idx) in profile.active_histories ?? []" :key="r.id ?? idx" class="hover:bg-surface-muted/60 transition-colors">
-                <td class="px-4 py-1 text-xs">{{ r.active_status === 'T' ? 'Diaktifkan' : 'Dinonaktifkan' }}</td><td class="px-4 py-1 text-xs"><span class="tabular-nums">{{ dmy(r.change_date) }}</span></td><td class="px-4 py-1 text-xs">{{ r.description ?? '—' }}</td>
-                
+          <div class="overflow-x-auto"><table class="data-table">
+            <thead><tr><th>Status</th><th>Tanggal</th><th>Keterangan</th></tr></thead>
+            <tbody>
+              <tr v-if="!(profile.active_histories ?? []).length"><td colspan="3" class="py-8 text-center text-muted italic">Belum ada data.</td></tr>
+              <tr v-for="(r, idx) in profile.active_histories ?? []" :key="r.id ?? idx">
+                <td>{{ r.active_status === 'T' ? 'Diaktifkan' : 'Dinonaktifkan' }}</td><td><span class="tabular-nums">{{ dmy(r.change_date) }}</span></td><td class="cell-text">{{ r.description ?? '—' }}</td>
               </tr>
             </tbody></table></div></div></div>
 

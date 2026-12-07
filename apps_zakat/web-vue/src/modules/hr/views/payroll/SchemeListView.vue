@@ -86,28 +86,28 @@ onMounted(() => void list.load())
       </div>
 
       <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead class="text-2xs text-muted uppercase tracking-widest bg-surface-muted border-b border-border">
+        <table class="data-table">
+          <thead>
             <tr>
-              <th class="px-4 py-2 text-left font-medium">Nama Rencana</th>
-              <th class="px-4 py-2 text-left font-medium">Level Jabatan</th>
-              <th class="px-4 py-2 text-right font-medium w-24">Komponen</th>
-              <th class="px-4 py-2 text-left font-medium w-24">Status</th>
-              <th class="px-4 py-2 text-right font-medium w-32">Aksi</th>
+              <th>Nama Rencana</th>
+              <th>Level Jabatan</th>
+              <th class="text-right w-24">Komponen</th>
+              <th class="w-24">Status</th>
+              <th class="text-right w-32 col-actions">Aksi</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-border">
+          <tbody>
             <tr v-if="list.loading.value">
-              <td colspan="5" class="px-4 py-8 text-center text-muted text-xs">Memuat...</td>
+              <td colspan="5" class="py-8 text-center text-muted">Memuat...</td>
             </tr>
             <tr v-else-if="!list.rows.value.length">
-              <td colspan="5" class="px-4 py-8 text-center text-muted text-xs italic">Tidak ada data yang ditemukan.</td>
+              <td colspan="5" class="py-8 text-center text-muted italic">Tidak ada data yang ditemukan.</td>
             </tr>
-            <tr v-for="row in list.rows.value" :key="row.scheme_id" class="hover:bg-surface-muted/60 transition-colors">
-              <td class="px-4 py-1 text-xs font-medium text-foreground">{{ row.scheme_name }}</td>
-              <td class="px-4 py-1 text-xs text-secondary">{{ row.position_name ?? row.position_id ?? '—' }}</td>
-              <td class="px-4 py-1 text-xs text-right tabular-nums">{{ row.item_count ?? '—' }}</td>
-              <td class="px-4 py-1">
+            <tr v-for="row in list.rows.value" :key="row.scheme_id">
+              <td class="font-medium text-foreground">{{ row.scheme_name }}</td>
+              <td class="text-secondary">{{ row.position_name ?? row.position_id ?? '—' }}</td>
+              <td class="text-right tabular-nums">{{ row.item_count ?? '—' }}</td>
+              <td>
                 <span
                   :class="row.is_active === 'T'
                     ? 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
@@ -115,7 +115,7 @@ onMounted(() => void list.load())
                   class="inline-flex items-center rounded-full px-1.5 py-px text-2xs font-semibold"
                 >{{ row.is_active === 'T' ? 'Aktif' : 'Nonaktif' }}</span>
               </td>
-              <td class="px-4 py-1 text-right">
+              <td class="text-right">
                 <div class="flex items-center justify-end gap-1">
                   <button
                     v-if="canEdit"

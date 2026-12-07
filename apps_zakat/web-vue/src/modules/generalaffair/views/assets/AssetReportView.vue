@@ -258,41 +258,41 @@ onMounted(loadAssetTypes)
         </div>
 
         <div class="overflow-x-auto">
-          <table class="w-full text-sm">
-            <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border bg-surface-muted">
+          <table class="data-table">
+            <thead>
               <tr>
-                <th class="px-4 py-2 text-left font-medium">Jenis</th>
-                <th class="px-4 py-2 text-left font-medium">No. Register</th>
-                <th class="px-4 py-2 text-left font-medium">Nama Asset</th>
-                <th class="px-4 py-2 text-left font-medium">Kategori</th>
-                <th class="px-4 py-2 text-left font-medium">Model</th>
-                <th class="px-4 py-2 text-left font-medium">Tgl Perolehan</th>
-                <th class="px-4 py-2 text-right font-medium">Nilai Perolehan</th>
-                <th class="px-4 py-2 text-right font-medium">Akum. Penyusutan</th>
-                <th class="px-4 py-2 text-right font-medium">Nilai Buku</th>
-                <th class="px-4 py-2 text-center font-medium">Status</th>
-                <th class="px-4 py-2 text-left font-medium">Keterangan</th>
+                <th>Jenis</th>
+                <th>No. Register</th>
+                <th>Nama Asset</th>
+                <th>Kategori</th>
+                <th>Model</th>
+                <th>Tgl Perolehan</th>
+                <th class="text-right">Nilai Perolehan</th>
+                <th class="text-right">Akum. Penyusutan</th>
+                <th class="text-right">Nilai Buku</th>
+                <th class="text-center">Status</th>
+                <th>Keterangan</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-border">
+            <tbody>
               <tr v-if="!rows.length">
-                <td colspan="11" class="px-4 py-8 text-center text-muted text-xs italic">
+                <td colspan="11" class="py-8 text-center text-muted italic">
                   Tidak ada data aset sesuai filter.
                 </td>
               </tr>
-              <tr v-for="r in rows" :key="r.deprasset_id" class="hover:bg-surface-muted/60 transition-colors">
-                <td class="px-4 py-1 text-xs text-secondary">{{ r.asset_type_name || '—' }}</td>
-                <td class="px-4 py-1 text-xs font-mono text-secondary">{{ r.register_number }}</td>
-                <td class="px-4 py-1 text-xs font-medium text-foreground">{{ r.asset_name }}</td>
-                <td class="px-4 py-1 text-xs text-secondary">
+              <tr v-for="r in rows" :key="r.deprasset_id">
+                <td class="text-secondary">{{ r.asset_type_name || '—' }}</td>
+                <td class="font-mono text-secondary">{{ r.register_number }}</td>
+                <td class="font-medium text-foreground">{{ r.asset_name }}</td>
+                <td class="text-secondary">
                   {{ r.category === 'K' ? 'Aset Kelolaan' : 'Aset Tetap' }}
                 </td>
-                <td class="px-4 py-1 text-xs text-secondary">{{ r.model || '—' }}</td>
-                <td class="px-4 py-1 text-xs whitespace-nowrap">{{ dmy(r.register_date) }}</td>
-                <td class="px-4 py-1 text-xs text-right tabular-nums whitespace-nowrap">{{ rp(r.init_value) }}</td>
-                <td class="px-4 py-1 text-xs text-right tabular-nums whitespace-nowrap">{{ rp(r.depreciation_accum_value) }}</td>
-                <td class="px-4 py-1 text-xs text-right font-semibold tabular-nums whitespace-nowrap">{{ rp(r.book_value) }}</td>
-                <td class="px-4 py-1 text-xs text-center">
+                <td class="text-secondary">{{ r.model || '—' }}</td>
+                <td class="whitespace-nowrap">{{ dmy(r.register_date) }}</td>
+                <td class="text-right tabular-nums whitespace-nowrap">{{ rp(r.init_value) }}</td>
+                <td class="text-right tabular-nums whitespace-nowrap">{{ rp(r.depreciation_accum_value) }}</td>
+                <td class="text-right font-semibold tabular-nums whitespace-nowrap">{{ rp(r.book_value) }}</td>
+                <td class="text-center">
                   <span
                     class="inline-flex items-center px-1.5 py-px rounded text-2xs font-semibold"
                     :class="r.status === '1'
@@ -302,7 +302,7 @@ onMounted(loadAssetTypes)
                     {{ r.status === '1' ? 'Tersedia' : 'Dihapuskan' }}
                   </span>
                 </td>
-                <td class="px-4 py-1 text-xs text-secondary max-w-[180px] truncate">{{ r.description || '—' }}</td>
+                <td class="text-secondary max-w-[180px] truncate">{{ r.description || '—' }}</td>
               </tr>
             </tbody>
           </table>

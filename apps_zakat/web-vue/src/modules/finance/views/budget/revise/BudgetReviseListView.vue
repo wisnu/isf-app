@@ -377,29 +377,29 @@ onMounted(loadOwners)
 
         <!-- Table -->
         <div class="overflow-x-auto">
-          <table class="w-full text-sm">
-            <thead class="text-xs font-semibold text-secondary dark:text-muted bg-surface-muted dark:bg-surface-muted/50 border-b border-border">
+          <table class="data-table">
+            <thead>
               <tr>
-                <th class="px-4 py-2 text-left font-medium">Kode Budget</th>
-                <th class="px-4 py-2 text-left font-medium">Kelompok Kegiatan</th>
-                <th class="px-4 py-2 text-left font-medium">Rincian Kebutuhan</th>
-                <th class="px-4 py-2 text-right font-medium">Anggaran</th>
-                <th class="px-4 py-2 text-right font-medium">Realisasi</th>
-                <th class="px-4 py-2 text-right font-medium">Sisa</th>
-                <th class="px-4 py-2 text-right font-medium w-20">Aksi</th>
+                <th>Kode Budget</th>
+                <th>Kelompok Kegiatan</th>
+                <th>Rincian Kebutuhan</th>
+                <th class="text-right">Anggaran</th>
+                <th class="text-right">Realisasi</th>
+                <th class="text-right">Sisa</th>
+                <th class="text-right w-20 col-actions">Aksi</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-border">
+            <tbody>
               <tr v-if="loading">
-                <td colspan="7" class="px-4 py-8 text-center text-muted">Memuat...</td>
+                <td colspan="7" class="py-8 text-center text-muted">Memuat...</td>
               </tr>
               <tr v-else-if="rows.length === 0">
-                <td colspan="7" class="px-4 py-8 text-center text-muted italic">
+                <td colspan="7" class="py-8 text-center text-muted italic">
                   Tidak ada anggaran yang ditemukan.
                 </td>
               </tr>
-              <tr v-for="row in rows" :key="row.budget_id" class="hover:bg-muted/30">
-                <td class="px-4 py-1 text-xs font-mono">
+              <tr v-for="row in rows" :key="row.budget_id">
+                <td class="font-mono">
                   {{ row.budget_code }}
                   <span
                     v-if="row.on_hold"
@@ -409,20 +409,20 @@ onMounted(loadOwners)
                     Menunggu otorisasi
                   </span>
                 </td>
-                <td class="px-4 py-1 text-xs">{{ row.item_group }}</td>
-                <td class="px-4 py-1 text-xs">{{ row.item_name }}</td>
-                <td class="px-4 py-1 text-right text-xs">
+                <td>{{ row.item_group }}</td>
+                <td>{{ row.item_name }}</td>
+                <td class="text-right">
                   {{ formatIdr(row.amount) }}
                 </td>
-                <td class="px-4 py-1 text-right text-xs">
+                <td class="text-right">
                   {{ row.realization ? formatIdr(row.realization) : '—' }}
                 </td>
-                <td class="px-4 py-1 text-right text-xs font-medium">
+                <td class="text-right font-medium">
                   {{
                     formatIdr(row.amount - (row.realization ?? 0))
                   }}
                 </td>
-                <td class="px-4 py-1 text-right">
+                <td class="text-right">
                   <div class="flex items-center justify-end gap-1">
                     <Tooltip side="top">
                       <template #trigger>

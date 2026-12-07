@@ -147,63 +147,63 @@ async function tampilkan() {
         </div>
 
         <div class="overflow-x-auto">
-          <table class="w-full text-sm">
-            <thead class="text-xs font-semibold text-secondary dark:text-muted bg-surface-muted dark:bg-surface-muted/50 border-b border-border">
+          <table class="data-table">
+            <thead>
               <tr>
-                <th class="px-3 py-2 text-center font-medium w-8">No</th>
-                <th class="px-3 py-2 text-left font-medium">Tanggal</th>
-                <th class="px-3 py-2 text-right font-medium">Nilai Realisasi</th>
-                <th class="px-3 py-2 text-right font-medium">Nilai Pengembalian</th>
-                <th class="px-3 py-2 text-left font-medium">No Referensi</th>
-                <th class="px-3 py-2 text-left font-medium">Keterangan</th>
-                <th class="px-3 py-2 text-left font-medium">Jenis Transaksi</th>
-                <th class="px-3 py-2 text-left font-medium">Inputer</th>
-                <th class="px-3 py-2 text-left font-medium">Nomor Transaksi</th>
+                <th class="text-center w-8">No</th>
+                <th>Tanggal</th>
+                <th class="text-right">Nilai Realisasi</th>
+                <th class="text-right">Nilai Pengembalian</th>
+                <th>No Referensi</th>
+                <th>Keterangan</th>
+                <th>Jenis Transaksi</th>
+                <th>Inputer</th>
+                <th>Nomor Transaksi</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-border">
+            <tbody>
               <tr v-if="loading">
-                <td colspan="9" class="px-4 py-8 text-center text-muted">Memuat...</td>
+                <td colspan="9" class="py-8 text-center text-muted">Memuat...</td>
               </tr>
               <tr v-else-if="rows.length === 0">
-                <td colspan="9" class="px-4 py-8 text-center text-muted italic">
+                <td colspan="9" class="py-8 text-center text-muted italic">
                   Tidak ada transaksi pada periode ini.
                 </td>
               </tr>
-              <tr v-for="(row, idx) in rows" :key="row.transaction_item_id" class="hover:bg-muted/30">
-                <td class="px-3 py-1.5 text-center text-muted">{{ idx + 1 }}</td>
-                <td class="px-3 py-1.5 tabular-nums whitespace-nowrap">{{ dmy(row.actual_date) }}</td>
-                <td class="px-3 py-1.5 text-right tabular-nums font-medium">
+              <tr v-for="(row, idx) in rows" :key="row.transaction_item_id">
+                <td class="text-center text-muted">{{ idx + 1 }}</td>
+                <td class="tabular-nums whitespace-nowrap">{{ dmy(row.actual_date) }}</td>
+                <td class="text-right tabular-nums font-medium">
                   {{ row.realization_amount ? formatIdr(row.realization_amount) : '—' }}
                 </td>
-                <td class="px-3 py-1.5 text-right tabular-nums text-muted">
+                <td class="text-right tabular-nums text-muted">
                   {{ row.return_amount ? formatIdr(row.return_amount) : '—' }}
                 </td>
-                <td class="px-3 py-1.5 text-muted">{{ row.reference_no ?? '—' }}</td>
-                <td class="px-3 py-1.5 max-w-xs truncate" :title="row.description ?? ''">
+                <td class="text-muted">{{ row.reference_no ?? '—' }}</td>
+                <td class="max-w-xs truncate" :title="row.description ?? ''">
                   {{ row.description ?? '—' }}
                 </td>
-                <td class="px-3 py-1.5 whitespace-nowrap">{{ row.transaction_type_name ?? row.transaction_code }}</td>
-                <td class="px-3 py-1.5">{{ row.inputer ?? '—' }}</td>
-                <td class="px-3 py-1.5 font-mono">{{ row.transaction_no ?? '—' }}</td>
+                <td class="whitespace-nowrap">{{ row.transaction_type_name ?? row.transaction_code }}</td>
+                <td>{{ row.inputer ?? '—' }}</td>
+                <td class="font-mono">{{ row.transaction_no ?? '—' }}</td>
               </tr>
             </tbody>
             <tfoot v-if="rows.length > 0" class="border-t-2 border-border bg-muted/20 font-semibold">
               <tr>
-                <td colspan="2" class="px-3 py-2 text-xs">Total Realisasi</td>
-                <td class="px-3 py-2 text-right text-xs tabular-nums">{{ formatIdr(totals.realization) }}</td>
+                <td colspan="2">Total Realisasi</td>
+                <td class="text-right tabular-nums">{{ formatIdr(totals.realization) }}</td>
                 <td colspan="6" />
               </tr>
-              <tr class="border-t border-border/50">
-                <td colspan="2" class="px-3 py-2 text-xs">Total Pengembalian</td>
+              <tr>
+                <td colspan="2">Total Pengembalian</td>
                 <td />
-                <td class="px-3 py-2 text-right text-xs tabular-nums text-muted">{{ formatIdr(totals.return) }}</td>
+                <td class="text-right tabular-nums text-muted">{{ formatIdr(totals.return) }}</td>
                 <td colspan="5" />
               </tr>
-              <tr class="border-t border-border/50">
-                <td colspan="2" class="px-3 py-2 text-xs">Saldo</td>
+              <tr>
+                <td colspan="2">Saldo</td>
                 <td
-                  class="px-3 py-2 text-right text-xs tabular-nums"
+                  class="text-right tabular-nums"
                   :class="totals.saldo >= 0 ? 'text-positive' : 'text-red-600 dark:text-red-400'"
                 >
                   {{ formatIdr(totals.saldo) }}

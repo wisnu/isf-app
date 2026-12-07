@@ -178,37 +178,37 @@ loadJenisDokumen()
         </div>
 
         <div class="overflow-x-auto">
-          <table class="w-full text-sm">
-            <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border">
+          <table class="data-table">
+            <thead>
               <tr>
-                <th class="px-4 py-2 text-center font-medium w-12">NO</th>
-                <th class="px-4 py-2 text-left font-medium">Jenis Dokumen</th>
-                <th class="px-4 py-2 text-left font-medium">No Dokumen</th>
-                <th class="px-4 py-2 text-left font-medium">Pengirim</th>
-                <th class="px-4 py-2 text-left font-medium">Perihal</th>
-                <th class="px-4 py-2 text-left font-medium">Tgl Dokumen</th>
-                <th class="px-4 py-2 text-left font-medium">Tgl Terima</th>
-                <th class="px-4 py-2 text-left font-medium">Keterangan</th>
+                <th class="text-center w-12">NO</th>
+                <th>Jenis Dokumen</th>
+                <th>No Dokumen</th>
+                <th>Pengirim</th>
+                <th>Perihal</th>
+                <th>Tgl Dokumen</th>
+                <th>Tgl Terima</th>
+                <th>Keterangan</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-border">
+            <tbody>
               <tr v-if="loading">
-                <td colspan="8" class="px-4 py-8 text-center text-muted-foreground text-xs">Memuat...</td>
+                <td colspan="8" class="py-8 text-center text-muted-foreground">Memuat...</td>
               </tr>
               <tr v-else-if="!rows.length">
-                <td colspan="8" class="px-4 py-8 text-center text-muted-foreground text-xs italic">
+                <td colspan="8" class="py-8 text-center text-muted-foreground italic">
                   Tidak ada data yang ditemukan.
                 </td>
               </tr>
-              <tr v-for="(row, idx) in rows" :key="idx" class="hover:bg-muted/30 transition-colors">
-                <td class="px-4 py-1 text-xs text-center">{{ idx + 1 }}</td>
-                <td class="px-4 py-1 text-xs">{{ row.nama_jenis_dokumen }}</td>
-                <td class="px-4 py-1 text-xs">{{ row.nomor }}</td>
-                <td class="px-4 py-1 text-xs">{{ row.pengirim }}</td>
-                <td class="px-4 py-1 text-xs">{{ row.perihal }}</td>
-                <td class="px-4 py-1 text-xs whitespace-nowrap">{{ dmy(row.tanggal_dokumen) }}</td>
-                <td class="px-4 py-1 text-xs whitespace-nowrap">{{ dmy(row.tanggal_terima) }}</td>
-                <td class="px-4 py-1 text-xs">{{ row.keterangan || '-' }}</td>
+              <tr v-for="(row, idx) in rows" :key="idx">
+                <td class="text-center">{{ idx + 1 }}</td>
+                <td>{{ row.nama_jenis_dokumen }}</td>
+                <td>{{ row.nomor }}</td>
+                <td>{{ row.pengirim }}</td>
+                <td class="cell-text">{{ row.perihal }}</td>
+                <td class="whitespace-nowrap">{{ dmy(row.tanggal_dokumen) }}</td>
+                <td class="whitespace-nowrap">{{ dmy(row.tanggal_terima) }}</td>
+                <td class="cell-text">{{ row.keterangan || '-' }}</td>
               </tr>
             </tbody>
           </table>

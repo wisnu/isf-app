@@ -233,32 +233,32 @@ onMounted(loadData)
 
       <!-- Table -->
       <div v-else class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead class="bg-surface-muted text-xs font-semibold text-muted uppercase tracking-wide">
+        <table class="data-table">
+          <thead>
             <tr>
-              <th class="px-4 py-3 text-left">No. BSZ</th>
-              <th class="px-4 py-3 text-left">Donatur</th>
-              <th class="px-4 py-3 text-left">Tgl. BSZ</th>
-              <th class="px-4 py-3 text-left">Periode</th>
-              <th class="px-4 py-3 text-right">Total</th>
-              <th class="px-4 py-3 text-center">Aksi</th>
+              <th>No. BSZ</th>
+              <th>Donatur</th>
+              <th>Tgl. BSZ</th>
+              <th>Periode</th>
+              <th class="text-right">Total</th>
+              <th class="text-center col-actions">Aksi</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-border">
-            <tr v-for="row in rows" :key="row.bsz_id" class="hover:bg-surface-muted">
-              <td class="px-4 py-3 font-mono text-xs font-medium text-indigo-700 dark:text-indigo-300">
+          <tbody>
+            <tr v-for="row in rows" :key="row.bsz_id">
+              <td class="font-mono font-medium text-indigo-700 dark:text-indigo-300">
                 {{ row.bsz_number }}
               </td>
-              <td class="px-4 py-3">
+              <td>
                 <p class="font-semibold">{{ row.donor_name }}</p>
                 <p v-if="row.donor_no" class="text-xs text-muted">{{ row.donor_no }}</p>
               </td>
-              <td class="px-4 py-3 text-foreground">{{ dmy(row.bsz_date) }}</td>
-              <td class="px-4 py-3 text-secondary text-xs">
+              <td class="text-foreground">{{ dmy(row.bsz_date) }}</td>
+              <td class="text-secondary">
                 {{ dmy(row.period_begin) }} s/d {{ dmy(row.period_end) }}
               </td>
-              <td class="px-4 py-3 text-right font-semibold tabular-nums">{{ fmtRp(row.total) }}</td>
-              <td class="px-4 py-3">
+              <td class="text-right font-semibold tabular-nums">{{ fmtRp(row.total) }}</td>
+              <td>
                 <div class="flex items-center justify-center gap-2">
                   <button aria-label="Cetak BSZ"
                     class="rounded p-1.5 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-500/15"

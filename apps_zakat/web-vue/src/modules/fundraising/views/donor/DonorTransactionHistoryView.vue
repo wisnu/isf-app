@@ -229,28 +229,28 @@ onMounted(async () => {
           />
         </div>
         <div class="overflow-x-auto">
-          <table class="w-full text-sm">
-            <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border bg-muted/30">
+          <table class="data-table">
+            <thead>
               <tr>
-                <th class="px-4 py-2 text-left font-medium">Tanggal</th>
-                <th class="px-4 py-2 text-left font-medium">No Transaksi</th>
-                <th class="px-4 py-2 text-left font-medium">Dana</th>
-                <th class="px-4 py-2 text-center font-medium">Mutasi</th>
-                <th class="px-4 py-2 text-right font-medium">Jumlah</th>
-                <th class="px-4 py-2 text-left font-medium">Keterangan</th>
+                <th>Tanggal</th>
+                <th>No Transaksi</th>
+                <th>Dana</th>
+                <th class="text-center">Mutasi</th>
+                <th class="text-right">Jumlah</th>
+                <th>Keterangan</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-border">
+            <tbody>
               <tr v-if="result.rows.length === 0">
-                <td colspan="6" class="px-4 py-8 text-center text-muted-foreground text-xs italic">Tidak ada transaksi pada periode ini.</td>
+                <td colspan="6" class="py-8 text-center text-muted-foreground italic">Tidak ada transaksi pada periode ini.</td>
               </tr>
-              <tr v-for="r in result.rows" :key="r.transaction_item_id" class="hover:bg-muted/30">
-                <td class="px-4 py-1 text-xs">{{ dmy(r.actual_date) }}</td>
-                <td class="px-4 py-1 text-xs font-mono text-muted-foreground">{{ r.transaction_no }}</td>
-                <td class="px-4 py-1 text-xs">{{ r.fund_entity ? (ENTITY_LABEL[r.fund_entity] ?? 'Lainnya') : '—' }}</td>
-                <td class="px-4 py-1 text-xs text-center">{{ r.mutation_type || '—' }}</td>
-                <td class="px-4 py-1 text-xs text-right font-mono">{{ idr.format(r.amount) }}</td>
-                <td class="px-4 py-1 text-xs">{{ r.description || '—' }}</td>
+              <tr v-for="r in result.rows" :key="r.transaction_item_id">
+                <td>{{ dmy(r.actual_date) }}</td>
+                <td class="font-mono text-muted-foreground">{{ r.transaction_no }}</td>
+                <td>{{ r.fund_entity ? (ENTITY_LABEL[r.fund_entity] ?? 'Lainnya') : '—' }}</td>
+                <td class="text-center">{{ r.mutation_type || '—' }}</td>
+                <td class="text-right font-mono">{{ idr.format(r.amount) }}</td>
+                <td class="cell-text">{{ r.description || '—' }}</td>
               </tr>
             </tbody>
           </table>

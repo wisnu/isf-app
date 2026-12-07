@@ -208,43 +208,43 @@ onMounted(() => {
       <!-- Table -->
       <div class="rounded-xl border border-border bg-surface overflow-hidden">
         <div class="overflow-x-auto">
-          <table class="w-full text-sm">
-            <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border bg-muted/30">
+          <table class="data-table data-table-compact">
+            <thead>
               <tr>
-                <th class="px-4 py-2 text-left font-medium">No</th>
-                <th class="px-4 py-2 text-left font-medium">ID Mustahiq</th>
-                <th class="px-4 py-2 text-left font-medium">Nama</th>
-                <th class="px-4 py-2 text-left font-medium">Golongan</th>
-                <th class="px-4 py-2 text-left font-medium">Ashnaf</th>
-                <th class="px-4 py-2 text-left font-medium">Alamat</th>
-                <th class="px-4 py-2 text-left font-medium">Telepon</th>
-                <th class="px-4 py-2 text-left font-medium">Supervisor</th>
-                <th class="px-4 py-2 text-left font-medium">Nama Program</th>
-                <th class="px-4 py-2 text-left font-medium">Tgl Program</th>
-                <th class="px-4 py-2 text-right font-medium">Rencana Distribusi</th>
+                <th>No</th>
+                <th>ID Mustahiq</th>
+                <th>Nama</th>
+                <th>Golongan</th>
+                <th>Ashnaf</th>
+                <th>Alamat</th>
+                <th>Telepon</th>
+                <th>Supervisor</th>
+                <th>Nama Program</th>
+                <th>Tgl Program</th>
+                <th class="text-right">Rencana Distribusi</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-border">
+            <tbody>
               <tr v-if="loading">
-                <td colspan="11" class="px-4 py-8 text-center text-muted-foreground text-xs">Memuat...</td>
+                <td colspan="11" class="py-8 text-center text-muted-foreground">Memuat...</td>
               </tr>
               <tr v-else-if="!rows.length">
-                <td colspan="11" class="px-4 py-8 text-center text-muted-foreground text-xs italic">
+                <td colspan="11" class="py-8 text-center text-muted-foreground italic">
                   Tidak ada data yang ditemukan.
                 </td>
               </tr>
-              <tr v-for="(row, idx) in rows" :key="row.id" class="hover:bg-muted/30 transition-colors">
-                <td class="px-4 py-1 text-xs">{{ (page - 1) * pageSize + idx + 1 }}</td>
-                <td class="px-4 py-1 text-xs">{{ row.mustahiq_id }}</td>
-                <td class="px-4 py-1 text-xs">{{ row.name }}</td>
-                <td class="px-4 py-1 text-xs">{{ row.mustahiq_type === 'MP' ? 'Individu' : row.mustahiq_type === 'MC' ? 'Lembaga' : row.mustahiq_type }}</td>
-                <td class="px-4 py-1 text-xs">{{ row.ashnaf }}</td>
-                <td class="px-4 py-1 text-xs">{{ row.address }}</td>
-                <td class="px-4 py-1 text-xs">{{ row.phone || '-' }}</td>
-                <td class="px-4 py-1 text-xs">{{ row.supervisor_name || '-' }}</td>
-                <td class="px-4 py-1 text-xs">{{ row.program_name }}</td>
-                <td class="px-4 py-1 text-xs whitespace-nowrap">{{ dmy(row.program_date) }}</td>
-                <td class="px-4 py-1 text-xs text-right tabular-nums whitespace-nowrap">{{ fmt(row.planned_distribution) }}</td>
+              <tr v-for="(row, idx) in rows" :key="row.id">
+                <td>{{ (page - 1) * pageSize + idx + 1 }}</td>
+                <td>{{ row.mustahiq_id }}</td>
+                <td>{{ row.name }}</td>
+                <td>{{ row.mustahiq_type === 'MP' ? 'Individu' : row.mustahiq_type === 'MC' ? 'Lembaga' : row.mustahiq_type }}</td>
+                <td>{{ row.ashnaf }}</td>
+                <td class="cell-text">{{ row.address }}</td>
+                <td>{{ row.phone || '-' }}</td>
+                <td>{{ row.supervisor_name || '-' }}</td>
+                <td>{{ row.program_name }}</td>
+                <td class="whitespace-nowrap">{{ dmy(row.program_date) }}</td>
+                <td class="text-right tabular-nums whitespace-nowrap">{{ fmt(row.planned_distribution) }}</td>
               </tr>
             </tbody>
           </table>

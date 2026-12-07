@@ -164,21 +164,21 @@ onMounted(async () => {
         </div>
         <div class="px-5 py-4">
           <p v-if="detail.bank_accounts.length === 0" class="text-xs text-muted-foreground italic">Tidak ada rekening bank.</p>
-          <table v-else class="w-full text-sm">
+          <table v-else class="data-table">
             <thead>
-              <tr class="text-xs text-muted-foreground border-b border-border">
-                <th class="pb-2 text-left font-medium">No. Rekening</th>
-                <th class="pb-2 text-left font-medium">Nama Rekening</th>
-                <th class="pb-2 text-left font-medium">Bank</th>
-                <th class="pb-2 text-center font-medium w-20">Default</th>
+              <tr class="text-muted-foreground">
+                <th class="pb-2">No. Rekening</th>
+                <th class="pb-2">Nama Rekening</th>
+                <th class="pb-2">Bank</th>
+                <th class="pb-2 text-center w-20">Default</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-border">
+            <tbody>
               <tr v-for="ba in detail.bank_accounts" :key="ba.bank_account_id">
-                <td class="py-2">{{ ba.account_no || '—' }}</td>
-                <td class="py-2">{{ ba.account_name || '—' }}</td>
-                <td class="py-2">{{ ba.bank_code || '—' }}</td>
-                <td class="py-2 text-center text-emerald-600 dark:text-emerald-400 font-semibold">{{ ba.is_default === 'T' ? '✓' : '' }}</td>
+                <td>{{ ba.account_no || '—' }}</td>
+                <td>{{ ba.account_name || '—' }}</td>
+                <td>{{ ba.bank_code || '—' }}</td>
+                <td class="text-center text-emerald-600 dark:text-emerald-400 font-semibold">{{ ba.is_default === 'T' ? '✓' : '' }}</td>
               </tr>
             </tbody>
           </table>

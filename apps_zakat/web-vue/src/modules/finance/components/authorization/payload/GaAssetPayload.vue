@@ -140,23 +140,23 @@ onMounted(loadCurrentAsset)
           Rincian Jadwal Depresiasi ({{ deprRows.length }} baris)
         </p>
         <div class="overflow-x-auto rounded-lg border border-border">
-          <table class="w-full text-xs">
-            <thead class="bg-surface-muted text-muted font-semibold">
+          <table class="data-table">
+            <thead>
               <tr>
-                <th class="px-3 py-2 text-left">Tgl</th>
-                <th class="px-3 py-2 text-left">No. Reg</th>
-                <th class="px-3 py-2 text-left">Nama Asset</th>
-                <th class="px-3 py-2 text-center">Ke-</th>
-                <th class="px-3 py-2 text-right">Nominal</th>
+                <th>Tgl</th>
+                <th>No. Reg</th>
+                <th>Nama Asset</th>
+                <th class="text-center">Ke-</th>
+                <th class="text-right">Nominal</th>
               </tr>
             </thead>
             <tbody>
-              <tr v-for="(r, i) in deprRows" :key="i" class="border-t border-border">
-                <td class="px-3 py-1.5 whitespace-nowrap">{{ dmy(r.process_date) }}</td>
-                <td class="px-3 py-1.5 font-mono text-secondary">{{ r.register_number }}</td>
-                <td class="px-3 py-1.5">{{ r.asset_name }}</td>
-                <td class="px-3 py-1.5 text-center tabular-nums">{{ r.depreciation_sequence }}</td>
-                <td class="px-3 py-1.5 text-right font-semibold tabular-nums">{{ rp(r.amount) }}</td>
+              <tr v-for="(r, i) in deprRows" :key="i">
+                <td class="whitespace-nowrap">{{ dmy(r.process_date) }}</td>
+                <td class="font-mono text-secondary">{{ r.register_number }}</td>
+                <td>{{ r.asset_name }}</td>
+                <td class="text-center tabular-nums">{{ r.depreciation_sequence }}</td>
+                <td class="text-right font-semibold tabular-nums">{{ rp(r.amount) }}</td>
               </tr>
             </tbody>
           </table>

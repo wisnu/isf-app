@@ -234,19 +234,19 @@ const commitmentsChanged = computed(() =>
         <span v-if="banksChanged" class="ml-1 rounded bg-amber-100 px-1 text-2xs font-semibold text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">berubah</span>
       </p>
       <div v-if="banks.length" class="overflow-x-auto rounded-lg border border-border">
-        <table class="w-full text-xs">
-          <thead class="bg-surface-muted text-subtle font-semibold">
+        <table class="data-table">
+          <thead>
             <tr>
-              <th class="px-3 py-2 text-left">Bank</th>
-              <th class="px-3 py-2 text-left">No. Rekening</th>
-              <th class="px-3 py-2 text-left">Atas Nama</th>
+              <th>Bank</th>
+              <th>No. Rekening</th>
+              <th>Atas Nama</th>
             </tr>
           </thead>
           <tbody>
-            <tr v-for="(b, i) in banks" :key="i" class="border-t border-border">
-              <td class="px-3 py-2">{{ b.bank_code || '—' }}</td>
-              <td class="px-3 py-2">{{ b.bank_account_no || '—' }}</td>
-              <td class="px-3 py-2">{{ b.bank_account_name || '—' }}</td>
+            <tr v-for="(b, i) in banks" :key="i">
+              <td>{{ b.bank_code || '—' }}</td>
+              <td>{{ b.bank_account_no || '—' }}</td>
+              <td>{{ b.bank_account_name || '—' }}</td>
             </tr>
           </tbody>
         </table>
@@ -261,17 +261,17 @@ const commitmentsChanged = computed(() =>
         <span v-if="commitmentsChanged" class="ml-1 rounded bg-amber-100 px-1 text-2xs font-semibold text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">berubah</span>
       </p>
       <div v-if="commitments.length" class="overflow-x-auto rounded-lg border border-border">
-        <table class="w-full text-xs">
-          <thead class="bg-surface-muted text-subtle font-semibold">
+        <table class="data-table">
+          <thead>
             <tr>
-              <th class="px-3 py-2 text-left">Akun</th>
-              <th class="px-3 py-2 text-right">Jumlah</th>
+              <th>Akun</th>
+              <th class="text-right">Jumlah</th>
             </tr>
           </thead>
           <tbody>
-            <tr v-for="(c, i) in commitments" :key="i" class="border-t border-border">
-              <td class="px-3 py-2">{{ c.account_no || '—' }}</td>
-              <td class="px-3 py-2 text-right font-semibold">{{ rp(c.commitment_amount) }}</td>
+            <tr v-for="(c, i) in commitments" :key="i">
+              <td>{{ c.account_no || '—' }}</td>
+              <td class="text-right font-semibold">{{ rp(c.commitment_amount) }}</td>
             </tr>
           </tbody>
         </table>

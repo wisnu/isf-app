@@ -204,7 +204,6 @@ function resetForm() {
           <Input size="sm" class="w-full pl-8"
             v-model="searchInput"
             placeholder="Cari..."
-           
           />
         </div>
         <Button
@@ -238,31 +237,30 @@ function resetForm() {
 
       <!-- Table -->
       <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border">
+        <table class="data-table">
+          <thead>
             <tr>
-              <th class="px-4 py-2 text-left font-medium">Kode</th>
-              <th class="px-4 py-2 text-left font-medium">Nama Jenis Dokumen</th>
-              <th class="px-4 py-2 text-right font-medium w-24">Aksi</th>
+              <th>Kode</th>
+              <th>Nama Jenis Dokumen</th>
+              <th class="text-right w-24 col-actions">Aksi</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-border">
+          <tbody>
             <tr v-if="loading">
-              <td colspan="3" class="px-4 py-8 text-center text-muted-foreground text-xs">Memuat...</td>
+              <td colspan="3" class="py-8 text-center text-muted-foreground">Memuat...</td>
             </tr>
             <tr v-else-if="!rows.length">
-              <td colspan="3" class="px-4 py-8 text-center text-muted-foreground text-xs italic">
+              <td colspan="3" class="py-8 text-center text-muted-foreground italic">
                 Tidak ada data yang ditemukan.
               </td>
             </tr>
             <tr
               v-for="row in rows"
               :key="row.id_jenis_dokumen"
-              class="hover:bg-muted/30 transition-colors"
             >
-              <td class="px-4 py-1 text-xs">{{ row.kode_jenis_dokumen }}</td>
-              <td class="px-4 py-1 text-xs">{{ row.nama_jenis_dokumen }}</td>
-              <td class="px-4 py-1 text-right">
+              <td>{{ row.kode_jenis_dokumen }}</td>
+              <td>{{ row.nama_jenis_dokumen }}</td>
+              <td class="text-right">
                 <div class="flex items-center justify-end gap-1">
                   <button aria-label="Edit"
                     v-if="auth.menus.includes('generalaffair.parameter.document-type')"

@@ -100,40 +100,40 @@ onMounted(() => void list.load())
       </div>
 
       <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead class="text-2xs text-muted uppercase tracking-widest bg-surface-muted border-b border-border">
+        <table class="data-table">
+          <thead>
             <tr>
-              <th class="px-4 py-2 text-left font-medium w-28">NIP</th>
-              <th class="px-4 py-2 text-left font-medium">Nama</th>
-              <th class="px-4 py-2 text-left font-medium">Materi</th>
-              <th class="px-4 py-2 text-left font-medium">Penyelenggara</th>
-              <th class="px-4 py-2 text-left font-medium w-28">Mulai</th>
-              <th class="px-4 py-2 text-left font-medium w-28">Selesai</th>
-              <th class="px-4 py-2 text-left font-medium">Lokasi</th>
-              <th class="px-4 py-2 text-right font-medium w-32">Biaya</th>
-              <th class="px-4 py-2 text-right font-medium w-24">Aksi</th>
+              <th class="w-28">NIP</th>
+              <th>Nama</th>
+              <th>Materi</th>
+              <th>Penyelenggara</th>
+              <th class="w-28">Mulai</th>
+              <th class="w-28">Selesai</th>
+              <th>Lokasi</th>
+              <th class="text-right w-32">Biaya</th>
+              <th class="text-right w-24 col-actions">Aksi</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-border">
+          <tbody>
             <tr v-if="list.loading.value">
-              <td colspan="9" class="px-4 py-8 text-center text-muted text-xs">Memuat...</td>
+              <td colspan="9" class="py-8 text-center text-muted">Memuat...</td>
             </tr>
             <tr v-else-if="!list.rows.value.length">
-              <td colspan="9" class="px-4 py-8 text-center text-muted text-xs italic">Tidak ada data yang ditemukan.</td>
+              <td colspan="9" class="py-8 text-center text-muted italic">Tidak ada data yang ditemukan.</td>
             </tr>
-            <tr v-for="row in list.rows.value" :key="row.training_id" class="hover:bg-surface-muted/60 transition-colors">
-              <td class="px-4 py-1 text-xs font-mono text-secondary">{{ row.employee_id }}</td>
-              <td class="px-4 py-1 text-xs font-medium text-foreground">{{ row.full_name ?? '—' }}</td>
-              <td class="px-4 py-1 text-xs">
+            <tr v-for="row in list.rows.value" :key="row.training_id">
+              <td class="font-mono text-secondary">{{ row.employee_id }}</td>
+              <td class="font-medium text-foreground">{{ row.full_name ?? '—' }}</td>
+              <td>
                 <template v-if="row.is_orphan"><span class="italic text-muted">Materi tidak tersedia</span></template>
                 <template v-else>{{ row.topic ?? '—' }}</template>
               </td>
-              <td class="px-4 py-1 text-xs text-secondary">{{ row.institution ?? '—' }}</td>
-              <td class="px-4 py-1 text-xs tabular-nums">{{ dmy(row.start_date) }}</td>
-              <td class="px-4 py-1 text-xs tabular-nums">{{ dmy(row.end_date) }}</td>
-              <td class="px-4 py-1 text-xs text-secondary">{{ row.location ?? '—' }}</td>
-              <td class="px-4 py-1 text-xs text-right tabular-nums">{{ rupiah(row.cost_amount) }}</td>
-              <td class="px-4 py-1 text-right">
+              <td class="text-secondary">{{ row.institution ?? '—' }}</td>
+              <td class="tabular-nums">{{ dmy(row.start_date) }}</td>
+              <td class="tabular-nums">{{ dmy(row.end_date) }}</td>
+              <td class="text-secondary">{{ row.location ?? '—' }}</td>
+              <td class="text-right tabular-nums">{{ rupiah(row.cost_amount) }}</td>
+              <td class="text-right">
                 <div class="flex items-center justify-end gap-1">
                   <button
                     v-if="canEdit && !row.is_orphan"

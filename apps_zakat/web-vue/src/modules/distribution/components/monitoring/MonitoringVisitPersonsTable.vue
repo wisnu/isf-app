@@ -37,22 +37,22 @@ function removePerson(idx: number) {
       </Button>
     </div>
     <div class="overflow-x-auto border border-border rounded-lg">
-      <table class="w-full text-xs">
-        <thead class="bg-muted border-b border-border">
+      <table class="data-table">
+        <thead>
           <tr>
-            <th class="px-3 py-2 text-left font-medium">Nama</th>
-            <th class="px-3 py-2 text-left font-medium">Unit Kerja/Bidang</th>
-            <th v-if="!readonly" class="px-3 py-2 text-right font-medium w-12">Aksi</th>
+            <th>Nama</th>
+            <th>Unit Kerja/Bidang</th>
+            <th v-if="!readonly" class="text-right w-12">Aksi</th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-border">
+        <tbody>
           <tr v-if="persons.length === 0">
-            <td :colspan="readonly ? 2 : 3" class="px-3 py-2 text-center text-muted-foreground italic">
+            <td :colspan="readonly ? 2 : 3" class="text-center text-muted-foreground italic">
               Belum ada pihak
             </td>
           </tr>
           <tr v-for="(person, idx) in persons" :key="idx">
-            <td class="px-3 py-2">
+            <td>
               <Input class="w-full"
                 v-model="person.name"
                 :disabled="readonly"
@@ -61,7 +61,7 @@ function removePerson(idx: number) {
                 placeholder="Nama..."
               />
             </td>
-            <td class="px-3 py-2">
+            <td>
               <Input class="w-full"
                 v-model="person.unit_field"
                 :disabled="readonly"
@@ -70,7 +70,7 @@ function removePerson(idx: number) {
                 placeholder="Unit..."
               />
             </td>
-            <td v-if="!readonly" class="px-3 py-2 text-right">
+            <td v-if="!readonly" class="text-right">
               <button aria-label="Hapus baris"
                 class="p-1 rounded hover:bg-muted transition-colors"
                 @click="removePerson(idx)"

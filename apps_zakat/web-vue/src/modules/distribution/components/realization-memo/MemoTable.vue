@@ -19,49 +19,48 @@ defineEmits<{
 
 <template>
   <div class="overflow-x-auto rounded-b border border-surface-200">
-    <table class="w-full text-xs">
-      <thead class="text-2xs uppercase tracking-widest border-b border-surface-200 bg-surface-muted text-muted">
+    <table class="data-table">
+      <thead>
         <tr>
-          <th class="px-4 py-2 text-left">Nomor Memo</th>
-          <th class="px-4 py-2 text-left">Tanggal</th>
-          <th class="px-4 py-2 text-left">Perihal</th>
-          <th class="px-4 py-2 text-left">Dari</th>
-          <th class="px-4 py-2 text-left">Kepada</th>
-          <th class="px-4 py-2 text-right">Total Pencairan</th>
-          <th class="px-4 py-2 text-center">Aksi</th>
+          <th>Nomor Memo</th>
+          <th>Tanggal</th>
+          <th>Perihal</th>
+          <th>Dari</th>
+          <th>Kepada</th>
+          <th class="text-right">Total Pencairan</th>
+          <th class="text-center col-actions">Aksi</th>
         </tr>
       </thead>
       <tbody>
         <tr v-if="!hasLoaded">
-          <td colspan="7" class="px-4 py-8 text-center text-subtle">
+          <td colspan="7" class="py-8 text-center text-subtle">
             Pilih filter lalu klik Tampilkan untuk melihat data.
           </td>
         </tr>
         <tr v-else-if="rows.length === 0">
-          <td colspan="7" class="px-4 py-8 text-center text-subtle">
+          <td colspan="7" class="py-8 text-center text-subtle">
             Tidak ada memo dalam periode ini.
           </td>
         </tr>
         <tr
           v-for="row in rows"
           :key="row.memo_id"
-          class="border-b border-surface-200 last:border-0 hover:bg-surface-muted"
         >
-          <td class="px-4 py-2 font-mono">{{ row.memo_number ?? '-' }}</td>
-          <td class="px-4 py-2">{{ dmy(row.memo_date) }}</td>
-          <td class="px-4 py-2 max-w-[200px] truncate" :title="row.memo_subject ?? ''">
+          <td class="font-mono">{{ row.memo_number ?? '-' }}</td>
+          <td>{{ dmy(row.memo_date) }}</td>
+          <td class="max-w-[200px] truncate" :title="row.memo_subject ?? ''">
             {{ row.memo_subject ?? '-' }}
           </td>
-          <td class="px-4 py-2 max-w-[140px] truncate" :title="row.memo_from ?? ''">
+          <td class="max-w-[140px] truncate" :title="row.memo_from ?? ''">
             {{ row.memo_from ?? '-' }}
           </td>
-          <td class="px-4 py-2 max-w-[140px] truncate" :title="row.memo_to ?? ''">
+          <td class="max-w-[140px] truncate" :title="row.memo_to ?? ''">
             {{ row.memo_to ?? '-' }}
           </td>
-          <td class="px-4 py-2 text-right font-mono">
+          <td class="text-right font-mono">
             {{ formatIdr(row.memo_amount ?? 0) }}
           </td>
-          <td class="px-4 py-2 text-center">
+          <td class="text-center">
             <div class="flex items-center justify-center gap-1">
               <button aria-label="Edit"
                 class="rounded border border-border-strong p-1 hover:bg-surface-muted transition"

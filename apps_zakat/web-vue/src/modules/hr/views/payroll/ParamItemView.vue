@@ -203,37 +203,37 @@ onMounted(() => {
       </div>
 
       <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead class="text-2xs text-muted uppercase tracking-widest bg-surface-muted border-b border-border">
+        <table class="data-table">
+          <thead>
             <tr>
-              <th class="px-4 py-2 text-left font-medium">Komponen</th>
-              <th class="px-4 py-2 text-left font-medium w-36">Grup</th>
-              <th class="px-4 py-2 text-left font-medium w-36">Jenis</th>
-              <th class="px-4 py-2 text-left font-medium w-24">Tipe</th>
-              <th class="px-4 py-2 text-right font-medium w-32">Nilai Default</th>
-              <th class="px-4 py-2 text-left font-medium w-24">Periode</th>
-              <th class="px-4 py-2 text-left font-medium w-24">Status</th>
-              <th class="px-4 py-2 text-right font-medium w-32">Aksi</th>
+              <th>Komponen</th>
+              <th class="w-36">Grup</th>
+              <th class="w-36">Jenis</th>
+              <th class="w-24">Tipe</th>
+              <th class="text-right w-32">Nilai Default</th>
+              <th class="w-24">Periode</th>
+              <th class="w-24">Status</th>
+              <th class="text-right w-32 col-actions">Aksi</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-border">
+          <tbody>
             <tr v-if="list.loading.value">
-              <td colspan="8" class="px-4 py-8 text-center text-muted text-xs">Memuat...</td>
+              <td colspan="8" class="py-8 text-center text-muted">Memuat...</td>
             </tr>
             <tr v-else-if="!list.rows.value.length">
-              <td colspan="8" class="px-4 py-8 text-center text-muted text-xs italic">Tidak ada data yang ditemukan.</td>
+              <td colspan="8" class="py-8 text-center text-muted italic">Tidak ada data yang ditemukan.</td>
             </tr>
-            <tr v-for="row in list.rows.value" :key="row.parameter_id" class="hover:bg-surface-muted/60 transition-colors">
-              <td class="px-4 py-1 text-xs font-medium text-foreground">
+            <tr v-for="row in list.rows.value" :key="row.parameter_id">
+              <td class="font-medium text-foreground">
                 {{ row.parameter_name }}
                 <span v-if="row.default_formula" class="block font-mono text-2xs text-muted break-all">{{ row.default_formula }}</span>
               </td>
-              <td class="px-4 py-1 text-xs font-mono text-secondary">{{ row.parameter_group_id }}</td>
-              <td class="px-4 py-1 text-xs">{{ directionLabel(row.description) }}</td>
-              <td class="px-4 py-1 text-xs">{{ itemTypeLabel(row.item_type) }}</td>
-              <td class="px-4 py-1 text-xs text-right tabular-nums">{{ row.item_type === 'R' ? '—' : rupiah(row.default_value) }}</td>
-              <td class="px-4 py-1 text-xs">{{ periodLabel(row.period) }}</td>
-              <td class="px-4 py-1">
+              <td class="font-mono text-secondary">{{ row.parameter_group_id }}</td>
+              <td class="cell-text">{{ directionLabel(row.description) }}</td>
+              <td>{{ itemTypeLabel(row.item_type) }}</td>
+              <td class="text-right tabular-nums">{{ row.item_type === 'R' ? '—' : rupiah(row.default_value) }}</td>
+              <td>{{ periodLabel(row.period) }}</td>
+              <td>
                 <span
                   :class="row.is_active === 'T'
                     ? 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
@@ -241,7 +241,7 @@ onMounted(() => {
                   class="inline-flex items-center rounded-full px-1.5 py-px text-2xs font-semibold"
                 >{{ row.is_active === 'T' ? 'Aktif' : 'Nonaktif' }}</span>
               </td>
-              <td class="px-4 py-1 text-right">
+              <td class="text-right">
                 <div class="flex items-center justify-end gap-1">
                   <button
                     v-if="canEdit"

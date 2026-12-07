@@ -252,27 +252,27 @@ onMounted(load)
 
     <!-- Table -->
     <div class="overflow-x-auto rounded-b border">
-      <table class="w-full text-sm">
-        <thead class="text-xs font-semibold text-secondary dark:text-muted bg-surface-muted dark:bg-surface-muted/50 border-b border-border">
+      <table class="data-table">
+        <thead>
           <tr>
-            <th class="px-4 py-2 font-medium text-left">No. Transaksi / Draft</th>
-            <th class="px-4 py-2 font-medium text-left">Tanggal</th>
-            <th class="px-4 py-2 font-medium text-left">Donatur</th>
-            <th class="px-4 py-2 font-medium text-left">Keterangan</th>
-            <th class="px-4 py-2 font-medium text-left">Jenis Bayar</th>
-            <th class="px-4 py-2 font-medium text-right">Jumlah</th>
-            <th class="px-4 py-2 font-medium text-center">Status</th>
-            <th class="px-4 py-2 font-medium text-left">Aksi</th>
+            <th>No. Transaksi / Draft</th>
+            <th>Tanggal</th>
+            <th>Donatur</th>
+            <th>Keterangan</th>
+            <th>Jenis Bayar</th>
+            <th class="text-right">Jumlah</th>
+            <th class="text-center">Status</th>
+            <th class="col-actions">Aksi</th>
           </tr>
         </thead>
         <tbody>
           <tr v-if="!hasLoaded">
-            <td colspan="8" class="px-4 py-8 text-center text-subtle">
+            <td colspan="8" class="py-8 text-center text-subtle">
               Pilih tanggal dan klik Tampilkan untuk melihat data.
             </td>
           </tr>
           <tr v-else-if="mergedRows.length === 0">
-            <td colspan="8" class="px-4 py-8 text-center text-subtle">
+            <td colspan="8" class="py-8 text-center text-subtle">
               Tidak ada transaksi penghimpunan dalam periode ini.
             </td>
           </tr>
@@ -281,20 +281,20 @@ onMounted(load)
           <tr
             v-for="row in subRows"
             :key="`sub-${row.id}`"
-            class="border-b border-border bg-amber-50/40 dark:bg-amber-900/10"
+            class="bg-amber-50/40 dark:bg-amber-900/10"
           >
-            <td class="px-4 py-2 font-mono text-xs text-subtle">Draft #{{ row.id }}</td>
-            <td class="px-4 py-2">{{ dmy(row.actual_date) }}</td>
-            <td class="px-4 py-2 text-xs text-subtle">—</td>
-            <td class="max-w-xs truncate px-4 py-2 text-foreground dark:text-secondary">
+            <td class="font-mono text-subtle">Draft #{{ row.id }}</td>
+            <td>{{ dmy(row.actual_date) }}</td>
+            <td class="text-subtle">—</td>
+            <td class="max-w-xs truncate text-foreground dark:text-secondary">
               {{ row.description ?? '-' }}
             </td>
-            <td class="px-4 py-2 text-xs text-subtle">—</td>
-            <td class="px-4 py-2 text-right font-medium">{{ fmt(row.amount) }}</td>
-            <td class="px-4 py-2 text-center">
+            <td class="text-subtle">—</td>
+            <td class="text-right font-medium">{{ fmt(row.amount) }}</td>
+            <td class="text-center">
               <StatusBadge :status="row.status" />
             </td>
-            <td class="px-4 py-2">
+            <td>
               <div class="flex items-center gap-1.5 flex-wrap">
                 <template v-if="row.status === 'DRAFT'">
                   <button
@@ -336,25 +336,25 @@ onMounted(load)
           <tr
             v-for="row in txRows"
             :key="`tx-${row.transaction_id}`"
-            class="focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary cursor-pointer border-b border-border last:border-0 hover:bg-background/60"
+            class="focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary cursor-pointer"
             tabindex="0" @keydown.enter.self="openDetail(row)" @click="openDetail(row)"
           >
-            <td class="px-4 py-2 font-mono text-xs">{{ row.transaction_no ?? '-' }}</td>
-            <td class="px-4 py-2">{{ dmy(row.actual_date) }}</td>
-            <td class="px-4 py-2 text-xs text-muted">{{ row.donor_name ?? '-' }}</td>
-            <td class="max-w-xs truncate px-4 py-2 text-foreground dark:text-secondary">
+            <td class="font-mono">{{ row.transaction_no ?? '-' }}</td>
+            <td>{{ dmy(row.actual_date) }}</td>
+            <td class="text-muted">{{ row.donor_name ?? '-' }}</td>
+            <td class="max-w-xs truncate text-foreground dark:text-secondary">
               {{ row.description ?? '-' }}
             </td>
-            <td class="px-4 py-2">
+            <td>
               {{ CHANNEL_LABEL[row.channel_code ?? ''] ?? row.channel_code ?? '-' }}
             </td>
-            <td class="px-4 py-2 text-right font-medium">{{ fmt(row.amount) }}</td>
-            <td class="px-4 py-2 text-center">
+            <td class="text-right font-medium">{{ fmt(row.amount) }}</td>
+            <td class="text-center">
               <span :class="['rounded px-2 py-0.5 text-xs font-medium', authClass(row.auth_status, row.auth_action)]">
                 {{ authLabel(row.auth_status, row.auth_action) }}
               </span>
             </td>
-            <td class="px-4 py-2 text-xs text-subtle">{{ row.inputer ?? '-' }}</td>
+            <td class="text-subtle">{{ row.inputer ?? '-' }}</td>
           </tr>
         </tbody>
       </table>

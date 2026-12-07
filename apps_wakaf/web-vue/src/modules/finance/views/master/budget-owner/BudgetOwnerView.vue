@@ -143,32 +143,32 @@ onMounted(loadData)
 
       <!-- Table -->
       <div class="overflow-x-auto">
-        <table class="w-full text-xs">
-          <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border">
+        <table class="data-table">
+          <thead>
             <tr>
-              <th class="px-4 py-2 text-left font-medium">Kode</th>
-              <th class="px-4 py-2 text-left font-medium">Nama Pemilik</th>
-              <th class="px-4 py-2 text-center font-medium">Level</th>
-              <th class="px-4 py-2 text-center font-medium">Tipe</th>
-              <th class="px-4 py-2 text-center font-medium">Status</th>
-              <th class="px-4 py-2 text-right font-medium w-20">Aksi</th>
+              <th>Kode</th>
+              <th>Nama Pemilik</th>
+              <th class="text-center">Level</th>
+              <th class="text-center">Tipe</th>
+              <th class="text-center">Status</th>
+              <th class="text-right w-20 col-actions">Aksi</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-border">
+          <tbody>
             <tr v-if="loading">
-              <td colspan="6" class="px-4 py-8 text-center text-muted-foreground text-xs">Memuat...</td>
+              <td colspan="6" class="py-8 text-center text-muted-foreground">Memuat...</td>
             </tr>
             <tr v-else-if="rows.length === 0">
-              <td colspan="6" class="px-4 py-8 text-center text-muted-foreground text-xs italic">Tidak ada pemilik anggaran yang ditemukan.</td>
+              <td colspan="6" class="py-8 text-center text-muted-foreground italic">Tidak ada pemilik anggaran yang ditemukan.</td>
             </tr>
-            <tr v-for="row in rows" :key="row.owner_id" class="border-b border-border last:border-0 hover:bg-background/60">
-              <td class="px-4 py-1 font-mono">{{ row.owner_code }}</td>
-              <td class="px-4 py-1">
+            <tr v-for="row in rows" :key="row.owner_id">
+              <td class="font-mono">{{ row.owner_code }}</td>
+              <td>
                 <span v-if="row.level > 1" class="inline-block mr-1 text-muted-foreground" :class="indentClass(row.level)">↳</span>
                 {{ row.owner_name }}
               </td>
-              <td class="px-4 py-1 text-center tabular-nums text-muted-foreground">{{ row.level }}</td>
-              <td class="px-4 py-1 text-center">
+              <td class="text-center tabular-nums text-muted-foreground">{{ row.level }}</td>
+              <td class="text-center">
                 <span
                   class="inline-flex items-center px-1.5 py-px rounded text-2xs font-semibold"
                   :class="row.is_detail === 'T'
@@ -178,7 +178,7 @@ onMounted(loadData)
                   {{ row.is_detail === 'T' ? 'Detail' : 'Induk' }}
                 </span>
               </td>
-              <td class="px-4 py-1 text-center">
+              <td class="text-center">
                 <span
                   class="inline-flex items-center px-1.5 py-px rounded text-2xs font-semibold"
                   :class="row.status === 'A'
@@ -188,7 +188,7 @@ onMounted(loadData)
                   {{ row.status === 'A' ? 'Aktif' : 'Tidak Aktif' }}
                 </span>
               </td>
-              <td class="px-4 py-1">
+              <td>
                 <div class="flex items-center justify-end gap-1">
                   <Tooltip v-if="auth.hasMenu('finance.parameter.budget_owner.edit')" side="top">
                     <template #trigger>

@@ -84,38 +84,38 @@ onMounted(() => void list.load())
       </div>
 
       <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead class="text-2xs text-muted uppercase tracking-widest bg-surface-muted border-b border-border">
+        <table class="data-table">
+          <thead>
             <tr>
-              <th class="px-4 py-2 text-left font-medium w-28">NIP</th>
-              <th class="px-4 py-2 text-left font-medium">Nama</th>
-              <th class="px-4 py-2 text-left font-medium">Bidang Kerja</th>
-              <th class="px-4 py-2 text-left font-medium">Jabatan</th>
-              <th class="px-4 py-2 text-left font-medium w-32">Tgl Efektif</th>
-              <th class="px-4 py-2 text-left font-medium w-24">Posisi</th>
-              <th class="px-4 py-2 text-right font-medium w-24">Aksi</th>
+              <th class="w-28">NIP</th>
+              <th>Nama</th>
+              <th>Bidang Kerja</th>
+              <th>Jabatan</th>
+              <th class="w-32">Tgl Efektif</th>
+              <th class="w-24">Posisi</th>
+              <th class="text-right w-24 col-actions">Aksi</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-border">
+          <tbody>
             <tr v-if="list.loading.value">
-              <td colspan="7" class="px-4 py-8 text-center text-muted text-xs">Memuat...</td>
+              <td colspan="7" class="py-8 text-center text-muted">Memuat...</td>
             </tr>
             <tr v-else-if="!list.rows.value.length">
-              <td colspan="7" class="px-4 py-8 text-center text-muted text-xs italic">Tidak ada data yang ditemukan.</td>
+              <td colspan="7" class="py-8 text-center text-muted italic">Tidak ada data yang ditemukan.</td>
             </tr>
-            <tr v-for="row in list.rows.value" :key="row.career_history_id" class="hover:bg-surface-muted/60 transition-colors">
-              <td class="px-4 py-1 text-xs font-mono text-secondary">{{ row.employee_id }}</td>
-              <td class="px-4 py-1 text-xs font-medium text-foreground">{{ row.full_name ?? '—' }}</td>
-              <td class="px-4 py-1 text-xs text-secondary">{{ row.work_unit_name ?? '—' }}</td>
-              <td class="px-4 py-1 text-xs text-secondary">{{ row.position_name ?? '—' }}</td>
-              <td class="px-4 py-1 text-xs tabular-nums">{{ dmy(row.effective_date) }}</td>
-              <td class="px-4 py-1">
+            <tr v-for="row in list.rows.value" :key="row.career_history_id">
+              <td class="font-mono text-secondary">{{ row.employee_id }}</td>
+              <td class="font-medium text-foreground">{{ row.full_name ?? '—' }}</td>
+              <td class="text-secondary">{{ row.work_unit_name ?? '—' }}</td>
+              <td class="text-secondary">{{ row.position_name ?? '—' }}</td>
+              <td class="tabular-nums">{{ dmy(row.effective_date) }}</td>
+              <td>
                 <span
                   v-if="row.is_current"
                   class="inline-flex items-center rounded-full px-1.5 py-px text-2xs font-semibold bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300"
                 >Saat ini</span>
               </td>
-              <td class="px-4 py-1 text-right">
+              <td class="text-right">
                 <div class="flex items-center justify-end gap-1">
                   <button
                     v-if="canEdit"

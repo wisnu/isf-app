@@ -99,36 +99,36 @@ onMounted(() => {
       </div>
 
       <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead class="text-2xs text-muted uppercase tracking-widest bg-surface-muted border-b border-border">
+        <table class="data-table">
+          <thead>
             <tr>
-              <th class="px-4 py-2 text-left font-medium w-28">NIP</th>
-              <th class="px-4 py-2 text-left font-medium">Nama</th>
-              <th class="px-4 py-2 text-left font-medium">Bidang Kerja</th>
-              <th class="px-4 py-2 text-left font-medium">Jabatan</th>
-              <th class="px-4 py-2 text-left font-medium w-16">Grade</th>
-              <th class="px-4 py-2 text-left font-medium w-28">Status</th>
-              <th class="px-4 py-2 text-left font-medium w-28">Tgl Masuk</th>
-              <th class="px-4 py-2 text-left font-medium w-24">Aktif</th>
-              <th class="px-4 py-2 text-right font-medium w-32">Aksi</th>
+              <th class="w-28">NIP</th>
+              <th>Nama</th>
+              <th>Bidang Kerja</th>
+              <th>Jabatan</th>
+              <th class="w-16">Grade</th>
+              <th class="w-28">Status</th>
+              <th class="w-28">Tgl Masuk</th>
+              <th class="w-24">Aktif</th>
+              <th class="text-right w-32 col-actions">Aksi</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-border">
+          <tbody>
             <tr v-if="list.loading.value">
-              <td colspan="9" class="px-4 py-8 text-center text-muted text-xs">Memuat...</td>
+              <td colspan="9" class="py-8 text-center text-muted">Memuat...</td>
             </tr>
             <tr v-else-if="!list.rows.value.length">
-              <td colspan="9" class="px-4 py-8 text-center text-muted text-xs italic">Tidak ada data yang ditemukan.</td>
+              <td colspan="9" class="py-8 text-center text-muted italic">Tidak ada data yang ditemukan.</td>
             </tr>
-            <tr v-for="row in list.rows.value" :key="row.employee_id" class="hover:bg-surface-muted/60 transition-colors">
-              <td class="px-4 py-1 text-xs font-mono text-secondary">{{ row.employee_id }}</td>
-              <td class="px-4 py-1 text-xs font-medium text-foreground">{{ row.full_name }}</td>
-              <td class="px-4 py-1 text-xs text-secondary">{{ row.work_unit_name ?? '—' }}</td>
-              <td class="px-4 py-1 text-xs text-secondary">{{ row.position_name ?? '—' }}</td>
-              <td class="px-4 py-1 text-xs tabular-nums">{{ row.rank ?? '—' }}</td>
-              <td class="px-4 py-1 text-xs">{{ employmentStatusLabel(row.employment_status) }}</td>
-              <td class="px-4 py-1 text-xs tabular-nums">{{ dmy(row.entry_date) }}</td>
-              <td class="px-4 py-1">
+            <tr v-for="row in list.rows.value" :key="row.employee_id">
+              <td class="font-mono text-secondary">{{ row.employee_id }}</td>
+              <td class="font-medium text-foreground">{{ row.full_name }}</td>
+              <td class="text-secondary">{{ row.work_unit_name ?? '—' }}</td>
+              <td class="text-secondary">{{ row.position_name ?? '—' }}</td>
+              <td class="tabular-nums">{{ row.rank ?? '—' }}</td>
+              <td>{{ employmentStatusLabel(row.employment_status) }}</td>
+              <td class="tabular-nums">{{ dmy(row.entry_date) }}</td>
+              <td>
                 <span
                   :class="row.is_active === 'T'
                     ? 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
@@ -136,7 +136,7 @@ onMounted(() => {
                   class="inline-flex items-center rounded-full px-1.5 py-px text-2xs font-semibold"
                 >{{ row.is_active === 'T' ? 'Aktif' : 'Nonaktif' }}</span>
               </td>
-              <td class="px-4 py-1 text-right">
+              <td class="text-right">
                 <div class="flex items-center justify-end gap-1">
                   <button
                     v-if="canDetail"

@@ -101,30 +101,29 @@ onMounted(loadPeriods)
 
       <!-- Table -->
       <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead class="text-xs font-semibold text-secondary dark:text-muted bg-surface-muted dark:bg-surface-muted/50 border-b border-border">
+        <table class="data-table">
+          <thead>
             <tr>
-              <th class="px-4 py-2 text-center font-medium w-24">Tahun</th>
-              <th class="px-4 py-2 text-left font-medium">Status</th>
-              <th class="px-4 py-2 text-center font-medium">Jumlah Bulan</th>
+              <th class="text-center w-24">Tahun</th>
+              <th>Status</th>
+              <th class="text-center">Jumlah Bulan</th>
             </tr>
           </thead>
           <tbody>
             <tr v-if="loading">
-              <td colspan="3" class="px-4 py-8 text-center text-muted">Memuat...</td>
+              <td colspan="3" class="py-8 text-center text-muted">Memuat...</td>
             </tr>
             <tr v-else-if="periods.length === 0">
-              <td colspan="3" class="px-4 py-8 text-center text-muted italic">
+              <td colspan="3" class="py-8 text-center text-muted italic">
                 Belum ada periode anggaran. Tambahkan tahun anggaran baru.
               </td>
             </tr>
             <tr
               v-for="period in periods"
               :key="period.period_id"
-              class="border-b border-border last:border-0 hover:bg-background/60"
             >
-              <td class="px-4 py-2 text-center font-mono font-semibold">{{ period.period_year }}</td>
-              <td class="px-4 py-2">
+              <td class="text-center font-mono font-semibold">{{ period.period_year }}</td>
+              <td>
                 <span
                   class="inline-block text-2xs font-semibold px-1.5 py-px rounded"
                   :class="period.period_status === 'O' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300' : 'bg-surface-muted text-muted'"
@@ -132,7 +131,7 @@ onMounted(loadPeriods)
                   {{ period.period_status === 'O' ? 'Buka' : 'Tutup' }}
                 </span>
               </td>
-              <td class="px-4 py-2 text-center">{{ period.month_count }} bulan</td>
+              <td class="text-center">{{ period.month_count }} bulan</td>
             </tr>
           </tbody>
         </table>

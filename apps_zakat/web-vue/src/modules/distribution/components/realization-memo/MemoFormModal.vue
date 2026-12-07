@@ -132,31 +132,30 @@ defineExpose({ openCreate, openEdit })
       <div v-if="form.details.length > 0">
         <p class="mb-2 text-xs font-semibold text-secondary uppercase tracking-wide">Daftar Program ({{ form.details.length }})</p>
         <div class="overflow-x-auto rounded border">
-          <table class="w-full text-xs">
-            <thead class="bg-surface-muted border-b text-2xs uppercase tracking-widest text-muted">
+          <table class="data-table">
+            <thead>
               <tr>
-                <th class="px-3 py-2 text-left">Program</th>
-                <th class="px-3 py-2 text-left">Mustahiq</th>
-                <th class="px-3 py-2 text-right">Nominal</th>
-                <th class="px-3 py-2 text-center"></th>
+                <th>Program</th>
+                <th>Mustahiq</th>
+                <th class="text-right">Nominal</th>
+                <th class="text-center"></th>
               </tr>
             </thead>
             <tbody>
               <tr
                 v-for="d in form.details"
                 :key="d._key"
-                class="border-b last:border-0"
               >
-                <td class="px-3 py-2">{{ d.product_name }}</td>
-                <td class="px-3 py-2 text-muted">{{ d.mustahiq_name }}</td>
-                <td class="px-3 py-2 text-right">
+                <td>{{ d.product_name }}</td>
+                <td class="text-muted">{{ d.mustahiq_name }}</td>
+                <td class="text-right">
                   <Input class="w-28 text-right"
                     v-model.number="d.amount"
                     type="number"
                     min="0"
                   />
                 </td>
-                <td class="px-3 py-2 text-center">
+                <td class="text-center">
                   <button aria-label="Hapus baris" class="text-red-400 hover:text-red-600 dark:hover:text-red-400 transition" @click="removeDetail(d._key)">
                     <X aria-hidden="true" class="w-3.5 h-3.5" />
                   </button>

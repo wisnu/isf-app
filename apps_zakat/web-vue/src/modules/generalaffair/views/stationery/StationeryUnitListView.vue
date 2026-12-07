@@ -184,28 +184,28 @@ onMounted(() => { void loadData() })
       </div>
 
       <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead class="text-2xs text-muted uppercase tracking-widest bg-surface-muted border-b border-border">
+        <table class="data-table">
+          <thead>
             <tr>
-              <th class="px-4 py-2 text-left font-medium w-40">Kode</th>
-              <th class="px-4 py-2 text-left font-medium">Nama Satuan</th>
-              <th class="px-4 py-2 text-center font-medium w-28">Status</th>
-              <th v-if="canEdit" class="px-4 py-2 text-right font-medium w-28">Aksi</th>
+              <th class="w-40">Kode</th>
+              <th>Nama Satuan</th>
+              <th class="text-center w-28">Status</th>
+              <th v-if="canEdit" class="text-right w-28">Aksi</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-border">
+          <tbody>
             <tr v-if="loading">
-              <td :colspan="canEdit ? 4 : 3" class="px-4 py-8 text-center text-muted text-xs">Memuat...</td>
+              <td :colspan="canEdit ? 4 : 3" class="py-8 text-center text-muted">Memuat...</td>
             </tr>
             <tr v-else-if="!rows.length">
-              <td :colspan="canEdit ? 4 : 3" class="px-4 py-8 text-center text-muted text-xs italic">
+              <td :colspan="canEdit ? 4 : 3" class="py-8 text-center text-muted italic">
                 Tidak ada data yang ditemukan.
               </td>
             </tr>
-            <tr v-for="row in rows" :key="row.unit_id" class="hover:bg-surface-muted/60 transition-colors">
-              <td class="px-4 py-1 text-xs font-mono text-secondary">{{ row.inv_unit_code }}</td>
-              <td class="px-4 py-1 text-xs font-medium text-foreground">{{ row.inv_unit_name }}</td>
-              <td class="px-4 py-1 text-center">
+            <tr v-for="row in rows" :key="row.unit_id">
+              <td class="font-mono text-secondary">{{ row.inv_unit_code }}</td>
+              <td class="font-medium text-foreground">{{ row.inv_unit_name }}</td>
+              <td class="text-center">
                 <span
                   class="inline-flex items-center px-1.5 py-px rounded text-2xs font-semibold"
                   :class="row.status === 'A'
@@ -215,7 +215,7 @@ onMounted(() => { void loadData() })
                   {{ row.status === 'A' ? 'Aktif' : 'Non-Aktif' }}
                 </span>
               </td>
-              <td v-if="canEdit" class="px-4 py-1 text-right">
+              <td v-if="canEdit" class="text-right">
                 <div class="flex items-center justify-end gap-1">
                   <button
                     type="button"

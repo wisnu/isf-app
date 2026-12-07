@@ -106,35 +106,35 @@ onMounted(() => void list.load())
       </div>
 
       <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead class="text-2xs text-muted uppercase tracking-widest bg-surface-muted border-b border-border">
+        <table class="data-table">
+          <thead>
             <tr>
-              <th class="px-4 py-2 text-left font-medium w-28">Kode</th>
-              <th class="px-4 py-2 text-left font-medium">Nama</th>
-              <th class="px-4 py-2 text-left font-medium">Induk</th>
-              <th class="px-4 py-2 text-center font-medium w-16">Level</th>
-              <th class="px-4 py-2 text-center font-medium w-24">Indikator</th>
-              <th class="px-4 py-2 text-center font-medium w-24">Status</th>
-              <th class="px-4 py-2 text-right font-medium w-32">Aksi</th>
+              <th class="w-28">Kode</th>
+              <th>Nama</th>
+              <th>Induk</th>
+              <th class="text-center w-16">Level</th>
+              <th class="text-center w-24">Indikator</th>
+              <th class="text-center w-24">Status</th>
+              <th class="text-right w-32 col-actions">Aksi</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-border">
+          <tbody>
             <tr v-if="list.loading.value">
-              <td colspan="7" class="px-4 py-8 text-center text-muted text-xs">Memuat...</td>
+              <td colspan="7" class="py-8 text-center text-muted">Memuat...</td>
             </tr>
             <tr v-else-if="!list.rows.value.length">
-              <td colspan="7" class="px-4 py-8 text-center text-muted text-xs italic">Tidak ada data yang ditemukan.</td>
+              <td colspan="7" class="py-8 text-center text-muted italic">Tidak ada data yang ditemukan.</td>
             </tr>
-            <tr v-for="row in list.rows.value" :key="row.parameter_id" class="hover:bg-surface-muted/60 transition-colors">
-              <td class="px-4 py-1 text-xs font-mono text-secondary">{{ row.parameter_id }}</td>
-              <td class="px-4 py-1 text-xs font-medium text-foreground">
+            <tr v-for="row in list.rows.value" :key="row.parameter_id">
+              <td class="font-mono text-secondary">{{ row.parameter_id }}</td>
+              <td class="font-medium text-foreground">
                 {{ row.parameter_name }}
                 <span v-if="row.description" class="block text-2xs text-muted font-normal">{{ row.description }}</span>
               </td>
-              <td class="px-4 py-1 text-xs text-secondary">{{ row.parent_name ?? row.parent_id ?? '—' }}</td>
-              <td class="px-4 py-1 text-xs text-center tabular-nums">{{ row.level ?? '—' }}</td>
-              <td class="px-4 py-1 text-xs text-center">{{ row.is_detail_level === 'T' ? 'Ya' : 'Tidak' }}</td>
-              <td class="px-4 py-1 text-center">
+              <td class="text-secondary">{{ row.parent_name ?? row.parent_id ?? '—' }}</td>
+              <td class="text-center tabular-nums">{{ row.level ?? '—' }}</td>
+              <td class="text-center">{{ row.is_detail_level === 'T' ? 'Ya' : 'Tidak' }}</td>
+              <td class="text-center">
                 <span
                   class="inline-flex rounded-full px-1.5 py-px text-2xs font-semibold"
                   :class="row.is_active === 'T'
@@ -142,7 +142,7 @@ onMounted(() => void list.load())
                     : 'bg-surface-muted text-muted'"
                 >{{ row.is_active === 'T' ? 'Aktif' : 'Non-Aktif' }}</span>
               </td>
-              <td class="px-4 py-1 text-right">
+              <td class="text-right">
                 <div class="flex items-center justify-end gap-1">
                   <button
                     v-if="canEdit"

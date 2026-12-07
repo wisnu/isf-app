@@ -174,37 +174,37 @@ onMounted(loadData)
 
       <!-- Table -->
       <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead class="text-xs font-semibold text-secondary dark:text-muted bg-surface-muted dark:bg-surface-muted/50 border-b border-border">
+        <table class="data-table">
+          <thead>
             <tr>
-              <th class="px-4 py-2 text-left font-medium w-32">No. Donatur</th>
-              <th class="px-4 py-2 text-left font-medium">Nama Perusahaan</th>
-              <th class="px-4 py-2 text-left font-medium w-32">Tgl Bergabung</th>
-              <th class="px-4 py-2 text-left font-medium w-36">Telepon</th>
-              <th class="px-4 py-2 text-center font-medium w-24">Status</th>
-              <th class="px-4 py-2 text-right font-medium w-32">Aksi</th>
+              <th class="w-32">No. Donatur</th>
+              <th>Nama Perusahaan</th>
+              <th class="w-32">Tgl Bergabung</th>
+              <th class="w-36">Telepon</th>
+              <th class="text-center w-24">Status</th>
+              <th class="text-right w-32 col-actions">Aksi</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-border">
-            <tr v-if="loading"><td colspan="6" class="px-4 py-8 text-center text-muted-foreground text-xs">Memuat...</td></tr>
-            <tr v-else-if="rows.length === 0"><td colspan="6" class="px-4 py-8 text-center text-muted-foreground text-xs italic">Belum ada data donatur korporat.</td></tr>
-            <tr v-for="row in rows" :key="row.donor_id" class="hover:bg-background/60">
-              <td class="px-4 py-2 font-mono text-xs text-muted-foreground">{{ row.donor_no || '—' }}</td>
-              <td class="px-4 py-2 font-medium">
+          <tbody>
+            <tr v-if="loading"><td colspan="6" class="py-8 text-center text-muted-foreground">Memuat...</td></tr>
+            <tr v-else-if="rows.length === 0"><td colspan="6" class="py-8 text-center text-muted-foreground italic">Belum ada data donatur korporat.</td></tr>
+            <tr v-for="row in rows" :key="row.donor_id">
+              <td class="font-mono text-muted-foreground">{{ row.donor_no || '—' }}</td>
+              <td class="font-medium">
                 {{ row.donor_name || '—' }}
                 <span v-if="pendingByDonor.has(row.donor_id)"
                   class="ml-1.5 inline-flex items-center rounded bg-amber-100 dark:bg-amber-500/20 px-1.5 py-px text-2xs font-semibold text-amber-700 dark:text-amber-300"
                   title="Ada perubahan yang menunggu otorisasi">Menunggu otorisasi</span>
               </td>
-              <td class="px-4 py-2 text-xs">{{ row.join_date || '—' }}</td>
-              <td class="px-4 py-2 text-xs">{{ row.phone_number || '—' }}</td>
-              <td class="px-4 py-2 text-center">
+              <td>{{ row.join_date || '—' }}</td>
+              <td>{{ row.phone_number || '—' }}</td>
+              <td class="text-center">
                 <span class="inline-flex items-center px-1.5 py-px rounded text-2xs font-semibold"
                   :class="row.status === 'A' ? 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300' : 'bg-surface-muted text-muted'">
                   {{ row.status === 'A' ? 'Aktif' : 'NonAktif' }}
                 </span>
               </td>
-              <td class="px-4 py-2">
+              <td>
                 <div class="flex items-center justify-end gap-0.5">
                   <DonorRowExtras kind="corporate" :donor-id="row.donor_id" :donor-no="row.donor_no" :donor-name="row.donor_name" @done="loadData" />
                   <button aria-label="Ubah" :disabled="pendingByDonor.has(row.donor_id)" class="p-1.5 rounded hover:bg-muted text-muted-foreground hover:text-blue-600 dark:hover:text-blue-400 transition-colors disabled:opacity-40 disabled:cursor-not-allowed" :title="pendingByDonor.has(row.donor_id) ? 'Menunggu otorisasi' : 'Ubah'" @click="goEdit(row)">

@@ -158,7 +158,6 @@ onMounted(loadData)
         <Select size="sm"
           v-model="criteria"
           aria-label="Kriteria pencarian"
-         
         >
           <option v-for="o in CRITERIA_OPTIONS" :key="o.value" :value="o.value">{{ o.label }}</option>
         </Select>
@@ -183,38 +182,38 @@ onMounted(loadData)
       </div>
 
       <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead class="text-xs font-semibold text-secondary dark:text-muted bg-surface-muted dark:bg-surface-muted/50 border-b border-border">
+        <table class="data-table">
+          <thead>
             <tr>
-              <th class="px-4 py-2 text-left font-medium w-24">ID</th>
-              <th class="px-4 py-2 text-left font-medium w-32">No. Mustahiq</th>
-              <th class="px-4 py-2 text-left font-medium">Nama Lembaga</th>
-              <th class="px-4 py-2 text-left font-medium">Alamat</th>
-              <th class="px-4 py-2 text-left font-medium w-36">Kota/Kab</th>
-              <th class="px-4 py-2 text-left font-medium w-40">Nama CP</th>
-              <th class="px-4 py-2 text-left font-medium w-36">No. HP CP</th>
-              <th class="px-4 py-2 text-center font-medium w-24">Status</th>
-              <th class="px-4 py-2 text-right font-medium w-40">Aksi</th>
+              <th class="w-24">ID</th>
+              <th class="w-32">No. Mustahiq</th>
+              <th>Nama Lembaga</th>
+              <th>Alamat</th>
+              <th class="w-36">Kota/Kab</th>
+              <th class="w-40">Nama CP</th>
+              <th class="w-36">No. HP CP</th>
+              <th class="text-center w-24">Status</th>
+              <th class="text-right w-40 col-actions">Aksi</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-border">
-            <tr v-if="loading"><td colspan="9" class="px-4 py-8 text-center text-muted-foreground text-xs">Memuat...</td></tr>
-            <tr v-else-if="rows.length === 0"><td colspan="9" class="px-4 py-8 text-center text-muted-foreground text-xs italic">Belum ada data mustahiq lembaga.</td></tr>
-            <tr v-for="row in rows" :key="row.mustahiq_id" class="hover:bg-background/60">
-              <td class="px-4 py-2 font-mono text-xs tabular-nums">{{ row.mustahiq_id }}</td>
-              <td class="px-4 py-2 font-mono text-xs text-muted-foreground">{{ row.no_mustahiq || '—' }}</td>
-              <td class="px-4 py-2 font-medium">{{ row.name || '—' }}</td>
-              <td class="px-4 py-2 text-xs text-muted-foreground truncate max-w-xs">{{ row.address || '—' }}</td>
-              <td class="px-4 py-2 text-xs">{{ row.city || '—' }}</td>
-              <td class="px-4 py-2 text-xs">{{ row.cp_name || '—' }}</td>
-              <td class="px-4 py-2 text-xs">{{ row.cp_mobile_number || '—' }}</td>
-              <td class="px-4 py-2 text-center">
+          <tbody>
+            <tr v-if="loading"><td colspan="9" class="py-8 text-center text-muted-foreground">Memuat...</td></tr>
+            <tr v-else-if="rows.length === 0"><td colspan="9" class="py-8 text-center text-muted-foreground italic">Belum ada data mustahiq lembaga.</td></tr>
+            <tr v-for="row in rows" :key="row.mustahiq_id">
+              <td class="font-mono tabular-nums">{{ row.mustahiq_id }}</td>
+              <td class="font-mono text-muted-foreground">{{ row.no_mustahiq || '—' }}</td>
+              <td class="font-medium">{{ row.name || '—' }}</td>
+              <td class="text-muted-foreground truncate max-w-xs">{{ row.address || '—' }}</td>
+              <td>{{ row.city || '—' }}</td>
+              <td>{{ row.cp_name || '—' }}</td>
+              <td>{{ row.cp_mobile_number || '—' }}</td>
+              <td class="text-center">
                 <span class="inline-flex items-center px-1.5 py-px rounded text-2xs font-semibold"
                   :class="row.status === 'A' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300' : 'bg-surface-muted text-muted'">
                   {{ row.status === 'A' ? 'Aktif' : 'NonAktif' }}
                 </span>
               </td>
-              <td class="px-4 py-2">
+              <td>
                 <div class="flex items-center justify-end gap-0.5">
                   <button class="px-1.5 py-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground transition-colors text-2xs font-medium" @click="goDetail(row)">Detail</button>
                   <button aria-label="Ubah" class="p-1.5 rounded hover:bg-muted text-muted-foreground hover:text-blue-600 dark:hover:text-blue-400 transition-colors" title="Ubah" @click="goEdit(row)"><Pencil aria-hidden="true" class="w-3.5 h-3.5" /></button>

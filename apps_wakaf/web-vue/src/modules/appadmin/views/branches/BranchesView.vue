@@ -350,41 +350,40 @@ async function confirmStatusToggle() {
 
       <!-- Table -->
       <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border bg-surface-50">
+        <table class="data-table">
+          <thead>
             <tr>
-              <th class="px-4 py-2 text-left font-medium">Kode Cabang</th>
-              <th class="px-4 py-2 text-left font-medium">Nama Cabang</th>
-              <th class="px-4 py-2 text-left font-medium">Tipe Cabang</th>
-              <th class="px-4 py-2 text-left font-medium">Cabang Induk</th>
-              <th class="px-4 py-2 text-left font-medium">Status</th>
-              <th v-if="canEdit" class="px-4 py-2 text-left font-medium">Aksi</th>
+              <th>Kode Cabang</th>
+              <th>Nama Cabang</th>
+              <th>Tipe Cabang</th>
+              <th>Cabang Induk</th>
+              <th>Status</th>
+              <th v-if="canEdit">Aksi</th>
             </tr>
           </thead>
           <tbody>
             <tr v-if="loading">
-              <td :colspan="canEdit ? 6 : 5" class="px-4 py-8 text-center text-muted text-sm">Memuat data...</td>
+              <td :colspan="canEdit ? 6 : 5" class="py-8 text-center text-muted">Memuat data...</td>
             </tr>
             <tr v-else-if="rows.length === 0">
-              <td :colspan="canEdit ? 6 : 5" class="px-4 py-8 text-center text-muted text-sm">Tidak ada cabang ditemukan</td>
+              <td :colspan="canEdit ? 6 : 5" class="py-8 text-center text-muted">Tidak ada cabang ditemukan</td>
             </tr>
             <template v-else>
             <tr
               v-for="row in rows"
               :key="row.branch_code"
-              class="border-t border-border hover:bg-surface-50 transition-colors"
             >
-              <td class="px-4 py-2 font-mono text-xs font-medium">{{ row.branch_code }}</td>
-              <td class="px-4 py-2">{{ row.branch_name }}</td>
-              <td class="px-4 py-2 text-xs">{{ branchTypeLabel(row.branch_type) }}</td>
-              <td class="px-4 py-2 text-xs">
+              <td class="font-mono font-medium">{{ row.branch_code }}</td>
+              <td>{{ row.branch_name }}</td>
+              <td>{{ branchTypeLabel(row.branch_type) }}</td>
+              <td>
                 <template v-if="row.parent_branch_code">
                   <span class="font-mono">{{ row.parent_branch_code }}</span>
                   <span v-if="row.parent_branch_name" class="text-muted"> — {{ row.parent_branch_name }}</span>
                 </template>
                 <span v-else class="text-muted">—</span>
               </td>
-              <td class="px-4 py-2">
+              <td>
                 <span
                   :class="row.is_active ? 'bg-green-50 dark:bg-green-500/15 text-green-700 dark:text-green-300' : 'bg-red-50 dark:bg-red-500/15 text-red-600 dark:text-red-400'"
                   class="inline-flex items-center rounded-full px-2 py-0.5 text-2xs font-medium"
@@ -392,7 +391,7 @@ async function confirmStatusToggle() {
                   {{ row.is_active ? 'Aktif' : 'Tidak Aktif' }}
                 </span>
               </td>
-              <td v-if="canEdit" class="px-4 py-2">
+              <td v-if="canEdit">
                 <div class="flex items-center gap-1">
                   <button
                     type="button"

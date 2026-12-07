@@ -192,43 +192,43 @@ onMounted(loadData)
 
       <!-- Tabel -->
       <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead class="text-xs font-semibold text-secondary dark:text-muted bg-surface-muted dark:bg-surface-muted/50 border-b border-border">
+        <table class="data-table">
+          <thead>
             <tr>
-              <th class="px-4 py-2 text-left font-medium w-28">Kode</th>
-              <th class="px-4 py-2 text-left font-medium">Nama</th>
-              <th v-if="isExternal" class="px-4 py-2 text-left font-medium w-24">Jenis</th>
-              <th class="px-4 py-2 text-left font-medium w-36">No HP</th>
-              <th class="px-4 py-2 text-left font-medium">Alamat</th>
-              <th class="px-4 py-2 text-left font-medium">Supervisor</th>
-              <th class="px-4 py-2 text-left font-medium w-32">Tgl Bergabung</th>
-              <th class="px-4 py-2 text-center font-medium w-24">Status</th>
-              <th class="px-4 py-2 text-right font-medium w-28">Aksi</th>
+              <th class="w-28">Kode</th>
+              <th>Nama</th>
+              <th v-if="isExternal" class="w-24">Jenis</th>
+              <th class="w-36">No HP</th>
+              <th>Alamat</th>
+              <th>Supervisor</th>
+              <th class="w-32">Tgl Bergabung</th>
+              <th class="text-center w-24">Status</th>
+              <th class="text-right w-28 col-actions">Aksi</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-border">
-            <tr v-if="loading"><td :colspan="colCount" class="px-4 py-8 text-center text-muted-foreground text-xs">Memuat...</td></tr>
-            <tr v-else-if="rows.length === 0"><td :colspan="colCount" class="px-4 py-8 text-center text-muted-foreground text-xs italic">Belum ada data ZIS Account Manager.</td></tr>
-            <tr v-for="row in rows" :key="row.account_manager_id" class="hover:bg-background/60">
-              <td class="px-4 py-2 font-mono text-xs text-muted-foreground">{{ row.account_manager_code || '—' }}</td>
-              <td class="px-4 py-2 font-medium">
+          <tbody>
+            <tr v-if="loading"><td :colspan="colCount" class="py-8 text-center text-muted-foreground">Memuat...</td></tr>
+            <tr v-else-if="rows.length === 0"><td :colspan="colCount" class="py-8 text-center text-muted-foreground italic">Belum ada data ZIS Account Manager.</td></tr>
+            <tr v-for="row in rows" :key="row.account_manager_id">
+              <td class="font-mono text-muted-foreground">{{ row.account_manager_code || '—' }}</td>
+              <td class="font-medium">
                 {{ row.name || '—' }}
                 <span v-if="pendingById.has(row.account_manager_id)"
                   class="ml-1.5 inline-flex items-center rounded bg-amber-100 dark:bg-amber-500/20 px-1.5 py-px text-2xs font-semibold text-amber-700 dark:text-amber-300"
                   title="Ada perubahan yang menunggu otorisasi">Menunggu otorisasi</span>
               </td>
-              <td v-if="isExternal" class="px-4 py-2 text-xs">{{ kindLabel(row.marketer_kind) }}</td>
-              <td class="px-4 py-2 text-xs">{{ row.mobile_phone || '—' }}</td>
-              <td class="px-4 py-2 text-xs">{{ row.address || '—' }}</td>
-              <td class="px-4 py-2 text-xs">{{ row.supervisor_name || '—' }}</td>
-              <td class="px-4 py-2 text-xs">{{ row.join_date ? dmy(row.join_date) : '—' }}</td>
-              <td class="px-4 py-2 text-center">
+              <td v-if="isExternal">{{ kindLabel(row.marketer_kind) }}</td>
+              <td>{{ row.mobile_phone || '—' }}</td>
+              <td class="cell-text">{{ row.address || '—' }}</td>
+              <td>{{ row.supervisor_name || '—' }}</td>
+              <td>{{ row.join_date ? dmy(row.join_date) : '—' }}</td>
+              <td class="text-center">
                 <span class="inline-flex items-center px-1.5 py-px rounded text-2xs font-semibold"
                   :class="row.status === 'A' ? 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300' : 'bg-surface-muted text-muted'">
                   {{ row.status === 'A' ? 'Aktif' : 'NonAktif' }}
                 </span>
               </td>
-              <td class="px-4 py-2">
+              <td>
                 <div class="flex items-center justify-end gap-0.5">
                   <button v-if="can('detail') || can('view')" aria-label="Lihat" class="p-1.5 rounded hover:bg-muted text-muted-foreground hover:text-foreground transition-colors" title="Lihat" @click="goView(row)">
                     <Eye aria-hidden="true" class="w-3.5 h-3.5" />

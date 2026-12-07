@@ -133,37 +133,36 @@ onMounted(load)
 
       <!-- Table -->
       <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border">
+        <table class="data-table">
+          <thead>
             <tr>
-              <th class="px-4 py-2 text-left font-medium">Kode Debitur</th>
-              <th class="px-4 py-2 text-left font-medium">Nama Debitur</th>
-              <th class="px-4 py-2 text-left font-medium">Telepon</th>
-              <th class="px-4 py-2 text-left font-medium">Alamat</th>
-              <th class="px-4 py-2 text-left font-medium">Keterangan</th>
-              <th class="px-4 py-2 text-left font-medium">Cabang</th>
+              <th>Kode Debitur</th>
+              <th>Nama Debitur</th>
+              <th>Telepon</th>
+              <th>Alamat</th>
+              <th>Keterangan</th>
+              <th>Cabang</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-border">
+          <tbody>
             <tr v-if="loading">
-              <td colspan="6" class="px-4 py-8 text-center text-muted text-xs">Memuat...</td>
+              <td colspan="6" class="py-8 text-center text-muted">Memuat...</td>
             </tr>
             <tr v-else-if="!rows.length">
-              <td colspan="6" class="px-4 py-8 text-center text-muted text-xs italic">
+              <td colspan="6" class="py-8 text-center text-muted italic">
                 Tidak ada data debitur non karyawan yang ditemukan.
               </td>
             </tr>
             <tr
               v-for="row in rows"
               :key="row.debtor_id"
-              class="hover:bg-muted/30 transition-colors"
             >
-              <td class="px-4 py-1 font-mono text-xs">{{ row.debtor_code || '-' }}</td>
-              <td class="px-4 py-1 text-xs font-medium">{{ row.debtor_name || '-' }}</td>
-              <td class="px-4 py-1 text-xs tabular-nums">{{ row.debtor_phone || '-' }}</td>
-              <td class="px-4 py-1 text-xs">{{ row.debtor_address || '-' }}</td>
-              <td class="px-4 py-1 text-xs">{{ row.description || '-' }}</td>
-              <td class="px-4 py-1 font-mono text-xs">{{ row.branch_code || '-' }}</td>
+              <td class="font-mono">{{ row.debtor_code || '-' }}</td>
+              <td class="font-medium">{{ row.debtor_name || '-' }}</td>
+              <td class="tabular-nums">{{ row.debtor_phone || '-' }}</td>
+              <td>{{ row.debtor_address || '-' }}</td>
+              <td class="cell-text">{{ row.description || '-' }}</td>
+              <td class="font-mono">{{ row.branch_code || '-' }}</td>
             </tr>
           </tbody>
         </table>

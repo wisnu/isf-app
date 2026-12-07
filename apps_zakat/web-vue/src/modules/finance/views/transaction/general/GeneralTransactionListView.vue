@@ -253,39 +253,39 @@ onMounted(load)
       <AppTable class="rounded-b border border-border">
         <template #head>
           <tr>
-            <th class="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-secondary">No. Transaksi</th>
-            <th class="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-secondary">Tanggal</th>
-            <th class="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-secondary">Deskripsi</th>
-            <th class="px-3 py-2 text-right text-xs font-semibold uppercase tracking-wide text-secondary">Nilai</th>
-            <th class="px-3 py-2 text-center text-xs font-semibold uppercase tracking-wide text-secondary">Status</th>
-            <th class="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-secondary">Inputer</th>
-            <th class="px-3 py-2 text-center w-20 text-xs font-semibold uppercase tracking-wide text-secondary">Aksi</th>
+            <th>No. Transaksi</th>
+            <th>Tanggal</th>
+            <th>Deskripsi</th>
+            <th class="text-right">Nilai</th>
+            <th class="text-center">Status</th>
+            <th>Inputer</th>
+            <th class="text-center w-20 col-actions">Aksi</th>
           </tr>
         </template>
 
         <tr v-if="!hasLoaded">
-          <td colspan="7" class="px-3 py-5 text-center text-xs text-subtle">
+          <td colspan="7" class="py-5 text-center text-subtle">
             Pilih tanggal dan klik Tampilkan untuk melihat data.
           </td>
         </tr>
         <tr v-else-if="mergedRows.length === 0">
-          <td colspan="7" class="px-3 py-5 text-center text-xs text-subtle">
+          <td colspan="7" class="py-5 text-center text-subtle">
             Tidak ada transaksi dalam periode ini.
           </td>
         </tr>
 
         <template v-if="hasLoaded" v-for="row in mergedRows" :key="row._kind === 'tx' ? `tx-${row.transactionid}` : `sub-${row.id}`">
-          <tr v-if="row._kind === 'sub'" class="border-t border-border bg-amber-50/40 dark:bg-amber-900/10">
-            <td class="px-3 py-1.5 font-mono text-xs text-subtle">Draft #{{ row.id }}</td>
-            <td class="px-3 py-1.5 text-sm">{{ dmy(row.actual_date) }}</td>
-            <td class="px-3 py-1.5 text-sm text-muted">{{ (row.payload as Record<string,unknown>).description as string || '—' }}</td>
-            <td class="px-3 py-1.5 text-right text-sm text-subtle">—</td>
-            <td class="px-3 py-1.5 text-center"><StatusBadge :status="row.status" /></td>
-            <td class="px-3 py-1.5">
+          <tr v-if="row._kind === 'sub'" class="bg-amber-50/40 dark:bg-amber-900/10">
+            <td class="font-mono text-subtle">Draft #{{ row.id }}</td>
+            <td>{{ dmy(row.actual_date) }}</td>
+            <td class="text-muted">{{ (row.payload as Record<string,unknown>).description as string || '—' }}</td>
+            <td class="text-right text-subtle">—</td>
+            <td class="text-center"><StatusBadge :status="row.status" /></td>
+            <td>
               <span v-if="row.status === 'REJECTED' && row.rejection_notes" :title="row.rejection_notes" class="cursor-help text-xs text-red-400 underline decoration-dotted">Alasan</span>
               <span v-else-if="row.status === 'PENDING'" class="text-xs text-subtle">Menunggu otorisasi</span>
             </td>
-            <td class="px-3 py-1.5 text-center">
+            <td class="text-center">
               <button aria-label="Hapus draft"
                 v-if="row.status === 'DRAFT'"
                 class="rounded p-1 text-red-400 hover:bg-red-50 dark:hover:bg-red-500/15 hover:text-red-600 dark:hover:text-red-400"
@@ -299,19 +299,19 @@ onMounted(load)
 
           <tr
             v-else
-            class="focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary cursor-pointer border-t border-border hover:bg-indigo-50/40 dark:hover:bg-surface-muted"
+            class="focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary cursor-pointer"
             :class="{ 'bg-surface-muted/50': mergedRows.indexOf(row) % 2 === 1 }"
             tabindex="0" @keydown.enter.self="openDetail(row as TxRow)" @click="openDetail(row as TxRow)"
           >
-            <td class="px-3 py-1.5 font-mono text-sm">{{ row.transaction_no }}</td>
-            <td class="px-3 py-1.5 text-sm">{{ dmy(row.actual_date) }}</td>
-            <td class="px-3 py-1.5 text-sm max-w-xs truncate" :title="row.description">{{ row.description }}</td>
-            <td class="px-3 py-1.5 text-right font-mono text-sm">{{ row.amount.toLocaleString('id-ID') }}</td>
-            <td class="px-3 py-1.5 text-center">
+            <td class="font-mono">{{ row.transaction_no }}</td>
+            <td>{{ dmy(row.actual_date) }}</td>
+            <td class="max-w-xs truncate" :title="row.description">{{ row.description }}</td>
+            <td class="text-right font-mono">{{ row.amount.toLocaleString('id-ID') }}</td>
+            <td class="text-center">
               <span class="rounded-full bg-green-100 dark:bg-green-500/20 px-2 py-0.5 text-2xs font-medium text-green-700 dark:text-green-300">Posted</span>
             </td>
-            <td class="px-3 py-1.5 text-sm text-muted">{{ row.inputer }}</td>
-            <td class="px-3 py-1.5 text-center" @click.stop>
+            <td class="text-muted">{{ row.inputer }}</td>
+            <td class="text-center" @click.stop>
               <div class="flex items-center justify-center gap-1">
                 <button aria-label="Lihat detail"
                   class="rounded p-1 text-subtle hover:bg-surface-muted hover:text-secondary"
@@ -365,26 +365,26 @@ onMounted(load)
         <div v-if="detailItems.length">
           <div class="mb-1.5 text-2xs font-semibold uppercase tracking-wide text-muted">Baris Jurnal</div>
           <div class="overflow-x-auto rounded border border-border">
-            <table class="w-full text-xs">
-              <thead class="border-b border-border bg-surface-muted text-2xs font-semibold uppercase tracking-wide text-secondary dark:bg-surface-muted/50 dark:text-muted">
+            <table class="data-table">
+              <thead>
                 <tr>
-                  <th class="px-3 py-1.5 text-left">Kode / Referensi</th>
-                  <th class="px-3 py-1.5 text-left">Nama</th>
-                  <th class="px-3 py-1.5 text-center">D/K</th>
-                  <th class="px-3 py-1.5 text-right">Jumlah</th>
+                  <th>Kode / Referensi</th>
+                  <th>Nama</th>
+                  <th class="text-center">D/K</th>
+                  <th class="text-right">Jumlah</th>
                 </tr>
               </thead>
               <tbody>
-                <tr v-for="(item, idx) in detailItems" :key="idx" class="border-t border-border">
-                  <td class="px-3 py-1.5 font-mono text-muted">{{ String(item.account_code ?? '') || '—' }}</td>
-                  <td class="px-3 py-1.5 text-foreground">{{ String(item.account_name ?? '') }}</td>
+                <tr v-for="(item, idx) in detailItems" :key="idx">
+                  <td class="font-mono text-muted">{{ String(item.account_code ?? '') || '—' }}</td>
+                  <td class="text-foreground">{{ String(item.account_name ?? '') }}</td>
                   <td
-                    class="px-3 py-1.5 text-center font-semibold"
+                    class="text-center font-semibold"
                     :class="item.mutation_type === 'D' ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-600 dark:text-red-400'"
                   >
                     {{ item.mutation_type === 'D' ? 'Debet' : 'Kredit' }}
                   </td>
-                  <td class="px-3 py-1.5 text-right font-mono text-foreground">{{ Number(item.amount ?? 0).toLocaleString('id-ID') }}</td>
+                  <td class="text-right font-mono text-foreground">{{ Number(item.amount ?? 0).toLocaleString('id-ID') }}</td>
                 </tr>
               </tbody>
             </table>

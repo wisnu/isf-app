@@ -258,44 +258,44 @@ async function submitDelete() {
 
       <!-- Table -->
       <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead class="text-xs font-semibold text-secondary dark:text-muted bg-surface-muted dark:bg-surface-muted/50 border-b border-border">
+        <table class="data-table">
+          <thead>
             <tr>
-              <th class="px-4 py-2 text-left font-medium">Periode</th>
-              <th class="px-4 py-2 text-left font-medium">Tgl Transaksi</th>
-              <th class="px-4 py-2 text-left font-medium">File</th>
-              <th class="px-4 py-2 text-right font-medium">Record</th>
-              <th class="px-4 py-2 text-right font-medium">Total (Rp)</th>
-              <th class="px-4 py-2 text-center font-medium">Status</th>
-              <th class="px-4 py-2 text-left font-medium w-32">Aksi</th>
+              <th>Periode</th>
+              <th>Tgl Transaksi</th>
+              <th>File</th>
+              <th class="text-right">Record</th>
+              <th class="text-right">Total (Rp)</th>
+              <th class="text-center">Status</th>
+              <th class="w-32 col-actions">Aksi</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-border">
+          <tbody>
             <tr v-if="loading">
-              <td colspan="7" class="px-4 py-8 text-center text-muted-foreground text-xs">Memuat...</td>
+              <td colspan="7" class="py-8 text-center text-muted-foreground">Memuat...</td>
             </tr>
             <tr v-else-if="!rows.length">
-              <td colspan="7" class="px-4 py-8 text-center text-muted-foreground text-xs italic">
+              <td colspan="7" class="py-8 text-center text-muted-foreground italic">
                 Tidak ada data yang ditemukan.
               </td>
             </tr>
             <tr
               v-for="row in rows"
               :key="row.id"
-              class="focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary hover:bg-muted/30 transition-colors cursor-pointer"
+              class="focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary cursor-pointer"
               tabindex="0" @keydown.enter.self="openDetail(row)" @click="openDetail(row)"
             >
-              <td class="px-4 py-2 text-xs font-medium">{{ row.batch_period_desc }}</td>
-              <td class="px-4 py-2 text-xs">{{ dmy(row.tanggal_transaksi) }}</td>
-              <td class="px-4 py-2 text-xs text-muted-foreground max-w-xs truncate" :title="row.namafile">{{ row.namafile }}</td>
-              <td class="px-4 py-2 text-xs text-right">{{ row.total_record }}</td>
-              <td class="px-4 py-2 text-xs text-right font-medium">Rp {{ fmt(row.grand_total) }}</td>
-              <td class="px-4 py-2 text-center">
+              <td class="font-medium">{{ row.batch_period_desc }}</td>
+              <td>{{ dmy(row.tanggal_transaksi) }}</td>
+              <td class="text-muted-foreground max-w-xs truncate" :title="row.namafile">{{ row.namafile }}</td>
+              <td class="text-right">{{ row.total_record }}</td>
+              <td class="text-right font-medium">Rp {{ fmt(row.grand_total) }}</td>
+              <td class="text-center">
                 <span :class="['inline-block px-2 py-0.5 rounded-full text-2xs font-semibold', statusBadge(row.status).className]">
                   {{ statusBadge(row.status).label }}
                 </span>
               </td>
-              <td class="px-4 py-2 text-right" @click.stop>
+              <td class="text-right" @click.stop>
                 <div class="flex items-center justify-end gap-1">
                   <button aria-label="Update Tanggal"
                     v-if="auth.hasMenu('finance.upload.zis_routine' as MenuKey)"
@@ -366,33 +366,33 @@ async function submitDelete() {
         <div class="space-y-2">
           <h3 class="text-sm font-semibold">Detail Item</h3>
           <div class="overflow-x-auto rounded border border-border">
-            <table class="w-full text-2xs">
-              <thead class="text-xs font-semibold text-secondary dark:text-muted bg-surface-muted dark:bg-surface-muted/50 border-b border-border">
+            <table class="data-table">
+              <thead>
                 <tr>
-                  <th class="px-2 py-1.5 text-left font-semibold">No</th>
-                  <th class="px-2 py-1.5 text-left font-semibold">NIP</th>
-                  <th class="px-2 py-1.5 text-left font-semibold">Nama</th>
-                  <th class="px-2 py-1.5 text-left font-semibold">Divisi</th>
-                  <th class="px-2 py-1.5 text-right font-semibold">Zakat</th>
-                  <th class="px-2 py-1.5 text-right font-semibold">Infaq</th>
-                  <th class="px-2 py-1.5 text-right font-semibold">A. Asuh</th>
-                  <th class="px-2 py-1.5 text-right font-semibold">A. Yatim</th>
-                  <th class="px-2 py-1.5 text-right font-semibold">Taqurma</th>
-                  <th class="px-2 py-1.5 text-right font-semibold">Total</th>
+                  <th>No</th>
+                  <th>NIP</th>
+                  <th>Nama</th>
+                  <th>Divisi</th>
+                  <th class="text-right">Zakat</th>
+                  <th class="text-right">Infaq</th>
+                  <th class="text-right">A. Asuh</th>
+                  <th class="text-right">A. Yatim</th>
+                  <th class="text-right">Taqurma</th>
+                  <th class="text-right">Total</th>
                 </tr>
               </thead>
               <tbody>
-                <tr v-for="item in selectedBatch.items" :key="item.data_no" class="border-t border-border hover:bg-muted/20">
-                  <td class="px-2 py-1 text-center">{{ item.data_no }}</td>
-                  <td class="px-2 py-1 font-mono">{{ item.employee_number }}</td>
-                  <td class="px-2 py-1">{{ item.employee_name }}</td>
-                  <td class="px-2 py-1">{{ item.business_area_code }}</td>
-                  <td class="px-2 py-1 text-right">{{ fmt(item.zakat_amount) }}</td>
-                  <td class="px-2 py-1 text-right">{{ fmt(item.infaq_amount) }}</td>
-                  <td class="px-2 py-1 text-right">{{ fmt(item.anak_asuh_amount) }}</td>
-                  <td class="px-2 py-1 text-right">{{ fmt(item.anak_yatim_amount) }}</td>
-                  <td class="px-2 py-1 text-right">{{ fmt(item.taqurma_amount) }}</td>
-                  <td class="px-2 py-1 text-right font-medium">{{ fmt(item.total_amount) }}</td>
+                <tr v-for="item in selectedBatch.items" :key="item.data_no">
+                  <td class="text-center">{{ item.data_no }}</td>
+                  <td class="font-mono">{{ item.employee_number }}</td>
+                  <td>{{ item.employee_name }}</td>
+                  <td>{{ item.business_area_code }}</td>
+                  <td class="text-right">{{ fmt(item.zakat_amount) }}</td>
+                  <td class="text-right">{{ fmt(item.infaq_amount) }}</td>
+                  <td class="text-right">{{ fmt(item.anak_asuh_amount) }}</td>
+                  <td class="text-right">{{ fmt(item.anak_yatim_amount) }}</td>
+                  <td class="text-right">{{ fmt(item.taqurma_amount) }}</td>
+                  <td class="text-right font-medium">{{ fmt(item.total_amount) }}</td>
                 </tr>
               </tbody>
             </table>

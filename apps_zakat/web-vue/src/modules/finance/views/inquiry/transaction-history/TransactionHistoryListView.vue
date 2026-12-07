@@ -370,44 +370,44 @@ async function confirmDelete() {
             </div>
 
           <div class="overflow-x-auto">
-            <table class="w-full text-sm">
-              <thead class="text-xs font-semibold text-secondary dark:text-muted bg-surface-muted dark:bg-surface-muted/50 border-b border-border">
+            <table class="data-table">
+              <thead>
                 <tr>
-                  <th class="px-3 py-1.5 text-left font-semibold">No Transaksi</th>
-                  <th class="px-3 py-1.5 text-left font-semibold">Rekening</th>
-                  <th class="px-3 py-1.5 text-left font-semibold whitespace-nowrap">Tgl Aktual</th>
-                  <th class="px-3 py-1.5 text-left font-semibold whitespace-nowrap">Tgl Trans</th>
-                  <th class="px-3 py-1.5 text-right font-semibold">Nominal</th>
-                  <th class="px-3 py-1.5 text-left font-semibold min-w-[120px]">Nama Donatur</th>
-                  <th class="px-3 py-1.5 text-left font-semibold min-w-[140px]">Keterangan</th>
-                  <th class="px-3 py-1.5 text-left font-semibold">Inputer</th>
-                  <th class="px-3 py-1.5 text-left font-semibold">Status</th>
-                  <th class="px-3 py-1.5 text-left font-semibold">Posted</th>
-                  <th class="px-3 py-1.5 text-center font-semibold w-12">Aksi</th>
+                  <th>No Transaksi</th>
+                  <th>Rekening</th>
+                  <th>Tgl Aktual</th>
+                  <th>Tgl Trans</th>
+                  <th class="text-right">Nominal</th>
+                  <th class="min-w-[120px]">Nama Donatur</th>
+                  <th class="min-w-[140px]">Keterangan</th>
+                  <th>Inputer</th>
+                  <th>Status</th>
+                  <th>Posted</th>
+                  <th class="text-center w-12 col-actions">Aksi</th>
                 </tr>
               </thead>
               <tbody>
                 <tr
                   v-for="row in rows"
                   :key="row.transaction_id"
-                  class="focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary border-b border-border/40 transition-colors hover:bg-muted/5 cursor-pointer"
+                  class="focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary cursor-pointer"
                   tabindex="0" @keydown.enter.self="goToDetail(row.transaction_id)" @click="goToDetail(row.transaction_id)"
                 >
-                  <td class="px-3 py-1 font-mono text-2xs text-muted">{{ row.transaction_no ?? '—' }}</td>
-                  <td class="px-3 py-1 max-w-[110px] truncate" :title="row.channel_name ?? ''">{{ row.channel_name ?? '—' }}</td>
-                  <td class="px-3 py-1 whitespace-nowrap">{{ dmy(row.actual_date) }}</td>
-                  <td class="px-3 py-1 whitespace-nowrap">{{ dmy(row.transaction_date) }}</td>
-                  <td class="px-3 py-1 text-right tabular-nums">{{ fmt(row.amount) }}</td>
-                  <td class="px-3 py-1 max-w-[130px] truncate" :title="row.donor_name ?? ''">{{ row.donor_name ?? '' }}</td>
-                  <td class="px-3 py-1 max-w-[180px] truncate" :title="row.description ?? ''">{{ row.description ?? '' }}</td>
-                  <td class="px-3 py-1">{{ row.inputer ?? '' }}</td>
-                  <td class="px-3 py-1">
+                  <td class="font-mono text-muted">{{ row.transaction_no ?? '—' }}</td>
+                  <td class="max-w-[110px] truncate" :title="row.channel_name ?? ''">{{ row.channel_name ?? '—' }}</td>
+                  <td class="whitespace-nowrap">{{ dmy(row.actual_date) }}</td>
+                  <td class="whitespace-nowrap">{{ dmy(row.transaction_date) }}</td>
+                  <td class="text-right tabular-nums">{{ fmt(row.amount) }}</td>
+                  <td class="max-w-[130px] truncate" :title="row.donor_name ?? ''">{{ row.donor_name ?? '' }}</td>
+                  <td class="max-w-[180px] truncate" :title="row.description ?? ''">{{ row.description ?? '' }}</td>
+                  <td>{{ row.inputer ?? '' }}</td>
+                  <td>
                     <span :class="['rounded px-1 py-0.5 text-2xs font-medium uppercase', authChip(row.auth_status)]">{{ authLabel(row.auth_status) }}</span>
                   </td>
-                  <td class="px-3 py-1">
+                  <td>
                     <span :class="['rounded px-1 py-0.5 text-2xs font-medium', postedChip(row.is_posted)]">{{ row.is_posted === 'T' ? 'Posted' : 'Belum' }}</span>
                   </td>
-                  <td class="px-3 py-1 text-center" @click.stop>
+                  <td class="text-center" @click.stop>
                     <Button
                       v-if="canDelete(row)"
                       size="sm"

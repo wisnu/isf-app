@@ -192,33 +192,33 @@ onMounted(() => void lookups.loadWorkUnits()) // hanya lookup filter; data lapor
         />
       </div>
       <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead class="text-2xs text-muted uppercase tracking-widest bg-surface-muted border-b border-border">
+        <table class="data-table data-table-compact">
+          <thead>
             <tr>
-              <th class="px-4 py-2 text-left font-medium w-28">NIP</th>
-              <th class="px-4 py-2 text-left font-medium">Nama</th>
-              <th class="px-4 py-2 text-left font-medium">Bidang Kerja</th>
-              <th v-for="c in NUM_COLS" :key="c.key" class="px-4 py-2 text-right font-medium whitespace-nowrap">{{ c.label }}</th>
+              <th class="w-28">NIP</th>
+              <th>Nama</th>
+              <th>Bidang Kerja</th>
+              <th v-for="c in NUM_COLS" :key="c.key" class="text-right">{{ c.label }}</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-border">
+          <tbody>
             <tr v-if="loading">
-              <td :colspan="3 + NUM_COLS.length" class="px-4 py-8 text-center text-muted text-xs">Memuat...</td>
+              <td :colspan="3 + NUM_COLS.length" class="py-8 text-center text-muted">Memuat...</td>
             </tr>
             <tr v-else-if="!rows.length">
-              <td :colspan="3 + NUM_COLS.length" class="px-4 py-8 text-center text-muted text-xs italic">Tidak ada data yang ditemukan.</td>
+              <td :colspan="3 + NUM_COLS.length" class="py-8 text-center text-muted italic">Tidak ada data yang ditemukan.</td>
             </tr>
-            <tr v-for="row in rows" :key="row.salary_history_id" class="hover:bg-surface-muted/60 transition-colors">
-              <td class="px-4 py-1 text-xs font-mono text-secondary">{{ row.employee_id }}</td>
-              <td class="px-4 py-1 text-xs font-medium text-foreground">{{ row.employee_name ?? '—' }}</td>
-              <td class="px-4 py-1 text-xs text-secondary">{{ row.work_unit_name ?? '—' }}</td>
-              <td v-for="c in NUM_COLS" :key="c.key" class="px-4 py-1 text-xs text-right tabular-nums whitespace-nowrap">{{ rupiah(row[c.key] as number) }}</td>
+            <tr v-for="row in rows" :key="row.salary_history_id">
+              <td class="font-mono text-secondary">{{ row.employee_id }}</td>
+              <td class="font-medium text-foreground">{{ row.employee_name ?? '—' }}</td>
+              <td class="text-secondary">{{ row.work_unit_name ?? '—' }}</td>
+              <td v-for="c in NUM_COLS" :key="c.key" class="text-right tabular-nums whitespace-nowrap">{{ rupiah(row[c.key] as number) }}</td>
             </tr>
           </tbody>
           <tfoot v-if="summary && !loading && rows.length" class="border-t border-border bg-surface-muted">
             <tr>
-              <td colspan="3" class="px-4 py-2 text-xs font-semibold uppercase tracking-wide text-muted">Total</td>
-              <td v-for="c in NUM_COLS" :key="c.key" class="px-4 py-2 text-xs text-right tabular-nums font-semibold whitespace-nowrap">{{ rupiah(summary[c.key]) }}</td>
+              <td colspan="3" class="font-semibold uppercase tracking-wide text-muted">Total</td>
+              <td v-for="c in NUM_COLS" :key="c.key" class="text-right tabular-nums font-semibold whitespace-nowrap">{{ rupiah(summary[c.key]) }}</td>
             </tr>
           </tfoot>
         </table>

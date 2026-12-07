@@ -8,13 +8,8 @@ const props = defineProps<{ compact?: boolean }>()
 
 const pt = computed(() => ({
   root: { class: 'overflow-x-auto relative' },
-  table: { class: 'w-full text-xs' },
-  thead: { class: 'text-2xs text-muted uppercase tracking-widest border-b border-border' },
-  headerRow: { class: '' },
-  headerCell: { class: 'text-left px-4 py-2 font-medium whitespace-nowrap' },
-  tbody: { class: '' },
-  row: { class: 'border-b border-border last:border-0 hover:bg-background/60 transition-colors' },
-  bodyCell: { class: `px-4 ${props.compact ? 'py-1' : 'py-1.5'} overflow-hidden` },
+  // Gaya tabel = standar global `.data-table` (styles.css)
+  table: { class: props.compact ? 'data-table data-table-compact' : 'data-table' },
   emptyMessageCell: { class: 'p-10 text-center text-sm text-muted italic' },
   loadingOverlay: { class: 'absolute inset-0 flex items-center justify-center bg-surface/80 z-10' },
   loadingIcon: { class: 'w-7 h-7 animate-spin text-primary' },

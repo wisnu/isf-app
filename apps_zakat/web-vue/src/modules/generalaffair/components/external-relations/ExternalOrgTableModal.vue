@@ -284,34 +284,34 @@ onMounted(() => {
 
       <!-- Table -->
       <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead class="text-2xs text-muted uppercase tracking-widest bg-surface-muted border-b border-border">
+        <table class="data-table">
+          <thead>
             <tr>
-              <th class="px-4 py-2 text-left font-medium w-28">Kode</th>
-              <th class="px-4 py-2 text-left font-medium">Nama</th>
-              <th class="px-4 py-2 text-left font-medium">Alamat</th>
-              <th class="px-4 py-2 text-left font-medium">Kota</th>
-              <th class="px-4 py-2 text-left font-medium">Keterangan</th>
-              <th class="px-4 py-2 text-center font-medium w-28">{{ contactLabel }}</th>
-              <th class="px-4 py-2 text-right font-medium w-32">Aksi</th>
+              <th class="w-28">Kode</th>
+              <th>Nama</th>
+              <th>Alamat</th>
+              <th>Kota</th>
+              <th>Keterangan</th>
+              <th class="text-center w-28">{{ contactLabel }}</th>
+              <th class="text-right w-32 col-actions">Aksi</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-border">
+          <tbody>
             <tr v-if="loading">
-              <td colspan="7" class="px-4 py-8 text-center text-muted text-xs">Memuat...</td>
+              <td colspan="7" class="py-8 text-center text-muted">Memuat...</td>
             </tr>
             <tr v-else-if="!rows.length">
-              <td colspan="7" class="px-4 py-8 text-center text-muted text-xs italic">
+              <td colspan="7" class="py-8 text-center text-muted italic">
                 Tidak ada data yang ditemukan.
               </td>
             </tr>
-            <tr v-for="row in rows" :key="row.ext_org_id" class="hover:bg-surface-muted/60 transition-colors">
-              <td class="px-4 py-1 text-xs font-mono text-secondary">{{ row.code || '—' }}</td>
-              <td class="px-4 py-1 text-xs font-medium text-foreground">{{ row.name }}</td>
-              <td class="px-4 py-1 text-xs text-secondary">{{ row.address || '—' }}</td>
-              <td class="px-4 py-1 text-xs text-secondary">{{ row.city || '—' }}</td>
-              <td class="px-4 py-1 text-xs text-secondary">{{ row.description || '—' }}</td>
-              <td class="px-4 py-1 text-center">
+            <tr v-for="row in rows" :key="row.ext_org_id">
+              <td class="font-mono text-secondary">{{ row.code || '—' }}</td>
+              <td class="font-medium text-foreground">{{ row.name }}</td>
+              <td class="text-secondary cell-text">{{ row.address || '—' }}</td>
+              <td class="text-secondary">{{ row.city || '—' }}</td>
+              <td class="text-secondary cell-text">{{ row.description || '—' }}</td>
+              <td class="text-center">
                 <button
                   type="button"
                   class="inline-flex items-center gap-1 rounded px-2 py-0.5 text-2xs font-semibold bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-500/25 transition-colors tabular-nums"
@@ -321,7 +321,7 @@ onMounted(() => {
                   {{ row.contact_count }}
                 </button>
               </td>
-              <td class="px-4 py-1 text-right">
+              <td class="text-right">
                 <div class="flex items-center justify-end gap-1">
                   <button
                     type="button"

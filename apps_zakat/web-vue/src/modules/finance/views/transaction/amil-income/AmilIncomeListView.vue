@@ -164,22 +164,22 @@ onMounted(load)
       <AppTable class="rounded-b border border-border">
         <template #head>
           <tr>
-            <th class="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-secondary">No. Transaksi</th>
-            <th class="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-secondary">Tanggal</th>
-            <th class="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-secondary">Rekening</th>
-            <th class="px-3 py-2 text-right text-xs font-semibold uppercase tracking-wide text-secondary">Total</th>
-            <th class="px-3 py-2 text-center text-xs font-semibold uppercase tracking-wide text-secondary">Status</th>
-            <th class="px-3 py-2 text-center w-20 text-xs font-semibold uppercase tracking-wide text-secondary">Aksi</th>
+            <th>No. Transaksi</th>
+            <th>Tanggal</th>
+            <th>Rekening</th>
+            <th class="text-right">Total</th>
+            <th class="text-center">Status</th>
+            <th class="text-center w-20 col-actions">Aksi</th>
           </tr>
         </template>
 
         <tr v-if="!hasLoaded">
-          <td colspan="6" class="px-3 py-5 text-center text-xs text-subtle">
+          <td colspan="6" class="py-5 text-center text-subtle">
             Pilih tanggal dan klik Tampilkan untuk melihat data.
           </td>
         </tr>
         <tr v-else-if="rows.length === 0">
-          <td colspan="6" class="px-3 py-5 text-center text-xs text-subtle">
+          <td colspan="6" class="py-5 text-center text-subtle">
             Tidak ada penerimaan amil dalam periode ini.
           </td>
         </tr>
@@ -187,18 +187,18 @@ onMounted(load)
         <tr
           v-for="row in rows"
           :key="row.id"
-          class="focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary cursor-pointer border-t border-border hover:bg-indigo-50/40 dark:hover:bg-surface-muted"
+          class="focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary cursor-pointer"
           :class="{ 'bg-surface-muted/50': rows.indexOf(row) % 2 === 1 }"
           tabindex="0" @keydown.enter.self="openDetail(row)" @click="openDetail(row)"
         >
-          <td class="px-3 py-1.5 font-mono text-sm">{{ row.transactionno }}</td>
-          <td class="px-3 py-1.5 text-sm">{{ dmy(row.actual_date) }}</td>
-          <td class="px-3 py-1.5 text-sm max-w-xs truncate" :title="row.bank_account_name">{{ row.bank_account_name }}</td>
-          <td class="px-3 py-1.5 text-right font-mono text-sm">{{ row.total_amount.toLocaleString('id-ID') }}</td>
-          <td class="px-3 py-1.5 text-center">
+          <td class="font-mono">{{ row.transactionno }}</td>
+          <td>{{ dmy(row.actual_date) }}</td>
+          <td class="max-w-xs truncate" :title="row.bank_account_name">{{ row.bank_account_name }}</td>
+          <td class="text-right font-mono">{{ row.total_amount.toLocaleString('id-ID') }}</td>
+          <td class="text-center">
             <StatusBadge :status="row.status" />
           </td>
-          <td class="px-3 py-1.5 text-center" @click.stop>
+          <td class="text-center" @click.stop>
             <button aria-label="Lihat detail"
               class="rounded p-1 text-indigo-500 hover:bg-indigo-50 dark:hover:bg-indigo-500/15 hover:text-indigo-700 dark:hover:text-indigo-300"
               title="Lihat detail"
@@ -246,19 +246,19 @@ onMounted(load)
         <div v-if="detailRow.items && detailRow.items.length">
           <div class="mb-1.5 text-2xs font-semibold uppercase tracking-wide text-muted">Detail Penerimaan</div>
           <div class="overflow-x-auto rounded border border-border">
-            <table class="w-full text-xs">
-              <thead class="border-b border-border bg-surface-muted text-2xs font-semibold uppercase tracking-wide text-secondary dark:bg-surface-muted/50 dark:text-muted">
+            <table class="data-table">
+              <thead>
                 <tr>
-                  <th class="px-3 py-1.5 text-left">Akun Pendapatan</th>
-                  <th class="px-3 py-1.5 text-left">Deskripsi</th>
-                  <th class="px-3 py-1.5 text-right">Jumlah</th>
+                  <th>Akun Pendapatan</th>
+                  <th>Deskripsi</th>
+                  <th class="text-right">Jumlah</th>
                 </tr>
               </thead>
               <tbody>
-                <tr v-for="(item, idx) in detailRow.items" :key="idx" class="border-t border-border">
-                  <td class="px-3 py-1.5 font-mono text-muted">{{ String(item.account_code ?? '') || '—' }}</td>
-                  <td class="px-3 py-1.5 text-foreground">{{ String(item.description ?? '') || '—' }}</td>
-                  <td class="px-3 py-1.5 text-right font-mono text-foreground">{{ Number(item.amount ?? 0).toLocaleString('id-ID') }}</td>
+                <tr v-for="(item, idx) in detailRow.items" :key="idx">
+                  <td class="font-mono text-muted">{{ String(item.account_code ?? '') || '—' }}</td>
+                  <td class="text-foreground cell-text">{{ String(item.description ?? '') || '—' }}</td>
+                  <td class="text-right font-mono text-foreground">{{ Number(item.amount ?? 0).toLocaleString('id-ID') }}</td>
                 </tr>
               </tbody>
             </table>

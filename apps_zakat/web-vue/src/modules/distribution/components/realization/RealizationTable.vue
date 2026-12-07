@@ -40,53 +40,52 @@ function getLpjBadgeText(status: string | null) {
 
 <template>
   <div class="overflow-x-auto rounded-b border border-surface-200">
-    <table class="w-full text-xs">
-      <thead class="text-2xs uppercase tracking-widest border-b border-surface-200 bg-surface-muted text-muted">
+    <table class="data-table">
+      <thead>
         <tr>
-          <th class="px-4 py-2 text-left">Tanggal</th>
-          <th class="px-4 py-2 text-left">Deskripsi</th>
-          <th class="px-4 py-2 text-left">Nomor Memo</th>
-          <th class="px-4 py-2 text-right">Total Realisasi</th>
-          <th class="px-4 py-2 text-center">Status Piutang</th>
-          <th class="px-4 py-2 text-center">Status LPJ</th>
-          <th class="px-4 py-2 text-center">Aksi</th>
+          <th>Tanggal</th>
+          <th>Deskripsi</th>
+          <th>Nomor Memo</th>
+          <th class="text-right">Total Realisasi</th>
+          <th class="text-center">Status Piutang</th>
+          <th class="text-center">Status LPJ</th>
+          <th class="text-center col-actions">Aksi</th>
         </tr>
       </thead>
       <tbody>
         <tr v-if="!hasLoaded">
-          <td colspan="7" class="px-4 py-8 text-center text-subtle">
+          <td colspan="7" class="py-8 text-center text-subtle">
             Pilih filter lalu klik Tampilkan untuk melihat data.
           </td>
         </tr>
         <tr v-else-if="rows.length === 0">
-          <td colspan="7" class="px-4 py-8 text-center text-subtle">
+          <td colspan="7" class="py-8 text-center text-subtle">
             Tidak ada realisasi dalam periode ini.
           </td>
         </tr>
         <tr
           v-for="row in rows"
           :key="row.realization_id"
-          class="border-b border-surface-200 last:border-0 hover:bg-surface-muted"
         >
-          <td class="px-4 py-2">{{ dmy(row.realization_date) }}</td>
-          <td class="px-4 py-2 max-w-[200px] truncate" :title="row.realization_description ?? ''">
+          <td>{{ dmy(row.realization_date) }}</td>
+          <td class="max-w-[200px] truncate" :title="row.realization_description ?? ''">
             {{ row.realization_description ?? '-' }}
           </td>
-          <td class="px-4 py-2 font-mono">{{ row.memo_number ?? '-' }}</td>
-          <td class="px-4 py-2 text-right font-mono">
+          <td class="font-mono">{{ row.memo_number ?? '-' }}</td>
+          <td class="text-right font-mono">
             {{ formatIdr(row.realization_amount ?? 0) }}
           </td>
-          <td class="px-4 py-2 text-center">
+          <td class="text-center">
             <span :class="['px-1.5 py-px rounded text-2xs font-semibold', getStatusBadgeClass(row.status_receivables)]">
               {{ getStatusBadgeText(row.status_receivables) }}
             </span>
           </td>
-          <td class="px-4 py-2 text-center">
+          <td class="text-center">
             <span :class="['px-1.5 py-px rounded text-2xs font-semibold', getLpjBadgeClass(row.status_reclpj)]">
               {{ getLpjBadgeText(row.status_reclpj) }}
             </span>
           </td>
-          <td class="px-4 py-2 text-center">
+          <td class="text-center">
             <div class="flex items-center justify-center gap-1">
               <button aria-label="Lihat"
                 class="rounded border border-border-strong p-1 hover:bg-surface-muted transition"

@@ -192,45 +192,45 @@ function onPageChange(event: { page: number; rows: number }) {
       <!-- Table -->
       <div class="rounded-xl border border-border bg-surface overflow-hidden">
         <div class="overflow-x-auto">
-          <table class="w-full text-sm">
-            <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border bg-muted/30">
+          <table class="data-table data-table-compact">
+            <thead>
               <tr>
-                <th class="px-4 py-2 text-left font-medium">No</th>
-                <th class="px-4 py-2 text-left font-medium">Jenis Program</th>
-                <th class="px-4 py-2 text-left font-medium">Nama Program</th>
-                <th class="px-4 py-2 text-left font-medium">Tgl Realisasi</th>
-                <th class="px-4 py-2 text-left font-medium">Nama Mustahiq</th>
-                <th class="px-4 py-2 text-left font-medium">Alamat</th>
-                <th class="px-4 py-2 text-right font-medium">Nominal</th>
-                <th class="px-4 py-2 text-left font-medium">Sumber Dana</th>
-                <th class="px-4 py-2 text-left font-medium">Keterangan</th>
-                <th class="px-4 py-2 text-left font-medium">No Proposal</th>
-                <th class="px-4 py-2 text-right font-medium">Nilai Proposal</th>
-                <th class="px-4 py-2 text-left font-medium">Kode Anggaran</th>
+                <th>No</th>
+                <th>Jenis Program</th>
+                <th>Nama Program</th>
+                <th>Tgl Realisasi</th>
+                <th>Nama Mustahiq</th>
+                <th>Alamat</th>
+                <th class="text-right">Nominal</th>
+                <th>Sumber Dana</th>
+                <th>Keterangan</th>
+                <th>No Proposal</th>
+                <th class="text-right">Nilai Proposal</th>
+                <th>Kode Anggaran</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-border">
+            <tbody>
               <tr v-if="loading">
-                <td colspan="12" class="px-4 py-8 text-center text-muted-foreground text-xs">Memuat...</td>
+                <td colspan="12" class="py-8 text-center text-muted-foreground">Memuat...</td>
               </tr>
               <tr v-else-if="!rows.length">
-                <td colspan="12" class="px-4 py-8 text-center text-muted-foreground text-xs italic">
+                <td colspan="12" class="py-8 text-center text-muted-foreground italic">
                   Tidak ada data yang ditemukan.
                 </td>
               </tr>
-              <tr v-for="(row, idx) in rows" :key="row.id" class="hover:bg-muted/30 transition-colors">
-                <td class="px-4 py-1 text-xs">{{ (page - 1) * pageSize + idx + 1 }}</td>
-                <td class="px-4 py-1 text-xs">{{ row.program_type }}</td>
-                <td class="px-4 py-1 text-xs">{{ row.program_name }}</td>
-                <td class="px-4 py-1 text-xs whitespace-nowrap">{{ dmy(row.realization_date) }}</td>
-                <td class="px-4 py-1 text-xs">{{ row.mustahiq_name }}</td>
-                <td class="px-4 py-1 text-xs">{{ row.address }}</td>
-                <td class="px-4 py-1 text-xs text-right tabular-nums whitespace-nowrap">{{ fmt(row.amount) }}</td>
-                <td class="px-4 py-1 text-xs">{{ row.fund_source }}</td>
-                <td class="px-4 py-1 text-xs">{{ row.description || '-' }}</td>
-                <td class="px-4 py-1 text-xs">{{ row.proposal_number || '-' }}</td>
-                <td class="px-4 py-1 text-xs text-right tabular-nums whitespace-nowrap">{{ fmt(row.proposal_amount) }}</td>
-                <td class="px-4 py-1 text-xs">{{ row.budget_code || '-' }}</td>
+              <tr v-for="(row, idx) in rows" :key="row.id">
+                <td>{{ (page - 1) * pageSize + idx + 1 }}</td>
+                <td>{{ row.program_type }}</td>
+                <td>{{ row.program_name }}</td>
+                <td class="whitespace-nowrap">{{ dmy(row.realization_date) }}</td>
+                <td>{{ row.mustahiq_name }}</td>
+                <td class="cell-text">{{ row.address }}</td>
+                <td class="text-right tabular-nums whitespace-nowrap">{{ fmt(row.amount) }}</td>
+                <td>{{ row.fund_source }}</td>
+                <td class="cell-text">{{ row.description || '-' }}</td>
+                <td>{{ row.proposal_number || '-' }}</td>
+                <td class="text-right tabular-nums whitespace-nowrap">{{ fmt(row.proposal_amount) }}</td>
+                <td>{{ row.budget_code || '-' }}</td>
               </tr>
             </tbody>
           </table>

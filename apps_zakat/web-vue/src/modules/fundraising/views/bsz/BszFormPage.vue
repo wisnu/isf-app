@@ -316,23 +316,23 @@ async function save() {
           </div>
 
           <div v-else class="overflow-x-auto">
-            <table class="w-full text-xs">
-              <thead class="bg-surface-muted text-muted uppercase tracking-wide font-semibold">
+            <table class="data-table">
+              <thead>
                 <tr>
-                  <th class="px-3 py-2 text-left">No. Transaksi</th>
-                  <th class="px-3 py-2 text-left">Tanggal</th>
-                  <th class="px-3 py-2 text-left">Rekening</th>
-                  <th class="px-3 py-2 text-right">Jumlah</th>
-                  <th class="px-3 py-2 text-left">Objek Zakat</th>
+                  <th>No. Transaksi</th>
+                  <th>Tanggal</th>
+                  <th>Rekening</th>
+                  <th class="text-right">Jumlah</th>
+                  <th>Objek Zakat</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-border">
-                <tr v-for="t in transactions" :key="t.transaction_item_id" class="hover:bg-surface-muted">
-                  <td class="px-3 py-2 font-mono text-indigo-700 dark:text-indigo-300">{{ t.transaction_no }}</td>
-                  <td class="px-3 py-2">{{ dmy(t.transaction_date) }}</td>
-                  <td class="px-3 py-2 text-secondary truncate max-w-[140px]" :title="t.account_name">{{ t.account_name }}</td>
-                  <td class="px-3 py-2 text-right tabular-nums font-semibold">{{ fmtRp(t.amount) }}</td>
-                  <td class="px-3 py-2">
+              <tbody>
+                <tr v-for="t in transactions" :key="t.transaction_item_id">
+                  <td class="font-mono text-indigo-700 dark:text-indigo-300">{{ t.transaction_no }}</td>
+                  <td>{{ dmy(t.transaction_date) }}</td>
+                  <td class="text-secondary truncate max-w-[140px]" :title="t.account_name">{{ t.account_name }}</td>
+                  <td class="text-right tabular-nums font-semibold">{{ fmtRp(t.amount) }}</td>
+                  <td>
                     <Select
                       size="sm"
                       aria-label="Objek zakat"
@@ -348,8 +348,8 @@ async function save() {
               </tbody>
               <tfoot class="bg-surface-muted font-semibold text-xs">
                 <tr>
-                  <td colspan="3" class="px-3 py-2 text-right text-muted">Total Transaksi</td>
-                  <td class="px-3 py-2 text-right tabular-nums">{{ fmtRp(totalTransactions) }}</td>
+                  <td colspan="3" class="text-right text-muted">Total Transaksi</td>
+                  <td class="text-right tabular-nums">{{ fmtRp(totalTransactions) }}</td>
                   <td></td>
                 </tr>
               </tfoot>
@@ -363,33 +363,32 @@ async function save() {
             <h3 class="text-sm font-semibold text-foreground">Rincian Objek Zakat</h3>
           </div>
           <div class="overflow-x-auto">
-            <table class="w-full text-xs">
-              <thead class="bg-surface-muted text-muted uppercase tracking-wide font-semibold">
+            <table class="data-table">
+              <thead>
                 <tr>
-                  <th class="px-3 py-2 text-left">No.</th>
-                  <th class="px-3 py-2 text-left">Objek Zakat</th>
-                  <th class="px-3 py-2 text-center">Tahun</th>
-                  <th class="px-3 py-2 text-center">Kadar (%)</th>
-                  <th class="px-3 py-2 text-right">Dasar Pengenaan</th>
-                  <th class="px-3 py-2 text-right">Jumlah Zakat</th>
+                  <th>No.</th>
+                  <th>Objek Zakat</th>
+                  <th class="text-center">Tahun</th>
+                  <th class="text-center">Kadar (%)</th>
+                  <th class="text-right">Dasar Pengenaan</th>
+                  <th class="text-right">Jumlah Zakat</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-border">
-                <tr v-for="d in detailItems" :key="d.item" class="hover:bg-surface-muted">
-                  <td class="px-3 py-2 text-muted">{{ d.item }}</td>
-                  <td class="px-3 py-2">{{ d.zakat_object }}</td>
-                  <td class="px-3 py-2 text-center">
+              <tbody>
+                <tr v-for="d in detailItems" :key="d.item">
+                  <td class="text-muted">{{ d.item }}</td>
+                  <td>{{ d.zakat_object }}</td>
+                  <td class="text-center">
                     <Input class="w-16 text-center"
                       v-model.number="d.year"
                       type="number"
                       min="2000"
                       max="2099"
-                     
                     />
                   </td>
-                  <td class="px-3 py-2 text-center">{{ d.percentage }}</td>
-                  <td class="px-3 py-2 text-right tabular-nums">{{ fmtRp(d.basic_value) }}</td>
-                  <td class="px-3 py-2 text-right tabular-nums font-semibold"
+                  <td class="text-center">{{ d.percentage }}</td>
+                  <td class="text-right tabular-nums">{{ fmtRp(d.basic_value) }}</td>
+                  <td class="text-right tabular-nums font-semibold"
                     :class="d.zakah_value > 0 ? 'text-emerald-700 dark:text-emerald-300' : 'text-subtle'">
                     {{ fmtRp(d.zakah_value) }}
                   </td>
@@ -397,8 +396,8 @@ async function save() {
               </tbody>
               <tfoot class="bg-surface-muted font-semibold text-xs">
                 <tr>
-                  <td colspan="5" class="px-3 py-2 text-right text-muted">Total</td>
-                  <td class="px-3 py-2 text-right tabular-nums" :class="totalMatch ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-600 dark:text-red-400'">
+                  <td colspan="5" class="text-right text-muted">Total</td>
+                  <td class="text-right tabular-nums" :class="totalMatch ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-600 dark:text-red-400'">
                     {{ fmtRp(totalDetail) }}
                   </td>
                 </tr>

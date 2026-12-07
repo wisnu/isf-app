@@ -133,29 +133,29 @@ const rangeLabel = computed(() => {
         <p class="text-sm">Tidak ada data pada rentang tanggal ini</p>
       </div>
       <div v-else class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead class="bg-surface-muted text-xs font-semibold text-muted uppercase tracking-wide">
+        <table class="data-table">
+          <thead>
             <tr>
-              <th class="px-4 py-3 text-left">Tanggal</th>
-              <th class="px-4 py-3 text-left">Donatur</th>
-              <th class="px-4 py-3 text-left">Telepon</th>
-              <th class="px-4 py-3 text-left">Jenis</th>
-              <th class="px-4 py-3 text-left">Pesan</th>
-              <th v-if="!deleted" class="px-4 py-3 text-left">Status</th>
-              <th v-if="!deleted" class="px-4 py-3 text-left">ID Pesan</th>
-              <th v-if="deleted" class="px-4 py-3 text-left">Dihapus</th>
+              <th>Tanggal</th>
+              <th>Donatur</th>
+              <th>Telepon</th>
+              <th>Jenis</th>
+              <th>Pesan</th>
+              <th v-if="!deleted">Status</th>
+              <th v-if="!deleted">ID Pesan</th>
+              <th v-if="deleted">Dihapus</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-border">
-            <tr v-for="r in rows" :key="r.log_id" class="hover:bg-surface-muted align-top">
-              <td class="px-4 py-3 whitespace-nowrap">{{ dmy(r.log_date) }} <span class="text-xs text-muted">{{ r.log_time }}</span></td>
-              <td class="px-4 py-3">{{ r.donor_name ?? '—' }}</td>
-              <td class="px-4 py-3 font-mono text-xs">{{ r.phone_number }}</td>
-              <td class="px-4 py-3 text-xs">{{ r.message_type_label ?? r.message_type }}</td>
-              <td class="px-4 py-3 max-w-md whitespace-pre-wrap break-words">{{ r.message }}</td>
-              <td v-if="!deleted" class="px-4 py-3 text-xs">{{ r.status ?? '—' }}</td>
-              <td v-if="!deleted" class="px-4 py-3 font-mono text-xs">{{ r.message_id ?? '—' }}</td>
-              <td v-if="deleted" class="px-4 py-3 text-xs whitespace-nowrap">
+          <tbody>
+            <tr v-for="r in rows" :key="r.log_id" class="align-top">
+              <td class="whitespace-nowrap">{{ dmy(r.log_date) }} <span class="text-xs text-muted">{{ r.log_time }}</span></td>
+              <td>{{ r.donor_name ?? '—' }}</td>
+              <td class="font-mono">{{ r.phone_number }}</td>
+              <td>{{ r.message_type_label ?? r.message_type }}</td>
+              <td class="max-w-md whitespace-pre-wrap break-words">{{ r.message }}</td>
+              <td v-if="!deleted">{{ r.status ?? '—' }}</td>
+              <td v-if="!deleted" class="font-mono">{{ r.message_id ?? '—' }}</td>
+              <td v-if="deleted" class="whitespace-nowrap">
                 {{ r.deleted_at ? `${dmy(r.deleted_at)} ${r.deleted_at.slice(11, 16)}` : '—' }}
                 <span v-if="r.deleted_by" class="text-muted"> oleh {{ r.deleted_by }}</span>
               </td>

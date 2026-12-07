@@ -120,32 +120,32 @@ async function load() {
     <Alert v-if="errorMsg" variant="destructive" :message="errorMsg" class="mb-3" />
 
     <div v-if="hasLoaded" class="overflow-hidden rounded-lg border border-border">
-      <table v-if="batches.length" class="w-full text-sm">
-        <thead class="text-xs font-semibold text-secondary dark:text-muted bg-surface-muted dark:bg-surface-muted/50 border-b border-border">
+      <table v-if="batches.length" class="data-table">
+        <thead>
           <tr>
-            <th class="px-3 py-1.5 text-left font-semibold">Batch</th>
-            <th class="px-3 py-1.5 text-left font-semibold">Filename</th>
-            <th class="px-3 py-1.5 text-left font-semibold">Tgl Upload</th>
-            <th class="px-3 py-1.5 text-left font-semibold">Uploader</th>
-            <th class="px-3 py-1.5 text-right font-semibold">Record</th>
-            <th class="px-3 py-1.5 text-right font-semibold">Total (Rp)</th>
-            <th class="px-3 py-1.5 text-left font-semibold">Status</th>
+            <th>Batch</th>
+            <th>Filename</th>
+            <th>Tgl Upload</th>
+            <th>Uploader</th>
+            <th class="text-right">Record</th>
+            <th class="text-right">Total (Rp)</th>
+            <th>Status</th>
           </tr>
         </thead>
         <tbody>
           <tr
             v-for="b in batches"
             :key="b.batch_id"
-            class="focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary cursor-pointer border-t border-border hover:bg-background"
+            class="focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary cursor-pointer"
             tabindex="0" @keydown.enter.self="router.push({ name: 'finance-upload-collection-detail', params: { id: b.batch_id } })" @click="router.push({ name: 'finance-upload-collection-detail', params: { id: b.batch_id } })"
           >
-            <td class="px-3 py-1 font-mono text-xs">#{{ b.batch_id }}</td>
-            <td class="px-3 py-1 text-xs">{{ b.filename }}</td>
-            <td class="whitespace-nowrap px-3 py-1">{{ dmy(b.upload_date) }}</td>
-            <td class="px-3 py-1">{{ b.upload_user }}</td>
-            <td class="px-3 py-1.5 text-right font-semibold">{{ b.total_record }}</td>
-            <td class="px-3 py-1.5 text-right font-semibold">{{ fmt(b.total_amount) }}</td>
-            <td class="px-3 py-1">
+            <td class="font-mono">#{{ b.batch_id }}</td>
+            <td>{{ b.filename }}</td>
+            <td class="whitespace-nowrap">{{ dmy(b.upload_date) }}</td>
+            <td>{{ b.upload_user }}</td>
+            <td class="text-right font-semibold">{{ b.total_record }}</td>
+            <td class="text-right font-semibold">{{ fmt(b.total_amount) }}</td>
+            <td>
               <span
                 :class="[
                   'inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-2xs font-medium uppercase',

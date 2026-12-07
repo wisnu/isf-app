@@ -215,52 +215,51 @@ async function confirmDelete() {
         </div>
 
         <div class="overflow-x-auto">
-          <table class="w-full text-sm whitespace-nowrap">
-            <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border">
+          <table class="data-table whitespace-nowrap">
+            <thead>
               <tr>
-                <th class="px-3 py-2 text-left font-medium">No</th>
-                <th class="px-3 py-2 text-left font-medium">No. Transaksi</th>
-                <th class="px-3 py-2 text-left font-medium">No. Rekening</th>
-                <th class="px-3 py-2 text-left font-medium">Tgl Transaksi</th>
-                <th class="px-3 py-2 text-left font-medium">Keterangan</th>
-                <th class="px-3 py-2 text-right font-medium">Nominal</th>
-                <th class="px-3 py-2 text-left font-medium">Nama Donatur</th>
-                <th class="px-3 py-2 text-left font-medium">Status Donatur</th>
-                <th class="px-3 py-2 text-right font-medium">Z. Profesi</th>
-                <th class="px-3 py-2 text-right font-medium">Z. Maal</th>
-                <th class="px-3 py-2 text-right font-medium">Z. Fitrah</th>
-                <th class="px-3 py-2 text-right font-medium">Z. Perusahaan</th>
-                <th class="px-3 py-2 text-right font-medium">Infaq</th>
-                <th class="px-3 py-2 text-right font-medium">Infaq Terikat</th>
-                <th class="px-3 py-2 text-right font-medium">DPU</th>
-                <th class="px-3 py-2 text-right font-medium">Anak Yatim</th>
-                <th class="px-3 py-2 text-right font-medium">Anak Asuh</th>
-                <th class="px-3 py-2 text-right font-medium">T. Wakaf</th>
-                <th class="px-3 py-2 text-right font-medium">T. Qurban</th>
-                <th class="px-3 py-2 text-right font-medium">Qurban</th>
-                <th class="px-3 py-2 text-right font-medium">Non Halal</th>
-                <th class="px-3 py-2 text-right font-medium">Fidyah</th>
+                <th>No</th>
+                <th>No. Transaksi</th>
+                <th>No. Rekening</th>
+                <th>Tgl Transaksi</th>
+                <th>Keterangan</th>
+                <th class="text-right">Nominal</th>
+                <th>Nama Donatur</th>
+                <th>Status Donatur</th>
+                <th class="text-right">Z. Profesi</th>
+                <th class="text-right">Z. Maal</th>
+                <th class="text-right">Z. Fitrah</th>
+                <th class="text-right">Z. Perusahaan</th>
+                <th class="text-right">Infaq</th>
+                <th class="text-right">Infaq Terikat</th>
+                <th class="text-right">DPU</th>
+                <th class="text-right">Anak Yatim</th>
+                <th class="text-right">Anak Asuh</th>
+                <th class="text-right">T. Wakaf</th>
+                <th class="text-right">T. Qurban</th>
+                <th class="text-right">Qurban</th>
+                <th class="text-right">Non Halal</th>
+                <th class="text-right">Fidyah</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-border">
+            <tbody>
               <tr v-if="!pagedItems.length">
-                <td colspan="22" class="px-4 py-8 text-center text-muted-foreground text-xs italic">
+                <td colspan="22" class="py-8 text-center text-muted-foreground italic">
                   Tidak ada item pada batch ini.
                 </td>
               </tr>
               <tr
                 v-for="it in pagedItems"
                 :key="it.batch_item_id"
-                class="hover:bg-muted/30 transition-colors"
               >
-                <td class="px-3 py-1 text-xs tabular-nums">{{ it.row_no }}</td>
-                <td class="px-3 py-1 text-xs font-mono">{{ it.transaction_no || '—' }}</td>
-                <td class="px-3 py-1 text-xs font-mono">{{ it.bank_account_no || '—' }}</td>
-                <td class="px-3 py-1 text-xs tabular-nums">{{ it.transaction_date ? dmy(it.transaction_date) : '—' }}</td>
-                <td class="px-3 py-1 text-xs max-w-[220px] truncate" :title="it.description">{{ it.description }}</td>
-                <td class="px-3 py-1 text-xs text-right tabular-nums font-medium">{{ fmt(it.amount) }}</td>
-                <td class="px-3 py-1 text-xs">{{ it.donor_name_from_desc || '—' }}</td>
-                <td class="px-3 py-1 text-xs">
+                <td class="tabular-nums">{{ it.row_no }}</td>
+                <td class="font-mono">{{ it.transaction_no || '—' }}</td>
+                <td class="font-mono">{{ it.bank_account_no || '—' }}</td>
+                <td class="tabular-nums">{{ it.transaction_date ? dmy(it.transaction_date) : '—' }}</td>
+                <td class="max-w-[220px] truncate" :title="it.description">{{ it.description }}</td>
+                <td class="text-right tabular-nums font-medium">{{ fmt(it.amount) }}</td>
+                <td>{{ it.donor_name_from_desc || '—' }}</td>
+                <td>
                   <span
                     class="inline-flex items-center px-1.5 py-px rounded text-2xs font-semibold"
                     :class="donorStatusClass(it.donor_status)"
@@ -268,20 +267,20 @@ async function confirmDelete() {
                     {{ donorStatusLabel(it.donor_status) }}
                   </span>
                 </td>
-                <td class="px-3 py-1 text-xs text-right tabular-nums">{{ fmt(it.zakat_profesi) }}</td>
-                <td class="px-3 py-1 text-xs text-right tabular-nums">{{ fmt(it.zakat_maal) }}</td>
-                <td class="px-3 py-1 text-xs text-right tabular-nums">{{ fmt(it.zakat_fitrah) }}</td>
-                <td class="px-3 py-1 text-xs text-right tabular-nums">{{ fmt(it.zakat_perusahaan) }}</td>
-                <td class="px-3 py-1 text-xs text-right tabular-nums">{{ fmt(it.infaq) }}</td>
-                <td class="px-3 py-1 text-xs text-right tabular-nums">{{ fmt(it.infaq_terikat) }}</td>
-                <td class="px-3 py-1 text-xs text-right tabular-nums">{{ fmt(it.dpu) }}</td>
-                <td class="px-3 py-1 text-xs text-right tabular-nums">{{ fmt(it.anak_yatim) }}</td>
-                <td class="px-3 py-1 text-xs text-right tabular-nums">{{ fmt(it.anak_asuh) }}</td>
-                <td class="px-3 py-1 text-xs text-right tabular-nums">{{ fmt(it.titipan_wakaf) }}</td>
-                <td class="px-3 py-1 text-xs text-right tabular-nums">{{ fmt(it.titipan_qurban) }}</td>
-                <td class="px-3 py-1 text-xs text-right tabular-nums">{{ fmt(it.qurban) }}</td>
-                <td class="px-3 py-1 text-xs text-right tabular-nums">{{ fmt(it.non_halal) }}</td>
-                <td class="px-3 py-1 text-xs text-right tabular-nums">{{ fmt(it.fidyah) }}</td>
+                <td class="text-right tabular-nums">{{ fmt(it.zakat_profesi) }}</td>
+                <td class="text-right tabular-nums">{{ fmt(it.zakat_maal) }}</td>
+                <td class="text-right tabular-nums">{{ fmt(it.zakat_fitrah) }}</td>
+                <td class="text-right tabular-nums">{{ fmt(it.zakat_perusahaan) }}</td>
+                <td class="text-right tabular-nums">{{ fmt(it.infaq) }}</td>
+                <td class="text-right tabular-nums">{{ fmt(it.infaq_terikat) }}</td>
+                <td class="text-right tabular-nums">{{ fmt(it.dpu) }}</td>
+                <td class="text-right tabular-nums">{{ fmt(it.anak_yatim) }}</td>
+                <td class="text-right tabular-nums">{{ fmt(it.anak_asuh) }}</td>
+                <td class="text-right tabular-nums">{{ fmt(it.titipan_wakaf) }}</td>
+                <td class="text-right tabular-nums">{{ fmt(it.titipan_qurban) }}</td>
+                <td class="text-right tabular-nums">{{ fmt(it.qurban) }}</td>
+                <td class="text-right tabular-nums">{{ fmt(it.non_halal) }}</td>
+                <td class="text-right tabular-nums">{{ fmt(it.fidyah) }}</td>
               </tr>
             </tbody>
           </table>

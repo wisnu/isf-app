@@ -234,21 +234,21 @@ onMounted(load)
             Tidak ada rekening bank.
           </div>
           <div v-else class="overflow-x-auto">
-            <table class="w-full text-sm">
-              <thead class="text-xs font-semibold text-secondary dark:text-muted bg-surface-muted dark:bg-surface-muted/50 border-b border-border">
+            <table class="data-table">
+              <thead>
                 <tr>
-                  <th class="px-5 py-2 text-left font-medium">No. Rekening</th>
-                  <th class="px-5 py-2 text-left font-medium">Nama Rekening</th>
-                  <th class="px-5 py-2 text-left font-medium">Bank</th>
-                  <th class="px-5 py-2 text-center font-medium w-20">Default</th>
+                  <th>No. Rekening</th>
+                  <th>Nama Rekening</th>
+                  <th>Bank</th>
+                  <th class="text-center w-20">Default</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-border">
+              <tbody>
                 <tr v-for="ba in detail.bank_accounts" :key="ba.bank_account_id">
-                  <td class="px-5 py-2">{{ ba.account_no || '—' }}</td>
-                  <td class="px-5 py-2">{{ ba.account_name || '—' }}</td>
-                  <td class="px-5 py-2">{{ ba.bank_code || '—' }}</td>
-                  <td class="px-5 py-2 text-center text-emerald-600 dark:text-emerald-400">{{ ba.is_default === 'T' ? '✓' : '' }}</td>
+                  <td>{{ ba.account_no || '—' }}</td>
+                  <td>{{ ba.account_name || '—' }}</td>
+                  <td>{{ ba.bank_code || '—' }}</td>
+                  <td class="text-center text-emerald-600 dark:text-emerald-400">{{ ba.is_default === 'T' ? '✓' : '' }}</td>
                 </tr>
               </tbody>
             </table>

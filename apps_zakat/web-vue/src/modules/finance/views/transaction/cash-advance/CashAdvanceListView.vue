@@ -185,40 +185,39 @@ onMounted(load)
     <AppTable class="rounded-b border">
       <template #head>
         <tr>
-          <th class="px-4 py-3 text-left">No. Transaksi</th>
-          <th class="px-4 py-3 text-left">Tanggal</th>
-          <th class="px-4 py-3 text-left">Karyawan</th>
-          <th class="px-4 py-3 text-right">Nominal</th>
-          <th class="px-4 py-3 text-center">Status</th>
-          <th class="px-4 py-3 text-left">Input Oleh</th>
+          <th>No. Transaksi</th>
+          <th>Tanggal</th>
+          <th>Karyawan</th>
+          <th class="text-right">Nominal</th>
+          <th class="text-center">Status</th>
+          <th>Input Oleh</th>
         </tr>
       </template>
       <tr v-if="!hasLoaded">
-        <td colspan="6" class="px-4 py-8 text-center text-subtle">
+        <td colspan="6" class="py-8 text-center text-subtle">
           Pilih tanggal dan klik Tampilkan untuk melihat data.
         </td>
       </tr>
       <tr v-else-if="loading">
-        <td colspan="6" class="px-4 py-8 text-center text-subtle">Memuat...</td>
+        <td colspan="6" class="py-8 text-center text-subtle">Memuat...</td>
       </tr>
       <tr v-else-if="!rows.length">
-        <td colspan="6" class="px-4 py-8 text-center text-subtle">
+        <td colspan="6" class="py-8 text-center text-subtle">
           Tidak ada transaksi dalam periode ini.
         </td>
       </tr>
       <tr
         v-for="row in rows"
         :key="row.transaction_id"
-        class="border-b border-border hover:bg-surface-muted dark:hover:bg-surface-muted/50 transition-colors"
       >
-        <td class="px-4 py-3 font-mono">{{ row.transaction_no ?? '-' }}</td>
-        <td class="px-4 py-3">{{ dmy(row.actual_date) }}</td>
-        <td class="px-4 py-3">{{ row.employee_name }}</td>
-        <td class="px-4 py-3 text-right">{{ fmt(row.amount) }}</td>
-        <td class="px-4 py-3 text-center">
+        <td class="font-mono">{{ row.transaction_no ?? '-' }}</td>
+        <td>{{ dmy(row.actual_date) }}</td>
+        <td>{{ row.employee_name }}</td>
+        <td class="text-right">{{ fmt(row.amount) }}</td>
+        <td class="text-center">
           <StatusBadge :status="row.auth_status === 'T' ? 'AUTHORIZED' : 'PENDING'" />
         </td>
-        <td class="px-4 py-3">{{ row.inputer }}</td>
+        <td>{{ row.inputer }}</td>
       </tr>
     </AppTable>
 

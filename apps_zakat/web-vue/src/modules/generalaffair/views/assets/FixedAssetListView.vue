@@ -198,32 +198,32 @@ onMounted(async () => {
 
       <!-- Table -->
       <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border bg-surface-muted">
+        <table class="data-table">
+          <thead>
             <tr>
-              <th class="px-4 py-2 text-left font-medium">No. Register</th>
-              <th class="px-4 py-2 text-left font-medium">Nama Asset</th>
-              <th class="px-4 py-2 text-left font-medium">Jenis Asset</th>
-              <th class="px-4 py-2 text-left font-medium">Kategori</th>
-              <th class="px-4 py-2 text-left font-medium">Tgl Perolehan</th>
-              <th class="px-4 py-2 text-right font-medium">Nilai Perolehan</th>
-              <th class="px-4 py-2 text-right font-medium">Nilai Buku</th>
-              <th class="px-4 py-2 text-center font-medium">Status</th>
-              <th class="px-4 py-2 text-right font-medium w-24">Aksi</th>
+              <th>No. Register</th>
+              <th>Nama Asset</th>
+              <th>Jenis Asset</th>
+              <th>Kategori</th>
+              <th>Tgl Perolehan</th>
+              <th class="text-right">Nilai Perolehan</th>
+              <th class="text-right">Nilai Buku</th>
+              <th class="text-center">Status</th>
+              <th class="text-right w-24 col-actions">Aksi</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-border">
+          <tbody>
             <tr v-if="loading">
-              <td colspan="9" class="px-4 py-8 text-center text-muted text-xs">Memuat...</td>
+              <td colspan="9" class="py-8 text-center text-muted">Memuat...</td>
             </tr>
             <tr v-else-if="!rows.length">
-              <td colspan="9" class="px-4 py-8 text-center text-muted text-xs italic">
+              <td colspan="9" class="py-8 text-center text-muted italic">
                 Tidak ada data aset tetap yang ditemukan.
               </td>
             </tr>
-            <tr v-for="row in rows" :key="row.asset_id" class="hover:bg-surface-muted/60 transition-colors">
-              <td class="px-4 py-1 text-xs font-mono text-secondary">{{ row.register_number }}</td>
-              <td class="px-4 py-1 text-xs font-medium text-foreground">
+            <tr v-for="row in rows" :key="row.asset_id">
+              <td class="font-mono text-secondary">{{ row.register_number }}</td>
+              <td class="font-medium text-foreground">
                 {{ row.name }}
                 <span
                   v-if="pendingMap[row.asset_id]"
@@ -232,14 +232,14 @@ onMounted(async () => {
                   Menunggu Otorisasi
                 </span>
               </td>
-              <td class="px-4 py-1 text-xs text-secondary">{{ row.asset_type_name || '—' }}</td>
-              <td class="px-4 py-1 text-xs text-secondary">
+              <td class="text-secondary">{{ row.asset_type_name || '—' }}</td>
+              <td class="text-secondary">
                 {{ row.category === 'K' ? 'Aset Kelolaan' : 'Aset Tetap' }}
               </td>
-              <td class="px-4 py-1 text-xs text-secondary whitespace-nowrap">{{ dmy(row.register_date) }}</td>
-              <td class="px-4 py-1 text-xs text-right tabular-nums whitespace-nowrap">{{ rp(row.init_value) }}</td>
-              <td class="px-4 py-1 text-xs text-right tabular-nums whitespace-nowrap font-medium">{{ rp(row.book_value) }}</td>
-              <td class="px-4 py-1 text-xs text-center">
+              <td class="text-secondary whitespace-nowrap">{{ dmy(row.register_date) }}</td>
+              <td class="text-right tabular-nums whitespace-nowrap">{{ rp(row.init_value) }}</td>
+              <td class="text-right tabular-nums whitespace-nowrap font-medium">{{ rp(row.book_value) }}</td>
+              <td class="text-center">
                 <span
                   class="inline-flex items-center px-1.5 py-px rounded text-2xs font-semibold"
                   :class="row.status === '1'
@@ -249,7 +249,7 @@ onMounted(async () => {
                   {{ row.status === '1' ? 'Tersedia' : 'Dihapuskan' }}
                 </span>
               </td>
-              <td class="px-4 py-1 text-right">
+              <td class="text-right">
                 <div class="inline-flex items-center justify-end gap-1">
                   <button
                     v-if="canDetail"
