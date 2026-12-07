@@ -4,6 +4,7 @@ import { computed, onMounted, ref, shallowRef } from 'vue'
 import { useRouter } from 'vue-router'
 
 import Button from '@/shared/components/Button.vue'
+import BudgetSummaryCards from '@/modules/finance/components/budget/BudgetSummaryCards.vue'
 import Card from '@/shared/components/Card.vue'
 import CardContent from '@/shared/components/CardContent.vue'
 import Input from '@/shared/components/Input.vue'
@@ -11,7 +12,6 @@ import PageHeader from '@/shared/components/PageHeader.vue'
 import Select from '@/shared/components/Select.vue'
 import { api, ApiError } from '@/shared/api/client'
 import { useToast } from '@/shared/composables/useToast'
-import { downloadBlob } from '@/shared/utils/download'
 import { formatIdr } from '@/shared/utils/format'
 
 const CACHE_KEY = 'budget-inquiry-state'
@@ -164,23 +164,22 @@ function goToDetail(row: OwnerSummaryRow) {
   })
 }
 
-function exportCsv() {
-  const esc = (v: string | number) => {
-    const s = String(v)
-    return /[";\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
+const exporting = shallowRef(false)
+
+async function exportXlsx() {
+  if (!selectedPeriodId.value) return
+  exporting.value = true
+  try {
+    await api.downloadBlob(
+      `/api/finance/budget/summary/export.xlsx?period_id=${selectedPeriodId.value}`,
+      `inquiry-anggaran-${loadedPeriodValue.value}.xlsx`,
+    )
+    toast.success('File Excel diunduh')
+  } catch (e) {
+    toast.error(e instanceof ApiError ? `Export gagal: ${e.message}` : 'Export gagal')
+  } finally {
+    exporting.value = false
   }
-  const num = (n: number) => (Math.round(n * 100) / 100).toFixed(2).replace('.', ',')
-  const lines = [
-    ['No', 'Pemilik Anggaran', 'Anggaran', 'Realisasi', 'Sisa', '% Realisasi'].join(';'),
-    ...visibleRows.value.map((r, i) => {
-      const pct = pctOf(r.total_realization, r.total_budget)
-      return [i + 1, esc(r.owner_name), num(r.total_budget), num(r.total_realization), num(r.remaining), pct === null ? '' : num(pct)].join(';')
-    }),
-    ['', 'Total', num(summary.value.total_budget), num(summary.value.total_realization), num(summary.value.total_remaining), summary.value.pct === null ? '' : num(summary.value.pct)].join(';'),
-  ]
-  // BOM agar Excel membaca UTF-8; pemisah ';' sesuai locale Indonesia.
-  downloadBlob(new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' }), `inquiry-anggaran-${loadedPeriodValue.value}.csv`)
-  toast.success('File CSV diunduh')
 }
 
 onMounted(async () => {
@@ -209,70 +208,40 @@ const columns: { key: SortKey; label: string; align: 'left' | 'right' }[] = [
   <div class="space-y-4">
     <PageHeader title="Inquiry Anggaran" subtitle="Penyerapan anggaran per pemilik anggaran dalam satu tahun">
       <template #actions>
-        <Button size="sm" variant="outline" :disabled="!hasData || rows.length === 0 || loading" @click="exportCsv">
-          <Download aria-hidden="true" class="w-3.5 h-3.5" /> Export CSV
+        <div class="flex items-center gap-2">
+          <label for="budget-year" class="text-xs font-medium text-muted">Tahun</label>
+          <Select
+            id="budget-year"
+            v-model="selectedPeriodId"
+            size="sm"
+            class="w-28"
+            :disabled="periodsLoading || loading"
+            @change="onPeriodChange"
+          >
+            <option v-if="periodsLoading" value="">Memuat…</option>
+            <option v-for="p in periods" :key="p.period_id" :value="p.period_id">{{ p.period_value }}</option>
+          </Select>
+        </div>
+        <Button size="sm" variant="outline" :disabled="exporting || !hasData || rows.length === 0 || loading" @click="exportXlsx">
+          <Loader2 v-if="exporting" aria-hidden="true" class="w-3.5 h-3.5 animate-spin" />
+          <Download v-else aria-hidden="true" class="w-3.5 h-3.5" />
+          Export Excel
         </Button>
       </template>
     </PageHeader>
 
-    <!-- Ringkasan + pemilih tahun -->
-    <Card>
-      <CardContent class="p-0">
-        <div class="flex flex-wrap items-center gap-x-6 gap-y-4 px-5 py-4">
-          <div class="w-36">
-            <label for="budget-year" class="mb-1 block text-xs font-medium text-muted">Tahun anggaran</label>
-            <Select
-              id="budget-year"
-              v-model="selectedPeriodId"
-              size="sm"
-              :disabled="periodsLoading || loading"
-              @change="onPeriodChange"
-            >
-              <option v-if="periodsLoading" value="">Memuat…</option>
-              <option v-for="p in periods" :key="p.period_id" :value="p.period_id">{{ p.period_value }}</option>
-            </Select>
-          </div>
-
-          <template v-if="hasData && rows.length">
-            <div class="h-10 w-px bg-border max-sm:hidden" />
-            <div>
-              <p class="text-xs text-muted">Total anggaran</p>
-              <p class="text-lg font-semibold tabular-nums">{{ formatIdr(summary.total_budget) }}</p>
-            </div>
-            <div>
-              <p class="text-xs text-muted">Realisasi</p>
-              <p class="text-lg font-semibold tabular-nums">{{ formatIdr(summary.total_realization) }}</p>
-            </div>
-            <div>
-              <p class="text-xs text-muted">Sisa anggaran</p>
-              <p class="text-lg font-semibold tabular-nums" :class="summary.total_remaining < 0 ? 'text-destructive' : 'text-positive'">
-                {{ formatIdr(summary.total_remaining) }}
-              </p>
-            </div>
-            <div class="min-w-[12rem] flex-1">
-              <div class="flex items-baseline justify-between">
-                <p class="text-xs text-muted">Penyerapan</p>
-                <p class="text-sm font-semibold tabular-nums">{{ pctLabel(summary.pct) }}</p>
-              </div>
-              <div class="mt-1.5 h-2 rounded-full bg-surface-muted overflow-hidden">
-                <div class="h-full rounded-full" :class="pctTone(summary.pct)" :style="{ width: `${Math.min(summary.pct ?? 0, 100)}%` }" />
-              </div>
-              <p v-if="summary.over_count" class="mt-1 text-2xs text-destructive">
-                {{ summary.over_count }} pemilik anggaran melebihi anggaran
-              </p>
-            </div>
-          </template>
-        </div>
-      </CardContent>
-    </Card>
-
-    <!-- Memuat (pertama kali) -->
-    <div v-if="loading && !hasData" class="flex items-center justify-center gap-2 py-16 text-sm text-muted">
-      <Loader2 aria-hidden="true" class="w-4 h-4 animate-spin" /> Memuat anggaran…
-    </div>
+    <!-- Kartu ringkasan -->
+    <BudgetSummaryCards
+      v-if="loading && !hasData || hasData && rows.length"
+      :budget="summary.total_budget"
+      :realization="summary.total_realization"
+      :over-count="summary.over_count"
+      :budget-label="`Total Anggaran ${loadedPeriodValue || ''}`"
+      :loading="loading && !hasData"
+    />
 
     <!-- Tahun tanpa anggaran -->
-    <Card v-else-if="hasData && rows.length === 0">
+    <Card v-if="hasData && rows.length === 0">
       <CardContent class="flex flex-col items-center gap-2 py-14 text-center">
         <WalletCards aria-hidden="true" class="w-8 h-8 text-subtle" />
         <p class="text-sm font-medium">Belum ada anggaran untuk tahun {{ loadedPeriodValue }}</p>

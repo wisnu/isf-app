@@ -200,6 +200,34 @@ async def get_budget_summary(
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
+@router.get("/summary/export.xlsx")
+async def export_budget_summary(
+    request: Request,
+    period_id: int = Query(...),
+    _: str = Depends(require_menu(_MENU_INQUIRY)),
+):
+    """Export xlsx Inquiry Anggaran — cabang dikunci sama seperti /summary."""
+    s = _session(request)
+    params: dict = {"period_id": period_id}
+    if s["branch"]:
+        params["branch_code"] = s["branch"]
+    downstream = await get_api_python("/api/finance/budget/summary/export.xlsx", params=params)
+    if downstream.status_code != 200:
+        try:
+            return JSONResponse(status_code=downstream.status_code, content=downstream.json())
+        except ValueError:
+            return Response(content=downstream.content, status_code=downstream.status_code)
+    return Response(
+        content=downstream.content,
+        media_type=downstream.headers.get("content-type", "application/octet-stream"),
+        headers={
+            "Content-Disposition": downstream.headers.get(
+                "Content-Disposition", 'attachment; filename="inquiry-anggaran.xlsx"'
+            ),
+        },
+    )
+
+
 # ---------------------------------------------------------------------------
 # List & Detail endpoints (inquiry + revisi)
 # ---------------------------------------------------------------------------

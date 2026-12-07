@@ -6,6 +6,7 @@ from fastapi import APIRouter, File, HTTPException, Query, UploadFile
 from fastapi.responses import JSONResponse, Response
 
 from app.modules.finance.budget import service
+from app.modules.finance.budget.export import build_summary_xlsx
 from app.modules.finance.budget.template import build_template
 from app.modules.finance.budget.schema import (
     BudgetEditRequest,
@@ -80,6 +81,30 @@ async def get_budget_summary(
         return JSONResponse(status_code=503, content=err("DB_UNAVAILABLE", "Database not ready"))
     data = await service.get_budget_owner_summary(period_id, branch_code or "")
     return ok(data.model_dump())
+
+
+@router.get("/summary/export.xlsx")
+async def export_budget_summary(
+    period_id: int = Query(...),
+    branch_code: str | None = Query(default=None),
+):
+    """Export Inquiry Anggaran (Ringkasan per pemilik + Rincian per item) satu tahun."""
+    if not await ping():
+        return JSONResponse(status_code=503, content=err("DB_UNAVAILABLE", "Database not ready"))
+    summary, items = await asyncio.gather(
+        service.get_budget_owner_summary(period_id, branch_code or ""),
+        service.list_budget_items_for_export(period_id, branch_code or ""),
+    )
+    if not summary.period_value:
+        raise HTTPException(status_code=404, detail="Tahun anggaran tidak ditemukan")
+    branch_label = f"Cabang {branch_code}" if branch_code else "Semua cabang"
+    xlsx = await asyncio.to_thread(build_summary_xlsx, summary, items, branch_label)
+    fname = f"inquiry-anggaran-{summary.period_value}.xlsx"
+    return Response(
+        content=xlsx,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": f'attachment; filename="{fname}"'},
+    )
 
 
 # ── List ───────────────────────────────────────────────────────────────────────

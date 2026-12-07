@@ -243,6 +243,40 @@ async def list_budgets(
 
 # ── Summary per Owner ─────────────────────────────────────────────────────────
 
+async def list_budget_items_for_export(period_id: int, branch_code: str = "") -> list[dict]:
+    """Semua item anggaran (BudgetYear, header) satu tahun — untuk sheet Rincian export xlsx.
+
+    Tanpa paginasi; filter cabang sama dengan ``get_budget_owner_summary``.
+    """
+    params: list = [period_id]
+    branch_cond = ""
+    if branch_code:
+        params.append(branch_code)
+        branch_cond = "AND b.branchcode = $2"
+    rows = await fetch_all(
+        f"""
+        SELECT
+            TRIM(bo.ownername) AS owner_name,
+            b.budgetcode AS budget_code,
+            bi_parent.budgetitemdescription AS item_group,
+            COALESCE(NULLIF(bi.budgetitemdescription, ''), bi_parent.budgetitemdescription) AS item_name,
+            CAST(b.amount AS DECIMAL) AS amount,
+            CAST(COALESCE(b.realization, 0) AS DECIMAL) AS realization
+        FROM transaction.budget b
+        LEFT JOIN transaction.budgetowner bo ON bo.ownerid = b.ownerid
+        LEFT JOIN transaction.budgetitem bi ON b.itemid = bi.itemid AND bi.is_detail = 'T'
+        LEFT JOIN transaction.budgetitem bi_parent ON bi_parent.itemid = bi.parentitemid AND bi_parent.is_detail = 'F'
+        WHERE b.budgettype = 'Y'
+          AND b.isdetail = 'F'
+          AND b.periodid = $1
+          {branch_cond}
+        ORDER BY TRIM(bo.ownername), b.budgetcode
+        """,
+        *params,
+    )
+    return [dict(r) for r in rows]
+
+
 async def get_budget_owner_summary(period_id: int, branch_code: str = "") -> BudgetOwnerSummaryResponse:
     """Summary anggaran per pemilik untuk satu tahun."""
     period = await fetch_one(
