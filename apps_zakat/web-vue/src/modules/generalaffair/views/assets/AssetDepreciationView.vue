@@ -7,6 +7,7 @@ import { api, ApiError } from '@/shared/api/client'
 import Alert from '@/shared/components/Alert.vue'
 import BranchSelect from '@/shared/components/BranchSelect.vue'
 import Button from '@/shared/components/Button.vue'
+import PageHeader from '@/shared/components/PageHeader.vue'
 import Modal from '@/shared/components/Modal.vue'
 import Select from '@/shared/components/Select.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
@@ -161,7 +162,21 @@ onMounted(loadYears)
 </script>
 
 <template>
-  <div class="p-3 sm:p-4 space-y-3">
+  <div class="space-y-4">
+    <PageHeader title="Proses Depresiasi Asset" subtitle="Hitung dan proses penyusutan aset tetap per periode.">
+      <template #actions>
+        <Button
+          v-if="canAdd"
+          size="sm"
+          class="bg-emerald-600 hover:bg-emerald-700 text-white"
+          :disabled="!hasPreview || !canProcess || !previewRows.length || submitting"
+          @click="confirmOpen = true"
+        >
+          <Play class="w-3.5 h-3.5 mr-1.5" aria-hidden="true" />
+          Proses Depresiasi
+        </Button>
+      </template>
+    </PageHeader>
     <!-- Tabs -->
     <div class="flex gap-1 border-b border-border">
       <button
@@ -206,17 +221,6 @@ onMounted(loadYears)
         <Button size="sm" :disabled="loadingPreview" @click="loadPreview">
           <Calculator class="w-3.5 h-3.5 mr-1.5" aria-hidden="true" />
           {{ loadingPreview ? 'Menghitung...' : 'Tampilkan Kalkulasi' }}
-        </Button>
-
-        <Button
-          v-if="canAdd"
-          size="sm"
-          class="ml-auto bg-emerald-600 hover:bg-emerald-700 text-white"
-          :disabled="!hasPreview || !canProcess || !previewRows.length || submitting"
-          @click="confirmOpen = true"
-        >
-          <Play class="w-3.5 h-3.5 mr-1.5" aria-hidden="true" />
-          Proses Depresiasi
         </Button>
       </div>
 

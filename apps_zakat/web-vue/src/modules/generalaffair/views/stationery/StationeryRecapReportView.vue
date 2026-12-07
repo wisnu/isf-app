@@ -6,6 +6,7 @@ import { useAuthStore } from '@/app/stores/auth.store'
 import { api, ApiError } from '@/shared/api/client'
 import BranchSelect from '@/shared/components/BranchSelect.vue'
 import Button from '@/shared/components/Button.vue'
+import PageHeader from '@/shared/components/PageHeader.vue'
 import DateField from '@/shared/components/DateField.vue'
 import Input from '@/shared/components/Input.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
@@ -114,7 +115,8 @@ async function exportXlsx() {
 </script>
 
 <template>
-  <div class="p-3 sm:p-4 space-y-3">
+  <div class="space-y-4">
+    <PageHeader title="Lap. Rekap ATK" subtitle="Rekapitulasi stok dan mutasi ATK pada periode tertentu." />
     <div class="rounded-xl border border-border bg-surface p-4 space-y-3">
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <div>
