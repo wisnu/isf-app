@@ -285,12 +285,18 @@ const isActiveItem = (to: string) => route.path === to
         <div
           v-for="group in visibleGroups(domainConfig.groups)"
           :key="group.id"
-          class="border border-border rounded-[13px] bg-surface mb-1.5 overflow-hidden"
+          :class="cn(
+            'border border-border rounded-[13px] mb-1.5 overflow-hidden transition-colors',
+            isExpanded(group.id) ? 'bg-surface-muted/60' : 'bg-surface',
+          )"
         >
           <!-- Group header -->
           <button
             type="button"
-            class="flex items-center gap-2 w-full text-left px-3 py-2.5 text-xs font-bold text-foreground select-none"
+            :class="cn(
+              'flex items-center gap-2 w-full text-left px-3 py-2.5 text-xs font-bold text-foreground select-none',
+              isExpanded(group.id) ? 'bg-surface border-b border-border' : 'hover:bg-surface-muted/60',
+            )"
             @click="toggleGroup(group.id)"
           >
             <component :is="group.icon" class="w-3.5 h-3.5 text-subtle shrink-0" :stroke-width="2" />
@@ -305,12 +311,12 @@ const isActiveItem = (to: string) => route.path === to
           </button>
 
           <!-- Items -->
-          <div v-if="isExpanded(group.id)" class="pb-1.5 px-1.5">
+          <div v-if="isExpanded(group.id)" class="py-1.5 px-1.5">
             <template v-for="(item, idx) in group.items" :key="'section' in item ? `sect-${idx}` : item.to">
               <!-- Section divider -->
               <div
                 v-if="'section' in item"
-                class="px-2 pt-2 pb-0.5 text-2xs uppercase tracking-wider text-subtle font-bold first:pt-1"
+                class="mt-2 mb-1 first:mt-0 px-2 py-1 rounded-r-md border-l-2 border-primary/40 bg-border/70 text-2xs uppercase tracking-wider text-secondary font-bold select-none cursor-default"
               >
                 {{ item.section }}
               </div>
@@ -323,7 +329,7 @@ const isActiveItem = (to: string) => route.path === to
                   'group flex items-center gap-2 px-2 py-2 rounded-[9px] text-xs transition-all',
                   isActiveItem(item.to)
                     ? 'bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 font-bold'
-                    : 'text-muted hover:bg-surface-muted hover:text-foreground',
+                    : 'text-secondary hover:bg-surface hover:text-foreground hover:shadow-xs',
                 )"
               >
                 <span class="flex-1 truncate">{{ item.label }}</span>
