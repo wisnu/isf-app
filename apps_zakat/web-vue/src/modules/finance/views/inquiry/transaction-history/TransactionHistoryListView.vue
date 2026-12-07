@@ -236,8 +236,8 @@ async function confirmDelete() {
 </script>
 
 <template>
-  <div class="p-6 space-y-3">
-    <PageHeader title="Histori Transaksi">
+  <div class="space-y-4">
+    <PageHeader title="Histori Transaksi" subtitle="Telusuri histori transaksi keuangan berdasarkan periode dan filter.">
       <template #actions>
         <Button size="sm" class="gap-1.5 h-8 text-xs" :disabled="loading" @click="search">
           <Search class="w-3.5 h-3.5" />

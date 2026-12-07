@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { BookOpen, Pencil, Plus, Search, Trash2 } from 'lucide-vue-next'
+import { Pencil, Plus, Search, Trash2 } from 'lucide-vue-next'
 import { computed, ref, shallowRef, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 
 import Alert from '@/shared/components/Alert.vue'
 import AppTable from '@/shared/components/AppTable.vue'
 import Button from '@/shared/components/Button.vue'
+import PageHeader from '@/shared/components/PageHeader.vue'
 import DateField from '@/shared/components/DateField.vue'
 import Input from '@/shared/components/Input.vue'
 import Modal from '@/shared/components/Modal.vue'
@@ -180,17 +181,15 @@ onMounted(load)
 </script>
 
 <template>
-  <div class="p-3 sm:p-4 space-y-3">
-    <div class="flex items-center justify-between">
-      <div class="flex items-center gap-2">
-        <BookOpen class="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
-        <h1 class="text-2xl font-bold tracking-tight">Transaksi Umum</h1>
-      </div>
-      <Button size="sm" class="gap-1.5" @click="router.push({ name: 'finance-transactions-general-create' })">
-        <Plus class="h-3.5 w-3.5" />
-        Input Transaksi
-      </Button>
-    </div>
+  <div class="space-y-4">
+    <PageHeader title="Transaksi Umum" subtitle="Daftar transaksi umum beserta status posting jurnalnya.">
+      <template #actions>
+        <Button size="sm" @click="router.push({ name: 'finance-transactions-general-create' })">
+          <Plus aria-hidden="true" class="w-3.5 h-3.5" />
+          Input Transaksi
+        </Button>
+      </template>
+    </PageHeader>
 
     <Alert v-if="errorMsg && mergedRows.length === 0" variant="destructive">{{ errorMsg }}</Alert>
 

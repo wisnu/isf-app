@@ -6,6 +6,7 @@ import { useRouter } from 'vue-router'
 import Alert from '@/shared/components/Alert.vue'
 import AppTable from '@/shared/components/AppTable.vue'
 import Button from '@/shared/components/Button.vue'
+import PageHeader from '@/shared/components/PageHeader.vue'
 import DateField from '@/shared/components/DateField.vue'
 import Modal from '@/shared/components/Modal.vue'
 import StatusBadge from '@/modules/finance/components/authorization/StatusBadge.vue'
@@ -117,7 +118,16 @@ onMounted(load)
 </script>
 
 <template>
-  <div class="p-3 sm:p-4 space-y-3">
+  <div class="space-y-4">
+    <PageHeader title="Pengeluaran Amil" subtitle="Daftar transaksi pengeluaran dana amil.">
+      <template #actions>
+        <Button size="sm" @click="router.push({ name: 'finance-transactions-amil-expense-create' })">
+          <Plus aria-hidden="true" class="w-3.5 h-3.5" />
+          Tambah Pengeluaran Amil
+        </Button>
+      </template>
+    </PageHeader>
+
     <Alert v-if="errorMsg" variant="destructive">{{ errorMsg }}</Alert>
 
     <div class="space-y-0">
@@ -137,12 +147,6 @@ onMounted(load)
           <Search class="h-3.5 w-3.5" />
           {{ loading ? 'Memuat...' : 'Tampilkan' }}
         </Button>
-        <div class="ml-auto">
-          <Button size="sm" class="gap-1.5" @click="router.push({ name: 'finance-transactions-amil-expense-create' })">
-            <Plus class="h-3.5 w-3.5" />
-            Tambah Pengeluaran Amil
-          </Button>
-        </div>
       </div>
 
       <!-- Count + pagination -->

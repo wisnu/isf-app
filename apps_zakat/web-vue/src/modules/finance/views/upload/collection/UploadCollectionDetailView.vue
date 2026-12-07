@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { ShieldCheck } from 'lucide-vue-next'
 import { computed, onMounted, ref, shallowRef, useId } from 'vue'
 import { useRoute } from 'vue-router'
 
 import Alert from '@/shared/components/Alert.vue'
 import Button from '@/shared/components/Button.vue'
+import PageHeader from '@/shared/components/PageHeader.vue'
 import { api, ApiError } from '@/shared/api/client'
 import { dmy } from '@/shared/utils/date'
 import { useToast } from '@/shared/composables/useToast'
@@ -88,11 +88,8 @@ async function confirmApprove() {
 </script>
 
 <template>
-  <div class="p-6">
-    <div class="mb-4 flex items-center gap-3">
-      <ShieldCheck class="h-5 w-5 text-primary" />
-      <h1 class="text-2xl font-bold tracking-tight">Detail Batch #{{ batchId }}</h1>
-    </div>
+  <div class="space-y-4">
+    <PageHeader :title="`Detail Batch #${batchId}`" subtitle="Rincian batch upload penghimpunan dan proses otorisasinya." />
 
     <div v-if="loading" class="text-sm text-muted">Memuat...</div>
     <Alert v-else-if="errorMsg" variant="destructive" :message="errorMsg" />

@@ -5,6 +5,7 @@ import { computed, onMounted, ref, shallowRef } from 'vue'
 import { api, ApiError } from '@/shared/api/client'
 import Alert from '@/shared/components/Alert.vue'
 import Button from '@/shared/components/Button.vue'
+import PageHeader from '@/shared/components/PageHeader.vue'
 import Input from '@/shared/components/Input.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
 import { useToast } from '@/shared/composables/useToast'
@@ -88,6 +89,8 @@ onMounted(load)
 
 <template>
   <div class="space-y-4">
+    <PageHeader title="Daftar Debitur Non Karyawan" subtitle="Daftar debitur non karyawan beserta saldo piutangnya." />
+
     <Alert v-if="errorMsg" variant="destructive">{{ errorMsg }}</Alert>
 
     <!-- Card: Toolbar + Pagination + Table -->

@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { Download, FileCheck, Upload } from 'lucide-vue-next'
+import { Download, FileCheck } from 'lucide-vue-next'
 import { computed, ref, shallowRef } from 'vue'
 
 import StatusBadge from '@/modules/finance/components/authorization/StatusBadge.vue'
 import Alert from '@/shared/components/Alert.vue'
 import Button from '@/shared/components/Button.vue'
+import PageHeader from '@/shared/components/PageHeader.vue'
 import { api } from '@/shared/api/client'
 import { dmy } from '@/shared/utils/date'
 import { useToast } from '@/shared/composables/useToast'
@@ -124,11 +125,8 @@ async function submitUntukOtorisasi() {
 </script>
 
 <template>
-  <div class="p-6 max-w-full">
-    <div class="mb-4 flex items-center gap-3">
-      <Upload class="h-5 w-5 text-primary" />
-      <h1 class="text-2xl font-bold tracking-tight">Upload Penghimpunan Multi-Bank</h1>
-    </div>
+  <div class="space-y-4 max-w-full">
+    <PageHeader title="Upload Penghimpunan" subtitle="Unggah file Excel penghimpunan multi-bank, periksa pratinjau, lalu kirim untuk otorisasi." />
 
     <div v-if="phase === 'idle' || phase === 'preview'" class="space-y-4">
       <div class="flex flex-wrap items-center gap-3">
