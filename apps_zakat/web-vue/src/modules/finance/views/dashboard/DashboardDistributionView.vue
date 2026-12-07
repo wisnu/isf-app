@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ArrowUpFromLine, ShieldCheck, Users } from 'lucide-vue-next'
 import { onMounted, shallowRef, watch } from 'vue'
 
 import BudgetProgress from '@/modules/finance/components/widgets/BudgetProgressWidget.vue'
@@ -78,6 +79,7 @@ watch([bulan, tahun, branch], loadAll)
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
       <KpiCard
         label="Total Penyaluran"
+        :icon="ArrowUpFromLine"
         :amount="kpisQ.data.value?.kpis?.distribution?.total ?? 0"
         :delta-pct="kpisQ.data.value?.kpis?.distribution?.delta_pct ?? 0"
         :loading="kpisQ.loading.value"
@@ -86,6 +88,7 @@ watch([bulan, tahun, branch], loadAll)
       />
       <KpiCard
         label="Mustahiq"
+        :icon="Users"
         :amount="kpisQ.data.value?.kpis?.mustahiq?.total ?? 0"
         :delta-pct="0"
         format="count"
@@ -95,6 +98,8 @@ watch([bulan, tahun, branch], loadAll)
       />
       <KpiCard
         label="Pending Otorisasi"
+        :icon="ShieldCheck"
+        tone="warning"
         :amount="kpisQ.data.value?.kpis?.authorization_pending?.total ?? 0"
         :delta-pct="0"
         format="count"

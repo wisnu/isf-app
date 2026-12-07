@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatIdrShort } from '@/shared/utils/format'
 import { AlertTriangle, BarChart3, Loader2 } from 'lucide-vue-next'
 import { computed } from 'vue'
 import { Line } from 'vue-chartjs'
@@ -38,13 +39,6 @@ function formatIdr(n: number): string {
   }).format(n)
 }
 
-function formatShortIdr(n: number): string {
-  if (n >= 1e9) return 'Rp ' + (n / 1e9).toFixed(1) + ' M'
-  if (n >= 1e6) return 'Rp ' + (n / 1e6).toFixed(0) + ' jt'
-  if (n >= 1e3) return 'Rp ' + (n / 1e3).toFixed(0) + ' rb'
-  return 'Rp ' + n
-}
-
 const chartData = computed(() => ({
   labels: props.labels,
   datasets: [
@@ -54,7 +48,7 @@ const chartData = computed(() => ({
       borderColor: chartTheme.value.palette[0],
       backgroundColor: chartTheme.value.alpha(chartTheme.value.palette[0], 0.1),
       fill: true,
-      tension: 0.35,
+      cubicInterpolationMode: 'monotone' as const,
       pointRadius: 3,
       pointHoverRadius: 5,
       borderWidth: 2,
@@ -65,7 +59,7 @@ const chartData = computed(() => ({
       borderColor: chartTheme.value.palette[2],
       backgroundColor: chartTheme.value.alpha(chartTheme.value.palette[2], 0.08),
       fill: true,
-      tension: 0.35,
+      cubicInterpolationMode: 'monotone' as const,
       pointRadius: 3,
       pointHoverRadius: 5,
       borderWidth: 2,
@@ -103,7 +97,7 @@ const options = computed(() => ({
       grid: { color: chartTheme.value.grid },
       ticks: {
         color: chartTheme.value.text,
-        callback: (v: string | number) => formatShortIdr(Number(v)),
+        callback: (v: string | number) => formatIdrShort(Number(v)),
       },
     },
   },

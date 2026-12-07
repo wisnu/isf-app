@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { BriefcaseBusiness, Clock, HandCoins, UserCheck } from 'lucide-vue-next'
 import { shallowRef } from 'vue'
 
 import PeriodFilter from '@/shared/components/PeriodFilter.vue'
@@ -57,24 +58,29 @@ function formatIdr(v: number): string {
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       <KpiCard
         label="Realisasi Penghimpunan"
+        :icon="HandCoins"
         :amount="kpis.realization"
         :delta-pct="kpis.pctTarget"
         format="currency"
       />
       <KpiCard
         label="Total Donatur Aktif"
+        :icon="UserCheck"
         :amount="kpis.donaturAktif"
         :delta-pct="0"
         format="count"
       />
       <KpiCard
         label="Donatur HC/Payroll"
+        :icon="BriefcaseBusiness"
         :amount="kpis.donaturHC"
         :delta-pct="0"
         format="count"
       />
       <KpiCard
         label="Konfirmasi Pending"
+        :icon="Clock"
+        tone="warning"
         :amount="kpis.konfirmasiPending"
         :delta-pct="0"
         format="count"

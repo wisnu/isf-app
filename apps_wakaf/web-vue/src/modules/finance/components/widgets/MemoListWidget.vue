@@ -4,6 +4,7 @@ import Card from '@/shared/components/Card.vue'
 import CardHeader from '@/shared/components/CardHeader.vue'
 import CardTitle from '@/shared/components/CardTitle.vue'
 import CardContent from '@/shared/components/CardContent.vue'
+import { dmy } from '@/shared/utils/date'
 
 interface MemoItem {
   memo_id: number
@@ -67,7 +68,7 @@ function formatIdr(v: number): string {
               </p>
               <div class="flex items-center gap-2 mt-0.5 text-xs text-muted">
                 <span v-if="item.memo_number">{{ item.memo_number }}</span>
-                <span v-if="item.memo_date">{{ item.memo_date }}</span>
+                <span v-if="item.memo_date">{{ dmy(item.memo_date) }}</span>
               </div>
               <p v-if="item.amount !== null" class="text-xs text-muted tabular-nums mt-0.5">
                 {{ formatIdr(item.amount) }}

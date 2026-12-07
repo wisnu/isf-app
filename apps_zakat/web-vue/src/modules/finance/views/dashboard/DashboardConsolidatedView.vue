@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Building2, Info } from 'lucide-vue-next'
+import { ArrowDownToLine, ArrowUpFromLine, Building2, Info, ShieldCheck, Wallet } from 'lucide-vue-next'
 import { computed, onMounted, shallowRef, watch } from 'vue'
 
 import AsnafDonut from '@/modules/finance/components/widgets/AsnafDonutWidget.vue'
@@ -116,6 +116,7 @@ watch([bulan, tahun], loadAll)
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
       <KpiCard
         label="Penerimaan"
+        :icon="ArrowDownToLine"
         :amount="kpisQ.data.value?.kpis?.collection?.total ?? 0"
         :delta-pct="kpisQ.data.value?.kpis?.collection?.delta_pct ?? null"
         :loading="kpisQ.loading.value"
@@ -124,6 +125,7 @@ watch([bulan, tahun], loadAll)
       />
       <KpiCard
         label="Penyaluran"
+        :icon="ArrowUpFromLine"
         :amount="kpisQ.data.value?.kpis?.distribution?.total ?? 0"
         :delta-pct="kpisQ.data.value?.kpis?.distribution?.delta_pct ?? null"
         :loading="kpisQ.loading.value"
@@ -132,6 +134,7 @@ watch([bulan, tahun], loadAll)
       />
       <KpiCard
         label="Saldo Kas/Bank"
+        :icon="Wallet"
         :amount="kpisQ.data.value?.kpis?.balance?.total ?? 0"
         :show-delta="false"
         subtitle="Total saldo rekening aktif seluruh cabang"
@@ -141,6 +144,8 @@ watch([bulan, tahun], loadAll)
       />
       <KpiCard
         label="Pending Otorisasi"
+        :icon="ShieldCheck"
+        tone="warning"
         :amount="kpisQ.data.value?.kpis?.authorization_pending?.total ?? 0"
         :show-delta="false"
         subtitle="Menunggu persetujuan"
