@@ -4,6 +4,7 @@ import { computed, onMounted, ref, shallowRef } from 'vue'
 
 import { api, ApiError } from '@/shared/api/client'
 import Button from '@/shared/components/Button.vue'
+import PageHeader from '@/shared/components/PageHeader.vue'
 import Input from '@/shared/components/Input.vue'
 import Modal from '@/shared/components/Modal.vue'
 import SearchSelect from '@/shared/components/SearchSelect.vue'
@@ -262,7 +263,14 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="p-3 sm:p-4 space-y-3">
+  <div class="space-y-4">
+    <PageHeader title="Jenis Asset" subtitle="Kelola jenis dan grup aset beserta masa manfaatnya.">
+      <template #actions>
+        <Button v-if="canAdd" size="sm" @click="openCreate">
+          <Plus class="w-3.5 h-3.5 mr-1" aria-hidden="true" /> Tambah Jenis Aset
+        </Button>
+      </template>
+    </PageHeader>
     <div class="rounded-xl border border-border bg-surface overflow-hidden">
       <!-- Toolbar -->
       <div class="px-4 py-2.5 border-b border-border flex flex-wrap items-center justify-between gap-3">
@@ -285,10 +293,6 @@ onMounted(async () => {
           </Select>
           <Button variant="outline" size="sm" @click="page = 1; loadList()">Filter</Button>
         </div>
-
-        <Button v-if="canAdd" size="sm" @click="openCreate">
-          <Plus class="w-3.5 h-3.5 mr-1" aria-hidden="true" /> Tambah Jenis Aset
-        </Button>
       </div>
 
       <!-- Pagination ON TOP -->

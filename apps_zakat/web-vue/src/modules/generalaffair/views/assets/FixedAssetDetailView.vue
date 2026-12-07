@@ -64,7 +64,7 @@ onMounted(loadDetail)
 </script>
 
 <template>
-  <div class="p-3 sm:p-4 space-y-3">
+  <div class="space-y-4">
     <div class="flex items-center justify-between gap-2">
       <button
         type="button"

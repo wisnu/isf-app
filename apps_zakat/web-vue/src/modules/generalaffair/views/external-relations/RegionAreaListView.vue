@@ -5,6 +5,7 @@ import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vu
 import { useAuthStore } from '@/app/stores/auth.store'
 import { api, ApiError } from '@/shared/api/client'
 import Button from '@/shared/components/Button.vue'
+import PageHeader from '@/shared/components/PageHeader.vue'
 import Input from '@/shared/components/Input.vue'
 import Modal from '@/shared/components/Modal.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
@@ -216,6 +217,14 @@ onMounted(() => {
 
 <template>
   <div class="space-y-4">
+    <PageHeader title="Perwakilan BPZIS & Kanwil" subtitle="Kelola data wilayah perwakilan BPZIS dan Kanwil.">
+      <template #actions>
+        <Button v-if="showAdd" size="sm" @click="openCreate">
+          <Plus aria-hidden="true" class="w-3.5 h-3.5" />
+          Tambah Wilayah
+        </Button>
+      </template>
+    </PageHeader>
     <div
       v-if="errorMsg"
       class="rounded-lg border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/15 px-4 py-3 text-sm text-red-700 dark:text-red-300"
@@ -235,10 +244,6 @@ onMounted(() => {
             placeholder="Cari kode atau nama wilayah..."
           />
         </div>
-        <Button v-if="showAdd" size="sm" @click="openCreate">
-          <Plus aria-hidden="true" class="w-3.5 h-3.5" />
-          Tambah Wilayah
-        </Button>
       </div>
 
       <!-- Pagination (SELALU di atas tabel) -->

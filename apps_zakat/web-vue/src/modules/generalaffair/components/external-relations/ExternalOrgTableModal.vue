@@ -5,6 +5,7 @@ import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vu
 import { useAuthStore } from '@/app/stores/auth.store'
 import { api, ApiError } from '@/shared/api/client'
 import Button from '@/shared/components/Button.vue'
+import PageHeader from '@/shared/components/PageHeader.vue'
 import Input from '@/shared/components/Input.vue'
 import Modal from '@/shared/components/Modal.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
@@ -41,6 +42,8 @@ const props = defineProps<{
   apiBase: string
   contactsSegment: 'contacts' | 'journalists'
   entityLabel: string
+  title: string
+  subtitle: string
   contactLabel: string
 }>()
 
@@ -236,6 +239,14 @@ onMounted(() => {
 
 <template>
   <div class="space-y-4">
+    <PageHeader :title="title" :subtitle="subtitle">
+      <template #actions>
+        <Button v-if="showAdd" size="sm" @click="openCreate">
+          <Plus aria-hidden="true" class="w-3.5 h-3.5" />
+          Tambah {{ entityLabel }}
+        </Button>
+      </template>
+    </PageHeader>
     <div
       v-if="errorMsg"
       class="rounded-lg border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/15 px-4 py-3 text-sm text-red-700 dark:text-red-300"
@@ -255,10 +266,6 @@ onMounted(() => {
             placeholder="Cari kode, nama, kota..."
           />
         </div>
-        <Button v-if="showAdd" size="sm" @click="openCreate">
-          <Plus aria-hidden="true" class="w-3.5 h-3.5" />
-          Tambah {{ entityLabel }}
-        </Button>
       </div>
 
       <!-- Pagination (SELALU di atas tabel) -->

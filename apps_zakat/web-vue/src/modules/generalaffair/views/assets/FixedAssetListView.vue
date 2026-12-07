@@ -7,6 +7,7 @@ import { useAuthStore } from '@/app/stores/auth.store'
 import { api } from '@/shared/api/client'
 import BranchSelect from '@/shared/components/BranchSelect.vue'
 import Button from '@/shared/components/Button.vue'
+import PageHeader from '@/shared/components/PageHeader.vue'
 import SearchSelect from '@/shared/components/SearchSelect.vue'
 import Select from '@/shared/components/Select.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
@@ -122,7 +123,14 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="p-3 sm:p-4 space-y-3">
+  <div class="space-y-4">
+    <PageHeader title="Daftar Asset" subtitle="Kelola data registrasi aset tetap dan aset kelolaan.">
+      <template #actions>
+        <Button v-if="canAdd" size="sm" @click="router.push({ name: 'generalaffair-asset-create' })">
+          <Plus class="w-3.5 h-3.5 mr-1" aria-hidden="true" /> Tambah Asset
+        </Button>
+      </template>
+    </PageHeader>
     <div class="rounded-xl border border-border bg-surface overflow-hidden">
       <!-- Toolbar -->
       <div class="px-4 py-2.5 border-b border-border flex flex-wrap items-center justify-between gap-2">
@@ -147,7 +155,7 @@ onMounted(async () => {
             />
           </div>
 
-          <Select v-model="filterCategory" size="sm" class="w-36" @change="page = 1; loadList()">
+          <Select v-model="filterCategory" size="sm" class="w-44" @change="page = 1; loadList()">
             <option value="">Semua Kategori</option>
             <option value="T">Aset Tetap</option>
             <option value="K">Aset Kelolaan</option>
@@ -169,10 +177,6 @@ onMounted(async () => {
 
           <Button variant="outline" size="sm" @click="page = 1; loadList()">Filter</Button>
         </div>
-
-        <Button v-if="canAdd" size="sm" @click="router.push({ name: 'generalaffair-asset-create' })">
-          <Plus class="w-3.5 h-3.5 mr-1" aria-hidden="true" /> Tambah Asset
-        </Button>
       </div>
 
       <!-- Pagination ON TOP -->

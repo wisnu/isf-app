@@ -4,6 +4,7 @@ import { onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 
 import { api, ApiError } from '@/shared/api/client'
 import Button from '@/shared/components/Button.vue'
+import PageHeader from '@/shared/components/PageHeader.vue'
 import Input from '@/shared/components/Input.vue'
 import Modal from '@/shared/components/Modal.vue'
 import Select from '@/shared/components/Select.vue'
@@ -138,6 +139,13 @@ onMounted(() => { void loadData() })
 
 <template>
   <div class="space-y-4">
+    <PageHeader title="Satuan Unit ATK" subtitle="Kelola satuan unit untuk alat tulis kantor.">
+      <template #actions>
+        <Button v-if="canAdd" size="sm" @click="openCreate">
+          <Plus aria-hidden="true" class="w-3.5 h-3.5 mr-1" /> Tambah Satuan
+        </Button>
+      </template>
+    </PageHeader>
     <div
       v-if="errorMsg"
       class="rounded-lg border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/15 px-4 py-3 text-sm text-red-700 dark:text-red-300"
@@ -158,9 +166,6 @@ onMounted(() => { void loadData() })
             <option value="N">Non-Aktif</option>
           </Select>
         </div>
-        <Button v-if="canAdd" size="sm" @click="openCreate">
-          <Plus aria-hidden="true" class="w-3.5 h-3.5 mr-1" /> Tambah Satuan
-        </Button>
       </div>
 
       <div class="px-4 py-2 border-b border-border flex items-center justify-between gap-2">

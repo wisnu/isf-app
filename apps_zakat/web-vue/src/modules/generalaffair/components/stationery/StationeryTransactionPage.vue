@@ -6,6 +6,7 @@ import { useAuthStore } from '@/app/stores/auth.store'
 import { api, ApiError } from '@/shared/api/client'
 import BranchSelect from '@/shared/components/BranchSelect.vue'
 import Button from '@/shared/components/Button.vue'
+import PageHeader from '@/shared/components/PageHeader.vue'
 import DateField from '@/shared/components/DateField.vue'
 import Input from '@/shared/components/Input.vue'
 import Modal from '@/shared/components/Modal.vue'
@@ -29,6 +30,13 @@ import {
 const props = defineProps<{ txType: StationeryTxType }>()
 
 const cfg = computed(() => TX_CONFIG[props.txType])
+const SUBTITLE: Record<string, string> = {
+  receipts: 'Catat penerimaan alat tulis kantor ke persediaan.',
+  returns: 'Catat retur alat tulis kantor.',
+  usages: 'Catat pemakaian alat tulis kantor.',
+  disposals: 'Catat alat tulis kantor yang hilang atau rusak.',
+  'stock-opnames': 'Catat hasil stock opname alat tulis kantor.',
+}
 const base = computed(() => `/api/generalaffair/stationery/${props.txType}`)
 
 const auth = useAuthStore()
@@ -227,6 +235,13 @@ onMounted(() => { void loadData() })
 
 <template>
   <div class="space-y-4">
+    <PageHeader :title="cfg.title" :subtitle="SUBTITLE[txType]">
+      <template #actions>
+        <Button v-if="canAdd" size="sm" @click="openCreate">
+          <Plus aria-hidden="true" class="w-3.5 h-3.5 mr-1" /> Tambah
+        </Button>
+      </template>
+    </PageHeader>
     <div
       v-if="errorMsg"
       class="rounded-lg border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/15 px-4 py-3 text-sm text-red-700 dark:text-red-300"
@@ -248,9 +263,6 @@ onMounted(() => { void loadData() })
             <BranchSelect v-model="branchFilter" endpoint="/api/generalaffair/stationery/branches/lookup" placeholder="Semua Cabang" />
           </div>
         </div>
-        <Button v-if="canAdd" size="sm" @click="openCreate">
-          <Plus aria-hidden="true" class="w-3.5 h-3.5 mr-1" /> Tambah
-        </Button>
       </div>
 
       <!-- Pagination (di atas tabel) -->

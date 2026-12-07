@@ -6,6 +6,7 @@ import { useAuthStore } from '@/app/stores/auth.store'
 import { api, ApiError } from '@/shared/api/client'
 import BranchSelect from '@/shared/components/BranchSelect.vue'
 import Button from '@/shared/components/Button.vue'
+import PageHeader from '@/shared/components/PageHeader.vue'
 import DateField from '@/shared/components/DateField.vue'
 import SearchSelect from '@/shared/components/SearchSelect.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
@@ -41,6 +42,13 @@ const LABEL: Record<ReportKind, string> = {
   return: 'retur ATK',
   usage: 'pemakaian ATK',
   disposal: 'ATK hilang/rusak',
+}
+
+const TITLE: Record<ReportKind, string> = {
+  receipt: 'Lap. Penerimaan ATK',
+  return: 'Lap. Retur ATK',
+  usage: 'Lap. Pemakaian ATK',
+  disposal: 'Lap. ATK Hilang/Rusak',
 }
 
 const path = `/api/generalaffair/report/stationery-${props.kind}`
@@ -135,7 +143,8 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="p-3 sm:p-4 space-y-3">
+  <div class="space-y-4">
+    <PageHeader :title="TITLE[kind]" :subtitle="`Laporan ${LABEL[kind]} pada periode tertentu.`" />
     <div class="rounded-xl border border-border bg-surface p-4 space-y-3">
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <div>
