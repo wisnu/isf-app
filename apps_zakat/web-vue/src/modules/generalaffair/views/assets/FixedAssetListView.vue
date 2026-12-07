@@ -161,7 +161,7 @@ onMounted(async () => {
             <option value="K">Aset Kelolaan</option>
           </Select>
 
-          <Select v-model="filterStatus" size="sm" class="w-32" @change="page = 1; loadList()">
+          <Select v-model="filterStatus" size="sm" class="w-40" @change="page = 1; loadList()">
             <option value="">Semua Status</option>
             <option value="1">Tersedia</option>
             <option value="2">Dihapuskan</option>
