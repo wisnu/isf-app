@@ -6,6 +6,7 @@ import { Search } from 'lucide-vue-next'
 import { cn } from '@/shared/utils/utils'
 import { useSidebarStore } from '@/app/stores/sidebar.store'
 import { useAuthStore } from '@/app/stores/auth.store'
+import { useFavoritesStore } from '@/app/stores/favorites.store'
 import { DOMAIN_MAP } from '@/shared/constants/domains'
 import type { DomainId, NavGroup, NavItem, NavSection } from '@/shared/constants/domains'
 import type { MenuKey } from '@/shared/constants/menu-keys'
@@ -56,27 +57,15 @@ function visibleGroups(groups: NavGroup[]): NavGroup[] {
 type Tab = 'all' | 'fav'
 const activeTab = ref<Tab>('all')
 
-// ── Favorites ─────────────────────────────────────────────────────────────────
-const FAV_KEY = 'isf-sidebar-favorites'
-const favorites = shallowRef<Set<string>>(new Set())
-
-function loadFavorites() {
-  try {
-    const raw = localStorage.getItem(FAV_KEY)
-    if (raw) favorites.value = new Set(JSON.parse(raw))
-  } catch { /* ignore */ }
-}
+// ── Favorites (store bersama dengan dashboard modul) ─────────────────────────
+const favStore = useFavoritesStore()
+const favorites = computed(() => favStore.items)
 
 function toggleFavorite(to: string, e: Event) {
   e.stopPropagation()
-  const next = new Set(favorites.value)
-  if (next.has(to)) next.delete(to)
-  else next.add(to)
-  favorites.value = next
-  localStorage.setItem(FAV_KEY, JSON.stringify([...next]))
+  e.preventDefault()
+  favStore.toggle(to)
 }
-
-onMounted(loadFavorites)
 
 // ── Search ────────────────────────────────────────────────────────────────────
 const searchQuery = ref('')

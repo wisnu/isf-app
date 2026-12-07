@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { ChevronRight, LayoutGrid } from 'lucide-vue-next'
+import { ChevronRight, Star } from 'lucide-vue-next'
 import { computed } from 'vue'
 
 import { useAuthStore } from '@/app/stores/auth.store'
+import { useFavoritesStore } from '@/app/stores/favorites.store'
 import Card from '@/shared/components/Card.vue'
 import { DOMAIN_MAP } from '@/shared/constants/domains'
 import type { DomainId, NavGroup, NavItem } from '@/shared/constants/domains'
@@ -11,8 +12,8 @@ import CountKpiCard from './CountKpiCard.vue'
 import type { ModuleKpi } from './types'
 
 /**
- * Halaman awal modul: KPI hitungan (per kartu dimuat independen) + akses cepat
- * ke menu modul yang dimiliki user. Semua elemen di-gate dengan `auth.menus`.
+ * Halaman awal modul: KPI hitungan (per kartu dimuat independen) + akses
+ * favorit (menu bertanda ★ di sidebar). Semua elemen di-gate dengan `auth.menus`.
  */
 const props = defineProps<{
   domain: DomainId
@@ -20,6 +21,7 @@ const props = defineProps<{
 }>()
 
 const auth = useAuthStore()
+const favorites = useFavoritesStore()
 const config = computed(() => DOMAIN_MAP[props.domain])
 
 function canSee(item: NavItem): boolean {
@@ -29,19 +31,24 @@ function canSee(item: NavItem): boolean {
 
 const visibleKpis = computed(() => props.kpis.filter(k => auth.hasMenu(k.menu_key)))
 
-interface ShortcutGroup {
-  group: NavGroup
-  items: NavItem[]
+interface FavoriteItem extends NavItem {
+  groupLabel: string
+  groupIcon: NavGroup['icon']
 }
 
-const shortcutGroups = computed<ShortcutGroup[]>(() =>
+// Hanya menu yang ditandai ★ (favorit) di modul ini & masih boleh diakses user.
+const favoriteItems = computed<FavoriteItem[]>(() =>
   config.value.groups
     .filter(g => g.id !== 'dashboard')
-    .map(g => ({
-      group: g,
-      items: g.items.filter((i): i is NavItem => 'to' in i && Boolean(i.menu_key) && canSee(i)),
-    }))
-    .filter(g => g.items.length > 0),
+    .flatMap(g =>
+      g.items
+        .filter((i): i is NavItem => 'to' in i && Boolean(i.menu_key) && canSee(i) && favorites.has(i.to))
+        .map(i => ({ ...i, groupLabel: g.label, groupIcon: g.icon })),
+    ),
+)
+
+const hasAnyMenu = computed(() =>
+  config.value.groups.some(g => g.items.some(i => 'to' in i && Boolean(i.menu_key) && canSee(i))),
 )
 
 const greeting = computed(() => {
@@ -76,36 +83,46 @@ const greeting = computed(() => {
       </div>
     </section>
 
-    <!-- Akses cepat -->
-    <section v-if="shortcutGroups.length > 0" aria-labelledby="shortcut-heading" class="space-y-3">
-      <h2 id="shortcut-heading" class="flex items-center gap-2 text-sm font-semibold">
-        <LayoutGrid class="w-4 h-4 text-muted" aria-hidden="true" />
-        Akses Cepat
+    <!-- Akses favorit -->
+    <section v-if="hasAnyMenu" aria-labelledby="favorite-heading" class="space-y-3">
+      <h2 id="favorite-heading" class="flex items-center gap-2 text-sm font-semibold">
+        <Star class="w-4 h-4 text-amber-400 fill-amber-400" aria-hidden="true" />
+        Akses Favorit
       </h2>
-      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-        <Card v-for="{ group, items } in shortcutGroups" :key="group.id" class="p-4">
-          <div class="flex items-center gap-2 mb-2">
-            <component :is="group.icon" class="w-4 h-4 text-blue-600 dark:text-blue-300" aria-hidden="true" />
-            <h3 class="text-sm font-semibold">{{ group.label }}</h3>
-            <span class="ml-auto text-2xs text-muted tabular-nums">{{ items.length }} menu</span>
-          </div>
-          <ul class="divide-y divide-border">
-            <li v-for="item in items" :key="item.to">
-              <RouterLink
-                :to="item.to"
-                class="group flex items-center justify-between gap-2 py-1.5 text-sm text-foreground hover:text-blue-600 dark:hover:text-blue-300"
-              >
-                <span class="truncate">{{ item.label }}</span>
-                <ChevronRight class="w-3.5 h-3.5 text-muted shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-              </RouterLink>
-            </li>
-          </ul>
-        </Card>
+      <div v-if="favoriteItems.length > 0" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
+        <RouterLink
+          v-for="item in favoriteItems"
+          :key="item.to"
+          :to="item.to"
+          class="group flex items-center gap-3 rounded-xl border border-border bg-surface px-3.5 py-3 shadow-sm transition-colors
+                 hover:border-blue-300 dark:hover:border-blue-500/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+        >
+          <span class="w-8 h-8 rounded-lg grid place-items-center shrink-0 bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300">
+            <component :is="item.groupIcon" class="w-4 h-4" aria-hidden="true" />
+          </span>
+          <span class="min-w-0 flex-1">
+            <span :title="item.label" class="block text-sm font-medium truncate group-hover:text-blue-600 dark:group-hover:text-blue-300">{{ item.label }}</span>
+            <span class="block text-2xs text-muted truncate">{{ item.groupLabel }}</span>
+          </span>
+          <button
+            type="button"
+            class="p-1 rounded text-amber-400 hover:text-amber-500 shrink-0"
+            :aria-label="`Hapus ${item.label} dari favorit`"
+            title="Hapus dari favorit"
+            @click.prevent.stop="favorites.toggle(item.to)"
+          >
+            <Star class="w-4 h-4 fill-current" aria-hidden="true" />
+          </button>
+        </RouterLink>
       </div>
+      <Card v-else class="p-6 text-center">
+        <p class="text-sm font-medium">Belum ada menu favorit.</p>
+        <p class="text-xs text-muted mt-1">Klik ★ pada menu di sidebar untuk menampilkannya di sini.</p>
+      </Card>
     </section>
 
     <!-- Tanpa akses -->
-    <Card v-if="visibleKpis.length === 0 && shortcutGroups.length === 0" class="p-8 text-center">
+    <Card v-if="!hasAnyMenu" class="p-8 text-center">
       <p class="text-sm font-medium">Belum ada menu yang dapat diakses di modul ini.</p>
       <p class="text-xs text-muted mt-1">Hubungi administrator untuk penambahan hak akses (berlaku setelah logout + login).</p>
     </Card>
