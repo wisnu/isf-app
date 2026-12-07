@@ -164,13 +164,13 @@ async function submit() {
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div class="flex flex-col gap-1">
-            <label class="text-xs font-medium">Kode Pemilik <span class="text-red-500">*</span></label>
+            <label class="text-xs font-medium text-muted">Kode Pemilik <span class="text-red-500">*</span></label>
             <input v-model="form.owner_code" :disabled="mode === 'edit'" type="text" maxlength="10"
               class="h-9 w-full rounded-lg px-2.5 text-xs border border-border bg-background focus:outline-none focus:ring-1 focus:ring-ring uppercase disabled:opacity-50 disabled:cursor-not-allowed"
               placeholder="mis. PRD" />
           </div>
           <div class="flex flex-col gap-1">
-            <label class="text-xs font-medium">Nama Pemilik <span class="text-red-500">*</span></label>
+            <label class="text-xs font-medium text-muted">Nama Pemilik <span class="text-red-500">*</span></label>
             <input v-model="form.owner_name" type="text" maxlength="100"
               class="h-9 w-full rounded-lg px-2.5 text-xs border border-border bg-background focus:outline-none focus:ring-1 focus:ring-ring"
               placeholder="Nama lengkap pemilik anggaran" />
@@ -178,7 +178,7 @@ async function submit() {
         </div>
 
         <div class="flex flex-col gap-1">
-          <label class="text-xs font-medium">Tipe <span class="text-red-500">*</span></label>
+          <label class="text-xs font-medium text-muted">Tipe <span class="text-red-500">*</span></label>
           <div class="flex gap-4">
             <label class="flex items-center gap-1.5 text-xs cursor-pointer">
               <input v-model="form.is_detail" type="radio" value="F" :disabled="mode === 'edit'" class="disabled:cursor-not-allowed" /> Induk (Grup)
@@ -190,12 +190,12 @@ async function submit() {
         </div>
 
         <div v-if="form.is_detail === 'T'" class="flex flex-col gap-1">
-          <label class="text-xs font-medium">Pemilik Induk <span class="text-red-500">*</span></label>
+          <label class="text-xs font-medium text-muted">Pemilik Induk <span class="text-red-500">*</span></label>
           <SearchSelect v-model="form.parent_owner_id" :options="parentOpts" :disabled="mode === 'edit'" placeholder="Pilih pemilik induk..." class="disabled:opacity-50" />
         </div>
 
         <div class="flex flex-col gap-1">
-          <label class="text-xs font-medium">Status</label>
+          <label class="text-xs font-medium text-muted">Status</label>
           <select v-model="form.status" class="h-9 w-full rounded-lg px-2.5 text-xs border border-border bg-background focus:outline-none focus:ring-1 focus:ring-ring">
             <option value="A">Aktif</option>
             <option value="N">Tidak Aktif</option>

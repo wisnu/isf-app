@@ -142,7 +142,7 @@ async function process() {
     <div class="rounded-xl border border-border bg-surface p-4">
       <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
         <div class="flex flex-col gap-1">
-          <label class="text-xs font-medium">Batas Tanggal Donasi Terakhir</label>
+          <label class="text-xs font-medium text-muted">Batas Tanggal Donasi Terakhir</label>
           <DateField v-model="cutoff" :max="today" />
         </div>
         <div class="flex gap-2 sm:col-span-3">
@@ -221,7 +221,7 @@ async function process() {
           <strong>{{ dmy(previewCutoff) }}</strong> akan dinonaktifkan. Donatur dapat diaktifkan kembali satu per satu dari daftar donatur.
         </p>
         <div class="flex flex-col gap-1">
-          <label class="text-xs font-medium">Ketik jumlah donatur ({{ total }}) untuk melanjutkan</label>
+          <label class="text-xs font-medium text-muted">Ketik jumlah donatur ({{ total }}) untuk melanjutkan</label>
           <Input v-model="typedCount" size="sm" class="w-full" inputmode="numeric" />
         </div>
       </div>

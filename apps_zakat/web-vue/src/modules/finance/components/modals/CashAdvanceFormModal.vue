@@ -174,14 +174,14 @@ onMounted(loadCashAccounts)
     <div class="space-y-4 px-6 py-5">
       <!-- Tanggal -->
       <div>
-        <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Tanggal <span class="text-red-500">*</span></label>
+        <label class="mb-1 block text-xs font-medium text-muted">Tanggal <span class="text-red-500">*</span></label>
         <DateField v-model="form.actual_date" />
       </div>
 
       <!-- Karyawan & Rekening (2 kolom) -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Karyawan <span class="text-red-500">*</span></label>
+          <label class="mb-1 block text-xs font-medium text-muted">Karyawan <span class="text-red-500">*</span></label>
           <SearchSelect
             :model-value="selectedEmployee?.employee_id ?? null"
             :options="toSelectOptions(employeeOptions, selectedEmployee, (e) => e.employee_id, (e) => e.employee_name)"
@@ -193,7 +193,7 @@ onMounted(loadCashAccounts)
           />
         </div>
         <div>
-          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Rekening Kas <span class="text-red-500">*</span></label>
+          <label class="mb-1 block text-xs font-medium text-muted">Rekening Kas <span class="text-red-500">*</span></label>
           <SearchSelect
             :model-value="selectedCashAccount?.cash_account_no ?? null"
             :options="toSelectOptions(cashAccountOptions, selectedCashAccount, (a) => a.cash_account_no, (a) => a.cash_account_name)"
@@ -207,7 +207,7 @@ onMounted(loadCashAccounts)
       <!-- Nominal & Reference (2 kolom) -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Nominal <span class="text-red-500">*</span></label>
+          <label class="mb-1 block text-xs font-medium text-muted">Nominal <span class="text-red-500">*</span></label>
           <AmountInput
             v-model="form.amount"
             placeholder="Masukkan nominal..."
@@ -215,7 +215,7 @@ onMounted(loadCashAccounts)
           />
         </div>
         <div>
-          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">No. Referensi</label>
+          <label class="mb-1 block text-xs font-medium text-muted">No. Referensi</label>
           <Input
             v-model="form.reference_no"
             type="text"
@@ -227,7 +227,7 @@ onMounted(loadCashAccounts)
       <!-- Keterangan & Received From (2 kolom) -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Keterangan</label>
+          <label class="mb-1 block text-xs font-medium text-muted">Keterangan</label>
           <Input
             v-model="form.description"
             type="text"
@@ -235,7 +235,7 @@ onMounted(loadCashAccounts)
           />
         </div>
         <div>
-          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Penerima Dari</label>
+          <label class="mb-1 block text-xs font-medium text-muted">Penerima Dari</label>
           <Input
             v-model="form.received_from"
             type="text"

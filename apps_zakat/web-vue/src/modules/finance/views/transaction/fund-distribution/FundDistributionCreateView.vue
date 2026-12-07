@@ -367,20 +367,20 @@ onUnmounted(() => {
           <div class="p-4 space-y-3">
             <div class="grid grid-cols-2 gap-3">
               <div>
-                <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
+                <label class="mb-1 block text-xs font-medium text-muted">
                   Tanggal <span class="text-red-500">*</span>
                 </label>
                 <DateField v-model="actualDate" />
               </div>
               <div>
-                <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">No. Referensi</label>
+                <label class="mb-1 block text-xs font-medium text-muted">No. Referensi</label>
                 <Input
                   v-model="referenceNo"
                   placeholder="Opsional"
                 />
               </div>
               <div class="col-span-2">
-                <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
+                <label class="mb-1 block text-xs font-medium text-muted">
                   Keterangan <span class="text-red-500">*</span>
                 </label>
                 <textarea
@@ -391,13 +391,13 @@ onUnmounted(() => {
                 />
               </div>
               <div>
-                <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Dibayarkan Kepada</label>
+                <label class="mb-1 block text-xs font-medium text-muted">Dibayarkan Kepada</label>
                 <Input
                   v-model="paidTo"
                 />
               </div>
               <div>
-                <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Diterima Dari</label>
+                <label class="mb-1 block text-xs font-medium text-muted">Diterima Dari</label>
                 <Input
                   v-model="receivedFrom"
                 />
@@ -429,7 +429,7 @@ onUnmounted(() => {
 
             <!-- Rekening Bank / Kas Kecil -->
             <div v-if="paymentType !== 'C' && paymentType !== 'A'">
-              <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
+              <label class="mb-1 block text-xs font-medium text-muted">
                 {{ paymentType === 'B' ? 'Rekening Bank' : 'Rekening Kas Kecil' }}
                 <span class="text-red-500">*</span>
               </label>
@@ -442,7 +442,7 @@ onUnmounted(() => {
             </div>
             <!-- Aset / GL -->
             <div v-if="paymentType === 'A'">
-              <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Kode Aset <span class="text-red-500">*</span></label>
+              <label class="mb-1 block text-xs font-medium text-muted">Kode Aset <span class="text-red-500">*</span></label>
               <input
                 :value="paymentAccountNo ?? ''"
                 placeholder="Kode akun GL aset"
@@ -457,7 +457,7 @@ onUnmounted(() => {
 
             <!-- Sumber Dana -->
             <div>
-              <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
+              <label class="mb-1 block text-xs font-medium text-muted">
                 Sumber Dana <span class="text-red-500">*</span>
               </label>
               <SearchSelect
@@ -473,7 +473,7 @@ onUnmounted(() => {
 
             <!-- Cabang Produk -->
             <div>
-              <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Cabang Produk</label>
+              <label class="mb-1 block text-xs font-medium text-muted">Cabang Produk</label>
               <Input
                 v-model="productBranchCode"
               />

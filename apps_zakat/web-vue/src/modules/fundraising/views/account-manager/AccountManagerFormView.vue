@@ -315,22 +315,22 @@ onMounted(() => {
           <!-- Internal: pilih karyawan -->
           <template v-if="!isExternal">
             <div class="sm:col-span-2">
-              <label class="text-xs font-medium text-muted-foreground mb-1 block">Karyawan <span v-if="!isView" class="text-red-500">*</span></label>
+              <label class="text-xs font-medium text-muted mb-1 block">Karyawan <span v-if="!isView" class="text-red-500">*</span></label>
               <p v-if="isView" class="text-sm">{{ form.employee_id ? `${form.employee_id} — ${form.name}` : '—' }}</p>
               <SearchSelect v-else :model-value="form.employee_id" :options="employeeOptions" remote
                 :loading="employeeLoading" placeholder="Cari NIP / nama karyawan..."
                 @search="searchEmployees" @update:model-value="onEmployeeChange" />
             </div>
             <div>
-              <label class="text-xs font-medium text-muted-foreground mb-1 block">Nama</label>
+              <label class="text-xs font-medium text-muted mb-1 block">Nama</label>
               <Input :model-value="form.name" size="sm" class="w-full" disabled @update:model-value="() => {}" />
             </div>
             <div v-if="form.mobile_phone">
-              <label class="text-xs font-medium text-muted-foreground mb-1 block">No HP</label>
+              <label class="text-xs font-medium text-muted mb-1 block">No HP</label>
               <Input :model-value="form.mobile_phone" size="sm" class="w-full" disabled @update:model-value="() => {}" />
             </div>
             <div v-if="form.address" class="sm:col-span-2">
-              <label class="text-xs font-medium text-muted-foreground mb-1 block">Alamat</label>
+              <label class="text-xs font-medium text-muted mb-1 block">Alamat</label>
               <Input :model-value="form.address" size="sm" class="w-full" disabled @update:model-value="() => {}" />
             </div>
             <div v-if="phoneInvalid" class="sm:col-span-2 flex items-center gap-2 rounded-lg border border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/15 px-3 py-2 text-xs text-amber-800 dark:text-amber-200">
@@ -342,31 +342,31 @@ onMounted(() => {
           <!-- Independen -->
           <template v-else>
             <div>
-              <label class="text-xs font-medium text-muted-foreground mb-1 block">Jenis</label>
+              <label class="text-xs font-medium text-muted mb-1 block">Jenis</label>
               <Select v-model="form.marketer_kind" size="sm" class="w-full" :disabled="isView">
                 <option value="P">Personal</option>
                 <option value="C">Korporat</option>
               </Select>
             </div>
             <div>
-              <label class="text-xs font-medium text-muted-foreground mb-1 block">Nama <span v-if="!isView" class="text-red-500">*</span></label>
+              <label class="text-xs font-medium text-muted mb-1 block">Nama <span v-if="!isView" class="text-red-500">*</span></label>
               <Input v-model="form.name" size="sm" class="w-full uppercase" maxlength="40" :disabled="isView" />
             </div>
             <div>
-              <label class="text-xs font-medium text-muted-foreground mb-1 block">No HP <span v-if="!isView" class="text-red-500">*</span></label>
+              <label class="text-xs font-medium text-muted mb-1 block">No HP <span v-if="!isView" class="text-red-500">*</span></label>
               <Input v-model="form.mobile_phone" size="sm" class="w-full" maxlength="14" :disabled="isView" />
             </div>
             <div class="sm:col-span-2">
-              <label class="text-xs font-medium text-muted-foreground mb-1 block">Alamat <span v-if="!isView" class="text-red-500">*</span></label>
+              <label class="text-xs font-medium text-muted mb-1 block">Alamat <span v-if="!isView" class="text-red-500">*</span></label>
               <Input v-model="form.address" size="sm" class="w-full" :disabled="isView" />
             </div>
             <template v-if="form.marketer_kind === 'C'">
               <div>
-                <label class="text-xs font-medium text-muted-foreground mb-1 block">Nama Narahubung <span v-if="!isView" class="text-red-500">*</span></label>
+                <label class="text-xs font-medium text-muted mb-1 block">Nama Narahubung <span v-if="!isView" class="text-red-500">*</span></label>
                 <Input v-model="form.cp_name" size="sm" class="w-full" :disabled="isView" />
               </div>
               <div>
-                <label class="text-xs font-medium text-muted-foreground mb-1 block">Telepon Narahubung</label>
+                <label class="text-xs font-medium text-muted mb-1 block">Telepon Narahubung</label>
                 <Input v-model="form.cp_phone" size="sm" class="w-full" :disabled="isView" />
               </div>
             </template>
@@ -374,12 +374,12 @@ onMounted(() => {
 
           <!-- Umum -->
           <div>
-            <label class="text-xs font-medium text-muted-foreground mb-1 block">Supervisor</label>
+            <label class="text-xs font-medium text-muted mb-1 block">Supervisor</label>
             <p v-if="isView" class="text-sm">{{ supervisorLabel }}</p>
             <SearchSelect v-else v-model="form.supervisor_id" :options="supervisorOptions" all-label="— Tanpa supervisor —" placeholder="Pilih supervisor..." />
           </div>
           <div>
-            <label class="text-xs font-medium text-muted-foreground mb-1 block">Tanggal Bergabung</label>
+            <label class="text-xs font-medium text-muted mb-1 block">Tanggal Bergabung</label>
             <p v-if="isView" class="text-sm">{{ form.join_date ? dmy(form.join_date) : '—' }}</p>
             <DateField v-else v-model="form.join_date" class="w-full" />
           </div>

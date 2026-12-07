@@ -129,13 +129,13 @@ async function submit() {
 
       <!-- Tanggal -->
       <div>
-        <label class="mb-1 block text-xs font-medium text-muted-foreground">Tanggal Transaksi <span class="text-red-500">*</span></label>
+        <label class="mb-1 block text-xs font-medium text-muted">Tanggal Transaksi <span class="text-red-500">*</span></label>
         <DateField v-model="formDate" />
       </div>
 
       <!-- Rekening Sumber -->
       <div>
-        <label class="mb-1 block text-xs font-medium text-muted-foreground">Rekening Sumber <span class="text-red-500">*</span></label>
+        <label class="mb-1 block text-xs font-medium text-muted">Rekening Sumber <span class="text-red-500">*</span></label>
         <SearchSelect
           v-model="sourceSelectedValue"
           :options="accountOptions"
@@ -149,7 +149,7 @@ async function submit() {
 
       <!-- Rekening Tujuan -->
       <div>
-        <label class="mb-1 block text-xs font-medium text-muted-foreground">Rekening Tujuan <span class="text-red-500">*</span></label>
+        <label class="mb-1 block text-xs font-medium text-muted">Rekening Tujuan <span class="text-red-500">*</span></label>
         <SearchSelect
           v-model="destSelectedValue"
           :options="accountOptions"
@@ -163,7 +163,7 @@ async function submit() {
 
       <!-- Nominal -->
       <div>
-        <label class="mb-1 block text-xs font-medium text-muted-foreground">Nominal (Rp) <span class="text-red-500">*</span></label>
+        <label class="mb-1 block text-xs font-medium text-muted">Nominal (Rp) <span class="text-red-500">*</span></label>
         <input
           v-model.number="formAmount"
           type="number"
@@ -176,7 +176,7 @@ async function submit() {
 
       <!-- Keterangan -->
       <div>
-        <label class="mb-1 block text-xs font-medium text-muted-foreground">Keterangan</label>
+        <label class="mb-1 block text-xs font-medium text-muted">Keterangan</label>
         <Input
           v-model="formDescription"
           type="text"
@@ -187,7 +187,7 @@ async function submit() {
 
       <!-- No. Referensi -->
       <div>
-        <label class="mb-1 block text-xs font-medium text-muted-foreground">No. Referensi</label>
+        <label class="mb-1 block text-xs font-medium text-muted">No. Referensi</label>
         <Input
           v-model="formRefNo"
           type="text"

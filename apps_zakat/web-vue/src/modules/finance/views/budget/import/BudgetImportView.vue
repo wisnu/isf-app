@@ -265,7 +265,7 @@ loadPeriods()
       <div class="p-4 space-y-4">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
+            <label class="mb-1 block text-xs font-medium text-muted">
               Tahun Anggaran <span class="text-red-500">*</span>
             </label>
             <SearchSelect
@@ -278,7 +278,7 @@ loadPeriods()
           </div>
 
           <div>
-            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
+            <label class="mb-1 block text-xs font-medium text-muted">
               File Excel (.xlsx / .xls) <span class="text-red-500">*</span>
             </label>
             <input

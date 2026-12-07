@@ -161,7 +161,7 @@ onMounted(loadOwners)
         <!-- Pemilik & Periode -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
+            <label class="mb-1 block text-xs font-medium text-muted">
               Pemilik Anggaran <span class="text-red-500">*</span>
             </label>
             <SearchSelect
@@ -172,7 +172,7 @@ onMounted(loadOwners)
             />
           </div>
           <div>
-            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
+            <label class="mb-1 block text-xs font-medium text-muted">
               Periode <span class="text-red-500">*</span>
             </label>
             <SearchSelect
@@ -187,7 +187,7 @@ onMounted(loadOwners)
 
         <!-- Kode Budget -->
         <div>
-          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
+          <label class="mb-1 block text-xs font-medium text-muted">
             Kode Budget <span class="text-red-500">*</span>
           </label>
           <Input
@@ -199,7 +199,7 @@ onMounted(loadOwners)
         <!-- Kelompok Kegiatan & Rincian Kebutuhan -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
+            <label class="mb-1 block text-xs font-medium text-muted">
               Kelompok Kegiatan <span class="text-red-500">*</span>
             </label>
             <Input
@@ -208,7 +208,7 @@ onMounted(loadOwners)
             />
           </div>
           <div>
-            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
+            <label class="mb-1 block text-xs font-medium text-muted">
               Rincian Kebutuhan <span class="text-red-500">*</span>
             </label>
             <Input
@@ -220,7 +220,7 @@ onMounted(loadOwners)
 
         <!-- Nilai Anggaran -->
         <div>
-          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
+          <label class="mb-1 block text-xs font-medium text-muted">
             Nilai Anggaran <span class="text-red-500">*</span>
           </label>
           <Input

@@ -403,7 +403,7 @@ onMounted(() => { void loadData() })
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">No. Transaksi</label>
+            <label class="mb-1 block text-xs font-medium text-muted">No. Transaksi</label>
             <Input
               :model-value="transactionNo"
               disabled
@@ -412,21 +412,21 @@ onMounted(() => { void loadData() })
             />
           </div>
           <div>
-            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Tanggal *</label>
+            <label class="mb-1 block text-xs font-medium text-muted">Tanggal *</label>
             <DateField v-model="form.transaction_date" />
           </div>
           <template v-if="cfg.isReceipt">
             <div>
-              <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">No. PO / Invoice</label>
+              <label class="mb-1 block text-xs font-medium text-muted">No. PO / Invoice</label>
               <Input v-model="form.po_number" />
             </div>
             <div>
-              <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Penerima *</label>
+              <label class="mb-1 block text-xs font-medium text-muted">Penerima *</label>
               <Input v-model="form.receive_by" />
             </div>
           </template>
           <div class="sm:col-span-2">
-            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Keterangan</label>
+            <label class="mb-1 block text-xs font-medium text-muted">Keterangan</label>
             <Input v-model="form.description" />
           </div>
         </div>

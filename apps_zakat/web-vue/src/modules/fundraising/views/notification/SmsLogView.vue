@@ -94,15 +94,15 @@ const rangeLabel = computed(() => {
 
     <div class="flex flex-wrap gap-3 items-end rounded-lg border border-border bg-surface p-4 shadow-sm">
       <div>
-        <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Tanggal Awal</label>
+        <label class="mb-1 block text-xs font-medium text-muted">Tanggal Awal</label>
         <DateField v-model="filters.date_from" />
       </div>
       <div>
-        <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Tanggal Akhir</label>
+        <label class="mb-1 block text-xs font-medium text-muted">Tanggal Akhir</label>
         <DateField v-model="filters.date_to" />
       </div>
       <div class="min-w-[220px]">
-        <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Jenis SMS</label>
+        <label class="mb-1 block text-xs font-medium text-muted">Jenis SMS</label>
         <Select v-model="filters.message_type" aria-label="Jenis SMS">
           <option value="">Semua</option>
           <option value="1">SMS Notifikasi Donasi</option>

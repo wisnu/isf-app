@@ -375,7 +375,7 @@ onMounted(() => {
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div class="flex flex-col gap-1">
-            <label for="ext-org-code" class="text-xs font-semibold text-muted uppercase tracking-wide">
+            <label for="ext-org-code" class="text-xs font-medium text-muted">
               Kode
             </label>
             <Input
@@ -386,7 +386,7 @@ onMounted(() => {
             />
           </div>
           <div class="flex flex-col gap-1">
-            <label for="ext-org-city" class="text-xs font-semibold text-muted uppercase tracking-wide">
+            <label for="ext-org-city" class="text-xs font-medium text-muted">
               Kota
             </label>
             <Input
@@ -397,7 +397,7 @@ onMounted(() => {
             />
           </div>
           <div class="flex flex-col gap-1 sm:col-span-2">
-            <label for="ext-org-name" class="text-xs font-semibold text-muted uppercase tracking-wide">
+            <label for="ext-org-name" class="text-xs font-medium text-muted">
               Nama {{ entityLabel }} <span class="text-red-500">*</span>
             </label>
             <Input
@@ -408,7 +408,7 @@ onMounted(() => {
             />
           </div>
           <div class="flex flex-col gap-1 sm:col-span-2">
-            <label for="ext-org-address" class="text-xs font-semibold text-muted uppercase tracking-wide">
+            <label for="ext-org-address" class="text-xs font-medium text-muted">
               Alamat
             </label>
             <Input
@@ -419,7 +419,7 @@ onMounted(() => {
             />
           </div>
           <div class="flex flex-col gap-1 sm:col-span-2">
-            <label for="ext-org-desc" class="text-xs font-semibold text-muted uppercase tracking-wide">
+            <label for="ext-org-desc" class="text-xs font-medium text-muted">
               Keterangan
             </label>
             <textarea

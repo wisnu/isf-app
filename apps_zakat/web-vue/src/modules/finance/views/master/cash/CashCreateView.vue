@@ -68,7 +68,7 @@ async function submit() {
       <!-- Card body -->
       <div class="p-4 space-y-3">
         <div>
-          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
+          <label class="mb-1 block text-xs font-medium text-muted">
             Kode Kas <span class="text-red-500">*</span>
           </label>
           <Input
@@ -77,7 +77,7 @@ async function submit() {
           />
         </div>
         <div>
-          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
+          <label class="mb-1 block text-xs font-medium text-muted">
             Nama Kas <span class="text-red-500">*</span>
           </label>
           <Input
@@ -86,7 +86,7 @@ async function submit() {
           />
         </div>
         <div>
-          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
+          <label class="mb-1 block text-xs font-medium text-muted">
             Pemegang Kas
           </label>
           <Input

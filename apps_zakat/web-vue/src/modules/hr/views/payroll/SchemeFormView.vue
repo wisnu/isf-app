@@ -178,7 +178,7 @@ onMounted(() => {
 
       <div class="rounded-xl border border-border bg-surface p-4 grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div class="flex flex-col gap-1">
-          <label for="sc-name" class="text-xs font-semibold text-muted uppercase tracking-wide">Nama Rencana <span class="text-red-500">*</span></label>
+          <label for="sc-name" class="text-xs font-medium text-muted">Nama Rencana <span class="text-red-500">*</span></label>
           <Input id="sc-name" v-model="schemeName" maxlength="50" />
         </div>
         <div class="flex flex-col gap-1">
@@ -186,7 +186,7 @@ onMounted(() => {
           <SearchSelect v-model="positionId" :options="positionOptions" placeholder="Pilih level jabatan" />
         </div>
         <div class="flex flex-col gap-1">
-          <label for="sc-active" class="text-xs font-semibold text-muted uppercase tracking-wide">Status</label>
+          <label for="sc-active" class="text-xs font-medium text-muted">Status</label>
           <Select id="sc-active" v-model="isActive">
             <option value="T">Aktif</option>
             <option value="F">Nonaktif</option>

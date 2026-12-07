@@ -115,15 +115,15 @@ onMounted(() => { loadWorkUnits() })
     <div class="rounded-xl border border-border bg-surface p-4 space-y-3">
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <div>
-          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Tanggal Awal</label>
+          <label class="mb-1 block text-xs font-medium text-muted">Tanggal Awal</label>
           <DateField v-model="dateFrom" :max="dateTo || undefined" />
         </div>
         <div>
-          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Tanggal Akhir</label>
+          <label class="mb-1 block text-xs font-medium text-muted">Tanggal Akhir</label>
           <DateField v-model="dateTo" :min="dateFrom || undefined" />
         </div>
         <div>
-          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Bidang Kerja</label>
+          <label class="mb-1 block text-xs font-medium text-muted">Bidang Kerja</label>
           <SearchSelect
             v-model="workUnitId"
             :options="workUnits"
@@ -132,7 +132,7 @@ onMounted(() => { loadWorkUnits() })
           />
         </div>
         <div v-if="isAllBranch">
-          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Cabang</label>
+          <label class="mb-1 block text-xs font-medium text-muted">Cabang</label>
           <BranchSelect v-model="branchCode" endpoint="/api/hr/lookups/branches" placeholder="Semua Cabang" />
         </div>
       </div>

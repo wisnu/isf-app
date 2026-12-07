@@ -368,32 +368,32 @@ onMounted(() => { loadData() })
         <fieldset class="space-y-3">
           <legend class="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1">Data Mitra</legend>
           <div>
-            <label class="block text-xs font-medium mb-1">Nama Mitra <span class="text-red-500">*</span></label>
+            <label class="block text-xs font-medium mb-1 text-muted">Nama Mitra <span class="text-red-500">*</span></label>
             <Input size="sm" class="w-full" v-model="form.name" type="text" placeholder="Nama mitra / lembaga" />
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div class="col-span-2">
-              <label class="block text-xs font-medium mb-1">Alamat Jalan</label>
+              <label class="block text-xs font-medium mb-1 text-muted">Alamat Jalan</label>
               <Input size="sm" class="w-full" v-model="form.address" type="text" />
             </div>
             <div>
-              <label class="block text-xs font-medium mb-1">Kelurahan</label>
+              <label class="block text-xs font-medium mb-1 text-muted">Kelurahan</label>
               <Input size="sm" class="w-full" v-model="form.address_kelurahan" type="text" />
             </div>
             <div>
-              <label class="block text-xs font-medium mb-1">Kecamatan</label>
+              <label class="block text-xs font-medium mb-1 text-muted">Kecamatan</label>
               <Input size="sm" class="w-full" v-model="form.address_kecamatan" type="text" />
             </div>
             <div>
-              <label class="block text-xs font-medium mb-1">Kota / Kab</label>
+              <label class="block text-xs font-medium mb-1 text-muted">Kota / Kab</label>
               <Input size="sm" class="w-full" v-model="form.address_city" type="text" />
             </div>
             <div>
-              <label class="block text-xs font-medium mb-1">No Telepon</label>
+              <label class="block text-xs font-medium mb-1 text-muted">No Telepon</label>
               <Input size="sm" class="w-full" v-model="form.phone_number" type="text" />
             </div>
             <div class="col-span-2">
-              <label class="block text-xs font-medium mb-1">E-Mail</label>
+              <label class="block text-xs font-medium mb-1 text-muted">E-Mail</label>
               <Input size="sm" class="w-full" v-model="form.email" type="email" />
             </div>
           </div>
@@ -404,19 +404,19 @@ onMounted(() => { loadData() })
           <legend class="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1">Info Contact Person</legend>
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-medium mb-1">Nama CP</label>
+              <label class="block text-xs font-medium mb-1 text-muted">Nama CP</label>
               <Input size="sm" class="w-full" v-model="form.cp_name" type="text" />
             </div>
             <div>
-              <label class="block text-xs font-medium mb-1">Nomor HP CP</label>
+              <label class="block text-xs font-medium mb-1 text-muted">Nomor HP CP</label>
               <Input size="sm" class="w-full" v-model="form.cp_mobile_phone" type="text" />
             </div>
             <div class="col-span-2">
-              <label class="block text-xs font-medium mb-1">Alamat CP</label>
+              <label class="block text-xs font-medium mb-1 text-muted">Alamat CP</label>
               <Input size="sm" class="w-full" v-model="form.cp_address" type="text" />
             </div>
             <div class="col-span-2">
-              <label class="block text-xs font-medium mb-1">Email CP</label>
+              <label class="block text-xs font-medium mb-1 text-muted">Email CP</label>
               <Input size="sm" class="w-full" v-model="form.cp_email" type="email" />
             </div>
           </div>

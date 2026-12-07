@@ -256,11 +256,11 @@ onMounted(() => { void loadData() })
           {{ formError }}
         </div>
         <div>
-          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Kode Satuan *</label>
+          <label class="mb-1 block text-xs font-medium text-muted">Kode Satuan *</label>
           <Input v-model="form.inv_unit_code" />
         </div>
         <div>
-          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Nama Satuan *</label>
+          <label class="mb-1 block text-xs font-medium text-muted">Nama Satuan *</label>
           <Input v-model="form.inv_unit_name" />
         </div>
       </form>

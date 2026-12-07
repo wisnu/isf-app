@@ -161,7 +161,7 @@ function save() {
             <h3 class="text-xs font-semibold uppercase tracking-wide text-muted">Nominal Transaksi</h3>
 
             <div>
-              <label class="mb-1 block text-xs font-medium text-muted uppercase tracking-wide">Jenis Mutasi</label>
+              <label class="mb-1 block text-xs font-medium text-muted">Jenis Mutasi</label>
               <Select v-model="mutationType">
                 <option v-for="opt in mutationOptions" :key="opt.value" :value="opt.value">
                   {{ opt.label }}
@@ -170,14 +170,14 @@ function save() {
             </div>
 
             <div>
-              <label class="mb-1 block text-xs font-medium text-muted uppercase tracking-wide">Valuta</label>
+              <label class="mb-1 block text-xs font-medium text-muted">Valuta</label>
               <Select v-model="currency">
                 <option v-for="v in VALUTA_OPTIONS" :key="v.value" :value="v.value">{{ v.label }}</option>
               </Select>
             </div>
 
             <div>
-              <label class="mb-1 block text-xs font-medium text-muted uppercase tracking-wide">
+              <label class="mb-1 block text-xs font-medium text-muted">
                 Nilai <span v-if="currency !== 'IDR'" class="text-subtle">({{ currency }})</span>
                 <span class="text-red-500">*</span>
               </label>
@@ -186,7 +186,7 @@ function save() {
 
             <template v-if="currency !== 'IDR'">
               <div>
-                <label class="mb-1 block text-xs font-medium text-muted uppercase tracking-wide">Kurs (ke IDR)</label>
+                <label class="mb-1 block text-xs font-medium text-muted">Kurs (ke IDR)</label>
                 <Input
                   v-model.number="rate"
                   type="number"
@@ -208,7 +208,7 @@ function save() {
             </template>
 
             <div>
-              <label class="mb-1 block text-xs font-medium text-muted uppercase tracking-wide">Keterangan</label>
+              <label class="mb-1 block text-xs font-medium text-muted">Keterangan</label>
               <Input
                 v-model="description"
                 placeholder="Opsional"

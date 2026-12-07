@@ -245,7 +245,7 @@ async function submitBatch() {
       <div class="p-4 space-y-4">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
+            <label class="mb-1 block text-xs font-medium text-muted">
               File Excel (.xls / .xlsx) <span class="text-red-500">*</span>
             </label>
             <input
@@ -262,7 +262,7 @@ async function submitBatch() {
           </div>
 
           <div>
-            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
+            <label class="mb-1 block text-xs font-medium text-muted">
               Keterangan Batch <span class="text-red-500">*</span>
             </label>
             <Input

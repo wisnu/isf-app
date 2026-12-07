@@ -411,7 +411,7 @@ async function confirmDelete() {
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div class="flex flex-col gap-1">
-            <label for="contact-name" class="text-xs font-semibold text-muted uppercase tracking-wide">
+            <label for="contact-name" class="text-xs font-medium text-muted">
               Nama <span class="text-red-500">*</span>
             </label>
             <Input
@@ -422,7 +422,7 @@ async function confirmDelete() {
             />
           </div>
           <div class="flex flex-col gap-1">
-            <label for="contact-phone" class="text-xs font-semibold text-muted uppercase tracking-wide">
+            <label for="contact-phone" class="text-xs font-medium text-muted">
               No. HP / Telp
             </label>
             <Input
@@ -433,7 +433,7 @@ async function confirmDelete() {
             />
           </div>
           <div class="flex flex-col gap-1 sm:col-span-2">
-            <label for="contact-street" class="text-xs font-semibold text-muted uppercase tracking-wide">
+            <label for="contact-street" class="text-xs font-medium text-muted">
               Alamat Jalan
             </label>
             <Input
@@ -444,7 +444,7 @@ async function confirmDelete() {
             />
           </div>
           <div class="flex flex-col gap-1">
-            <label for="contact-kelurahan" class="text-xs font-semibold text-muted uppercase tracking-wide">
+            <label for="contact-kelurahan" class="text-xs font-medium text-muted">
               Kelurahan
             </label>
             <Input
@@ -455,7 +455,7 @@ async function confirmDelete() {
             />
           </div>
           <div class="flex flex-col gap-1">
-            <label for="contact-kecamatan" class="text-xs font-semibold text-muted uppercase tracking-wide">
+            <label for="contact-kecamatan" class="text-xs font-medium text-muted">
               Kecamatan
             </label>
             <Input
@@ -466,7 +466,7 @@ async function confirmDelete() {
             />
           </div>
           <div class="flex flex-col gap-1 sm:col-span-2">
-            <label for="contact-city" class="text-xs font-semibold text-muted uppercase tracking-wide">
+            <label for="contact-city" class="text-xs font-medium text-muted">
               Kota / Kabupaten
             </label>
             <Input

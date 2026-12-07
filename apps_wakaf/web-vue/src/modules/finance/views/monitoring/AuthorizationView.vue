@@ -360,7 +360,7 @@ function onDrawerDone() { drawerOpen.value = false; load() }
         <h2 class="text-sm font-semibold">Tolak {{ selectedRows.length }} Submission</h2>
       </template>
       <div class="flex flex-col gap-1">
-        <label class="text-xs font-medium">Alasan penolakan <span class="text-red-500">*</span></label>
+        <label class="text-xs font-medium text-muted">Alasan penolakan <span class="text-red-500">*</span></label>
         <textarea
           v-model="bulkRejectNotes"
           rows="4"

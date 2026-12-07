@@ -158,7 +158,7 @@ onMounted(loadData)
     <div class="flex flex-wrap gap-3 items-end rounded-lg border border-border bg-surface p-4 shadow-sm">
       <!-- Donor search -->
       <div class="flex-1 min-w-[240px]">
-        <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Cari Donatur</label>
+        <label class="mb-1 block text-xs font-medium text-muted">Cari Donatur</label>
         <div class="relative">
           <div v-if="filters.donor_id" class="flex items-center gap-2 rounded border border-border bg-surface-muted px-3 py-1.5 text-sm">
             <span class="flex-1 truncate">{{ filters.donor_text }}</span>
@@ -192,11 +192,11 @@ onMounted(loadData)
       <!-- Date range -->
       <div class="flex items-end gap-2">
         <div>
-          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Dari</label>
+          <label class="mb-1 block text-xs font-medium text-muted">Dari</label>
           <DateField v-model="filters.begin_date" @update:modelValue="() => { page = 1; loadData() }" />
         </div>
         <div>
-          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Sampai</label>
+          <label class="mb-1 block text-xs font-medium text-muted">Sampai</label>
           <DateField v-model="filters.end_date" @update:modelValue="() => { page = 1; loadData() }" />
         </div>
         <Button variant="outline" @click="() => { page = 1; loadData() }">

@@ -540,7 +540,7 @@ onUnmounted(() => { if (searchTimer) clearTimeout(searchTimer) })
             <!-- Baris 1: Nama Rekening + No Rekening Bank -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label class="mb-1 block text-xs font-medium">
+                <label class="mb-1 block text-xs font-medium text-muted">
                   Nama Rekening <span class="text-red-500">*</span>
                 </label>
                 <Input
@@ -549,7 +549,7 @@ onUnmounted(() => { if (searchTimer) clearTimeout(searchTimer) })
                 />
               </div>
               <div>
-                <label class="mb-1 block text-xs font-medium">
+                <label class="mb-1 block text-xs font-medium text-muted">
                   No Rekening Bank <span class="text-red-500">*</span>
                 </label>
                 <Input
@@ -563,7 +563,7 @@ onUnmounted(() => { if (searchTimer) clearTimeout(searchTimer) })
             <!-- Baris 2: Nama Bank + Cabang BPZIS -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label class="mb-1 block text-xs font-medium">
+                <label class="mb-1 block text-xs font-medium text-muted">
                   Nama Bank <span class="text-red-500">*</span>
                 </label>
                 <SearchSelect
@@ -573,7 +573,7 @@ onUnmounted(() => { if (searchTimer) clearTimeout(searchTimer) })
                 />
               </div>
               <div>
-                <label class="mb-1 block text-xs font-medium">
+                <label class="mb-1 block text-xs font-medium text-muted">
                   Cabang BPZIS <span class="text-red-500">*</span>
                 </label>
                 <SearchSelect
@@ -587,7 +587,7 @@ onUnmounted(() => { if (searchTimer) clearTimeout(searchTimer) })
             <!-- Baris 3: Valuta + GL Interface -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label class="mb-1 block text-xs font-medium">
+                <label class="mb-1 block text-xs font-medium text-muted">
                   Valuta <span class="text-red-500">*</span>
                 </label>
                 <SearchSelect
@@ -597,7 +597,7 @@ onUnmounted(() => { if (searchTimer) clearTimeout(searchTimer) })
                 />
               </div>
               <div>
-                <label class="mb-1 block text-xs font-medium">
+                <label class="mb-1 block text-xs font-medium text-muted">
                   GL Interface <span class="text-red-500">*</span>
                 </label>
                 <SearchSelect
@@ -611,7 +611,7 @@ onUnmounted(() => { if (searchTimer) clearTimeout(searchTimer) })
             <!-- Baris 4: Tgl Buka + Rekening Amil -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
               <div>
-                <label class="mb-1 block text-xs font-medium">Tgl Buka</label>
+                <label class="mb-1 block text-xs font-medium text-muted">Tgl Buka</label>
                 <DateField v-model="form.opening_date" />
               </div>
               <div class="flex items-center gap-2 pb-1">
@@ -631,7 +631,7 @@ onUnmounted(() => { if (searchTimer) clearTimeout(searchTimer) })
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label
-                  class="mb-1 block text-xs font-medium"
+                  class="mb-1 block text-xs font-medium text-muted"
                   :class="{ 'opacity-40': form.is_amil_account }"
                 >
                   Default Produk / Program

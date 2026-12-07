@@ -276,22 +276,22 @@ onMounted(() => {
       <div class="px-4 py-2.5 border-b border-border space-y-3">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
           <div>
-            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Tanggal Awal</label>
+            <label class="mb-1 block text-xs font-medium text-muted">Tanggal Awal</label>
             <DateField v-model="dateFrom" />
           </div>
           <div>
-            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Tanggal Akhir</label>
+            <label class="mb-1 block text-xs font-medium text-muted">Tanggal Akhir</label>
             <DateField v-model="dateTo" />
           </div>
           <div>
-            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Status</label>
+            <label class="mb-1 block text-xs font-medium text-muted">Status</label>
             <Select v-model="statusFilter">
               <option value="">Semua Status</option>
               <option v-for="o in ATTENDANCE_STATUS_OPTIONS" :key="o.value" :value="o.value">{{ o.label }}</option>
             </Select>
           </div>
           <div class="sm:col-span-2 lg:col-span-1">
-            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Karyawan</label>
+            <label class="mb-1 block text-xs font-medium text-muted">Karyawan</label>
             <SearchSelect
               v-model="employeeId"
               :options="employeeOptions(employeeId)"
@@ -498,7 +498,7 @@ onMounted(() => {
     <Modal v-if="isHrAdmin" v-model:open="manualOpen" title="Absensi Manual HRD" size="lg">
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div class="sm:col-span-2">
-          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Karyawan</label>
+          <label class="mb-1 block text-xs font-medium text-muted">Karyawan</label>
           <SearchSelect
             v-model="form.employee_id"
             :options="employeeOptions(form.employee_id)"
@@ -509,25 +509,25 @@ onMounted(() => {
           />
         </div>
         <div>
-          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Tanggal</label>
+          <label class="mb-1 block text-xs font-medium text-muted">Tanggal</label>
           <DateField v-model="form.attendance_date" :max="todayIso()" />
         </div>
         <div>
-          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Status</label>
+          <label class="mb-1 block text-xs font-medium text-muted">Status</label>
           <Select v-model="form.attendance_status">
             <option v-for="o in ATTENDANCE_STATUS_OPTIONS" :key="o.value" :value="o.value">{{ o.label }}</option>
           </Select>
         </div>
         <div>
-          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Jam Masuk (HH:MM)</label>
+          <label class="mb-1 block text-xs font-medium text-muted">Jam Masuk (HH:MM)</label>
           <Input v-model="form.arrive_time" placeholder="08:00" />
         </div>
         <div>
-          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Jam Pulang (HH:MM)</label>
+          <label class="mb-1 block text-xs font-medium text-muted">Jam Pulang (HH:MM)</label>
           <Input v-model="form.return_time" placeholder="17:00" />
         </div>
         <div class="sm:col-span-2">
-          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Simbol Absensi</label>
+          <label class="mb-1 block text-xs font-medium text-muted">Simbol Absensi</label>
           <SearchSelect
             v-model="form.attendance_symbol"
             :options="symbolOptions"
@@ -536,7 +536,7 @@ onMounted(() => {
           />
         </div>
         <div class="sm:col-span-2">
-          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Catatan</label>
+          <label class="mb-1 block text-xs font-medium text-muted">Catatan</label>
           <Input v-model="form.notes" placeholder="Catatan HRD (opsional)" />
         </div>
       </div>
@@ -559,13 +559,13 @@ onMounted(() => {
         </p>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Status</label>
+            <label class="mb-1 block text-xs font-medium text-muted">Status</label>
             <Select v-model="form.attendance_status">
               <option v-for="o in ATTENDANCE_STATUS_OPTIONS" :key="o.value" :value="o.value">{{ o.label }}</option>
             </Select>
           </div>
           <div>
-            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Simbol Absensi</label>
+            <label class="mb-1 block text-xs font-medium text-muted">Simbol Absensi</label>
             <SearchSelect
               v-model="form.attendance_symbol"
               :options="symbolOptions"
@@ -574,15 +574,15 @@ onMounted(() => {
             />
           </div>
           <div>
-            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Jam Masuk (HH:MM)</label>
+            <label class="mb-1 block text-xs font-medium text-muted">Jam Masuk (HH:MM)</label>
             <Input v-model="form.arrive_time" placeholder="08:00" />
           </div>
           <div>
-            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Jam Pulang (HH:MM)</label>
+            <label class="mb-1 block text-xs font-medium text-muted">Jam Pulang (HH:MM)</label>
             <Input v-model="form.return_time" placeholder="17:00" />
           </div>
           <div class="sm:col-span-2">
-            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Catatan</label>
+            <label class="mb-1 block text-xs font-medium text-muted">Catatan</label>
             <Input v-model="form.notes" placeholder="Catatan HRD (opsional)" />
           </div>
         </div>

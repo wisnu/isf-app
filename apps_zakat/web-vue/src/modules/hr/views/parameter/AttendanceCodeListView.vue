@@ -187,11 +187,11 @@ onMounted(() => void list.load())
       <div class="space-y-4">
         <div v-if="formError" class="rounded border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/15 px-3 py-2 text-xs text-red-700 dark:text-red-300">{{ formError }}</div>
         <div class="flex flex-col gap-1">
-          <label for="ac-symbol" class="text-xs font-semibold text-muted uppercase tracking-wide">Kode <span class="text-red-500">*</span></label>
+          <label for="ac-symbol" class="text-xs font-medium text-muted">Kode <span class="text-red-500">*</span></label>
           <Input id="ac-symbol" v-model="form.symbol" maxlength="10" placeholder="Maks. 10 karakter" class="uppercase" :disabled="formMode === 'edit'" />
         </div>
         <div class="flex flex-col gap-1">
-          <label for="ac-desc" class="text-xs font-semibold text-muted uppercase tracking-wide">Keterangan <span class="text-red-500">*</span></label>
+          <label for="ac-desc" class="text-xs font-medium text-muted">Keterangan <span class="text-red-500">*</span></label>
           <Input id="ac-desc" v-model="form.description" maxlength="100" placeholder="Keterangan kode absensi" />
         </div>
         <div class="flex flex-col gap-1">

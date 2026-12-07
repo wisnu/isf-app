@@ -77,11 +77,11 @@ onMounted(() => void load())
     <div class="rounded-xl border border-border bg-surface p-5 space-y-4">
       <p class="text-xs text-muted">Jam kerja standar dipakai modul kehadiran. Isi dengan format 24 jam (HH:MM).</p>
       <div class="flex flex-col gap-1">
-        <label for="wh-start" class="text-xs font-semibold text-muted uppercase tracking-wide">Jam Masuk <span class="text-red-500">*</span></label>
+        <label for="wh-start" class="text-xs font-medium text-muted">Jam Masuk <span class="text-red-500">*</span></label>
         <Input id="wh-start" v-model="startTime" type="time" :disabled="loading || !canEdit" />
       </div>
       <div class="flex flex-col gap-1">
-        <label for="wh-end" class="text-xs font-semibold text-muted uppercase tracking-wide">Jam Pulang <span class="text-red-500">*</span></label>
+        <label for="wh-end" class="text-xs font-medium text-muted">Jam Pulang <span class="text-red-500">*</span></label>
         <Input id="wh-end" v-model="endTime" type="time" :disabled="loading || !canEdit" />
       </div>
       <div v-if="canEdit" class="flex justify-end">

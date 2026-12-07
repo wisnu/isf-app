@@ -119,11 +119,11 @@ async function save() {
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div class="flex flex-col gap-1">
-          <label for="pu-year" class="text-xs font-semibold text-muted uppercase tracking-wide">Tahun Periode <span class="text-red-500">*</span></label>
+          <label for="pu-year" class="text-xs font-medium text-muted">Tahun Periode <span class="text-red-500">*</span></label>
           <Input id="pu-year" v-model="year" maxlength="4" :disabled="lockedTarget" />
         </div>
         <div class="flex flex-col gap-1">
-          <label for="pu-slot" class="text-xs font-semibold text-muted uppercase tracking-wide">Jenis File <span class="text-red-500">*</span></label>
+          <label for="pu-slot" class="text-xs font-medium text-muted">Jenis File <span class="text-red-500">*</span></label>
           <Select id="pu-slot" v-model="slotKey" :disabled="!!props.slot">
             <option v-for="s in slots" :key="s.slot" :value="s.slot">{{ s.label }}</option>
           </Select>
@@ -135,7 +135,7 @@ async function save() {
           <DateField v-model="documentDate" />
         </div>
         <div class="flex flex-col gap-1">
-          <label for="pu-file" class="text-xs font-semibold text-muted uppercase tracking-wide">File <span class="text-red-500">*</span></label>
+          <label for="pu-file" class="text-xs font-medium text-muted">File <span class="text-red-500">*</span></label>
           <input
             id="pu-file"
             type="file"

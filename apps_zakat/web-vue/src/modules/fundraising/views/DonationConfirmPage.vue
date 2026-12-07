@@ -346,15 +346,15 @@ onMounted(() => {
       <!-- Row 1: Date Range + Branch -->
       <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
         <div class="flex flex-col gap-1">
-          <label class="text-xs font-medium">Tanggal Mulai</label>
+          <label class="text-xs font-medium text-muted">Tanggal Mulai</label>
           <DateField v-model="filters.begin_date" />
         </div>
         <div class="flex flex-col gap-1">
-          <label class="text-xs font-medium">Tanggal Akhir</label>
+          <label class="text-xs font-medium text-muted">Tanggal Akhir</label>
           <DateField v-model="filters.end_date" />
         </div>
         <div class="flex flex-col gap-1">
-          <label class="text-xs font-medium">Cabang</label>
+          <label class="text-xs font-medium text-muted">Cabang</label>
           <Select size="sm"
             v-model="filters.branch_code"
             :disabled="auth.user?.branch_access === 'single'"
@@ -380,7 +380,7 @@ onMounted(() => {
       <!-- Row 2: Search + Category -->
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div class="flex flex-col gap-1">
-          <label class="text-xs font-medium">Kategori Pencarian</label>
+          <label class="text-xs font-medium text-muted">Kategori Pencarian</label>
           <Select size="sm"
             v-model="filters.search_category"
           >
@@ -390,7 +390,7 @@ onMounted(() => {
           </Select>
         </div>
         <div class="flex flex-col gap-1">
-          <label class="text-xs font-medium">Pencarian Teks</label>
+          <label class="text-xs font-medium text-muted">Pencarian Teks</label>
           <div class="relative">
             <Search class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
             <Input size="sm" class="w-full pl-8"
@@ -408,7 +408,7 @@ onMounted(() => {
           </div>
         </div>
         <div class="flex flex-col gap-1">
-          <label class="text-xs font-medium">Keterangan</label>
+          <label class="text-xs font-medium text-muted">Keterangan</label>
           <Input size="sm"
             v-model="filters.description"
             type="text"
@@ -420,7 +420,7 @@ onMounted(() => {
       <!-- Row 3: Amount Range + Limit + Show Button -->
       <div class="grid grid-cols-1 sm:grid-cols-5 gap-3 items-end">
         <div class="flex flex-col gap-1">
-          <label class="text-xs font-medium">Nominal Dari</label>
+          <label class="text-xs font-medium text-muted">Nominal Dari</label>
           <Input size="sm"
             v-model="filters.amount_from"
             type="number"
@@ -428,7 +428,7 @@ onMounted(() => {
           />
         </div>
         <div class="flex flex-col gap-1">
-          <label class="text-xs font-medium">Nominal Sampai</label>
+          <label class="text-xs font-medium text-muted">Nominal Sampai</label>
           <Input size="sm"
             v-model="filters.amount_to"
             type="number"
@@ -436,7 +436,7 @@ onMounted(() => {
           />
         </div>
         <div class="flex flex-col gap-1">
-          <label class="text-xs font-medium">Limit</label>
+          <label class="text-xs font-medium text-muted">Limit</label>
           <Select size="sm"
             v-model.number="filters.limit"
           >
@@ -686,7 +686,7 @@ onMounted(() => {
           <p class="text-2xs text-muted-foreground">{{ selectedEditRow?.transaction_no }}</p>
         </div>
         <div class="flex flex-col gap-1">
-          <label class="text-xs font-medium">Donatur baru</label>
+          <label class="text-xs font-medium text-muted">Donatur baru</label>
           <SearchSelect
             :model-value="newDonorId"
             :options="donorOptions.map((d) => ({ value: d.donor_id, label: `${d.donor_no} — ${d.donor_name}` }))"

@@ -57,7 +57,7 @@ async function save() {
     <div class="space-y-4">
       <div v-if="error" role="alert" class="rounded border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/15 px-3 py-2 text-xs text-red-700 dark:text-red-300">{{ error }}</div>
       <div v-if="mode === 'create'" class="flex flex-col gap-1">
-        <label for="grade-rank" class="text-xs font-semibold text-muted uppercase tracking-wide">Grade <span class="text-red-500">*</span></label>
+        <label for="grade-rank" class="text-xs font-medium text-muted">Grade <span class="text-red-500">*</span></label>
         <Input id="grade-rank" v-model="rank" type="number" placeholder="0–99" />
       </div>
       <div class="flex flex-col gap-1">

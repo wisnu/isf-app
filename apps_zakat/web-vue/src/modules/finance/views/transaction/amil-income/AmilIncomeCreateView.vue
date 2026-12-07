@@ -286,7 +286,7 @@ onMounted(() => {
           <!-- Card body -->
           <div class="p-4 space-y-3">
             <div v-if="canPickBranch">
-              <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Cabang <span class="text-red-500">*</span></label>
+              <label class="mb-1 block text-xs font-medium text-muted">Cabang <span class="text-red-500">*</span></label>
               <BranchSelect
                 v-model="formBranch"
                 endpoint="/api/finance/transaction/amil-income/lookup/branches"
@@ -294,12 +294,12 @@ onMounted(() => {
             </div>
 
             <div>
-              <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Tanggal Transaksi <span class="text-red-500">*</span></label>
+              <label class="mb-1 block text-xs font-medium text-muted">Tanggal Transaksi <span class="text-red-500">*</span></label>
               <DateField v-model="formDate" />
             </div>
 
             <div>
-              <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Jenis Pembayaran</label>
+              <label class="mb-1 block text-xs font-medium text-muted">Jenis Pembayaran</label>
               <Select
                 v-model="formPaymentType"
               >
@@ -310,7 +310,7 @@ onMounted(() => {
             </div>
 
             <div>
-              <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Rekening Tujuan <span class="text-red-500">*</span></label>
+              <label class="mb-1 block text-xs font-medium text-muted">Rekening Tujuan <span class="text-red-500">*</span></label>
               <div v-if="kasAccountLoading" class="flex items-center gap-2 text-xs text-subtle py-1.5">
                 <span class="animate-spin inline-block w-3.5 h-3.5 border-2 border-border-strong border-t-indigo-500 rounded-full"></span>
                 Memuat rekening...
@@ -324,7 +324,7 @@ onMounted(() => {
             </div>
 
             <div>
-              <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">No. Referensi</label>
+              <label class="mb-1 block text-xs font-medium text-muted">No. Referensi</label>
               <Input
                 v-model="formReferenceNo"
                 placeholder="Opsional"
@@ -332,7 +332,7 @@ onMounted(() => {
             </div>
 
             <div>
-              <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Penerima</label>
+              <label class="mb-1 block text-xs font-medium text-muted">Penerima</label>
               <Input
                 v-model="formPaidTo"
                 placeholder="Default: Username Anda"
@@ -340,7 +340,7 @@ onMounted(() => {
             </div>
 
             <div>
-              <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Dari Pihak</label>
+              <label class="mb-1 block text-xs font-medium text-muted">Dari Pihak</label>
               <Input
                 v-model="formReceivedFrom"
                 placeholder="Opsional"
@@ -348,7 +348,7 @@ onMounted(() => {
             </div>
 
             <div>
-              <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Keterangan</label>
+              <label class="mb-1 block text-xs font-medium text-muted">Keterangan</label>
               <textarea
                 v-model="formDescription"
                 placeholder="Opsional"

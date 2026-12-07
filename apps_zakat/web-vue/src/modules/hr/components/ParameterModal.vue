@@ -73,7 +73,7 @@ async function save() {
       <div v-if="error" role="alert" class="rounded border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/15 px-3 py-2 text-xs text-red-700 dark:text-red-300">{{ error }}</div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div class="flex flex-col gap-1">
-          <label for="pm-id" class="text-xs font-semibold text-muted uppercase tracking-wide">Kode <span class="text-red-500">*</span></label>
+          <label for="pm-id" class="text-xs font-medium text-muted">Kode <span class="text-red-500">*</span></label>
           <Input id="pm-id" v-model="parameterId" maxlength="20" :disabled="mode === 'edit'" />
         </div>
         <div class="flex flex-col gap-1">
@@ -82,23 +82,23 @@ async function save() {
         </div>
       </div>
       <div class="flex flex-col gap-1">
-        <label for="pm-name" class="text-xs font-semibold text-muted uppercase tracking-wide">Nama <span class="text-red-500">*</span></label>
+        <label for="pm-name" class="text-xs font-medium text-muted">Nama <span class="text-red-500">*</span></label>
         <Input id="pm-name" v-model="name" maxlength="100" />
       </div>
       <div class="flex flex-col gap-1">
-        <label for="pm-desc" class="text-xs font-semibold text-muted uppercase tracking-wide">Deskripsi</label>
+        <label for="pm-desc" class="text-xs font-medium text-muted">Deskripsi</label>
         <Input id="pm-desc" v-model="description" maxlength="500" />
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div class="flex flex-col gap-1">
-          <label for="pm-active" class="text-xs font-semibold text-muted uppercase tracking-wide">Status</label>
+          <label for="pm-active" class="text-xs font-medium text-muted">Status</label>
           <Select id="pm-active" v-model="isActive">
             <option value="T">Aktif</option>
             <option value="F">Non-Aktif</option>
           </Select>
         </div>
         <div class="flex flex-col gap-1">
-          <label for="pm-detail" class="text-xs font-semibold text-muted uppercase tracking-wide">Indikator (level detail)</label>
+          <label for="pm-detail" class="text-xs font-medium text-muted">Indikator (level detail)</label>
           <Select id="pm-detail" v-model="isDetail">
             <option value="F">Bukan (kelompok)</option>
             <option value="T">Ya (dinilai)</option>

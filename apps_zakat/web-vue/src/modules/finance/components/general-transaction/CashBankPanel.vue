@@ -34,7 +34,7 @@ defineExpose({ build })
 
 <template>
   <div>
-    <label class="mb-1 block text-xs font-medium text-muted uppercase tracking-wide">
+    <label class="mb-1 block text-xs font-medium text-muted">
       Rekening Kas / Bank <span class="text-red-500">*</span>
     </label>
     <div v-if="account.loading.value" class="flex items-center gap-2 text-xs text-subtle py-1.5">

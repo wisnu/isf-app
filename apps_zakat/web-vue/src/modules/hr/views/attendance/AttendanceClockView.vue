@@ -104,7 +104,7 @@ onMounted(loadToday)
 
         <div v-if="canAdd" class="px-4 pb-4 space-y-3">
           <div>
-            <label for="clock-notes" class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
+            <label for="clock-notes" class="mb-1 block text-xs font-medium text-muted">
               Catatan (opsional)
             </label>
             <Input id="clock-notes" v-model="notes" placeholder="Mis. kerja dari luar kantor" />

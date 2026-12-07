@@ -131,7 +131,7 @@ onMounted(loadCashAccounts)
       <div class="p-4 space-y-3">
         <!-- Tanggal -->
         <div>
-          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
+          <label class="mb-1 block text-xs font-medium text-muted">
             Tanggal <span class="text-red-500">*</span>
           </label>
           <DateField v-model="form.actual_date" />
@@ -140,7 +140,7 @@ onMounted(loadCashAccounts)
         <!-- Karyawan & Rekening Kas -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
+            <label class="mb-1 block text-xs font-medium text-muted">
               Karyawan <span class="text-red-500">*</span>
             </label>
             <SearchSelect
@@ -154,7 +154,7 @@ onMounted(loadCashAccounts)
             />
           </div>
           <div>
-            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
+            <label class="mb-1 block text-xs font-medium text-muted">
               Rekening Kas <span class="text-red-500">*</span>
             </label>
             <SearchSelect
@@ -170,13 +170,13 @@ onMounted(loadCashAccounts)
         <!-- Nominal & No. Referensi -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
+            <label class="mb-1 block text-xs font-medium text-muted">
               Nominal <span class="text-red-500">*</span>
             </label>
             <AmountInput v-model="form.amount" placeholder="Masukkan nominal..." />
           </div>
           <div>
-            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">No. Referensi</label>
+            <label class="mb-1 block text-xs font-medium text-muted">No. Referensi</label>
             <Input
               v-model="form.reference_no"
               placeholder="Contoh: CHK-2026-001"
@@ -187,14 +187,14 @@ onMounted(loadCashAccounts)
         <!-- Keterangan & Penerima Dari -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Keterangan</label>
+            <label class="mb-1 block text-xs font-medium text-muted">Keterangan</label>
             <Input
               v-model="form.description"
               placeholder="Deskripsi singkat..."
             />
           </div>
           <div>
-            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Penerima Dari</label>
+            <label class="mb-1 block text-xs font-medium text-muted">Penerima Dari</label>
             <Input
               v-model="form.received_from"
               placeholder="Nama atau unit..."

@@ -81,7 +81,7 @@ async function save() {
         <Input v-else v-model="parameterId" disabled />
       </div>
       <div class="flex flex-col gap-1">
-        <label for="uw-weight" class="text-xs font-semibold text-muted uppercase tracking-wide">Bobot (%) <span class="text-red-500">*</span></label>
+        <label for="uw-weight" class="text-xs font-medium text-muted">Bobot (%) <span class="text-red-500">*</span></label>
         <Input id="uw-weight" v-model.number="weight" type="number" />
         <span class="text-2xs text-muted">Total bobot per induk dalam satu bidang kerja maksimal 100%.</span>
       </div>

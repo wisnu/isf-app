@@ -142,7 +142,7 @@ async function save() {
       </div>
 
       <div class="flex flex-col gap-1">
-        <label for="pa-note" class="text-xs font-semibold text-muted uppercase tracking-wide">Catatan Penilai</label>
+        <label for="pa-note" class="text-xs font-medium text-muted">Catatan Penilai</label>
         <Input id="pa-note" v-model="annotation" maxlength="500" />
       </div>
     </div>

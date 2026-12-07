@@ -81,7 +81,7 @@ async function submit() {
         <!-- Kode + Tipe -->
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
+            <label class="mb-1 block text-xs font-medium text-muted">
               Kode Akun <span class="text-red-500">*</span>
             </label>
             <Input
@@ -90,7 +90,7 @@ async function submit() {
             />
           </div>
           <div>
-            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Tipe</label>
+            <label class="mb-1 block text-xs font-medium text-muted">Tipe</label>
             <Select
               v-model="form.type_code"
             >
@@ -101,7 +101,7 @@ async function submit() {
 
         <!-- Nama -->
         <div>
-          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
+          <label class="mb-1 block text-xs font-medium text-muted">
             Nama Akun <span class="text-red-500">*</span>
           </label>
           <Input
@@ -113,7 +113,7 @@ async function submit() {
         <!-- Parent + Akun Detail -->
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Kode Parent</label>
+            <label class="mb-1 block text-xs font-medium text-muted">Kode Parent</label>
             <Input
               v-model="form.parent"
               placeholder="Opsional"

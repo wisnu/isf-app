@@ -178,7 +178,7 @@ onMounted(() => void load())
             </label>
           </div>
           <div class="flex flex-col gap-1">
-            <label for="op-note" class="text-xs font-semibold text-muted uppercase tracking-wide">
+            <label for="op-note" class="text-xs font-medium text-muted">
               Catatan <span v-if="needsNote" class="text-red-500">*</span>
             </label>
             <textarea

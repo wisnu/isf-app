@@ -159,17 +159,17 @@ onMounted(() => void loadEmployees())
         <SearchSelect v-model="schemeId" :options="schemeOptions" placeholder="Pilih rencana gaji" />
       </div>
       <div class="flex flex-col gap-1">
-        <label for="sl-month" class="text-xs font-semibold text-muted uppercase tracking-wide">Bulan <span class="text-red-500">*</span></label>
+        <label for="sl-month" class="text-xs font-medium text-muted">Bulan <span class="text-red-500">*</span></label>
         <Select id="sl-month" v-model="month">
           <option v-for="(n, i) in MONTH_NAMES" :key="n" :value="String(i + 1)">{{ n }}</option>
         </Select>
       </div>
       <div class="flex flex-col gap-1">
-        <label for="sl-year" class="text-xs font-semibold text-muted uppercase tracking-wide">Tahun <span class="text-red-500">*</span></label>
+        <label for="sl-year" class="text-xs font-medium text-muted">Tahun <span class="text-red-500">*</span></label>
         <Input id="sl-year" v-model="year" inputmode="numeric" maxlength="4" />
       </div>
       <div class="flex flex-col gap-1 sm:col-span-2">
-        <label for="sl-desc" class="text-xs font-semibold text-muted uppercase tracking-wide">Keterangan</label>
+        <label for="sl-desc" class="text-xs font-medium text-muted">Keterangan</label>
         <Input id="sl-desc" v-model="description" maxlength="200" />
       </div>
       <div class="sm:col-span-2 flex justify-end">

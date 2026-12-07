@@ -50,7 +50,7 @@ async function save() {
     <div class="space-y-4">
       <div v-if="error" role="alert" class="rounded border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/15 px-3 py-2 text-xs text-red-700 dark:text-red-300">{{ error }}</div>
       <div class="flex flex-col gap-1">
-        <label for="ct-no" class="text-xs font-semibold text-muted uppercase tracking-wide">No. Kontrak <span class="text-red-500">*</span></label>
+        <label for="ct-no" class="text-xs font-medium text-muted">No. Kontrak <span class="text-red-500">*</span></label>
         <Input id="ct-no" v-model="contractNo" maxlength="100" placeholder="Contoh: 001/HRD/KTR/2026" />
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -64,7 +64,7 @@ async function save() {
         </div>
       </div>
       <div class="flex flex-col gap-1">
-        <label for="ct-desc" class="text-xs font-semibold text-muted uppercase tracking-wide">Keterangan</label>
+        <label for="ct-desc" class="text-xs font-medium text-muted">Keterangan</label>
         <Input id="ct-desc" v-model="description" maxlength="100" />
       </div>
     </div>

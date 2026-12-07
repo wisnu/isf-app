@@ -167,7 +167,7 @@ onMounted(async () => {
     <div class="rounded-xl border border-border bg-surface p-4 print:hidden">
       <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
         <div class="flex flex-col gap-1 sm:col-span-2">
-          <label class="text-xs font-medium">Donatur</label>
+          <label class="text-xs font-medium text-muted">Donatur</label>
           <SearchSelect
             :model-value="filters.donor_id"
             :options="donorOptions.map((d) => ({ value: d.donor_id, label: `${d.donor_no} — ${d.donor_name}` }))"
@@ -179,11 +179,11 @@ onMounted(async () => {
           />
         </div>
         <div class="flex flex-col gap-1">
-          <label class="text-xs font-medium">Tanggal Awal</label>
+          <label class="text-xs font-medium text-muted">Tanggal Awal</label>
           <DateField v-model="filters.begin" />
         </div>
         <div class="flex flex-col gap-1">
-          <label class="text-xs font-medium">Tanggal Akhir</label>
+          <label class="text-xs font-medium text-muted">Tanggal Akhir</label>
           <DateField v-model="filters.end" />
         </div>
       </div>

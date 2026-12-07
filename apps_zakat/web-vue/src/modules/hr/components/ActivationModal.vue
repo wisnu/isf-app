@@ -49,7 +49,7 @@ async function save() {
         <DateField v-model="effectiveDate" />
       </div>
       <div class="flex flex-col gap-1">
-        <label for="act-desc" class="text-xs font-semibold text-muted uppercase tracking-wide">
+        <label for="act-desc" class="text-xs font-medium text-muted">
           Keterangan <span v-if="isDeactivate" class="text-red-500">*</span>
         </label>
         <Input id="act-desc" v-model="description" :maxlength="isDeactivate ? 100 : 200" />

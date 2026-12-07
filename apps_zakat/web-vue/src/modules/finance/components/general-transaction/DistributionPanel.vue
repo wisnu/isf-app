@@ -52,7 +52,7 @@ defineExpose({ build })
 <template>
   <!-- Program Penyaluran -->
   <div>
-    <label class="mb-1 block text-xs font-medium text-muted uppercase tracking-wide">
+    <label class="mb-1 block text-xs font-medium text-muted">
       Nama Program <span class="text-red-500">*</span>
     </label>
     <div v-if="program.loading.value" class="flex items-center gap-2 text-xs text-subtle py-1.5">
@@ -69,7 +69,7 @@ defineExpose({ build })
 
   <!-- Sumber Dana -->
   <div>
-    <label class="mb-1 block text-xs font-medium text-muted uppercase tracking-wide">Sumber Dana</label>
+    <label class="mb-1 block text-xs font-medium text-muted">Sumber Dana</label>
     <div v-if="source.loading.value" class="flex items-center gap-2 text-xs text-subtle py-1.5">
       <span class="animate-spin inline-block w-3.5 h-3.5 border-2 border-border-strong border-t-indigo-500 rounded-full"></span>
       Memuat daftar sumber dana...
@@ -84,13 +84,13 @@ defineExpose({ build })
 
   <div class="grid grid-cols-2 gap-3">
     <div>
-      <label class="mb-1 block text-xs font-medium text-muted uppercase tracking-wide">Jenis Dana</label>
+      <label class="mb-1 block text-xs font-medium text-muted">Jenis Dana</label>
       <Select v-model="fundEntity">
         <option v-for="o in FUND_ENTITY_ALL" :key="o.value" :value="o.value">{{ o.label }}</option>
       </Select>
     </div>
     <div>
-      <label class="mb-1 block text-xs font-medium text-muted uppercase tracking-wide">Ashnaf</label>
+      <label class="mb-1 block text-xs font-medium text-muted">Ashnaf</label>
       <Select v-model="ashnaf">
         <option v-for="o in ASHNAF_OPTIONS" :key="o.value" :value="o.value">{{ o.label }}</option>
       </Select>

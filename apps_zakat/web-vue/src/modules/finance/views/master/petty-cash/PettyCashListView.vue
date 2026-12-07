@@ -523,7 +523,7 @@ onMounted(loadAccounts)
 
             <!-- Nama Rekening -->
             <div>
-              <label class="mb-1 block text-xs font-medium">
+              <label class="mb-1 block text-xs font-medium text-muted">
                 Nama Rekening <span class="text-red-500">*</span>
               </label>
               <Input
@@ -561,7 +561,7 @@ onMounted(loadAccounts)
             <!-- GL Interface + Kode Kas -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label class="mb-1 block text-xs font-medium">
+                <label class="mb-1 block text-xs font-medium text-muted">
                   GL Interface <span class="text-red-500">*</span>
                 </label>
                 <SearchSelect
@@ -584,7 +584,7 @@ onMounted(loadAccounts)
 
             <!-- Tgl Buka -->
             <div>
-              <label class="mb-1 block text-xs font-medium">Tgl Buka</label>
+              <label class="mb-1 block text-xs font-medium text-muted">Tgl Buka</label>
               <DateField v-model="form.opening_date" />
             </div>
           </div>

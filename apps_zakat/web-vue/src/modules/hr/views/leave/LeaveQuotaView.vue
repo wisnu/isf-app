@@ -374,7 +374,7 @@ onMounted(loadList)
     <Modal v-model:open="createOpen" title="Tambah Plafond Cuti" size="md">
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div class="sm:col-span-2">
-          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Karyawan</label>
+          <label class="mb-1 block text-xs font-medium text-muted">Karyawan</label>
           <SearchSelect
             v-model="createForm.employee_id"
             :options="employeeOptions(createForm.employee_id)"
@@ -385,11 +385,11 @@ onMounted(loadList)
           />
         </div>
         <div>
-          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Tahun</label>
+          <label class="mb-1 block text-xs font-medium text-muted">Tahun</label>
           <Input v-model="createForm.current_year" placeholder="YYYY" />
         </div>
         <div>
-          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Plafond (hari)</label>
+          <label class="mb-1 block text-xs font-medium text-muted">Plafond (hari)</label>
           <Input v-model.number="createForm.current_year_plafond" type="number" />
         </div>
       </div>
@@ -409,33 +409,33 @@ onMounted(loadList)
         </p>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Plafond Tahun Lalu (hari)</label>
+            <label class="mb-1 block text-xs font-medium text-muted">Plafond Tahun Lalu (hari)</label>
             <Input v-model.number="editForm.previous_year_plafond" type="number" />
           </div>
           <div>
-            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Plafond Tahun Ini (hari)</label>
+            <label class="mb-1 block text-xs font-medium text-muted">Plafond Tahun Ini (hari)</label>
             <Input v-model.number="editForm.current_year_plafond" type="number" />
           </div>
           <div>
-            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Tunjangan Tahun Lalu</label>
+            <label class="mb-1 block text-xs font-medium text-muted">Tunjangan Tahun Lalu</label>
             <Select v-model="editForm.is_previous_allowance_taken">
               <option value="F">Belum diambil</option>
               <option value="T">Sudah diambil</option>
             </Select>
           </div>
           <div>
-            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Tgl Tunjangan Tahun Lalu</label>
+            <label class="mb-1 block text-xs font-medium text-muted">Tgl Tunjangan Tahun Lalu</label>
             <DateField v-model="editForm.previous_allowance_date" />
           </div>
           <div>
-            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Tunjangan Tahun Ini</label>
+            <label class="mb-1 block text-xs font-medium text-muted">Tunjangan Tahun Ini</label>
             <Select v-model="editForm.is_current_allowance_taken">
               <option value="F">Belum diambil</option>
               <option value="T">Sudah diambil</option>
             </Select>
           </div>
           <div>
-            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Tgl Tunjangan Tahun Ini</label>
+            <label class="mb-1 block text-xs font-medium text-muted">Tgl Tunjangan Tahun Ini</label>
             <DateField v-model="editForm.current_allowance_date" />
           </div>
         </div>
@@ -460,7 +460,7 @@ onMounted(loadList)
             sesuai masa kerja. Setiap tahun hanya dapat ditutup satu kali per cabang.
           </p>
           <div class="max-w-[10rem]">
-            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Tahun yang ditutup</label>
+            <label class="mb-1 block text-xs font-medium text-muted">Tahun yang ditutup</label>
             <Input v-model="rolloverYear" placeholder="YYYY" />
           </div>
         </template>

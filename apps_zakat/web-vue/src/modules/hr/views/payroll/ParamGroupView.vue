@@ -159,11 +159,11 @@ onMounted(() => void list.load())
         <div v-if="formError" role="alert" class="rounded border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/15 px-3 py-2 text-xs text-red-700 dark:text-red-300">{{ formError }}</div>
         <p class="text-xs text-muted">Perubahan diajukan ke SPVGA dan baru berlaku setelah diotorisasi.</p>
         <div class="flex flex-col gap-1">
-          <label for="pg-id" class="text-xs font-semibold text-muted uppercase tracking-wide">Kode Grup <span class="text-red-500">*</span></label>
+          <label for="pg-id" class="text-xs font-medium text-muted">Kode Grup <span class="text-red-500">*</span></label>
           <Input id="pg-id" v-model="form.parameter_group_id" maxlength="20" class="uppercase" :disabled="formMode === 'edit'" />
         </div>
         <div class="flex flex-col gap-1">
-          <label for="pg-desc" class="text-xs font-semibold text-muted uppercase tracking-wide">Keterangan <span class="text-red-500">*</span></label>
+          <label for="pg-desc" class="text-xs font-medium text-muted">Keterangan <span class="text-red-500">*</span></label>
           <Input id="pg-desc" v-model="form.description" maxlength="200" />
         </div>
       </div>

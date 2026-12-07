@@ -118,19 +118,19 @@ async function exportXlsx() {
     <div class="rounded-xl border border-border bg-surface p-4 space-y-3">
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <div>
-          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Tanggal Awal *</label>
+          <label class="mb-1 block text-xs font-medium text-muted">Tanggal Awal *</label>
           <DateField v-model="dateFrom" />
         </div>
         <div>
-          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Tanggal Akhir *</label>
+          <label class="mb-1 block text-xs font-medium text-muted">Tanggal Akhir *</label>
           <DateField v-model="dateTo" />
         </div>
         <div>
-          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Cari ATK</label>
+          <label class="mb-1 block text-xs font-medium text-muted">Cari ATK</label>
           <Input v-model="search" placeholder="Kode / nama ATK..." aria-label="Cari ATK" />
         </div>
         <div v-if="isAllBranch">
-          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Cabang</label>
+          <label class="mb-1 block text-xs font-medium text-muted">Cabang</label>
           <BranchSelect v-model="branch" endpoint="/api/generalaffair/stationery/branches/lookup" placeholder="Semua Cabang" />
         </div>
       </div>

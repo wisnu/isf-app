@@ -447,7 +447,7 @@ onMounted(async () => {
         <div class="grid grid-cols-2 gap-4">
           <!-- Mustahiq -->
           <div class="col-span-2">
-            <label class="block text-xs font-medium mb-1">Mustahiq <span class="text-red-500">*</span></label>
+            <label class="block text-xs font-medium mb-1 text-muted">Mustahiq <span class="text-red-500">*</span></label>
             <SearchSelect
               v-model="form.mustahiq_id"
               :options="mustahiqOptions"
@@ -458,7 +458,7 @@ onMounted(async () => {
 
           <!-- Program -->
           <div class="col-span-2">
-            <label class="block text-xs font-medium mb-1">Nama Program <span class="text-red-500">*</span></label>
+            <label class="block text-xs font-medium mb-1 text-muted">Nama Program <span class="text-red-500">*</span></label>
             <SearchSelect
               v-model="form.product_id"
               :options="productOptions"
@@ -468,7 +468,7 @@ onMounted(async () => {
 
           <!-- Nama Detail -->
           <div class="col-span-2">
-            <label class="block text-xs font-medium mb-1">Nama Program Detail / Keterangan <span class="text-red-500">*</span></label>
+            <label class="block text-xs font-medium mb-1 text-muted">Nama Program Detail / Keterangan <span class="text-red-500">*</span></label>
             <Input size="sm" class="w-full"
               v-model="form.program_detail_name"
               type="text"
@@ -478,7 +478,7 @@ onMounted(async () => {
 
           <!-- Nominal -->
           <div>
-            <label class="block text-xs font-medium mb-1">Nominal (Rp) <span class="text-red-500">*</span></label>
+            <label class="block text-xs font-medium mb-1 text-muted">Nominal (Rp) <span class="text-red-500">*</span></label>
             <Input size="sm" class="w-full"
               v-model="form.distribution_amount"
               type="number"
@@ -490,7 +490,7 @@ onMounted(async () => {
 
           <!-- Proposal ID (optional) -->
           <div>
-            <label class="block text-xs font-medium mb-1">ID Proposal (opsional)</label>
+            <label class="block text-xs font-medium mb-1 text-muted">ID Proposal (opsional)</label>
             <Input size="sm" class="w-full"
               v-model="form.proposal_id"
               type="number"
@@ -501,13 +501,13 @@ onMounted(async () => {
 
           <!-- Tanggal Program -->
           <div>
-            <label class="block text-xs font-medium mb-1">Tanggal Program <span class="text-red-500">*</span></label>
+            <label class="block text-xs font-medium mb-1 text-muted">Tanggal Program <span class="text-red-500">*</span></label>
             <DateField v-model="form.date_start" class="w-full" />
           </div>
 
           <!-- Tanggal Selesai (opsional) -->
           <div>
-            <label class="block text-xs font-medium mb-1">Tanggal Selesai (opsional)</label>
+            <label class="block text-xs font-medium mb-1 text-muted">Tanggal Selesai (opsional)</label>
             <DateField v-model="form.date_end" class="w-full" :min="form.date_start || undefined" />
           </div>
         </div>

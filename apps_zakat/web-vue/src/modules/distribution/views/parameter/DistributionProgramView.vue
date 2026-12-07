@@ -347,11 +347,11 @@ onMounted(() => {
         <div v-if="modalError" class="rounded border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/15 px-3 py-2 text-xs text-red-700 dark:text-red-300">{{ modalError }}</div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-medium mb-1">Kode Program <span class="text-red-500">*</span></label>
+            <label class="block text-xs font-medium mb-1 text-muted">Kode Program <span class="text-red-500">*</span></label>
             <Input size="sm" class="w-full uppercase" v-model="form.code" type="text" maxlength="20" />
           </div>
           <div>
-            <label class="block text-xs font-medium mb-1">Status</label>
+            <label class="block text-xs font-medium mb-1 text-muted">Status</label>
             <Select size="sm" class="w-full" v-model="form.status">
               <option value="A">Aktif</option>
               <option value="N">Non Aktif</option>
@@ -359,11 +359,11 @@ onMounted(() => {
           </div>
         </div>
         <div>
-          <label class="block text-xs font-medium mb-1">Nama Program <span class="text-red-500">*</span></label>
+          <label class="block text-xs font-medium mb-1 text-muted">Nama Program <span class="text-red-500">*</span></label>
           <Input size="sm" class="w-full" v-model="form.name" type="text" maxlength="100" />
         </div>
         <div>
-          <label class="block text-xs font-medium mb-1">Grup Program (Jenis Program) <span class="text-red-500">*</span></label>
+          <label class="block text-xs font-medium mb-1 text-muted">Grup Program (Jenis Program) <span class="text-red-500">*</span></label>
           <SearchSelect
             v-model="form.program_group_id"
             :options="programTypeOptions"
@@ -372,20 +372,20 @@ onMounted(() => {
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-medium mb-1">Bentuk Program <span class="text-red-500">*</span></label>
+            <label class="block text-xs font-medium mb-1 text-muted">Bentuk Program <span class="text-red-500">*</span></label>
             <Select size="sm" class="w-full" v-model="form.program_type">
               <option v-for="opt in PROGRAM_TYPE_OPTIONS" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
             </Select>
           </div>
           <div>
-            <label class="block text-xs font-medium mb-1">Jenis Dana <span class="text-red-500">*</span></label>
+            <label class="block text-xs font-medium mb-1 text-muted">Jenis Dana <span class="text-red-500">*</span></label>
             <Select size="sm" class="w-full" v-model="form.fund_category">
               <option v-for="opt in FUND_CATEGORY_OPTIONS" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
             </Select>
           </div>
         </div>
         <div>
-          <label class="block text-xs font-medium mb-1">Keterangan</label>
+          <label class="block text-xs font-medium mb-1 text-muted">Keterangan</label>
           <textarea class="w-full rounded-md border border-border-strong bg-surface px-3 py-2 text-sm text-foreground placeholder:text-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary resize-none" v-model="form.description" rows="2" maxlength="200" />
         </div>
       </div>

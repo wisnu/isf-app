@@ -384,20 +384,20 @@ onUnmounted(() => {
           <div class="p-4 space-y-3">
             <div class="grid grid-cols-2 gap-3">
               <div>
-                <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
+                <label class="mb-1 block text-xs font-medium text-muted">
                   Tanggal <span class="text-red-500">*</span>
                 </label>
                 <DateField v-model="actualDate" />
               </div>
               <div>
-                <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">No. Referensi</label>
+                <label class="mb-1 block text-xs font-medium text-muted">No. Referensi</label>
                 <Input
                   v-model="referenceNo"
                   placeholder="Opsional"
                 />
               </div>
               <div class="col-span-2">
-                <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
+                <label class="mb-1 block text-xs font-medium text-muted">
                   Keterangan <span class="text-red-500">*</span>
                 </label>
                 <textarea
@@ -408,7 +408,7 @@ onUnmounted(() => {
                 />
               </div>
               <div class="col-span-2">
-                <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Disetor Oleh</label>
+                <label class="mb-1 block text-xs font-medium text-muted">Disetor Oleh</label>
                 <Input
                   v-model="paidTo"
                 />
@@ -425,7 +425,7 @@ onUnmounted(() => {
           </div>
           <div class="p-4 space-y-3">
             <div>
-              <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Cari Donatur</label>
+              <label class="mb-1 block text-xs font-medium text-muted">Cari Donatur</label>
               <SearchSelect
                 v-model="donorSelectedValue"
                 :options="donorSearchOptions"
@@ -437,14 +437,14 @@ onUnmounted(() => {
             </div>
             <div v-if="!donorSelectedValue" class="grid grid-cols-2 gap-3">
               <div>
-                <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">No. Donatur</label>
+                <label class="mb-1 block text-xs font-medium text-muted">No. Donatur</label>
                 <Input
                   v-model="donorNo"
                   placeholder="Manual"
                 />
               </div>
               <div>
-                <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Nama Donatur</label>
+                <label class="mb-1 block text-xs font-medium text-muted">Nama Donatur</label>
                 <Input
                   v-model="donorName"
                   placeholder="Manual"
@@ -481,7 +481,7 @@ onUnmounted(() => {
             </div>
             <!-- Aset / GL -->
             <div v-else-if="paymentType === 'A'">
-              <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Kode Aset <span class="text-red-500">*</span></label>
+              <label class="mb-1 block text-xs font-medium text-muted">Kode Aset <span class="text-red-500">*</span></label>
               <input
                 :value="paymentAccountNo ?? ''"
                 placeholder="Kode akun GL aset"
@@ -491,7 +491,7 @@ onUnmounted(() => {
             </div>
             <!-- Rekening Bank / Kas Kecil -->
             <div v-else>
-              <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
+              <label class="mb-1 block text-xs font-medium text-muted">
                 {{ paymentType === 'B' ? 'Rekening Bank' : 'Rekening Kas Kecil' }}
                 <span class="text-red-500">*</span>
               </label>
@@ -505,7 +505,7 @@ onUnmounted(() => {
 
             <!-- Cabang Produk -->
             <div>
-              <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Cabang Produk</label>
+              <label class="mb-1 block text-xs font-medium text-muted">Cabang Produk</label>
               <Input
                 v-model="productBranchCode"
               />

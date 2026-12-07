@@ -244,7 +244,7 @@ onMounted(loadList)
           Tindakan ini tidak dapat dibatalkan.
         </p>
         <div v-if="activateTarget.leave_type === 'R'" class="max-w-xs">
-          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Tgl Tunjangan Cuti (opsional)</label>
+          <label class="mb-1 block text-xs font-medium text-muted">Tgl Tunjangan Cuti (opsional)</label>
           <DateField v-model="allowanceDate" />
         </div>
       </div>

@@ -239,11 +239,11 @@ onMounted(() => { loadData() })
       <div class="space-y-3">
         <div v-if="modalError" class="rounded border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/15 px-3 py-2 text-xs text-red-700 dark:text-red-300">{{ modalError }}</div>
         <div>
-          <label class="block text-xs font-medium mb-1">Kode <span class="text-red-500">*</span></label>
+          <label class="block text-xs font-medium mb-1 text-muted">Kode <span class="text-red-500">*</span></label>
           <Input size="sm" class="w-full uppercase" v-model="form.code" type="text" maxlength="10" />
         </div>
         <div>
-          <label class="block text-xs font-medium mb-1">Nama Bidang Pekerjaan <span class="text-red-500">*</span></label>
+          <label class="block text-xs font-medium mb-1 text-muted">Nama Bidang Pekerjaan <span class="text-red-500">*</span></label>
           <Input size="sm" class="w-full uppercase" v-model="form.name" type="text" maxlength="100" />
         </div>
       </div>

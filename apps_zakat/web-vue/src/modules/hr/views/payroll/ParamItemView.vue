@@ -294,11 +294,11 @@ onMounted(() => {
             <SearchSelect v-model="form.parameter_group_id" :options="groupOptions" placeholder="Pilih grup" />
           </div>
           <div class="flex flex-col gap-1">
-            <label for="pi-name" class="text-xs font-semibold text-muted uppercase tracking-wide">Nama Komponen <span class="text-red-500">*</span></label>
+            <label for="pi-name" class="text-xs font-medium text-muted">Nama Komponen <span class="text-red-500">*</span></label>
             <Input id="pi-name" v-model="form.parameter_name" maxlength="100" />
           </div>
           <div class="flex flex-col gap-1">
-            <label for="pi-dir" class="text-xs font-semibold text-muted uppercase tracking-wide">Jenis</label>
+            <label for="pi-dir" class="text-xs font-medium text-muted">Jenis</label>
             <Select id="pi-dir" v-model="form.description">
               <option value="M">Pendapatan</option>
               <option value="P">Potongan</option>
@@ -306,7 +306,7 @@ onMounted(() => {
             </Select>
           </div>
           <div class="flex flex-col gap-1">
-            <label for="pi-type" class="text-xs font-semibold text-muted uppercase tracking-wide">Tipe Nilai</label>
+            <label for="pi-type" class="text-xs font-medium text-muted">Tipe Nilai</label>
             <Select id="pi-type" v-model="form.item_type">
               <option value="F">Tetap</option>
               <option value="P">Persen</option>
@@ -314,11 +314,11 @@ onMounted(() => {
             </Select>
           </div>
           <div class="flex flex-col gap-1">
-            <label for="pi-val" class="text-xs font-semibold text-muted uppercase tracking-wide">Nilai Default</label>
+            <label for="pi-val" class="text-xs font-medium text-muted">Nilai Default</label>
             <Input id="pi-val" v-model="form.default_value" inputmode="decimal" :disabled="isFormula" />
           </div>
           <div class="flex flex-col gap-1">
-            <label for="pi-period" class="text-xs font-semibold text-muted uppercase tracking-wide">Periode</label>
+            <label for="pi-period" class="text-xs font-medium text-muted">Periode</label>
             <Select id="pi-period" v-model="form.period">
               <option value="H">Harian</option>
               <option value="B">Bulanan</option>
@@ -326,7 +326,7 @@ onMounted(() => {
             </Select>
           </div>
           <div class="flex flex-col gap-1">
-            <label for="pi-active" class="text-xs font-semibold text-muted uppercase tracking-wide">Status</label>
+            <label for="pi-active" class="text-xs font-medium text-muted">Status</label>
             <Select id="pi-active" v-model="form.is_active">
               <option value="T">Aktif</option>
               <option value="F">Nonaktif</option>
@@ -335,7 +335,7 @@ onMounted(() => {
         </div>
         <template v-if="isFormula">
           <div class="flex flex-col gap-1">
-            <label for="pi-formula" class="text-xs font-semibold text-muted uppercase tracking-wide">Rumus <span class="text-red-500">*</span></label>
+            <label for="pi-formula" class="text-xs font-medium text-muted">Rumus <span class="text-red-500">*</span></label>
             <Input id="pi-formula" v-model="form.default_formula" maxlength="200" class="font-mono" placeholder="Contoh: GP*10/100" />
           </div>
           <FormulaGuide />

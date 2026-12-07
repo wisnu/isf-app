@@ -227,38 +227,38 @@ onMounted(async () => {
         <h3 class="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Data Identitas</h3>
         <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
         <div class="md:col-span-2 xl:col-span-3">
-          <label class="block text-xs font-medium mb-1">Nama <span class="text-red-500">*</span></label>
+          <label class="block text-xs font-medium mb-1 text-muted">Nama <span class="text-red-500">*</span></label>
           <Input v-model="form.name" placeholder="Nama lengkap" />
         </div>
           <div>
-            <label class="block text-xs font-medium mb-1">Jenis Kelamin</label>
+            <label class="block text-xs font-medium mb-1 text-muted">Jenis Kelamin</label>
             <SearchSelect :model-value="form.gender ?? ''" :options="GENDER_OPT" all-label="— Pilih —"
               @update:model-value="form.gender = $event || null" />
           </div>
           <div>
-            <label class="block text-xs font-medium mb-1">Ashnaf</label>
+            <label class="block text-xs font-medium mb-1 text-muted">Ashnaf</label>
             <SearchSelect :model-value="form.ashnaf ?? ''" :options="ASHNAF_OPT" all-label="— Pilih —"
               @update:model-value="form.ashnaf = $event || null" />
           </div>
           <div>
-            <label class="block text-xs font-medium mb-1">Tempat Lahir</label>
+            <label class="block text-xs font-medium mb-1 text-muted">Tempat Lahir</label>
             <Input v-model="form.birth_place" />
           </div>
           <div>
-            <label class="block text-xs font-medium mb-1">Tanggal Lahir</label>
+            <label class="block text-xs font-medium mb-1 text-muted">Tanggal Lahir</label>
             <DateField v-model="form.birth_date" class="w-full" />
           </div>
           <div>
-            <label class="block text-xs font-medium mb-1">Jenis Identitas</label>
+            <label class="block text-xs font-medium mb-1 text-muted">Jenis Identitas</label>
             <SearchSelect :model-value="form.identity_type ?? ''" :options="IDENTITY_OPT" all-label="— Pilih —"
               @update:model-value="form.identity_type = $event || null" />
           </div>
           <div>
-            <label class="block text-xs font-medium mb-1">No. Identitas</label>
+            <label class="block text-xs font-medium mb-1 text-muted">No. Identitas</label>
             <Input v-model="form.identity_number" />
           </div>
           <div>
-            <label class="block text-xs font-medium mb-1">Agama</label>
+            <label class="block text-xs font-medium mb-1 text-muted">Agama</label>
             <SearchSelect
               :model-value="form.religion ? String(form.religion) : ''"
               :options="RELIGION_OPT" all-label="— Pilih —"
@@ -266,27 +266,27 @@ onMounted(async () => {
             />
           </div>
           <div>
-            <label class="block text-xs font-medium mb-1">Status Pernikahan</label>
+            <label class="block text-xs font-medium mb-1 text-muted">Status Pernikahan</label>
             <SearchSelect :model-value="form.marital ?? ''" :options="MARITAL_OPT" all-label="— Pilih —"
               @update:model-value="form.marital = $event || null" />
           </div>
           <div>
-            <label class="block text-xs font-medium mb-1">Pendidikan</label>
+            <label class="block text-xs font-medium mb-1 text-muted">Pendidikan</label>
             <SearchSelect :model-value="form.formal_education ?? ''" :options="EDUCATION_OPT" all-label="— Pilih —"
               @update:model-value="form.formal_education = $event || null" />
           </div>
           <div>
-            <label class="block text-xs font-medium mb-1">Bidang Pekerjaan</label>
+            <label class="block text-xs font-medium mb-1 text-muted">Bidang Pekerjaan</label>
             <SearchSelect :model-value="form.work_sector ?? ''" :options="SECTOR_OPT" all-label="— Pilih —"
               @update:model-value="form.work_sector = $event || null" />
           </div>
           <div>
-            <label class="block text-xs font-medium mb-1">Jumlah Keluarga</label>
+            <label class="block text-xs font-medium mb-1 text-muted">Jumlah Keluarga</label>
             <Input type="number" min="0" :model-value="form.total_family ?? ''"
               @update:model-value="form.total_family = $event === '' ? null : Number($event)" />
           </div>
           <div>
-            <label class="block text-xs font-medium mb-1">Pendapatan / Bulan (Rp)</label>
+            <label class="block text-xs font-medium mb-1 text-muted">Pendapatan / Bulan (Rp)</label>
             <Input type="number" min="0" :model-value="form.income ?? ''"
               @update:model-value="form.income = $event === '' ? null : Number($event)" />
           </div>
@@ -298,19 +298,19 @@ onMounted(async () => {
         <h3 class="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Alamat &amp; Kontak</h3>
         <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           <div class="md:col-span-2 xl:col-span-3">
-            <label class="block text-xs font-medium mb-1">Alamat</label>
+            <label class="block text-xs font-medium mb-1 text-muted">Alamat</label>
             <Input v-model="form.address" />
           </div>
           <div>
-            <label class="block text-xs font-medium mb-1">Kelurahan</label>
+            <label class="block text-xs font-medium mb-1 text-muted">Kelurahan</label>
             <Input v-model="form.address_kelurahan" />
           </div>
           <div>
-            <label class="block text-xs font-medium mb-1">Kecamatan</label>
+            <label class="block text-xs font-medium mb-1 text-muted">Kecamatan</label>
             <Input v-model="form.address_kecamatan" />
           </div>
           <div>
-            <label class="block text-xs font-medium mb-1">Provinsi</label>
+            <label class="block text-xs font-medium mb-1 text-muted">Provinsi</label>
             <SearchSelect
               :model-value="form.province_id ? String(form.province_id) : ''"
               :options="provinceOptions" all-label="— Pilih provinsi —"
@@ -318,15 +318,15 @@ onMounted(async () => {
             />
           </div>
           <div>
-            <label class="block text-xs font-medium mb-1">Kode Pos</label>
+            <label class="block text-xs font-medium mb-1 text-muted">Kode Pos</label>
             <Input v-model="form.postal_code" />
           </div>
           <div>
-            <label class="block text-xs font-medium mb-1">Telepon</label>
+            <label class="block text-xs font-medium mb-1 text-muted">Telepon</label>
             <Input v-model="form.phone_number" />
           </div>
           <div class="md:col-span-2 xl:col-span-3">
-            <label class="block text-xs font-medium mb-1">Referensi</label>
+            <label class="block text-xs font-medium mb-1 text-muted">Referensi</label>
             <Input v-model="form.reference_by" />
           </div>
         </div>

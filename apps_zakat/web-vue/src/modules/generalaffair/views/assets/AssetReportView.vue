@@ -150,7 +150,7 @@ onMounted(loadAssetTypes)
     <div class="rounded-xl border border-border bg-surface p-4 space-y-3">
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
         <div>
-          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Jenis Asset</label>
+          <label class="mb-1 block text-xs font-medium text-muted">Jenis Asset</label>
           <SearchSelect
             v-model="filterTypeId"
             :options="typeOptions"
@@ -160,7 +160,7 @@ onMounted(loadAssetTypes)
         </div>
 
         <div>
-          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Kategori Aset</label>
+          <label class="mb-1 block text-xs font-medium text-muted">Kategori Aset</label>
           <Select v-model="filterCategory">
             <option value="A">Aset Tetap &amp; Aset Kelolaan</option>
             <option value="T">Aset Tetap</option>
@@ -169,7 +169,7 @@ onMounted(loadAssetTypes)
         </div>
 
         <div>
-          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Status</label>
+          <label class="mb-1 block text-xs font-medium text-muted">Status</label>
           <Select v-model="filterStatus">
             <option value="">Semua Status</option>
             <option value="1">Tersedia</option>
@@ -178,17 +178,17 @@ onMounted(loadAssetTypes)
         </div>
 
         <div>
-          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Tgl Perolehan Dari</label>
+          <label class="mb-1 block text-xs font-medium text-muted">Tgl Perolehan Dari</label>
           <DateField v-model="filterDateFrom" />
         </div>
 
         <div>
-          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Tgl Perolehan Sampai</label>
+          <label class="mb-1 block text-xs font-medium text-muted">Tgl Perolehan Sampai</label>
           <DateField v-model="filterDateTo" />
         </div>
 
         <div v-if="isAllBranch">
-          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Cabang</label>
+          <label class="mb-1 block text-xs font-medium text-muted">Cabang</label>
           <BranchSelect
             v-model="filterBranch"
             endpoint="/api/generalaffair/assets/lookup/branches"

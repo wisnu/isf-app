@@ -107,20 +107,20 @@ async function save() {
         </div>
       </div>
       <div class="flex flex-col gap-1">
-        <label for="tr-topic" class="text-xs font-semibold text-muted uppercase tracking-wide">Materi <span class="text-red-500">*</span></label>
+        <label for="tr-topic" class="text-xs font-medium text-muted">Materi <span class="text-red-500">*</span></label>
         <Input id="tr-topic" v-model="topic" maxlength="100" />
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div class="flex flex-col gap-1">
-          <label for="tr-inst" class="text-xs font-semibold text-muted uppercase tracking-wide">Penyelenggara <span class="text-red-500">*</span></label>
+          <label for="tr-inst" class="text-xs font-medium text-muted">Penyelenggara <span class="text-red-500">*</span></label>
           <Input id="tr-inst" v-model="institution" maxlength="100" />
         </div>
         <div class="flex flex-col gap-1">
-          <label for="tr-loc" class="text-xs font-semibold text-muted uppercase tracking-wide">Lokasi <span class="text-red-500">*</span></label>
+          <label for="tr-loc" class="text-xs font-medium text-muted">Lokasi <span class="text-red-500">*</span></label>
           <Input id="tr-loc" v-model="location" maxlength="100" />
         </div>
         <div class="flex flex-col gap-1">
-          <label for="tr-cert" class="text-xs font-semibold text-muted uppercase tracking-wide">No. Sertifikat</label>
+          <label for="tr-cert" class="text-xs font-medium text-muted">No. Sertifikat</label>
           <Input id="tr-cert" v-model="certificate" maxlength="30" />
         </div>
         <div class="flex flex-col gap-1">

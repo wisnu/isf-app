@@ -493,7 +493,7 @@ onMounted(loadOwners)
           <!-- Body -->
           <div v-if="modalMode !== 'delete'" class="overflow-y-auto px-6 py-5 space-y-4">
             <div>
-              <label class="mb-1 block text-xs font-medium">
+              <label class="mb-1 block text-xs font-medium text-muted">
                 Kode Budget <span class="text-red-500">*</span>
               </label>
               <Input
@@ -504,7 +504,7 @@ onMounted(loadOwners)
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label class="mb-1 block text-xs font-medium">
+                <label class="mb-1 block text-xs font-medium text-muted">
                   Kelompok Kegiatan <span class="text-red-500">*</span>
                 </label>
                 <Input
@@ -513,7 +513,7 @@ onMounted(loadOwners)
                 />
               </div>
               <div>
-                <label class="mb-1 block text-xs font-medium">
+                <label class="mb-1 block text-xs font-medium text-muted">
                   Rincian Kebutuhan <span class="text-red-500">*</span>
                 </label>
                 <Input
@@ -524,7 +524,7 @@ onMounted(loadOwners)
             </div>
 
             <div>
-              <label class="mb-1 block text-xs font-medium">
+              <label class="mb-1 block text-xs font-medium text-muted">
                 Nilai Anggaran <span class="text-red-500">*</span>
               </label>
               <Input

@@ -171,7 +171,7 @@ async function submitForm() {
           <h4 class="text-sm font-semibold text-foreground">Data Cabang</h4>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div class="flex flex-col gap-1">
-              <label class="text-xs font-medium">Kode Cabang *</label>
+              <label class="text-xs font-medium text-muted">Kode Cabang *</label>
               <Input size="sm"
                 v-model="formData.branch_code"
                 :disabled="mode === 'edit'"
@@ -180,7 +180,7 @@ async function submitForm() {
               />
             </div>
             <div class="flex flex-col gap-1">
-              <label class="text-xs font-medium">Nama Cabang *</label>
+              <label class="text-xs font-medium text-muted">Nama Cabang *</label>
               <Input size="sm"
                 v-model="formData.branch_name"
                 type="text"
@@ -191,7 +191,7 @@ async function submitForm() {
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div class="flex flex-col gap-1">
-              <label class="text-xs font-medium">Tipe Cabang *</label>
+              <label class="text-xs font-medium text-muted">Tipe Cabang *</label>
               <Select size="sm" v-model="formData.branch_type">
                 <option value="">-- Pilih Tipe Cabang --</option>
                 <option v-for="opt in BRANCH_TYPE_OPTIONS" :key="opt.value" :value="opt.value">
@@ -200,7 +200,7 @@ async function submitForm() {
               </Select>
             </div>
             <div v-if="requiresParentBranch()" class="flex flex-col gap-1">
-              <label class="text-xs font-medium">Cabang Induk *</label>
+              <label class="text-xs font-medium text-muted">Cabang Induk *</label>
               <Select size="sm"
                 v-model="formData.parent_branch_code"
                 :disabled="loadingParents"
@@ -219,37 +219,37 @@ async function submitForm() {
           <h4 class="text-sm font-semibold text-foreground">Data Kantor</h4>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div class="flex flex-col gap-1">
-              <label class="text-xs font-medium">Nama Kantor</label>
+              <label class="text-xs font-medium text-muted">Nama Kantor</label>
               <Input size="sm" v-model="formData.office_name" type="text" placeholder="Nama kantor" />
             </div>
             <div class="flex flex-col gap-1">
-              <label class="text-xs font-medium">NPWP</label>
+              <label class="text-xs font-medium text-muted">NPWP</label>
               <Input size="sm" v-model="formData.office_npwp" type="text" placeholder="Nomor NPWP" />
             </div>
           </div>
 
           <div class="flex flex-col gap-1">
-            <label class="text-xs font-medium">Alamat</label>
+            <label class="text-xs font-medium text-muted">Alamat</label>
             <Input size="sm" v-model="formData.office_address" type="text" placeholder="Alamat lengkap" />
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div class="flex flex-col gap-1">
-              <label class="text-xs font-medium">Kode Pos</label>
+              <label class="text-xs font-medium text-muted">Kode Pos</label>
               <Input size="sm" v-model="formData.office_postal_code" type="text" placeholder="Kode pos" />
             </div>
             <div class="flex flex-col gap-1">
-              <label class="text-xs font-medium">Telepon 1</label>
+              <label class="text-xs font-medium text-muted">Telepon 1</label>
               <Input size="sm" v-model="formData.office_phone1" type="text" placeholder="Nomor telepon" />
             </div>
             <div class="flex flex-col gap-1">
-              <label class="text-xs font-medium">Telepon 2</label>
+              <label class="text-xs font-medium text-muted">Telepon 2</label>
               <Input size="sm" v-model="formData.office_phone2" type="text" placeholder="Nomor telepon" />
             </div>
           </div>
 
           <div class="flex flex-col gap-1">
-            <label class="text-xs font-medium">Telepon 3</label>
+            <label class="text-xs font-medium text-muted">Telepon 3</label>
             <Input size="sm" v-model="formData.office_phone3" type="text" placeholder="Nomor telepon" />
           </div>
         </div>

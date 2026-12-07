@@ -251,15 +251,15 @@ onMounted(() => { void loadData() })
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Kode ATK *</label>
+            <label class="mb-1 block text-xs font-medium text-muted">Kode ATK *</label>
             <Input v-model="form.inv_code" />
           </div>
           <div>
-            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Satuan *</label>
+            <label class="mb-1 block text-xs font-medium text-muted">Satuan *</label>
             <SearchSelect v-model="form.inv_unit_id" :options="unitOptions" placeholder="Pilih satuan..." />
           </div>
           <div class="sm:col-span-2">
-            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Nama ATK *</label>
+            <label class="mb-1 block text-xs font-medium text-muted">Nama ATK *</label>
             <Input v-model="form.inv_name" />
           </div>
         </div>

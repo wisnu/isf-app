@@ -258,7 +258,7 @@ onMounted(loadList)
     <Modal v-model:open="rejectOpen" title="Tolak Pengajuan Cuti" size="sm">
       <div class="space-y-2">
         <p v-if="rejectId !== null" class="text-xs text-muted">Pengajuan #{{ rejectId }}<span v-if="rejectName"> — {{ rejectName }}</span></p>
-        <label for="reject-reason" class="block text-xs font-semibold text-muted uppercase tracking-wide">Alasan penolakan (wajib)</label>
+        <label for="reject-reason" class="block text-xs font-medium text-muted">Alasan penolakan (wajib)</label>
         <textarea
           id="reject-reason"
           v-model="rejectReason"

@@ -186,7 +186,7 @@ onMounted(loadYears)
     <div v-if="activeTab === 'calc'" class="space-y-3">
       <div class="rounded-xl border border-border bg-surface p-4 flex flex-wrap items-end gap-3">
         <div>
-          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Tahun Proses</label>
+          <label class="mb-1 block text-xs font-medium text-muted">Tahun Proses</label>
           <Select v-model.number="selectedYear" class="w-36">
             <option v-for="y in years" :key="y.periode_code" :value="Number(y.periode_code)">
               {{ y.periode_code }} {{ y.periode_status === 'C' ? '(Tutup)' : '' }}
@@ -195,7 +195,7 @@ onMounted(loadYears)
         </div>
 
         <div v-if="isAllBranch" class="w-56">
-          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Cabang</label>
+          <label class="mb-1 block text-xs font-medium text-muted">Cabang</label>
           <BranchSelect
             v-model="selectedBranch"
             endpoint="/api/generalaffair/assets/lookup/branches"

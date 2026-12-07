@@ -371,11 +371,11 @@ onMounted(() => {
       <div class="px-4 py-2.5 border-b border-border flex items-center gap-3 flex-wrap">
         <div class="flex items-end gap-2 flex-wrap">
           <div class="flex flex-col gap-1">
-            <label class="text-xs font-medium text-muted-foreground">Tgl Terima Dari</label>
+            <label class="text-xs font-medium text-muted">Tgl Terima Dari</label>
             <DateField v-model="dateFrom" />
           </div>
           <div class="flex flex-col gap-1">
-            <label class="text-xs font-medium text-muted-foreground">Sampai</label>
+            <label class="text-xs font-medium text-muted">Sampai</label>
             <DateField v-model="dateTo" />
           </div>
         </div>
@@ -390,7 +390,7 @@ onMounted(() => {
         </div>
 
         <div class="flex flex-col gap-1">
-          <label class="text-xs font-medium text-muted-foreground">Status</label>
+          <label class="text-xs font-medium text-muted">Status</label>
           <Select size="sm"
             v-model="statusFilter"
           >
@@ -518,7 +518,7 @@ onMounted(() => {
         <fieldset class="space-y-3">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label class="block text-xs font-medium mb-1">Jenis Program <span class="text-red-500">*</span></label>
+              <label class="block text-xs font-medium mb-1 text-muted">Jenis Program <span class="text-red-500">*</span></label>
               <SearchSelect
                 :model-value="form.product_group_id ? String(form.product_group_id) : ''"
                 :options="productGroupOptions()"
@@ -527,7 +527,7 @@ onMounted(() => {
               />
             </div>
             <div>
-              <label class="block text-xs font-medium mb-1">Mustahiq <span class="text-red-500">*</span></label>
+              <label class="block text-xs font-medium mb-1 text-muted">Mustahiq <span class="text-red-500">*</span></label>
               <SearchSelect
                 :model-value="form.mustahiq_id ? String(form.mustahiq_id) : ''"
                 :options="mustahiqLookupOptions()"
@@ -543,17 +543,17 @@ onMounted(() => {
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label class="block text-xs font-medium mb-1">Tanggal Proposal <span class="text-red-500">*</span></label>
+              <label class="block text-xs font-medium mb-1 text-muted">Tanggal Proposal <span class="text-red-500">*</span></label>
               <DateField v-model="form.proposal_date" />
             </div>
             <div>
-              <label class="block text-xs font-medium mb-1">Tanggal Terima <span class="text-red-500">*</span></label>
+              <label class="block text-xs font-medium mb-1 text-muted">Tanggal Terima <span class="text-red-500">*</span></label>
               <DateField v-model="form.received_date" />
             </div>
           </div>
 
           <div>
-            <label class="block text-xs font-medium mb-1">Deskripsi <span class="text-red-500">*</span></label>
+            <label class="block text-xs font-medium mb-1 text-muted">Deskripsi <span class="text-red-500">*</span></label>
             <textarea class="w-full rounded-md border border-border-strong bg-surface px-3 py-2 text-sm text-foreground placeholder:text-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary h-16"
               v-model="form.description"
               placeholder="Deskripsi proposal bantuan dana"
@@ -562,7 +562,7 @@ onMounted(() => {
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label class="block text-xs font-medium mb-1">Nominal <span class="text-red-500">*</span></label>
+              <label class="block text-xs font-medium mb-1 text-muted">Nominal <span class="text-red-500">*</span></label>
               <Input size="sm" class="w-full"
                 v-model.number="form.nominal"
                 type="number"
@@ -571,7 +571,7 @@ onMounted(() => {
               />
             </div>
             <div>
-              <label class="block text-xs font-medium mb-1">Diterima Oleh</label>
+              <label class="block text-xs font-medium mb-1 text-muted">Diterima Oleh</label>
               <Input size="sm" class="w-full"
                 v-model="form.received_by"
                 type="text"
@@ -582,7 +582,7 @@ onMounted(() => {
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label class="block text-xs font-medium mb-1">Referensi Oleh</label>
+              <label class="block text-xs font-medium mb-1 text-muted">Referensi Oleh</label>
               <Input size="sm" class="w-full"
                 v-model="form.reference_by"
                 type="text"
@@ -590,7 +590,7 @@ onMounted(() => {
               />
             </div>
             <div>
-              <label class="block text-xs font-medium mb-1">Posisi Referensi</label>
+              <label class="block text-xs font-medium mb-1 text-muted">Posisi Referensi</label>
               <Select size="sm" class="w-full"
                 v-model.number="form.reference_position"
               >

@@ -216,33 +216,33 @@ onMounted(loadQuota)
 
       <form class="p-4 grid grid-cols-1 sm:grid-cols-2 gap-4" @submit.prevent="submit">
         <div>
-          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Tanggal Pengajuan</label>
+          <label class="mb-1 block text-xs font-medium text-muted">Tanggal Pengajuan</label>
           <DateField v-model="form.application_date" />
         </div>
         <div>
-          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Alamat Selama Cuti</label>
+          <label class="mb-1 block text-xs font-medium text-muted">Alamat Selama Cuti</label>
           <Input v-model="form.offwork_address" placeholder="Alamat tujuan / domisili" />
         </div>
         <div>
-          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Tanggal Mulai</label>
+          <label class="mb-1 block text-xs font-medium text-muted">Tanggal Mulai</label>
           <DateField v-model="form.begin" />
         </div>
         <div>
-          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Tanggal Selesai</label>
+          <label class="mb-1 block text-xs font-medium text-muted">Tanggal Selesai</label>
           <DateField v-model="form.end" :min="form.begin || undefined" />
         </div>
 
         <!-- Bagian khusus cuti tahunan -->
         <template v-if="tab === 'R'">
           <div>
-            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Tahun Cuti</label>
+            <label class="mb-1 block text-xs font-medium text-muted">Tahun Cuti</label>
             <Select v-model="form.regular_year">
               <option :value="String(currentYear)">{{ currentYear }}</option>
               <option :value="String(currentYear - 1)">{{ currentYear - 1 }}</option>
             </Select>
           </div>
           <div>
-            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Catatan</label>
+            <label class="mb-1 block text-xs font-medium text-muted">Catatan</label>
             <Input v-model="form.regular_note" placeholder="Opsional" />
           </div>
         </template>
@@ -250,18 +250,18 @@ onMounted(loadQuota)
         <!-- Bagian khusus cuti melahirkan / keguguran -->
         <template v-else-if="tab === 'M'">
           <div>
-            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Jenis</label>
+            <label class="mb-1 block text-xs font-medium text-muted">Jenis</label>
             <Select v-model="form.maternity_type">
               <option value="M">Melahirkan</option>
               <option value="K">Keguguran</option>
             </Select>
           </div>
           <div>
-            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Jumlah Anak</label>
+            <label class="mb-1 block text-xs font-medium text-muted">Jumlah Anak</label>
             <Input v-model.number="form.children" type="number" />
           </div>
           <div>
-            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Perkiraan Melahirkan</label>
+            <label class="mb-1 block text-xs font-medium text-muted">Perkiraan Melahirkan</label>
             <DateField v-model="form.estimate_date" />
           </div>
         </template>
@@ -269,13 +269,13 @@ onMounted(loadQuota)
         <!-- Bagian khusus izin -->
         <template v-else>
           <div>
-            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Alasan Izin</label>
+            <label class="mb-1 block text-xs font-medium text-muted">Alasan Izin</label>
             <Select v-model="form.permit_description">
               <option v-for="(label, code) in PERMIT_LABEL" :key="code" :value="Number(code)">{{ label }}</option>
             </Select>
           </div>
           <div>
-            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Keterangan</label>
+            <label class="mb-1 block text-xs font-medium text-muted">Keterangan</label>
             <Input v-model="form.permit_note" placeholder="Opsional" />
           </div>
         </template>

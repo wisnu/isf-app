@@ -328,7 +328,7 @@ onMounted(loadItems)
           <!-- Body -->
           <div class="px-6 py-5 space-y-4" :class="{ 'pointer-events-none select-none': modalMode === 'delete' }">
             <div>
-              <label class="mb-1 block text-xs font-medium">
+              <label class="mb-1 block text-xs font-medium text-muted">
                 Kode Item <span class="text-red-500">*</span>
               </label>
               <Input
@@ -338,7 +338,7 @@ onMounted(loadItems)
             </div>
 
             <div>
-              <label class="mb-1 block text-xs font-medium">
+              <label class="mb-1 block text-xs font-medium text-muted">
                 Nama Item <span class="text-red-500">*</span>
               </label>
               <Input

@@ -96,7 +96,7 @@ defineExpose({ build })
 <template>
   <!-- Donatur -->
   <div>
-    <label class="mb-1 block text-xs font-medium text-muted uppercase tracking-wide">Donatur</label>
+    <label class="mb-1 block text-xs font-medium text-muted">Donatur</label>
     <div class="flex gap-2">
       <Input
         v-model="donorSearch"
@@ -121,7 +121,7 @@ defineExpose({ build })
     </div>
     <div class="mt-1.5 grid grid-cols-[100px_1fr] gap-2">
       <div>
-        <label class="mb-0.5 block text-2xs text-subtle uppercase tracking-wide">Kode Donatur</label>
+        <label class="mb-0.5 block text-xs text-subtle">Kode Donatur</label>
         <Input
           size="sm"
           v-model="donorNo"
@@ -129,7 +129,7 @@ defineExpose({ build })
         />
       </div>
       <div>
-        <label class="mb-0.5 block text-2xs text-subtle uppercase tracking-wide">Nama Donatur</label>
+        <label class="mb-0.5 block text-xs text-subtle">Nama Donatur</label>
         <div class="flex items-center gap-2 rounded-lg bg-violet-50 border border-violet-100 dark:border-violet-500/30 px-3 py-1.5 dark:bg-violet-900/20">
           <span class="flex-1 text-sm font-medium text-violet-800 dark:text-violet-300">{{ donorName }}</span>
           <button aria-label="Hapus donatur" v-if="donorId" class="text-subtle hover:text-red-500" @click="clearDonor">
@@ -142,7 +142,7 @@ defineExpose({ build })
 
   <!-- Produk Penghimpunan -->
   <div>
-    <label class="mb-1 block text-xs font-medium text-muted uppercase tracking-wide">
+    <label class="mb-1 block text-xs font-medium text-muted">
       Produk Penghimpunan <span class="text-red-500">*</span>
     </label>
     <div v-if="product.loading.value" class="flex items-center gap-2 text-xs text-subtle py-1.5">
@@ -158,7 +158,7 @@ defineExpose({ build })
   </div>
 
   <div>
-    <label class="mb-1 block text-xs font-medium text-muted uppercase tracking-wide">Jenis Dana</label>
+    <label class="mb-1 block text-xs font-medium text-muted">Jenis Dana</label>
     <Select v-model="fundEntity">
       <option v-for="o in FUND_ENTITY_PENGHIMPUNAN" :key="o.value" :value="o.value">{{ o.label }}</option>
     </Select>

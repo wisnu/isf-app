@@ -83,7 +83,7 @@ async function save() {
         />
       </div>
       <div class="flex flex-col gap-1">
-        <label for="ac-name" class="text-xs font-semibold text-muted uppercase tracking-wide">Nama Prestasi <span class="text-red-500">*</span></label>
+        <label for="ac-name" class="text-xs font-medium text-muted">Nama Prestasi <span class="text-red-500">*</span></label>
         <Input id="ac-name" v-model="name" maxlength="100" />
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -92,7 +92,7 @@ async function save() {
           <DateField v-model="date" />
         </div>
         <div class="flex flex-col gap-1">
-          <label for="ac-inst" class="text-xs font-semibold text-muted uppercase tracking-wide">Instansi <span class="text-red-500">*</span></label>
+          <label for="ac-inst" class="text-xs font-medium text-muted">Instansi <span class="text-red-500">*</span></label>
           <Input id="ac-inst" v-model="institution" maxlength="100" />
         </div>
       </div>

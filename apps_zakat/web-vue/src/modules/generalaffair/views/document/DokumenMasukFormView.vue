@@ -322,11 +322,11 @@ onMounted(() => {
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div class="flex flex-col gap-1">
-                <label class="text-xs font-medium">Tanggal</label>
+                <label class="text-xs font-medium text-muted">Tanggal</label>
                 <DateField v-model="d.tanggal" />
               </div>
               <div class="flex flex-col gap-1">
-                <label class="text-xs font-medium">Disposisi Oleh</label>
+                <label class="text-xs font-medium text-muted">Disposisi Oleh</label>
                 <Input
                   v-model="d.disposisi_oleh"
                   placeholder="Nama disposisi"
@@ -334,7 +334,7 @@ onMounted(() => {
                 />
               </div>
               <div class="flex flex-col gap-1">
-                <label class="text-xs font-medium">Keterangan</label>
+                <label class="text-xs font-medium text-muted">Keterangan</label>
                 <Input
                   v-model="d.keterangan_disposisi"
                   placeholder="Catatan disposisi"

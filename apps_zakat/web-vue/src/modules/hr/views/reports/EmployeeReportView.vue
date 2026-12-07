@@ -124,7 +124,7 @@ onMounted(() => void lookups.loadWorkUnits()) // hanya lookup filter; data lapor
           <SearchSelect v-model="workUnit" :options="lookups.workUnits.value" all-label="Semua Bidang Kerja" placeholder="Bidang kerja" />
         </div>
         <div class="flex flex-col gap-1">
-          <label for="rp-status" class="text-xs font-semibold text-muted uppercase tracking-wide">Status Karyawan</label>
+          <label for="rp-status" class="text-xs font-medium text-muted">Status Karyawan</label>
           <Select id="rp-status" v-model="status">
             <option value="">Semua Status</option>
             <option value="T">Tetap</option>
@@ -134,7 +134,7 @@ onMounted(() => void lookups.loadWorkUnits()) // hanya lookup filter; data lapor
           </Select>
         </div>
         <div class="flex flex-col gap-1">
-          <label for="rp-active" class="text-xs font-semibold text-muted uppercase tracking-wide">Keaktifan</label>
+          <label for="rp-active" class="text-xs font-medium text-muted">Keaktifan</label>
           <Select id="rp-active" v-model="active">
             <option value="">Aktif &amp; Nonaktif</option>
             <option value="T">Aktif</option>
@@ -142,7 +142,7 @@ onMounted(() => void lookups.loadWorkUnits()) // hanya lookup filter; data lapor
           </Select>
         </div>
         <div v-if="canPickBranch" class="flex flex-col gap-1">
-          <label for="rp-branch" class="text-xs font-semibold text-muted uppercase tracking-wide">Cabang</label>
+          <label for="rp-branch" class="text-xs font-medium text-muted">Cabang</label>
           <Select id="rp-branch" v-model="branch">
             <option value="">Semua Cabang</option>
             <option v-for="b in auth.user?.branches ?? []" :key="b" :value="b">{{ b }}</option>

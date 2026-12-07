@@ -149,7 +149,7 @@ async function submit() {
         <!-- Kode + Nama -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div class="flex flex-col gap-1">
-            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Kode Pemilik <span class="text-red-500">*</span></label>
+            <label class="mb-1 block text-xs font-medium text-muted">Kode Pemilik <span class="text-red-500">*</span></label>
             <Input
               v-model="form.owner_code"
               :disabled="mode === 'edit'"
@@ -161,7 +161,7 @@ async function submit() {
           </div>
 
           <div class="flex flex-col gap-1">
-            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Nama Pemilik <span class="text-red-500">*</span></label>
+            <label class="mb-1 block text-xs font-medium text-muted">Nama Pemilik <span class="text-red-500">*</span></label>
             <Input
               v-model="form.owner_name"
               type="text"
@@ -173,7 +173,7 @@ async function submit() {
 
         <!-- Tipe (is_detail) -->
         <div class="flex flex-col gap-1">
-          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Tipe <span class="text-red-500">*</span></label>
+          <label class="mb-1 block text-xs font-medium text-muted">Tipe <span class="text-red-500">*</span></label>
           <div class="flex gap-4">
             <label class="flex items-center gap-1.5 text-xs cursor-pointer">
               <input
@@ -201,7 +201,7 @@ async function submit() {
 
         <!-- Parent -->
         <div v-if="form.is_detail === 'T'" class="flex flex-col gap-1">
-          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
+          <label class="mb-1 block text-xs font-medium text-muted">
             Pemilik Induk <span class="text-red-500">*</span>
           </label>
           <SearchSelect
@@ -216,7 +216,7 @@ async function submit() {
 
         <!-- Status -->
         <div class="flex flex-col gap-1">
-          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Status</label>
+          <label class="mb-1 block text-xs font-medium text-muted">Status</label>
           <Select
             v-model="form.status"
           >

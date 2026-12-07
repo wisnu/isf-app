@@ -348,7 +348,7 @@ onMounted(() => {
           {{ formError }}
         </div>
         <div class="flex flex-col gap-1">
-          <label for="region-code" class="text-xs font-semibold text-muted uppercase tracking-wide">
+          <label for="region-code" class="text-xs font-medium text-muted">
             Kode Wilayah <span class="text-red-500">*</span>
           </label>
           <Input
@@ -360,7 +360,7 @@ onMounted(() => {
           />
         </div>
         <div class="flex flex-col gap-1">
-          <label for="region-name" class="text-xs font-semibold text-muted uppercase tracking-wide">
+          <label for="region-name" class="text-xs font-medium text-muted">
             Nama Wilayah <span class="text-red-500">*</span>
           </label>
           <Input

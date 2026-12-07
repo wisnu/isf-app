@@ -169,13 +169,13 @@ onMounted(loadCashAccounts)
     <div class="space-y-4 px-6 py-5">
       <!-- Tanggal -->
       <div>
-        <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Tanggal <span class="text-red-500">*</span></label>
+        <label class="mb-1 block text-xs font-medium text-muted">Tanggal <span class="text-red-500">*</span></label>
         <DateField v-model="actualDate" />
       </div>
 
       <!-- Karyawan -->
       <div>
-        <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Karyawan <span class="text-red-500">*</span></label>
+        <label class="mb-1 block text-xs font-medium text-muted">Karyawan <span class="text-red-500">*</span></label>
         <SearchSelect
           :model-value="selectedEmployee?.employee_id ?? null"
           :options="toSelectOptions(employeeOptions, selectedEmployee, (e) => e.employee_id, (e) => e.employee_name)"
@@ -189,7 +189,7 @@ onMounted(loadCashAccounts)
 
       <!-- Pilih Uang Muka -->
       <div>
-        <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Uang Muka Yang Di-LPJ <span class="text-red-500">*</span></label>
+        <label class="mb-1 block text-xs font-medium text-muted">Uang Muka Yang Di-LPJ <span class="text-red-500">*</span></label>
         <SearchSelect
           :model-value="selectedOpenCA?.transactionitemid ?? null"
           :options="toSelectOptions(openCAOptions, selectedOpenCA, (c) => c.transactionitemid, (c) => c.transaction_no)"
@@ -218,7 +218,7 @@ onMounted(loadCashAccounts)
       <!-- Nominal & Rekening Kas -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Nominal Pengembalian <span class="text-red-500">*</span></label>
+          <label class="mb-1 block text-xs font-medium text-muted">Nominal Pengembalian <span class="text-red-500">*</span></label>
           <AmountInput
             v-model="amount"
             placeholder="Masukkan nominal..."
@@ -229,7 +229,7 @@ onMounted(loadCashAccounts)
           </p>
         </div>
         <div>
-          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Rekening Kas <span class="text-red-500">*</span></label>
+          <label class="mb-1 block text-xs font-medium text-muted">Rekening Kas <span class="text-red-500">*</span></label>
           <SearchSelect
             :model-value="selectedCashAccount?.cash_account_no ?? null"
             :options="toSelectOptions(cashAccountOptions, selectedCashAccount, (a) => a.cash_account_no, (a) => a.cash_account_name)"
@@ -243,7 +243,7 @@ onMounted(loadCashAccounts)
       <!-- No. Referensi & Keterangan -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">No. Referensi</label>
+          <label class="mb-1 block text-xs font-medium text-muted">No. Referensi</label>
           <Input
             v-model="referenceNo"
             type="text"
@@ -251,7 +251,7 @@ onMounted(loadCashAccounts)
           />
         </div>
         <div>
-          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Keterangan</label>
+          <label class="mb-1 block text-xs font-medium text-muted">Keterangan</label>
           <Input
             v-model="description"
             type="text"

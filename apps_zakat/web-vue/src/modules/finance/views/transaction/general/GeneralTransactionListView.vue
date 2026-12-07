@@ -199,16 +199,16 @@ onMounted(load)
       <div class="flex flex-wrap items-end gap-2 rounded-t border border-border bg-surface px-3 py-2.5">
         <div class="flex items-end gap-2">
           <div>
-            <label class="mb-1 block text-2xs font-medium uppercase tracking-wide text-muted">Dari</label>
+            <label class="mb-1 block text-xs font-medium text-muted">Dari</label>
             <DateField v-model="dateFrom" />
           </div>
           <div>
-            <label class="mb-1 block text-2xs font-medium uppercase tracking-wide text-muted">Sampai</label>
+            <label class="mb-1 block text-xs font-medium text-muted">Sampai</label>
             <DateField v-model="dateTo" />
           </div>
         </div>
         <div>
-          <label class="mb-1 block text-2xs font-medium uppercase tracking-wide text-muted">Status</label>
+          <label class="mb-1 block text-xs font-medium text-muted">Status</label>
           <Select
             size="sm"
             v-model="statusFilter"
@@ -219,7 +219,7 @@ onMounted(load)
           </Select>
         </div>
         <div>
-          <label class="mb-1 block text-2xs font-medium uppercase tracking-wide text-muted">Cari</label>
+          <label class="mb-1 block text-xs font-medium text-muted">Cari</label>
           <Input
             size="sm"
             v-model="search"

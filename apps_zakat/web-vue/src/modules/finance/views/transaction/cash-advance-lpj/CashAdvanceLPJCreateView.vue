@@ -159,7 +159,7 @@ onMounted(loadCashAccounts)
       <div class="p-4 space-y-3">
         <!-- Tanggal -->
         <div>
-          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
+          <label class="mb-1 block text-xs font-medium text-muted">
             Tanggal <span class="text-red-500">*</span>
           </label>
           <DateField v-model="actualDate" />
@@ -167,7 +167,7 @@ onMounted(loadCashAccounts)
 
         <!-- Karyawan -->
         <div>
-          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
+          <label class="mb-1 block text-xs font-medium text-muted">
             Karyawan <span class="text-red-500">*</span>
           </label>
           <SearchSelect
@@ -183,7 +183,7 @@ onMounted(loadCashAccounts)
 
         <!-- Uang Muka Yang Di-LPJ -->
         <div>
-          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
+          <label class="mb-1 block text-xs font-medium text-muted">
             Uang Muka Yang Di-LPJ <span class="text-red-500">*</span>
           </label>
           <SearchSelect
@@ -213,7 +213,7 @@ onMounted(loadCashAccounts)
         <!-- Nominal Pengembalian & Rekening Kas -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
+            <label class="mb-1 block text-xs font-medium text-muted">
               Nominal Pengembalian <span class="text-red-500">*</span>
             </label>
             <AmountInput v-model="amount" placeholder="Masukkan nominal..." />
@@ -222,7 +222,7 @@ onMounted(loadCashAccounts)
             </p>
           </div>
           <div>
-            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
+            <label class="mb-1 block text-xs font-medium text-muted">
               Rekening Kas <span class="text-red-500">*</span>
             </label>
             <SearchSelect
@@ -238,14 +238,14 @@ onMounted(loadCashAccounts)
         <!-- No. Referensi & Keterangan -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">No. Referensi</label>
+            <label class="mb-1 block text-xs font-medium text-muted">No. Referensi</label>
             <Input
               v-model="referenceNo"
               placeholder="No. kwitansi / bukti setor..."
             />
           </div>
           <div>
-            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Keterangan</label>
+            <label class="mb-1 block text-xs font-medium text-muted">Keterangan</label>
             <Input
               v-model="description"
               placeholder="Deskripsi singkat..."

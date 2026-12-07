@@ -291,47 +291,47 @@ onMounted(() => { loadLookups(); loadData() })
         <h3 class="text-sm font-semibold text-foreground border-b border-border pb-2">Data Personal</h3>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div class="md:col-span-2">
-            <label class="text-xs font-medium text-muted-foreground mb-1 block">Nama <span class="text-red-500">*</span></label>
+            <label class="text-xs font-medium text-muted mb-1 block">Nama <span class="text-red-500">*</span></label>
             <Input size="sm" class="w-full uppercase" v-model="form.donor_name" type="text" />
           </div>
           <div>
-            <label class="text-xs font-medium text-muted-foreground mb-1 block">Nomor KTP</label>
+            <label class="text-xs font-medium text-muted mb-1 block">Nomor KTP</label>
             <Input size="sm" class="w-full" v-model="form.identity_number" type="text" maxlength="20" />
           </div>
           <div>
-            <label class="text-xs font-medium text-muted-foreground mb-1 block">Jenis Kelamin</label>
+            <label class="text-xs font-medium text-muted mb-1 block">Jenis Kelamin</label>
             <Select size="sm" class="w-full" v-model="form.gender">
               <option v-for="opt in GENDER_OPTIONS" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
             </Select>
           </div>
           <div>
-            <label class="text-xs font-medium text-muted-foreground mb-1 block">Tanggal Bergabung</label>
+            <label class="text-xs font-medium text-muted mb-1 block">Tanggal Bergabung</label>
             <DateField v-model="form.join_date" class="w-full" />
           </div>
           <div>
-            <label class="text-xs font-medium text-muted-foreground mb-1 block">Tempat Lahir</label>
+            <label class="text-xs font-medium text-muted mb-1 block">Tempat Lahir</label>
             <Input size="sm" class="w-full" v-model="form.birth_place" type="text" />
           </div>
           <div>
-            <label class="text-xs font-medium text-muted-foreground mb-1 block">Tanggal Lahir</label>
+            <label class="text-xs font-medium text-muted mb-1 block">Tanggal Lahir</label>
             <DateField v-model="form.birth_date" class="w-full" />
           </div>
           <div>
-            <label class="text-xs font-medium text-muted-foreground mb-1 block">Agama</label>
+            <label class="text-xs font-medium text-muted mb-1 block">Agama</label>
             <Select size="sm" class="w-full" v-model="form.religion">
               <option v-for="opt in RELIGION_OPTIONS" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
             </Select>
           </div>
           <div>
-            <label class="text-xs font-medium text-muted-foreground mb-1 block">NPWP</label>
+            <label class="text-xs font-medium text-muted mb-1 block">NPWP</label>
             <Input size="sm" class="w-full" v-model="form.npwp" type="text" maxlength="20" placeholder="15 digit" />
           </div>
           <div>
-            <label class="text-xs font-medium text-muted-foreground mb-1 block">NPWZ</label>
+            <label class="text-xs font-medium text-muted mb-1 block">NPWZ</label>
             <Input size="sm" class="w-full" v-model="form.npwz" type="text" maxlength="30" />
           </div>
           <div>
-            <label class="text-xs font-medium text-muted-foreground mb-1 block">Status</label>
+            <label class="text-xs font-medium text-muted mb-1 block">Status</label>
             <Select size="sm" class="w-full" v-model="form.status" :disabled="isEdit">
               <option value="A">Aktif</option>
               <option value="N">NonAktif</option>
@@ -339,18 +339,18 @@ onMounted(() => { loadLookups(); loadData() })
             <p v-if="isEdit" class="mt-1 text-2xs text-muted-foreground">Status diubah langsung dari daftar donatur (Aktifkan / NonAktifkan).</p>
           </div>
           <div>
-            <label class="text-xs font-medium text-muted-foreground mb-1 block">Jenis Donatur</label>
+            <label class="text-xs font-medium text-muted mb-1 block">Jenis Donatur</label>
             <Select size="sm" class="w-full" v-model="form.is_internal_employee">
               <option value="F">Non-Karyawan</option>
               <option value="T">Karyawan Internal</option>
             </Select>
           </div>
           <div v-if="isEmployee">
-            <label class="text-xs font-medium text-muted-foreground mb-1 block">NIP <span class="text-red-500">*</span></label>
+            <label class="text-xs font-medium text-muted mb-1 block">NIP <span class="text-red-500">*</span></label>
             <Input size="sm" class="w-full" v-model="form.work_identity_number" type="text" maxlength="30" />
           </div>
           <div>
-            <label class="text-xs font-medium text-muted-foreground mb-1 block">ZIS Account Manager</label>
+            <label class="text-xs font-medium text-muted mb-1 block">ZIS Account Manager</label>
             <SearchSelect v-model="form.marketer_id" :options="marketerOptions" placeholder="Pilih marketer..." />
           </div>
         </div>
@@ -361,23 +361,23 @@ onMounted(() => { loadLookups(); loadData() })
         <h3 class="text-sm font-semibold text-foreground border-b border-border pb-2">Data Kepegawaian</h3>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div>
-            <label class="text-xs font-medium text-muted-foreground mb-1 block">Kantor Wilayah</label>
+            <label class="text-xs font-medium text-muted mb-1 block">Kantor Wilayah</label>
             <SearchSelect v-model="form.work_area_id" :options="workAreaOptions" placeholder="Pilih wilayah..." />
           </div>
           <div>
-            <label class="text-xs font-medium text-muted-foreground mb-1 block">Kantor Wilayah Asal</label>
+            <label class="text-xs font-medium text-muted mb-1 block">Kantor Wilayah Asal</label>
             <SearchSelect v-model="form.work_area_id_initial" :options="workAreaOptions" placeholder="Pilih wilayah asal..." />
           </div>
           <div>
-            <label class="text-xs font-medium text-muted-foreground mb-1 block">Unit Kerja</label>
+            <label class="text-xs font-medium text-muted mb-1 block">Unit Kerja</label>
             <Input size="sm" class="w-full" v-model="form.work_unit" type="text" maxlength="100" />
           </div>
           <div>
-            <label class="text-xs font-medium text-muted-foreground mb-1 block">Posisi</label>
+            <label class="text-xs font-medium text-muted mb-1 block">Posisi</label>
             <Input size="sm" class="w-full" v-model="form.work_position" type="text" maxlength="100" />
           </div>
           <div>
-            <label class="text-xs font-medium text-muted-foreground mb-1 block">Bidang Bisnis</label>
+            <label class="text-xs font-medium text-muted mb-1 block">Bidang Bisnis</label>
             <Input size="sm" class="w-full" v-model="form.work_business_area" type="text" maxlength="100" />
           </div>
         </div>
@@ -388,21 +388,21 @@ onMounted(() => { loadLookups(); loadData() })
         <h3 class="text-sm font-semibold text-foreground border-b border-border pb-2">Data Pekerjaan</h3>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div>
-            <label class="text-xs font-medium text-muted-foreground mb-1 block">Bidang Pekerjaan</label>
+            <label class="text-xs font-medium text-muted mb-1 block">Bidang Pekerjaan</label>
             <SearchSelect v-model="form.fwork_id" :options="fieldOfWorkOptions" placeholder="Pilih bidang pekerjaan..." />
           </div>
           <div>
-            <label class="text-xs font-medium text-muted-foreground mb-1 block">Jenis Bidang Usaha</label>
+            <label class="text-xs font-medium text-muted mb-1 block">Jenis Bidang Usaha</label>
             <Select size="sm" class="w-full" v-model="form.economic_sector">
               <option v-for="opt in SECTOR_OPTIONS" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
             </Select>
           </div>
           <div>
-            <label class="text-xs font-medium text-muted-foreground mb-1 block">Nama Perusahaan</label>
+            <label class="text-xs font-medium text-muted mb-1 block">Nama Perusahaan</label>
             <Input size="sm" class="w-full" v-model="form.corporate_name" type="text" maxlength="50" />
           </div>
           <div>
-            <label class="text-xs font-medium text-muted-foreground mb-1 block">Jabatan</label>
+            <label class="text-xs font-medium text-muted mb-1 block">Jabatan</label>
             <Input size="sm" class="w-full" v-model="form.job_position" type="text" maxlength="50" />
           </div>
         </div>
@@ -413,51 +413,51 @@ onMounted(() => { loadLookups(); loadData() })
         <h3 class="text-sm font-semibold text-foreground border-b border-border pb-2">Alamat Tinggal & Kontak</h3>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div>
-            <label class="text-xs font-medium text-muted-foreground mb-1 block">Negara</label>
+            <label class="text-xs font-medium text-muted mb-1 block">Negara</label>
             <SearchSelect v-model="form.id_negara" :options="countryOptions" placeholder="Pilih negara..." />
           </div>
           <div>
-            <label class="text-xs font-medium text-muted-foreground mb-1 block">Provinsi</label>
+            <label class="text-xs font-medium text-muted mb-1 block">Provinsi</label>
             <SearchSelect v-model="form.id_propinsi" :options="provinceOptions" placeholder="Pilih provinsi..." />
           </div>
           <div>
-            <label class="text-xs font-medium text-muted-foreground mb-1 block">Kota</label>
+            <label class="text-xs font-medium text-muted mb-1 block">Kota</label>
             <Input size="sm" class="w-full uppercase" v-model="form.address_city" type="text" />
           </div>
           <div>
-            <label class="text-xs font-medium text-muted-foreground mb-1 block">Kode Pos</label>
+            <label class="text-xs font-medium text-muted mb-1 block">Kode Pos</label>
             <Input size="sm" class="w-full" v-model="form.address_postal_code" type="text" maxlength="10" />
           </div>
           <div>
-            <label class="text-xs font-medium text-muted-foreground mb-1 block">Kecamatan</label>
+            <label class="text-xs font-medium text-muted mb-1 block">Kecamatan</label>
             <Input size="sm" class="w-full uppercase" v-model="form.address_kecamatan" type="text" />
           </div>
           <div>
-            <label class="text-xs font-medium text-muted-foreground mb-1 block">Kelurahan</label>
+            <label class="text-xs font-medium text-muted mb-1 block">Kelurahan</label>
             <Input size="sm" class="w-full uppercase" v-model="form.address_kelurahan" type="text" />
           </div>
           <div class="md:col-span-2">
-            <label class="text-xs font-medium text-muted-foreground mb-1 block">Alamat Jalan</label>
+            <label class="text-xs font-medium text-muted mb-1 block">Alamat Jalan</label>
             <Input size="sm" class="w-full uppercase" v-model="form.address_street" type="text" />
           </div>
           <div>
-            <label class="text-xs font-medium text-muted-foreground mb-1 block">No. Telepon</label>
+            <label class="text-xs font-medium text-muted mb-1 block">No. Telepon</label>
             <Input size="sm" class="w-full" v-model="form.phone_number" type="text" maxlength="20" />
           </div>
           <div>
-            <label class="text-xs font-medium text-muted-foreground mb-1 block">No. HP</label>
+            <label class="text-xs font-medium text-muted mb-1 block">No. HP</label>
             <Input size="sm" class="w-full" v-model="form.mobile_phone" type="text" maxlength="20" />
           </div>
           <div>
-            <label class="text-xs font-medium text-muted-foreground mb-1 block">Email</label>
+            <label class="text-xs font-medium text-muted mb-1 block">Email</label>
             <Input size="sm" class="w-full" v-model="form.email" type="email" maxlength="200" />
           </div>
           <div>
-            <label class="text-xs font-medium text-muted-foreground mb-1 block">Fax</label>
+            <label class="text-xs font-medium text-muted mb-1 block">Fax</label>
             <Input size="sm" class="w-full" v-model="form.fax" type="text" maxlength="20" />
           </div>
           <div>
-            <label class="text-xs font-medium text-muted-foreground mb-1 block">Kepemilikan Rumah</label>
+            <label class="text-xs font-medium text-muted mb-1 block">Kepemilikan Rumah</label>
             <Select size="sm" class="w-full" v-model="form.status_rumah">
               <option v-for="opt in STATUS_RUMAH_OPTIONS" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
             </Select>
@@ -470,18 +470,18 @@ onMounted(() => { loadLookups(); loadData() })
         <h3 class="text-sm font-semibold text-foreground border-b border-border pb-2">Data Keluarga</h3>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div>
-            <label class="text-xs font-medium text-muted-foreground mb-1 block">Status Pernikahan</label>
+            <label class="text-xs font-medium text-muted mb-1 block">Status Pernikahan</label>
             <Select size="sm" class="w-full" v-model="form.marital_state">
               <option v-for="opt in MARITAL_OPTIONS" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
             </Select>
           </div>
           <div>
-            <label class="text-xs font-medium text-muted-foreground mb-1 block">Nama Pasangan</label>
+            <label class="text-xs font-medium text-muted mb-1 block">Nama Pasangan</label>
             <Input size="sm" class="w-full" v-model="form.couple_name" type="text" maxlength="50" :disabled="!isMarried"
               />
           </div>
           <div>
-            <label class="text-xs font-medium text-muted-foreground mb-1 block">Jumlah Anak</label>
+            <label class="text-xs font-medium text-muted mb-1 block">Jumlah Anak</label>
             <Input size="sm" class="w-full" v-model.number="form.child" type="number" min="0" :disabled="!isMarried"
               />
           </div>
@@ -493,31 +493,31 @@ onMounted(() => { loadLookups(); loadData() })
         <h3 class="text-sm font-semibold text-foreground border-b border-border pb-2">Alamat Kantor</h3>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div>
-            <label class="text-xs font-medium text-muted-foreground mb-1 block">Provinsi Kantor</label>
+            <label class="text-xs font-medium text-muted mb-1 block">Provinsi Kantor</label>
             <SearchSelect v-model="form.id_propinsi_office" :options="provinceOptions" placeholder="Pilih provinsi..." />
           </div>
           <div>
-            <label class="text-xs font-medium text-muted-foreground mb-1 block">Kota Kantor</label>
+            <label class="text-xs font-medium text-muted mb-1 block">Kota Kantor</label>
             <Input size="sm" class="w-full uppercase" v-model="form.office_city" type="text" />
           </div>
           <div>
-            <label class="text-xs font-medium text-muted-foreground mb-1 block">Kecamatan Kantor</label>
+            <label class="text-xs font-medium text-muted mb-1 block">Kecamatan Kantor</label>
             <Input size="sm" class="w-full uppercase" v-model="form.office_kecamatan" type="text" />
           </div>
           <div>
-            <label class="text-xs font-medium text-muted-foreground mb-1 block">Kelurahan Kantor</label>
+            <label class="text-xs font-medium text-muted mb-1 block">Kelurahan Kantor</label>
             <Input size="sm" class="w-full uppercase" v-model="form.office_kelurahan" type="text" />
           </div>
           <div class="md:col-span-2">
-            <label class="text-xs font-medium text-muted-foreground mb-1 block">Alamat Kantor</label>
+            <label class="text-xs font-medium text-muted mb-1 block">Alamat Kantor</label>
             <Input size="sm" class="w-full uppercase" v-model="form.office_address" type="text" />
           </div>
           <div>
-            <label class="text-xs font-medium text-muted-foreground mb-1 block">Telepon Kantor</label>
+            <label class="text-xs font-medium text-muted mb-1 block">Telepon Kantor</label>
             <Input size="sm" class="w-full" v-model="form.office_phone_number" type="text" maxlength="50" />
           </div>
           <div>
-            <label class="text-xs font-medium text-muted-foreground mb-1 block">Kode Pos Kantor</label>
+            <label class="text-xs font-medium text-muted mb-1 block">Kode Pos Kantor</label>
             <Input size="sm" class="w-full" v-model="form.office_postal_code" type="text" maxlength="50" />
           </div>
         </div>

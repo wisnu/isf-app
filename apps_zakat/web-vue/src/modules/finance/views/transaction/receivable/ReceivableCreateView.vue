@@ -355,7 +355,7 @@ async function submit() {
       <div v-else class="p-4 space-y-3">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
+            <label class="mb-1 block text-xs font-medium text-muted">
               Jenis Transaksi <span class="text-red-500">*</span>
             </label>
             <Select
@@ -367,7 +367,7 @@ async function submit() {
             </Select>
           </div>
           <div>
-            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
+            <label class="mb-1 block text-xs font-medium text-muted">
               Tanggal Transaksi <span class="text-red-500">*</span>
             </label>
             <DateField v-model="txDate" :disabled="isCancelled" />
@@ -376,7 +376,7 @@ async function submit() {
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
+            <label class="mb-1 block text-xs font-medium text-muted">
               Channel <span class="text-red-500">*</span>
             </label>
             <Select
@@ -388,7 +388,7 @@ async function submit() {
             </Select>
           </div>
           <div>
-            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
+            <label class="mb-1 block text-xs font-medium text-muted">
               <template v-if="channelType === 'C'">Rekening Kas/Bank <span class="text-red-500">*</span></template>
               <template v-else>GL Account Code <span class="text-red-500">*</span></template>
             </label>
@@ -422,7 +422,7 @@ async function submit() {
         </div>
 
         <div>
-          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
+          <label class="mb-1 block text-xs font-medium text-muted">
             Nama Debitur <span class="text-red-500">*</span>
           </label>
           <SearchSelect
@@ -436,7 +436,7 @@ async function submit() {
         </div>
 
         <div>
-          <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Tipe Debitur</label>
+          <label class="mb-1 block text-xs font-medium text-muted">Tipe Debitur</label>
           <input
             :value="debtorTypeLabel"
             type="text"
@@ -447,7 +447,7 @@ async function submit() {
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
+            <label class="mb-1 block text-xs font-medium text-muted">
               Nominal (Rp) <span class="text-red-500">*</span>
             </label>
             <input
@@ -461,7 +461,7 @@ async function submit() {
             />
           </div>
           <div>
-            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">No. Referensi</label>
+            <label class="mb-1 block text-xs font-medium text-muted">No. Referensi</label>
             <Input
               v-model="refNo"
               type="text"
@@ -474,7 +474,7 @@ async function submit() {
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Kasir</label>
+            <label class="mb-1 block text-xs font-medium text-muted">Kasir</label>
             <Input
               v-model="casher"
               type="text"
@@ -484,7 +484,7 @@ async function submit() {
             />
           </div>
           <div>
-            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Keterangan</label>
+            <label class="mb-1 block text-xs font-medium text-muted">Keterangan</label>
             <Input
               v-model="description"
               type="text"

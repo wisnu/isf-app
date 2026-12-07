@@ -139,13 +139,13 @@ onMounted(() => void lookups.loadWorkUnits()) // hanya lookup filter; data lapor
     <div class="rounded-xl border border-border bg-surface p-4">
       <div class="flex flex-wrap items-end gap-4">
         <div class="flex flex-col gap-1">
-          <label for="pr-month" class="text-xs font-semibold text-muted uppercase tracking-wide">Bulan <span class="text-red-500">*</span></label>
+          <label for="pr-month" class="text-xs font-medium text-muted">Bulan <span class="text-red-500">*</span></label>
           <Select id="pr-month" v-model="month">
             <option v-for="(n, i) in MONTH_NAMES" :key="n" :value="String(i + 1)">{{ n }}</option>
           </Select>
         </div>
         <div class="flex flex-col gap-1">
-          <label for="pr-year" class="text-xs font-semibold text-muted uppercase tracking-wide">Tahun <span class="text-red-500">*</span></label>
+          <label for="pr-year" class="text-xs font-medium text-muted">Tahun <span class="text-red-500">*</span></label>
           <Input id="pr-year" v-model="year" class="w-24" inputmode="numeric" maxlength="4" />
         </div>
         <div class="flex flex-col gap-1 w-56">
@@ -153,7 +153,7 @@ onMounted(() => void lookups.loadWorkUnits()) // hanya lookup filter; data lapor
           <SearchSelect v-model="workUnit" :options="lookups.workUnits.value" all-label="Semua Bidang Kerja" placeholder="Bidang kerja" />
         </div>
         <div v-if="canPickBranch" class="flex flex-col gap-1">
-          <label for="pr-branch" class="text-xs font-semibold text-muted uppercase tracking-wide">Cabang</label>
+          <label for="pr-branch" class="text-xs font-medium text-muted">Cabang</label>
           <Select id="pr-branch" v-model="branch">
             <option value="">Semua Cabang</option>
             <option v-for="b in auth.user?.branches ?? []" :key="b" :value="b">{{ b }}</option>

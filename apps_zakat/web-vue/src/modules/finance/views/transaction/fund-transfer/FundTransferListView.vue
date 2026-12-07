@@ -130,11 +130,11 @@ function authClass(status: string) {
       <div class="px-4 py-3 border-b border-border">
         <div class="flex flex-wrap items-end gap-3">
           <div>
-            <label class="mb-1 block text-xs font-medium text-muted-foreground">Dari Tanggal</label>
+            <label class="mb-1 block text-xs font-medium text-muted">Dari Tanggal</label>
             <DateField v-model="dateFrom" />
           </div>
           <div>
-            <label class="mb-1 block text-xs font-medium text-muted-foreground">Sampai Tanggal</label>
+            <label class="mb-1 block text-xs font-medium text-muted">Sampai Tanggal</label>
             <DateField v-model="dateTo" />
           </div>
           <Button variant="outline" :disabled="loading" @click="() => { page = 1; load() }">

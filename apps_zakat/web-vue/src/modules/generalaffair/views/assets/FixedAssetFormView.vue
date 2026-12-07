@@ -236,7 +236,7 @@ onMounted(async () => {
         </div>
         <div class="p-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
+            <label class="mb-1 block text-xs font-medium text-muted">
               Nomor Register <span class="text-red-500">*</span>
             </label>
             <input
@@ -248,14 +248,14 @@ onMounted(async () => {
           </div>
 
           <div>
-            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
+            <label class="mb-1 block text-xs font-medium text-muted">
               Jenis Asset <span class="text-red-500">*</span>
             </label>
             <SearchSelect v-model="form.asset_type_id" :options="typeOptions" placeholder="Pilih jenis asset..." />
           </div>
 
           <div>
-            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
+            <label class="mb-1 block text-xs font-medium text-muted">
               Nama Asset <span class="text-red-500">*</span>
             </label>
             <input
@@ -267,7 +267,7 @@ onMounted(async () => {
           </div>
 
           <div>
-            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Model / Merk</label>
+            <label class="mb-1 block text-xs font-medium text-muted">Model / Merk</label>
             <input
               v-model="form.model"
               maxlength="100"
@@ -277,7 +277,7 @@ onMounted(async () => {
           </div>
 
           <div>
-            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
+            <label class="mb-1 block text-xs font-medium text-muted">
               Kategori Asset <span class="text-red-500">*</span>
             </label>
             <select
@@ -290,7 +290,7 @@ onMounted(async () => {
           </div>
 
           <div v-if="form.category === 'K'">
-            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
+            <label class="mb-1 block text-xs font-medium text-muted">
               Jenis Dana <span class="text-red-500">*</span>
             </label>
             <select
@@ -306,7 +306,7 @@ onMounted(async () => {
           </div>
 
           <div v-if="!isEdit && isAllBranch">
-            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Cabang</label>
+            <label class="mb-1 block text-xs font-medium text-muted">Cabang</label>
             <BranchSelect
               v-model="form.branch_code"
               endpoint="/api/generalaffair/assets/lookup/branches"
@@ -315,7 +315,7 @@ onMounted(async () => {
           </div>
 
           <div class="sm:col-span-2">
-            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Deskripsi</label>
+            <label class="mb-1 block text-xs font-medium text-muted">Deskripsi</label>
             <textarea
               v-model="form.description"
               rows="2"
@@ -334,13 +334,13 @@ onMounted(async () => {
           </div>
           <div class="p-4 space-y-3">
             <div>
-              <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
+              <label class="mb-1 block text-xs font-medium text-muted">
                 Tgl Perolehan / Pembelian <span class="text-red-500">*</span>
               </label>
               <DateField v-model="form.register_date" />
             </div>
             <div>
-              <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
+              <label class="mb-1 block text-xs font-medium text-muted">
                 Nilai Perolehan <span class="text-red-500">*</span>
               </label>
               <AmountInput v-model="form.init_value" placeholder="0" />
@@ -354,7 +354,7 @@ onMounted(async () => {
           </div>
           <div class="p-4 space-y-3">
             <div>
-              <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Status Asuransi</label>
+              <label class="mb-1 block text-xs font-medium text-muted">Status Asuransi</label>
               <select
                 v-model="form.is_insured"
                 class="h-9 w-full rounded border border-border bg-surface px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500"
@@ -364,13 +364,13 @@ onMounted(async () => {
               </select>
             </div>
             <div v-if="form.is_insured === 'T'">
-              <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
+              <label class="mb-1 block text-xs font-medium text-muted">
                 Tgl Jatuh Tempo Asuransi <span class="text-red-500">*</span>
               </label>
               <DateField v-model="form.insurance_due_date" />
             </div>
             <div v-if="isVehicle">
-              <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
+              <label class="mb-1 block text-xs font-medium text-muted">
                 Tgl Perpanjangan STNK
               </label>
               <DateField v-model="form.stnk_due_date" />
@@ -386,7 +386,7 @@ onMounted(async () => {
         </div>
         <div class="p-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Status Asset</label>
+            <label class="mb-1 block text-xs font-medium text-muted">Status Asset</label>
             <select
               v-model="form.status"
               class="h-9 w-full rounded border border-border bg-surface px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500"
@@ -397,13 +397,13 @@ onMounted(async () => {
           </div>
           <template v-if="form.status === '2'">
             <div>
-              <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
+              <label class="mb-1 block text-xs font-medium text-muted">
                 Tanggal Penghapusan <span class="text-red-500">*</span>
               </label>
               <DateField v-model="form.retire_date" />
             </div>
             <div>
-              <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
+              <label class="mb-1 block text-xs font-medium text-muted">
                 Alasan Penghapusan <span class="text-red-500">*</span>
               </label>
               <select
@@ -418,7 +418,7 @@ onMounted(async () => {
               </select>
             </div>
             <div>
-              <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
+              <label class="mb-1 block text-xs font-medium text-muted">
                 Keterangan Penghapusan
               </label>
               <input

@@ -202,23 +202,23 @@ onMounted(async () => {
           </div>
           <div class="px-5 py-4 grid grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
             <div class="md:col-span-2 xl:col-span-3">
-              <label class="block text-xs font-medium mb-1">Nama Lembaga <span class="text-red-500">*</span></label>
+              <label class="block text-xs font-medium mb-1 text-muted">Nama Lembaga <span class="text-red-500">*</span></label>
               <Input v-model="form.name" placeholder="Nama lembaga / organisasi" />
             </div>
               <div class="md:col-span-2 xl:col-span-3">
-                <label class="block text-xs font-medium mb-1">Alamat</label>
+                <label class="block text-xs font-medium mb-1 text-muted">Alamat</label>
                 <Input v-model="form.address" />
               </div>
               <div>
-                <label class="block text-xs font-medium mb-1">Kelurahan</label>
+                <label class="block text-xs font-medium mb-1 text-muted">Kelurahan</label>
                 <Input v-model="form.address_kelurahan" />
               </div>
               <div>
-                <label class="block text-xs font-medium mb-1">Kecamatan</label>
+                <label class="block text-xs font-medium mb-1 text-muted">Kecamatan</label>
                 <Input v-model="form.address_kecamatan" />
               </div>
               <div>
-                <label class="block text-xs font-medium mb-1">Provinsi</label>
+                <label class="block text-xs font-medium mb-1 text-muted">Provinsi</label>
                 <SearchSelect
                   :model-value="form.province_id ? String(form.province_id) : ''"
                   :options="provinceOptions"
@@ -227,15 +227,15 @@ onMounted(async () => {
                 />
               </div>
               <div>
-                <label class="block text-xs font-medium mb-1">Kode Pos</label>
+                <label class="block text-xs font-medium mb-1 text-muted">Kode Pos</label>
                 <Input v-model="form.postal_code" />
               </div>
               <div>
-                <label class="block text-xs font-medium mb-1">Telepon</label>
+                <label class="block text-xs font-medium mb-1 text-muted">Telepon</label>
                 <Input v-model="form.phone_number" />
               </div>
               <div class="md:col-span-2 xl:col-span-3">
-                <label class="block text-xs font-medium mb-1">Referensi</label>
+                <label class="block text-xs font-medium mb-1 text-muted">Referensi</label>
                 <Input v-model="form.reference_by" />
               </div>
           </div>
@@ -248,15 +248,15 @@ onMounted(async () => {
           </div>
           <div class="px-5 py-4 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
             <div>
-              <label class="block text-xs font-medium mb-1">Nama Kontak</label>
+              <label class="block text-xs font-medium mb-1 text-muted">Nama Kontak</label>
               <Input v-model="form.cp_name" />
             </div>
             <div>
-              <label class="block text-xs font-medium mb-1">Telepon Kontak</label>
+              <label class="block text-xs font-medium mb-1 text-muted">Telepon Kontak</label>
               <Input v-model="form.cp_phone_number" />
             </div>
             <div>
-              <label class="block text-xs font-medium mb-1">HP Kontak</label>
+              <label class="block text-xs font-medium mb-1 text-muted">HP Kontak</label>
               <Input v-model="form.cp_mobile_number" />
             </div>
           </div>

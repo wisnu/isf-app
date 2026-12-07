@@ -57,7 +57,7 @@ defineExpose({ build })
 
 <template>
   <div>
-    <label class="mb-1 block text-xs font-medium text-muted uppercase tracking-wide">
+    <label class="mb-1 block text-xs font-medium text-muted">
       Rekening Ledger (COA) <span class="text-red-500">*</span>
     </label>
     <select
@@ -74,14 +74,14 @@ defineExpose({ build })
   </div>
   <div class="grid grid-cols-2 gap-3">
     <div>
-      <label class="mb-1 block text-xs font-medium text-muted uppercase tracking-wide">Kode Anggaran</label>
+      <label class="mb-1 block text-xs font-medium text-muted">Kode Anggaran</label>
       <Input
         v-model="budgetCode"
         placeholder="Opsional"
       />
     </div>
     <div>
-      <label class="mb-1 block text-xs font-medium text-muted uppercase tracking-wide">Ket. Anggaran</label>
+      <label class="mb-1 block text-xs font-medium text-muted">Ket. Anggaran</label>
       <Input
         v-model="budgetNote"
         placeholder="Opsional"

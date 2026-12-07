@@ -240,11 +240,11 @@ onMounted(() => { void loadData() })
       <div class="space-y-3">
         <div v-if="modalError" class="rounded border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/15 px-3 py-2 text-xs text-red-700 dark:text-red-300">{{ modalError }}</div>
         <div>
-          <label for="field-of-work-name" class="block text-xs font-medium mb-1">Nama Bidang Pekerjaan <span class="text-red-500">*</span></label>
+          <label for="field-of-work-name" class="block text-xs font-medium mb-1 text-muted">Nama Bidang Pekerjaan <span class="text-red-500">*</span></label>
           <Input id="field-of-work-name" v-model="nameInput" size="sm" class="w-full" type="text" maxlength="60" @keyup.enter="saveForm" />
         </div>
         <div>
-          <label for="field-of-work-npwz" class="block text-xs font-medium mb-1">Kode NPWZ</label>
+          <label for="field-of-work-npwz" class="block text-xs font-medium mb-1 text-muted">Kode NPWZ</label>
           <Input id="field-of-work-npwz" v-model="npwzInput" size="sm" class="w-full" type="text" maxlength="3" inputmode="numeric" placeholder="mis. 03" @keyup.enter="saveForm" />
           <p class="mt-1 text-xs text-muted-foreground">Opsional, 1–3 digit. Dipakai untuk membentuk NPWZ donatur; kosong = NPWZ belum bisa dibuat.</p>
         </div>

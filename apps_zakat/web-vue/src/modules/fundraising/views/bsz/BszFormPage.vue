@@ -213,7 +213,7 @@ async function save() {
 
             <!-- Donor search -->
             <div v-else>
-              <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Cari Donatur</label>
+              <label class="mb-1 block text-xs font-medium text-muted">Cari Donatur</label>
               <div class="relative">
                 <Input
                   v-model="donorSearch"
@@ -246,11 +246,11 @@ async function save() {
           </div>
           <div class="p-4 space-y-3">
             <div>
-              <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Dari Tanggal</label>
+              <label class="mb-1 block text-xs font-medium text-muted">Dari Tanggal</label>
               <DateField v-model="periodBegin" />
             </div>
             <div>
-              <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Sampai Tanggal</label>
+              <label class="mb-1 block text-xs font-medium text-muted">Sampai Tanggal</label>
               <DateField v-model="periodEnd" />
             </div>
             <Button

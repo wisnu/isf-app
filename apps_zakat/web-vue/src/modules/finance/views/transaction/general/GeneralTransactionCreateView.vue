@@ -142,11 +142,11 @@ async function submitForm() {
           <!-- Card body -->
           <div class="p-4 space-y-3">
             <div>
-              <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">Tanggal Transaksi</label>
+              <label class="mb-1 block text-xs font-medium text-muted">Tanggal Transaksi</label>
               <DateField v-model="formDate" />
             </div>
             <div>
-              <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">
+              <label class="mb-1 block text-xs font-medium text-muted">
                 Keterangan Transaksi <span class="text-red-500">*</span>
               </label>
               <textarea
@@ -157,7 +157,7 @@ async function submitForm() {
               />
             </div>
             <div>
-              <label class="mb-1 block text-xs font-semibold text-muted uppercase tracking-wide">No. Referensi / Cek / Kwitansi</label>
+              <label class="mb-1 block text-xs font-medium text-muted">No. Referensi / Cek / Kwitansi</label>
               <Input
                 v-model="formReferenceNo"
                 placeholder="Opsional"

@@ -386,7 +386,7 @@ onMounted(async () => {
       <div class="space-y-4">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div class="flex flex-col gap-1">
-            <label class="text-xs font-semibold text-muted uppercase tracking-wide">
+            <label class="text-xs font-medium text-muted">
               Grup Aset <span class="text-red-500">*</span>
             </label>
             <Select v-model="form.parent_type_id" :disabled="modalMode === 'view'">
@@ -397,25 +397,25 @@ onMounted(async () => {
             </Select>
           </div>
           <div class="flex flex-col gap-1">
-            <label class="text-xs font-semibold text-muted uppercase tracking-wide">
+            <label class="text-xs font-medium text-muted">
               Nama Jenis Aset <span class="text-red-500">*</span>
             </label>
             <Input v-model="form.name" :disabled="modalMode === 'view'" placeholder="Contoh: KENDARAAN RODA 4" />
           </div>
           <div class="flex flex-col gap-1">
-            <label class="text-xs font-semibold text-muted uppercase tracking-wide">Kode Jenis Aset</label>
+            <label class="text-xs font-medium text-muted">Kode Jenis Aset</label>
             <Input v-model="form.code" :disabled="modalMode === 'view'" placeholder="Opsional (otomatis bila kosong)" />
           </div>
           <div class="grid grid-cols-2 gap-2">
             <div class="flex flex-col gap-1">
-              <label class="text-xs font-semibold text-muted uppercase tracking-wide">Disusutkan</label>
+              <label class="text-xs font-medium text-muted">Disusutkan</label>
               <Select v-model="form.is_depreciable" :disabled="modalMode === 'view'" @change="onDepreciableChange">
                 <option value="T">Ya (Disusutkan)</option>
                 <option value="F">Tidak (Non-Depresiasi)</option>
               </Select>
             </div>
             <div class="flex flex-col gap-1">
-              <label class="text-xs font-semibold text-muted uppercase tracking-wide">Masa Manfaat (Bulan)</label>
+              <label class="text-xs font-medium text-muted">Masa Manfaat (Bulan)</label>
               <Input
                 v-model.number="form.depreciation_months"
                 type="number"
@@ -427,7 +427,7 @@ onMounted(async () => {
         </div>
 
         <div class="flex flex-col gap-1">
-          <label class="text-xs font-semibold text-muted uppercase tracking-wide">Deskripsi</label>
+          <label class="text-xs font-medium text-muted">Deskripsi</label>
           <Input v-model="form.description" :disabled="modalMode === 'view'" placeholder="Opsional" />
         </div>
 
