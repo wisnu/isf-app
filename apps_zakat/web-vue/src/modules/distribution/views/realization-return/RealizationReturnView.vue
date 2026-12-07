@@ -6,6 +6,7 @@ import Column from 'primevue/column'
 
 import Button from '@/shared/components/Button.vue'
 import DateField from '@/shared/components/DateField.vue'
+import PageHeader from '@/shared/components/PageHeader.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
 import { api, ApiError } from '@/shared/api/client'
 import { useToast } from '@/shared/composables/useToast'
@@ -114,6 +115,12 @@ function onDeleted() {
 
 <template>
   <div class="space-y-4">
+    <PageHeader title="Pengembalian Realisasi Program" subtitle="Kelola pengembalian dana dari realisasi program penyaluran.">
+      <template #actions>
+        <Button :icon="Plus" size="sm" @click="openCreate">Tambah</Button>
+      </template>
+    </PageHeader>
+
     <!-- ── Toolbar ── -->
     <div class="flex flex-wrap items-end gap-3 rounded-t border bg-surface px-4 py-3">
       <div class="flex flex-wrap items-end gap-2 flex-1">
@@ -129,7 +136,6 @@ function onDeleted() {
           Tampilkan
         </Button>
       </div>
-      <Button :icon="Plus" @click="openCreate">Tambah</Button>
     </div>
 
     <!-- ── Pagination ── -->

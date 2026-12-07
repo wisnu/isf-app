@@ -231,7 +231,7 @@ loadPeriods()
 </script>
 
 <template>
-  <div class="p-3 sm:p-4 space-y-3">
+  <div class="space-y-4">
     <!-- Back button -->
     <div class="flex items-center gap-2">
       <button

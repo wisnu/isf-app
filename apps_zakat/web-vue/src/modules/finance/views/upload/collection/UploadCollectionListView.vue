@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { List } from 'lucide-vue-next'
 import { computed, onUnmounted, ref, shallowRef, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
 import Alert from '@/shared/components/Alert.vue'
 import Button from '@/shared/components/Button.vue'
 import DateField from '@/shared/components/DateField.vue'
+import PageHeader from '@/shared/components/PageHeader.vue'
 import Select from '@/shared/components/Select.vue'
 import { api, ApiError } from '@/shared/api/client'
 import { dmy, todayIso } from '@/shared/utils/date'
@@ -87,11 +87,8 @@ async function load() {
 </script>
 
 <template>
-  <div class="p-6">
-    <div class="mb-4 flex items-center gap-3">
-      <List class="h-5 w-5 text-primary" />
-      <h1 class="text-2xl font-bold tracking-tight">Daftar Batch Upload Penghimpunan</h1>
-    </div>
+  <div class="space-y-4">
+    <PageHeader title="Otorisasi Upload" subtitle="Daftar batch upload penghimpunan yang menunggu atau sudah diotorisasi." />
 
     <div class="mb-4 flex flex-wrap items-end gap-3">
       <div class="flex flex-col gap-1">

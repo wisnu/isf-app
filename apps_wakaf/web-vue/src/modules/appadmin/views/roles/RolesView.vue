@@ -166,11 +166,22 @@ onMounted(loadData)
 </script>
 
 <template>
-  <div class="p-4 sm:p-6 space-y-4">
+  <div class="space-y-4">
     <PageHeader
       title="Manajemen Role"
       subtitle="Kelola role / peran pengguna sistem"
-    />
+    >
+      <template #actions>
+        <Button
+          v-if="canAdd"
+          size="sm"
+          @click="openCreate"
+        >
+          <Plus aria-hidden="true" class="w-3.5 h-3.5" />
+          Input Role Baru
+        </Button>
+      </template>
+    </PageHeader>
 
     <div v-if="errorMsg" class="rounded border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/15 px-4 py-3 text-sm text-red-700 dark:text-red-300">
       {{ errorMsg }}
@@ -197,16 +208,6 @@ onMounted(loadData)
           <option value="active">Aktif</option>
           <option value="inactive">Tidak Aktif</option>
         </select>
-
-        <Button
-          v-if="canAdd"
-          size="sm"
-          class="gap-1.5 h-9 ml-auto"
-          @click="openCreate"
-        >
-          <Plus class="w-3.5 h-3.5" />
-          Input Role Baru
-        </Button>
       </div>
 
       <!-- Pagination bar -->

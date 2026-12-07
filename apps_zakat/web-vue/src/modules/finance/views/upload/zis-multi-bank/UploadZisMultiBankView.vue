@@ -14,6 +14,7 @@ import { api, ApiError } from '@/shared/api/client'
 import Alert from '@/shared/components/Alert.vue'
 import Button from '@/shared/components/Button.vue'
 import Input from '@/shared/components/Input.vue'
+import PageHeader from '@/shared/components/PageHeader.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
 import { useToast } from '@/shared/composables/useToast'
 import { dmy } from '@/shared/utils/date'
@@ -218,7 +219,9 @@ async function submitBatch() {
 </script>
 
 <template>
-  <div class="p-3 sm:p-4 space-y-3">
+  <div class="space-y-4">
+    <PageHeader title="Upload ZIS Multi Bank" subtitle="Unggah data penerimaan ZIS multi bank dari file Excel." />
+
     <Alert v-if="errorMsg" variant="destructive">{{ errorMsg }}</Alert>
 
     <!-- Card Form Upload -->

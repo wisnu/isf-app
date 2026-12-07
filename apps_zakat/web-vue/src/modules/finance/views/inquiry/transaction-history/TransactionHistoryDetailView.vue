@@ -119,7 +119,7 @@ async function doRepost() {
 </script>
 
 <template>
-  <div class="p-6">
+  <div>
     <div class="mb-4 flex items-center gap-3">
       <button aria-label="Kembali" class="text-muted hover:text-foreground" @click="router.back()">
         <ArrowLeft aria-hidden="true" class="h-4 w-4" />

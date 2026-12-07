@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { Download, FileCheck, Upload } from 'lucide-vue-next'
+import { Download, FileCheck } from 'lucide-vue-next'
 import { computed, ref, shallowRef } from 'vue'
 import { useRouter } from 'vue-router'
 
 import Alert from '@/shared/components/Alert.vue'
 import Button from '@/shared/components/Button.vue'
 import DateField from '@/shared/components/DateField.vue'
+import PageHeader from '@/shared/components/PageHeader.vue'
 import { api } from '@/shared/api/client'
 import { dmy } from '@/shared/utils/date'
 import { useToast } from '@/shared/composables/useToast'
@@ -130,11 +131,8 @@ async function submitUntukOtorisasi() {
 </script>
 
 <template>
-  <div class="p-6 max-w-full">
-    <div class="mb-4 flex items-center gap-3">
-      <Upload class="h-5 w-5 text-primary" />
-      <h1 class="text-2xl font-bold tracking-tight">Upload Data Penerimaan ZIS Rutin (HC)</h1>
-    </div>
+  <div class="space-y-4 max-w-full">
+    <PageHeader title="Upload ZIS Rutin" subtitle="Unggah data penerimaan ZIS rutin (HC) dari file Excel." />
 
     <div v-if="phase === 'idle' || phase === 'preview'" class="space-y-4">
       <!-- File selection and date picker -->

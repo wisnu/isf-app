@@ -6,6 +6,7 @@ import { useRouter } from 'vue-router'
 import { api, ApiError } from '@/shared/api/client'
 import Alert from '@/shared/components/Alert.vue'
 import Button from '@/shared/components/Button.vue'
+import PageHeader from '@/shared/components/PageHeader.vue'
 import DateField from '@/shared/components/DateField.vue'
 import Input from '@/shared/components/Input.vue'
 import Modal from '@/shared/components/Modal.vue'
@@ -148,7 +149,9 @@ async function confirmDelete() {
 </script>
 
 <template>
-  <div class="p-3 sm:p-4 space-y-3">
+  <div class="space-y-4">
+    <PageHeader title="Daftar Upload ZIS Multi Bank" subtitle="Daftar batch upload penerimaan ZIS multi bank." />
+
     <Alert v-if="errorMsg" variant="destructive">{{ errorMsg }}</Alert>
 
     <div class="rounded-xl border border-border bg-surface overflow-hidden">
