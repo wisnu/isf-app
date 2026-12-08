@@ -14,9 +14,11 @@ const dialogTitleId1 = useId()
 
 interface BudgetPeriod {
   period_id: number
-  period_year: number
-  period_status: string
-  month_count: number
+  period_value: number
+  /** 'T' = buka, 'F' = tutup */
+  is_open: string
+  /** jumlah periode bulan (anak) */
+  child_count: number
 }
 
 // ── State ─────────────────────────────────────────────────────────────────────
@@ -39,7 +41,7 @@ async function loadPeriods() {
   loading.value = true
   try {
     const res = await api.get<{ data: BudgetPeriod[] }>('/api/finance/budget/parameter/periods')
-    periods.value = (res.data ?? []).sort((a, b) => b.period_year - a.period_year)
+    periods.value = (res.data ?? []).sort((a, b) => b.period_value - a.period_value)
   } catch (e) {
     toast.error(e instanceof ApiError ? e.message : 'Gagal memuat periode anggaran')
   } finally {
@@ -68,9 +70,8 @@ async function submitForm() {
 
   submitting.value = true
   try {
-    await api.post('/api/finance/budget/parameter/periods', {
-      period_year: form.period_year,
-    })
+    // BFF menerima tahun lewat query (?year=), bukan body
+    await api.post(`/api/finance/budget/parameter/periods?year=${form.period_year}`, {})
 
     toast.success(`Periode ${form.period_year} berhasil ditambahkan dengan 12 bulan`)
     closeModal()
@@ -87,16 +88,18 @@ onMounted(loadPeriods)
 
 <template>
   <div class="space-y-4">
-    <PageHeader title="Periode Anggaran" subtitle="Daftar tahun anggaran dan bulan-bulannya" />
-
-    <!-- 3-part card layout -->
-    <div class="rounded-xl border border-border bg-surface overflow-hidden">
-      <!-- Toolbar -->
-      <div class="px-4 py-2.5 border-b border-border flex items-center justify-between gap-3">
-        <div></div>
+    <PageHeader title="Periode Anggaran" subtitle="Daftar tahun anggaran dan bulan-bulannya">
+      <template #actions>
         <Button size="sm" @click="openAdd">
-          <Plus class="w-3.5 h-3.5 mr-1" /> Tambah Tahun
+          <Plus aria-hidden="true" class="w-3.5 h-3.5" /> Tambah Tahun
         </Button>
+      </template>
+    </PageHeader>
+
+    <div class="rounded-xl border border-border bg-surface overflow-hidden">
+      <div class="px-4 py-2 border-b border-border text-xs text-muted tabular-nums">
+        <template v-if="loading">Memuat…</template>
+        <template v-else>{{ periods.length }} tahun anggaran · {{ periods.filter((p) => p.is_open === 'T').length }} terbuka</template>
       </div>
 
       <!-- Table -->
@@ -122,16 +125,18 @@ onMounted(loadPeriods)
               v-for="period in periods"
               :key="period.period_id"
             >
-              <td class="text-center font-mono font-semibold">{{ period.period_year }}</td>
+              <td class="text-center font-semibold tabular-nums">{{ period.period_value }}</td>
               <td>
                 <span
                   class="inline-block text-2xs font-semibold px-1.5 py-px rounded"
-                  :class="period.period_status === 'O' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300' : 'bg-surface-muted text-muted'"
+                  :class="period.is_open === 'T' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300' : 'bg-surface-muted text-muted'"
                 >
-                  {{ period.period_status === 'O' ? 'Buka' : 'Tutup' }}
+                  {{ period.is_open === 'T' ? 'Buka' : 'Tutup' }}
                 </span>
               </td>
-              <td class="text-center">{{ period.month_count }} bulan</td>
+              <td class="text-center tabular-nums" :class="period.child_count === 12 ? '' : 'text-warning font-medium'">
+                {{ period.child_count }} bulan
+              </td>
             </tr>
           </tbody>
         </table>
