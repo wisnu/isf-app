@@ -1,4 +1,7 @@
-"""Periode Akuntansi (read-only) — tahun → bulan → hari dari transaction.accounting{year,periode,day}.
+"""Periode Akuntansi — tahun → bulan → hari dari transaction.accounting{year,periode,day}.
+
+Baca: overview/periods/days + `get_next_year()`. Tulis (maker-checker) ada di `authorization.py`;
+modul ini hanya memuat helper murni kalender (`build_calendar`) dan pembacaan parameter periode.
 
 Legacy: menu Parameter → Periode Akuntansi (dialog master/AccountingYear_query, AccountingPeriode,
 AccountingDay). Status: O = Buka, A = Aktif, C = Tutup. Tabel `accounting.*` usang (berhenti 2013)
@@ -7,7 +10,17 @@ AccountingDay). Status: O = Buka, A = Aktif, C = Tutup. Tabel `accounting.*` usa
 
 from __future__ import annotations
 
+import calendar
+from datetime import date
+
 from app.shared.db import fetch_all, fetch_one
+
+MONTH_NAMES_ID = (
+    'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+    'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
+)
+DEFAULT_END_OF_MONTH = 31
+DEFAULT_END_OF_YEAR = 12
 
 
 def _status(v: object) -> str:
@@ -141,3 +154,98 @@ async def list_days(year: str, period: int) -> list[dict]:
         }
         for r in rows
     ]
+
+
+# ── Tahap 2: helper kalender & parameter ─────────────────────────────────────
+
+async def read_period_params(conn=None) -> tuple[int, int]:
+    """(EndOfMonth, EndOfYear) dari transaction.parameter; fallback 31/12. Validasi Y7."""
+    rows = await fetch_all(
+        "SELECT parametercode, parametervalue FROM transaction.parameter "
+        "WHERE parametercode IN ('EndOfMonth', 'EndOfYear')",
+        conn=conn,
+    )
+    values = {str(r['parametercode']).strip(): r['parametervalue'] for r in rows}
+    eom_raw = values.get('EndOfMonth')
+    eoy_raw = values.get('EndOfYear')
+    eom = DEFAULT_END_OF_MONTH if eom_raw is None else int(eom_raw)
+    eoy = DEFAULT_END_OF_YEAR if eoy_raw is None else int(eoy_raw)
+    if not 28 <= eom <= 31 or not 1 <= eoy <= 12:
+        raise ValueError('Parameter periode tidak valid (EndOfMonth 28-31, EndOfYear 1-12)')
+    return eom, eoy
+
+
+async def get_max_year(conn=None) -> int | None:
+    row = await fetch_one(
+        'SELECT MAX(CAST(periode_code AS INTEGER)) AS max_year FROM transaction.accountingyear',
+        conn=conn,
+    )
+    return int(row['max_year']) if row and row['max_year'] is not None else None
+
+
+def build_calendar(year: int, eom: int, eoy: int, holidays: set[date] | frozenset[date] = frozenset()) -> dict:
+    """Kalender setahun (murni, tanpa DB): 1 tahun, 12 bulan, 365/366 hari. Parity legacy AfterApplyNewRow."""
+    year_row = {
+        'periode_code': str(year),
+        'periode_status': 'O',
+        'pcode_accper_start': 1,
+        'pcode_accper_end': eoy,
+        'fl_accountingyear_start': str(year),
+    }
+    periods: list[dict] = []
+    days: list[dict] = []
+    for m in range(1, 13):
+        periods.append({
+            'fl_accountingyear': str(year),
+            'periode_code': m,
+            'description': f'{MONTH_NAMES_ID[m - 1]} {year}',
+            'periode_status': 'O',
+            'is_lastyearperiode': 'T' if m == eoy else 'F',
+            'pcode_accday_start': 1,
+            'pcode_accday_end': eom,
+            'fl_accountingperiode_start': m,
+            'fl_accountingyear_start': str(year),
+        })
+        month_days = calendar.monthrange(year, m)[1]
+        last_day = min(eom, month_days)
+        for d in range(1, month_days + 1):
+            current = date(year, m, d)
+            is_holiday = current in holidays
+            days.append({
+                'fl_accountingyear': str(year),
+                'fl_accountingperiode': m,
+                'periode_code': d,
+                'date': current,
+                'description': f'{d} {MONTH_NAMES_ID[m - 1]} {year}',
+                'periode_status': 'C' if is_holiday else 'O',
+                'isworkday': 'F' if is_holiday else 'T',
+                'islastperiod': 'T' if d == last_day else 'F',
+            })
+    return {'year': year_row, 'periods': periods, 'days': days}
+
+
+async def get_next_year() -> dict | None:
+    """Prefill dialog Buat Tahun. None bila belum ada tahun akuntansi sama sekali."""
+    max_year = await get_max_year()
+    if max_year is None:
+        return None
+    eom, eoy = await read_period_params()
+    year = max_year + 1
+    budget = await fetch_one(
+        'SELECT 1 AS x FROM transaction.budgetperiod WHERE periodvalue = $1 AND parentperiodid IS NULL',
+        year,
+    )
+    pending = await fetch_one(
+        'SELECT id FROM otorisasi.submission '
+        "WHERE entity_type = 'accounting_year_create' AND status IN ('PENDING', 'PROCESSING') "
+        'ORDER BY id DESC LIMIT 1'
+    )
+    return {
+        'year': year,
+        'max_year': max_year,
+        'end_of_month': eom,
+        'end_of_year': eoy,
+        'day_count': 366 if calendar.isleap(year) else 365,
+        'budget_period_exists': budget is not None,
+        'pending_submission_id': pending['id'] if pending else None,
+    }

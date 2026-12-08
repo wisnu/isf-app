@@ -90,6 +90,10 @@ def _register_defaults() -> None:
     from app.modules.hr.payroll import authorization as hr_payroll_authorization
     register_dispatcher('hr_payroll_param', hr_payroll_authorization.dispatch_param)
     register_dispatcher('hr_salary_slip', hr_payroll_authorization.dispatch_slip)
+    # [PERIODE-AKUNTANSI] Buat Tahun & tandai hari libur/kerja (tahap 2): approver SPVACC/ADM, tanpa limit.
+    from app.modules.finance.master.accounting_period import authorization as accounting_period_authorization
+    register_dispatcher('accounting_year_create', accounting_period_authorization.dispatch_year_create)
+    register_dispatcher('accounting_day_update', accounting_period_authorization.dispatch_day_update)
     # coa, kas dispatcher ditambahkan saat modul master tersedia
 
 
@@ -119,6 +123,9 @@ _HOLD_GUARD_PROVIDERS: dict[str, str] = {
     # [HR-PAYROLL]
     'hr_payroll_param':      'app.modules.hr.payroll.authorization:param_submit_guard',
     'hr_salary_slip':        'app.modules.hr.payroll.authorization:slip_submit_guard',
+    # [PERIODE-AKUNTANSI]
+    'accounting_year_create': 'app.modules.finance.master.accounting_period.authorization:year_create_submit_guard',
+    'accounting_day_update':  'app.modules.finance.master.accounting_period.authorization:day_update_submit_guard',
 }
 HOLD_GUARDED_ENTITIES = frozenset(_HOLD_GUARD_PROVIDERS)
 

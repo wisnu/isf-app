@@ -5,7 +5,7 @@ from fastapi.responses import JSONResponse
 
 from app.shared.db import ping
 from app.shared.response import err, ok
-from . import service
+from . import authorization, service
 
 router = APIRouter(prefix="/finance/master/accounting-period", tags=["accounting-period"])
 
@@ -22,6 +22,25 @@ async def overview():
     if not await ping():
         return _db_down()
     return ok(await service.get_overview())
+
+
+@router.get("/next-year")
+async def next_year():
+    """Prefill dialog Buat Tahun (max+1, parameter EndOfMonth/EndOfYear, status pending)."""
+    if not await ping():
+        return _db_down()
+    data = await service.get_next_year()
+    if data is None:
+        return JSONResponse(status_code=404, content=err("NOT_FOUND", "Belum ada tahun akuntansi"))
+    return ok(data)
+
+
+@router.get("/pending")
+async def pending():
+    """Submission PENDING/PROCESSING (create tahun & ubah hari) untuk badge UI."""
+    if not await ping():
+        return _db_down()
+    return ok(await authorization.list_pending())
 
 
 @router.get("/years/{year}/periods")
