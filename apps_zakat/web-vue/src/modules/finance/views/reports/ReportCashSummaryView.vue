@@ -126,7 +126,7 @@ onMounted(async () => {
 <template>
   <div class="space-y-4">
     <div>
-      <h1 class="text-2xl font-bold tracking-tight">Rekapitulasi Transaksi Kas/Bank</h1>
+      <h1 class="text-xl font-bold tracking-tight">Rekapitulasi Transaksi Kas/Bank</h1>
       <p class="text-sm text-muted">Ringkasan saldo &amp; mutasi per rekening kas/bank (sumber: dwh.v_cash_summary_src)</p>
     </div>
 

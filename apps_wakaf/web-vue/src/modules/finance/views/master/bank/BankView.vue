@@ -87,7 +87,7 @@ const stats = computed(() => {
   <div class="space-y-6">
     <header class="flex flex-wrap items-start justify-between gap-3">
       <div>
-        <h1 class="text-2xl font-bold tracking-tight">Manajemen Bank</h1>
+        <h1 class="text-xl font-bold tracking-tight">Manajemen Bank</h1>
         <p class="text-sm text-muted">
           Daftar rekening bank dengan saldo dan informasi rekonsiliasi.
         </p>

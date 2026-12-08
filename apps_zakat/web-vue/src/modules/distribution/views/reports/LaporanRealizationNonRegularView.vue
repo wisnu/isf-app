@@ -127,7 +127,7 @@ function onPageChange(event: { page: number; rows: number }) {
 <template>
   <div class="space-y-4">
     <div>
-      <h1 class="text-2xl font-bold tracking-tight">Laporan Program Penyaluran Non Rutin</h1>
+      <h1 class="text-xl font-bold tracking-tight">Laporan Program Penyaluran Non Rutin</h1>
       <p class="text-sm text-muted">Detail realisasi program penyaluran non rutin dengan filter nominal</p>
     </div>
 

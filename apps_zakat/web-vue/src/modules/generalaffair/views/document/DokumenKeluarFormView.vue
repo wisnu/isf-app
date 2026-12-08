@@ -188,7 +188,7 @@ onMounted(() => {
         <ArrowLeft aria-hidden="true" class="w-4 h-4" />
       </button>
       <div>
-        <h1 class="text-2xl font-bold tracking-tight">{{ isEdit ? 'Edit' : 'Tambah' }} Dokumen Keluar</h1>
+        <h1 class="text-xl font-bold tracking-tight">{{ isEdit ? 'Edit' : 'Tambah' }} Dokumen Keluar</h1>
         <p class="text-sm text-muted">{{ isEdit ? 'Perbarui informasi dokumen' : 'Buat dokumen keluar baru' }}</p>
       </div>
     </div>

@@ -34,7 +34,7 @@ function sum(key: string): string {
 <template>
   <div class="space-y-4">
     <div>
-      <h1 class="text-2xl font-bold tracking-tight">Laporan Target ZIS Account Manager</h1>
+      <h1 class="text-xl font-bold tracking-tight">Laporan Target ZIS Account Manager</h1>
       <p class="text-sm text-muted">Target dan realisasi penghimpunan per ZIS Account Manager per tahun</p>
     </div>
     <Alert variant="warning">Realisasi mengikuti cabang user; target bersifat global.</Alert>

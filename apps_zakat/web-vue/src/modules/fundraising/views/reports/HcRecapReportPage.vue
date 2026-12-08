@@ -38,7 +38,7 @@ const grandTotal = computed(() => formatNumber(Number(report.summary.value?.tota
 <template>
   <div class="space-y-4">
     <div>
-      <h1 class="text-2xl font-bold tracking-tight">Laporan Rekap Data Human Capital</h1>
+      <h1 class="text-xl font-bold tracking-tight">Laporan Rekap Data Human Capital</h1>
       <p class="text-sm text-muted">Rekap donasi karyawan (upload HC) per donatur pada rentang tanggal batch</p>
     </div>
     <div class="space-y-4 rounded-xl border border-border bg-surface p-4">

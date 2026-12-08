@@ -93,7 +93,7 @@ onMounted(async () => {
 <template>
   <div class="space-y-4">
     <div>
-      <h1 class="text-2xl font-bold tracking-tight">Laporan Perubahan Dana</h1>
+      <h1 class="text-xl font-bold tracking-tight">Laporan Perubahan Dana</h1>
       <p class="text-sm text-muted">Penerimaan, penyaluran, surplus/defisit &amp; saldo per jenis dana (Zakat, Infaq, Non-Halal, Amil).</p>
     </div>
 

@@ -61,7 +61,7 @@ onMounted(loadBatches)
 <template>
   <div class="space-y-4">
     <div>
-      <h1 class="text-2xl font-bold tracking-tight">Export Donasi HC Batch</h1>
+      <h1 class="text-xl font-bold tracking-tight">Export Donasi HC Batch</h1>
       <p class="text-sm text-muted">Ekspor data donasi berdasarkan periode HC Batch upload</p>
     </div>
 

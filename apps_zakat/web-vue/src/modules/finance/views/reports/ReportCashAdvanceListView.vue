@@ -79,7 +79,7 @@ onMounted(async () => { await loadBranches() })
 <template>
   <div class="space-y-4">
     <div>
-      <h1 class="text-2xl font-bold tracking-tight">List Transaksi Uang Muka Kegiatan</h1>
+      <h1 class="text-xl font-bold tracking-tight">List Transaksi Uang Muka Kegiatan</h1>
       <p class="text-sm text-muted">Daftar pencairan uang muka karyawan + status LPJ.</p>
     </div>
     <div class="rounded-xl border border-border bg-surface p-4 flex flex-wrap items-end gap-4">

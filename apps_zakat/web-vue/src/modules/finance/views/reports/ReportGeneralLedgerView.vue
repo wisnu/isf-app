@@ -128,7 +128,7 @@ onMounted(async () => {
 <template>
   <div class="space-y-4">
     <div>
-      <h1 class="text-2xl font-bold tracking-tight">Buku Besar</h1>
+      <h1 class="text-xl font-bold tracking-tight">Buku Besar</h1>
       <p class="text-sm text-muted">Mutasi per akun: saldo awal, transaksi, saldo akhir. Pilih akun (opsional) untuk fokus.</p>
     </div>
 

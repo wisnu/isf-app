@@ -157,7 +157,7 @@ onMounted(async () => {
 <template>
   <div class="space-y-4">
     <div>
-      <h1 class="text-2xl font-bold tracking-tight">Transaksi Kas/Bank Harian</h1>
+      <h1 class="text-xl font-bold tracking-tight">Transaksi Kas/Bank Harian</h1>
       <p class="text-sm text-muted">Mutasi satu rekening kas/bank + saldo berjalan (sumber: dwh.v_cash_mutation)</p>
     </div>
 

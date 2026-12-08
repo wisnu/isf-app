@@ -92,7 +92,7 @@ watch([bulan, tahun], loadAll)
     <!-- Header + Period Filter -->
     <div class="flex flex-wrap items-center justify-between gap-4">
       <div>
-        <h1 class="text-2xl font-bold tracking-tight">Dashboard Konsolidasi</h1>
+        <h1 class="text-xl font-bold tracking-tight">Dashboard Konsolidasi</h1>
         <p class="flex items-center gap-1.5 text-sm text-muted">
           <Building2 class="h-4 w-4" />
           Seluruh cabang · Periode {{ periodLabel }}

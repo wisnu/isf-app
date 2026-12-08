@@ -75,7 +75,7 @@ function sum(key: string): string {
 <template>
   <div class="space-y-4">
     <div>
-      <h1 class="text-2xl font-bold tracking-tight">Laporan Transaksi Per Donatur</h1>
+      <h1 class="text-xl font-bold tracking-tight">Laporan Transaksi Per Donatur</h1>
       <p class="text-sm text-muted">Riwayat transaksi donasi per donatur (Rutin / Non Rutin)</p>
     </div>
     <div class="space-y-4 rounded-xl border border-border bg-surface p-4">

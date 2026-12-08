@@ -48,7 +48,7 @@ function formatIdr(v: number): string {
     <!-- Header + period filter -->
     <div class="flex flex-wrap items-center justify-between gap-4">
       <div>
-        <h1 class="text-2xl font-bold tracking-tight">Dashboard Penghimpunan ZIS</h1>
+        <h1 class="text-xl font-bold tracking-tight">Dashboard Penghimpunan ZIS</h1>
         <p class="text-sm text-muted">Periode {{ tahun }}-{{ String(bulan).padStart(2, '0') }} · Data simulasi</p>
       </div>
       <PeriodFilter v-model:bulan="bulan" v-model:tahun="tahun" />

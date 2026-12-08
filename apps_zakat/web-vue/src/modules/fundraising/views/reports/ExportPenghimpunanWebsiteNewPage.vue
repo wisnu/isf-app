@@ -45,7 +45,7 @@ async function exportXlsx() {
 <template>
   <div class="space-y-4">
     <div>
-      <h1 class="text-2xl font-bold tracking-tight">Export Donasi Website (Range Tanggal)</h1>
+      <h1 class="text-xl font-bold tracking-tight">Export Donasi Website (Range Tanggal)</h1>
       <p class="text-sm text-muted">Ekspor data donasi berdasarkan range tanggal transaksi dengan detail donor dan breakdown produk</p>
     </div>
 

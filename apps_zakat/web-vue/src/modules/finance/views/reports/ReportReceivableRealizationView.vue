@@ -66,7 +66,7 @@ onMounted(async () => { await loadBranches() })
 <template>
   <div class="space-y-4">
     <div>
-      <h1 class="text-2xl font-bold tracking-tight">Piutang Realisasi Penyaluran</h1>
+      <h1 class="text-xl font-bold tracking-tight">Piutang Realisasi Penyaluran</h1>
       <p class="text-sm text-muted">Outstanding = nilai realisasi − yang sudah dilaporkan (LPJ).</p>
     </div>
     <div class="rounded-xl border border-border bg-surface p-4 flex flex-wrap items-end gap-4">

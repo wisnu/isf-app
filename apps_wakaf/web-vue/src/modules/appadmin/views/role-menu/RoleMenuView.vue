@@ -305,7 +305,7 @@ loadAll()
     <!-- Header -->
     <div class="flex items-start justify-between">
       <div>
-        <h1 class="text-2xl font-bold tracking-tight text-foreground">Manajemen Akses & Role</h1>
+        <h1 class="text-xl font-bold tracking-tight text-foreground">Manajemen Akses & Role</h1>
         <p class="text-sm text-muted mt-0.5">
           Atur matriks izin List, CRUD, dan fungsi khusus untuk setiap peran.
         </p>

@@ -124,7 +124,7 @@ async function doRepost() {
       <button aria-label="Kembali" class="text-muted hover:text-foreground" @click="router.back()">
         <ArrowLeft aria-hidden="true" class="h-4 w-4" />
       </button>
-      <h1 class="text-2xl font-bold tracking-tight">Detail Transaksi #{{ txId }}</h1>
+      <h1 class="text-xl font-bold tracking-tight">Detail Transaksi #{{ txId }}</h1>
     </div>
 
     <div v-if="loading" class="text-sm text-muted">Memuat...</div>

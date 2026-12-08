@@ -132,7 +132,7 @@ onMounted(() => {
 <template>
   <div class="space-y-4">
     <div>
-      <h1 class="text-2xl font-bold tracking-tight">Laporan Proposal Masuk</h1>
+      <h1 class="text-xl font-bold tracking-tight">Laporan Proposal Masuk</h1>
       <p class="text-sm text-muted">Daftar proposal yang diterima untuk program penyaluran</p>
     </div>
 

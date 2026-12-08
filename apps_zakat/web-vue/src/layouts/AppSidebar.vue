@@ -171,7 +171,7 @@ const isActiveItem = (to: string) => route.path === to
     )"
   >
     <!-- Domain header -->
-    <div class="px-3.5 pt-4 pb-3 border-b border-border shrink-0" v-if="domainConfig">
+    <div class="h-14 px-3.5 flex flex-col justify-center border-b border-border shrink-0" v-if="domainConfig">
       <p class="text-base font-extrabold text-foreground leading-tight">{{ domainConfig.label }}</p>
       <p class="text-2xs text-subtle mt-0.5">{{ domainConfig.sub }}</p>
     </div>

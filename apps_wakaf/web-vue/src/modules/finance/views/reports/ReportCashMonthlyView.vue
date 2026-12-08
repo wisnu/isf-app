@@ -81,7 +81,7 @@ onMounted(async () => {
 <template>
   <div class="space-y-4">
     <div>
-      <h1 class="text-2xl font-bold tracking-tight">Monitoring Saldo Kas/Bank Bulanan</h1>
+      <h1 class="text-xl font-bold tracking-tight">Monitoring Saldo Kas/Bank Bulanan</h1>
       <p class="text-sm text-muted">Saldo kumulatif akhir tiap bulan per rekening (sumber: dwh.v_cash_summary_src)</p>
     </div>
 

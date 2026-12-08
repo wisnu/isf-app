@@ -198,7 +198,7 @@ async function submitDelete() {
     <!-- Header -->
     <div class="flex items-center gap-3">
       <List class="h-5 w-5 text-primary" />
-      <h1 class="text-2xl font-bold tracking-tight">Daftar Upload ZIS Rutin</h1>
+      <h1 class="text-xl font-bold tracking-tight">Daftar Upload ZIS Rutin</h1>
     </div>
 
     <!-- Error message -->

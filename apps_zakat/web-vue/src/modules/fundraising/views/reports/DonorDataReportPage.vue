@@ -67,7 +67,7 @@ const columns: ReportColumn[] = [
 <template>
   <div class="space-y-4">
     <div>
-      <h1 class="text-2xl font-bold tracking-tight">Laporan Data Donatur</h1>
+      <h1 class="text-xl font-bold tracking-tight">Laporan Data Donatur</h1>
       <p class="text-sm text-muted">Daftar donatur individu dan korporat</p>
     </div>
     <div class="space-y-4 rounded-xl border border-border bg-surface p-4">

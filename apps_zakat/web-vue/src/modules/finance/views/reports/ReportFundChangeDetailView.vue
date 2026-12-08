@@ -85,7 +85,7 @@ onMounted(async () => {
 <template>
   <div class="space-y-4">
     <div>
-      <h1 class="text-2xl font-bold tracking-tight">Perubahan Dana — Rincian per Akun</h1>
+      <h1 class="text-xl font-bold tracking-tight">Perubahan Dana — Rincian per Akun</h1>
       <p class="text-sm text-muted">Rincian penerimaan &amp; penyaluran per akun untuk tiap jenis dana.</p>
     </div>
 

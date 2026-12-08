@@ -147,7 +147,7 @@ onMounted(() => loadAccounts())
 <template>
   <div class="space-y-4">
     <div>
-      <h1 class="text-2xl font-bold tracking-tight">Piutang Karyawan / Non Karyawan</h1>
+      <h1 class="text-xl font-bold tracking-tight">Piutang Karyawan / Non Karyawan</h1>
       <p class="text-sm text-muted">Histori mutasi rekening piutang per debitur.</p>
     </div>
 

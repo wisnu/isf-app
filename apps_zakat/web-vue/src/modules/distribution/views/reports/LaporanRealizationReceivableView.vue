@@ -111,7 +111,7 @@ function onPageChange(event: { page: number; rows: number }) {
 <template>
   <div class="space-y-4">
     <div>
-      <h1 class="text-2xl font-bold tracking-tight">Laporan Piutang Realisasi Penyaluran</h1>
+      <h1 class="text-xl font-bold tracking-tight">Laporan Piutang Realisasi Penyaluran</h1>
       <p class="text-sm text-muted">Daftar piutang realisasi yang masih outstanding</p>
     </div>
 

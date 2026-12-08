@@ -123,7 +123,7 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick, tru
 
 <template>
   <header
-    class="flex items-center shrink-0 h-16 border-b border-border bg-background/95 backdrop-blur-md px-4 gap-3"
+    class="flex items-center shrink-0 h-14 border-b border-border bg-background/95 backdrop-blur-md px-4 gap-3"
   >
     <!-- LEFT: hamburger + breadcrumb (static, not flex-1) -->
     <div class="flex items-center gap-3 shrink-0">
@@ -140,19 +140,19 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick, tru
       </button>
 
       <!-- Breadcrumb -->
-      <div v-if="breadcrumbs.length" class="flex flex-col leading-tight">
-        <div class="flex items-center gap-1">
-          <template v-for="(crumb, idx) in breadcrumbs" :key="crumb">
-            <ChevronRight v-if="idx > 0" class="w-3 h-3 text-subtle shrink-0" aria-hidden="true" />
-            <span class="text-xs truncate text-subtle">
-              {{ crumb }}
-            </span>
-          </template>
-        </div>
-        <span class="text-lg font-extrabold text-foreground leading-tight mt-px">
-          {{ breadcrumbs[breadcrumbs.length - 1] ?? '' }}
-        </span>
-      </div>
+      <!-- Breadcrumb satu baris: hanya konteks lokasi. Judul halaman (H1) ada di konten
+           (PageHeader) — jangan diulang di sini agar judul tidak tampil dobel. -->
+      <nav v-if="breadcrumbs.length" aria-label="Breadcrumb" class="flex items-center gap-1.5 min-w-0 text-sm">
+        <template v-for="(crumb, idx) in breadcrumbs" :key="crumb">
+          <ChevronRight v-if="idx > 0" class="w-3.5 h-3.5 text-subtle shrink-0" aria-hidden="true" />
+          <span
+            :class="idx === breadcrumbs.length - 1 ? 'font-semibold text-foreground truncate' : 'text-muted truncate max-sm:hidden'"
+            :aria-current="idx === breadcrumbs.length - 1 ? 'page' : undefined"
+          >
+            {{ crumb }}
+          </span>
+        </template>
+      </nav>
     </div>
 
     <!-- RIGHT: date + user -->

@@ -142,7 +142,7 @@ onMounted(async () => {
   <div class="space-y-4">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div>
-        <h1 class="text-2xl font-bold tracking-tight">Laporan Jurnal Harian</h1>
+        <h1 class="text-xl font-bold tracking-tight">Laporan Jurnal Harian</h1>
         <p class="text-sm text-muted">Daftar jurnal transaksi per cabang &amp; periode (sumber: dwh.v_journal_daily)</p>
       </div>
     </div>

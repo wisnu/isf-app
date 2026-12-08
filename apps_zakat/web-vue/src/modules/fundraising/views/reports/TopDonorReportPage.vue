@@ -43,7 +43,7 @@ const columns: ReportColumn[] = [
 <template>
   <div class="space-y-4">
     <div>
-      <h1 class="text-2xl font-bold tracking-tight">Laporan Top Donatur</h1>
+      <h1 class="text-xl font-bold tracking-tight">Laporan Top Donatur</h1>
       <p class="text-sm text-muted">Donatur dengan total donasi terbesar pada rentang tanggal</p>
     </div>
     <div class="space-y-4 rounded-xl border border-border bg-surface p-4">

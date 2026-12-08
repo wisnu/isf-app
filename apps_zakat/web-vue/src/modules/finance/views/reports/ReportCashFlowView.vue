@@ -124,7 +124,7 @@ onMounted(async () => {
 <template>
   <div class="space-y-4">
     <div>
-      <h1 class="text-2xl font-bold tracking-tight">Laporan Arus Kas</h1>
+      <h1 class="text-xl font-bold tracking-tight">Laporan Arus Kas</h1>
       <p class="text-sm text-muted">Aktivitas Operasi, Investasi &amp; Pendanaan + rekonsiliasi saldo kas.</p>
     </div>
 

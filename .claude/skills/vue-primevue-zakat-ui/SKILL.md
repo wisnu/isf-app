@@ -449,7 +449,8 @@ All other UI (buttons, inputs, cards) → use `shared/components/` instead of Pr
 
 ```
 space-y-0                          ← tidak ada gap antar bagian (border menyambung)
-  <header>                         ← Title kiri bold + Action button kanan
+  <PageHeader title subtitle>      ← SATU-SATUNYA judul halaman (H1) + aksi di slot #actions.
+                                     Topbar zakat hanya breadcrumb 1 baris — jangan buat judul kedua.
   <Alert v-if="errorMsg">
 
   <!-- Toolbar (filter card) -->

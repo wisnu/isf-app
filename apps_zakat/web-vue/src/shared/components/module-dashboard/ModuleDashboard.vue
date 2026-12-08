@@ -71,7 +71,7 @@ const greeting = computed(() => {
         <p class="text-xs text-muted">
           {{ greeting }}<template v-if="auth.user">, {{ auth.user.name || auth.user.username }}</template>
         </p>
-        <h1 class="text-2xl font-bold tracking-tight">Dashboard {{ config.label }}</h1>
+        <h1 class="text-xl font-bold tracking-tight">Dashboard {{ config.label }}</h1>
         <p class="text-sm text-muted">{{ config.sub }}</p>
       </div>
     </header>

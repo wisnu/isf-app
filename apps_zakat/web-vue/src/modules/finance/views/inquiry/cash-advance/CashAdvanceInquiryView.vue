@@ -142,7 +142,7 @@ onMounted(() => loadAccounts())
 <template>
   <div class="space-y-4">
     <div>
-      <h1 class="text-2xl font-bold tracking-tight">Uang Muka Kegiatan</h1>
+      <h1 class="text-xl font-bold tracking-tight">Uang Muka Kegiatan</h1>
       <p class="text-sm text-muted">Histori mutasi rekening uang muka karyawan.</p>
     </div>
 
