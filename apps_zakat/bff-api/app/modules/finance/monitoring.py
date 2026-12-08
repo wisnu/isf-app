@@ -38,6 +38,9 @@ _ENTITY_MENU: dict[str, str] = {
     # [HR-PAYROLL] Parameter/skema/variabel gaji (RBAC per `kind` — lihat _PAYROLL_PARAM_KIND_MENU) & slip gaji
     'hr_payroll_param':      'hr.payroll.parameters',
     'hr_salary_slip':        'hr.payroll.slips',
+    # [PERIODE-AKUNTANSI] Buat Tahun & Tandai Hari Libur/Kerja: maker ACC/KEU (sub-key per aksi)
+    'accounting_year_create': 'finance.parameter.accounting_period.create_year',
+    'accounting_day_update':  'finance.parameter.accounting_period.edit_day',
 }
 
 # Gate approver per-entity (grup FUND-011). Entity yang terdaftar di sini hanya boleh
@@ -57,6 +60,8 @@ _APPROVER_MENU_HR_EMPLOYEE = 'hr.approval.employee'
 _APPROVER_MENU_HR_PAYROLL = 'hr.approval.payroll_param'
 _APPROVER_MENU_HR_SALARY_SLIP = 'hr.approval.salary_slip'
 _APPROVER_MENU_GA_ASSET = 'generalaffair.approval.asset'
+# [PERIODE-AKUNTANSI] menu izin approver (tanpa halaman/route): SPVACC, ADM
+_APPROVER_MENU_FINANCE_ACCOUNTING_PERIOD = 'finance.approval.accounting_period'
 _ENTITY_APPROVER_MENU: dict[str, str] = {
     'donor_individual': _APPROVER_MENU_FUND_MASTER,
     'donor_corporate':  _APPROVER_MENU_FUND_MASTER,
@@ -72,7 +77,42 @@ _ENTITY_APPROVER_MENU: dict[str, str] = {
     # [HR-PAYROLL] approver SPVGA
     'hr_payroll_param':      _APPROVER_MENU_HR_PAYROLL,
     'hr_salary_slip':        _APPROVER_MENU_HR_SALARY_SLIP,
+    # [PERIODE-AKUNTANSI] approver SPVACC/ADM (SPVKEU/SPVADM otomatis masuk deny_entity_type)
+    'accounting_year_create': _APPROVER_MENU_FINANCE_ACCOUNTING_PERIOD,
+    'accounting_day_update':  _APPROVER_MENU_FINANCE_ACCOUNTING_PERIOD,
 }
+
+# [PERIODE-AKUNTANSI] Entity data GLOBAL (kalender akuntansi seluruh cabang): pengajuan hanya
+# oleh user akses seluruh cabang ATAU kantor pusat ('001'). Ditegakkan di route dedicated
+# (modules/finance/accounting_period.py) DAN semua jalur submit generik di bawah.
+_GLOBAL_ONLY_ENTITIES = frozenset({'accounting_year_create', 'accounting_day_update'})
+_HEAD_OFFICE_BRANCH = '001'
+GLOBAL_SUBMIT_DENIED_MESSAGE = (
+    'Periode akuntansi bersifat global; hanya user kantor pusat (001) atau akses seluruh '
+    'cabang yang dapat mengajukan perubahan.'
+)
+
+
+def _can_submit_global(session) -> bool:
+    """True bila session boleh mengajukan entity global: branch_access == 'all'
+    ATAU primary_branch == '001' (kantor pusat). `session` = mapping (request.session)."""
+    if session.get('branch_access') == 'all':
+        return True
+    return str(session.get('primary_branch') or '').strip() == _HEAD_OFFICE_BRANCH
+
+
+def require_global_submit(request: Request) -> None:
+    """Raise 403 BRANCH_DENIED bila session tidak boleh mengajukan entity global."""
+    if not _can_submit_global(request.session):
+        raise AppHTTPError(
+            status_code=403,
+            content=err('BRANCH_DENIED', GLOBAL_SUBMIT_DENIED_MESSAGE),
+        )
+
+
+def _enforce_global_only(request: Request, entity_type: str) -> None:
+    if entity_type in _GLOBAL_ONLY_ENTITIES:
+        require_global_submit(request)
 _MENU_MONITORING = 'finance.monitoring.authorization'
 
 
@@ -394,7 +434,8 @@ _GA_SERVER_COMPUTED_ENTITIES = frozenset({'ga_asset_depreciation', 'ga_asset_mut
 # [HR-EMPLOYEE] hr_employee hanya boleh lewat save-and-submit (guard server menghitung ulang payload).
 # [HR-PAYROLL] hr_payroll_param & hr_salary_slip: payload kanonik disusun BFF/guard server (item & total dihitung ulang).
 _HR_SAVE_AND_SUBMIT_ONLY = frozenset({'hr_employee', 'hr_payroll_param', 'hr_salary_slip'})
-_DIRECT_BLOCKED = _GA_SERVER_COMPUTED_ENTITIES | _HR_SAVE_AND_SUBMIT_ONLY
+# [PERIODE-AKUNTANSI] summary/before distempel guard server → jalur DRAFT langsung ditutup.
+_DIRECT_BLOCKED = _GA_SERVER_COMPUTED_ENTITIES | _HR_SAVE_AND_SUBMIT_ONLY | _GLOBAL_ONLY_ENTITIES
 
 
 @router.post('/submission/')
@@ -403,6 +444,7 @@ async def create_submission(request: Request):
     body = await request.json()
     entity_type = body.get('entity_type', '') if isinstance(body, dict) else ''
     await _check_dynamic_menu(request, entity_type, _submission_action(body))
+    _enforce_global_only(request, entity_type)
     if entity_type in _DIRECT_BLOCKED:
         return JSONResponse(
             status_code=400,
@@ -549,6 +591,7 @@ async def update_submission(
     detail_data = detail.json()
     entity_type = (detail_data.get('data') or {}).get('entity_type', '')
     await _check_dynamic_menu(request, entity_type, 'edit')
+    _enforce_global_only(request, entity_type)
     if entity_type in _DIRECT_BLOCKED:
         return JSONResponse(
             status_code=400,
@@ -606,6 +649,7 @@ async def submit_submission(
     detail_data = detail.json()
     entity_type = (detail_data.get('data') or {}).get('entity_type', '')
     await _check_dynamic_menu(request, entity_type, 'tambah')
+    _enforce_global_only(request, entity_type)
     s = _session(request)
     body = await request.json() if await _has_body(request) else {}
     params = {**branch_scope(request), 'user_id': s['user_id']}
@@ -629,6 +673,7 @@ async def save_and_submit(request: Request):
     if entity_type == 'hr_payroll_param':
         override = await _payroll_param_menu(request, body.get('payload') if isinstance(body, dict) else None)
     await _check_dynamic_menu(request, entity_type, _submission_action(body), menu_key_override=override)
+    _enforce_global_only(request, entity_type)
     s = _session(request)
     params = {'user_id': s['user_id'], 'branch_code': resolve_branch(request, _requested_branch(body))}
     url = f"{settings.api_python_base_url}/api/finance/monitoring/authorization/save-and-submit/"
@@ -660,6 +705,7 @@ async def update_and_submit(submission_id: int, request: Request):
                                   menu_key_override=new_menu)
     else:
         await _check_dynamic_menu(request, entity_type, 'edit')
+    _enforce_global_only(request, entity_type)
     s = _session(request)
     url = f"{settings.api_python_base_url}/api/finance/monitoring/authorization/save-and-submit/{submission_id}"
     async with internal_client(timeout=30.0) as client:
