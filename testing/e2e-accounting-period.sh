@@ -209,7 +209,7 @@ expect "200|201|202" "submit buat tahun $NEXT_YEAR"
 YEAR_SUB=$(sub_id)
 [ -n "$YEAR_SUB" ] && CLEAN_IDS+=("$YEAR_SUB")
 [ "$(sub_status)" = "PENDING" ] && pass "status PENDING (tidak auto-AUTHORIZED)" || fail "status bukan PENDING"
-[ "$(echo "$BODY" | jq -r '(.data.bypassed_auth // .data.data.bypassed_auth) // empty')" = "false" ] && pass "bypassed_auth=false" || fail "bypassed_auth bukan false"
+[ "$(echo "$BODY" | jq -r 'if (.data | has("bypassed_auth")) then .data.bypassed_auth else .data.data.bypassed_auth end')" = "false" ] && pass "bypassed_auth=false" || fail "bypassed_auth bukan false"
 [ -n "$YEAR_SUB" ] || { fail "submission_id kosong"; exit 1; }
 
 req "$MAKER_CK" POST "$AP/years" "$Y_BODY"; expect 409 "submit kedua ditolak (hold)"
