@@ -29,7 +29,13 @@ For any Vue component, page, layout, or UI code in this project, use **both** sk
    practices, `<script setup>` patterns, reactivity, component design.
    Apply when `vue-primevue-zakat-ui` doesn't address the specific case.
 
-When the two conflict, `vue-primevue-zakat-ui` always wins.
+3. **`ui-ux-pro-max`** (reference only) — UI/UX design intelligence (UX guidelines,
+   accessibility, chart choice, palettes, typography). Use it to review/justify design
+   decisions, e.g. `python3 .claude/skills/ui-ux-pro-max/scripts/search.py "<query>" --domain ux`.
+   Do **not** generate a new design system, palette, or fonts for this app — the existing
+   tokens in `styles.css` and the rules below are fixed. Source: `.claude/skills/ui-ux-pro-max/SOURCE.md`.
+
+When they conflict, `vue-primevue-zakat-ui` always wins, then `vue-best-practices`; `ui-ux-pro-max` is advisory.
 
 ---
 
