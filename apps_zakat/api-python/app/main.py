@@ -11,6 +11,7 @@ from app.modules.finance.master.coa.router import router as coa_router
 from app.modules.finance.master.bank.router import router as bank_router
 from app.modules.finance.master.petty_cash.router import router as petty_cash_router
 from app.modules.finance.master.parameter.router import router as parameter_router
+from app.modules.finance.master.accounting_period.router import router as accounting_period_router
 
 # ── Finance — Budget ──────────────────────────────────────────────────────────
 from app.modules.finance.budget.router import router as budget_router
@@ -196,6 +197,7 @@ app.include_router(coa_router,        prefix="/api")
 app.include_router(bank_router,       prefix="/api")
 app.include_router(petty_cash_router, prefix="/api")
 app.include_router(parameter_router,  prefix="/api")
+app.include_router(accounting_period_router, prefix="/api")
 
 # ── Finance — Budget ──────────────────────────────────────────────────────────
 app.include_router(budget_router, prefix="/api")

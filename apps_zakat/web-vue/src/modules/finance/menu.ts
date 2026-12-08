@@ -41,6 +41,7 @@ export const financeMenu: DomainConfig = {
         { label: 'Bank',              to: '/finance/bank',              menu_key: 'finance.bank' },
         { label: 'Kas Kecil',         to: '/finance/petty-cash',        menu_key: 'finance.petty_cash' },
         { label: 'Pemilik Anggaran',  to: '/finance/master/budget-owner', menu_key: 'finance.parameter.budget_owner' },
+        { label: 'Periode Akuntansi', to: '/finance/master/accounting-period', menu_key: 'finance.parameter.accounting_period' },
       ],
     },
     {

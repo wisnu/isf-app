@@ -89,6 +89,12 @@ export const financeRoutes: RouteRecordRaw[] = [
     meta: { title: 'Tambah Rekening Kas Kecil', menu_key: 'finance.petty_cash', domain: 'finance' },
   },
   {
+    path: '/finance/master/accounting-period',
+    name: 'finance-master-accounting-period',
+    component: () => import('./views/master/accounting-period/AccountingPeriodView.vue'),
+    meta: { title: 'Periode Akuntansi', menu_key: 'finance.parameter.accounting_period', domain: 'finance' },
+  },
+  {
     path: '/finance/master/budget-owner',
     name: 'finance-master-budget-owner',
     component: () => import('./views/master/budget-owner/BudgetOwnerView.vue'),

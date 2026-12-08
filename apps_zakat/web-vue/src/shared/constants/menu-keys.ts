@@ -72,6 +72,7 @@ export const MENU_KEYS = [
   'finance.parameter.budget.owner',
   'finance.parameter.budget.item',
   'finance.parameter.budget.period',
+  'finance.parameter.accounting_period',
   'distribution.mustahiq.corporate',
   'distribution.mustahiq.personal',
   'distribution.proposal.list',
