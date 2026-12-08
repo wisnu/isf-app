@@ -173,6 +173,8 @@ def test_my_submissions_with_monitoring_view_hides_ungated_pii_entities():
             "hr_employee",
             "hr_payroll_param",
             "hr_salary_slip",
+            "accounting_year_create",
+            "accounting_day_update",
         ]
         assert "include_entity_type" not in params
 
