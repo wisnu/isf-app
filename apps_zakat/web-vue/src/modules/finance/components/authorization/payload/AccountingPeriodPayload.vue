@@ -19,7 +19,7 @@ const show = (v: unknown) => (v === null || v === undefined || v === '' ? '—' 
 </script>
 
 <template>
-  <div class="space-y-3 text-sm">
+  <div class="px-6 py-4 space-y-3 text-sm">
     <template v-if="isYear">
       <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2">
         <div><dt class="text-xs text-muted">Tahun akuntansi</dt><dd class="font-semibold tabular-nums">{{ show(payload.year) }}</dd></div>
