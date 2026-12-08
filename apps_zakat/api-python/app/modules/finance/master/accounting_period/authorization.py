@@ -150,8 +150,10 @@ async def _validate_year(conn: Any, year: int) -> tuple[int, int, bool]:
 async def _lock_day_rows(conn: Any, target: date, *, for_update: bool) -> tuple[dict, dict]:
     """D1–D4: baca hari aktif & hari target (opsional FOR UPDATE). Raise ValueError bila tak lolos."""
     lock = ' FOR UPDATE' if for_update else ''
+    # Baris hari aktif milik proses Tutup Buku legacy → dibaca TANPA FOR UPDATE agar tidak
+    # menahan legacy; hanya baris hari target (> aktif) yang dikunci.
     active = await fetch_all(
-        "SELECT datevalue FROM transaction.accountingday WHERE periode_status = 'A'" + lock,
+        "SELECT datevalue FROM transaction.accountingday WHERE periode_status = 'A'",
         conn=conn,
     )
     if len(active) != 1 or active[0]['datevalue'] is None:

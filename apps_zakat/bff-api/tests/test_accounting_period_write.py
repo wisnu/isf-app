@@ -33,8 +33,8 @@ _MAKER = [
     {"menu_key": M_DAY, "actions": ["view", "edit"]},
 ]
 _YEAR_BODY = {"year": 2029, "description": "Tahun 2029", "holiday_dates": ["2029-03-31", "2029-01-01", "2029-01-01"]}
-_GEN_YEAR = {"entity_type": "accounting_year_create", "module": "finance", "payload": {"action": "create", "year": 2029}}
-_GEN_DAY = {"entity_type": "accounting_day_update", "module": "finance", "payload": {"action": "update", "date": "2029-03-08"}}
+_GEN_YEAR = {"entity_type": "accounting_year_create", "module": "keuangan", "payload": {"action": "create", "year": 2029}}
+_GEN_DAY = {"entity_type": "accounting_day_update", "module": "keuangan", "payload": {"action": "update", "date": "2029-03-08"}}
 
 
 def _sent(p: AsyncMock) -> dict:
@@ -89,7 +89,7 @@ def test_create_year_payload_whitelisted_and_identity_from_session():
         kw = _sent(p)
         assert kw["json_body"] == {
             "entity_type": "accounting_year_create",
-            "module": "finance",
+            "module": "keuangan",
             "payload": {
                 "action": "create", "year": 2029, "description": "Tahun 2029",
                 "holiday_dates": ["2029-01-01", "2029-03-31"],  # dedupe + urut
