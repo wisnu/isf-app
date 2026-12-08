@@ -1,9 +1,12 @@
 <script setup lang="ts">
-// Periode Akuntansi (tahap 1 — lihat saja). Legacy: Parameter → Periode Akuntansi
+// Periode Akuntansi (tahap 1 lihat saja; tahap 2 Buat Tahun + Ubah Hari lewat maker-checker). Legacy: Parameter → Periode Akuntansi
 // (AccountingYear_query → AccountingPeriode → AccountingDay). Status O=Buka, A=Aktif, C=Tutup.
-import { AlertTriangle, CalendarCheck2, RefreshCw } from 'lucide-vue-next'
+import { AlertTriangle, CalendarCheck2, Plus, RefreshCw } from 'lucide-vue-next'
 import { computed, onMounted, ref, shallowRef } from 'vue'
 
+import { useAuthStore } from '@/app/stores/auth.store'
+import CreateYearModal, { type NextYearInfo } from './CreateYearModal.vue'
+import EditDayModal, { type EditableDay } from './EditDayModal.vue'
 import Alert from '@/shared/components/Alert.vue'
 import Button from '@/shared/components/Button.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
@@ -65,6 +68,68 @@ const WEEKDAYS = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min']
 // ── State ─────────────────────────────────────────────────────────────────────
 
 const toast = useToast()
+const auth = useAuthStore()
+
+interface PendingItem {
+  submission_id: number
+  entity_type: 'accounting_year_create' | 'accounting_day_update'
+  status: 'PENDING' | 'PROCESSING'
+  year: number | null
+  date: string | null
+  is_workday: boolean | null
+}
+
+const nextYear = ref<NextYearInfo | null>(null)
+const pending = ref<PendingItem[]>([])
+const showCreateYear = shallowRef(false)
+const editingDay = ref<EditableDay | null>(null)
+
+// Hanya UX — penegakan sebenarnya di BFF (require_menu + branch_access).
+const canCreateYear = computed(() => auth.hasMenu('finance.parameter.accounting_period.create_year'))
+const canEditDay = computed(() => auth.hasMenu('finance.parameter.accounting_period.edit_day'))
+const pendingYearItem = computed(() => pending.value.find((p) => p.entity_type === 'accounting_year_create') ?? null)
+const hasPendingYear = computed(() => pendingYearItem.value !== null || nextYear.value?.pending_submission_id != null)
+const pendingDayMap = computed(() => {
+  const m = new Map<string, PendingItem>()
+  for (const p of pending.value) if (p.entity_type === 'accounting_day_update' && p.date) m.set(p.date, p)
+  return m
+})
+const pendingLabel = (p: PendingItem) => (p.status === 'PROCESSING' ? 'Diproses' : 'Menunggu otorisasi')
+
+/** Sel hari boleh diubah: sub-key ∧ date > active_date ∧ (O ∨ (C ∧ libur)). */
+function isDayEditable(d: AccountingDay): boolean {
+  if (!canEditDay.value || !active.value) return false
+  if (d.date <= active.value.active_date) return false
+  return d.status === 'O' || (d.status === 'C' && !d.is_workday)
+}
+function onDayClick(d: AccountingDay) {
+  if (!isDayEditable(d) || pendingDayMap.value.has(d.date)) return
+  editingDay.value = { date: d.date, description: d.description, is_workday: d.is_workday }
+}
+async function onSubmitted() {
+  showCreateYear.value = false
+  editingDay.value = null
+  await loadPending()
+}
+
+async function loadPending() {
+  if (!canCreateYear.value && !canEditDay.value) {
+    pending.value = []
+    return
+  }
+  try {
+    pending.value = (await api.get<PendingItem[]>('/api/finance/master/accounting-period/pending')) ?? []
+  } catch {
+    pending.value = [] // pelengkap saja; kegagalan tidak menghalangi halaman
+  }
+  if (canCreateYear.value) {
+    try {
+      nextYear.value = await api.get<NextYearInfo>('/api/finance/master/accounting-period/next-year')
+    } catch {
+      nextYear.value = null
+    }
+  }
+}
 
 const active = ref<ActiveDay | null>(null)
 const years = ref<AccountingYear[]>([])
@@ -108,6 +173,7 @@ const leadingBlanks = computed(() => {
 
 async function loadOverview() {
   loadingYears.value = true
+  void loadPending()
   try {
     const res = await api.get<{ active: ActiveDay | null; years: AccountingYear[] }>(
       '/api/finance/master/accounting-period/',
@@ -177,6 +243,16 @@ onMounted(loadOverview)
   <div class="space-y-4">
     <PageHeader title="Periode Akuntansi" subtitle="Tahun, bulan, dan hari akuntansi beserta statusnya">
       <template #actions>
+        <Button
+          v-if="canCreateYear && nextYear"
+          size="sm"
+          :disabled="hasPendingYear"
+          :title="hasPendingYear ? 'Masih ada pengajuan tahun yang menunggu otorisasi' : undefined"
+          @click="showCreateYear = true"
+        >
+          <Plus aria-hidden="true" class="w-3.5 h-3.5" />
+          Buat Tahun {{ nextYear.year }}
+        </Button>
         <Button size="sm" variant="outline" :disabled="loadingYears" @click="loadOverview">
           <RefreshCw aria-hidden="true" class="w-3.5 h-3.5" :class="loadingYears ? 'animate-spin' : ''" />
           Refresh
@@ -217,6 +293,13 @@ onMounted(loadOverview)
       </span>
     </Alert>
 
+    <Alert v-if="pendingYearItem" variant="warning">
+      <span>
+        Pembuatan tahun akuntansi <strong class="tabular-nums">{{ pendingYearItem.year }}</strong>
+        {{ pendingYearItem.status === 'PROCESSING' ? 'sedang diproses.' : 'menunggu otorisasi.' }}
+      </span>
+    </Alert>
+
     <div class="grid grid-cols-1 xl:grid-cols-[18rem_minmax(0,1fr)] gap-4 items-start">
       <!-- Tahun -->
       <section class="rounded-xl border border-border bg-surface overflow-hidden" aria-label="Tahun akuntansi">
@@ -252,6 +335,10 @@ onMounted(loadOverview)
                   <span class="inline-block text-2xs font-semibold px-1.5 py-px rounded" :class="statusOf(y.status).cls">
                     {{ statusOf(y.status).label }}
                   </span>
+                  <span
+                    v-if="pendingYearItem && pendingYearItem.year !== null && String(pendingYearItem.year) === y.year"
+                    class="ml-1 inline-block text-2xs font-semibold px-1.5 py-px rounded bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300"
+                  >{{ pendingLabel(pendingYearItem) }}</span>
                 </td>
                 <td class="text-right tabular-nums" :class="y.period_count !== 12 ? 'text-warning' : 'text-muted'">
                   {{ y.closed_count }}/{{ y.period_count }}
@@ -341,11 +428,14 @@ onMounted(loadOverview)
                 {{ w }}
               </div>
               <div v-for="n in leadingBlanks" :key="`b${n}`" aria-hidden="true" />
-              <div
+              <component
+                :is="isDayEditable(d) && !pendingDayMap.has(d.date) ? 'button' : 'div'"
                 v-for="d in days"
                 :key="d.day"
-                class="rounded-lg px-2 py-1.5 min-h-[3rem] flex flex-col justify-between text-xs border"
+                :type="isDayEditable(d) && !pendingDayMap.has(d.date) ? 'button' : undefined"
+                class="rounded-lg px-2 py-1.5 min-h-[3rem] flex flex-col justify-between text-xs border text-left"
                 :class="[
+                  isDayEditable(d) && !pendingDayMap.has(d.date) ? 'cursor-pointer hover:ring-2 hover:ring-primary/40 focus-visible:ring-2 focus-visible:ring-primary' : '',
                   d.status === 'A'
                     ? 'bg-primary text-primary-foreground border-primary'
                     : d.status === 'C'
@@ -354,14 +444,22 @@ onMounted(loadOverview)
                   !d.is_workday ? 'border-dashed !border-border-strong' : '',
                 ]"
                 :title="`${d.description} · ${statusOf(d.status).label}${d.is_workday ? '' : ' · Libur'}`"
+                @click="onDayClick(d)"
               >
                 <span class="font-bold tabular-nums">{{ d.day }}</span>
                 <span class="text-2xs opacity-80">{{ d.is_workday ? statusOf(d.status).label : 'Libur' }}</span>
-              </div>
+                <span
+                  v-if="pendingDayMap.get(d.date)"
+                  class="text-2xs font-semibold px-1 rounded bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300"
+                >{{ pendingLabel(pendingDayMap.get(d.date)!) }}</span>
+              </component>
             </div>
           </div>
         </section>
       </div>
     </div>
+
+    <CreateYearModal v-if="showCreateYear && nextYear" :info="nextYear" @close="showCreateYear = false" @saved="onSubmitted" />
+    <EditDayModal v-if="editingDay" :day="editingDay" @close="editingDay = null" @saved="onSubmitted" />
   </div>
 </template>

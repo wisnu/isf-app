@@ -2,6 +2,7 @@ import type { Component } from 'vue'
 
 import AccountManagerPayload from '@/modules/finance/components/authorization/payload/AccountManagerPayload.vue'
 import CollectionTargetPayload from '@/modules/finance/components/authorization/payload/CollectionTargetPayload.vue'
+import AccountingPeriodPayload from '@/modules/finance/components/authorization/payload/AccountingPeriodPayload.vue'
 import DonorPayload from '@/modules/finance/components/authorization/payload/DonorPayload.vue'
 import GaAssetPayload from '@/modules/finance/components/authorization/payload/GaAssetPayload.vue'
 import HrEmployeePayload from '@/modules/finance/components/authorization/payload/HrEmployeePayload.vue'
@@ -32,4 +33,7 @@ export const PAYLOAD_RENDERERS: Readonly<Record<string, Component>> = {
   // [HR-PAYROLL] Parameter Penggajian & Slip Gaji
   hr_payroll_param: HrPayrollParamPayload,
   hr_salary_slip: HrSalarySlipPayload,
+  // [PERIODE-AKUNTANSI] Buat Tahun & Ubah Hari
+  accounting_year_create: AccountingPeriodPayload,
+  accounting_day_update: AccountingPeriodPayload,
 }

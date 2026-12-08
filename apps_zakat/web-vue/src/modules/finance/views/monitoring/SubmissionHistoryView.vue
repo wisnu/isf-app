@@ -42,6 +42,8 @@ const entityTypes = [
   { label: 'COA', value: 'coa' },
   { label: 'Kas', value: 'kas' },
   { label: 'Bank', value: 'bank' },
+  { label: 'Buat Tahun Akuntansi', value: 'accounting_year_create' },
+  { label: 'Ubah Hari Akuntansi', value: 'accounting_day_update' },
 ]
 
 const statusOptions = [
@@ -127,6 +129,10 @@ function summaryText(row: SubmissionRow): string {
       return p.description ?? p.filename ?? `${p.total_rows ?? 0} baris`
     case 'zis_multi_bank_delete':
       return `Hapus Batch #${p.batch_id ?? '—'}${p.filename ? ` (${p.filename})` : ''}`
+    case 'accounting_year_create':
+      return `Buat tahun ${p.year ?? '—'}`
+    case 'accounting_day_update':
+      return `${p.date ? dmy(String(p.date)) : '—'} → ${p.is_workday ? 'Hari kerja' : 'Libur'}`
     default:
       return '—'
   }
