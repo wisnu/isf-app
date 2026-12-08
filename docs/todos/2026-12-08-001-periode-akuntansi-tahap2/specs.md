@@ -25,6 +25,15 @@ Legacy produksi **masih menjalankan Tutup Buku pada DB yang sama**. Karena itu f
 - **tidak pernah** mengubah `periode_status` hari yang `datevalue ≤ tanggal aktif`, tidak mengubah hari berstatus `A`, dan tidak menyentuh `dailybalance`, `accountinstance`, `snapshot_accountinstance`, `journal`, `journalitem`;
 - tidak mengubah `accountingyear`/`accountingperiode` yang sudah ada (status tahun/bulan lama dikelola `SetActiveDay` legacy).
 
+## Keputusan user (revisi 2026-12-08, MENGALAHKAN teks lain di dokumen ini)
+
+1. **Syarat cabang maker** = `branch_access == 'all'` **ATAU** `primary_branch == '001'` (kantor pusat). Helper BFF tunggal
+   `_can_submit_global(session)`; dipakai di route dedicated **dan** semua jalur submit generik (`_GLOBAL_ONLY_ENTITIES`).
+   Pesan 403 `BRANCH_DENIED`: "Periode akuntansi bersifat global; hanya user kantor pusat (001) atau akses seluruh cabang yang dapat mengajukan perubahan."
+   RAIS (ACC/KEU, single-branch 001) **boleh** mengajukan → dipakai sebagai maker E2E.
+2. **ADM hanya approver** (bukan maker). Maker = ACC, KEU. Approver = SPVACC, ADM.
+3. **SPVACC diberi `view` halaman** `finance.parameter.accounting_period` (tambah di seed). Renderer payload tetap memakai summary yang distempel server.
+
 ## Alur Data
 
 ```mermaid
