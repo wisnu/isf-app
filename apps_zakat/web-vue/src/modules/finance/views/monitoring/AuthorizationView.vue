@@ -11,7 +11,7 @@ import Input from '@/shared/components/Input.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
 import Select from '@/shared/components/Select.vue'
 import { api } from '@/shared/api/client'
-import { dmyt, todayIso, toIsoDate } from '@/shared/utils/date'
+import { dmy, dmyt, todayIso, toIsoDate } from '@/shared/utils/date'
 import { useToast } from '@/shared/composables/useToast'
 import { useAuthStore } from '@/app/stores/auth.store'
 import { canDecideEntity, isActivelyProcessing, needsManualCheck } from '@/types/authorization'
@@ -61,6 +61,8 @@ const entityTypes = [
   { label: 'Mutasi / Penghapusan Aset', value: 'ga_asset_mutation' },
   { label: 'Parameter Penggajian', value: 'hr_payroll_param' },
   { label: 'Slip Gaji', value: 'hr_salary_slip' },
+  { label: 'Buat Tahun Akuntansi', value: 'accounting_year_create' },
+  { label: 'Ubah Hari Akuntansi', value: 'accounting_day_update' },
 ]
 
 const idr = new Intl.NumberFormat('id-ID', { minimumFractionDigits: 0 })
@@ -202,6 +204,21 @@ function summaryFor(row: SubmissionRow & { _parsed?: Record<string, any> }): Sum
         p.register_number ? { label: 'Reg', value: p.register_number } : null,
         p.name ? { label: 'Aset', value: p.name } : null,
         p.status === '2' ? { label: 'Status', value: 'Dihapuskan' } : null,
+      )
+      break
+    // [PERIODE-AKUNTANSI] Buat Tahun & Ubah Hari
+    case 'accounting_year_create':
+      items.push(
+        { label: 'Aksi', value: 'CREATE', isAction: true },
+        p.year ? { label: 'Tahun', value: String(p.year) } : null,
+        p.summary?.holiday_count != null ? { label: 'Libur', value: `${p.summary.holiday_count} hari` } : null,
+      )
+      break
+    case 'accounting_day_update':
+      items.push(
+        { label: 'Aksi', value: 'UPDATE', isAction: true },
+        p.date ? { label: 'Tanggal', value: dmy(String(p.date)) } : null,
+        typeof p.is_workday === 'boolean' ? { label: 'Menjadi', value: p.is_workday ? 'Hari kerja' : 'Libur' } : null,
       )
       break
   }

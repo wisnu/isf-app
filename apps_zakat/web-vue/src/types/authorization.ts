@@ -84,6 +84,9 @@ export const ENTITY_APPROVER_MENU: Readonly<Record<string, string>> = {
   // [HR-PAYROLL] approver Parameter Penggajian & Slip Gaji = SPVGA (ADR-0003)
   hr_payroll_param: 'hr.approval.payroll_param',
   hr_salary_slip: 'hr.approval.salary_slip',
+  // [PERIODE-AKUNTANSI] approver = SPVACC, ADM
+  accounting_year_create: 'finance.approval.accounting_period',
+  accounting_day_update: 'finance.approval.accounting_period',
 }
 
 /** True bila user boleh memutuskan submission `entityType` (`menuActions` = auth.menuActions). */

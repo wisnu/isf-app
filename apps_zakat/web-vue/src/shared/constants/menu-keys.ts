@@ -73,6 +73,10 @@ export const MENU_KEYS = [
   'finance.parameter.budget.item',
   'finance.parameter.budget.period',
   'finance.parameter.accounting_period',
+  // [PERIODE-AKUNTANSI] tahap 2: sub-key maker + menu izin approver (tanpa halaman)
+  'finance.parameter.accounting_period.create_year',
+  'finance.parameter.accounting_period.edit_day',
+  'finance.approval.accounting_period',
   'distribution.mustahiq.corporate',
   'distribution.mustahiq.personal',
   'distribution.proposal.list',
