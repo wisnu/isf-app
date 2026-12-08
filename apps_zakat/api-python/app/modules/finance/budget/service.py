@@ -1718,7 +1718,10 @@ async def list_master_periods() -> list[BudgetMasterPeriodRow]:
 
 
 async def create_master_period(year: int) -> dict:
-    """Create a new budget period year + 12 months automatically."""
+    """Create a new budget period year + 12 months automatically.
+
+    `periodid` NOT NULL tanpa default di DB → wajib nextval(seq_budgetperiod) (dulu INSERT gagal).
+    """
     async with transaction() as conn:
         existing = await fetch_one(
             "SELECT periodid FROM transaction.budgetperiod WHERE periodvalue=$1 AND parentperiodid IS NULL",
@@ -1729,8 +1732,8 @@ async def create_master_period(year: int) -> dict:
             raise ValueError(f"Periode tahun {year} sudah ada.")
         root = await fetch_one(
             """
-            INSERT INTO transaction.budgetperiod (periodvalue, isopen, parentperiodid)
-            VALUES ($1, 'T', NULL)
+            INSERT INTO transaction.budgetperiod (periodid, periodvalue, isopen, parentperiodid)
+            VALUES (nextval('transaction.seq_budgetperiod'), $1, 'T', NULL)
             RETURNING periodid
             """,
             year,
@@ -1740,8 +1743,8 @@ async def create_master_period(year: int) -> dict:
         for month in range(1, 13):
             await execute(
                 """
-                INSERT INTO transaction.budgetperiod (periodvalue, isopen, parentperiodid)
-                VALUES ($1, 'T', $2)
+                INSERT INTO transaction.budgetperiod (periodid, periodvalue, isopen, parentperiodid)
+                VALUES (nextval('transaction.seq_budgetperiod'), $1, 'T', $2)
                 """,
                 month,
                 root_id,
