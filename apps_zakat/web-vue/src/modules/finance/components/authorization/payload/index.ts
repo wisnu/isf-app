@@ -3,6 +3,7 @@ import type { Component } from 'vue'
 import AccountManagerPayload from '@/modules/finance/components/authorization/payload/AccountManagerPayload.vue'
 import CollectionTargetPayload from '@/modules/finance/components/authorization/payload/CollectionTargetPayload.vue'
 import AccountingPeriodPayload from '@/modules/finance/components/authorization/payload/AccountingPeriodPayload.vue'
+import ClosingPayload from '@/modules/finance/components/authorization/payload/ClosingPayload.vue'
 import DonorPayload from '@/modules/finance/components/authorization/payload/DonorPayload.vue'
 import GaAssetPayload from '@/modules/finance/components/authorization/payload/GaAssetPayload.vue'
 import HrEmployeePayload from '@/modules/finance/components/authorization/payload/HrEmployeePayload.vue'
@@ -36,4 +37,7 @@ export const PAYLOAD_RENDERERS: Readonly<Record<string, Component>> = {
   // [PERIODE-AKUNTANSI] Buat Tahun & Ubah Hari
   accounting_year_create: AccountingPeriodPayload,
   accounting_day_update: AccountingPeriodPayload,
+  // [TUTUP-BUKU] Tutup Buku & BackDate
+  accounting_close_day: ClosingPayload,
+  accounting_backdate: ClosingPayload,
 }

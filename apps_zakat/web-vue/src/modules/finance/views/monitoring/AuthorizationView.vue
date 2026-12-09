@@ -63,6 +63,8 @@ const entityTypes = [
   { label: 'Slip Gaji', value: 'hr_salary_slip' },
   { label: 'Buat Tahun Akuntansi', value: 'accounting_year_create' },
   { label: 'Ubah Hari Akuntansi', value: 'accounting_day_update' },
+  { label: 'Tutup Buku', value: 'accounting_close_day' },
+  { label: 'BackDate', value: 'accounting_backdate' },
 ]
 
 const idr = new Intl.NumberFormat('id-ID', { minimumFractionDigits: 0 })
@@ -219,6 +221,20 @@ function summaryFor(row: SubmissionRow & { _parsed?: Record<string, any> }): Sum
         { label: 'Aksi', value: 'UPDATE', isAction: true },
         p.date ? { label: 'Tanggal', value: dmy(String(p.date)) } : null,
         typeof p.is_workday === 'boolean' ? { label: 'Menjadi', value: p.is_workday ? 'Hari kerja' : 'Libur' } : null,
+      )
+      break
+    // [TUTUP-BUKU]
+    case 'accounting_close_day':
+      items.push(
+        { label: 'Aksi', value: 'TUTUP BUKU', isAction: true },
+        p.process_date ? { label: 'Sampai', value: dmy(String(p.process_date)) } : null,
+        p.summary?.day_count != null ? { label: 'Hari', value: `${p.summary.day_count} hari` } : null,
+      )
+      break
+    case 'accounting_backdate':
+      items.push(
+        { label: 'Aksi', value: 'BACKDATE', isAction: true },
+        p.process_date ? { label: 'Ke tanggal', value: dmy(String(p.process_date)) } : null,
       )
       break
   }

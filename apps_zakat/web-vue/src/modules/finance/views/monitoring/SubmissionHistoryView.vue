@@ -44,6 +44,8 @@ const entityTypes = [
   { label: 'Bank', value: 'bank' },
   { label: 'Buat Tahun Akuntansi', value: 'accounting_year_create' },
   { label: 'Ubah Hari Akuntansi', value: 'accounting_day_update' },
+  { label: 'Tutup Buku', value: 'accounting_close_day' },
+  { label: 'BackDate', value: 'accounting_backdate' },
 ]
 
 const statusOptions = [
@@ -133,6 +135,10 @@ function summaryText(row: SubmissionRow): string {
       return `Buat tahun ${p.year ?? '—'}`
     case 'accounting_day_update':
       return `${p.date ? dmy(String(p.date)) : '—'} → ${p.is_workday ? 'Hari kerja' : 'Libur'}`
+    case 'accounting_close_day':
+      return `Tutup buku s.d. ${p.process_date ? dmy(String(p.process_date)) : '—'}`
+    case 'accounting_backdate':
+      return `BackDate ke ${p.process_date ? dmy(String(p.process_date)) : '—'}`
     default:
       return '—'
   }

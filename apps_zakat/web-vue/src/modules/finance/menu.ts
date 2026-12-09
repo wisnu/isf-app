@@ -69,6 +69,7 @@ export const financeMenu: DomainConfig = {
         { label: 'Penerimaan Amil',          to: '/finance/transactions/amil-income',      menu_key: 'finance.transactions.amil_income' },
         { label: 'Pengeluaran Amil',         to: '/finance/transactions/amil-expense',     menu_key: 'finance.transactions.amil_expense' },
         { label: 'Piutang',                  to: '/finance/transactions/receivable',       menu_key: 'finance.transactions.receivable' },
+        { label: 'Tutup Buku',               to: '/finance/closing',                       menu_key: 'finance.closing' },
       ],
     },
     {
