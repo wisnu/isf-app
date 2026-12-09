@@ -41,6 +41,9 @@ _ENTITY_MENU: dict[str, str] = {
     # [PERIODE-AKUNTANSI] Buat Tahun & Tandai Hari Libur/Kerja: maker ACC/KEU (sub-key per aksi)
     'accounting_year_create': 'finance.parameter.accounting_period.create_year',
     'accounting_day_update':  'finance.parameter.accounting_period.edit_day',
+    # [TUTUP-BUKU] Tutup Buku & BackDate: maker SPVACC (sub-key per aksi)
+    'accounting_close_day':   'finance.closing.close_day',
+    'accounting_backdate':    'finance.closing.backdate',
 }
 
 # Gate approver per-entity (grup FUND-011). Entity yang terdaftar di sini hanya boleh
@@ -62,6 +65,8 @@ _APPROVER_MENU_HR_SALARY_SLIP = 'hr.approval.salary_slip'
 _APPROVER_MENU_GA_ASSET = 'generalaffair.approval.asset'
 # [PERIODE-AKUNTANSI] menu izin approver (tanpa halaman/route): SPVACC, ADM
 _APPROVER_MENU_FINANCE_ACCOUNTING_PERIOD = 'finance.approval.accounting_period'
+# [TUTUP-BUKU] menu izin approver (tanpa halaman/route): ADM
+_APPROVER_MENU_FINANCE_CLOSING = 'finance.approval.closing'
 _ENTITY_APPROVER_MENU: dict[str, str] = {
     'donor_individual': _APPROVER_MENU_FUND_MASTER,
     'donor_corporate':  _APPROVER_MENU_FUND_MASTER,
@@ -80,12 +85,18 @@ _ENTITY_APPROVER_MENU: dict[str, str] = {
     # [PERIODE-AKUNTANSI] approver SPVACC/ADM (SPVKEU/SPVADM otomatis masuk deny_entity_type)
     'accounting_year_create': _APPROVER_MENU_FINANCE_ACCOUNTING_PERIOD,
     'accounting_day_update':  _APPROVER_MENU_FINANCE_ACCOUNTING_PERIOD,
+    # [TUTUP-BUKU] approver ADM (SPVACC otomatis masuk deny_entity_type)
+    'accounting_close_day':   _APPROVER_MENU_FINANCE_CLOSING,
+    'accounting_backdate':    _APPROVER_MENU_FINANCE_CLOSING,
 }
 
 # [PERIODE-AKUNTANSI] Entity data GLOBAL (kalender akuntansi seluruh cabang): pengajuan hanya
 # oleh user akses seluruh cabang ATAU kantor pusat ('001'). Ditegakkan di route dedicated
 # (modules/finance/accounting_period.py) DAN semua jalur submit generik di bawah.
-_GLOBAL_ONLY_ENTITIES = frozenset({'accounting_year_create', 'accounting_day_update'})
+_GLOBAL_ONLY_ENTITIES = frozenset({
+    'accounting_year_create', 'accounting_day_update',
+    'accounting_close_day', 'accounting_backdate',  # [TUTUP-BUKU]
+})
 _HEAD_OFFICE_BRANCH = '001'
 GLOBAL_SUBMIT_DENIED_MESSAGE = (
     'Periode akuntansi bersifat global; hanya user kantor pusat (001) atau akses seluruh '

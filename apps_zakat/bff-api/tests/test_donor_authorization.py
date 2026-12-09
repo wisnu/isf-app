@@ -29,7 +29,7 @@ MON = "finance.monitoring.authorization"
 DENY = ["donor_individual", "donor_corporate", "zisam_internal", "zisam_external"]  # [FUND-ZISAM]
 # [FUND-MIGRATION 009] entity target ikut daftar deny untuk approver tanpa menu approver-nya
 # [GA-ASSET] entity aset tetap ikut daftar deny untuk approver finance tanpa menu approver GA
-DENY_ALL = DENY + ["collection_target", "ga_asset_depreciation", "ga_asset_mutation", "hr_employee", "hr_payroll_param", "hr_salary_slip", "accounting_year_create", "accounting_day_update"]
+DENY_ALL = DENY + ["collection_target", "ga_asset_depreciation", "ga_asset_mutation", "hr_employee", "hr_payroll_param", "hr_salary_slip", "accounting_year_create", "accounting_day_update", "accounting_close_day", "accounting_backdate"]
 BASE = "/api/finance/monitoring/authorization"
 _FULL = ("view", "tambah", "edit", "hapus", "detail")
 
@@ -209,6 +209,7 @@ def test_spvphp_with_approver_menu_has_no_deny_list():
         assert p.call_args.kwargs["params"]["deny_entity_type"] == [
             "collection_target", "ga_asset_depreciation", "ga_asset_mutation", "hr_employee", "hr_payroll_param", "hr_salary_slip",
             "accounting_year_create", "accounting_day_update",
+            "accounting_close_day", "accounting_backdate",
         ], path
 
 
