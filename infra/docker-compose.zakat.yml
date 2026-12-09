@@ -36,6 +36,9 @@ services:
       DATABASE_URL: ${DATABASE_URL_ZAKAT:-postgresql://transaction:CHANGE_ME@host.containers.internal:5432/mziss_laz}
       ISF_AUTH_DATABASE_URL: ${ISF_AUTH_DATABASE_URL_ZAKAT:-postgresql://postgres:CHANGE_ME@host.containers.internal:5432/isf_auth_zakat}
       JOBDESK_REPO_DIR: ${JOBDESK_REPO_DIR:-/data/hr-files}  # Job Desk HR (named volume hr-files)
+      # [TUTUP-BUKU] Saklar Tutup Buku/BackDate isf-app. Default false; dev host set ACCOUNTING_CLOSE_ENABLED_ZAKAT=true
+      # di infra/.env. Produksi tetap false sampai Tutup Buku legacy (TR0037) dimatikan.
+      ACCOUNTING_CLOSE_ENABLED: ${ACCOUNTING_CLOSE_ENABLED_ZAKAT:-false}
     ports:
       - "127.0.0.1:8000:8000"
     volumes:

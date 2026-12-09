@@ -50,6 +50,7 @@ services:
       DOMAIN: zakat
       DATABASE_URL: postgresql://transaction:<PASSWORD_DB>@host.containers.internal:5432/mziss_laz
       ISF_AUTH_DATABASE_URL: postgresql://postgres:<PASSWORD_DB>@host.containers.internal:5432/isf_auth_zakat
+      # [TUTUP-BUKU] JANGAN set ACCOUNTING_CLOSE_ENABLED=true di produksi sebelum cutover (lihat catatan di bawah).
     volumes:
       - /home/ubuntu/workshop/isf-app/apps_zakat/api-python:/app
     healthcheck:
@@ -172,3 +173,16 @@ Di service `zakat` pada EasyPanel UI, buka tab **Domains → Add Domain** dan ta
 
 1. Klik **Save** lalu **Deploy** di EasyPanel UI.
 2. Setelah semua service berstatus hijau/healthy di dashboard EasyPanel, buka `https://isf-zakat.ekyqmp.easypanel.host` dan uji login serta dashboard.
+
+---
+
+## Catatan — Saklar Tutup Buku/BackDate (`ACCOUNTING_CLOSE_ENABLED`)
+
+- api-python membaca env `ACCOUNTING_CLOSE_ENABLED` (default **`false`**). Di produksi **jangan di-set**
+  (atau set `false`) selama Tutup Buku masih dijalankan aplikasi lama (menu legacy Transaksi → Tutup Buku `TR0037`).
+  Bila `false`: halaman Tutup Buku read-only, pengajuan Tutup Buku/BackDate ditolak (409), dispatcher menolak.
+- Saklar **tidak** diturunkan dari `APP_ENV` (dev eksternal juga berjalan `APP_ENV=production`).
+- Cutover (eksekusi terpisah, instruksi eksplisit user — lihat `docs/todos/2026-12-09-001-tutup-buku-backdate/plan.md`
+  §Runbook Cutover): rilis prasyarat posting (P1) + report-api (P3) → backfill dry-run → matikan menu legacy TR0037/BackDate
+  → apply `infra/db/migrations/transaction/015_accounting_close_run.sql` (+ `016` opsional, `CONCURRENTLY`) → set
+  `ACCOUNTING_CLOSE_ENABLED=true` pada service `api-python` → restart api-python → apply seed menu & `otorisasi.entity_config`.

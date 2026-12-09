@@ -19,6 +19,7 @@ from typing import Any, AsyncIterator
 
 from fastapi import HTTPException
 
+from app.shared.accounting.close_lock import acquire_posting_lock
 from app.shared.db import execute, fetch_all, fetch_one, transaction
 from app.shared.errors import safe_error
 
@@ -272,6 +273,8 @@ async def day_update_submit_guard(
         await conn.execute(
             'SELECT pg_advisory_xact_lock(hashtext($1))', f'acc_period:day:{target.isoformat()}'
         )
+        # [TUTUP-BUKU] kunci K shared: tidak berjalan bersamaan dengan chunk Tutup Buku/BackDate.
+        await acquire_posting_lock(conn)
         if await _hold_exists(conn, ENTITY_DAY, exclude_submission_id, target.isoformat()):
             raise HTTPException(
                 409,
@@ -361,6 +364,7 @@ async def dispatch_day_update(payload: dict, user_id: str, branch_code: str) -> 
         await conn.execute(
             'SELECT pg_advisory_xact_lock(hashtext($1))', f'acc_period:day:{target.isoformat()}'
         )
+        await acquire_posting_lock(conn)  # [TUTUP-BUKU] kunci K shared
         row = await _validate_day(conn, target, is_workday, description, has_desc, for_update=True)
         status = 'O' if is_workday else 'C'
         flag = 'T' if is_workday else 'F'
