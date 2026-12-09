@@ -34,6 +34,13 @@ semua posting, backfill, dan perbaikan report-api agar tidak menghitung ganda.
 | U5 | BackDate = aturan legacy (`process_date <= last_close_date`, `<= today` WIB) + **alasan wajib** + hold guard bersama (maks satu pengajuan tutup/backdate PENDING/PROCESSING). |
 | U6 | Tutup Buku: semua precheck §5.4 (seluruh rentang) + endpoint GET `/precheck`. Payload `{process_date, expected_active_date, notes}`. Chunk per bulan, satu transaksi + advisory lock per chunk, progres tercatat. CPA dailybalance menggabung jurnal langsung ke akun CPA. |
 
+### Keputusan user tambahan (2026-12-09, menjawab AGENT-REPORT Q1–Q11)
+1. **Pemetaan GL dikerjakan dulu (P1)**: port pemetaan GL legacy di semua jalur posting (fl_account = kode GL, subaccountcode = no rekening, accountinstance_id, nilai_kurs=1) termasuk kaki amil `parameterjournal C10/C15` bila legacy membuatnya, dengan `parity-gl.md` per jenis transaksi. Tutup Buku dibangun paralel, tetapi lingkungan dengan `ACCOUNTING_CLOSE_ENABLED=true` wajib sudah memuat P1 + P3.
+2. **Produksi belum memposting transaksi keuangan dari isf-app** → backfill produksi tidak mendesak; skrip backfill tetap dibuat (dry-run dulu).
+3. **Cek periode selalu aktif** (dev & produksi, tidak ikut saklar Tutup Buku) + saklar darurat `ACCOUNTING_PERIOD_CHECK_ENABLED` (default `true`).
+4. **Data dev**: 2 transaksi tanpa jurnal 01-01-2026 ditandai `flag_omit_journal='T'` di `mziss_laz_dev` saja (oleh orkestrator) agar E2E tutup 1 hari + BackDate bisa jalan.
+5. Default arsitek untuk pertanyaan lain: Q4 = extractor tanggal per entity + fail-closed (usulan spec); Q5 = BackDate hanya ke hari kerja (deviasi B7 diterima); Q6 = CPA digabung (diterima); Q7 = `hc_zis` journal_date = tanggal transaksi payload; Q8 = tidak auto-create accountinstance (tolak dengan pesan legacy); Q9 = menu di grup Transaksi, key `finance.closing`; Q10 = kaki amil masuk cakupan P1; Q11 = perbaiki kolom repost `transaction_history/service.py:179` di P1, `uang_muka` tanpa jurnal = tiket terpisah.
+
 ## Fakta yang Diverifikasi (dev, 2026-12-09)
 
 | Fakta | Nilai | Sumber |
