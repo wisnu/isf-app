@@ -2,9 +2,14 @@
 from __future__ import annotations
 
 from datetime import date, datetime, timezone
+from decimal import Decimal
 
 from asyncpg import Connection
 
+from app.shared.accounting import (
+    PostingItem, account_info, assert_posting_date_open, build_lines, gl_for_cash_account,
+    gl_for_receivable, to_posting_date, write_journal,
+)
 from app.shared.db import get_pool
 
 
@@ -135,7 +140,7 @@ async def create_from_payload(
     """
     pool = get_pool()
 
-    actual_date = date.fromisoformat(payload['actual_date'])
+    actual_date = to_posting_date(payload['actual_date'])
     ref_item_id = int(payload['ref_transaction_item_id'])
     ref_amount = float(payload['ref_amount'])
     amount = float(payload['amount'])
@@ -150,6 +155,17 @@ async def create_from_payload(
 
     async with pool.acquire() as conn:
         async with conn.transaction():
+            # Cek periode akuntansi + kunci posting (shared) SEBELUM menulis apa pun
+            period = await assert_posting_date_open(conn, actual_date)
+
+            # Legacy CashAdvanceReturn: selisih uang muka vs pengembalian dibukukan lewat item
+            # biaya (D/G) yang belum didukung di sini → tolak agar jurnal tidak timpang.
+            if round(ref_amount, 2) != round(amount, 2):
+                raise ValueError(
+                    'Nominal pengembalian harus sama dengan nominal uang muka '
+                    '(LPJ dengan rincian biaya belum didukung)'
+                )
+
             # 1. Fetch original CA employee item — validates it exists and is still open
             ca_item = await conn.fetchrow(
                 """SELECT ati.transactionitemid,
@@ -189,7 +205,14 @@ async def create_from_payload(
 
             cash_financial_accountno = cash_acct['accountno']
             cash_code = cash_acct['cashcode'] or 'LAZ'
-            cash_interface_accountno = cash_acct['interface_accountno']
+            # GL: uang muka = GlobalGLInterface GLICASHADV (EmployeeCashAdvance.GetAccountInterface);
+            # kas = cashaccount.accountinterface (tanpa fallback nomor rekening)
+            employee_gl = await gl_for_receivable(conn, employee_accountno)
+            cash_gl = await gl_for_cash_account(conn, cash_financial_accountno)
+            emp_info = await account_info(conn, employee_accountno)
+            cash_info = await account_info(conn, cash_financial_accountno)
+            emp_branch = emp_info['branch_code'] or branch_code
+            cash_branch = cash_info['branch_code'] or branch_code
 
             # 3. Generate transaction number (same KK- prefix as CA)
             seq = await conn.fetchval("SELECT nextval('transaction.seq_transactionnumber')")
@@ -224,18 +247,6 @@ async def create_from_payload(
                    VALUES ($1,'Transaction',$2,$3,'CORE','CAR')""",
                 block_id, transaction_id, journal_no,
             )
-            await conn.execute(
-                """INSERT INTO transaction.journal
-                   (journal_no, journal_type, journal_date, journal_date_posting,
-                    transaction_date, description, userid_create, userid_posting,
-                    is_posted, status, journal_state, branch_code,
-                    source_app, source_app_class, source_app_ref, lastitemno)
-                   VALUES ($1,'CAR',$2,$2,$2,$3,$4,$4,'T','C','C',$5,'CORE','Transaction',$6,2)""",
-                journal_no, actual_date, desc,
-                user_id.upper(), branch_code, str(transaction_id),
-            )
-
-            journalitem_no = 0
 
             # 7. CAR CREDIT item — employee AR account (receivable reduces)
             car_item_id = int(await conn.fetchval("SELECT nextval('transaction.seq_transactionitem')"))
@@ -244,9 +255,9 @@ async def create_from_payload(
                    (transactionitemid, transactionid, branchcode, currencycode,
                     mutationtype, amount, rate, ekuivalenamount, transactionitemtype,
                     description, refaccountno, accountcode, parameterjournalid)
-                   VALUES ($1,$2,$3,'IDR','C',$4,1.0,$4,'A',$5,$6,$6,$7)""",
-                car_item_id, transaction_id, branch_code,
-                ref_amount, desc, employee_accountno, journal_code,
+                   VALUES ($1,$2,$3,'IDR','C',$4,1.0,$4,'A',$5,$6,$7,$8)""",
+                car_item_id, transaction_id, emp_branch,
+                ref_amount, desc, employee_accountno, employee_gl, journal_code,
             )
             await conn.execute(
                 """INSERT INTO transaction.accounttransactionitem
@@ -258,16 +269,6 @@ async def create_from_payload(
                 "UPDATE transaction.financialaccount SET balance = COALESCE(balance, 0) - $2 WHERE accountno = $1",
                 employee_accountno, ref_amount,
             )
-            journalitem_no += 1
-            await conn.execute(
-                """INSERT INTO transaction.journalitem
-                   (fl_journal, journalitem_no, fl_account, amount_debit, amount_credit,
-                    description, branch_code, valuta_code, journalitemtype,
-                    userid_create, id_journalblock, source_class_id, source_key_id)
-                   VALUES ($1,$2,$3,0,$4,$5,$6,'IDR','V',$7,$8,'AccountTransactionItem',$9)""",
-                journal_no, journalitem_no, employee_accountno, ref_amount,
-                desc, branch_code, user_id.upper(), block_id, car_item_id,
-            )
 
             # 8. Cash DEBIT item — cash account (money coming back)
             cash_item_id = int(await conn.fetchval("SELECT nextval('transaction.seq_transactionitem')"))
@@ -276,9 +277,9 @@ async def create_from_payload(
                    (transactionitemid, transactionid, branchcode, currencycode,
                     mutationtype, amount, rate, ekuivalenamount, transactionitemtype,
                     description, refaccountno, accountcode, parameterjournalid)
-                   VALUES ($1,$2,$3,'IDR','D',$4,1.0,$4,'A',$5,$6,$6,$7)""",
-                cash_item_id, transaction_id, branch_code,
-                amount, desc, cash_financial_accountno, journal_code,
+                   VALUES ($1,$2,$3,'IDR','D',$4,1.0,$4,'A',$5,$6,$7,$8)""",
+                cash_item_id, transaction_id, cash_branch,
+                amount, desc, cash_financial_accountno, cash_gl, journal_code,
             )
             await conn.execute(
                 """INSERT INTO transaction.accounttransactionitem
@@ -290,15 +291,27 @@ async def create_from_payload(
                 "UPDATE transaction.financialaccount SET balance = COALESCE(balance, 0) + $2 WHERE accountno = $1",
                 cash_financial_accountno, amount,
             )
-            journalitem_no += 1
-            await conn.execute(
-                """INSERT INTO transaction.journalitem
-                   (fl_journal, journalitem_no, fl_account, amount_debit, amount_credit,
-                    description, branch_code, valuta_code, journalitemtype,
-                    userid_create, id_journalblock, source_class_id, source_key_id)
-                   VALUES ($1,$2,$3,$4,0,$5,$6,'IDR','V',$7,$8,'AccountTransactionItem',$9)""",
-                journal_no, journalitem_no, cash_interface_accountno, amount,
-                desc, branch_code, user_id.upper(), block_id, cash_item_id,
+
+            posting_items = [
+                PostingItem(
+                    transaction_item_id=car_item_id, journal_code=journal_code, account_code=employee_gl,
+                    branch_code=emp_branch, mutation_type='C', amount=Decimal(str(ref_amount)),
+                    ref_account_no=employee_accountno, ref_account_name=emp_info['account_name'],
+                    description=desc, source_class_id='CAReturnTransactItem',
+                ),
+                PostingItem(
+                    transaction_item_id=cash_item_id, journal_code=journal_code, account_code=cash_gl,
+                    branch_code=cash_branch, mutation_type='D', amount=Decimal(str(amount)),
+                    ref_account_no=cash_financial_accountno, ref_account_name=cash_info['account_name'],
+                    description=desc, source_class_id='AccountTransactionItem',
+                ),
+            ]
+            lines = await build_lines(conn, posting_items, tx_branch_code=branch_code)
+            await write_journal(
+                conn, journal_no=journal_no, journal_type='CAR', tx_date=actual_date,
+                period=period, description=desc, userid=user_id.upper(),
+                branch_code=branch_code, source_app_ref=str(transaction_id),
+                block_id=block_id, lines=lines, now=now_naive,
             )
 
             # 9. Mark original CA item as returned

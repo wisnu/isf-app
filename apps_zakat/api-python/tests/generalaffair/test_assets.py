@@ -298,11 +298,14 @@ def test_submit_depreciation_ignores_client_amounts_b12():
 
 @pytest.mark.asyncio
 async def test_post_depreciation_gl_writes_balanced_gt_with_accountinstance():
-    conn = MagicMock()
-    conn.fetchrow = AsyncMock(return_value={"batchid": 777})
-    seq_vals = iter([1001, 500, 501, 2001, 3001, 4001, 9001, 9002])
-    conn.fetchval = AsyncMock(side_effect=lambda *a, **kw: next(seq_vals))
-    conn.execute = AsyncMock()
+    from tests.accounting_fakes import (
+        JI_CREDIT, JI_DEBIT, JI_GL, JI_INSTANCE, JI_NILAI_KURS, JI_SOURCE_CLASS, standard_ledger,
+    )
+    conn = standard_ledger(
+        active=date(2026, 1, 2),
+        rules=[('fetchrow', 'FROM transaction.transactionbatch', {"batchid": 777})],
+        nextvals=[1001, 500, 501, 2001, 3001, 4001, 9001, 9002],
+    )
 
     core_tx_id, tx_no = await gl_posting.post_depreciation_gl(
         conn,
@@ -318,28 +321,43 @@ async def test_post_depreciation_gl_writes_balanced_gt_with_accountinstance():
         depr_account_name="AKUM PENYUSUTAN",
         maker_user_id="GA1",
         approver_user_id="SPVGA1",
-        accounting_day={"periode_code": 1, "fl_accountingperiode": 1, "fl_accountingyear": "2026"},
-        account_instances={"510121": 1778, "120203": 1404},
     )
     assert core_tx_id == 1001
     assert tx_no == "GT-2026-001-0000500"
 
-    sqls = [call.args[0] for call in conn.execute.call_args_list]
+    sqls = [sql for kind, sql, _ in conn.calls if kind == "execute"]
     assert any("INSERT INTO transaction.transaction " in s and "'GT'" in s and "'T'" in s for s in sqls)
     assert any("INSERT INTO transaction.externaltransaction" in s and "'ADM'" in s for s in sqls)
     assert any("INSERT INTO transaction.transhistoryofchanges" in s for s in sqls)
     assert any("INSERT INTO transaction.journalblock" in s for s in sqls)
-    assert any("INSERT INTO transaction.journal " in s and "'GT'" in s for s in sqls)
 
-    ji_calls = [c for c in conn.execute.call_args_list if "INSERT INTO transaction.journalitem" in c.args[0]]
-    assert len(ji_calls) == 2
-    assert "'P'" in ji_calls[0].args[0]
-    # Debit line: args[4]=amount_debit, args[5]=amount_credit, args[10]=accountinstance_id
-    assert ji_calls[0].args[4] == Decimal("250000.00") and ji_calls[0].args[5] == Decimal("0")
-    assert ji_calls[0].args[10] == 1778
-    # Credit line: args[4]=amount_debit, args[5]=amount_credit, args[10]=accountinstance_id
-    assert ji_calls[1].args[4] == Decimal("0") and ji_calls[1].args[5] == Decimal("250000.00")
-    assert ji_calls[1].args[10] == 1404
+    hdr = conn.executes("INSERT INTO transaction.journal\n")
+    assert len(hdr) == 1 and hdr[0][1] == "GT"
+    # periode jurnal dari tanggal transaksi (15-01-2026), bukan hari aktif
+    assert hdr[0][-3:] == (15, 1, "2026")
+
+    ji = conn.journal_items()
+    assert len(ji) == 2
+    assert (ji[0][JI_GL], ji[0][JI_DEBIT], ji[0][JI_CREDIT]) == ("510121", Decimal("250000.00"), Decimal("0"))
+    assert (ji[1][JI_GL], ji[1][JI_DEBIT], ji[1][JI_CREDIT]) == ("120203", Decimal("0"), Decimal("250000.00"))
+    assert ji[0][JI_INSTANCE] == conn.instances[("510121", "001", "IDR")]
+    assert ji[1][JI_INSTANCE] == conn.instances[("120203", "001", "IDR")]
+    assert all(r[JI_NILAI_KURS] == 1 and r[JI_SOURCE_CLASS] == "GLTransactionItem" for r in ji)
+
+
+@pytest.mark.asyncio
+async def test_post_depreciation_gl_closed_date_rejected_before_write():
+    from app.shared.accounting import PeriodClosedError
+    from tests.accounting_fakes import standard_ledger
+    conn = standard_ledger(active=date(2026, 2, 1))
+    with pytest.raises(PeriodClosedError, match="15-01-2026 sudah ditutup"):
+        await gl_posting.post_depreciation_gl(
+            conn, branch_code="001", tx_date=date(2026, 1, 15), process_date=date(2026, 2, 1),
+            amount=Decimal("1"), description="x", reference_no="r",
+            depr_cost_account="510121", depr_cost_name="B", depr_account="120203",
+            depr_account_name="A", maker_user_id="GA1", approver_user_id="SPVGA1",
+        )
+    assert not conn.wrote_anything()
 
 
 # ── 5. Hold Guard, Canonicalization & Zero Bypass Limit ───────────────────────

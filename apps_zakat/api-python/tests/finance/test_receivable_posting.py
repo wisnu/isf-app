@@ -10,46 +10,42 @@ from pydantic import ValidationError
 
 from app.modules.finance.transaction.receivable import posting
 from app.modules.finance.transaction.receivable.schema import ReceivableCreate
+from app.shared.accounting import PeriodClosedError
+from tests.accounting_fakes import JI_INSTANCE, JI_NILAI_KURS, FakeLedgerConn, standard_ledger
 
 
 def _sql_calls(mock_fn: AsyncMock) -> list[tuple[str, tuple]]:
     return [(c.args[0], c.args[1:]) for c in mock_fn.call_args_list]
 
 
+def _execs(conn) -> list[tuple[str, tuple]]:
+    if isinstance(conn, FakeLedgerConn):
+        return [(sql, args) for kind, sql, args in conn.calls if kind == 'execute']
+    return _sql_calls(conn.execute)
+
+
+_DEBTOR_E = {'debtorid': 10, 'debtorcode': 'EMP001', 'debtorname': 'Budi Santoso', 'debtortype': 'E'}
+_CASH_ROW = {'accountno': '101.001', 'gl_code': '110101', 'account_name': 'Kas Besar', 'cash_code': 'KAS'}
+
+
+def _ledger(rules, nextvals, **kw) -> FakeLedgerConn:
+    """Ledger mini + jawaban query khusus modul piutang (kalender: 2026-06-15 terbuka)."""
+    conn = standard_ledger(rules=rules, nextvals=nextvals, active=kw.pop('active', date(2026, 6, 1)), **kw)
+    conn.accounts['101.001'] = {'branch': '001', 'name': 'Kas Besar'}
+    conn.cash_gl['101.001'] = '110101'
+    conn.receivable_types['AR.001.IDR.EMP001'] = 'E'
+    return conn
+
+
 @pytest.mark.asyncio
 async def test_ear_auto_creates_ar_account_and_balances_journal():
     batch_date = date(2026, 6, 15)
-    conn = AsyncMock()
-
-    async def fake_fetchrow(sql: str, *args):
-        if 'FROM transaction.transactionbatch' in sql:
-            return {'batchid': 77, 'batchdate': batch_date}
-        if 'FROM transaction.debtor_all' in sql:
-            return {
-                'debtorid': 10,
-                'debtorcode': 'EMP001',
-                'debtorname': 'Budi Santoso',
-                'debtortype': 'E',
-            }
-        if 'FROM transaction.accountreceivable' in sql:
-            return None  # AR account does not exist yet
-        if 'FROM transaction.cashaccount' in sql:
-            return {
-                'accountno': '101.001',
-                'gl_code': '110101',
-                'account_name': 'Kas Besar',
-                'cash_code': 'KAS',
-            }
-        raise AssertionError(f'Unexpected fetchrow SQL: {sql}')
-
-    seq_values = iter([12, 13, 5001, 6001, 7001, 7002, 8001])
-
-    async def fake_fetchval(sql: str, *args):
-        return next(seq_values)
-
-    conn.fetchrow = AsyncMock(side_effect=fake_fetchrow)
-    conn.fetchval = AsyncMock(side_effect=fake_fetchval)
-    conn.execute = AsyncMock()
+    conn = _ledger([
+        ('fetchrow', 'FROM transaction.transactionbatch', {'batchid': 77, 'batchdate': batch_date}),
+        ('fetchrow', 'FROM transaction.debtor_all', _DEBTOR_E),
+        ('fetchrow', 'FROM transaction.accountreceivable ar', None),  # AR account does not exist yet
+        ('fetchrow', 'FROM transaction.cashaccount ca', _CASH_ROW),
+    ], [12, 13, 5001, 6001, 7001, 7002, 8001])
 
     payload = {
         'actual_date': '2026-06-15',
@@ -67,7 +63,7 @@ async def test_ear_auto_creates_ar_account_and_balances_journal():
     tx_id = await posting.post_receivable(conn, payload, 'rais', '001')
     assert tx_id == 5001
 
-    execs = _sql_calls(conn.execute)
+    execs = _execs(conn)
 
     # 1. Auto-created financialaccount (type 'R', status 'A', accountcode '110201')
     fa_inserts = [c for c in execs if 'INSERT INTO transaction.financialaccount' in c[0]]
@@ -129,6 +125,10 @@ async def test_ear_auto_creates_ar_account_and_balances_journal():
     assert total_debit == 500000.0
     assert total_credit == 500000.0
     assert total_debit == total_credit
+    assert ji_inserts[0][1][2] == '110201' and ji_inserts[1][1][2] == '110101'
+    assert all(c[1][JI_INSTANCE] and c[1][JI_NILAI_KURS] == 1 for c in ji_inserts)
+    jh = [c for c in execs if 'INSERT INTO transaction.journal\n' in c[0]]
+    assert jh[0][1][-3:] == (15, 6, '2026')  # periode dari tanggal transaksi
 
     # 8. History log 'I'
     hist_inserts = [c for c in execs if 'INSERT INTO transaction.transhistoryofchanges' in c[0]]
@@ -155,7 +155,7 @@ async def test_ear_external_debtor_creates_ext_ar_account():
 
     assert ar_acc == 'EXT.AR.0000042'
     assert ar_gl == '110201'
-    execs = _sql_calls(conn.execute)
+    execs = _execs(conn)
     ar_inserts = [c for c in execs if 'INSERT INTO transaction.accountreceivable' in c[0]]
     assert len(ar_inserts) == 1
     assert ar_inserts[0][1] == ('EXT.AR.0000042', 42)
@@ -164,25 +164,11 @@ async def test_ear_external_debtor_creates_ext_ar_account():
 @pytest.mark.asyncio
 async def test_pear_without_ar_account_raises_value_error():
     batch_date = date(2026, 6, 15)
-    conn = AsyncMock()
-
-    async def fake_fetchrow(sql: str, *args):
-        if 'FROM transaction.transactionbatch' in sql:
-            return {'batchid': 77, 'batchdate': batch_date}
-        if 'FROM transaction.debtor_all' in sql:
-            return {
-                'debtorid': 10,
-                'debtorcode': 'EMP001',
-                'debtorname': 'Budi Santoso',
-                'debtortype': 'E',
-            }
-        if 'FROM transaction.accountreceivable' in sql:
-            return None
-        raise AssertionError(f'Unexpected fetchrow SQL: {sql}')
-
-    conn.fetchrow = AsyncMock(side_effect=fake_fetchrow)
-    conn.fetchval = AsyncMock()
-    conn.execute = AsyncMock()
+    conn = _ledger([
+        ('fetchrow', 'FROM transaction.transactionbatch', {'batchid': 77, 'batchdate': batch_date}),
+        ('fetchrow', 'FROM transaction.debtor_all', _DEBTOR_E),
+        ('fetchrow', 'FROM transaction.accountreceivable ar', None),
+    ], [])
 
     payload = {
         'actual_date': '2026-06-15',
@@ -197,34 +183,22 @@ async def test_pear_without_ar_account_raises_value_error():
     with pytest.raises(ValueError, match='Rekening piutang belum dibuat'):
         await posting.post_receivable(conn, payload, 'RAIS', '001')
 
-    conn.execute.assert_not_called()
+    assert not conn.wrote_anything()
 
 
 @pytest.mark.asyncio
 async def test_pear_channel_g_posts_balanced_journal_without_cash_ati():
     batch_date = date(2026, 6, 15)
-    conn = AsyncMock()
-
-    async def fake_fetchrow(sql: str, *args):
-        if 'FROM transaction.transactionbatch' in sql:
-            return {'batchid': 88, 'batchdate': batch_date}
-        if 'FROM transaction.debtor_all' in sql:
-            return {
-                'debtorid': 42,
-                'debtorcode': 'EXT042',
-                'debtorname': 'CV Mitra Amanah',
-                'debtortype': 'X',
-            }
-        if 'FROM transaction.accountreceivable' in sql:
-            return {'accountno': 'EXT.AR.0000042', 'ar_gl_code': '110201'}
-        if 'FROM transaction.account' in sql:
-            return {'account_code': '510101', 'account_name': 'Beban Penyesuaian'}
-        raise AssertionError(f'Unexpected fetchrow SQL: {sql}')
-
-    seq_values = iter([21, 22, 5100, 6100, 7101, 7102, 8100])
-    conn.fetchrow = AsyncMock(side_effect=fake_fetchrow)
-    conn.fetchval = AsyncMock(side_effect=lambda *a: next(seq_values))
-    conn.execute = AsyncMock()
+    conn = _ledger([
+        ('fetchrow', 'FROM transaction.transactionbatch', {'batchid': 88, 'batchdate': batch_date}),
+        ('fetchrow', 'FROM transaction.debtor_all', {
+            'debtorid': 42, 'debtorcode': 'EXT042', 'debtorname': 'CV Mitra Amanah', 'debtortype': 'X',
+        }),
+        ('fetchrow', 'FROM transaction.accountreceivable ar',
+         {'accountno': 'EXT.AR.0000042', 'ar_gl_code': '110201'}),
+        ('fetchrow', 'FROM transaction.account\n',
+         {'account_code': '510101', 'account_name': 'Beban Penyesuaian'}),
+    ], [21, 22, 5100, 6100, 7101, 7102, 8100])
 
     payload = {
         'actual_date': '2026-06-15',
@@ -240,7 +214,7 @@ async def test_pear_channel_g_posts_balanced_journal_without_cash_ati():
     tx_id = await posting.post_receivable(conn, payload, 'RAIS', '001')
     assert tx_id == 5100
 
-    execs = _sql_calls(conn.execute)
+    execs = _execs(conn)
 
     # Transaction header uses KM and GL cash_code
     tx_inserts = [c for c in execs if 'INSERT INTO transaction.transaction\n' in c[0]]
@@ -281,37 +255,27 @@ async def test_pear_channel_g_posts_balanced_journal_without_cash_ati():
 
 @pytest.mark.asyncio
 async def test_cancel_receivable_reverses_balances_and_deletes_journal():
-    conn = AsyncMock()
-    conn.fetchrow = AsyncMock(return_value={
-        'transactionid': 900,
-        'transactionno': 'KK-2026-001-KAS-0000009',
-        'transactioncode': 'EAR',
-        'authstatus': 'T',
-        'isposted': 'T',
-        'journalno': 'EAR001.2026.06.0000009',
-    })
-    conn.fetch = AsyncMock(return_value=[
-        {
-            'transactionitemid': 1,
-            'amount': Decimal('300000'),
-            'mutationtype': 'D',
-            'accountno': 'AR.001.IDR.EMP001',
-            'isupdatebalance': 'T',
-        },
-        {
-            'transactionitemid': 2,
-            'amount': Decimal('300000'),
-            'mutationtype': 'C',
-            'accountno': '101.001',
-            'isupdatebalance': 'T',
-        },
-    ])
-    conn.fetchval = AsyncMock(return_value=9901)
-    conn.execute = AsyncMock()
+    conn = _ledger([
+        ('fetchrow', 'FROM transaction.transaction\n', {
+            'transactionid': 900,
+            'transactionno': 'KK-2026-001-KAS-0000009',
+            'transactioncode': 'EAR',
+            'authstatus': 'T',
+            'isposted': 'T',
+            'journalno': 'EAR001.2026.06.0000009',
+        }),
+        ('fetchval', 'SELECT journal_date FROM transaction.journal', date(2026, 6, 15)),
+        ('fetch', 'FROM transaction.transactionitem ti', [
+            {'transactionitemid': 1, 'amount': Decimal('300000'), 'mutationtype': 'D',
+             'accountno': 'AR.001.IDR.EMP001', 'isupdatebalance': 'T'},
+            {'transactionitemid': 2, 'amount': Decimal('300000'), 'mutationtype': 'C',
+             'accountno': '101.001', 'isupdatebalance': 'T'},
+        ]),
+    ], [9901])
 
     await posting.cancel_receivable(conn, 900, 'SPV1')
 
-    execs = _sql_calls(conn.execute)
+    execs = _execs(conn)
 
     bal_updates = [c for c in execs if 'UPDATE transaction.financialaccount' in c[0]]
     assert len(bal_updates) == 2
@@ -357,43 +321,22 @@ async def test_cancel_receivable_already_cancelled_raises():
 @pytest.mark.asyncio
 async def test_post_receivable_with_original_transaction_id_cancels_first():
     batch_date = date(2026, 6, 15)
-    conn = AsyncMock()
-
-    async def fake_fetchrow(sql: str, *args):
-        if 'FROM transaction.transaction\n' in sql:
-            return {
-                'transactionid': 888,
-                'transactionno': 'KK-2026-001-KAS-0000001',
-                'transactioncode': 'EAR',
-                'authstatus': 'T',
-                'isposted': 'T',
-                'journalno': 'EAR001.2026.06.0000001',
-            }
-        if 'FROM transaction.transactionbatch' in sql:
-            return {'batchid': 77, 'batchdate': batch_date}
-        if 'FROM transaction.debtor_all' in sql:
-            return {
-                'debtorid': 10,
-                'debtorcode': 'EMP001',
-                'debtorname': 'Budi Santoso',
-                'debtortype': 'E',
-            }
-        if 'FROM transaction.accountreceivable' in sql:
-            return {'accountno': 'AR.001.IDR.EMP001', 'ar_gl_code': '110201'}
-        if 'FROM transaction.cashaccount' in sql:
-            return {
-                'accountno': '101.001',
-                'gl_code': '110101',
-                'account_name': 'Kas Besar',
-                'cash_code': 'KAS',
-            }
-        raise AssertionError(f'Unexpected fetchrow SQL: {sql}')
-
-    conn.fetchrow = AsyncMock(side_effect=fake_fetchrow)
-    conn.fetch = AsyncMock(return_value=[])
-    seq_values = iter([9001, 30, 31, 5200, 6200, 7201, 7202, 9002])
-    conn.fetchval = AsyncMock(side_effect=lambda *a: next(seq_values))
-    conn.execute = AsyncMock()
+    conn = _ledger([
+        ('fetchrow', 'FROM transaction.transaction\n', {
+            'transactionid': 888,
+            'transactionno': 'KK-2026-001-KAS-0000001',
+            'transactioncode': 'EAR',
+            'authstatus': 'T',
+            'isposted': 'T',
+            'journalno': 'EAR001.2026.06.0000001',
+        }),
+        ('fetchval', 'SELECT journal_date FROM transaction.journal', date(2026, 6, 15)),
+        ('fetchrow', 'FROM transaction.transactionbatch', {'batchid': 77, 'batchdate': batch_date}),
+        ('fetchrow', 'FROM transaction.debtor_all', _DEBTOR_E),
+        ('fetchrow', 'FROM transaction.accountreceivable ar',
+         {'accountno': 'AR.001.IDR.EMP001', 'ar_gl_code': '110201'}),
+        ('fetchrow', 'FROM transaction.cashaccount ca', _CASH_ROW),
+    ], [9001, 30, 31, 5200, 6200, 7201, 7202, 9002])
 
     payload = {
         'original_transaction_id': 888,
@@ -409,7 +352,7 @@ async def test_post_receivable_with_original_transaction_id_cancels_first():
     new_id = await posting.post_receivable(conn, payload, 'RAIS', '001')
     assert new_id == 5200
 
-    execs = _sql_calls(conn.execute)
+    execs = _execs(conn)
     sql_texts = [c[0] for c in execs]
     cancel_idx = next(i for i, s in enumerate(sql_texts) if 'UPDATE transaction.transaction' in s)
     insert_idx = next(i for i, s in enumerate(sql_texts) if 'INSERT INTO transaction.transaction\n' in s)
@@ -447,3 +390,29 @@ async def test_post_receivable_rejects_non_4_fund_entity():
             'RAIS',
             '001',
         )
+
+
+@pytest.mark.asyncio
+async def test_post_receivable_closed_date_rejected_before_any_write():
+    conn = _ledger([], [], active=date(2026, 6, 20))
+    payload = {
+        'actual_date': '2026-06-15', 'transaction_type': 'P', 'channel_type': 'C',
+        'cash_account_no': '101.001', 'debtor_id': 10, 'amount': Decimal('1000'),
+    }
+    with pytest.raises(PeriodClosedError, match='15-06-2026 sudah ditutup'):
+        await posting.post_receivable(conn, payload, 'RAIS', '001')
+    assert not conn.wrote_anything()
+
+
+@pytest.mark.asyncio
+async def test_cancel_receivable_closed_journal_date_rejected():
+    conn = _ledger([
+        ('fetchrow', 'FROM transaction.transaction\n', {
+            'transactionid': 900, 'transactionno': 'X', 'transactioncode': 'EAR',
+            'authstatus': 'T', 'isposted': 'T', 'journalno': 'J1',
+        }),
+        ('fetchval', 'SELECT journal_date FROM transaction.journal', date(2026, 6, 15)),
+    ], [], active=date(2026, 6, 20))
+    with pytest.raises(PeriodClosedError):
+        await posting.cancel_receivable(conn, 900, 'SPV1')
+    assert not conn.wrote_anything()

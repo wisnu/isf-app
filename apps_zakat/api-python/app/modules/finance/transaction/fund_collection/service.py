@@ -1,11 +1,16 @@
 from __future__ import annotations
 from datetime import date, datetime, timezone
+from decimal import Decimal
 
 from app.modules.finance.transaction.fund_distribution.repo import get_cashaccount, get_branch_cash
 from app.modules.finance.transaction.fund_collection.schema import (
     CHANNEL_CODE_MAP, PenghimpunanCreate, PenghimpunanCreateResult,
 )
 from app.modules.finance.transaction.fund_collection.repo import search_donors
+from app.shared.accounting import (
+    PostingItem, account_info, assert_posting_date_open, build_lines,
+    gl_for_cash_account, gl_for_collection, to_posting_date, write_journal,
+)
 from app.shared.db import get_pool
 
 
@@ -80,17 +85,30 @@ async def create_fund_collection(
     pool = get_pool()
     now = datetime.now(timezone.utc)
     now_naive = now.replace(tzinfo=None)
-    actual_date = date.fromisoformat(req.actual_date)
+    actual_date = to_posting_date(req.actual_date)
     year = actual_date.year
 
+    # Legacy Collection.py:139-144 — kode jurnal '15' (RAK) bila cabang produk ≠ cabang transaksi
     journal_code = '10' if req.product_branch_code == branch_code else '15'
     total_amount = sum(item.amount for item in req.items)
     channel_code = CHANNEL_CODE_MAP[req.payment_type]
 
     async with pool.acquire() as conn:
         async with conn.transaction():
+            # Cek periode akuntansi + kunci posting (shared) SEBELUM menulis apa pun
+            period = await assert_posting_date_open(conn, actual_date)
             batch_id = await _get_or_create_batch(conn, actual_date, user_id, branch_code, now)
-            payment_acctno, payment_coa, cash_code = await _resolve_payment(conn, req, branch_code)
+            payment_acctno, _payment_coa, cash_code = await _resolve_payment(conn, req, branch_code)
+            # GL kaki kas/bank = cashaccount.accountinterface; aset (A) = kode GL aset langsung
+            if req.payment_type == 'A':
+                payment_gl = (req.asset_code or '').strip()
+                payment_branch = branch_code
+                payment_name = None
+            else:
+                payment_gl = await gl_for_cash_account(conn, payment_acctno)
+                pinfo = await account_info(conn, payment_acctno)
+                payment_branch = pinfo['branch_code'] or branch_code
+                payment_name = pinfo['account_name']
 
             seq = await conn.fetchval("SELECT nextval('transaction.seq_transactionnumber')")
             transaction_no = f"KM-{year}-{branch_code}-{cash_code}-{int(seq):07d}"
@@ -128,32 +146,24 @@ async def create_fund_collection(
                 block_id, transaction_id, journal_no,
             )
 
-            await conn.execute(
-                """INSERT INTO transaction.journal
-                   (journal_no, journal_type, journal_date, journal_date_posting,
-                    transaction_date, description, userid_create, userid_posting,
-                    is_posted, status, journal_state, branch_code,
-                    source_app, source_app_class, source_app_ref, lastitemno)
-                   VALUES ($1,'SD001',$2,$2,$2,$3,$4,$4,'T','C','C',$5,'CORE','Transaction',$6,$7)""",
-                journal_no, actual_date, req.description, user_id.upper(),
-                branch_code, str(transaction_id), len(req.items) + 1,
-            )
-
-            journalitem_no = 0
+            posting_items: list[PostingItem] = []
 
             # Product items: credit (uang masuk ke dana)
             for item in req.items:
+                item_gl = await gl_for_collection(conn, item.account_no, item.fund_entity)
+                info = await account_info(conn, item.account_no)
+                item_branch = info['branch_code'] or branch_code
                 item_id = int(await conn.fetchval("SELECT nextval('transaction.seq_transactionitem')"))
                 await conn.execute(
                     """INSERT INTO transaction.transactionitem
                        (transactionitemid, transactionid, branchcode, currencycode,
                         mutationtype, amount, rate, ekuivalenamount, transactionitemtype,
-                        description, refaccountno, accountcode, parameterjournalid)
-                       VALUES ($1,$2,$3,$4,'C',$5,$6,$7,'A',$8,$9,$9,$10)""",
-                    item_id, transaction_id, branch_code, req.currency_code,
+                        description, refaccountno, refaccountname, accountcode, parameterjournalid)
+                       VALUES ($1,$2,$3,$4,'C',$5,$6,$7,'A',$8,$9,$10,$11,$12)""",
+                    item_id, transaction_id, item_branch, req.currency_code,
                     item.amount, req.rate, item.amount * req.rate,
                     item.description or req.description,
-                    item.account_no, journal_code,
+                    item.account_no, info['account_name'], item_gl, journal_code,
                 )
                 await conn.execute(
                     """INSERT INTO transaction.accounttransactionitem
@@ -167,17 +177,15 @@ async def create_fund_collection(
                     "UPDATE transaction.financialaccount SET balance = COALESCE(balance,0) + $2 WHERE accountno = $1",
                     item.account_no, item.amount,
                 )
-                journalitem_no += 1
-                await conn.execute(
-                    """INSERT INTO transaction.journalitem
-                       (fl_journal, journalitem_no, fl_account, amount_debit, amount_credit,
-                        description, branch_code, valuta_code, journalitemtype,
-                        userid_create, id_journalblock, source_class_id, source_key_id)
-                       VALUES ($1,$2,$3,0,$4,$5,$6,$7,'V',$8,$9,'ProductTransactionItem',$10)""",
-                    journal_no, journalitem_no, item.account_no, item.amount,
-                    item.description or req.description,
-                    branch_code, req.currency_code, user_id.upper(), block_id, item_id,
-                )
+                posting_items.append(PostingItem(
+                    transaction_item_id=item_id, journal_code=journal_code, account_code=item_gl,
+                    branch_code=item_branch, mutation_type='C', amount=Decimal(str(item.amount)),
+                    currency_code=req.currency_code, rate=Decimal(str(req.rate)),
+                    ref_account_no=item.account_no, ref_account_name=info['account_name'],
+                    description=item.description or req.description,
+                    source_class_id='DonorTransactionItem', product_id=item.product_id,
+                    percentage_of_amil=Decimal(str(item.percentage_of_amil)),
+                ))
 
             # Payment item: debit (kas/bank diterima)
             pay_item_id = int(await conn.fetchval("SELECT nextval('transaction.seq_transactionitem')"))
@@ -185,33 +193,39 @@ async def create_fund_collection(
                 """INSERT INTO transaction.transactionitem
                    (transactionitemid, transactionid, branchcode, currencycode,
                     mutationtype, amount, rate, ekuivalenamount, transactionitemtype,
-                    description, refaccountno, accountcode, parameterjournalid)
-                   VALUES ($1,$2,$3,$4,'D',$5,$6,$7,'A',$8,$9,$9,$10)""",
-                pay_item_id, transaction_id, branch_code, req.currency_code,
+                    description, refaccountno, refaccountname, accountcode, parameterjournalid)
+                   VALUES ($1,$2,$3,$4,'D',$5,$6,$7,$8,$9,$10,$11,$12,$13)""",
+                pay_item_id, transaction_id, payment_branch, req.currency_code,
                 total_amount, req.rate, total_amount * req.rate,
-                req.description, payment_acctno, journal_code,
-            )
-            await conn.execute(
-                """INSERT INTO transaction.accounttransactionitem
-                   (transactionitemid, accountno, isupdatebalance)
-                   VALUES ($1,$2,'T')""",
-                pay_item_id, payment_acctno,
+                'G' if req.payment_type == 'A' else 'A',
+                req.description, payment_acctno, payment_name, payment_gl, journal_code,
             )
             if req.payment_type != 'A':
+                await conn.execute(
+                    """INSERT INTO transaction.accounttransactionitem
+                       (transactionitemid, accountno, isupdatebalance)
+                       VALUES ($1,$2,'T')""",
+                    pay_item_id, payment_acctno,
+                )
                 await conn.execute(
                     "UPDATE transaction.financialaccount SET balance = COALESCE(balance,0) + $2 WHERE accountno = $1",
                     payment_acctno, total_amount,
                 )
-            journalitem_no += 1
-            await conn.execute(
-                """INSERT INTO transaction.journalitem
-                   (fl_journal, journalitem_no, fl_account, amount_debit, amount_credit,
-                    description, branch_code, valuta_code, journalitemtype,
-                    userid_create, id_journalblock, source_class_id, source_key_id)
-                   VALUES ($1,$2,$3,$4,0,$5,$6,$7,'V',$8,$9,'AccountTransactionItem',$10)""",
-                journal_no, journalitem_no, payment_coa, total_amount,
-                req.description, branch_code, req.currency_code,
-                user_id.upper(), block_id, pay_item_id,
+            posting_items.append(PostingItem(
+                transaction_item_id=pay_item_id, journal_code=journal_code, account_code=payment_gl,
+                branch_code=payment_branch, mutation_type='D', amount=Decimal(str(total_amount)),
+                currency_code=req.currency_code, rate=Decimal(str(req.rate)),
+                ref_account_no=payment_acctno, ref_account_name=payment_name,
+                description=req.description,
+                source_class_id='GLTransactionItem' if req.payment_type == 'A' else 'AccountTransactionItem',
+            ))
+
+            lines = await build_lines(conn, posting_items, tx_branch_code=branch_code)
+            await write_journal(
+                conn, journal_no=journal_no, journal_type='SD001', tx_date=actual_date,
+                period=period, description=req.description, userid=user_id.upper(),
+                branch_code=branch_code, source_app_ref=str(transaction_id),
+                block_id=block_id, lines=lines, now=now_naive,
             )
 
             await conn.execute(

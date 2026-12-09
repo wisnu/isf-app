@@ -13,7 +13,12 @@ and every leg writes a journalitem under one journalblock/journal (mirrors trans
 from __future__ import annotations
 
 from datetime import date, datetime, timezone
+from decimal import Decimal
 
+from app.shared.accounting import (
+    PostingItem, account_info, assert_posting_date_open, build_lines, gl_for_cash_account,
+    to_posting_date, write_journal,
+)
 from app.shared.db import get_pool
 from app.shared.scope import add_branch_filter
 
@@ -178,7 +183,7 @@ async def create_from_payload(
     """
     pool = get_pool()
 
-    actual_date = date.fromisoformat(payload['actual_date'])
+    actual_date = to_posting_date(payload['actual_date'])
     payment_type = (payload.get('payment_type') or 'B').upper()  # 'K' | 'C' | 'B'
     description = payload.get('description', '') or ''
     reference_no = payload.get('reference_no', '') or ''
@@ -200,8 +205,13 @@ async def create_from_payload(
 
     async with pool.acquire() as conn:
         async with conn.transaction():
+            # Cek periode akuntansi + kunci posting (shared) SEBELUM menulis apa pun
+            period = await assert_posting_date_open(conn, actual_date)
             dest = await _resolve_account(conn, dest_account_no)
-            dest_gl = dest['gl_code']
+            # GL kas/bank = cashaccount.accountinterface (tanpa fallback; legacy GetAccountInterface)
+            dest_gl = await gl_for_cash_account(conn, dest_account_no)
+            dest_branch = (await account_info(conn, dest_account_no))['branch_code'] or branch_code
+            posting_items: list[PostingItem] = []
             currency = dest['currency_code'] or 'IDR'
             cash_code = dest['cash_code'] or dest_account_no
 
@@ -237,37 +247,26 @@ async def create_from_payload(
                    VALUES ($1,'Transaction',$2,$3,'CORE','CI')""",
                 block_id, transaction_id, journal_no,
             )
-            await conn.execute(
-                """INSERT INTO transaction.journal
-                   (journal_no, journal_type, journal_date, journal_date_posting,
-                    transaction_date, description, userid_create, userid_posting,
-                    is_posted, status, journal_state, branch_code,
-                    source_app, source_app_class, source_app_ref, lastitemno)
-                   VALUES ($1,'CI',$2,$2,$2,$3,$4,$4,'T','C','C',$5,'CORE','Transaction',$6,$7)""",
-                journal_no, actual_date, description,
-                user_id.upper(), branch_code, str(transaction_id), len(items) + 1,
-            )
 
-            jline = 0
-
-            async def _journal_item(fl_account: str, debit: float, credit: float, desc: str, item_id: int):
-                nonlocal jline
-                jline += 1
-                await conn.execute(
-                    """INSERT INTO transaction.journalitem
-                       (fl_journal, journalitem_no, fl_account, amount_debit, amount_credit,
-                        description, branch_code, valuta_code, journalitemtype,
-                        userid_create, id_journalblock, source_class_id, source_key_id)
-                       VALUES ($1,$2,$3,$4,$5,$6,$7,'IDR','V',$8,$9,'TransactionItem',$10)""",
-                    journal_no, jline, fl_account, debit, credit,
-                    desc, branch_code, user_id.upper(), block_id, item_id,
-                )
+            def _post(item_id: int, journal_code: str, gl: str, mutation: str, amount: float,
+                      desc: str, ref_no: str, ref_name: str | None, item_branch: str,
+                      source_class: str, currency: str = 'IDR', item_rate: float = 1.0,
+                      product_id: int | None = None) -> None:
+                posting_items.append(PostingItem(
+                    transaction_item_id=item_id, journal_code=journal_code, account_code=gl,
+                    branch_code=item_branch, mutation_type=mutation, amount=Decimal(str(amount)),
+                    currency_code=currency or 'IDR', rate=Decimal(str(item_rate)),
+                    ref_account_no=ref_no, ref_account_name=ref_name, description=desc,
+                    source_class_id=source_class, product_id=product_id,
+                ))
 
             # 4. GL income items (credit) + optional per-item source-account credit (Bank mode, C20)
             for item in items:
                 amount = float(item.get('amount', 0))
                 item_rate = float(item.get('rate', 1.0) or 1.0)
-                account_code = item.get('account_code', '')
+                account_code = (item.get('account_code', '') or '').strip()
+                if not account_code:
+                    raise ValueError('Kode akun GL item wajib diisi')
                 account_name = item.get('account_name', '') or ''
                 item_desc = item.get('description', '') or description
                 item_currency = item.get('currency_code', 'IDR') or 'IDR'
@@ -284,13 +283,25 @@ async def create_from_payload(
                     amount, item_rate, amount * item_rate, item_desc,
                     account_code, account_name,
                 )
-                await _journal_item(account_code, 0.0, amount, item_desc, gl_item_id)
+                _post(gl_item_id, '10', account_code, 'C', amount, item_desc, account_code,
+                      account_name, branch_code, 'GLTransactionItem', item_currency, item_rate)
 
                 # Optional source cash account leg (Bank-in transfer between accounts)
                 source_no = item.get('cash_account_no') or ''
                 if source_no:
                     src = await _resolve_account(conn, source_no)
+                    src_gl = await gl_for_cash_account(conn, source_no)
+                    src_branch = (await account_info(conn, source_no))['branch_code'] or branch_code
                     fund_account_no = item.get('fund_account_no') or ''
+                    # C20 (SQL_13): kaki PDG_PORSI_AMIL dari produk rekening sumber dana (FundAccountNo)
+                    fund_product_id = await conn.fetchval(
+                        "SELECT productid FROM transaction.productaccount WHERE accountno = $1",
+                        fund_account_no,
+                    ) if fund_account_no else None
+                    if not fund_product_id:
+                        raise ValueError(
+                            f'Rekening sumber dana (fund_account_no) wajib & valid untuk kas sumber {source_no}'
+                        )
                     src_item_id = int(await conn.fetchval("SELECT nextval('transaction.seq_transactionitem')"))
                     await conn.execute(
                         """INSERT INTO transaction.transactionitem
@@ -298,9 +309,9 @@ async def create_from_payload(
                             mutationtype, amount, rate, ekuivalenamount, transactionitemtype,
                             description, refaccountno, refaccountname, accountcode, parameterjournalid)
                            VALUES ($1,$2,$3,$4,'C',$5,$6,$7,'A',$8,$9,$10,$11,'C20')""",
-                        src_item_id, transaction_id, branch_code, item_currency,
+                        src_item_id, transaction_id, src_branch, item_currency,
                         amount, item_rate, amount * item_rate, item_desc,
-                        source_no, src['account_name'], src['gl_code'],
+                        source_no, src['account_name'], src_gl,
                     )
                     await conn.execute(
                         """INSERT INTO transaction.accounttransactionitem
@@ -314,7 +325,9 @@ async def create_from_payload(
                         "UPDATE transaction.financialaccount SET balance = balance - $1 WHERE accountno = $2",
                         amount, source_no,
                     )
-                    await _journal_item(src['gl_code'], 0.0, amount, item_desc, src_item_id)
+                    _post(src_item_id, 'C20', src_gl, 'C', amount, item_desc, source_no,
+                          src['account_name'], src_branch, 'AccountTransactionItem', item_currency,
+                          item_rate, product_id=int(fund_product_id))
 
             # 5. Destination amil cash/bank debit (total)
             dest_item_id = int(await conn.fetchval("SELECT nextval('transaction.seq_transactionitem')"))
@@ -324,7 +337,7 @@ async def create_from_payload(
                     mutationtype, amount, rate, ekuivalenamount, transactionitemtype,
                     description, refaccountno, refaccountname, accountcode, parameterjournalid)
                    VALUES ($1,$2,$3,$4,'D',$5,$6,$7,'A',$8,$9,$10,$11,'10')""",
-                dest_item_id, transaction_id, branch_code, currency,
+                dest_item_id, transaction_id, dest_branch, currency,
                 total_amount, rate, total_amount * rate, description,
                 dest_account_no, dest['account_name'], dest_gl,
             )
@@ -339,7 +352,16 @@ async def create_from_payload(
                 "UPDATE transaction.financialaccount SET balance = balance + $1 WHERE accountno = $2",
                 total_amount, dest_account_no,
             )
-            await _journal_item(dest_gl, total_amount, 0.0, description, dest_item_id)
+            _post(dest_item_id, '10', dest_gl, 'D', total_amount, description, dest_account_no,
+                  dest['account_name'], dest_branch, 'AccountTransactionItem', currency, rate)
+
+            lines = await build_lines(conn, posting_items, tx_branch_code=branch_code)
+            await write_journal(
+                conn, journal_no=journal_no, journal_type='CI', tx_date=actual_date,
+                period=period, description=description, userid=user_id.upper(),
+                branch_code=branch_code, source_app_ref=str(transaction_id),
+                block_id=block_id, lines=lines, now=now_naive,
+            )
 
             # 6. History
             hist_id = int(await conn.fetchval("SELECT nextval('transaction.seq_transhistoryofchanges')"))

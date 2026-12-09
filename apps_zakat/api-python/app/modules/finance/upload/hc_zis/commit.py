@@ -5,8 +5,13 @@ All three are registered in otorisasi/service.py:_register_defaults().
 """
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
+from decimal import Decimal
 
+from app.shared.accounting import (
+    PeriodClosedError, PostingItem, account_info, assert_posting_date_open, build_lines,
+    gl_for_cash_account, gl_for_collection, to_posting_date, write_journal,
+)
 from app.shared.db import get_pool
 
 # Fund entity mapping for HC ZIS (Wakaf=3 is SKIPPED)
@@ -138,9 +143,17 @@ async def _commit_hc_item(
     bank_params: dict[str, str],
     year: int,
     batch_id: int,
+    tx_date: date,
 ) -> None:
-    """Create accounting records for one HC ZIS batch item (per jenis dana aktif)."""
+    """Create accounting records for one HC ZIS batch item (per jenis dana aktif).
+
+    `tx_date` = tanggal transaksi payload (keputusan Q7) — dipakai sebagai tanggal transaksi
+    & tanggal jurnal (bukan waktu server).
+    """
     now = datetime.now(timezone.utc)
+    now_naive = now.replace(tzinfo=None)
+    # Cek periode akuntansi + kunci posting (shared) di transaksi item SEBELUM menulis jurnal
+    period = await assert_posting_date_open(conn, tx_date)
 
     for fund_def in _HC_ZIS_FUNDS:
         amount_raw = item.get(fund_def['field'])
@@ -170,6 +183,12 @@ async def _commit_hc_item(
             continue
         cash_accountno = cash_row['accountno']
         cash_code = cash_row.get('cashcode') or 'KM'
+        cash_gl = await gl_for_cash_account(conn, cash_accountno)
+        cash_info = await account_info(conn, cash_accountno)
+        cash_branch = cash_info['branch_code'] or branch_code
+        coll_gl = await gl_for_collection(conn, coll_acct, fund_entity)
+        coll_info = await account_info(conn, coll_acct)
+        coll_branch = coll_info['branch_code'] or branch_code
 
         # Transaction number + journal
         seq = await conn.fetchval("SELECT nextval('transaction.seq_transactionnumber')")
@@ -187,7 +206,7 @@ async def _commit_hc_item(
                 donorid, donorname, amount, currencycode, transactionno)
                VALUES ($1, $2, $3, $2, $4, $5, 'SD002', 'A', $6,
                        'A', 'T', $7, $8, $9, $10, 'IDR', $11)""",
-            trx_id, now, now,
+            trx_id, tx_date, now_naive,
             description, inputer, branch_code,
             batch_id, donor_id, item.get('name', ''), amount, transactionno,
         )
@@ -201,26 +220,16 @@ async def _commit_hc_item(
             int(block_id), trx_id, journal_no,
         )
 
-        # Journal header
-        await conn.execute(
-            """INSERT INTO transaction.journal
-               (journal_no, journal_type, journal_date, journal_date_posting,
-                transaction_date, description, userid_create, userid_posting,
-                is_posted, status, journal_state, branch_code,
-                source_app, source_app_class, source_app_ref, lastitemno)
-               VALUES ($1, 'SD002', $2, $2, $2, $3, $4, $4,
-                       'T', 'C', 'C', $5, 'CORE', 'Transaction', $6, 2)""",
-            journal_no, now, description, inputer, branch_code, str(trx_id),
-        )
-
         # Credit item (fund collection)
         item_id = await conn.fetchval("SELECT nextval('transaction.seq_transactionitem')")
         await conn.execute(
             """INSERT INTO transaction.transactionitem
                (transactionitemid, transactionid, branchcode, currencycode,
-                mutationtype, amount, transactionitemtype, description, refaccountno, accountcode)
-               VALUES ($1, $2, $3, 'IDR', 'C', $4, 'A', $5, $6, $6)""",
-            item_id, trx_id, branch_code, amount, description, coll_acct,
+                mutationtype, amount, transactionitemtype, description, refaccountno,
+                refaccountname, accountcode, parameterjournalid)
+               VALUES ($1, $2, $3, 'IDR', 'C', $4, 'A', $5, $6, $7, $8, '10')""",
+            item_id, trx_id, coll_branch, amount, description, coll_acct,
+            coll_info['account_name'], coll_gl,
         )
         await conn.execute(
             """INSERT INTO transaction.accounttransactionitem
@@ -234,24 +243,17 @@ async def _commit_hc_item(
         )
         await _upsert_donor_total_fund(conn, donor_id, fund_entity, amount)
 
-        # Journal credit line
-        await conn.execute(
-            """INSERT INTO transaction.journalitem
-               (fl_journal, journalitem_no, fl_account, amount_debit, amount_credit,
-                description, branch_code, valuta_code, journalitemtype, userid_create,
-                id_journalblock, source_class_id, source_key_id)
-               VALUES ($1, 1, $2, 0, $3, $4, $5, 'IDR', 'V', $6, $7, 'DonorTransactionItem', $8)""",
-            journal_no, coll_acct, amount, description, branch_code, inputer, int(block_id), item_id,
-        )
 
         # Debit item (cash)
         bank_item_id = await conn.fetchval("SELECT nextval('transaction.seq_transactionitem')")
         await conn.execute(
             """INSERT INTO transaction.transactionitem
                (transactionitemid, transactionid, branchcode, currencycode,
-                mutationtype, amount, transactionitemtype, description, refaccountno, accountcode)
-               VALUES ($1, $2, $3, 'IDR', 'D', $4, 'A', $5, $6, $6)""",
-            bank_item_id, trx_id, branch_code, amount, description, cash_accountno,
+                mutationtype, amount, transactionitemtype, description, refaccountno,
+                refaccountname, accountcode, parameterjournalid)
+               VALUES ($1, $2, $3, 'IDR', 'D', $4, 'A', $5, $6, $7, $8, '10')""",
+            bank_item_id, trx_id, cash_branch, amount, description, cash_accountno,
+            cash_info['account_name'], cash_gl,
         )
         await conn.execute(
             """INSERT INTO transaction.accounttransactionitem
@@ -264,13 +266,26 @@ async def _commit_hc_item(
             cash_accountno, amount,
         )
 
-        await conn.execute(
-            """INSERT INTO transaction.journalitem
-               (fl_journal, journalitem_no, fl_account, amount_debit, amount_credit,
-                description, branch_code, valuta_code, journalitemtype, userid_create,
-                id_journalblock, source_class_id, source_key_id)
-               VALUES ($1, 2, $2, $3, 0, $4, $5, 'IDR', 'V', $6, $7, 'AccountTransactionItem', $8)""",
-            journal_no, cash_accountno, amount, description, branch_code, inputer, int(block_id), bank_item_id,
+        posting_items = [
+            PostingItem(
+                transaction_item_id=int(item_id), journal_code='10', account_code=coll_gl,
+                branch_code=coll_branch, mutation_type='C', amount=Decimal(str(amount)),
+                ref_account_no=coll_acct, ref_account_name=coll_info['account_name'],
+                description=description, source_class_id='DonorTransactionItem',
+            ),
+            PostingItem(
+                transaction_item_id=int(bank_item_id), journal_code='10', account_code=cash_gl,
+                branch_code=cash_branch, mutation_type='D', amount=Decimal(str(amount)),
+                ref_account_no=cash_accountno, ref_account_name=cash_info['account_name'],
+                description=description, source_class_id='AccountTransactionItem',
+            ),
+        ]
+        lines = await build_lines(conn, posting_items, tx_branch_code=branch_code)
+        await write_journal(
+            conn, journal_no=journal_no, journal_type='SD002', tx_date=tx_date,
+            period=period, description=description, userid=inputer,
+            branch_code=branch_code, source_app_ref=str(trx_id),
+            block_id=int(block_id), lines=lines, now=now_naive,
         )
 
         await conn.execute(
@@ -297,9 +312,16 @@ async def create_from_payload(payload: dict, user_id: str, branch_code: str) -> 
     namafile = payload.get('namafile', '')
     items_data = payload.get('items', [])
     totals = payload.get('totals', {})
+    if not str(tanggal_transaksi or '').strip():
+        raise PeriodClosedError('Tanggal transaksi batch HC ZIS wajib diisi')
+    tx_date = to_posting_date(str(tanggal_transaksi))
 
     async with pool.acquire() as conn:
         bank_params = await _load_bank_params(conn)
+
+        # Cek periode lebih dulu agar header batch tidak dibuat untuk tanggal tertutup
+        async with conn.transaction():
+            await assert_posting_date_open(conn, tx_date)
 
         # Insert batch header
         async with conn.transaction():
@@ -393,6 +415,7 @@ async def create_from_payload(payload: dict, user_id: str, branch_code: str) -> 
                     bank_params=bank_params,
                     year=year,
                     batch_id=batch_id,
+                    tx_date=tx_date,
                 )
 
     return batch_id
@@ -414,6 +437,19 @@ async def delete_from_payload(payload: dict, user_id: str, branch_code: str) -> 
         trx_ids = [int(r['transactionid']) for r in items if r['transactionid']]
 
         async with conn.transaction():
+            # Cek periode atas tanggal jurnal yang akan dihapus (SEBELUM menghapus apa pun)
+            if trx_ids:
+                date_rows = await conn.fetch(
+                    """SELECT DISTINCT CAST(COALESCE(j.journal_date, t.actualdate) AS DATE) AS d
+                       FROM transaction.transaction t
+                       LEFT JOIN transaction.journal j ON j.journal_no = t.journalno
+                       WHERE t.transactionid = ANY(CAST($1 AS INT[]))""",
+                    trx_ids,
+                )
+                for dr in date_rows:
+                    if dr['d'] is not None:
+                        await assert_posting_date_open(conn, to_posting_date(dr['d']))
+
             for trx_id in trx_ids:
                 # Reverse balance for each transaction item
                 await conn.execute(
@@ -464,9 +500,7 @@ async def update_date_from_payload(payload: dict, user_id: str, branch_code: str
     if not batch_id or not tanggal_baru:
         raise ValueError('batch_id or tanggal_baru missing in payload')
 
-    new_date_parts = tanggal_baru.split('-')
-    new_year = int(new_date_parts[0]) if len(new_date_parts) >= 1 else 0
-    new_month = int(new_date_parts[1]) if len(new_date_parts) >= 2 else 0
+    new_date = to_posting_date(str(tanggal_baru))
 
     async with pool.acquire() as conn:
         # Get all transaction IDs from this batch
@@ -476,11 +510,26 @@ async def update_date_from_payload(payload: dict, user_id: str, branch_code: str
         )
 
         async with conn.transaction():
+            # Cek periode tanggal BARU + semua tanggal jurnal LAMA (SEBELUM mengubah apa pun)
+            new_period = await assert_posting_date_open(conn, new_date)
+            ids = [int(r['transactionid']) for r in trx_ids]
+            if ids:
+                date_rows = await conn.fetch(
+                    """SELECT DISTINCT CAST(COALESCE(j.journal_date, t.actualdate) AS DATE) AS d
+                       FROM transaction.transaction t
+                       LEFT JOIN transaction.journal j ON j.journal_no = t.journalno
+                       WHERE t.transactionid = ANY(CAST($1 AS INT[]))""",
+                    ids,
+                )
+                for dr in date_rows:
+                    if dr['d'] is not None:
+                        await assert_posting_date_open(conn, to_posting_date(dr['d']))
+
             for row in trx_ids:
                 trx_id = int(row['transactionid'])
                 await conn.execute(
-                    "UPDATE transaction.transaction SET actualdate = CAST($2 AS DATE), transactiondate = CAST($2 AS DATE) WHERE transactionid = $1",
-                    trx_id, tanggal_baru,
+                    "UPDATE transaction.transaction SET actualdate = $2, transactiondate = $2 WHERE transactionid = $1",
+                    trx_id, new_date,
                 )
                 journal_no = await conn.fetchval(
                     "SELECT journalno FROM transaction.transaction WHERE transactionid = $1", trx_id
@@ -488,15 +537,18 @@ async def update_date_from_payload(payload: dict, user_id: str, branch_code: str
                 if journal_no:
                     await conn.execute(
                         """UPDATE transaction.journal
-                           SET journal_date = CAST($2 AS DATE),
-                               journal_date_posting = CAST($2 AS DATE),
-                               fl_accountingperiode = $3,
-                               fl_accountingyear = $4
+                           SET journal_date = $2,
+                               journal_date_posting = $2,
+                               transaction_date = $2,
+                               periode_code = $3,
+                               fl_accountingperiode = $4,
+                               fl_accountingyear = $5
                            WHERE journal_no = $1""",
-                        journal_no, tanggal_baru, new_month, new_year,
+                        journal_no, new_date, new_period['periode_code'],
+                        new_period['fl_accountingperiode'], new_period['fl_accountingyear'],
                     )
 
             await conn.execute(
-                "UPDATE transaction.humancapitalbatch SET transactiondate = CAST($2 AS DATE) WHERE batchid = $1",
-                batch_id, tanggal_baru,
+                "UPDATE transaction.humancapitalbatch SET transactiondate = $2 WHERE batchid = $1",
+                batch_id, new_date,
             )

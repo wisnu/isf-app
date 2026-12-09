@@ -2,7 +2,12 @@
 from __future__ import annotations
 
 from datetime import date, datetime, timezone
+from decimal import Decimal
 
+from app.shared.accounting import (
+    PostingItem, account_info, assert_posting_date_open, build_lines, gl_for_cash_account,
+    gl_for_collection, gl_for_distribution, to_posting_date, write_journal,
+)
 from app.shared.db import get_pool
 from app.shared.scope import add_branch_filter
 
@@ -130,11 +135,14 @@ async def create_from_payload(
 ) -> int:
     """Otorisasi dispatcher — creates GT transaction after approval.
 
+    Pemetaan GL = legacy `GeneralTransaction.py:148-269` (semua item kode jurnal '10'):
+    G → kode GL payload (wajib akun detail); B → `cashaccount.accountinterface`;
+    C → `GetCollectionInterface(fund_entity)`; D → `GetDistributionInterface` rekening sumber dana.
     Returns transactionid as result_entity_id.
     """
     pool = get_pool()
 
-    actual_date = date.fromisoformat(payload['actual_date'])
+    actual_date = to_posting_date(payload['actual_date'])
     description = payload.get('description', '') or ''
     reference_no = payload.get('reference_no', '') or ''
     items = payload['items']  # list of {account_code, account_name, mutation_type, amount, description}
@@ -147,6 +155,8 @@ async def create_from_payload(
 
     async with pool.acquire() as conn:
         async with conn.transaction():
+            # Cek periode akuntansi + kunci posting (shared) SEBELUM menulis apa pun
+            period = await assert_posting_date_open(conn, actual_date)
 
             # 1. Generate transaction number: GT-YYYY-BRANCH-NNNNNNN
             seq = await conn.fetchval("SELECT nextval('transaction.seq_transactionnumber')")
@@ -156,7 +166,8 @@ async def create_from_payload(
             jseq = await conn.fetchval("SELECT nextval('transaction.seq_transactionnumber')")
             journal_no = f"GT001.{year}.{actual_date.month:02d}.{int(jseq):07d}"
 
-            journal_code = 'GT'
+            # Legacy GeneralTransaction: semua item SetJournalParameter('10')
+            journal_code = '10'
 
             # 3. INSERT transaction header
             transaction_id = int(await conn.fetchval("SELECT nextval('transaction.seq_transaction')"))
@@ -180,61 +191,58 @@ async def create_from_payload(
                    VALUES ($1,'Transaction',$2,$3,'CORE','GT')""",
                 block_id, transaction_id, journal_no,
             )
-            await conn.execute(
-                """INSERT INTO transaction.journal
-                   (journal_no, journal_type, journal_date, journal_date_posting,
-                    transaction_date, description, userid_create, userid_posting,
-                    is_posted, status, journal_state, branch_code,
-                    source_app, source_app_class, source_app_ref, lastitemno)
-                   VALUES ($1,'GT',$2,$2,$2,$3,$4,$4,'T','C','C',$5,'CORE','Transaction',$6,$7)""",
-                journal_no, actual_date, description,
-                user_id.upper(), branch_code, str(transaction_id), len(items),
-            )
 
-            # 5. INSERT transaction items + journal items
-            for seq_no, item in enumerate(items, start=1):
+            posting_items: list[PostingItem] = []
+
+            # 5. INSERT transaction items
+            for item in items:
                 item_type = item.get('item_type', 'G')
                 amount = float(item['amount'])
                 item_desc = item.get('description', '') or description
 
                 item_id = int(await conn.fetchval("SELECT nextval('transaction.seq_transactionitem')"))
+                item_branch = branch_code
+                source_class = 'AccountTransactionItem'
 
                 # Handle different item types
                 if item_type == 'G':
-                    # Type G - GL/Ledger (existing logic)
-                    account_code = item['account_code']
+                    # Type G - GL/Ledger: GLTransactionItem (refaccountno = accountcode = GL)
+                    account_code = (item['account_code'] or '').strip()
                     account_name = item['account_name']
                     mutation_type = item['mutation_type']
+                    ref_no, gl_code = account_code, account_code
+                    source_class = 'GLTransactionItem'
 
                     await conn.execute(
                         """INSERT INTO transaction.transactionitem
                            (transactionitemid, transactionid, branchcode, currencycode,
                             mutationtype, amount, rate, ekuivalenamount, transactionitemtype,
-                            description, refaccountno, refaccountname, accountcode, parameterjournalid)
-                           VALUES ($1,$2,$3,'IDR',$4,$5,1.0,$5,'G',$6,$7,$8,$7,$9)""",
+                            description, refaccountno, refaccountname, accountcode, parameterjournalid,
+                            glnumber, glname)
+                           VALUES ($1,$2,$3,'IDR',$4,$5,1.0,$5,'G',$6,$7,$8,$7,$9,$7,$8)""",
                         item_id, transaction_id, branch_code,
                         mutation_type, amount, item_desc,
                         account_code, account_name, journal_code,
                     )
-
-                    debit_amt = amount if mutation_type == 'D' else 0
-                    credit_amt = amount if mutation_type == 'C' else 0
 
                 elif item_type == 'B':
                     # Type B - Kas/Bank
                     account_no = item['account_no']
                     account_name = item['account_name']
                     mutation_type = item['mutation_type']
+                    gl_code = await gl_for_cash_account(conn, account_no)
+                    item_branch = (await account_info(conn, account_no))['branch_code'] or branch_code
+                    ref_no = account_no
 
                     await conn.execute(
                         """INSERT INTO transaction.transactionitem
                            (transactionitemid, transactionid, branchcode, currencycode,
                             mutationtype, amount, rate, ekuivalenamount, transactionitemtype,
                             description, refaccountno, refaccountname, accountcode, parameterjournalid)
-                           VALUES ($1,$2,$3,'IDR',$4,$5,1.0,$5,'A',$6,$7,$8,$7,$9)""",
-                        item_id, transaction_id, branch_code,
+                           VALUES ($1,$2,$3,'IDR',$4,$5,1.0,$5,'A',$6,$7,$8,$9,$10)""",
+                        item_id, transaction_id, item_branch,
                         mutation_type, amount, item_desc,
-                        account_no, account_name, journal_code,
+                        account_no, account_name, gl_code, journal_code,
                     )
 
                     # INSERT into accounttransactionitem for cash/bank
@@ -254,26 +262,26 @@ async def create_from_payload(
                         amount * sign, account_no,
                     )
 
-                    debit_amt = amount if mutation_type == 'D' else 0
-                    credit_amt = amount if mutation_type == 'C' else 0
-                    account_code = account_no
-
                 elif item_type == 'C':
                     # Type C - Penghimpunan (Donor) - always credit
                     product_account_no = item['product_account_no']
                     product_name = item['product_name']
                     donor_id = item.get('donor_id', 0) or 0
-                    donor_name = item.get('donor_name', 'HAMBA ALLAH')
                     fund_entity = item.get('fund_entity', 1)
+                    mutation_type = 'C'
+                    gl_code = await gl_for_collection(conn, product_account_no, fund_entity)
+                    item_branch = (await account_info(conn, product_account_no))['branch_code'] or branch_code
+                    ref_no = product_account_no
+                    source_class = 'DonorTransactionItem'
 
                     await conn.execute(
                         """INSERT INTO transaction.transactionitem
                            (transactionitemid, transactionid, branchcode, currencycode,
                             mutationtype, amount, rate, ekuivalenamount, transactionitemtype,
                             description, refaccountno, refaccountname, accountcode, parameterjournalid)
-                           VALUES ($1,$2,$3,'IDR','C',$4,1.0,$4,'A',$5,$6,$7,$6,$8)""",
-                        item_id, transaction_id, branch_code,
-                        amount, item_desc, product_account_no, product_name, journal_code,
+                           VALUES ($1,$2,$3,'IDR','C',$4,1.0,$4,'A',$5,$6,$7,$8,$9)""",
+                        item_id, transaction_id, item_branch,
+                        amount, item_desc, product_account_no, product_name, gl_code, journal_code,
                     )
 
                     # INSERT into accounttransactionitem for collection
@@ -284,10 +292,7 @@ async def create_from_payload(
                            VALUES ($1, $2, 'D', $3, 'T', $4)""",
                         item_id, product_account_no, fund_entity, donor_id,
                     )
-
-                    debit_amt = 0
-                    credit_amt = amount
-                    account_code = product_account_no
+                    account_name = product_name
 
                 elif item_type == 'D':
                     # Type D - Penyaluran (Distribution)
@@ -297,16 +302,20 @@ async def create_from_payload(
                     ashnaf = item['ashnaf']
                     fund_entity = item.get('fund_entity', 1)
                     mutation_type = item['mutation_type']
+                    gl_code = await gl_for_distribution(conn, fund_account_no, dist_account_no, ashnaf)
+                    item_branch = (await account_info(conn, dist_account_no))['branch_code'] or branch_code
+                    ref_no = dist_account_no
+                    source_class = 'ZakahDistTransactItem'
 
                     await conn.execute(
                         """INSERT INTO transaction.transactionitem
                            (transactionitemid, transactionid, branchcode, currencycode,
                             mutationtype, amount, rate, ekuivalenamount, transactionitemtype,
                             description, refaccountno, refaccountname, accountcode, parameterjournalid)
-                           VALUES ($1,$2,$3,'IDR',$4,$5,1.0,$5,'A',$6,$7,$8,$7,$9)""",
-                        item_id, transaction_id, branch_code,
+                           VALUES ($1,$2,$3,'IDR',$4,$5,1.0,$5,'A',$6,$7,$8,$9,$10)""",
+                        item_id, transaction_id, item_branch,
                         mutation_type, amount, item_desc,
-                        dist_account_no, dist_account_name, journal_code,
+                        dist_account_no, dist_account_name, gl_code, journal_code,
                     )
 
                     # INSERT into accounttransactionitem for distribution
@@ -317,24 +326,26 @@ async def create_from_payload(
                            VALUES ($1, $2, 'Z', $3, 'T', $4, $5, $6)""",
                         item_id, dist_account_no, fund_entity, ashnaf, dist_account_no, fund_account_no,
                     )
-
-                    debit_amt = amount if mutation_type == 'D' else 0
-                    credit_amt = amount if mutation_type == 'C' else 0
-                    account_code = dist_account_no
+                    account_name = dist_account_name
 
                 else:
                     raise ValueError(f"Unknown item_type: {item_type}")
 
-                # Journal item (common for all types)
-                await conn.execute(
-                    """INSERT INTO transaction.journalitem
-                       (fl_journal, journalitem_no, fl_account, amount_debit, amount_credit,
-                        description, branch_code, valuta_code, journalitemtype,
-                        userid_create, id_journalblock, source_class_id, source_key_id)
-                       VALUES ($1,$2,$3,$4,$5,$6,$7,'IDR','V',$8,$9,'TransactionItem',$10)""",
-                    journal_no, seq_no, account_code, debit_amt, credit_amt,
-                    item_desc, branch_code, user_id.upper(), block_id, item_id,
-                )
+                posting_items.append(PostingItem(
+                    transaction_item_id=item_id, journal_code=journal_code, account_code=gl_code,
+                    branch_code=item_branch, mutation_type=mutation_type, amount=Decimal(str(amount)),
+                    ref_account_no=ref_no, ref_account_name=account_name, description=item_desc,
+                    source_class_id=source_class,
+                ))
+
+            # Journal (legacy CreateJournalData + CreateDirectJournalItems)
+            lines = await build_lines(conn, posting_items, tx_branch_code=branch_code)
+            await write_journal(
+                conn, journal_no=journal_no, journal_type='GT', tx_date=actual_date,
+                period=period, description=description, userid=user_id.upper(),
+                branch_code=branch_code, source_app_ref=str(transaction_id),
+                block_id=block_id, lines=lines, now=now_naive,
+            )
 
             # 6. History
             hist_id = int(await conn.fetchval("SELECT nextval('transaction.seq_transhistoryofchanges')"))
