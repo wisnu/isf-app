@@ -18,6 +18,7 @@ from app.modules.finance.master import (
 
 # ── Finance — Budget ──────────────────────────────────────────────────────────
 from app.modules.finance.accounting_period import router as accounting_period_router
+from app.modules.finance.closing import router as closing_router
 from app.modules.finance.budget import router as budget_router
 
 # ── Finance — Transaction ─────────────────────────────────────────────────────
@@ -223,6 +224,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(petty_cash_router)
     app.include_router(parameter_router)
     app.include_router(accounting_period_router)
+    app.include_router(closing_router)
     app.include_router(budget_router)
     app.include_router(fund_collection_router)
     app.include_router(fund_distribution_router)
