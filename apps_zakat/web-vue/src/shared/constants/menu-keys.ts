@@ -46,6 +46,11 @@ export const MENU_KEYS = [
   'finance.transactions.amil_income',
   'finance.transactions.amil_expense',
   'finance.transactions.receivable',
+  // [TUTUP-BUKU] halaman + sub-key maker + menu izin approver (tanpa halaman)
+  'finance.closing',
+  'finance.closing.close_day',
+  'finance.closing.backdate',
+  'finance.approval.closing',
   'finance.upload.collection',
   'finance.upload.collection.approve',
   'finance.upload.zis_routine',

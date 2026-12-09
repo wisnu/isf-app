@@ -87,6 +87,9 @@ export const ENTITY_APPROVER_MENU: Readonly<Record<string, string>> = {
   // [PERIODE-AKUNTANSI] approver = SPVACC, ADM
   accounting_year_create: 'finance.approval.accounting_period',
   accounting_day_update: 'finance.approval.accounting_period',
+  // [TUTUP-BUKU] approver = ADM (pemegang finance.approval.closing); SPVACC hanya maker
+  accounting_close_day: 'finance.approval.closing',
+  accounting_backdate: 'finance.approval.closing',
 }
 
 /** True bila user boleh memutuskan submission `entityType` (`menuActions` = auth.menuActions). */

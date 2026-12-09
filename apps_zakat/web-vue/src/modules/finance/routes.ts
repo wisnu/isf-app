@@ -95,6 +95,12 @@ export const financeRoutes: RouteRecordRaw[] = [
     meta: { title: 'Periode Akuntansi', menu_key: 'finance.parameter.accounting_period', domain: 'finance' },
   },
   {
+    path: '/finance/closing',
+    name: 'finance-closing',
+    component: () => import('./views/closing/ClosingView.vue'),
+    meta: { title: 'Tutup Buku', menu_key: 'finance.closing', domain: 'finance' },
+  },
+  {
     path: '/finance/master/budget-owner',
     name: 'finance-master-budget-owner',
     component: () => import('./views/master/budget-owner/BudgetOwnerView.vue'),
