@@ -766,3 +766,10 @@ Data dev (2026-12-09): hari aktif `2026-01-01`, dailybalance s.d. `2025-12-31`, 
 - Jangan ubah `updated_at`/`status` submission selain heartbeat `updated_at` saat PROCESSING.
 - Hari libur dilompati `SetActiveDay` tanpa dailybalance (parity); precheck `JOURNAL_ON_SKIPPED_HOLIDAY` melindungi.
 - Kode legacy BackDate menulis `dateSnapshot!r` sebagai literal string — port memakai parameter bind.
+
+## Catatan Operasional (dari security review 2026-12-10)
+- **Gagal di tengah (N1)**: submission kembali `PENDING`, tetapi ADM yang sama tidak bisa menyetujui ulang (guard "sudah menyetujui"). Jalan: ADM lain menyetujui, atau tolak → SPVACC ajukan ulang (run baru melanjutkan dari hari aktif saat itu; chunk yang sudah selesai tetap valid).
+- **Saklar darurat (N4)**: `ACCOUNTING_PERIOD_CHECK_ENABLED=false` otomatis menonaktifkan Tutup Buku/BackDate (`service.is_enabled`).
+- **Sweeper `PERLU_CEK_MANUAL` (N6)**: satu chunk > 15 menit bisa ditandai cek manual walau masih berjalan. Sebelum membuka klaim (`dispatch_started_at=NULL`), pastikan tidak ada proses api-python yang masih menjalankan chunk (lihat `accounting_close_run.heartbeat_at` / log).
+- **Entity posting baru (N7)**: daftarkan ekstraktor tanggalnya di `finance/closing/precheck.py` `POSTING_ENTITY_DATE`, agar pengajuan tertunda memblokir Tutup Buku.
+- **BackDate tanpa batas bawah (N3)**: approver wajib membaca ringkasan `dailybalance_rows_deleted` sebelum menyetujui.

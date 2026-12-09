@@ -208,6 +208,21 @@ async def test_close_guard_disabled_409(db):
 
 
 @pytest.mark.asyncio
+async def test_close_guard_disabled_when_period_check_off_409(db):
+    """Security review N4: tanpa cek periode, Tutup Buku tidak boleh jalan."""
+    original = settings.accounting_period_check_enabled
+    settings.accounting_period_check_enabled = False
+    try:
+        with pytest.raises(HTTPException) as ei:
+            await _run_guard(auth.close_day_submit_guard, close_payload())
+        assert ei.value.status_code == 409
+        with pytest.raises(auth.ClosingDisabledError):
+            await auth.dispatch_close_day(close_payload(run_token='00000000-0000-4000-8000-000000000001'), 'ADMX', '001')
+    finally:
+        settings.accounting_period_check_enabled = original
+
+
+@pytest.mark.asyncio
 async def test_close_guard_stamps_run_token_and_summary(db):
     p = await _run_guard(auth.close_day_submit_guard, close_payload(run_token='evil', summary={'x': 1}))
     assert p['run_token'] != 'evil' and len(p['run_token']) == 36

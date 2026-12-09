@@ -29,8 +29,12 @@ _WIB = ZoneInfo('Asia/Jakarta')
 
 
 def is_enabled() -> bool:
-    """Saklar `ACCOUNTING_CLOSE_ENABLED` (dibaca saat dipanggil agar bisa diuji/ganti runtime)."""
-    return bool(settings.accounting_close_enabled)
+    """Saklar `ACCOUNTING_CLOSE_ENABLED` (dibaca saat dipanggil agar bisa diuji/ganti runtime).
+
+    Tutup Buku/BackDate juga nonaktif bila saklar darurat `ACCOUNTING_PERIOD_CHECK_ENABLED`
+    dimatikan: tanpa cek periode, jurnal bisa masuk ke hari tertutup dan daily balance basi
+    (security review N4)."""
+    return bool(settings.accounting_close_enabled) and bool(settings.accounting_period_check_enabled)
 
 
 def today_wib() -> date:

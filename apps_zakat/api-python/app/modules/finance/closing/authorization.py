@@ -694,7 +694,11 @@ async def dispatch_close_day(payload: dict, user_id: str, branch_code: str) -> i
     process_date, expected, notes = canonical_close_payload(src)
     actor = require_actor(user_id, 'user_id')
 
-    run, chunks = await _prepare_close_run(run_token, process_date, expected, notes, actor)
+    try:
+        run, chunks = await _prepare_close_run(run_token, process_date, expected, notes, actor)
+    except Exception as e:  # noqa: BLE001 — jangan biarkan run resume tertinggal RUNNING (review N5)
+        await _mark_run_failed(run_token, safe_error(e))
+        raise
     run_id = int(run['id'])
     if chunks is None:
         return run_id
