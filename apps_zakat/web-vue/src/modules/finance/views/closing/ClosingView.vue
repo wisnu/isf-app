@@ -38,7 +38,7 @@ interface PendingItem {
 
 interface RunRow {
   id: number
-  action: 'CLOSE_DAY' | 'BACKDATE'
+  action: 'CLOSE' | 'BACKDATE'
   status: string
   from_date: string | null
   process_date: string | null
@@ -64,7 +64,7 @@ interface ClosingStatus {
 
 // ── Label helpers ─────────────────────────────────────────────────────────────
 
-const ACTION_LABEL: Record<string, string> = { CLOSE_DAY: 'Tutup Buku', BACKDATE: 'BackDate' }
+const ACTION_LABEL: Record<string, string> = { CLOSE: 'Tutup Buku', BACKDATE: 'BackDate' }
 const ENTITY_LABEL: Record<string, string> = { accounting_close_day: 'Tutup Buku', accounting_backdate: 'BackDate' }
 const RUN_STATUS: Record<string, { label: string; cls: string }> = {
   DONE: { label: 'Selesai', cls: 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300' },
