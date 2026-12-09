@@ -1,8 +1,13 @@
 from __future__ import annotations
 from datetime import datetime, timezone
+from decimal import Decimal
 from app.modules.finance.inquiry.transaction_history import repo
 from app.modules.finance.inquiry.transaction_history.schema import (
     JournalItem, RepostResult, SearchPage, TransactionDetail, TransactionRow,
+)
+from app.shared.accounting import (
+    PostingItem, assert_posting_date_open, build_lines, gl_for_account, gl_for_collection,
+    gl_for_distribution, to_posting_date, write_journal,
 )
 from app.shared.db import get_pool
 
@@ -93,6 +98,67 @@ async def detail(transaction_id: int, scope_branch: str | None = None) -> Transa
     return TransactionDetail(**_to_row(row).model_dump(), journal_items=journal_items)
 
 
+async def _repost_posting_items(conn, transaction_id: int) -> list[PostingItem]:
+    """Rekonstruksi item jurnal dari transactionitem — pemetaan GL legacy:
+    D (penghimpunan) → GetCollectionInterface(fundentity); Z (penyaluran) → GetDistributionInterface
+    rekening sumber dana; kas/bank & piutang → GetAccountInterface; item GL (tanpa ATI) → accountcode.
+    Kode jurnal = `transactionitem.parameterjournalid` (kosong/'GT' → '10', legacy GeneralTransaction).
+    """
+    rows = await conn.fetch(
+        """SELECT ti.transactionitemid, ti.amount, ti.mutationtype, ti.branchcode,
+                  ti.currencycode, ti.rate, ti.parameterjournalid, ti.accountcode,
+                  ti.refaccountno, ti.refaccountname, ti.description, ti.transactionitemtype,
+                  ati.accounttitype, ati.accountno, ati.fundentity, ati.ashnaf,
+                  ati.fundaccountno, ati.percentageofamil,
+                  pa.productid AS product_id, fpa.productid AS fund_product_id
+           FROM transaction.transactionitem ti
+           LEFT JOIN transaction.accounttransactionitem ati
+             ON ati.transactionitemid = ti.transactionitemid
+           LEFT JOIN transaction.productaccount pa ON pa.accountno = ati.accountno
+           LEFT JOIN transaction.productaccount fpa ON fpa.accountno = ati.fundaccountno
+           WHERE ti.transactionid = $1
+           ORDER BY ti.transactionitemid""",
+        transaction_id,
+    )
+    if not rows:
+        raise ValueError(f'Transaksi {transaction_id} tidak memiliki item')
+    out: list[PostingItem] = []
+    for r in rows:
+        accountno = (r['accountno'] or '').strip()
+        ati_type = (r['accounttitype'] or '').strip().upper()
+        if not accountno:
+            gl = (r['accountcode'] or r['refaccountno'] or '').strip()
+            source_class = 'GLTransactionItem'
+        elif ati_type == 'D':
+            gl = await gl_for_collection(conn, accountno, r['fundentity'])
+            source_class = 'DonorTransactionItem'
+        elif ati_type == 'Z':
+            if not r['fundaccountno']:
+                raise ValueError(
+                    f"Rekening sumber dana item penyaluran {r['transactionitemid']} kosong"
+                )
+            gl = await gl_for_distribution(conn, r['fundaccountno'], accountno, r['ashnaf'])
+            source_class = 'ZakahDistTransactItem'
+        else:
+            gl = await gl_for_account(conn, accountno)
+            source_class = 'AccountTransactionItem'
+        code = (r['parameterjournalid'] or '').strip()
+        if code in ('', 'GT'):
+            code = '10'
+        pct = r['percentageofamil']
+        out.append(PostingItem(
+            transaction_item_id=int(r['transactionitemid']), journal_code=code, account_code=gl,
+            branch_code=(r['branchcode'] or '').strip(), mutation_type=(r['mutationtype'] or '').strip(),
+            amount=Decimal(str(r['amount'] or 0)), currency_code=(r['currencycode'] or 'IDR').strip(),
+            rate=Decimal(str(r['rate'] or 1)), ref_account_no=accountno or gl,
+            ref_account_name=r['refaccountname'], description=r['description'],
+            source_class_id=source_class,
+            product_id=r['fund_product_id'] or r['product_id'],
+            percentage_of_amil=Decimal(str(pct)) if pct is not None else None,
+        ))
+    return out
+
+
 async def repost_journal(
     transaction_id: int,
     user_id: str,
@@ -103,8 +169,8 @@ async def repost_journal(
     pool = get_pool()
     async with pool.acquire() as conn:
         tx = await conn.fetchrow(
-            """SELECT transactionid, transactionno, transactiondate,
-                      branchcode, isposted
+            """SELECT transactionid, transactionno, transactiondate, actualdate,
+                      transactioncode, description, branchcode, isposted
                FROM transaction.transaction WHERE transactionid = $1""",
             transaction_id,
         )
@@ -116,68 +182,45 @@ async def repost_journal(
         if (tx['isposted'] or 'F') == 'T':
             raise ValueError('ALREADY_POSTED')
 
-        items = await conn.fetch(
-            """SELECT ti.transactionitemid, ti.amount::float,
-                      ati.accounttitype, ati.accountno
-               FROM transaction.transactionitem ti
-               JOIN transaction.accounttransactionitem ati
-                 ON ati.transactionitemid = ti.transactionitemid
-               WHERE ti.transactionid = $1""",
-            transaction_id,
-        )
-
-        trans_date = tx['transactiondate']
+        # Tanggal jurnal = tanggal transaksi (actualdate; legacy InsertJournalBlock ActualDate)
+        trans_date = to_posting_date(tx['actualdate'] or tx['transactiondate'])
         branch = (tx['branchcode'] or branch_code or '001').strip()
-        year = trans_date.year if hasattr(trans_date, 'year') else int(str(trans_date)[:4])
+        year = trans_date.year
+        journal_type = (tx['transactioncode'] or '').strip() or 'GT'
 
         async with conn.transaction():
+            # Cek periode akuntansi + kunci posting (shared) SEBELUM menulis apa pun
+            period = await assert_posting_date_open(conn, trans_date)
+            posting_items = await _repost_posting_items(conn, transaction_id)
+
             seq = await conn.fetchval(
                 "SELECT nextval('transaction.seq_transactionnumber')"
             )
-            journal_no = f'J{branch}-{year}-{seq:07d}'
+            journal_no = f'J{branch}-{year}-{int(seq):07d}'
 
-            await conn.execute(
-                """INSERT INTO transaction.journal
-                   (journal_no, journal_date, journal_date_posting, description,
-                    userid_create, branch_code, is_posted, status, source_app)
-                   VALUES ($1,$2,$2,$3,$4,$5,'T','A','isf-app')""",
-                journal_no, trans_date, tx['transactionno'], user_id, branch,
-            )
-
-            item_no = 1
-            for item in items:
-                if item['accounttitype'] == 'D':
-                    await conn.execute(
-                        """INSERT INTO transaction.journalitem
-                           (fl_journal, journalitem_no, fl_account,
-                            amount_credit, amount_debit, branch_code, valuta_code, userid_create)
-                           VALUES ($1,$2,$3,$4,0,$5,'IDR',$6)""",
-                        journal_no, item_no, item['accountno'],
-                        item['amount'], branch, user_id,
-                    )
-                elif item['accounttitype'] == 'A':
-                    await conn.execute(
-                        """INSERT INTO transaction.journalitem
-                           (fl_journal, journalitem_no, fl_account,
-                            amount_debit, amount_credit, branch_code, valuta_code, userid_create)
-                           VALUES ($1,$2,$3,$4,0,$5,'IDR',$6)""",
-                        journal_no, item_no, item['accountno'],
-                        item['amount'], branch, user_id,
-                    )
-                item_no += 1
-
-            jblock_id = await conn.fetchval(
+            jblock_id = int(await conn.fetchval(
                 "SELECT nextval('transaction.seq_journalblock')"
-            )
+            ))
             await conn.execute(
                 """INSERT INTO transaction.journalblock
-                   (id_journalblock, journal_no, system_id, class_id, key_id)
-                   VALUES ($1,$2,'TRANS','Transaction',$3)""",
-                jblock_id, journal_no, transaction_id,
+                   (id_journalblock, journal_no, system_id, class_id, key_id,
+                    subsystemcode, transaction_tag)
+                   VALUES ($1,$2,'TRANS','Transaction',$3,'CORE',$4)""",
+                jblock_id, journal_no, transaction_id, journal_type,
+            )
+
+            lines = await build_lines(conn, posting_items, tx_branch_code=branch)
+            await write_journal(
+                conn, journal_no=journal_no, journal_type=journal_type, tx_date=trans_date,
+                period=period, description=tx['description'] or tx['transactionno'] or '',
+                userid=(user_id or '').upper(), branch_code=branch,
+                source_app_ref=str(transaction_id), block_id=jblock_id, lines=lines,
             )
             await conn.execute(
-                "UPDATE transaction.transaction SET journalno=$1, is_posted='T' WHERE transaction_id=$2",
-                journal_no, transaction_id,
+                """UPDATE transaction.transaction
+                   SET journalno = $1, journalblockid = $3, isposted = 'T'
+                   WHERE transactionid = $2""",
+                journal_no, transaction_id, jblock_id,
             )
 
     return RepostResult(journal_no=journal_no, success=True)

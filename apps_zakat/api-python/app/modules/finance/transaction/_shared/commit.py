@@ -32,9 +32,14 @@ import asyncio
 import logging
 import re
 from datetime import datetime, timezone
+from decimal import Decimal
 
 from app.modules.finance.upload.collection.schema import FUND_ENTITY_MAP, PRODUCT_ID_MAP
 from app.modules.finance.transaction._shared import repository as txrepo
+from app.shared.accounting import (
+    PeriodClosedError, PostingItem, account_info, assert_posting_date_open, build_lines,
+    gl_for_cash_account, gl_for_collection, to_posting_date, write_journal,
+)
 from app.shared.db import get_pool
 from app.shared.errors import safe_error
 
@@ -224,7 +229,15 @@ async def _commit_item(conn, item: dict, *, branch_code: str, inputer: str,
     Returns (transactionid, transactionno).
     """
     now = datetime.now(timezone.utc)
-    trx_date = item.get('transactiondate') or now
+    # Tanggal transaksi wajib dari item (tanpa fallback "sekarang") → tanggal murni
+    raw_date = item.get('transactiondate')
+    if not raw_date:
+        raise PeriodClosedError(
+            f"Tanggal transaksi item batch {item.get('batchitemid')} kosong"
+        )
+    trx_date = to_posting_date(raw_date)
+    # Cek periode akuntansi + kunci posting (shared) SEBELUM menulis apa pun
+    period = await assert_posting_date_open(conn, trx_date)
     description = item.get('description') or ''
 
     # ── donor resolution ────────────────────────────────────────────────────
@@ -262,6 +275,10 @@ async def _commit_item(conn, item: dict, *, branch_code: str, inputer: str,
         )
     bank_accountno = bank['accountno']
     cash_code = bank.get('cashcode') or 'KM'
+    bank_gl = await gl_for_cash_account(conn, bank_accountno)
+    bank_info = await account_info(conn, bank_accountno)
+    bank_branch = bank_info['branch_code'] or branch_code
+    posting_items: list[PostingItem] = []
 
     # ── transactionno + journal_no ───────────────────────────────────────────
     seq_no = await conn.fetchval("SELECT nextval('transaction.seq_transactionnumber')")
@@ -295,33 +312,23 @@ async def _commit_item(conn, item: dict, *, branch_code: str, inputer: str,
         int(block_id), transaction_id, journal_no,
     )
 
-    # journal header
-    await conn.execute(
-        """INSERT INTO transaction.journal
-           (journal_no, journal_type, journal_date, journal_date_posting,
-            transaction_date, description, userid_create, userid_posting,
-            is_posted, status, journal_state, branch_code,
-            source_app, source_app_class, source_app_ref, lastitemno)
-           VALUES ($1, 'SDMULTI', $2, $2, $2, $3, $4, $4,
-                   'T', 'C', 'C', $5, 'CORE', 'Transaction', $6, $7)""",
-        journal_no, trx_date, description, inputer, branch_code,
-        str(transaction_id), len(products) + 1,
-    )
-
-    journalitem_no = 0
 
     # ── credit side: one transactionitem + accounttransactionitem per product ─
     for key, product_id, amount, coll_acct in products:
         fund_entity = _product_fund_entity(product_id, key)
+        coll_gl = await gl_for_collection(conn, coll_acct, fund_entity)
+        coll_info = await account_info(conn, coll_acct)
+        coll_branch = coll_info['branch_code'] or branch_code
 
         item_id = await conn.fetchval("SELECT nextval('transaction.seq_transactionitem')")
         await conn.execute(
             """INSERT INTO transaction.transactionitem
                (transactionitemid, transactionid, branchcode, currencycode,
                 mutationtype, amount, transactionitemtype, description,
-                refaccountno, accountcode)
-               VALUES ($1, $2, $3, 'IDR', 'C', $4, 'A', $5, $6, $6)""",
-            item_id, transaction_id, branch_code, amount, description, coll_acct,
+                refaccountno, refaccountname, accountcode, parameterjournalid)
+               VALUES ($1, $2, $3, 'IDR', 'C', $4, 'A', $5, $6, $7, $8, '10')""",
+            item_id, transaction_id, coll_branch, amount, description, coll_acct,
+            coll_info['account_name'], coll_gl,
         )
         await conn.execute(
             """INSERT INTO transaction.accounttransactionitem
@@ -340,19 +347,12 @@ async def _commit_item(conn, item: dict, *, branch_code: str, inputer: str,
         # cumulative donor fund
         await _upsert_donor_total_fund(conn, donor_id, fund_entity, amount)
 
-        # journal credit line
-        journalitem_no += 1
-        await conn.execute(
-            """INSERT INTO transaction.journalitem
-               (fl_journal, journalitem_no, fl_account, amount_debit,
-                amount_credit, description, branch_code, valuta_code,
-                journalitemtype, userid_create, id_journalblock,
-                source_class_id, source_key_id)
-               VALUES ($1, $2, $3, 0, $4, $5, $6, 'IDR', 'V', $7, $8,
-                       'DonorTransactionItem', $9)""",
-            journal_no, journalitem_no, coll_acct, amount, description,
-            branch_code, inputer, int(block_id), item_id,
-        )
+        posting_items.append(PostingItem(
+            transaction_item_id=int(item_id), journal_code='10', account_code=coll_gl,
+            branch_code=coll_branch, mutation_type='C', amount=Decimal(str(amount)),
+            ref_account_no=coll_acct, ref_account_name=coll_info['account_name'],
+            description=description, source_class_id='DonorTransactionItem',
+        ))
 
     # ── debit side: bank ──────────────────────────────────────────────────────
     bank_item_id = await conn.fetchval("SELECT nextval('transaction.seq_transactionitem')")
@@ -360,10 +360,10 @@ async def _commit_item(conn, item: dict, *, branch_code: str, inputer: str,
         """INSERT INTO transaction.transactionitem
            (transactionitemid, transactionid, branchcode, currencycode,
             mutationtype, amount, transactionitemtype, description,
-            refaccountno, accountcode)
-           VALUES ($1, $2, $3, 'IDR', 'D', $4, 'A', $5, $6, $6)""",
-        bank_item_id, transaction_id, branch_code, total_amount, description,
-        bank_accountno,
+            refaccountno, refaccountname, accountcode, parameterjournalid)
+           VALUES ($1, $2, $3, 'IDR', 'D', $4, 'A', $5, $6, $7, $8, '10')""",
+        bank_item_id, transaction_id, bank_branch, total_amount, description,
+        bank_accountno, bank_info['account_name'], bank_gl,
     )
     await conn.execute(
         """INSERT INTO transaction.accounttransactionitem
@@ -377,17 +377,18 @@ async def _commit_item(conn, item: dict, *, branch_code: str, inputer: str,
            WHERE accountno = $1""",
         bank_accountno, total_amount,
     )
-    journalitem_no += 1
-    await conn.execute(
-        """INSERT INTO transaction.journalitem
-           (fl_journal, journalitem_no, fl_account, amount_debit,
-            amount_credit, description, branch_code, valuta_code,
-            journalitemtype, userid_create, id_journalblock,
-            source_class_id, source_key_id)
-           VALUES ($1, $2, $3, $4, 0, $5, $6, 'IDR', 'V', $7, $8,
-                   'AccountTransactionItem', $9)""",
-        journal_no, journalitem_no, bank_accountno, total_amount, description,
-        branch_code, inputer, int(block_id), bank_item_id,
+    posting_items.append(PostingItem(
+        transaction_item_id=int(bank_item_id), journal_code='10', account_code=bank_gl,
+        branch_code=bank_branch, mutation_type='D', amount=Decimal(str(total_amount)),
+        ref_account_no=bank_accountno, ref_account_name=bank_info['account_name'],
+        description=description, source_class_id='AccountTransactionItem',
+    ))
+    lines = await build_lines(conn, posting_items, tx_branch_code=branch_code)
+    await write_journal(
+        conn, journal_no=journal_no, journal_type='SDMULTI', tx_date=trx_date,
+        period=period, description=description, userid=inputer,
+        branch_code=branch_code, source_app_ref=str(transaction_id),
+        block_id=int(block_id), lines=lines, now=now.replace(tzinfo=None),
     )
 
     # ── link journal back onto the transaction header ─────────────────────────

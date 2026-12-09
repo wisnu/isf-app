@@ -2,9 +2,14 @@
 from __future__ import annotations
 
 from datetime import date, datetime, timezone
+from decimal import Decimal
 
 from asyncpg import Connection
 
+from app.shared.accounting import (
+    PostingItem, account_info, assert_posting_date_open, build_lines, gl_for_cash_account,
+    to_posting_date, write_journal,
+)
 from app.shared.db import get_pool
 from app.shared.scope import add_branch_filter
 
@@ -155,7 +160,7 @@ async def create_from_payload(
     """
     pool = get_pool()
 
-    actual_date = date.fromisoformat(payload['actual_date'])
+    actual_date = to_posting_date(payload['actual_date'])
     source_account_no = payload['source_account_no']  # cashaccount.accountno
     dest_account_no = payload['dest_account_no']       # cashaccount.accountno
     amount = float(payload['amount'])
@@ -167,6 +172,8 @@ async def create_from_payload(
 
     async with pool.acquire() as conn:
         async with conn.transaction():
+            # Cek periode akuntansi + kunci posting (shared) SEBELUM menulis apa pun
+            period = await assert_posting_date_open(conn, actual_date)
 
             # 1. Resolve source cash account → financial accountno
             src_acct = await conn.fetchrow(
@@ -198,6 +205,14 @@ async def create_from_payload(
 
             if src_financial_accountno == dst_financial_accountno:
                 raise ValueError('Rekening sumber dan tujuan tidak boleh sama')
+
+            # GL = cashaccount.accountinterface (legacy CashAccount.GetAccountInterface; tanpa fallback)
+            src_gl = await gl_for_cash_account(conn, src_financial_accountno)
+            dst_gl = await gl_for_cash_account(conn, dst_financial_accountno)
+            src_info = await account_info(conn, src_financial_accountno)
+            dst_info = await account_info(conn, dst_financial_accountno)
+            src_branch = src_info['branch_code'] or branch_code
+            dst_branch = dst_info['branch_code'] or branch_code
 
             # 3. Generate transaction number  TI-YYYY-BRANCH-CASHCODE-NNNNNNN
             seq = await conn.fetchval("SELECT nextval('transaction.seq_transactionnumber')")
@@ -231,18 +246,6 @@ async def create_from_payload(
                    VALUES ($1,'Transaction',$2,$3,'CORE','TI')""",
                 block_id, transaction_id, journal_no,
             )
-            await conn.execute(
-                """INSERT INTO transaction.journal
-                   (journal_no, journal_type, journal_date, journal_date_posting,
-                    transaction_date, description, userid_create, userid_posting,
-                    is_posted, status, journal_state, branch_code,
-                    source_app, source_app_class, source_app_ref, lastitemno)
-                   VALUES ($1,'TI',$2,$2,$2,$3,$4,$4,'T','C','C',$5,'CORE','Transaction',$6,2)""",
-                journal_no, actual_date, description,
-                user_id.upper(), branch_code, str(transaction_id),
-            )
-
-            journalitem_no = 0
 
             # 7. SOURCE CREDIT — money leaves source, balance decreases
             src_item_id = int(await conn.fetchval("SELECT nextval('transaction.seq_transactionitem')"))
@@ -251,9 +254,9 @@ async def create_from_payload(
                    (transactionitemid, transactionid, branchcode, currencycode,
                     mutationtype, amount, rate, ekuivalenamount, transactionitemtype,
                     description, refaccountno, accountcode, parameterjournalid)
-                   VALUES ($1,$2,$3,'IDR','C',$4,1.0,$4,'A',$5,$6,$6,$7)""",
-                src_item_id, transaction_id, branch_code,
-                amount, description, src_financial_accountno, journal_code,
+                   VALUES ($1,$2,$3,'IDR','C',$4,1.0,$4,'A',$5,$6,$7,$8)""",
+                src_item_id, transaction_id, src_branch,
+                amount, description, src_financial_accountno, src_gl, journal_code,
             )
             await conn.execute(
                 """INSERT INTO transaction.accounttransactionitem
@@ -265,16 +268,6 @@ async def create_from_payload(
                 "UPDATE transaction.financialaccount SET balance = COALESCE(balance, 0) - $2 WHERE accountno = $1",
                 src_financial_accountno, amount,
             )
-            journalitem_no += 1
-            await conn.execute(
-                """INSERT INTO transaction.journalitem
-                   (fl_journal, journalitem_no, fl_account, amount_debit, amount_credit,
-                    description, branch_code, valuta_code, journalitemtype,
-                    userid_create, id_journalblock, source_class_id, source_key_id)
-                   VALUES ($1,$2,$3,0,$4,$5,$6,'IDR','V',$7,$8,'AccountTransactionItem',$9)""",
-                journal_no, journalitem_no, src_interface_accountno, amount,
-                description, branch_code, user_id.upper(), block_id, src_item_id,
-            )
 
             # 8. DEST DEBIT — money arrives at destination, balance increases
             dst_item_id = int(await conn.fetchval("SELECT nextval('transaction.seq_transactionitem')"))
@@ -283,9 +276,9 @@ async def create_from_payload(
                    (transactionitemid, transactionid, branchcode, currencycode,
                     mutationtype, amount, rate, ekuivalenamount, transactionitemtype,
                     description, refaccountno, accountcode, parameterjournalid)
-                   VALUES ($1,$2,$3,'IDR','D',$4,1.0,$4,'A',$5,$6,$6,$7)""",
-                dst_item_id, transaction_id, branch_code,
-                amount, description, dst_financial_accountno, journal_code,
+                   VALUES ($1,$2,$3,'IDR','D',$4,1.0,$4,'A',$5,$6,$7,$8)""",
+                dst_item_id, transaction_id, dst_branch,
+                amount, description, dst_financial_accountno, dst_gl, journal_code,
             )
             await conn.execute(
                 """INSERT INTO transaction.accounttransactionitem
@@ -297,15 +290,27 @@ async def create_from_payload(
                 "UPDATE transaction.financialaccount SET balance = COALESCE(balance, 0) + $2 WHERE accountno = $1",
                 dst_financial_accountno, amount,
             )
-            journalitem_no += 1
-            await conn.execute(
-                """INSERT INTO transaction.journalitem
-                   (fl_journal, journalitem_no, fl_account, amount_debit, amount_credit,
-                    description, branch_code, valuta_code, journalitemtype,
-                    userid_create, id_journalblock, source_class_id, source_key_id)
-                   VALUES ($1,$2,$3,$4,0,$5,$6,'IDR','V',$7,$8,'AccountTransactionItem',$9)""",
-                journal_no, journalitem_no, dst_interface_accountno, amount,
-                description, branch_code, user_id.upper(), block_id, dst_item_id,
+
+            posting_items = [
+                PostingItem(
+                    transaction_item_id=src_item_id, journal_code=journal_code, account_code=src_gl,
+                    branch_code=src_branch, mutation_type='C', amount=Decimal(str(amount)),
+                    ref_account_no=src_financial_accountno, ref_account_name=src_info['account_name'],
+                    description=description, source_class_id='AccountTransactionItem',
+                ),
+                PostingItem(
+                    transaction_item_id=dst_item_id, journal_code=journal_code, account_code=dst_gl,
+                    branch_code=dst_branch, mutation_type='D', amount=Decimal(str(amount)),
+                    ref_account_no=dst_financial_accountno, ref_account_name=dst_info['account_name'],
+                    description=description, source_class_id='AccountTransactionItem',
+                ),
+            ]
+            lines = await build_lines(conn, posting_items, tx_branch_code=branch_code)
+            await write_journal(
+                conn, journal_no=journal_no, journal_type='TI', tx_date=actual_date,
+                period=period, description=description, userid=user_id.upper(),
+                branch_code=branch_code, source_app_ref=str(transaction_id),
+                block_id=block_id, lines=lines, now=now_naive,
             )
 
             # 9. History

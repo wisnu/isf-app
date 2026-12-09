@@ -6,6 +6,7 @@
 from __future__ import annotations
 from datetime import datetime, timezone
 from app.modules.finance.inquiry.transaction_history.schema import DeleteResult
+from app.shared.accounting import assert_posting_date_open, to_posting_date
 from app.shared.db import get_pool
 
 
@@ -64,6 +65,12 @@ async def _delete_locked(
         # Case A: unauth — delete immediately
         if (tx['isposted'] or 'F') == 'T' and tx['journalno']:
             jno = tx['journalno']
+            # Cek periode atas tanggal jurnal yang dihapus (hari tertutup → dailybalance tak cocok)
+            jdate = await conn.fetchval(
+                "SELECT journal_date FROM transaction.journal WHERE journal_no = $1", jno,
+            )
+            if jdate is not None:
+                await assert_posting_date_open(conn, to_posting_date(jdate))
             # Fetch items to reverse balances
             items = await conn.fetch(
                 """SELECT CAST(ti.amount AS float) AS amount,

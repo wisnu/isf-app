@@ -6,15 +6,19 @@ from datetime import date, datetime, timedelta
 from decimal import Decimal
 from typing import Any
 
+from app.shared.accounting import JournalLine, assert_posting_date_open, write_journal
+
 
 def validate_accounting_period(
     tx_date: date,
     accounting_day: dict | None,
     accounting_year: dict | None,
 ) -> str | None:
-    """Validate that `tx_date` is open in `transaction.accountingday` and `accountingyear`.
+    """Pratinjau (read-only) status periode untuk layar kalkulasi depresiasi.
 
     Returns error message string if invalid/closed, otherwise `None`.
+    Jalur posting memakai `assert_posting_date_open` (app.shared.accounting) di dalam
+    transaksi posting — fungsi ini hanya untuk pesan pratinjau.
     """
     if not accounting_day or not accounting_day.get('datevalue'):
         return 'Tanggal akuntansi aktif (accountingday) tidak ditemukan'
@@ -56,26 +60,25 @@ async def post_depreciation_gl(
     depr_account_name: str,
     maker_user_id: str,
     approver_user_id: str,
-    accounting_day: dict,
-    account_instances: dict[str, int],
+    accounting_day: dict | None = None,
+    account_instances: dict[str, int] | None = None,
 ) -> tuple[int, str]:
     """Post balanced `GT` journal to `transaction.*` within active `conn.transaction()`.
 
     Populates `accountinstance_id`, `isposted='T'`, `journalitemstatus='P'`,
     `transactionbatch`, `externaltransaction`, `transhistoryofchanges`, `journalblock`,
     `journal`, and 2 `journalitem` rows. Returns `(core_transactionid, transaction_no)`.
+
+    Periode jurnal (`periode_code/fl_accountingperiode/fl_accountingyear`) diambil dari `tx_date`
+    lewat `assert_posting_date_open` (bukan hari aktif); accountinstance di-resolve
+    `resolve_lines` (akun detail + instance wajib ada). `accounting_day`/`account_instances`
+    dipertahankan hanya untuk kompatibilitas pemanggil lama (tidak dipakai).
     """
     if amount.is_nan() or amount.is_infinite() or amount <= 0:
         raise ValueError('Nominal posting jurnal depresiasi harus > 0')
 
-    if depr_cost_account not in account_instances:
-        raise ValueError(
-            f"AccountInstance tidak ditemukan untuk akun biaya '{depr_cost_account}' cabang '{branch_code}'"
-        )
-    if depr_account not in account_instances:
-        raise ValueError(
-            f"AccountInstance tidak ditemukan untuk akun akumulasi '{depr_account}' cabang '{branch_code}'"
-        )
+    # Cek periode akuntansi tanggal transaksi + kunci posting (shared) SEBELUM menulis apa pun
+    period = await assert_posting_date_open(conn, tx_date)
 
     now_naive = datetime.utcnow()
     maker = (maker_user_id or '').strip().upper()
@@ -198,45 +201,13 @@ async def post_depreciation_gl(
         journal_no,
     )
 
-    # 7. transaction.journal
-    periode_code = accounting_day.get('periode_code')
-    fl_acc_periode = accounting_day.get('fl_accountingperiode')
-    fl_acc_year = accounting_day.get('fl_accountingyear')
-    await conn.execute(
-        """
-        INSERT INTO transaction.journal (
-            journal_no, journal_type, journal_date, journal_date_posting,
-            transaction_date, description, userid_create, userid_posting,
-            is_posted, status, journal_state, branch_code,
-            source_app, source_app_class, source_app_ref, lastitemno,
-            periode_code, fl_accountingperiode, fl_accountingyear
-        )
-        VALUES (
-            $1, 'GT', $2, $2,
-            $2, $3, $4, $5,
-            'T', 'C', 'C', $6,
-            'CORE', 'Transaction', $7, 2,
-            $8, $9, $10
-        )
-        """,
-        journal_no,
-        tx_date,
-        description[:200],
-        maker[:30],
-        approver[:30],
-        branch_code,
-        str(core_tx_id),
-        periode_code,
-        fl_acc_periode,
-        fl_acc_year,
+    # 7 & 8. 2 transactionitem (Debit biaya, Kredit akumulasi) + journal + journalitem
+    specs = (
+        ('D', depr_cost_account, depr_cost_name, amount, Decimal('0')),
+        ('C', depr_account, depr_account_name, Decimal('0'), amount),
     )
-
-    # 8 & 9. 2 transactionitem + 2 journalitem rows (Debit cost, Credit accum depr)
-    lines = (
-        (1, 'D', depr_cost_account, depr_cost_name, amount, Decimal('0')),
-        (2, 'C', depr_account, depr_account_name, Decimal('0'), amount),
-    )
-    for seq_no, mut_type, acct_code, acct_name, debit_amt, credit_amt in lines:
+    lines: list[JournalLine] = []
+    for mut_type, acct_code, acct_name, debit_amt, credit_amt in specs:
         tx_item_id = int(await conn.fetchval("SELECT nextval('transaction.seq_transactionitem')"))
         await conn.execute(
             """
@@ -262,35 +233,19 @@ async def post_depreciation_gl(
             acct_code,
             (acct_name or acct_code)[:100],
         )
-        await conn.execute(
-            """
-            INSERT INTO transaction.journalitem (
-                fl_journal, journalitem_no, fl_account, amount_debit, amount_credit,
-                description, branch_code, valuta_code, journalitemtype,
-                journalitemstatus, userid_create, userid_posting,
-                datecreate, dateposting, kode_kurs, nilai_kurs,
-                accountinstance_id, id_journalblock, source_class_id, source_key_id
-            )
-            VALUES (
-                $1, $2, $3, $4, $5,
-                $6, $7, 'IDR', 'V',
-                'P', $8, 'SYSTEM',
-                $9, $9, 'BOOKING', 1.0,
-                $10, $11, 'GLTransactionItem', $12
-            )
-            """,
-            journal_no,
-            seq_no,
-            acct_code,
-            debit_amt,
-            credit_amt,
-            description[:200],
-            branch_code,
-            maker[:30],
-            now_naive,
-            account_instances[acct_code],
-            block_id,
-            tx_item_id,
-        )
+        lines.append(JournalLine(
+            gl_account_code=acct_code, branch_code=branch_code,
+            debit=debit_amt, credit=credit_amt,
+            subaccount_no=acct_code, subaccount_name=(acct_name or acct_code)[:100],
+            description=description[:200], source_class_id='GLTransactionItem',
+            source_key_id=tx_item_id,
+        ))
+
+    await write_journal(
+        conn, journal_no=journal_no, journal_type='GT', tx_date=tx_date, period=period,
+        description=description[:200], userid=maker[:20], userid_posting=approver[:20],
+        branch_code=branch_code, source_app_ref=str(core_tx_id), block_id=block_id,
+        lines=lines, now=now_naive,
+    )
 
     return core_tx_id, transaction_no

@@ -2,7 +2,12 @@
 from __future__ import annotations
 
 from datetime import date, datetime, timezone
+from decimal import Decimal
 
+from app.shared.accounting import (
+    PeriodClosedError, PostingItem, account_info, assert_posting_date_open, build_lines,
+    gl_for_cash_account, gl_for_collection, to_posting_date, write_journal,
+)
 from app.shared.db import get_pool
 
 from .schema import FUND_ENTITY_MAP, PRODUCT_COLUMN_MAP, PRODUCT_ID_MAP, validate_row_amounts
@@ -165,6 +170,14 @@ def _parse_iso_date(raw: str | None) -> date:
     return datetime.now(timezone.utc).date()
 
 
+def _required_trx_date(r: dict) -> date:
+    """Tanggal transaksi baris wajib (tanpa fallback "sekarang") — untuk posting jurnal."""
+    raw = r.get('transaction_date')
+    if not raw:
+        raise PeriodClosedError(f"Tanggal transaksi baris ke-{r.get('row_no')} kosong")
+    return to_posting_date(str(raw))
+
+
 async def create_from_payload(payload: dict, user_id: str, branch_code: str) -> int:
     """Dispatcher zis_multi_bank_upload (TRANS046) — commit batch + donor + SDMULTI + jurnal."""
     eff_branch = branch_code or '001'
@@ -186,6 +199,14 @@ async def create_from_payload(payload: dict, user_id: str, branch_code: str) -> 
 
     async with pool.acquire() as conn:
         async with conn.transaction():
+            # Cek periode akuntansi semua tanggal baris SEBELUM menulis apa pun
+            # (satu baris di hari tertutup → seluruh batch ditolak; satu transaksi atomik)
+            periods: dict[date, dict] = {}
+            for r in rows:
+                d = _required_trx_date(r)
+                if d not in periods:
+                    periods[d] = await assert_posting_date_open(conn, d)
+
             default_donor = await _get_default_donor(conn)
 
             # 1. Buat header BatchUpload (batchuploadtype = 'M')
@@ -224,7 +245,7 @@ async def create_from_payload(payload: dict, user_id: str, branch_code: str) -> 
 
             # 3. Proses setiap baris transaksi dalam satu transaksi atomik
             for r in rows:
-                trx_date = _parse_iso_date(r.get('transaction_date'))
+                trx_date = _required_trx_date(r)
                 item_desc = str(r.get('description') or description_hdr).replace('`', '')
                 ref_no = str(r.get('reference_no') or '')
                 bank_acct_no = str(r.get('bank_account_no') or '').strip()
@@ -239,6 +260,9 @@ async def create_from_payload(payload: dict, user_id: str, branch_code: str) -> 
                 bank = bank_cache[bank_acct_no]
                 cash_accountno = bank['accountno']
                 cash_code = bank.get('cashcode') or 'KM'
+                cash_gl = await gl_for_cash_account(conn, cash_accountno)
+                cash_info = await account_info(conn, cash_accountno)
+                cash_branch = cash_info['branch_code'] or eff_branch
 
                 # Resolve donor
                 donor_name_desc = str(r.get('donor_name_from_desc') or '').strip().upper()
@@ -359,21 +383,12 @@ async def create_from_payload(payload: dict, user_id: str, branch_code: str) -> 
                        VALUES ($1, 'Transaction', $2, $3, 'CORE', 'SDMULTI')""",
                     block_id, transaction_id, journal_no,
                 )
-                await conn.execute(
-                    """INSERT INTO transaction.journal
-                       (journal_no, journal_type, journal_date, journal_date_posting,
-                        transaction_date, description, userid_create, userid_posting,
-                        is_posted, status, journal_state, branch_code,
-                        source_app, source_app_class, source_app_ref, lastitemno)
-                       VALUES ($1, 'SDMULTI', $2, $2, $2, $3, $4, $4,
-                               'T', 'C', 'C', $5, 'CORE', 'Transaction', $6, $7)""",
-                    journal_no, trx_date, item_desc, user_id, eff_branch,
-                    str(transaction_id), len(active_products) + 1,
-                )
-
-                journalitem_no = 0
+                posting_items: list[PostingItem] = []
                 # Sisi KREDIT per produk aktif
                 for _prod_key, _prod_id, amt, coll_acct, fund_entity in active_products:
+                    coll_gl = await gl_for_collection(conn, coll_acct, fund_entity)
+                    coll_info = await account_info(conn, coll_acct)
+                    coll_branch = coll_info['branch_code'] or eff_branch
                     item_id = int(
                         await conn.fetchval("SELECT nextval('transaction.seq_transactionitem')")
                     )
@@ -381,9 +396,10 @@ async def create_from_payload(payload: dict, user_id: str, branch_code: str) -> 
                         """INSERT INTO transaction.transactionitem
                            (transactionitemid, transactionid, branchcode, currencycode,
                             mutationtype, amount, transactionitemtype, description,
-                            refaccountno, accountcode)
-                           VALUES ($1, $2, $3, 'IDR', 'C', $4, 'A', $5, $6, $6)""",
-                        item_id, transaction_id, eff_branch, amt, item_desc, coll_acct,
+                            refaccountno, refaccountname, accountcode, parameterjournalid)
+                           VALUES ($1, $2, $3, 'IDR', 'C', $4, 'A', $5, $6, $7, $8, '10')""",
+                        item_id, transaction_id, coll_branch, amt, item_desc, coll_acct,
+                        coll_info['account_name'], coll_gl,
                     )
                     await conn.execute(
                         """INSERT INTO transaction.accounttransactionitem
@@ -402,17 +418,12 @@ async def create_from_payload(payload: dict, user_id: str, branch_code: str) -> 
                     await _upsert_donor_total_fund(conn, donor_id, fund_entity, amt)
                     await _upsert_donor_total_fund(conn, donor_id, 0, amt)
 
-                    journalitem_no += 1
-                    await conn.execute(
-                        """INSERT INTO transaction.journalitem
-                           (fl_journal, journalitem_no, fl_account, amount_debit, amount_credit,
-                            description, branch_code, valuta_code, journalitemtype, userid_create,
-                            id_journalblock, source_class_id, source_key_id)
-                           VALUES ($1, $2, $3, 0, $4, $5, $6, 'IDR', 'V', $7, $8,
-                                   'DonorTransactionItem', $9)""",
-                        journal_no, journalitem_no, coll_acct, amt, item_desc,
-                        eff_branch, user_id, block_id, item_id,
-                    )
+                    posting_items.append(PostingItem(
+                        transaction_item_id=item_id, journal_code='10', account_code=coll_gl,
+                        branch_code=coll_branch, mutation_type='C', amount=Decimal(str(amt)),
+                        ref_account_no=coll_acct, ref_account_name=coll_info['account_name'],
+                        description=item_desc, source_class_id='DonorTransactionItem',
+                    ))
 
                 # Sisi DEBIT bank
                 bank_item_id = int(
@@ -422,10 +433,10 @@ async def create_from_payload(payload: dict, user_id: str, branch_code: str) -> 
                     """INSERT INTO transaction.transactionitem
                        (transactionitemid, transactionid, branchcode, currencycode,
                         mutationtype, amount, transactionitemtype, description,
-                        refaccountno, accountcode)
-                       VALUES ($1, $2, $3, 'IDR', 'D', $4, 'A', $5, $6, $6)""",
-                    bank_item_id, transaction_id, eff_branch, total_item_amount, item_desc,
-                    cash_accountno,
+                        refaccountno, refaccountname, accountcode, parameterjournalid)
+                       VALUES ($1, $2, $3, 'IDR', 'D', $4, 'A', $5, $6, $7, $8, '10')""",
+                    bank_item_id, transaction_id, cash_branch, total_item_amount, item_desc,
+                    cash_accountno, cash_info['account_name'], cash_gl,
                 )
                 await conn.execute(
                     """INSERT INTO transaction.accounttransactionitem
@@ -439,16 +450,19 @@ async def create_from_payload(payload: dict, user_id: str, branch_code: str) -> 
                        WHERE accountno = $1""",
                     cash_accountno, total_item_amount,
                 )
-                journalitem_no += 1
-                await conn.execute(
-                    """INSERT INTO transaction.journalitem
-                       (fl_journal, journalitem_no, fl_account, amount_debit, amount_credit,
-                        description, branch_code, valuta_code, journalitemtype, userid_create,
-                        id_journalblock, source_class_id, source_key_id)
-                       VALUES ($1, $2, $3, $4, 0, $5, $6, 'IDR', 'V', $7, $8,
-                               'AccountTransactionItem', $9)""",
-                    journal_no, journalitem_no, cash_accountno, total_item_amount, item_desc,
-                    eff_branch, user_id, block_id, bank_item_id,
+                posting_items.append(PostingItem(
+                    transaction_item_id=bank_item_id, journal_code='10', account_code=cash_gl,
+                    branch_code=cash_branch, mutation_type='D',
+                    amount=Decimal(str(total_item_amount)),
+                    ref_account_no=cash_accountno, ref_account_name=cash_info['account_name'],
+                    description=item_desc, source_class_id='AccountTransactionItem',
+                ))
+                lines = await build_lines(conn, posting_items, tx_branch_code=eff_branch)
+                await write_journal(
+                    conn, journal_no=journal_no, journal_type='SDMULTI', tx_date=trx_date,
+                    period=periods[trx_date], description=item_desc, userid=user_id,
+                    branch_code=eff_branch, source_app_ref=str(transaction_id),
+                    block_id=block_id, lines=lines, now=now_naive,
                 )
 
                 # Link BatchUploadItem -> Transaction
@@ -490,6 +504,19 @@ async def delete_from_payload(payload: dict, user_id: str, branch_code: str) -> 
             )
             if not batch:
                 raise ValueError(f'Batch {batch_id} tidak ditemukan')
+
+            # Cek periode atas tanggal jurnal yang akan dihapus (SEBELUM menghapus apa pun)
+            date_rows = await conn.fetch(
+                """SELECT DISTINCT CAST(COALESCE(j.journal_date, t.actualdate) AS DATE) AS d
+                   FROM transaction.batchuploaditem h
+                   JOIN transaction.transaction t ON t.transactionid = h.transactionid
+                   LEFT JOIN transaction.journal j ON j.journal_no = t.journalno
+                   WHERE h.batchid = $1""",
+                batch_id,
+            )
+            for dr in date_rows:
+                if dr['d'] is not None:
+                    await assert_posting_date_open(conn, to_posting_date(dr['d']))
 
             await conn.execute(
                 """CREATE TEMP TABLE tmp_zmb_tx_group (

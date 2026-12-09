@@ -5,6 +5,10 @@ from datetime import date, datetime, timezone
 from decimal import Decimal
 from asyncpg import Connection
 
+from app.shared.accounting import (
+    PostingItem, account_info, assert_posting_date_open, build_lines, gl_for_cash_account,
+    gl_for_receivable, to_posting_date, write_journal,
+)
 from app.shared.actor import require_actor
 
 _AR_GL_CODE = '110201'
@@ -163,6 +167,20 @@ async def cancel_receivable(
     if (tx['authstatus'] or '') == 'C':
         raise ValueError(f'Transaksi piutang {transaction_id} sudah dibatalkan')
 
+    # Cek periode atas tanggal jurnal yang akan dihapus (hari tertutup → dailybalance tidak cocok)
+    journal_no = tx['journalno']
+    old_date = None
+    if journal_no:
+        old_date = await conn.fetchval(
+            "SELECT journal_date FROM transaction.journal WHERE journal_no = $1", journal_no,
+        )
+    if old_date is None:
+        old_date = await conn.fetchval(
+            "SELECT actualdate FROM transaction.transaction WHERE transactionid = $1", transaction_id,
+        )
+    if old_date is not None:
+        await assert_posting_date_open(conn, to_posting_date(old_date))
+
     items = await conn.fetch(
         """SELECT ti.transactionitemid, ti.amount, ti.mutationtype,
                   ati.accountno, ati.isupdatebalance
@@ -185,7 +203,6 @@ async def cancel_receivable(
             item['accountno'],
         )
 
-    journal_no = tx['journalno']
     if journal_no:
         await conn.execute(
             "DELETE FROM transaction.journalblock WHERE journal_no = $1", journal_no
@@ -269,7 +286,8 @@ async def _resolve_counter_account(
         return {
             'ref_account_no': row['accountno'],
             'account_name': row['account_name'] or row['accountno'],
-            'gl_code': row['gl_code'] or row['accountno'],
+            # GL kas/bank = cashaccount.accountinterface (tanpa fallback nomor rekening)
+            'gl_code': await gl_for_cash_account(conn, row['accountno']),
             'cash_code': row['cash_code'] or 'KAS',
         }
 
@@ -288,40 +306,6 @@ async def _resolve_counter_account(
         'gl_code': row['account_code'],
         'cash_code': 'GL',
     }
-
-
-async def _insert_journal_item(
-    conn: Connection,
-    journal_no: str,
-    item_no: int,
-    fl_account: str,
-    debit: float,
-    credit: float,
-    description: str,
-    branch_code: str,
-    user_id: str,
-    block_id: int,
-    source_class_id: str,
-    source_key_id: int,
-) -> None:
-    await conn.execute(
-        """INSERT INTO transaction.journalitem
-           (fl_journal, journalitem_no, fl_account, amount_debit, amount_credit,
-            description, branch_code, valuta_code, journalitemtype,
-            userid_create, id_journalblock, source_class_id, source_key_id)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, 'IDR', 'V', $8, $9, $10, $11)""",
-        journal_no,
-        item_no,
-        fl_account,
-        debit,
-        credit,
-        description,
-        branch_code,
-        user_id,
-        block_id,
-        source_class_id,
-        source_key_id,
-    )
 
 
 async def post_receivable(
@@ -364,6 +348,9 @@ async def post_receivable(
     casher = (payload.get('casher') or uid)[:30]
     actual_date = _to_date(payload['actual_date'])
 
+    # Cek periode akuntansi + kunci posting (shared) SEBELUM menulis apa pun
+    period = await assert_posting_date_open(conn, actual_date)
+
     orig_tx_id = payload.get('original_transaction_id')
     if orig_tx_id:
         await cancel_receivable(conn, int(orig_tx_id), uid)
@@ -385,7 +372,12 @@ async def post_receivable(
         actual_date=batch_date,
     )
 
+    # GL piutang = GlobalGLInterface menurut accountreceivabletype (GLIEMP / GLIEXTDEB)
+    ar_gl_code = await gl_for_receivable(conn, ar_account_no)
     counter = await _resolve_counter_account(conn, channel_type, cash_account_no, gl_account_code)
+    counter_branch = branch
+    if channel_type == 'C':
+        counter_branch = (await account_info(conn, counter['ref_account_no']))['branch_code'] or branch
     cash_code = counter['cash_code'] if channel_type == 'C' else 'GL'
 
     year = batch_date.year
@@ -442,23 +434,6 @@ async def post_receivable(
         journal_no,
         tx_code,
     )
-    await conn.execute(
-        """INSERT INTO transaction.journal
-           (journal_no, journal_type, journal_date, journal_date_posting,
-            transaction_date, description, userid_create, userid_posting,
-            is_posted, status, journal_state, branch_code,
-            source_app, source_app_class, source_app_ref, lastitemno)
-           VALUES ($1, $2, $3, $3, $3, $4, $5, $5, 'T', 'C', 'C', $6,
-                   'CORE', 'Transaction', $7, 2)""",
-        journal_no,
-        tx_code,
-        batch_date,
-        description,
-        uid,
-        branch,
-        str(transaction_id),
-    )
-
     # Leg 1: AR account item (EAR -> Debit, PEAR -> Credit)
     ar_mutation = 'D' if tx_code == 'EAR' else 'C'
     ar_item_id = int(await conn.fetchval("SELECT nextval('transaction.seq_transactionitem')"))
@@ -495,20 +470,12 @@ async def post_receivable(
         ar_delta,
         ar_account_no,
     )
-    await _insert_journal_item(
-        conn,
-        journal_no=journal_no,
-        item_no=1,
-        fl_account=ar_gl_code,
-        debit=amount_val if ar_mutation == 'D' else 0.0,
-        credit=amount_val if ar_mutation == 'C' else 0.0,
-        description=description,
-        branch_code=branch,
-        user_id=uid,
-        block_id=block_id,
-        source_class_id='AccountTransactionItem',
-        source_key_id=ar_item_id,
-    )
+    posting_items = [PostingItem(
+        transaction_item_id=ar_item_id, journal_code=_PARAM_JOURNAL_ID, account_code=ar_gl_code,
+        branch_code=branch, mutation_type=ar_mutation, amount=amount_dec,
+        ref_account_no=ar_account_no, ref_account_name=debtor_name[:100] or None,
+        description=description, source_class_id='AccountTransactionItem',
+    )]
 
     # Leg 2: Counter account item (EAR -> Credit, PEAR -> Debit)
     counter_mutation = 'C' if tx_code == 'EAR' else 'D'
@@ -523,7 +490,7 @@ async def post_receivable(
                VALUES ($1, $2, $3, 'IDR', $4, $5, 1.0, $5, 'A', $6, $7, $8, $9, $10)""",
             counter_item_id,
             transaction_id,
-            branch,
+            counter_branch,
             counter_mutation,
             amount_val,
             description,
@@ -566,21 +533,21 @@ async def post_receivable(
             counter['account_name'][:100],
             _PARAM_JOURNAL_ID,
         )
-        counter_source_class = 'TransactionItem'
+        counter_source_class = 'GLTransactionItem'
 
-    await _insert_journal_item(
-        conn,
-        journal_no=journal_no,
-        item_no=2,
-        fl_account=counter['gl_code'],
-        debit=amount_val if counter_mutation == 'D' else 0.0,
-        credit=amount_val if counter_mutation == 'C' else 0.0,
-        description=description,
-        branch_code=branch,
-        user_id=uid,
-        block_id=block_id,
-        source_class_id=counter_source_class,
-        source_key_id=counter_item_id,
+    posting_items.append(PostingItem(
+        transaction_item_id=counter_item_id, journal_code=_PARAM_JOURNAL_ID,
+        account_code=counter['gl_code'], branch_code=counter_branch,
+        mutation_type=counter_mutation, amount=amount_dec,
+        ref_account_no=counter['ref_account_no'], ref_account_name=counter['account_name'][:100],
+        description=description, source_class_id=counter_source_class,
+    ))
+    lines = await build_lines(conn, posting_items, tx_branch_code=branch)
+    await write_journal(
+        conn, journal_no=journal_no, journal_type=tx_code, tx_date=batch_date,
+        period=period, description=description, userid=uid,
+        branch_code=branch, source_app_ref=str(transaction_id),
+        block_id=block_id, lines=lines, now=now_naive,
     )
 
     hist_id = int(await conn.fetchval("SELECT nextval('transaction.seq_transhistoryofchanges')"))
