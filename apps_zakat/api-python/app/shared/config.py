@@ -8,6 +8,9 @@ class Settings(BaseSettings):
     internal_api_token: str = ""
     # Direktori file HR (Job Desk, dst.) — named volume `isf-zakat-hr-files` → /data/hr-files.
     jobdesk_repo_dir: str = "/data/hr-files"
+    # [TUTUP-BUKU] Saklar Tutup Buku/BackDate isf-app (env ACCOUNTING_CLOSE_ENABLED). Default false:
+    # produksi tetap false sampai Tutup Buku legacy dimatikan (cutover). Jangan diturunkan dari APP_ENV.
+    accounting_close_enabled: bool = False
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
 

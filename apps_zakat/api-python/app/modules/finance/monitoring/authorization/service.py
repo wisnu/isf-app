@@ -94,6 +94,10 @@ def _register_defaults() -> None:
     from app.modules.finance.master.accounting_period import authorization as accounting_period_authorization
     register_dispatcher('accounting_year_create', accounting_period_authorization.dispatch_year_create)
     register_dispatcher('accounting_day_update', accounting_period_authorization.dispatch_day_update)
+    # [TUTUP-BUKU] Tutup Buku & BackDate: maker SPVACC, approver ADM, tanpa limit (selalu PENDING).
+    from app.modules.finance.closing import authorization as closing_authorization
+    register_dispatcher('accounting_close_day', closing_authorization.dispatch_close_day)
+    register_dispatcher('accounting_backdate', closing_authorization.dispatch_backdate)
     # coa, kas dispatcher ditambahkan saat modul master tersedia
 
 
@@ -126,6 +130,9 @@ _HOLD_GUARD_PROVIDERS: dict[str, str] = {
     # [PERIODE-AKUNTANSI]
     'accounting_year_create': 'app.modules.finance.master.accounting_period.authorization:year_create_submit_guard',
     'accounting_day_update':  'app.modules.finance.master.accounting_period.authorization:day_update_submit_guard',
+    # [TUTUP-BUKU] hold bersama (maks satu pengajuan Tutup Buku/BackDate PENDING/PROCESSING)
+    'accounting_close_day':   'app.modules.finance.closing.authorization:close_day_submit_guard',
+    'accounting_backdate':    'app.modules.finance.closing.authorization:backdate_submit_guard',
 }
 HOLD_GUARDED_ENTITIES = frozenset(_HOLD_GUARD_PROVIDERS)
 
