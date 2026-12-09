@@ -8,7 +8,8 @@ bisa diganti tabel ETL independen tanpa ubah kontrak.
 from __future__ import annotations
 
 import calendar
-from datetime import date
+from datetime import date, timedelta
+from typing import NamedTuple
 
 from app.shared.db import fetch_all_dwh, fetch_one_dwh, ping_dwh
 
@@ -488,14 +489,98 @@ async def cash_monthly(branch: str, year: int) -> dict | None:
     return {"groups": groups, "year": year, "months": MONTHS_ID}
 
 
+# ── Saldo sadar-penutupan (Tutup Buku) ────────────────────────────────────────
+#
+# L = last_closed_date = (hari akuntansi aktif − 1). dailybalance hanya valid
+# s.d. L (diisi saat Tutup Buku); transaksi tanggal > L hanya ada di jurnal.
+#   saldo(X) = balancecumulative dailybalance terakhir <= min(X, L)
+#              + Δjurnal(L+1 .. X)
+# dailybalance TIDAK PERNAH dibaca untuk tanggal > L; jurnal TIDAK PERNAH dibaca
+# untuk tanggal <= L → tidak ada hitung ganda, dan opening benar walau begin-1 > L.
+
+_NO_CLOSED_DATE = date(1900, 1, 1)  # sentinel: belum ada hari yang ditutup
+
+
+class RangeSplit(NamedTuple):
+    """Pemecahan rentang [begin, end] terhadap L (semua tanggal inklusif)."""
+
+    last_closed: date  # L (sentinel bila None)
+    open_db_at: date  # tanggal cum dailybalance untuk opening = min(begin-1, L)
+    open_journal: tuple[date, date] | None  # Δjurnal (L+1 .. begin-1) atau None
+    db_mut: tuple[date, date] | None  # mutasi dailybalance [begin, min(end, L)]
+    journal_mut: tuple[date, date] | None  # mutasi jurnal [max(begin, L+1), end]
+    close_db_at: date  # min(end, L)
+    close_journal: tuple[date, date] | None  # Δjurnal (L+1 .. end)
+
+
+def _split_range(begin: date, end: date, last_closed: date | None) -> RangeSplit:
+    """Fungsi murni: bagi rentang laporan menjadi bagian dailybalance (<= L)
+    dan bagian jurnal (> L). last_closed None → seluruhnya dari jurnal."""
+    lc = last_closed if last_closed is not None else _NO_CLOSED_DATE
+    day = timedelta(days=1)
+    open_at = begin - day
+    return RangeSplit(
+        last_closed=lc,
+        open_db_at=min(open_at, lc),
+        open_journal=(lc + day, open_at) if open_at > lc else None,
+        db_mut=(begin, min(end, lc)) if begin <= lc else None,
+        journal_mut=(max(begin, lc + day), end) if end > lc else None,
+        close_db_at=min(end, lc),
+        close_journal=(lc + day, end) if end > lc else None,
+    )
+
+
+async def _last_closed_date() -> date | None:
+    """L = hari aktif (accountingday periode_status='A') − 1; bila tidak ada hari
+    aktif → max(dailybalance.datevalue); bila dailybalance kosong → None."""
+    row = await fetch_one_dwh(
+        "SELECT CAST(MIN(datevalue) AS DATE) AS active_day "
+        "FROM transaction.accountingday WHERE periode_status = 'A'"
+    )
+    if row and row.get("active_day"):
+        return row["active_day"] - timedelta(days=1)
+    row = await fetch_one_dwh(
+        "SELECT CAST(MAX(datevalue) AS DATE) AS last_day FROM transaction.dailybalance"
+    )
+    return row["last_day"] if row and row.get("last_day") else None
+
+
+def _journal_delta_sql(lo: str, hi: str, ekuiv: bool) -> str:
+    """Subquery baris jurnal per accountinstance untuk tanggal (lo, hi] — langsung
+    (bertanda balance_sign) + cermin CPA (fl_cpa_accountinstance). lo/hi = nomor
+    placeholder ('4' → $4). ekuiv → dikali nilai_kurs. Kolom: accountinstance_id,
+    journal_date, amount_debit, amount_credit, bal."""
+    k = " * ji.nilai_kurs" if ekuiv else ""
+    rng = (
+        f"j.journal_date >= (${lo}::date + INTERVAL '1 day') "
+        f"AND j.journal_date < (${hi}::date + INTERVAL '1 day')"
+    )
+    return f"""
+                SELECT ji.accountinstance_id AS accountinstance_id, j.journal_date AS journal_date,
+                       ji.amount_debit{k} AS amount_debit, ji.amount_credit{k} AS amount_credit,
+                       (ji.amount_credit - ji.amount_debit){k} * COALESCE(ai.balance_sign, 1) AS bal
+                FROM transaction.journal j
+                JOIN transaction.journalitem ji ON j.journal_no = ji.fl_journal
+                JOIN transaction.accountinstance ai ON ai.accountinstance_id = ji.accountinstance_id
+                WHERE {rng}
+                UNION ALL
+                SELECT ai2.accountinstance_id, j.journal_date,
+                       ji.amount_debit{k}, ji.amount_credit{k},
+                       (ji.amount_credit - ji.amount_debit){k} AS bal
+                FROM transaction.journal j
+                JOIN transaction.journalitem ji ON j.journal_no = ji.fl_journal
+                JOIN transaction.accountinstance ai1 ON ai1.accountinstance_id = ji.accountinstance_id
+                JOIN transaction.accountinstance ai2 ON ai2.accountinstance_id = ai1.fl_cpa_accountinstance
+                WHERE {rng}"""
+
+
 # ── Trial Balance (fTrialBalance) — neraca saldo per detail account ───────────
 #
-# Legacy-faithful (GetTrialBalancePerCabang.py, cabang `onlydetail`):
-#   opening_balance  = balancecumulative max(datevalue <= begin-1)  per accountinstance
-#   closing_balance = balancecumulative max(datevalue <= end)
-#   debit/kredit= SUM dailybalance.debit/credit dalam [begin, end]
-# Bila end >= today, tambah movement journalitem [begin, end] (langsung + lawan
-# fl_cpa_accountinstance) karena dailybalance belum dihitung utk tanggal itu.
+# Legacy-faithful (GetTrialBalancePerCabang.py, cabang `onlydetail`), dengan
+# koreksi Tutup Buku (lihat blok "Saldo sadar-penutupan"):
+#   opening  = cum dailybalance(min(begin-1, L)) + Δjurnal(L+1 .. begin-1)
+#   debit/kredit = dailybalance [begin, min(end, L)] + jurnal [max(begin, L+1), end]
+#   closing  = cum dailybalance(min(end, L)) + Δjurnal(L+1 .. end)
 
 _ACCTYPE_LABEL = {
     "A": "AKTIVA",
@@ -513,45 +598,35 @@ class ReportValidationError(ValueError):
 
 def _tb_per_instance_sql(branch: str | None, with_journal: bool) -> str:
     """Query agregat per (account_code, branch_code).
-    Positional args: $1=begin-1, $2=end, $3=begin(mutation), [$4=branch]."""
-    branch_clause = "AND ai.branch_code = $4" if branch else ""
+    Positional args: $1=min(begin-1,L), $2=min(end,L), $3=begin, $4=L, $5=end,
+    [$6=branch]. Jurnal hanya dibaca untuk (L, end] (with_journal = end > L);
+    tanpa jurnal, $4/$5 tidak dikirim dan branch menjadi $4."""
+    branch_no = 6 if with_journal else 4
+    branch_clause = f"AND ai.branch_code = ${branch_no}" if branch else ""
 
     if with_journal:
-        journ_cte = """,
+        journ_cte = f""",
         journ AS (
             SELECT accountinstance_id,
-                   SUM(amount_debit)  AS debit,
-                   SUM(amount_credit) AS credit,
-                   SUM(bal)           AS balance
-            FROM (
-                SELECT ji.accountinstance_id AS accountinstance_id,
-                       ji.amount_debit, ji.amount_credit,
-                       (ji.amount_credit - ji.amount_debit) * COALESCE(ai.balance_sign, 1) AS bal
-                FROM transaction.journal j
-                JOIN transaction.journalitem ji ON j.journal_no = ji.fl_journal
-                JOIN transaction.accountinstance ai ON ai.accountinstance_id = ji.accountinstance_id
-                WHERE j.journal_date >= $3::date AND j.journal_date <= $2::date
-                UNION ALL
-                SELECT ai2.accountinstance_id,
-                       ji.amount_debit, ji.amount_credit,
-                       (ji.amount_credit - ji.amount_debit) AS bal
-                FROM transaction.journal j
-                JOIN transaction.journalitem ji ON j.journal_no = ji.fl_journal
-                JOIN transaction.accountinstance ai1 ON ai1.accountinstance_id = ji.accountinstance_id
-                JOIN transaction.accountinstance ai2 ON ai2.accountinstance_id = ai1.fl_cpa_accountinstance
-                WHERE j.journal_date >= $3::date AND j.journal_date <= $2::date
+                   SUM(CASE WHEN journal_date >= $3::date THEN amount_debit  ELSE 0 END) AS debit,
+                   SUM(CASE WHEN journal_date >= $3::date THEN amount_credit ELSE 0 END) AS credit,
+                   SUM(CASE WHEN journal_date < $3::date THEN bal ELSE 0 END) AS open_balance,
+                   SUM(bal) AS balance
+            FROM ({_journal_delta_sql('4', '5', False)}
             ) u
             GROUP BY accountinstance_id
         )"""
         journ_join = "LEFT JOIN journ jn ON jn.accountinstance_id = i.accountinstance_id"
         j_debit = "SUM(COALESCE(jn.debit, 0))::float8   AS j_debit"
         j_credit = "SUM(COALESCE(jn.credit, 0))::float8  AS j_credit"
+        j_open = "SUM(COALESCE(jn.open_balance, 0))::float8 AS j_open"
         j_balance = "SUM(COALESCE(jn.balance, 0))::float8 AS j_balance"
     else:
         journ_cte = ""
         journ_join = ""
         j_debit = "0::float8 AS j_debit"
         j_credit = "0::float8 AS j_credit"
+        j_open = "0::float8 AS j_open"
         j_balance = "0::float8 AS j_balance"
 
     return f"""
@@ -583,7 +658,7 @@ def _tb_per_instance_sql(branch: str | None, with_journal: bool) -> str:
                SUM(COALESCE(be.balancecumulative, 0))::float8 AS closing_balance,
                SUM(COALESCE(m.debit, 0))::float8  AS debit,
                SUM(COALESCE(m.credit, 0))::float8 AS credit,
-               {j_debit}, {j_credit}, {j_balance}
+               {j_debit}, {j_credit}, {j_open}, {j_balance}
         FROM inst i
         JOIN transaction.account a ON a.account_code = i.account_code
         LEFT JOIN bal_begin bb ON bb.accountinstance_id = i.accountinstance_id
@@ -599,6 +674,8 @@ def _tb_per_instance_sql(branch: str | None, with_journal: bool) -> str:
 async def trial_balance(
     branch: str | None, begin: str, end: str, today: date
 ) -> dict | None:
+    """`today` dipertahankan demi kompatibilitas router; tidak lagi menentukan
+    sumber data (sekarang ditentukan last_closed_date)."""
     b = date.fromisoformat(begin)
     e = date.fromisoformat(end)
     if b > e:
@@ -606,10 +683,13 @@ async def trial_balance(
     if not await ping_dwh():
         return None
 
-    begin_minus_1 = date.fromordinal(b.toordinal() - 1)
-    with_journal = e >= today
+    last_closed = await _last_closed_date()
+    sp = _split_range(b, e, last_closed)
+    with_journal = sp.close_journal is not None
     sql = _tb_per_instance_sql(branch, with_journal)
-    args: list = [begin_minus_1, e, b]
+    args: list = [sp.open_db_at, sp.close_db_at, b]
+    if with_journal:
+        args += [sp.last_closed, e]
     if branch:
         args.append(branch)
     rows = await fetch_all_dwh(sql, *args)
@@ -623,6 +703,7 @@ async def trial_balance(
         debit = r["debit"] + (r["j_debit"] if with_journal else 0.0)
         credit = r["credit"] + (r["j_credit"] if with_journal else 0.0)
         closing_balance = r["closing_balance"] + (r["j_balance"] if with_journal else 0.0)
+        opening_balance = r["opening_balance"] + (r["j_open"] if with_journal else 0.0)
         if agg is None:
             agg = {
                 "account_code": r["account_code"],
@@ -636,7 +717,7 @@ async def trial_balance(
             }
             by_acct[key] = agg
             order.append(key)
-        agg["opening_balance"] += r["opening_balance"]
+        agg["opening_balance"] += opening_balance
         agg["debit"] += debit
         agg["credit"] += credit
         agg["closing_balance"] += closing_balance
@@ -671,6 +752,7 @@ async def trial_balance(
         "end": _dmy(end),
         "consolidated": consolidated,
         "with_journal": with_journal,
+        "last_closed_date": last_closed.isoformat() if last_closed else None,
     }
 
 
@@ -692,25 +774,39 @@ def _prev_period_end(t: date, period_type: str) -> date:
     return date.fromordinal(first.toordinal() - 1)
 
 
-def _neraca_balance_cte(label: str, date_param: int, branch_param: int | None) -> str:
-    """CTE rollup saldo per parent account pada tanggal $date_param.
+def _neraca_balance_cte(
+    label: str, db_param: int, last_param: int, hi_param: int, branch_param: int | None
+) -> str:
+    """CTE rollup saldo per parent account pada tanggal laporan.
+    Per instance: cum dailybalance(min(t,L)) [$db_param] + Δjurnal(L [$last_param] .. t [$hi_param]).
     branch_param None → semua cabang (consolidated)."""
     branch_clause = f"AND ai.branch_code = ${branch_param}" if branch_param else ""
     return f"""
         maxd_{label} AS (
             SELECT accountinstance_id, MAX(datevalue) AS maxdate
             FROM transaction.dailybalance
-            WHERE datevalue <= ${date_param}::date
+            WHERE datevalue <= ${db_param}::date
+            GROUP BY accountinstance_id
+        ),
+        cum_{label} AS (
+            SELECT d1.accountinstance_id, d1.balancecumulative AS balance
+            FROM transaction.dailybalance d1
+            JOIN maxd_{label} d2 ON d2.accountinstance_id = d1.accountinstance_id
+                                AND d1.datevalue = d2.maxdate
+        ),
+        jd_{label} AS (
+            SELECT accountinstance_id, SUM(bal) AS balance
+            FROM ({_journal_delta_sql(str(last_param), str(hi_param), False)}
+            ) u
             GROUP BY accountinstance_id
         ),
         bal_{label} AS (
             SELECT h.fl_parentaccountcode AS account_code,
-                   SUM(d1.balancecumulative) AS balance
+                   SUM(COALESCE(c.balance, 0) + COALESCE(jd.balance, 0)) AS balance
             FROM transaction.accounthierarchy h
             JOIN transaction.accountinstance ai ON h.fl_childaccountcode = ai.account_code
-            JOIN transaction.dailybalance d1 ON d1.accountinstance_id = ai.accountinstance_id
-            JOIN maxd_{label} d2 ON d2.accountinstance_id = d1.accountinstance_id
-                                AND d1.datevalue = d2.maxdate
+            LEFT JOIN cum_{label} c ON c.accountinstance_id = ai.accountinstance_id
+            LEFT JOIN jd_{label} jd ON jd.accountinstance_id = ai.accountinstance_id
             WHERE 1=1 {branch_clause}
             GROUP BY h.fl_parentaccountcode
         )"""
@@ -728,11 +824,13 @@ async def balance_sheet(
     if not await ping_dwh():
         return None
 
-    # args: $1=tanggal, $2=prev, $3=maxlevel, [$4=branch]
-    branch_param = 4 if branch else None
+    last_closed = await _last_closed_date()
+    lc = _split_range(t, t, last_closed).last_closed
+    # args: $1=min(tanggal,L), $2=min(prev,L), $3=maxlevel, $4=L, $5=tanggal, $6=prev, [$7=branch]
+    branch_param = 7 if branch else None
     sql = f"""
-        WITH {_neraca_balance_cte('now', 1, branch_param)},
-        {_neraca_balance_cte('prev', 2, branch_param)}
+        WITH {_neraca_balance_cte('now', 1, 4, 5, branch_param)},
+        {_neraca_balance_cte('prev', 2, 4, 6, branch_param)}
         SELECT ac.account_code, ac.account_name, ac.account_level, ac.account_type,
                COALESCE(b.balance, 0)::float8  AS balance,
                COALESCE(bp.balance, 0)::float8 AS balance_prev
@@ -742,7 +840,7 @@ async def balance_sheet(
         WHERE ac.account_type IN ('A','L','E') AND ac.account_level < $3
         ORDER BY ac.account_code
     """
-    args: list = [t, prev, maxlevel]
+    args: list = [min(t, lc), min(prev, lc), maxlevel, lc, t, prev]
     if branch:
         args.append(branch)
     rows = await fetch_all_dwh(sql, *args)
@@ -827,25 +925,36 @@ async def _balancesum_mutations(
 
 
 async def _balancesum_balance(
-    branch: str | None, at: date, group_code: str
+    branch: str | None, at: date, group_code: str, last_closed: date | None
 ) -> dict:
-    """item_code(lower) → balancecumulative_ekuiv pada max(datevalue<=at), per item
-    BalanceSumGroup `group_code` (mis. AK_BAL / PD_BAL)."""
-    args: list = [at, group_code]
+    """item_code(lower) → saldo ekuiv pada tanggal `at`, per item BalanceSumGroup
+    `group_code` (mis. AK_BAL / PD_BAL):
+    cum dailybalance_ekuiv(min(at, L)) + Δjurnal_ekuiv(L+1 .. at) (langsung + cermin CPA)."""
+    lc = _split_range(at, at, last_closed).last_closed
+    args: list = [min(at, lc), group_code, lc, at]
     branch_clause = ""
     if branch:
         args.append(branch)
         branch_clause = f"AND ai.branch_code = ${len(args)}"
     sql = f"""
-        SELECT v.item_code, COALESCE(SUM(d1.balancecumulative_ekuiv), 0)::float8 AS bal
+        WITH cum AS (
+            SELECT DISTINCT ON (d.accountinstance_id) d.accountinstance_id, d.balancecumulative_ekuiv AS bal
+            FROM transaction.dailybalance d
+            WHERE d.datevalue <= $1::date
+            ORDER BY d.accountinstance_id, d.datevalue DESC
+        ),
+        jd AS (
+            SELECT accountinstance_id, SUM(bal) AS bal
+            FROM ({_journal_delta_sql('3', '4', True)}
+            ) u
+            GROUP BY accountinstance_id
+        )
+        SELECT v.item_code,
+               COALESCE(SUM(COALESCE(c.bal, 0) + COALESCE(jd.bal, 0)), 0)::float8 AS bal
         FROM dwh.v_aruskas_item_account v
         JOIN transaction.accountinstance ai ON ai.account_code = v.account_code
-        JOIN transaction.dailybalance d1    ON d1.accountinstance_id = ai.accountinstance_id
-        JOIN (
-            SELECT accountinstance_id, MAX(datevalue) AS t
-            FROM transaction.dailybalance WHERE datevalue <= $1::date
-            GROUP BY accountinstance_id
-        ) d2 ON d1.accountinstance_id = d2.accountinstance_id AND d1.datevalue = d2.t
+        LEFT JOIN cum c ON c.accountinstance_id = ai.accountinstance_id
+        LEFT JOIN jd ON jd.accountinstance_id = ai.accountinstance_id
         WHERE v.group_code = $2 {branch_clause}
         GROUP BY v.item_code
     """
@@ -862,7 +971,10 @@ async def cash_flow(branch: str | None, begin: str, end: str, today: date) -> di
         return None
 
     mut = await _balancesum_mutations(branch, b, e, "AK_MUT")
-    opening_d = await _balancesum_balance(branch, date.fromordinal(b.toordinal() - 1), "AK_BAL")
+    last_closed = await _last_closed_date()
+    opening_d = await _balancesum_balance(
+        branch, date.fromordinal(b.toordinal() - 1), "AK_BAL", last_closed
+    )
     opening = sum(opening_d.values())
 
     def mb(item: str) -> float:
@@ -958,8 +1070,13 @@ async def list_detail_accounts(branch: str | None) -> list[dict] | None:
     )
 
 
-async def _gl_opening(branch: str | None, begin: date, account: str | None) -> dict:
-    args: list = [begin]
+async def _gl_opening(
+    branch: str | None, begin: date, account: str | None, last_closed: date | None
+) -> dict:
+    """Saldo awal per akun = cum dailybalance_ekuiv(min(begin-1, L)) +
+    Δjurnal_ekuiv(L+1 .. begin-1)."""
+    sp = _split_range(begin, begin, last_closed)
+    args: list = [sp.open_db_at, sp.last_closed, begin - timedelta(days=1)]
     clause = ""
     if branch:
         args.append(branch)
@@ -968,14 +1085,23 @@ async def _gl_opening(branch: str | None, begin: date, account: str | None) -> d
         args.append(account)
         clause += f" AND ai.account_code = ${len(args)}"
     sql = f"""
-        SELECT ai.account_code, COALESCE(SUM(d1.balancecumulative_ekuiv), 0)::float8 AS bal
-        FROM transaction.accountinstance ai
-        JOIN transaction.dailybalance d1 ON d1.accountinstance_id = ai.accountinstance_id
-        JOIN (
-            SELECT accountinstance_id, MAX(datevalue) AS t
-            FROM transaction.dailybalance WHERE datevalue < $1::date
+        WITH cum AS (
+            SELECT DISTINCT ON (d.accountinstance_id) d.accountinstance_id, d.balancecumulative_ekuiv AS bal
+            FROM transaction.dailybalance d
+            WHERE d.datevalue <= $1::date
+            ORDER BY d.accountinstance_id, d.datevalue DESC
+        ),
+        jd AS (
+            SELECT accountinstance_id, SUM(bal) AS bal
+            FROM ({_journal_delta_sql('2', '3', True)}
+            ) u
             GROUP BY accountinstance_id
-        ) d2 ON d1.accountinstance_id = d2.accountinstance_id AND d1.datevalue = d2.t
+        )
+        SELECT ai.account_code,
+               COALESCE(SUM(COALESCE(c.bal, 0) + COALESCE(jd.bal, 0)), 0)::float8 AS bal
+        FROM transaction.accountinstance ai
+        LEFT JOIN cum c ON c.accountinstance_id = ai.accountinstance_id
+        LEFT JOIN jd ON jd.accountinstance_id = ai.accountinstance_id
         WHERE 1=1 {clause}
         GROUP BY ai.account_code
     """
@@ -993,7 +1119,7 @@ async def general_ledger(
     if not await ping_dwh():
         return None
 
-    opening = await _gl_opening(branch, b, account)
+    opening = await _gl_opening(branch, b, account, await _last_closed_date())
 
     args: list = [b, e]
     clause = ""
@@ -1117,7 +1243,10 @@ async def fund_changes(branch: str | None, begin: str, end: str) -> dict | None:
         return None
 
     mut = await _balancesum_mutations(branch, b, e, "PD_MUT")
-    bal = await _balancesum_balance(branch, date.fromordinal(b.toordinal() - 1), "PD_BAL")
+    last_closed = await _last_closed_date()
+    bal = await _balancesum_balance(
+        branch, date.fromordinal(b.toordinal() - 1), "PD_BAL", last_closed
+    )
     corporate, personal = await _zakat_collection_split(branch, b, e)
 
     def mb(item: str) -> float:
