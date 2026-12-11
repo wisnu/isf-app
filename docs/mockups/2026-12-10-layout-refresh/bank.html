@@ -36,7 +36,8 @@
 
       <div class="workspace">
         <div class="stack">
-          <div class="row between wrap">
+          <!-- Tab status + pencarian/filter satu baris agar daftar muat 1 layar -->
+          <div class="toolbar">
             <div class="tabs" role="tablist" data-tabs>
               <button class="tab active" role="tab">Semua <span class="n">18</span></button>
               <button class="tab" role="tab">Aktif <span class="n">16</span></button>
@@ -44,10 +45,7 @@
               <button class="tab" role="tab">Menunggu otorisasi <span class="n">1</span></button>
             </div>
             <span class="anno-tag">Tab + jumlah menggantikan dropdown Status</span>
-          </div>
-
-          <div class="toolbar">
-            <label class="input-wrap grow"><i data-i="search" class="sm"></i><input class="input" placeholder="Cari kode, nama rekening, bank, atau no. rekening…"></label>
+            <label class="input-wrap grow"><i data-i="search" class="sm"></i><input class="input" placeholder="Cari kode, nama, bank, no. rekening…"></label>
             <button class="chip-filter">Cabang <b>Semua</b> <i data-i="down" class="sm"></i></button>
             <button class="chip-filter">Bank <b>Semua</b> <i data-i="down" class="sm"></i></button>
             <button class="chip-filter">Valuta <b>IDR, USD</b> <i data-i="down" class="sm"></i></button>
@@ -185,10 +183,6 @@
               <li><div class="ic"><i data-i="in" class="sm"></i></div><div class="t"><div>Penghimpunan · Hamba Allah</div><small class="mono">PH-2612-0418 · 14.21</small></div><div class="amt pos">+2.500.000</div></li>
               <li><div class="ic"><i data-i="in" class="sm"></i></div><div class="t"><div>Upload batch #212 (41 baris)</div><small class="mono">UPL-212 · 11.05</small></div><div class="amt pos">+38.740.000</div></li>
               <li><div class="ic"><i data-i="out" class="sm"></i></div><div class="t"><div>Penyaluran · Beasiswa Des</div><small class="mono">PY-2612-0093 · 09.40</small></div><div class="amt neg">−15.000.000</div></li>
-            </ul>
-            <div class="feed-day">Kemarin</div>
-            <ul class="feed">
-              <li><div class="ic"><i data-i="swap" class="sm"></i></div><div class="t"><div>Transfer ke Operasional Amil</div><small class="mono">TR-2612-0011 · 16.02</small></div><div class="amt neg">−12.500.000</div></li>
             </ul>
           </div>
           <span class="anno-tag">Panel detail menggantikan kolom Aksi &amp; modal</span>

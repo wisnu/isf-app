@@ -7,7 +7,7 @@ Mockup ini HTML statis: tanpa build, tanpa CDN, dengan data fiktif. Buka `index.
 
 Sakelar di pojok kanan bawah:
 - **Gelap**: dark mode.
-- **Padat**: kepadatan tabel 12/11px, sama dengan aturan sekarang.
+- **Padat**: tabel 12/11px dan baris lebih rapat (kontrol 30px), untuk halaman data berat seperti jurnal atau buku besar.
 - **Anotasi**: menampilkan label kuning yang menjelaskan keputusan desain.
 
 Parameter URL untuk screenshot: `?theme=dark&density=compact&anno=on`.
@@ -27,15 +27,16 @@ Screenshot 1920×1080 tersedia di `screenshots/`: `*-light.png`, `*-dark.png`, `
 
 | Aspek | Sekarang (`styles.css`) | Mockup | Catatan |
 |---|---|---|---|
-| Shell | Domain rail + sidebar + header atas 56px | **Satu sidebar 256px**, tanpa header atas | Pindah ke sidebar: pemilih domain (dropdown), kartu user + notifikasi, cabang + tanggal sistem |
+| Shell | Domain rail + sidebar + header atas 56px | **Satu sidebar 240px** (item menu 32px), tanpa header atas | Pindah ke sidebar: pemilih domain (dropdown), kartu user + notifikasi, cabang + tanggal sistem |
 | Latar | `#eef0f5` | `#f4f5f7` | Kartu putih tampak "mengambang" tanpa border tebal |
 | Primary | Navy `#1B4F72` | **Tetap navy** + tint `#e9f1f7` untuk state aktif | Aturan brand skill tidak berubah; wakaf tetap memakai aksennya sendiri |
-| Radius | 8px | Kartu 16px, kontrol 10px, tombol pill | |
-| Tinggi kontrol | 36px (`h-9`) | 40px | Mode Padat: 36px |
-| Teks body / tabel / header tabel | 14 / 12 / 11px | 14 / **13 / 12px** | Mode Padat kembali ke 12/11px |
-| Padding baris tabel | ±8px | 11px | Mode Padat: 7px |
+| Radius | 8px | Kartu 12px, kontrol 8px, tombol pill | |
+| Tinggi kontrol | 36px (`h-9`) | 34px | Mode Padat: 30px |
+| Teks body / tabel / header tabel | 14 / 12 / 11px | 13 / **12,5 / 11,5px** | Baris tabel satu baris ±31px, dua baris ±42px. Mode Padat: 12/11px |
+| Padding baris tabel | ±8px | 6px | Mode Padat: 4px |
 | Paginasi | Di atas tabel | **Tetap di atas** (rule #1) | |
-| Aksi baris | Kolom Aksi + modal | Klik baris → panel detail kanan | Lebar panel 380–420px; di bawah 1280px panel turun ke bawah |
+| Target tinggi | — | Header + KPI + tab + daftar ±15 baris muat 1 layar 1080p tanpa scroll | Tab status dan pencarian/filter digabung satu baris; subjudul seksi form satu baris dengan judul |
+| Aksi baris | Kolom Aksi + modal | Klik baris → panel detail kanan | Lebar panel 340–380px; di bawah 1280px panel turun ke bawah |
 | Judul seksi form | Pita gelap `bg-slate-800` huruf kapital | Nomor + judul + subjudul, ringan | |
 
 Semua nilai ditulis sebagai variabel CSS di `assets/theme.css`, dengan nama mengikuti token `styles.css`. Jadi yang disetujui bisa dipindahkan 1:1 ke `@theme` kedua portal.
@@ -73,7 +74,7 @@ Tahap 1–2 langsung berlaku di semua halaman, karena warna dan tipografi sudah 
 
 ## 6. Pertanyaan untuk diputuskan
 
-1. Tabel default 13px (Nyaman) dengan opsi 12px (Padat), atau sebaliknya?
+1. Tabel default 12,5px dengan opsi 12px (Padat) cukup, atau Padat dijadikan default untuk semua halaman tabel?
 2. Shell tanpa header atas: apakah cabang + tanggal sistem di sidebar cukup terlihat oleh operator?
 3. Panel detail kanan menggantikan modal detail di halaman master. Setuju?
 4. Elemen usulan di §3 mana yang masuk cakupan pilot?
