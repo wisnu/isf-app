@@ -16,159 +16,41 @@
         <div>
           <div class="crumbs">Keuangan <i data-i="right" class="sm"></i> Master Data</div>
           <h1 class="page-title">Kas</h1>
-          <div class="page-sub"><b>6 kas fisik</b> · 5 aktif · total saldo <b>Rp 120,4 jt</b> · <span class="neg fw6">1 kas melebihi limit</span></div>
+          <div class="page-sub" data-kas-summary></div>
         </div>
         <div class="head-actions">
-          <div class="tabs" role="tablist" aria-label="Tampilan" data-tabs>
-            <button class="tab active" aria-label="Kartu"><i data-i="grid" class="sm"></i></button>
-            <button class="tab" aria-label="Tabel"><i data-i="list" class="sm"></i></button>
+          <div class="tabs" role="tablist" aria-label="Tampilan" data-kas-mode>
+            <button class="tab active" data-mode="cards" aria-label="Tampilan kartu" title="Kartu"><i data-i="grid" class="sm"></i></button>
+            <button class="tab" data-mode="table" aria-label="Tampilan tabel" title="Tabel"><i data-i="list" class="sm"></i></button>
           </div>
-          <button class="btn primary"><i data-i="plus" class="sm"></i> Kas baru</button>
+          <button class="btn primary" data-kas-new><i data-i="plus" class="sm"></i> Kas baru</button>
         </div>
       </header>
 
       <section class="kpis" aria-label="Ringkasan">
-        <div class="card kpi"><div class="ico t-primary"><i data-i="wallet"></i></div><div><div class="v">Rp 120,4 jt</div><div class="k">Total saldo 6 kas</div></div></div>
+        <div class="card kpi"><div class="ico t-primary"><i data-i="wallet"></i></div><div><div class="v" data-kpi="total"></div><div class="k" data-kpi="total-k"></div></div></div>
         <div class="card kpi"><div class="ico t-pos"><i data-i="in"></i></div><div><div class="v">Rp 18,6 jt</div><div class="k">Masuk hari ini · 14 transaksi</div></div></div>
         <div class="card kpi"><div class="ico t-neg"><i data-i="out"></i></div><div><div class="v">Rp 7,2 jt</div><div class="k">Keluar hari ini · 5 transaksi</div></div></div>
-        <div class="card kpi"><div class="ico t-warn"><i data-i="alert"></i></div><div><div class="v">1</div><div class="k">Saldo di atas limit · perlu setor</div></div></div>
+        <div class="card kpi"><div class="ico t-warn"><i data-i="alert"></i></div><div><div class="v" data-kpi="over"></div><div class="k">Saldo di atas limit · perlu setor</div></div></div>
       </section>
 
       <div class="workspace">
         <div class="stack">
-          <div class="row between wrap">
-            <div class="tabs" role="tablist" data-tabs>
-              <button class="tab active">Semua <span class="n">6</span></button>
-              <button class="tab">Aktif <span class="n">5</span></button>
-              <button class="tab">Perlu setor <span class="n">1</span></button>
-              <button class="tab">Nonaktif <span class="n">1</span></button>
-            </div>
-            <div class="toolbar">
-              <label class="input-wrap"><i data-i="search" class="sm"></i><input class="input" placeholder="Cari kode, nama kas, pemegang…"></label>
-              <button class="chip-filter">Cabang <b>Semua</b> <i data-i="down" class="sm"></i></button>
-            </div>
+          <div class="toolbar">
+            <div class="tabs" role="tablist" data-kas-tabs></div>
+            <label class="input-wrap grow"><i data-i="search" class="sm"></i><input class="input" data-kas-q placeholder="Cari kode, nama kas, pemegang…"></label>
+            <select class="select-native" data-kas-branch aria-label="Cabang"><option value="">Cabang: Semua</option></select>
           </div>
           <span class="anno-tag">Daftar pendek (&lt;20) → kartu; sakelar tabel di header. "Limit saldo" = usulan, belum ada di data master kas.</span>
-
-          <div class="cards" data-select-cards>
-            <article class="card cash-card selected">
-              <div class="top">
-                <div class="ico t-primary"><i data-i="wallet"></i></div>
-                <div class="grow"><div class="title">Brankas Utama Pusat</div><div class="code mono">KS-001 · 001 Pusat</div></div>
-                <span class="badge b-pos"><i data-i="check"></i>Aktif</span>
-              </div>
-              <div><div class="amt">Rp 48.250.000</div>
-                <div class="meter mt8" aria-label="64% dari limit"><i class="w60 bg-primary"></i></div>
-                <div class="row between xs muted mt4"><span>64% dari limit Rp 75 jt</span><span>14.05 hari ini</span></div>
-              </div>
-              <div class="row"><div class="avatar soft">SN</div><div class="cell-2"><span class="fw6">Siti Nurhaliza</span><small class="muted">Pemegang kas</small></div></div>
-              <div class="actions"><button class="btn sm"><i data-i="history" class="sm"></i> Mutasi</button><button class="btn sm"><i data-i="pencil" class="sm"></i> Edit</button></div>
-            </article>
-
-            <article class="card cash-card">
-              <div class="top">
-                <div class="ico t-primary"><i data-i="wallet"></i></div>
-                <div class="grow"><div class="title">Kas Teller Penerimaan</div><div class="code mono">KS-002 · 001 Pusat</div></div>
-                <span class="badge b-pos"><i data-i="check"></i>Aktif</span>
-              </div>
-              <div><div class="amt">Rp 12.730.000</div>
-                <div class="meter mt8"><i class="w60 bg-primary"></i></div>
-                <div class="row between xs muted mt4"><span>64% dari limit Rp 20 jt</span><span>13.40 hari ini</span></div>
-              </div>
-              <div class="row"><div class="avatar soft">DP</div><div class="cell-2"><span class="fw6">Dimas Pratama</span><small class="muted">Pemegang kas</small></div></div>
-              <div class="actions"><button class="btn sm"><i data-i="history" class="sm"></i> Mutasi</button><button class="btn sm"><i data-i="pencil" class="sm"></i> Edit</button></div>
-            </article>
-
-            <article class="card cash-card">
-              <div class="top">
-                <div class="ico t-warn"><i data-i="wallet"></i></div>
-                <div class="grow"><div class="title">Kas Cabang Bandung</div><div class="code mono">KS-003 · 002 Bandung</div></div>
-                <span class="badge b-warn"><i data-i="alert"></i>Di atas limit</span>
-              </div>
-              <div><div class="amt">Rp 31.900.000</div>
-                <div class="meter mt8"><i class="w100 bg-warn"></i></div>
-                <div class="row between xs mt4"><span class="neg fw6">106% dari limit Rp 30 jt</span><span class="muted">12.15 hari ini</span></div>
-              </div>
-              <div class="row"><div class="avatar soft">YH</div><div class="cell-2"><span class="fw6">Yusuf Hidayat</span><small class="muted">Pemegang kas</small></div></div>
-              <div class="actions"><button class="btn sm primary"><i data-i="landmark" class="sm"></i> Setor ke bank</button><button class="btn sm"><i data-i="history" class="sm"></i> Mutasi</button></div>
-            </article>
-
-            <article class="card cash-card">
-              <div class="top">
-                <div class="ico t-primary"><i data-i="wallet"></i></div>
-                <div class="grow"><div class="title">Kas Cabang Bekasi</div><div class="code mono">KS-006 · 003 Bekasi</div></div>
-                <span class="badge b-pos"><i data-i="check"></i>Aktif</span>
-              </div>
-              <div><div class="amt">Rp 23.400.000</div>
-                <div class="meter mt8"><i class="w80 bg-primary"></i></div>
-                <div class="row between xs muted mt4"><span>78% dari limit Rp 30 jt</span><span>10.02 hari ini</span></div>
-              </div>
-              <div class="row"><div class="avatar soft">RM</div><div class="cell-2"><span class="fw6">Rina Maharani</span><small class="muted">Pemegang kas</small></div></div>
-              <div class="actions"><button class="btn sm"><i data-i="history" class="sm"></i> Mutasi</button><button class="btn sm"><i data-i="pencil" class="sm"></i> Edit</button></div>
-            </article>
-
-            <article class="card cash-card">
-              <div class="top">
-                <div class="ico t-primary"><i data-i="wallet"></i></div>
-                <div class="grow"><div class="title">Kas Gerai Masjid Raya</div><div class="code mono">KS-004 · 001 Pusat</div></div>
-                <span class="badge b-pos"><i data-i="check"></i>Aktif</span>
-              </div>
-              <div><div class="amt">Rp 4.120.000</div>
-                <div class="meter mt8"><i class="w40 bg-primary"></i></div>
-                <div class="row between xs muted mt4"><span>41% dari limit Rp 10 jt</span><span>09-12-2026 17.30</span></div>
-              </div>
-              <div class="row"><div class="avatar soft">AP</div><div class="cell-2"><span class="fw6">Aisyah Putri</span><small class="muted">Pemegang kas</small></div></div>
-              <div class="actions"><button class="btn sm"><i data-i="history" class="sm"></i> Mutasi</button><button class="btn sm"><i data-i="pencil" class="sm"></i> Edit</button></div>
-            </article>
-
-            <article class="card cash-card">
-              <div class="top">
-                <div class="ico t-info"><i data-i="lock"></i></div>
-                <div class="grow"><div class="title muted">Kas Event Ramadhan</div><div class="code mono">KS-005 · 001 Pusat</div></div>
-                <span class="badge b-mute">Nonaktif</span>
-              </div>
-              <div><div class="amt muted">Rp 0</div>
-                <div class="meter mt8"><i class="w5 bg-sunken"></i></div>
-                <div class="row between xs muted mt4"><span>Ditutup 15-04-2026</span><span>—</span></div>
-              </div>
-              <div class="row"><div class="avatar soft">FN</div><div class="cell-2"><span class="fw6 muted">Fajar Nugroho</span><small class="muted">Pemegang kas</small></div></div>
-              <div class="actions"><button class="btn sm"><i data-i="history" class="sm"></i> Mutasi</button><button class="btn sm"><i data-i="refresh" class="sm"></i> Aktifkan</button></div>
-            </article>
-          </div>
+          <div data-kas-view></div>
         </div>
 
-        <aside class="aside" aria-label="Riwayat kas">
-          <div class="card">
-            <div class="card-head">
-              <div><h2 class="card-title">Riwayat keluar-masuk</h2><div class="card-sub">Brankas Utama Pusat · KS-001</div></div>
-              <span class="badge b-mute">7 hari</span>
-            </div>
-            <div class="card-tabs">
-              <div class="tabs" data-tabs>
-                <button class="tab active">Semua <span class="n">48</span></button><button class="tab">Masuk <span class="n">39</span></button><button class="tab">Keluar <span class="n">9</span></button>
-              </div>
-            </div>
-            <div class="feed-day">Hari ini, 10-12-2026</div>
-            <ul class="feed">
-              <li><div class="ic"><i data-i="in" class="sm"></i></div><div class="t"><div>Zakat Maal · Bpk. Hendra</div><small class="mono">PH-2612-0421 · Siti N.</small></div><div class="amt pos">+5.000.000<small>14.05 · sisa 48,25 jt</small></div></li>
-              <li><div class="ic"><i data-i="in" class="sm"></i></div><div class="t"><div>Infaq kotak Jumat</div><small class="mono">PH-2612-0417 · Siti N.</small></div><div class="amt pos">+3.415.000<small>11.20 · sisa 43,25 jt</small></div></li>
-              <li><div class="ic"><i data-i="out" class="sm"></i></div><div class="t"><div>Uang muka kegiatan baksos</div><small class="mono">UM-2612-0032 · Siti N.</small></div><div class="amt neg">−2.000.000<small>10.30 · sisa 39,84 jt</small></div></li>
-              <li><div class="ic"><i data-i="swap" class="sm"></i></div><div class="t"><div>Setor ke BSI Zakat Maal</div><small class="mono">TR-2612-0014 · Siti N.</small></div><div class="amt neg">−20.000.000<small>09.05 · sisa 41,84 jt</small></div></li>
-            </ul>
-            <div class="feed-day">Kemarin, 09-12-2026</div>
-            <ul class="feed">
-              <li><div class="ic"><i data-i="in" class="sm"></i></div><div class="t"><div>Zakat Fitrah (12 muzakki)</div><small class="mono">PH-2612-0398 · Siti N.</small></div><div class="amt pos">+540.000<small>16.48 · sisa 61,84 jt</small></div></li>
-              <li><div class="ic"><i data-i="out" class="sm"></i></div><div class="t"><div>Penyaluran santunan yatim</div><small class="mono">PY-2612-0088 · Siti N.</small></div><div class="amt neg">−4.500.000<small>15.10 · sisa 61,30 jt</small></div></li>
-              <li><div class="ic"><i data-i="in" class="sm"></i></div><div class="t"><div>Sedekah · Hamba Allah</div><small class="mono">PH-2612-0390 · Siti N.</small></div><div class="amt pos">+1.000.000<small>13.02 · sisa 65,80 jt</small></div></li>
-            </ul>
-            <div class="card-pad p0"><div class="card-pad"><button class="btn block"><i data-i="sheet" class="sm"></i> Buka laporan Transaksi Kas Harian</button></div></div>
-          </div>
-          <span class="anno-tag">Pola "Riwayat" seperti capture Stok — klik kartu → riwayat kas tsb.</span>
-        </aside>
+        <aside class="aside" aria-label="Riwayat kas" data-kas-panel></aside>
       </div>
     </div>
   </main>
 </div>
 <script src="assets/shell.js"></script>
+<script src="assets/page-kas.js"></script>
 </body>
 </html>

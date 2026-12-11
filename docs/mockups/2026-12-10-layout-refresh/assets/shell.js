@@ -50,6 +50,8 @@ const ICONS = {
   layers: '<path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>',
   density: '<path d="M3 5h18"/><path d="M3 10h18"/><path d="M3 15h18"/><path d="M3 20h18"/>',
   tag: '<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5"/>',
+  first: '<path d="m11 17-5-5 5-5"/><path d="m18 17-5-5 5-5"/>',
+  last: '<path d="m6 17 5-5-5-5"/><path d="m13 17 5-5-5-5"/>',
   hand: '<path d="M11 14h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 16"/><path d="m7 20 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9"/><path d="m2 15 6 6"/><path d="M19.5 8.5c.7-.7 1.5-1.6 1.5-2.7A2.73 2.73 0 0 0 16 4a2.78 2.78 0 0 0-5 1.8c0 1.2.8 2 1.5 2.8L16 12Z"/>',
 }
 
@@ -67,7 +69,7 @@ function renderIcons(root = document) {
 const NAV = [
   { items: [{ key: 'dashboard', label: 'Dashboard', icon: 'dashboard' }] },
   { group: 'Master Data', items: [
-    { key: 'coa', label: 'Chart of Accounts', icon: 'book' },
+    { key: 'coa', label: 'Chart of Accounts', icon: 'book', href: 'coa.html' },
     { key: 'kas', label: 'Kas', icon: 'wallet', href: 'kas.html' },
     { key: 'bank', label: 'Bank', icon: 'landmark', href: 'bank.html' },
     { key: 'kas-kecil', label: 'Kas Kecil', icon: 'banknote' },
@@ -154,6 +156,154 @@ function setupSwitches() {
   apply()
 }
 
+
+/* ───────── Helper simulasi (dipakai assets/page-*.js) ───────── */
+const fmt = (n) => new Intl.NumberFormat('id-ID').format(Math.round(n || 0))
+const parseNum = (s) => { const v = String(s ?? '').replace(/\./g, '').replace(/,/g, '.').replace(/[^\d.-]/g, ''); return v === '' ? NaN : Number(v) }
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+const short = (n) => n >= 1e9 ? 'Rp ' + (n / 1e9).toFixed(2).replace('.', ',') + ' M' : n >= 1e6 ? 'Rp ' + (n / 1e6).toFixed(1).replace('.', ',') + ' jt' : 'Rp ' + fmt(n)
+
+function terbilang(n) {
+  n = Math.floor(Math.abs(n))
+  const a = ['', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'delapan', 'sembilan', 'sepuluh', 'sebelas']
+  const t = (x) => x < 12 ? a[x] : x < 20 ? t(x - 10) + ' belas' : x < 100 ? t(Math.floor(x / 10)) + ' puluh ' + t(x % 10)
+    : x < 200 ? 'seratus ' + t(x - 100) : x < 1000 ? t(Math.floor(x / 100)) + ' ratus ' + t(x % 100)
+    : x < 2000 ? 'seribu ' + t(x - 1000) : x < 1e6 ? t(Math.floor(x / 1000)) + ' ribu ' + t(x % 1000)
+    : x < 1e9 ? t(Math.floor(x / 1e6)) + ' juta ' + t(x % 1e6) : t(Math.floor(x / 1e9)) + ' miliar ' + t(x % 1e9)
+  return n === 0 ? 'nol rupiah' : t(n).replace(/\s+/g, ' ').trim() + ' rupiah'
+}
+
+function toast(title, msg = '', kind = 'info') {
+  let box = document.querySelector('.toasts')
+  if (!box) { box = document.createElement('div'); box.className = 'toasts'; box.setAttribute('role', 'status'); box.setAttribute('aria-live', 'polite'); document.body.appendChild(box) }
+  const el = document.createElement('div')
+  el.className = 'toast ' + kind
+  el.innerHTML = svg(kind === 'pos' ? 'check' : kind === 'neg' ? 'alert' : kind === 'warn' ? 'alert' : 'info', 'sm') + `<div><b>${esc(title)}</b>${msg ? `<div class="muted">${msg}</div>` : ''}</div>`
+  box.prepend(el)
+  setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 250) }, kind === 'neg' ? 5200 : 3800)
+}
+
+/* modal({ title, body(html), okText, cancelText, okClass, wide, onOk(root) → false = tetap terbuka }) → Promise<boolean> */
+function modal({ title, body = '', okText = 'OK', cancelText = 'Batal', okClass = 'primary', wide = false, onOk } = {}) {
+  return new Promise((resolve) => {
+    const back = document.createElement('div')
+    back.className = 'modal-back'
+    back.innerHTML = `<div class="modal ${wide ? 'wide' : ''}" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+      <div class="modal-head"><h2>${esc(title)}</h2><button class="btn ghost sm icon ml-auto" data-x aria-label="Tutup">${svg('x', 'sm')}</button></div>
+      <div class="modal-body">${body}</div>
+      <div class="modal-foot">${cancelText ? `<button class="btn" data-x>${esc(cancelText)}</button>` : ''}<button class="btn ${okClass}" data-ok>${esc(okText)}</button></div></div>`
+    renderIcons(back)
+    const prev = document.activeElement
+    const close = (v) => { back.remove(); document.removeEventListener('keydown', onKey); prev?.focus?.(); resolve(v) }
+    const ok = back.querySelector('[data-ok]')
+    const doOk = async () => {
+      if (onOk) {
+        const label = ok.innerHTML; ok.disabled = true; ok.innerHTML = '<span class="spin"></span> Memproses…'
+        let r; try { r = await onOk(back) } finally { ok.disabled = false; ok.innerHTML = label }
+        if (r === false) return
+      }
+      close(true)
+    }
+    const onKey = (e) => { if (e.key === 'Escape') close(false); if (e.key === 'Enter' && e.target.tagName !== 'TEXTAREA' && back.contains(e.target)) { e.preventDefault(); doOk() } }
+    back.addEventListener('click', (e) => { if (e.target === back || e.target.closest('[data-x]')) close(false) })
+    ok.addEventListener('click', doOk)
+    document.addEventListener('keydown', onKey)
+    document.body.appendChild(back)
+    ;(back.querySelector('.modal-body input, .modal-body select') || ok).focus()
+  })
+}
+
+/* Pager atas: info data + baris/halaman + First/Prev/nomor/Next/Last + lompat ke halaman.
+ * const pg = createPager(hostEl, { size: 25, noun: 'akun', onChange: render }); pg.setTotal(n) */
+function createPager(host, { size = 25, sizes = [10, 25, 50, 100], noun = 'data', onChange = () => {} } = {}) {
+  const st = { page: 1, size, total: 0 }
+  host.classList.add('pager2')
+  const pages = () => Math.max(1, Math.ceil(st.total / st.size))
+  const go = (p) => { const P = pages(); const n = Math.min(Math.max(1, p), P); if (n !== st.page) { st.page = n; render(); onChange() } else render() }
+  function render() {
+    const P = pages(); st.page = Math.min(st.page, P)
+    const from = st.total ? (st.page - 1) * st.size + 1 : 0, to = Math.min(st.total, st.page * st.size)
+    let a = Math.max(1, st.page - 2); const b = Math.min(P, a + 4); a = Math.max(1, b - 4)
+    const nums = []; for (let i = a; i <= b; i++) nums.push(`<button data-go="${i}" class="${i === st.page ? 'on' : ''}" ${i === st.page ? 'aria-current="page"' : ''} aria-label="Halaman ${i}">${i}</button>`)
+    const first = st.page === 1, last = st.page === P
+    host.innerHTML = `<span>${st.total ? `Menampilkan <b class="num">${fmt(from)}–${fmt(to)}</b> dari <b class="num">${fmt(st.total)}</b> ${noun}` : `Tidak ada ${noun}`}</span>
+      <span class="pp">
+        <label class="row gap6">Baris per halaman <select data-size aria-label="Baris per halaman">${sizes.map((n) => `<option ${n === st.size ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+        <span class="nav2" role="navigation" aria-label="Paginasi">
+          <button data-go="first" title="Halaman pertama" aria-label="Halaman pertama" ${first ? 'disabled' : ''}>${svg('first', 'sm')}</button>
+          <button data-go="prev" title="Sebelumnya" aria-label="Halaman sebelumnya" ${first ? 'disabled' : ''}>${svg('left', 'sm')}</button>
+          ${a > 1 ? '<span class="gap">…</span>' : ''}${nums.join('')}${b < P ? '<span class="gap">…</span>' : ''}
+          <button data-go="next" title="Berikutnya" aria-label="Halaman berikutnya" ${last ? 'disabled' : ''}>${svg('right', 'sm')}</button>
+          <button data-go="last" title="Halaman terakhir" aria-label="Halaman terakhir" ${last ? 'disabled' : ''}>${svg('last', 'sm')}</button>
+        </span>
+        <span class="jump">Hal <input data-jump class="num" value="${st.page}" inputmode="numeric" aria-label="Lompat ke halaman"> dari <b class="num">${P}</b></span>
+      </span>`
+  }
+  host.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-go]'); if (!b || b.disabled) return
+    const g = b.dataset.go
+    go(g === 'first' ? 1 : g === 'prev' ? st.page - 1 : g === 'next' ? st.page + 1 : g === 'last' ? pages() : Number(g))
+  })
+  host.addEventListener('change', (e) => {
+    if (e.target.matches('[data-size]')) { const firstRow = (st.page - 1) * st.size; st.size = Number(e.target.value); st.page = Math.floor(firstRow / st.size) + 1; render(); onChange() }
+    if (e.target.matches('[data-jump]')) {
+      const n = parseInt(e.target.value, 10)
+      if (!Number.isFinite(n) || n < 1 || n > pages()) { toast('Halaman tidak valid', `Isi angka 1 sampai ${pages()}.`, 'warn'); e.target.value = st.page; return }
+      go(n)
+    }
+  })
+  render()
+  return {
+    get page() { return st.page }, get size() { return st.size }, get offset() { return (st.page - 1) * st.size },
+    setTotal(n, reset = false) { st.total = n; if (reset) st.page = 1; render() },
+    goto: go, pages,
+  }
+}
+
+/* Modal "Lihat" master data (read-only): tab Informasi + Riwayat perubahan (audit).
+ * viewRecord({ title, head, sections: [{ title, rows: [[label, value], …] }], audit: [{ who, what, when, kind }], actions: [{ label, icon, cls, onClick }] }) */
+function viewRecord({ title, head = '', sections = [], audit = [], actions = [] }) {
+  const back = document.createElement('div')
+  back.className = 'modal-back'
+  back.innerHTML = `<div class="modal wide" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+    <div class="modal-head"><h2>${esc(title)}</h2><span class="badge b-mute">Hanya lihat</span><button class="btn ghost sm icon ml-auto" data-x aria-label="Tutup">${svg('x', 'sm')}</button></div>
+    <div class="modal-body">
+      ${head}
+      <div class="tabs" role="tablist"><button class="tab active" data-vt="info">Informasi</button><button class="tab" data-vt="audit">Riwayat perubahan <span class="n">${audit.length}</span></button></div>
+      <div data-vp="info">${sections.map((s) => `<div class="fw7 small mt8 mb8">${esc(s.title)}</div><dl class="dl">${s.rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v ?? '—'}</dd>`).join('')}</dl>`).join('<div class="divider"></div>')}</div>
+      <div data-vp="audit" class="hide"><ul class="audit">${audit.map((a) => `<li><span class="dot ${a.kind || ''}"></span><div><div><b>${esc(a.who)}</b> ${a.what}</div><div class="xs muted num">${esc(a.when)}</div></div></li>`).join('')}</ul></div>
+    </div>
+    <div class="modal-foot">${actions.map((a, i) => `<button class="btn ${a.cls || ''}" data-va="${i}" ${a.disabled ? 'disabled' : ''}>${a.icon ? svg(a.icon, 'sm') : ''} ${esc(a.label)}</button>`).join('')}<button class="btn" data-x>Tutup</button></div></div>`
+  const prev = document.activeElement
+  const close = () => { back.remove(); document.removeEventListener('keydown', onKey); prev?.focus?.() }
+  const onKey = (e) => { if (e.key === 'Escape') close() }
+  back.addEventListener('click', (e) => {
+    if (e.target === back || e.target.closest('[data-x]')) return close()
+    const t = e.target.closest('[data-vt]')
+    if (t) { back.querySelectorAll('[data-vt]').forEach((x) => x.classList.toggle('active', x === t)); back.querySelectorAll('[data-vp]').forEach((p) => p.classList.toggle('hide', p.dataset.vp !== t.dataset.vt)) }
+    const a = e.target.closest('[data-va]')
+    if (a) { close(); actions[a.dataset.va].onClick() }
+  })
+  document.addEventListener('keydown', onKey)
+  document.body.appendChild(back)
+  back.querySelector('.modal-foot [data-x]').focus()
+}
+
+/* Riwayat perubahan fiktif untuk master data */
+function fakeAudit(seedStr, createdAt, status) {
+  let h = 0; for (const c of seedStr) h = (h * 31 + c.charCodeAt(0)) % 9973
+  const who = ['Rahmat A.', 'Siti N.', 'Dimas P.', 'Rina M.'], spv = ['Wisnu P. (SPV)', 'Hadi S. (SPV)']
+  const list = [{ who: who[h % 4], what: 'membuat data', when: createdAt + ' 09.12', kind: 'info' }, { who: spv[h % 2], what: 'menyetujui pembuatan', when: createdAt + ' 10.40', kind: 'pos' }]
+  if (h % 3 !== 0) list.push({ who: who[(h + 1) % 4], what: 'mengubah <b>nama</b>', when: '14-0' + (1 + h % 9) + '-2025 15.02', kind: 'info' }, { who: spv[(h + 1) % 2], what: 'menyetujui perubahan', when: '14-0' + (1 + h % 9) + '-2025 16.20', kind: 'pos' })
+  if (status === 'N') list.push({ who: who[(h + 2) % 4], what: 'menonaktifkan data', when: '15-04-2026 08.30', kind: 'warn' }, { who: spv[h % 2], what: 'menyetujui penonaktifan', when: '15-04-2026 09.05', kind: 'pos' })
+  if (status === 'P') list.push({ who: 'Rahmat A.', what: 'mengajukan perubahan · <span class="badge b-warn">Menunggu otorisasi</span>', when: '10-12-2026 13.47', kind: 'warn' })
+  return list.reverse()
+}
+
+const Mock = { svg, renderIcons, fmt, parseNum, sleep, esc, short, terbilang, toast, modal, createPager, viewRecord, fakeAudit }
+window.Mock = Mock
+
 // Interaksi kecil agar mockup terasa hidup (tanpa data nyata)
 function setupInteractions() {
   document.querySelectorAll('[data-tabs]').forEach((g) => g.addEventListener('click', (e) => {
@@ -176,7 +326,42 @@ function setupInteractions() {
   }))
 }
 
+/* Field wajib: hitung yang kosong per seksi, isi meter + daftar di ringkasan, ubah label tombol submit */
+function setupRequired() {
+  const form = document.querySelector('[data-req-form]'); if (!form) return
+  const isEmpty = (i) => !i.value.trim()
+  const update = () => {
+    const req = [...form.querySelectorAll('.input[required]')]
+    const empty = req.filter(isEmpty)
+    form.querySelectorAll('section.card').forEach((sec) => {
+      const b = sec.querySelector('[data-req-count]'); if (!b) return
+      const n = [...sec.querySelectorAll('.input[required]')].filter(isEmpty).length
+      b.textContent = n ? n + ' wajib belum diisi' : 'Lengkap'
+      b.className = 'badge ' + (n ? 'b-warn' : 'b-pos') + (b.classList.contains('ml-auto') ? ' ml-auto' : '')
+    })
+    form.querySelectorAll('[data-req-done]').forEach((el) => { el.textContent = (req.length - empty.length) + '/' + req.length })
+    form.querySelectorAll('[data-req-meter]').forEach((el) => {
+      el.style.width = (100 * (req.length - empty.length) / (req.length || 1)) + '%'
+      el.className = empty.length ? 'bg-warn' : 'bg-pos'
+    })
+    form.querySelectorAll('[data-req-missing]').forEach((ul) => {
+      ul.replaceChildren(...empty.map((i) => {
+        const li = document.createElement('li'); const b = document.createElement('button')
+        b.type = 'button'; b.textContent = i.dataset.label || 'Field wajib'; b.addEventListener('click', () => i.focus())
+        li.append(b); return li
+      }))
+    })
+    form.querySelectorAll('[data-req-submit]').forEach((btn) => {
+      // Tidak dikunci: klik tetap menjalankan validasi & menyorot field yang salah (page-input.js)
+      btn.classList.toggle('incomplete', empty.length > 0)
+      btn.querySelector('span').textContent = empty.length ? 'Lengkapi ' + empty.length + ' field wajib' : 'Simpan & submit'
+    })
+  }
+  form.addEventListener('input', update); update()
+}
+
 renderSidebar()
 renderIcons()
 setupSwitches()
 setupInteractions()
+setupRequired()

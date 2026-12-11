@@ -11,186 +11,62 @@
   <div data-sidebar></div>
 
   <main class="main">
-    <div class="page">
+    <div class="page fill-page">
 
       <!-- Header halaman: judul + baris ringkasan + aksi. Tidak ada header atas global. -->
       <header class="page-head">
         <div>
           <div class="crumbs">Keuangan <i data-i="right" class="sm"></i> Master Data <span class="anno-tag">Header atas dihapus → +56px vertikal</span></div>
           <h1 class="page-title">Rekening Bank</h1>
-          <div class="page-sub"><b>18 rekening</b> · 16 aktif · total saldo <b>Rp 4,82 M</b> · 1 perubahan menunggu otorisasi</div>
+          <div class="page-sub" data-bank-summary></div>
         </div>
         <div class="head-actions">
-          <button class="btn"><i data-i="download" class="sm"></i> Export</button>
-          <button class="btn primary"><i data-i="plus" class="sm"></i> Rekening baru</button>
+          <button class="btn" data-bank-export><i data-i="download" class="sm"></i> Export</button>
+          <button class="btn primary" data-bank-new><i data-i="plus" class="sm"></i> Rekening baru</button>
         </div>
       </header>
 
       <!-- KPI strip -->
       <section class="kpis" aria-label="Ringkasan">
-        <div class="card kpi"><div class="ico t-primary"><i data-i="landmark"></i></div><div><div class="v">Rp 4,82 M</div><div class="k">Total saldo IDR · 17 rekening</div></div></div>
+        <div class="card kpi"><div class="ico t-primary"><i data-i="landmark"></i></div><div><div class="v" data-kpi="total"></div><div class="k" data-kpi="total-k"></div></div></div>
         <div class="card kpi"><div class="ico t-pos"><i data-i="in"></i></div><div><div class="v">Rp 86,4 jt</div><div class="k">Masuk hari ini · 31 transaksi</div></div></div>
         <div class="card kpi"><div class="ico t-neg"><i data-i="out"></i></div><div><div class="v">Rp 42,1 jt</div><div class="k">Keluar hari ini · 9 transaksi</div></div></div>
-        <div class="card kpi"><div class="ico t-warn"><i data-i="shield"></i></div><div><div class="v">1</div><div class="k">Perubahan menunggu otorisasi</div></div></div>
+        <div class="card kpi"><div class="ico t-warn"><i data-i="shield"></i></div><div><div class="v" data-kpi="pending"></div><div class="k">Perubahan menunggu otorisasi</div></div></div>
       </section>
 
       <div class="workspace">
         <div class="stack">
           <!-- Tab status + pencarian/filter satu baris agar daftar muat 1 layar -->
           <div class="toolbar">
-            <div class="tabs" role="tablist" data-tabs>
-              <button class="tab active" role="tab">Semua <span class="n">18</span></button>
-              <button class="tab" role="tab">Aktif <span class="n">16</span></button>
-              <button class="tab" role="tab">Nonaktif <span class="n">2</span></button>
-              <button class="tab" role="tab">Menunggu otorisasi <span class="n">1</span></button>
-            </div>
+            <div class="tabs" role="tablist" data-bank-tabs></div>
             <span class="anno-tag">Tab + jumlah menggantikan dropdown Status</span>
-            <label class="input-wrap grow"><i data-i="search" class="sm"></i><input class="input" placeholder="Cari kode, nama, bank, no. rekening…"></label>
-            <button class="chip-filter">Cabang <b>Semua</b> <i data-i="down" class="sm"></i></button>
-            <button class="chip-filter">Bank <b>Semua</b> <i data-i="down" class="sm"></i></button>
-            <button class="chip-filter">Valuta <b>IDR, USD</b> <i data-i="down" class="sm"></i></button>
+            <label class="input-wrap grow"><i data-i="search" class="sm"></i><input class="input" data-bank-q placeholder="Cari kode, nama, bank, no. rekening…"></label>
+            <select class="select-native" data-bank-f="branch" aria-label="Cabang"><option value="">Cabang: Semua</option></select>
+            <select class="select-native" data-bank-f="bank" aria-label="Bank"><option value="">Bank: Semua</option></select>
+            <select class="select-native" data-bank-f="cur" aria-label="Valuta"><option value="">Valuta: Semua</option><option>IDR</option><option>USD</option></select>
           </div>
 
-          <div class="card">
-            <!-- Rule #1: paginasi tetap DI ATAS tabel -->
-            <div class="pager">
-              <span>Menampilkan <b>1–10</b> dari <b>18</b> rekening <span class="anno-tag">Paginasi tetap di atas</span></span>
-              <div class="pages">
-                <button class="pg" aria-label="Sebelumnya"><i data-i="left" class="sm"></i></button>
-                <button class="pg on">1</button><button class="pg">2</button>
-                <button class="pg" aria-label="Berikutnya"><i data-i="right" class="sm"></i></button>
-              </div>
-            </div>
+          <div class="card list-card">
+            <!-- Rule #1: paginasi DI ATAS tabel — info data, baris/halaman, First/Prev/Next/Last, lompat halaman -->
+            <div data-bank-pager></div>
             <div class="tbl-wrap">
               <table class="tbl nowrap">
                 <thead>
-                  <tr><th>Rekening</th><th>Bank &amp; no. rekening</th><th>Cabang</th><th class="c">Valuta</th><th class="r">Saldo</th><th>Status</th></tr>
+                  <tr><th class="sort asc" data-sort="code">Rekening <span class="arr">↑</span></th><th class="sort" data-sort="bankName">Bank &amp; no. rekening <span class="arr">↕</span></th><th>Cabang</th><th class="c">Valuta</th><th class="r sort" data-sort="idr">Saldo <span class="arr">↕</span></th><th>Status</th><th class="c">Aksi</th></tr>
                 </thead>
-                <tbody data-select-rows>
-                  <tr class="selected">
-                    <td><div class="cell-2"><span class="strong">Zakat Maal</span><small class="mono">1101-0201</small></div></td>
-                    <td><div class="who"><div class="bank-logo lg-bsi">BSI</div><div class="cell-2"><span>Bank Syariah Indonesia</span><small class="mono">7012 3456 78</small></div></div></td>
-                    <td>001 · Pusat</td><td class="c">IDR</td>
-                    <td class="r num strong">1.284.550.000</td>
-                    <td><span class="badge b-pos"><i data-i="check"></i>Aktif</span></td>
-                  </tr>
-                  <tr>
-                    <td><div class="cell-2"><span class="strong">Infaq / Sedekah</span><small class="mono">1101-0202</small></div></td>
-                    <td><div class="who"><div class="bank-logo lg-bsi">BSI</div><div class="cell-2"><span>Bank Syariah Indonesia</span><small class="mono">7012 3456 91</small></div></div></td>
-                    <td>001 · Pusat</td><td class="c">IDR</td>
-                    <td class="r num strong">642.118.500</td>
-                    <td><span class="badge b-pos"><i data-i="check"></i>Aktif</span></td>
-                  </tr>
-                  <tr>
-                    <td><div class="cell-2"><span class="strong">Wakaf Tunai</span><small class="mono">1101-0204</small></div></td>
-                    <td><div class="who"><div class="bank-logo lg-bca">BCAS</div><div class="cell-2"><span>BCA Syariah</span><small class="mono">0221 7788 01</small></div></div></td>
-                    <td>001 · Pusat</td><td class="c">IDR</td>
-                    <td class="r num strong">451.000.000</td>
-                    <td><span class="badge b-pos"><i data-i="check"></i>Aktif</span></td>
-                  </tr>
-                  <tr>
-                    <td><div class="cell-2"><span class="strong">Dana Kemanusiaan</span><small class="mono">1101-0205</small></div></td>
-                    <td><div class="who"><div class="bank-logo lg-mdr">MDR</div><div class="cell-2"><span>Bank Mandiri</span><small class="mono">132 00 1188 2210</small></div></div></td>
-                    <td>001 · Pusat</td><td class="c">IDR</td>
-                    <td class="r num strong">377.925.000</td>
-                    <td><span class="badge b-warn"><i data-i="clock"></i>Menunggu otorisasi</span></td>
-                  </tr>
-                  <tr>
-                    <td><div class="cell-2"><span class="strong">Operasional Amil</span><small class="mono">1101-0301</small></div></td>
-                    <td><div class="who"><div class="bank-logo lg-bca">BCA</div><div class="cell-2"><span>Bank Central Asia</span><small class="mono">524 019 8812</small></div></div></td>
-                    <td>001 · Pusat</td><td class="c">IDR</td>
-                    <td class="r num strong">210.660.250</td>
-                    <td><span class="badge b-pos"><i data-i="check"></i>Aktif</span></td>
-                  </tr>
-                  <tr>
-                    <td><div class="cell-2"><span class="strong">Penampungan Valas</span><small class="mono">1101-0501</small></div></td>
-                    <td><div class="who"><div class="bank-logo lg-bsi">BSI</div><div class="cell-2"><span>Bank Syariah Indonesia</span><small class="mono">7012 9988 10</small></div></div></td>
-                    <td>001 · Pusat</td><td class="c">USD</td>
-                    <td class="r num"><div class="cell-2"><span class="strong">12.450,00</span><small>≈ Rp 197,2 jt</small></div></td>
-                    <td><span class="badge b-pos"><i data-i="check"></i>Aktif</span></td>
-                  </tr>
-                  <tr>
-                    <td><div class="cell-2"><span class="strong">Zakat Maal Bandung</span><small class="mono">1101-0401</small></div></td>
-                    <td><div class="who"><div class="bank-logo lg-bsi">BSI</div><div class="cell-2"><span>Bank Syariah Indonesia</span><small class="mono">7099 2211 03</small></div></div></td>
-                    <td>002 · Bandung</td><td class="c">IDR</td>
-                    <td class="r num strong">188.200.000</td>
-                    <td><span class="badge b-pos"><i data-i="check"></i>Aktif</span></td>
-                  </tr>
-                  <tr>
-                    <td><div class="cell-2"><span class="strong">Zakat Fitrah</span><small class="mono">1101-0203</small></div></td>
-                    <td><div class="who"><div class="bank-logo lg-bmi">BMI</div><div class="cell-2"><span>Bank Muamalat</span><small class="mono">1230 0045 66</small></div></div></td>
-                    <td>001 · Pusat</td><td class="c">IDR</td>
-                    <td class="r num strong">98.400.000</td>
-                    <td><span class="badge b-pos"><i data-i="check"></i>Aktif</span></td>
-                  </tr>
-                  <tr>
-                    <td><div class="cell-2"><span class="strong">Infaq Bandung</span><small class="mono">1101-0402</small></div></td>
-                    <td><div class="who"><div class="bank-logo lg-bjb">BJBS</div><div class="cell-2"><span>BJB Syariah</span><small class="mono">0098 1122 3344</small></div></div></td>
-                    <td>002 · Bandung</td><td class="c">IDR</td>
-                    <td class="r num strong">76.150.000</td>
-                    <td><span class="badge b-pos"><i data-i="check"></i>Aktif</span></td>
-                  </tr>
-                  <tr>
-                    <td><div class="cell-2"><span class="strong dim">Qurban 2019 (lama)</span><small class="mono">1101-0601</small></div></td>
-                    <td><div class="who"><div class="bank-logo lg-mdr">MDR</div><div class="cell-2"><span class="dim">Bank Mandiri</span><small class="mono">132 00 0012 7788</small></div></div></td>
-                    <td class="dim">001 · Pusat</td><td class="c dim">IDR</td>
-                    <td class="r num dim">0</td>
-                    <td><span class="badge b-mute">Nonaktif</span></td>
-                  </tr>
-                </tbody>
+                <tbody data-bank-rows></tbody>
               </table>
             </div>
           </div>
         </div>
 
         <!-- Panel detail kanan: menggantikan kolom "Aksi" + modal detail -->
-        <aside class="aside" aria-label="Detail rekening">
-          <div class="card">
-            <div class="card-pad">
-              <div class="row between">
-                <div class="who"><div class="bank-logo lg-bsi">BSI</div><div class="cell-2"><span class="fw7">Zakat Maal</span><small class="muted mono">BSI · 7012 3456 78</small></div></div>
-                <span class="badge b-pos"><i data-i="check"></i>Aktif</span>
-              </div>
-              <div class="mt16 muted small">Saldo per 10-12-2026</div>
-              <div class="hero-amt">Rp 1.284.550.000</div>
-              <div class="small pos fw6 mt4">▲ Rp 64,2 jt (5,3%) dari akhir bulan lalu</div>
-
-              <div class="bars mt12" aria-label="Saldo 6 bulan terakhir">
-                <div class="h50"></div><div class="h60"></div><div class="h50"></div><div class="h70"></div><div class="h90"></div><div class="on h100"></div>
-              </div>
-              <div class="bars-x"><span>Jul</span><span>Agu</span><span>Sep</span><span>Okt</span><span>Nov</span><span>Des</span></div>
-
-              <div class="divider"></div>
-              <dl class="dl">
-                <dt>Kode rekening</dt><dd class="mono">1101-0201</dd>
-                <dt>Akun GL</dt><dd>110201 · Bank BSI Zakat</dd>
-                <dt>Cabang</dt><dd>001 · Pusat</dd>
-                <dt>Produk dana</dt><dd>Zakat Maal</dd>
-                <dt>Tgl buka</dt><dd class="num">03-02-2019</dd>
-              </dl>
-              <div class="grid g2 mt16">
-                <button class="btn"><i data-i="pencil" class="sm"></i> Edit</button>
-                <button class="btn"><i data-i="book" class="sm"></i> Buku besar</button>
-              </div>
-              <div class="note info mt12"><i data-i="shield" class="sm"></i><p>Edit dan nonaktifkan masuk antrean <b>Otorisasi</b> sebelum berlaku.</p></div>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-head"><h2 class="card-title">Mutasi terakhir</h2><a class="small fw6" href="#">Semua</a></div>
-            <div class="feed-day">Hari ini</div>
-            <ul class="feed">
-              <li><div class="ic"><i data-i="in" class="sm"></i></div><div class="t"><div>Penghimpunan · Hamba Allah</div><small class="mono">PH-2612-0418 · 14.21</small></div><div class="amt pos">+2.500.000</div></li>
-              <li><div class="ic"><i data-i="in" class="sm"></i></div><div class="t"><div>Upload batch #212 (41 baris)</div><small class="mono">UPL-212 · 11.05</small></div><div class="amt pos">+38.740.000</div></li>
-              <li><div class="ic"><i data-i="out" class="sm"></i></div><div class="t"><div>Penyaluran · Beasiswa Des</div><small class="mono">PY-2612-0093 · 09.40</small></div><div class="amt neg">−15.000.000</div></li>
-            </ul>
-          </div>
-          <span class="anno-tag">Panel detail menggantikan kolom Aksi &amp; modal</span>
-        </aside>
+        <aside class="aside" aria-label="Detail rekening" data-bank-panel></aside>
       </div>
     </div>
   </main>
 </div>
 <script src="assets/shell.js"></script>
+<script src="assets/page-bank.js"></script>
 </body>
 </html>

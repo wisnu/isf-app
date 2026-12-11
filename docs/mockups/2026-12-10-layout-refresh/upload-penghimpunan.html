@@ -11,7 +11,7 @@
   <div data-sidebar></div>
 
   <main class="main">
-    <div class="page">
+    <div class="page fill-page">
       <header class="page-head">
         <div>
           <div class="crumbs">Keuangan <i data-i="right" class="sm"></i> Upload</div>
@@ -19,100 +19,19 @@
           <div class="page-sub">Unggah file Excel multi-bank, periksa hasil validasi, lalu kirim ke <b>Otorisasi Upload</b>.</div>
         </div>
         <div class="head-actions">
-          <button class="btn"><i data-i="download" class="sm"></i> Template Excel</button>
-          <button class="btn"><i data-i="layers" class="sm"></i> Daftar batch</button>
+          <button class="btn" data-up-template><i data-i="download" class="sm"></i> Template Excel</button>
+          <button class="btn" data-up-batchlist><i data-i="layers" class="sm"></i> Daftar batch</button>
         </div>
       </header>
 
       <div class="workspace">
-        <div class="stack">
-          <!-- Stepper: alur 3 langkah yang sekarang tersirat di satu halaman panjang -->
-          <div class="card card-pad">
-            <div class="stepper">
-              <div class="step done"><span class="dot"><i data-i="check" class="sm"></i></span>Unggah file</div>
-              <div class="step-line done"></div>
-              <div class="step now"><span class="dot">2</span>Periksa validasi</div>
-              <div class="step-line"></div>
-              <div class="step"><span class="dot">3</span>Kirim ke otorisasi</div>
-            </div>
-            <div class="file-pill mt16">
-              <div class="xls">XLSX</div>
-              <div class="grow"><div class="fw6">penghimpunan_multibank_des_minggu2.xlsx</div><div class="xs muted">86 KB · 248 baris · diunggah 14.32 oleh Rahmat A.</div></div>
-              <button class="btn sm"><i data-i="refresh" class="sm"></i> Ganti file</button>
-              <button class="btn sm ghost icon" aria-label="Hapus file"><i data-i="x" class="sm"></i></button>
-            </div>
-            <span class="anno-tag mt8">Stepper membuat status alur jelas; dropzone muncul di langkah 1</span>
-          </div>
-
-          <section class="kpis" aria-label="Hasil validasi">
-            <div class="card kpi"><div class="ico t-info"><i data-i="sheet"></i></div><div><div class="v">248</div><div class="k">Baris dibaca</div></div></div>
-            <div class="card kpi"><div class="ico t-pos"><i data-i="check"></i></div><div><div class="v">241</div><div class="k">Valid · siap dikirim</div></div></div>
-            <div class="card kpi"><div class="ico t-neg"><i data-i="alert"></i></div><div><div class="v">7</div><div class="k">Error · tidak ikut dikirim</div></div></div>
-            <div class="card kpi"><div class="ico t-primary"><i data-i="coins"></i></div><div><div class="v">Rp 412,58 jt</div><div class="k">Total baris valid</div></div></div>
-          </section>
-
-          <div class="card card-pad">
-            <div class="row between"><div class="fw7">Komposisi per jenis dana</div><div class="xs muted">dari 241 baris valid</div></div>
-            <div class="meter mt12" aria-hidden="true"><i class="w40 bg-primary"></i><i class="w20 bg-info"></i><i class="w15 bg-pos"></i><i class="w10 bg-warn"></i><i class="w15 bg-sunken"></i></div>
-            <div class="row wrap gap14 mt12 small">
-              <span class="legend"><i class="bg-primary"></i>Zakat Maal <b class="num">Rp 168,2 jt</b></span>
-              <span class="legend"><i class="bg-info"></i>Infaq <b class="num">Rp 81,4 jt</b></span>
-              <span class="legend"><i class="bg-pos"></i>Zakat Profesi <b class="num">Rp 62,0 jt</b></span>
-              <span class="legend"><i class="bg-warn"></i>Anak Yatim <b class="num">Rp 41,3 jt</b></span>
-              <span class="legend"><i class="bg-sunken"></i>Lainnya (DPU, Wakaf, Qurban, Fidyah) <b class="num">Rp 59,7 jt</b></span>
-            </div>
-          </div>
-
-          <div class="row between wrap">
-            <div class="tabs" role="tablist" data-tabs>
-              <button class="tab">Semua <span class="n">248</span></button>
-              <button class="tab active">Error <span class="n">7</span></button>
-              <button class="tab">Valid <span class="n">241</span></button>
-            </div>
-            <label class="input-wrap"><i data-i="search" class="sm"></i><input class="input" placeholder="Cari keterangan / ref…"></label>
-          </div>
-
-          <div class="card">
-            <div class="pager">
-              <span>Menampilkan <b>1–7</b> dari <b>7</b> baris error</span>
-              <span class="anno-tag">Pesan error di depan; kolom No menempel saat scroll horizontal (18 kolom dana)</span>
-            </div>
-            <div class="tbl-wrap">
-              <table class="tbl nowrap">
-                <thead><tr>
-                  <th class="sticky-l">No</th><th>Pesan validasi</th><th>Rekening</th><th>Tanggal</th><th>Keterangan</th><th class="r">Total</th>
-                  <th class="r">Zakat Maal</th><th class="r">Zakat Profesi</th><th class="r">Infaq</th><th class="r">A. Yatim</th><th class="r">DPU</th><th class="r">T. Wakaf</th>
-                </tr></thead>
-                <tbody>
-                  <tr class="err"><td class="sticky-l num">17</td><td><span class="badge b-neg"><i data-i="x"></i>Rekening tidak terdaftar</span></td><td class="mono">7012-3456-00</td><td class="num">08-12-2026</td><td>TRF DARI ANDI S</td><td class="r num strong">1.500.000</td><td class="r num">1.500.000</td><td class="r dim">–</td><td class="r dim">–</td><td class="r dim">–</td><td class="r dim">–</td><td class="r dim">–</td></tr>
-                  <tr class="err"><td class="sticky-l num">42</td><td><span class="badge b-neg"><i data-i="calendar"></i>Di luar periode buka</span></td><td class="mono">7012-3456-78</td><td class="num">28-11-2026</td><td>ZAKAT PROFESI NOV</td><td class="r num strong">2.750.000</td><td class="r dim">–</td><td class="r num">2.750.000</td><td class="r dim">–</td><td class="r dim">–</td><td class="r dim">–</td><td class="r dim">–</td></tr>
-                  <tr class="err"><td class="sticky-l num">58</td><td><span class="badge b-neg"><i data-i="alert"></i>Total ≠ rincian (selisih 50.000)</span></td><td class="mono">7012-3456-91</td><td class="num">09-12-2026</td><td>INFAQ + YATIM HMB ALLAH</td><td class="r num strong">1.050.000</td><td class="r dim">–</td><td class="r dim">–</td><td class="r num">500.000</td><td class="r num">500.000</td><td class="r dim">–</td><td class="r dim">–</td></tr>
-                  <tr class="err"><td class="sticky-l num">103</td><td><span class="badge b-neg"><i data-i="alert"></i>Nominal kosong</span></td><td class="mono">1230-0045-66</td><td class="num">09-12-2026</td><td>FIDYAH 30 HARI</td><td class="r num strong">0</td><td class="r dim">–</td><td class="r dim">–</td><td class="r dim">–</td><td class="r dim">–</td><td class="r dim">–</td><td class="r dim">–</td></tr>
-                  <tr class="err"><td class="sticky-l num">161</td><td><span class="badge b-neg"><i data-i="lock"></i>Rekening cabang lain (002)</span></td><td class="mono">7099-2211-03</td><td class="num">10-12-2026</td><td>WAKAF SUMUR</td><td class="r num strong">5.000.000</td><td class="r dim">–</td><td class="r dim">–</td><td class="r dim">–</td><td class="r dim">–</td><td class="r dim">–</td><td class="r num">5.000.000</td></tr>
-                  <tr class="err"><td class="sticky-l num">199</td><td><span class="badge b-warn"><i data-i="info"></i>Kemungkinan duplikat ref PH-2612-0421</span></td><td class="mono">7012-3456-78</td><td class="num">09-12-2026</td><td>ZAKAT MAAL BPK HENDRA</td><td class="r num strong">5.000.000</td><td class="r num">5.000.000</td><td class="r dim">–</td><td class="r dim">–</td><td class="r dim">–</td><td class="r dim">–</td><td class="r dim">–</td></tr>
-                  <tr class="err"><td class="sticky-l num">230</td><td><span class="badge b-neg"><i data-i="x"></i>Kolom rekening kosong</span></td><td class="mono">—</td><td class="num">10-12-2026</td><td>SETORAN TUNAI</td><td class="r num strong">300.000</td><td class="r dim">–</td><td class="r dim">–</td><td class="r num">300.000</td><td class="r dim">–</td><td class="r dim">–</td><td class="r dim">–</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          <!-- Bar aksi menempel di bawah: keputusan selalu terlihat -->
-          <div class="sticky-bar">
-            <div>
-              <div class="fw7"><span class="num">241 baris · Rp 412.580.000</span> siap dikirim</div>
-              <div class="small muted">7 baris error tidak ikut. Unduh, perbaiki, lalu unggah sebagai batch baru.</div>
-            </div>
-            <div class="row">
-              <button class="btn"><i data-i="download" class="sm"></i> Unduh baris error</button>
-              <button class="btn primary"><i data-i="send" class="sm"></i> Kirim 241 baris ke otorisasi</button>
-            </div>
-          </div>
-        </div>
+        <!-- Isi langkah (unggah → periksa → terkirim) dirender oleh assets/page-upload.js -->
+        <div class="stack" data-up-main></div>
 
         <aside class="aside" aria-label="Batch terakhir">
           <div class="card">
             <div class="card-head"><div><h2 class="card-title">Batch terakhir</h2><div class="card-sub">Cabang 001 · 7 hari</div></div><a class="small fw6" href="#">Semua</a></div>
-            <ul class="feed">
+            <ul class="feed" data-up-batches>
               <li><div class="ic"><i data-i="sheet" class="sm"></i></div><div class="t"><div>#212 · multibank_des_minggu1</div><small>09-12 · 312 baris · Rahmat A.</small></div><div class="amt">Rp 521,3 jt<small><span class="badge b-pos">Diotorisasi</span></small></div></li>
               <li><div class="ic"><i data-i="sheet" class="sm"></i></div><div class="t"><div>#211 · zis_rutin_payroll_des</div><small>08-12 · 1.204 baris · Dimas P.</small></div><div class="amt">Rp 318,9 jt<small><span class="badge b-warn">Menunggu</span></small></div></li>
               <li><div class="ic"><i data-i="sheet" class="sm"></i></div><div class="t"><div>#210 · multibank_nov_minggu4</div><small>02-12 · 287 baris · Rahmat A.</small></div><div class="amt">Rp 466,0 jt<small><span class="badge b-info">Diproses</span></small></div></li>
@@ -130,5 +49,6 @@
   </main>
 </div>
 <script src="assets/shell.js"></script>
+<script src="assets/page-upload.js"></script>
 </body>
 </html>

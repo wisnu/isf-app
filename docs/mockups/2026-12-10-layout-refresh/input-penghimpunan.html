@@ -23,19 +23,20 @@
         </div>
       </header>
 
-      <div class="workspace wide-aside">
+      <div class="workspace wide-aside" data-req-form>
         <div class="stack">
 
           <!-- 1. Informasi transaksi -->
           <section class="card">
             <div class="sec-head"><span class="sec-no">1</span><div><div class="sec-title">Informasi transaksi</div><div class="sec-sub">Tanggal mengikuti tanggal sistem cabang</div></div>
-              <span class="anno-tag ml-auto">Pita judul gelap (bg-slate-800) → judul bernomor, ringan</span></div>
+              <span class="anno-tag ml-auto">Pita judul gelap (bg-slate-800) → judul bernomor, ringan</span>
+              <span class="badge ml-auto" data-req-count></span></div>
             <div class="sec-body grid g3">
-              <div class="field"><label>Tanggal <span class="req">*</span></label>
-                <div class="input-wrap trail"><input class="input num" value="10-12-2026"><i data-i="calendar" class="sm"></i></div></div>
+              <div class="field required"><label>Tanggal <span class="req">*</span></label>
+                <div class="input-wrap trail"><input class="input num" data-date required data-label="Tanggal" placeholder="Wajib diisi" value="10-12-2026"><i data-i="calendar" class="sm"></i></div></div>
               <div class="field"><label>No. referensi</label><input class="input" placeholder="Opsional, mis. no. slip / bukti transfer"></div>
-              <div class="field"><label>Disetor oleh</label><input class="input" value="Hendra Wijaya"></div>
-              <div class="field span2"><label>Keterangan <span class="req">*</span></label><input class="input" value="Zakat maal & infaq Desember — setor via transfer BSI"></div>
+              <div class="field"><label>Disetor oleh</label><input class="input" data-payer value="Hendra Wijaya"></div>
+              <div class="field span2 required"><label>Keterangan <span class="req">*</span> <span class="anno-tag">Contoh: field wajib yang belum diisi</span></label><input class="input" data-desc required data-label="Keterangan" placeholder="Wajib diisi" value=""></div>
               <div class="field"><label>Cabang produk</label>
                 <div class="input-wrap trail"><input class="input" value="001 · Pusat"><i data-i="down" class="sm"></i></div></div>
             </div>
@@ -45,32 +46,26 @@
           <section class="card">
             <div class="sec-head"><span class="sec-no">2</span><div><div class="sec-title">Donatur <span class="badge b-mute">Opsional</span></div><div class="sec-sub">Cari dari data donatur, atau isi manual untuk Hamba Allah</div></div></div>
             <div class="sec-body">
-              <!-- Setelah donatur dipilih, kolom cari disembunyikan; "Ganti" membukanya lagi -->
-              <div class="donor-pick">
-                <div class="avatar">HW</div>
-                <div class="grow">
-                  <div class="fw7">Bpk. Hendra Wijaya <span class="badge b-info">Terdaftar</span></div>
-                  <div class="small muted"><span class="mono">DN-001284</span> · Bandung · donasi terakhir 12-11-2026 (Rp 5.000.000)</div>
-                </div>
-                <button class="btn sm ghost"><i data-i="x" class="sm"></i> Ganti</button>
-              </div>
+              <!-- Kartu donatur / kolom cari dirender oleh page-input.js -->
+              <div data-donor></div>
             </div>
           </section>
 
           <!-- 3. Jenis pembayaran -->
           <section class="card">
-            <div class="sec-head"><span class="sec-no">3</span><div><div class="sec-title">Diterima melalui</div><div class="sec-sub">Menentukan akun debit jurnal</div></div></div>
+            <div class="sec-head"><span class="sec-no">3</span><div><div class="sec-title">Diterima melalui</div><div class="sec-sub">Menentukan akun debit jurnal</div></div><span class="badge ml-auto" data-req-count></span></div>
             <div class="sec-body">
-              <div class="seg" data-seg role="radiogroup" aria-label="Jenis pembayaran">
+              <div class="seg" data-seg data-recv-seg role="radiogroup" aria-label="Jenis pembayaran">
                 <button role="radio"><i data-i="wallet"></i>Kas Cabang<small>tunai di loket</small></button>
                 <button role="radio" class="active" aria-checked="true"><i data-i="landmark"></i>Bank<small>transfer / setoran</small></button>
                 <button role="radio"><i data-i="banknote"></i>Kas Kecil<small>petty cash</small></button>
                 <button role="radio"><i data-i="book"></i>Aset / GL<small>akun lain</small></button>
               </div>
               <div class="grid mt16">
-                <div class="field"><label>Rekening bank <span class="req">*</span></label>
-                  <div class="input-wrap trail"><input class="input" value="Zakat Maal · BSI 7012 3456 78"><i data-i="down" class="sm"></i></div>
-                  <span class="help">Saldo Rp 1.284.550.000 · akun GL 110201</span></div>
+                <div class="field required"><label><span data-recv-label>Rekening bank</span> <span class="req">*</span></label>
+                  <div class="input-wrap trail"><input class="input" data-recv list="recv-list" required data-label="Rekening bank" placeholder="Wajib diisi" value="Zakat Maal · BSI 7012 3456 78"><i data-i="down" class="sm"></i></div>
+                  <datalist id="recv-list"></datalist>
+                  <span class="help" data-recv-help>Saldo Rp 1.284.550.000 · akun GL 110201</span></div>
               </div>
             </div>
           </section>
@@ -78,33 +73,15 @@
           <!-- 4. Detail produk dana -->
           <section class="card">
             <div class="sec-head"><span class="sec-no">4</span><div class="grow"><div class="sec-title">Rincian dana</div><div class="sec-sub">Satu transaksi bisa berisi beberapa produk dana</div></div>
-              <button class="btn sm"><i data-i="plus" class="sm"></i> Tambah baris</button></div>
+              <span class="badge" data-req-count></span>
+              <button class="btn sm" data-add-row><i data-i="plus" class="sm"></i> Tambah baris</button></div>
             <div class="sec-body">
               <div class="item-row item-head"><span></span><span>Produk dana <span class="req">*</span></span><span>Keterangan baris</span><span class="right">Jumlah (Rp) <span class="req">*</span></span><span></span></div>
-              <div class="item-row">
-                <span class="idx">1</span>
-                <div class="input-wrap trail"><input class="input" value="[Zakat] Zakat Maal"><i data-i="down" class="sm"></i></div>
-                <input class="input" placeholder="Opsional">
-                <input class="input amount" value="5.000.000">
-                <button class="btn ghost sm icon" aria-label="Hapus baris 1"><i data-i="trash" class="sm"></i></button>
-              </div>
-              <div class="item-row">
-                <span class="idx">2</span>
-                <div class="input-wrap trail"><input class="input" value="[Infaq] Infaq Umum"><i data-i="down" class="sm"></i></div>
-                <input class="input" placeholder="Opsional">
-                <input class="input amount" value="1.000.000">
-                <button class="btn ghost sm icon" aria-label="Hapus baris 2"><i data-i="trash" class="sm"></i></button>
-              </div>
-              <div class="item-row">
-                <span class="idx">3</span>
-                <div class="input-wrap trail"><input class="input" value="[Program] Santunan Anak Yatim"><i data-i="down" class="sm"></i></div>
-                <input class="input" value="Program yatim Desember">
-                <input class="input amount" value="500.000">
-                <button class="btn ghost sm icon" aria-label="Hapus baris 3"><i data-i="trash" class="sm"></i></button>
-              </div>
+              <div data-items></div>
+              <datalist id="product-list"></datalist>
               <div class="row between mt12">
                 <span class="kbd-hint"><kbd>Alt</kbd> + <kbd>N</kbd> tambah baris · <kbd>Ctrl</kbd> + <kbd>Enter</kbd> simpan &amp; submit</span>
-                <div class="row"><span class="muted">Total rincian</span><span class="fw7 num">Rp 6.500.000</span></div>
+                <div class="row"><span class="muted">Total rincian</span><span class="fw7 num" data-items-total>Rp 0</span></div>
               </div>
             </div>
           </section>
@@ -113,36 +90,41 @@
         <!-- Ringkasan menempel: total & tombol simpan selalu terlihat (sekarang di bawah form) -->
         <aside class="aside" aria-label="Ringkasan transaksi">
           <div class="card card-pad">
-            <div class="row between"><div class="fw7">Ringkasan</div><span class="badge b-mute">Draft baru</span></div>
+            <div class="row between"><div class="fw7">Ringkasan</div><span class="badge b-mute" data-form-status>Draft baru</span></div>
             <div class="mt12 small muted">Total penghimpunan</div>
-            <div class="hero-amt">Rp 6.500.000</div>
-            <div class="small muted mt4">enam juta lima ratus ribu rupiah <span class="anno-tag">usulan: terbilang</span></div>
+            <div class="hero-amt" data-sum-total>Rp 0</div>
+            <div class="small muted mt4"><span data-sum-words>nol rupiah</span> <span class="anno-tag">usulan: terbilang</span></div>
 
             <div class="divider"></div>
-            <div class="sum-line"><span>Zakat Maal</span><b>5.000.000</b></div>
-            <div class="sum-line"><span>Infaq Umum</span><b>1.000.000</b></div>
-            <div class="sum-line"><span>Santunan Anak Yatim</span><b>500.000</b></div>
+            <div data-sum-lines></div>
             <div class="divider"></div>
             <dl class="dl">
-              <dt>Diterima di</dt><dd>BSI · 7012 3456 78</dd>
-              <dt>Donatur</dt><dd>Hendra Wijaya</dd>
-              <dt>Tanggal</dt><dd class="num">10-12-2026</dd>
+              <dt>Diterima di</dt><dd data-sum-recv>—</dd>
+              <dt>Donatur</dt><dd data-sum-donor>—</dd>
+              <dt>Tanggal</dt><dd class="num" data-sum-date>—</dd>
             </dl>
 
-            <div class="note warn mt16"><i data-i="shield" class="sm"></i><p><b>Melebihi limit Anda (Rp 5.000.000).</b> Setelah submit, transaksi menunggu persetujuan supervisor di Otorisasi.</p></div>
+            <div class="req-box mt12">
+              <div class="row between"><span class="fw6">Kelengkapan field wajib</span><b class="num" data-req-done></b></div>
+              <div class="meter mt4"><i class="bg-pos" data-req-meter></i></div>
+              <ul class="req-missing" data-req-missing></ul>
+              <span class="anno-tag">Usulan: daftar field wajib yang kosong, klik untuk lompat</span>
+            </div>
+
+            <div class="note mt12" data-limit-note></div>
 
             <div class="stack mt16">
-              <button class="btn primary block"><i data-i="send" class="sm"></i> Simpan &amp; submit</button>
+              <button class="btn primary block" data-req-submit><i data-i="send" class="sm"></i> <span>Simpan &amp; submit</span></button>
               <div class="grid g2">
-                <button class="btn"><i data-i="save" class="sm"></i> Simpan draft</button>
-                <button class="btn ghost">Batal</button>
+                <button class="btn" data-act-draft><i data-i="save" class="sm"></i> Simpan draft</button>
+                <button class="btn ghost" data-act-cancel>Batal</button>
               </div>
             </div>
           </div>
 
           <div class="card">
             <div class="card-head"><h2 class="card-title">Input Anda hari ini</h2><a class="small fw6" href="#">Semua</a></div>
-            <ul class="feed">
+            <ul class="feed" data-my-feed>
               <li><div class="ic"><i data-i="coins" class="sm"></i></div><div class="t"><div>Zakat Fitrah (12 muzakki)</div><small class="mono">PH-2612-0420 · 13.58</small></div><div class="amt">540.000<small><span class="badge b-pos">Terotorisasi</span></small></div></li>
               <li><div class="ic"><i data-i="coins" class="sm"></i></div><div class="t"><div>Wakaf sumur · PT Amanah</div><small class="mono">Draft #3318 · 11.40</small></div><div class="amt">25.000.000<small><span class="badge b-warn">Menunggu</span></small></div></li>
               <li><div class="ic"><i data-i="coins" class="sm"></i></div><div class="t"><div>Infaq kotak Jumat</div><small class="mono">Draft #3311 · 10.12</small></div><div class="amt">3.415.000<small><span class="badge b-neg">Ditolak</span></small></div></li>
@@ -155,5 +137,6 @@
   </main>
 </div>
 <script src="assets/shell.js"></script>
+<script src="assets/page-input.js"></script>
 </body>
 </html>

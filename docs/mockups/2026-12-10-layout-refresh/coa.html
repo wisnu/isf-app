@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup · Chart of Accounts — isf-app</title>
+<link rel="stylesheet" href="assets/theme.css">
+</head>
+<body data-page="coa">
+<div class="app">
+  <div data-sidebar></div>
+
+  <main class="main">
+    <!-- fill-page: header tetap, tabel scroll di dalam kartu → pager selalu terlihat, halaman tidak scroll -->
+    <div class="page fill-page">
+      <header class="page-head">
+        <div>
+          <div class="crumbs">Keuangan <i data-i="right" class="sm"></i> Master Data</div>
+          <h1 class="page-title">Chart of Accounts</h1>
+          <div class="page-sub" data-coa-summary></div>
+        </div>
+        <div class="head-actions">
+          <button class="btn" data-coa-export><i data-i="download" class="sm"></i> Export</button>
+          <button class="btn primary" data-coa-new><i data-i="plus" class="sm"></i> Akun baru</button>
+        </div>
+      </header>
+
+      <div class="workspace">
+        <div class="stack">
+          <div class="toolbar">
+            <div class="tabs" role="tablist" data-coa-tabs></div>
+            <label class="input-wrap grow"><i data-i="search" class="sm"></i><input class="input" data-coa-q placeholder="Cari kode / nama akun…  ( / )"></label>
+            <button class="chip-filter" data-coa-detail aria-pressed="false"><i data-i="list" class="sm"></i> Hanya detail</button>
+            <select class="select-native" data-coa-status aria-label="Status">
+              <option value="">Status: Semua</option><option value="A">Aktif</option><option value="N">Nonaktif</option><option value="P">Menunggu otorisasi</option>
+            </select>
+          </div>
+
+          <div class="card list-card">
+            <!-- Rule #1: paginasi DI ATAS tabel — info data, baris/halaman, First/Prev/Next/Last, lompat halaman -->
+            <div data-coa-pager></div>
+            <div class="tbl-wrap">
+              <table class="tbl nowrap">
+                <thead><tr>
+                  <th class="sort asc" data-sort="code">Kode <span class="arr">↑</span></th>
+                  <th class="sort" data-sort="name">Nama akun <span class="arr">↕</span></th>
+                  <th>Tipe</th>
+                  <th class="c">Normal</th>
+                  <th>Kelompok dana</th>
+                  <th>Status</th>
+                  <th class="r sort" data-sort="balance">Saldo <span class="arr">↕</span></th>
+                  <th class="c">Aksi</th>
+                </tr></thead>
+                <tbody data-coa-rows></tbody>
+              </table>
+            </div>
+          </div>
+          <span class="anno-tag">Pager di atas: info data · baris/halaman · First/Prev/nomor/Next/Last · lompat halaman. Tabel scroll di dalam kartu agar pager & header kolom tetap terlihat</span>
+        </div>
+
+        <aside class="aside" aria-label="Detail akun" data-coa-detail-panel></aside>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="assets/shell.js"></script>
+<script src="assets/page-coa.js"></script>
+</body>
+</html>

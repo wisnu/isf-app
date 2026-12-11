@@ -14,14 +14,36 @@ Parameter URL untuk screenshot: `?theme=dark&density=compact&anno=on`.
 
 ## 1. Halaman
 
-| Halaman | File | Pola yang diuji |
-|---|---|---|
-| Rekening Bank | `bank.html` | Header + ringkasan, strip KPI, tab status dengan jumlah, **tabel tetap** (lebih lega), panel detail kanan menggantikan kolom Aksi + modal |
-| Kas | `kas.html` | Daftar pendek sebagai **kartu** (sakelar ke tabel), riwayat keluar-masuk di panel kanan |
-| Upload Penghimpunan | `upload-penghimpunan.html` | Stepper 3 langkah, KPI hasil validasi, komposisi per jenis dana, tab Error/Valid, pesan error di kolom depan, bar kirim menempel, daftar batch di panel kanan |
-| Input Penghimpunan | `input-penghimpunan.html` | Form bernomor (pengganti pita judul gelap `bg-slate-800`), pilihan jenis pembayaran sebagai tombol besar, rincian dana per baris, **ringkasan menempel** (total, limit otorisasi, tombol simpan) |
+Semua halaman **interaktif** (JS biasa di `assets/page-*.js`, data fiktif di memori; muat ulang = reset). Helper bersama di `assets/shell.js`: toast, modal konfirmasi, modal "Lihat" + riwayat perubahan, dan pager atas.
 
-Screenshot 1920×1080 tersedia di `screenshots/`: `*-light.png`, `*-dark.png`, `bank-compact-light.png`, dan `*-annotated-light.png`.
+| Halaman | File | Pola yang diuji | Simulasi yang bisa dicoba |
+|---|---|---|---|
+| Chart of Accounts | `coa.html` + `assets/page-coa.js` | Daftar panjang berjenjang (206 akun), **pager atas**, tabel scroll di dalam kartu, panel detail | Tab golongan, cari (sorot hasil, `/` untuk fokus), "Hanya detail", filter status, sort kolom; pager First/Prev/nomor/Next/Last, baris/halaman 10–100, lompat ke halaman (validasi rentang); Lihat/Edit/Nonaktifkan/Aktifkan; akun baru & sub-akun (validasi kode 6 digit, awalan induk, kode unik, nama) |
+| Rekening Bank | `bank.html` + `assets/page-bank.js` | Header + ringkasan, KPI, tab status dengan jumlah, tabel lega + **kolom Aksi ikon**, panel detail kanan | 46 rekening / 5 cabang berpaginasi; tab, cari, filter cabang/bank/valuta, sort; Lihat (modal + riwayat), Edit & Rekening baru (validasi no. rekening 10–16 digit & duplikat), Nonaktifkan (saldo harus 0, alasan wajib) |
+| Kas | `kas.html` + `assets/page-kas.js` | Daftar pendek sebagai **kartu** + sakelar tabel, riwayat keluar-masuk | Tab (termasuk "Perlu setor"), cari, cabang; Lihat/Edit/Nonaktifkan/Aktifkan; **Setor ke bank** (rekening & jumlah wajib, ≤ saldo; > Rp 5 jt → PENDING); riwayat ikut bertambah |
+| Upload Penghimpunan | `upload-penghimpunan.html` + `assets/page-upload.js` | Stepper 3 langkah, KPI validasi, komposisi dana, tab Error/Valid **berpaginasi**, bar kirim menempel | Pilih/tarik file sendiri (cek format .xlsx/.xls/.csv & ≤ 5 MB) atau 3 file contoh; progres baca & validasi; cari baris; kirim dengan centang konfirmasi wajib bila ada error → batch baru muncul di panel "Batch terakhir" |
+| Input Penghimpunan | `input-penghimpunan.html` + `assets/page-input.js` | Form bernomor, field wajib menonjol, ringkasan menempel | Validasi saat submit (wajib, format & periode tanggal, jumlah > 0, produk dari daftar & tidak dobel, rekening dari daftar); tambah/hapus baris (`Alt+N`), total/terbilang/limit live, ganti donatur (cari), jenis penerimaan mengubah field, Simpan & submit (`Ctrl+Enter`; ≤ limit → terotorisasi, > limit → PENDING), Simpan draft, Batal |
+
+Screenshot 1920×1080 tersedia di `screenshots/`: `*-light.png`, `*-dark.png`, `bank-compact-light.png`, `*-annotated-light.png`, dan contoh interaksi `*-modal-*.png`.
+
+### Pager atas (standar usulan)
+
+```
+Menampilkan 1–25 dari 206 akun     Baris per halaman [25▾]  [«] [‹] 1 2 3 4 5 … [›] [»]  Hal [ 1 ] dari 9
+```
+
+- Selalu **di atas tabel** (rule #1), default 25 baris; tombol First/Last/Prev/Next nonaktif di ujung.
+- Ganti baris/halaman mempertahankan posisi baris pertama yang sedang dilihat.
+- Lompat halaman memvalidasi rentang (toast bila di luar 1–N).
+- Tabel scroll di dalam kartu (`.fill-page`), jadi pager dan header kolom tetap terlihat dan halaman tidak ikut scroll.
+- Di aplikasi: perluas `TablePagination.vue` dengan First/Last, pemilih baris/halaman, dan input lompat.
+
+### Aksi master data
+
+Setiap baris/kartu master data punya **Lihat · Edit · Nonaktifkan** (atau **Aktifkan** bila nonaktif):
+- **Lihat**: modal hanya-baca, tab *Informasi* dan *Riwayat perubahan* (audit siapa mengajukan/menyetujui).
+- **Edit / Nonaktifkan / Aktifkan**: masuk antrean Otorisasi (maker-checker), baris berstatus "Menunggu otorisasi" dan aksinya terkunci sampai diputuskan.
+- Nonaktifkan butuh **alasan** dan ditolak bila saldo ≠ 0 (COA header: juga bila masih ada sub-akun aktif).
 
 ## 2. Keputusan desain
 
@@ -38,6 +60,7 @@ Screenshot 1920×1080 tersedia di `screenshots/`: `*-light.png`, `*-dark.png`, `
 | Target tinggi | — | Header + KPI + tab + daftar ±15 baris muat 1 layar 1080p tanpa scroll | Tab status dan pencarian/filter digabung satu baris; subjudul seksi form satu baris dengan judul |
 | Aksi baris | Kolom Aksi + modal | Klik baris → panel detail kanan | Lebar panel 340–380px; di bawah 1280px panel turun ke bawah |
 | Judul seksi form | Pita gelap `bg-slate-800` huruf kapital | Nomor + judul + subjudul, ringan | |
+| Field wajib | Hanya tanda `*` di label | Label tebal + `*` merah, **garis kiri navy 3px** pada input; bila kosong latar & border **amber** + placeholder "Wajib diisi"; badge "N wajib belum diisi" per seksi; meter kelengkapan + daftar field kosong (klik → fokus) di ringkasan; tombol submit berlabel "Lengkapi N field wajib"; klik tetap menjalankan validasi dan menyorot field yang salah (merah + pesan) | Penanda kosong murni CSS (`:placeholder-shown`), jadi bisa dipakai di `Input.vue` tanpa logika tambahan. Merah dipakai hanya untuk error setelah validasi |
 
 Semua nilai ditulis sebagai variabel CSS di `assets/theme.css`, dengan nama mengikuti token `styles.css`. Jadi yang disetujui bisa dipindahkan 1:1 ke `@theme` kedua portal.
 
@@ -55,6 +78,11 @@ Elemen-elemen ini muncul di mockup sebagai usulan. Untuk diimplementasikan, seba
 | Terbilang total | Input | Helper FE |
 | "Input Anda hari ini" | Input | Filter `created_by` pada daftar submission |
 | Info limit otorisasi sebelum submit | Input | Limit user sudah ada (appadmin), perlu diekspos ke FE |
+| Kelengkapan field wajib + label tombol submit ("Lengkapi N field wajib") | Input | FE saja (props `required` di `Input`/`SearchSelect`/`DateField`/`AmountInput` + composable penghitung) |
+| Riwayat perubahan di modal Lihat | Bank, Kas, COA | Endpoint riwayat dari `otorisasi.submission` per entitas (maker, approver, waktu) |
+| Nonaktifkan dengan alasan + cek saldo 0 | Bank, Kas, COA | Validasi di api-python + kolom alasan di payload submission |
+| Setor ke bank dari kartu kas | Kas | Memakai alur Transfer Antar Rekening yang ada (prefill sumber = kas) |
+| Entity `coa` / `kas` di otorisasi | COA, Kas | Dispatcher belum ada (lihat CLAUDE.md) |
 
 ## 4. Yang sengaja tidak diubah
 
