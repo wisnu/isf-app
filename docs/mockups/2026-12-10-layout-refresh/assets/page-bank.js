@@ -118,7 +118,10 @@ function renderPanel() {
         <button class="btn" data-act="view">${svg('eye', 'sm')} Lihat detail</button>
         <button class="btn" data-act="edit" ${r.status === 'P' ? 'disabled' : ''}>${svg('pencil', 'sm')} Edit</button>
       </div>
-      <button class="btn ghost block mt8" data-act="ledger">${svg('book', 'sm')} Buku besar</button>
+      <div class="grid g2 mt8">
+        <button class="btn" data-act="mutasi">${svg('history', 'sm')} Lihat mutasi</button>
+        <button class="btn ghost" data-act="ledger">${svg('book', 'sm')} Buku besar</button>
+      </div>
       ${r.status === 'A' ? `<button class="btn ghost block mt8" data-act="deact">${svg('lock', 'sm')} Nonaktifkan</button>` : r.status === 'N' ? `<button class="btn ghost block mt8" data-act="react">${svg('refresh', 'sm')} Aktifkan kembali</button>` : ''}
       <div class="note ${r.status === 'P' ? 'warn' : 'info'} mt12">${svg('shield', 'sm')}<p>${r.status === 'P' ? 'Ada perubahan rekening ini yang <b>menunggu otorisasi</b>.' : 'Edit dan nonaktifkan masuk antrean <b>Otorisasi</b> sebelum berlaku.'}</p></div>
     </div></div>
@@ -215,6 +218,7 @@ function doAction(act, r) {
     ],
   })
   if (act === 'edit') accountForm(r)
+  if (act === 'mutasi') location.href = 'inquiry-mutasi.html?' + new URLSearchParams({ type: 'bank', acct: r.code, name: r.name, inst: BANKS[r.bank].label, no: r.no, gl: r.gl, bal: r.cur === 'USD' ? r.idr : r.bal, branch: r.branch, auto: 1 })
   if (act === 'ledger') toast('Buka Buku Besar', `Simulasi: Buku Besar akun GL <span class="mono">${r.gl}</span>.`)
   if (act === 'deact' || act === 'react') {
     const on = act === 'react'

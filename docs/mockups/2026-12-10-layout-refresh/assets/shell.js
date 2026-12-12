@@ -84,6 +84,10 @@ const NAV = [
     { key: 'upload-penghimpunan', label: 'Upload Penghimpunan', icon: 'upload', href: 'upload-penghimpunan.html' },
     { key: 'otorisasi-upload', label: 'Otorisasi Upload', icon: 'layers', count: 3 },
   ] },
+  { group: 'Inquiry', items: [
+    { key: 'inquiry-bank', label: 'Mutasi Bank', icon: 'history', href: 'inquiry-mutasi.html?type=bank' },
+    { key: 'inquiry-kas', label: 'Mutasi Kas', icon: 'list', href: 'inquiry-mutasi.html?type=kas' },
+  ] },
   { group: 'Monitoring', items: [
     { key: 'otorisasi', label: 'Otorisasi', icon: 'shield', count: 5 },
     { key: 'laporan', label: 'Laporan', icon: 'sheet', count: 17, soft: true },

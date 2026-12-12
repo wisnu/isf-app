@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup · Inquiry Mutasi Bank &amp; Kas — isf-app</title>
+<link rel="stylesheet" href="assets/theme.css">
+</head>
+<body data-page="inquiry-mutasi">
+<div class="app">
+  <div data-sidebar></div>
+
+  <main class="main">
+    <div class="page fill-page">
+      <header class="page-head">
+        <div>
+          <div class="crumbs">Keuangan <i data-i="right" class="sm"></i> Inquiry</div>
+          <h1 class="page-title" data-inq-title>Inquiry Mutasi</h1>
+          <div class="page-sub">Pilih rekening/kas dan periode, lalu klik <b>Tampilkan</b>. Data tidak dimuat otomatis.</div>
+        </div>
+        <div class="head-actions">
+          <button class="btn" data-inq-print disabled><i data-i="file" class="sm"></i> Cetak</button>
+          <button class="btn" data-inq-export disabled><i data-i="download" class="sm"></i> Export Excel</button>
+        </div>
+      </header>
+
+      <!-- Filter: jenis akun, rekening/kas, periode, cepat-pilih periode -->
+      <section class="card card-pad" aria-label="Filter inquiry">
+        <div class="row wrap gap14 inq-filter">
+          <div class="field">
+            <label>Jenis</label>
+            <div class="tabs" role="tablist" data-inq-type>
+              <button class="tab" data-type="bank"><i data-i="landmark" class="sm"></i> Bank</button>
+              <button class="tab" data-type="kas"><i data-i="wallet" class="sm"></i> Kas</button>
+            </div>
+          </div>
+          <div class="field required grow inq-acct">
+            <label><span data-inq-acct-label>Rekening bank</span> <span class="req">*</span></label>
+            <div class="input-wrap trail"><input class="input" data-inq-acct list="inq-acct-list" required data-label="Rekening" placeholder="Wajib diisi" autocomplete="off"><i data-i="down" class="sm"></i></div>
+            <datalist id="inq-acct-list"></datalist>
+          </div>
+          <div class="field required inq-date">
+            <label>Dari <span class="req">*</span></label>
+            <div class="input-wrap trail"><input class="input num" data-inq-from required data-label="Dari" placeholder="DD-MM-YYYY"><i data-i="calendar" class="sm"></i></div>
+          </div>
+          <div class="field required inq-date">
+            <label>Sampai <span class="req">*</span></label>
+            <div class="input-wrap trail"><input class="input num" data-inq-to required data-label="Sampai" placeholder="DD-MM-YYYY"><i data-i="calendar" class="sm"></i></div>
+          </div>
+          <div class="field">
+            <label>&nbsp;</label>
+            <button class="btn primary" data-inq-run><i data-i="search" class="sm"></i> Tampilkan</button>
+          </div>
+        </div>
+        <div class="row wrap gap6 mt8 small">
+          <span class="muted">Periode cepat:</span>
+          <button class="btn sm ghost" data-range="today">Hari ini</button>
+          <button class="btn sm ghost" data-range="7">7 hari</button>
+          <button class="btn sm ghost" data-range="month">Bulan ini</button>
+          <button class="btn sm ghost" data-range="prev">Bulan lalu</button>
+          <span class="anno-tag">Di aplikasi: DateField (DD-MM-YYYY, v-model ISO) + SearchSelect rekening</span>
+        </div>
+      </section>
+
+      <div class="workspace">
+        <div class="stack" data-inq-main></div>
+        <aside class="aside" aria-label="Detail" data-inq-aside></aside>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="assets/shell.js"></script>
+<script src="assets/page-inquiry.js"></script>
+</body>
+</html>

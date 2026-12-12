@@ -538,3 +538,11 @@ mark { background: #fde68a; color: inherit; border-radius: 2px; padding: 0 1px; 
 .audit .dot.pos { background: var(--color-positive); } .audit .dot.warn { background: var(--color-warning); } .audit .dot.info { background: var(--color-info); }
 .view-head { display: flex; gap: 12px; align-items: center; }
 .modal .tabs { margin-bottom: 2px; }
+
+/* Inquiry mutasi */
+.inq-filter { align-items: flex-start; }
+.inq-filter .inq-acct { min-width: 380px; }
+.inq-filter .inq-date { width: 160px; }
+.inq-tips { margin: 0; padding-left: 16px !important; display: flex; flex-direction: column; gap: 6px; }
+.big-ico-wrap { width: 46px; height: 46px; border-radius: 12px; display: inline-grid; place-items: center; background: var(--color-primary-tint); color: var(--color-primary); }
+.bars-x .right { text-align: right; }

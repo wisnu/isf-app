@@ -94,7 +94,7 @@ function renderPanel() {
     <div class="card-head"><div><h2 class="card-title">Riwayat keluar-masuk</h2><div class="card-sub">${esc(k.name)} · ${k.code}</div></div><span class="badge b-mute">7 hari</span></div>
     <div class="card-tabs"><div class="tabs" data-htabs>${[['all', 'Semua'], ['in', 'Masuk'], ['out', 'Keluar']].map(([t, l]) => `<button class="tab ${st.hTab === t ? 'active' : ''}" data-h="${t}">${l} <span class="n">${h.filter((x) => t === 'all' || (t === 'in' ? x[3] > 0 : x[3] < 0)).length}</span></button>`).join('')}</div></div>
     ${Object.keys(days).length ? Object.entries(days).map(([d, xs]) => `<div class="feed-day">${d}</div><ul class="feed">${xs.map(({ x, sisa }) => `<li class="${x.isNew ? 'new' : ''}"><div class="ic">${svg(x[0], 'sm')}</div><div class="t"><div>${esc(x[1])}</div><small class="mono">${x[2]} · ${k.holder.split(' ')[0]} ${k.holder.split(' ')[1]?.[0] || ''}.</small></div><div class="amt ${x[3] > 0 ? 'pos' : 'neg'}">${x[3] > 0 ? '+' : '−'}${fmt(Math.abs(x[3]))}<small>${x[4]} · sisa ${short(sisa).replace('Rp ', '')}</small></div></li>`).join('')}</ul>`).join('') : '<div class="empty small">Belum ada mutasi dalam 7 hari.</div>'}
-    <div class="card-pad"><button class="btn block" data-a="report">${svg('sheet', 'sm')} Buka laporan Transaksi Kas Harian</button></div></div>
+    <div class="card-pad grid g2"><button class="btn" data-a="mutasi">${svg('history', 'sm')} Lihat semua mutasi</button><button class="btn ghost" data-a="report">${svg('sheet', 'sm')} Laporan harian</button></div></div>
     <span class="anno-tag">Pola "Riwayat" seperti capture Stok — klik kartu → riwayat kas tsb.</span>`
 }
 
@@ -152,6 +152,7 @@ function doAction(act, k) {
     ],
   })
   if (act === 'edit') kasForm(k).then((ok) => ok && refresh())
+  if (act === 'mutasi') location.href = `inquiry-mutasi.html?type=kas&acct=${k.code}&auto=1`
   if (act === 'report') toast('Buka laporan', `Simulasi: Transaksi Kas Harian · ${k.code}.`)
   if (act === 'deact' || act === 'react') {
     const on = act === 'react'
