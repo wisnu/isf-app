@@ -59,6 +59,7 @@ from app.modules.distribution.non_regular_program.router import router as non_re
 from app.modules.distribution.realization_memo.router import regular_router as realization_memo_regular_router, non_regular_router as realization_memo_non_regular_router
 from app.modules.distribution.realization.router import regular_router as realization_regular_router, non_regular_router as realization_non_regular_router
 from app.modules.distribution.monitoring.router import router as monitoring_router
+from app.modules.distribution.dashboard.router import router as dist_dashboard_router
 from app.modules.distribution.realization_return.router import router as realization_return_router
 from app.modules.distribution.parameter.program_type.router import router as dist_param_program_type_router
 from app.modules.distribution.parameter.program.router import router as dist_param_program_router
@@ -239,6 +240,7 @@ app.include_router(realization_memo_non_regular_router, prefix="/api")
 app.include_router(realization_regular_router,     prefix="/api")
 app.include_router(realization_non_regular_router, prefix="/api")
 app.include_router(monitoring_router,            prefix="/api")
+app.include_router(dist_dashboard_router,        prefix="/api")
 app.include_router(realization_return_router,    prefix="/api")
 app.include_router(dist_param_program_type_router, prefix="/api")
 app.include_router(dist_param_program_router,      prefix="/api")
