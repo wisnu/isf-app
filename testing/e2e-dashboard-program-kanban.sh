@@ -169,8 +169,8 @@ fi
 echo ">>> Single-branch"
 if [[ "$HAVE_SINGLE" == 1 ]]; then
     ME=$(curl -s -b "$JAR_SINGLE" "$BASE_URL/api/auth/me")
-    PRIMARY=$(jq -r '.data.primary_branch // ""' <<<"$ME" 2>/dev/null)
-    ACCESS=$(jq -r '.data.branch_access // ""' <<<"$ME" 2>/dev/null)
+    PRIMARY=$(jq -r '(.data.user.primary_branch // .data.primary_branch) // ""' <<<"$ME" 2>/dev/null)
+    ACCESS=$(jq -r '(.data.user.branch_access // .data.branch_access) // ""' <<<"$ME" 2>/dev/null)
     echo "    primary_branch=${PRIMARY:-?} branch_access=${ACCESS:-?}"
     if [[ "$ACCESS" == "all" || -z "$PRIMARY" ]]; then
         record "single: user bukan single-branch" FAIL "branch_access=$ACCESS primary=$PRIMARY"
