@@ -108,14 +108,20 @@ WITH base AS (
                         WHEN a.has_pending_lpj THEN 'awaiting_lpj'
                         ELSE 'done' END AS stage
   FROM base b JOIN agg a USING (realmemoid)
-), ranked AS (SELECT staged.*, ROW_NUMBER() OVER (PARTITION BY stage ORDER BY memo_date DESC, realmemoid DESC) AS rn FROM staged)
-SELECT stage, ..., CAST(COUNT(*) OVER (PARTITION BY stage) AS INTEGER) AS stage_count,
-       SUM(realmemoamount) OVER (PARTITION BY stage) AS stage_total
+), ranked AS (
+  SELECT staged.*,
+         ROW_NUMBER() OVER (PARTITION BY stage ORDER BY memo_date DESC, realmemoid DESC) AS rn,
+         CAST(COUNT(*) OVER (PARTITION BY stage) AS INTEGER) AS stage_count,   -- dihitung SEBELUM filter rn
+         SUM(realmemoamount) OVER (PARTITION BY stage)          AS stage_total
+  FROM staged)
+SELECT stage, ..., stage_count, stage_total
 FROM ranked WHERE rn <= 50 ORDER BY stage, rn
 ```
 Builder boleh memecah jadi dua query (agregat per stage + 50 kartu) bila rencana eksekusi lebih baik, **asalkan tetap 1 round-trip per
 endpoint call logis dan CASE identik**. Kolom stage kosong tidak muncul di hasil → service mengisi default 0.
-Verifikasi kinerja: `EXPLAIN (ANALYZE)` di dev (read-only); `realization.realmemoid` diharapkan ber-index — bila seq scan > 200 ms,
+> ⚠️ `stage_count`/`stage_total` WAJIB dihitung di CTE `ranked` (sebelum `WHERE rn <= 50`); window di SELECT luar akan terpotong di 50. Test: kolom `memo` dev 2026 harus count 245, bukan 50.
+
+Verifikasi kinerja: `EXPLAIN (ANALYZE)` di dev (read-only); `realization.realmemoid` **tidak** ber-index (dicek 2026-12-14; tabel ~9,7rb baris, seq scan wajar) — bila seq scan > 200 ms,
 **laporkan** ke architect (jangan buat index sendiri; migrasi DB butuh izin).
 
 Pola yang ditiru:
