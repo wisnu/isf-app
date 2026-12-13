@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { AlertTriangle, Clock, RefreshCw, Undo2 } from 'lucide-vue-next'
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { useAuthStore } from '@/app/stores/auth.store'
@@ -80,6 +80,7 @@ function openCard(c: MemoCard) {
   })
 }
 
+watch([dateFrom, dateTo, memoType], () => void load())
 onMounted(() => void load())
 </script>
 
@@ -101,7 +102,7 @@ onMounted(() => void load())
         </div>
         <div class="flex flex-col gap-1">
           <label for="memo-pipeline-type" class="text-xs text-muted">Jenis</label>
-          <Select id="memo-pipeline-type" v-model="memoType" class="w-36" aria-label="Jenis memo" @change="load">
+          <Select id="memo-pipeline-type" v-model="memoType" class="w-36" aria-label="Jenis memo">
             <option value="">Semua</option>
             <option value="R">Rutin</option>
             <option value="N">Non Rutin</option>
