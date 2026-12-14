@@ -1,0 +1,422 @@
+"""Dashboard penghimpunan — agregat realisasi ZIS dari DWH (read-only).
+
+Sumber: `dwh.v_collection` (1 baris per accounttransactionitem kredit `accounttitype='D'`),
+`dwh.v_fund_donor`, `dwh.v_fund_collection_target`; antrean dari `otorisasi.submission`,
+`transaction.batchupload`, `transaction.transaction`.
+
+Keputusan (docs/todos/2026-12-14-002-dashboard-penghimpunan/specs.md):
+- D3 realisasi = `authstatus = 'T'`, `amount` bertanda (C = +, D = −).
+- D4 donatur default (`v_fund_donor.is_default_donor`) dikecualikan dari donatur unik/baru/Top 10.
+- D5/D6 target tahunan & global; hanya `available` bila cabang efektif = semua cabang dan target > 0.
+- Cabang: `branch` terisi → `v_collection.branch_code = $n` (cabang TRANSAKSI); donatur baru memakai
+  `v_fund_donor.branch_code` (cabang DONOR, `join_date`) — keduanya berbeda arti.
+  `branch=None` → seluruh cabang (BFF hanya mengirim None untuk user branch_access='all').
+- Semua nilai user lewat bind parameter asyncpg; `column` di klausa cabang konstanta kode.
+- Nama donatur tidak pernah dicatat ke log.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import logging
+from datetime import date, datetime
+from typing import Any
+
+from app.modules.fundraising.dashboard.schema import (
+    CompositionItem,
+    CompositionResponse,
+    KpisResponse,
+    NewDonors,
+    QueueBatches,
+    QueueDonationConfirm,
+    QueueResponse,
+    QueueSubmissions,
+    Realized,
+    Target,
+    TopDonorItem,
+    TopDonorsResponse,
+    Transactions,
+    TrendPoint,
+    TrendResponse,
+)
+from app.shared.db import fetch_all_dwh, fetch_one, fetch_one_dwh, ping, ping_dwh
+
+logger = logging.getLogger("app.fundraising.dashboard")
+
+POSTED = "T"  # transaction.authstatus terposting (D3)
+TREND_MONTHS = 12
+MAX_TOP_LIMIT = 10
+
+# eFundEntity legacy: 1 Zakat, 2 Infaq, 3 Wakaf, 4 Amil, 5 Non Halal
+FUND_ENTITY_LABELS: dict[int, str] = {1: "Zakat", 2: "Infaq", 3: "Wakaf", 4: "Amil", 5: "Non Halal"}
+_OTHER_LABEL = "Lainnya"
+
+MENU_SUBMISSIONS = "finance.monitoring.authorization"
+MENU_BATCHES = "finance.upload.collection.approve"
+MENU_DONATION_CONFIRM = "fundraising.donation.confirm"
+
+# Filter default donor (D4) — subselect konstanta tanpa input user.
+_NOT_DEFAULT_DONOR = "donorid NOT IN (SELECT donor_id FROM dwh.v_fund_donor WHERE is_default_donor)"
+
+
+# ── fungsi murni ─────────────────────────────────────────────────────────────
+
+def resolve_period(month: int | None, year: int | None) -> tuple[int, int]:
+    """Default periode = bulan berjalan, dievaluasi per request (bukan saat import)."""
+    today = date.today()
+    return (month or today.month), (year or today.year)
+
+
+def _month_start(year: int, month: int) -> datetime:
+    return datetime(year, month, 1)
+
+
+def _shift_month(year: int, month: int, delta: int) -> tuple[int, int]:
+    idx = year * 12 + (month - 1) + delta
+    return idx // 12, idx % 12 + 1
+
+
+def period_bounds(month: int, year: int) -> dict[str, datetime]:
+    """Batas periode (awal inklusif, akhir eksklusif): bulan ini, bulan lalu, 1 Jan, awal tren 12 bulan."""
+    start = _month_start(year, month)
+    ny, nm = _shift_month(year, month, 1)
+    py, pm = _shift_month(year, month, -1)
+    ty, tm = _shift_month(year, month, -(TREND_MONTHS - 1))
+    return {
+        "start": start,
+        "end": _month_start(ny, nm),
+        "prev_start": _month_start(py, pm),
+        "ytd_start": _month_start(year, 1),
+        "trend_start": _month_start(ty, tm),
+    }
+
+
+def delta_pct(amount: float, prev: float) -> float | None:
+    if not prev:
+        return None
+    return round((amount - prev) / prev * 100, 2)
+
+
+def share_pct(amount: float, total: float) -> float:
+    if total <= 0:
+        return 0.0
+    return round(amount / total * 100, 1)
+
+
+def achievement_pct(ytd: float, year_target: float) -> float | None:
+    if year_target <= 0:
+        return None
+    return round(ytd / year_target * 100, 1)
+
+
+def classify_donor_trend(amount: float, prev_amount: float, is_new: bool) -> str:
+    if is_new:
+        return "new"
+    if amount > prev_amount:
+        return "up"
+    if amount < prev_amount:
+        return "down"
+    return "same"
+
+
+def build_trend_buckets(
+    month: int,
+    year: int,
+    realized: dict[tuple[int, int], float],
+    year_targets: dict[int, float],
+    branch: str | None,
+) -> list[TrendPoint]:
+    """12 bucket lama→baru yang berakhir di (month, year); bulan kosong = 0 (dihitung di Python)."""
+    points: list[TrendPoint] = []
+    for i in range(TREND_MONTHS - 1, -1, -1):
+        y, m = _shift_month(year, month, -i)
+        year_target = year_targets.get(y, 0.0)
+        target = round(year_target / 12, 2) if branch is None and year_target > 0 else None
+        points.append(TrendPoint(
+            month=f"{y}-{m:02d}", realized=round(realized.get((y, m), 0.0), 2), target=target,
+        ))
+    return points
+
+
+def _branch_clause(column: str, branch: str | None, position: int) -> tuple[str, tuple]:
+    """`AND <column> = $<position>` + argumennya; kosong bila branch None. `column` konstanta kode."""
+    if branch is None:
+        return "", ()
+    return f" AND {column} = ${position}", (branch,)
+
+
+def _f(value: Any) -> float:
+    return round(float(value or 0), 2)
+
+
+# ── query ────────────────────────────────────────────────────────────────────
+
+async def get_kpis(month: int, year: int, branch: str | None) -> dict | None:
+    if not await ping_dwh():
+        return None
+    b = period_bounds(month, year)
+    scan_start = min(b["prev_start"], b["ytd_start"])
+    clause, bargs = _branch_clause("branch_code", branch, 6)
+    # Cabang donor (bukan cabang transaksi) untuk donatur baru.
+    dclause, dargs = _branch_clause("branch_code", branch, 3)
+
+    async def realization() -> dict | None:
+        return await fetch_one_dwh(
+            f"""
+            SELECT
+              COALESCE(SUM(amount) FILTER (WHERE actualdate >= $1 AND actualdate < $2), 0) AS realized,
+              COALESCE(SUM(amount) FILTER (WHERE actualdate >= $3 AND actualdate < $1), 0) AS prev_realized,
+              COALESCE(SUM(amount) FILTER (WHERE actualdate >= $4 AND actualdate < $2), 0) AS ytd_realized,
+              COUNT(DISTINCT transactionno) FILTER (WHERE actualdate >= $1 AND actualdate < $2) AS trx_count,
+              COUNT(DISTINCT donorid) FILTER (WHERE actualdate >= $1 AND actualdate < $2
+                                              AND {_NOT_DEFAULT_DONOR}) AS unique_donors
+            FROM dwh.v_collection
+            WHERE authstatus = '{POSTED}'
+              AND actualdate >= $5 AND actualdate < $2{clause}
+            """,
+            b["start"], b["end"], b["prev_start"], b["ytd_start"], scan_start, *bargs,
+        )
+
+    async def year_target() -> dict | None:
+        return await fetch_one_dwh(
+            "SELECT COALESCE(SUM(target_amount), 0) AS total "
+            "FROM dwh.v_fund_collection_target WHERE period_year = $1",
+            year,
+        )
+
+    async def new_donors() -> dict | None:
+        return await fetch_one_dwh(
+            f"""
+            SELECT COUNT(*) AS total FROM dwh.v_fund_donor
+            WHERE NOT is_default_donor AND join_date >= $1 AND join_date < $2{dclause}
+            """,
+            b["start"].date(), b["end"].date(), *dargs,
+        )
+
+    r, t, n = await asyncio.gather(realization(), year_target(), new_donors())
+    r, t, n = r or {}, t or {}, n or {}
+
+    amount = _f(r.get("realized"))
+    prev = _f(r.get("prev_realized"))
+    ytd = _f(r.get("ytd_realized"))
+    count = int(r.get("trx_count") or 0)
+    ytarget = _f(t.get("total"))
+    available = branch is None and ytarget > 0  # D6
+
+    return KpisResponse(
+        month=month, year=year, branch=branch,
+        realized=Realized(amount=amount, prev_amount=prev, delta_pct=delta_pct(amount, prev)),
+        target=Target(
+            available=available, year_target=ytarget, ytd_realized=ytd,
+            achievement_pct=achievement_pct(ytd, ytarget) if available else None,
+        ),
+        transactions=Transactions(
+            count=count, unique_donors=int(r.get("unique_donors") or 0),
+            average_amount=round(amount / count, 2) if count else 0.0,
+        ),
+        new_donors=NewDonors(count=int(n.get("total") or 0)),
+    ).model_dump()
+
+
+async def get_trend(month: int, year: int, branch: str | None) -> dict | None:
+    if not await ping_dwh():
+        return None
+    b = period_bounds(month, year)
+    clause, bargs = _branch_clause("branch_code", branch, 3)
+    first_year = b["trend_start"].year
+
+    rows, target_rows = await asyncio.gather(
+        fetch_all_dwh(
+            f"""
+            SELECT CAST(EXTRACT(YEAR FROM actualdate) AS INTEGER) AS y,
+                   CAST(EXTRACT(MONTH FROM actualdate) AS INTEGER) AS m,
+                   SUM(amount) AS realized
+            FROM dwh.v_collection
+            WHERE authstatus = '{POSTED}' AND actualdate >= $1 AND actualdate < $2{clause}
+            GROUP BY 1, 2
+            """,
+            b["trend_start"], b["end"], *bargs,
+        ),
+        fetch_all_dwh(
+            """
+            SELECT period_year AS y, COALESCE(SUM(target_amount), 0) AS total
+            FROM dwh.v_fund_collection_target
+            WHERE period_year IN ($1, $2)
+            GROUP BY 1
+            """,
+            first_year, year,
+        ),
+    )
+    realized = {(int(r["y"]), int(r["m"])): float(r["realized"] or 0) for r in rows}
+    targets = {int(r["y"]): float(r["total"] or 0) for r in target_rows}
+    points = build_trend_buckets(month, year, realized, targets, branch)
+    return TrendResponse(
+        branch=branch, target_available=any(p.target is not None for p in points), points=points,
+    ).model_dump()
+
+
+async def get_composition(month: int, year: int, branch: str | None) -> dict | None:
+    if not await ping_dwh():
+        return None
+    b = period_bounds(month, year)
+    clause, bargs = _branch_clause("branch_code", branch, 3)
+    rows = await fetch_all_dwh(
+        f"""
+        SELECT fund_entity, SUM(amount) AS amount
+        FROM dwh.v_collection
+        WHERE authstatus = '{POSTED}' AND actualdate >= $1 AND actualdate < $2{clause}
+        GROUP BY fund_entity
+        ORDER BY fund_entity
+        """,
+        b["start"], b["end"], *bargs,
+    )
+    amounts = [(r["fund_entity"], _f(r["amount"])) for r in rows if r["fund_entity"] is not None]
+    total = round(sum(a for _, a in amounts), 2)
+    return CompositionResponse(
+        month=month, year=year, branch=branch, total=total,
+        items=[
+            CompositionItem(
+                fund_entity=int(fe), label=FUND_ENTITY_LABELS.get(int(fe), _OTHER_LABEL),
+                amount=a, share_pct=share_pct(a, total),
+            )
+            for fe, a in amounts
+        ],
+    ).model_dump()
+
+
+async def get_top_donors(month: int, year: int, branch: str | None, limit: int = MAX_TOP_LIMIT) -> dict | None:
+    if not await ping_dwh():
+        return None
+    limit = max(1, min(limit, MAX_TOP_LIMIT))
+    b = period_bounds(month, year)
+    clause, bargs = _branch_clause("branch_code", branch, 7)
+    rows = await fetch_all_dwh(
+        f"""
+        WITH cur AS (
+          SELECT donorid, SUM(amount) AS amount, COUNT(DISTINCT transactionno) AS trx_count
+          FROM dwh.v_collection
+          WHERE authstatus = '{POSTED}' AND actualdate >= $1 AND actualdate < $2{clause}
+            AND donorid IS NOT NULL
+          GROUP BY donorid
+        ), top AS (
+          SELECT c.donorid, c.amount, c.trx_count FROM cur c
+          JOIN dwh.v_fund_donor d ON d.donor_id = c.donorid
+          WHERE NOT d.is_default_donor AND c.amount > 0
+          ORDER BY c.amount DESC, c.donorid ASC LIMIT $3
+        ), prev AS (
+          SELECT donorid, SUM(amount) AS prev_amount FROM dwh.v_collection
+          WHERE authstatus = '{POSTED}' AND actualdate >= $4 AND actualdate < $1{clause}
+            AND donorid IN (SELECT donorid FROM top)
+          GROUP BY donorid
+        )
+        SELECT t.donorid AS donor_id, d.donor_name, d.donor_type, t.amount, t.trx_count,
+               COALESCE(p.prev_amount, 0) AS prev_amount,
+               COALESCE(d.join_date >= $5 AND d.join_date < $6, FALSE) AS is_new
+        FROM top t
+        JOIN dwh.v_fund_donor d ON d.donor_id = t.donorid
+        LEFT JOIN prev p ON p.donorid = t.donorid
+        ORDER BY t.amount DESC, t.donorid ASC
+        """,
+        b["start"], b["end"], limit, b["prev_start"],
+        b["start"].date(), b["end"].date(), *bargs,
+    )
+    items = []
+    for i, r in enumerate(rows, start=1):
+        amount, prev = _f(r["amount"]), _f(r["prev_amount"])
+        items.append(TopDonorItem(
+            rank=i, donor_id=int(r["donor_id"]), donor_name=r["donor_name"], donor_type=r["donor_type"],
+            amount=amount, transaction_count=int(r["trx_count"] or 0), prev_amount=prev,
+            trend=classify_donor_trend(amount, prev, bool(r["is_new"])),
+        ))
+    return TopDonorsResponse(month=month, year=year, branch=branch, items=items).model_dump()
+
+
+def _queue_unavailable_note(source: str, exc: Exception) -> None:
+    # Hanya nama tipe exception — pesan DB bisa memuat detail data.
+    logger.warning("dashboard queue source %s gagal: %s", source, type(exc).__name__)
+
+
+async def _queue_submissions(branch: str | None) -> QueueSubmissions:
+    clause, args = _branch_clause("branch_code", branch, 1)
+    row = await fetch_one(
+        f"""
+        SELECT COUNT(*) FILTER (WHERE status = 'PENDING') AS pending,
+               COUNT(*) FILTER (WHERE status = 'PROCESSING') AS processing
+        FROM otorisasi.submission
+        WHERE entity_type IN ('penghimpunan', 'upload_penghimpunan')
+          AND status IN ('PENDING', 'PROCESSING'){clause}
+        """,
+        *args,
+    ) or {}
+    return QueueSubmissions(
+        pending=int(row.get("pending") or 0), processing=int(row.get("processing") or 0),
+        link_menu_key=MENU_SUBMISSIONS,
+    )
+
+
+async def _queue_batches(branch: str | None) -> QueueBatches:
+    clause, args = _branch_clause("branchcode", branch, 1)
+    row = await fetch_one(
+        f"""
+        SELECT COUNT(*) FILTER (WHERE authstatus = 'P') AS pending,
+               COUNT(*) FILTER (WHERE authstatus = 'Q') AS processing,
+               COUNT(*) FILTER (WHERE authstatus = 'F') AS failed
+        FROM transaction.batchupload
+        WHERE batchuploadtype IN ('B', 'M') AND authstatus IN ('P', 'Q', 'F'){clause}
+        """,
+        *args,
+    ) or {}
+    return QueueBatches(
+        pending=int(row.get("pending") or 0), processing=int(row.get("processing") or 0),
+        failed=int(row.get("failed") or 0), link_menu_key=MENU_BATCHES,
+    )
+
+
+async def _queue_donation_confirm(branch: str | None) -> QueueDonationConfirm:
+    clause, args = _branch_clause("t.branchcode", branch, 1)
+    row = await fetch_one(
+        f"""
+        SELECT COUNT(DISTINCT t.transactionid) AS total
+        FROM transaction.transaction t
+        WHERE t.authstatus = 'F'
+          AND EXISTS (
+            SELECT 1 FROM transaction.transactionitem x
+            JOIN transaction.accounttransactionitem a ON a.transactionitemid = x.transactionitemid
+            WHERE x.transactionid = t.transactionid AND x.mutationtype = 'C' AND a.donorid IS NOT NULL
+          ){clause}
+        """,
+        *args,
+    ) or {}
+    return QueueDonationConfirm(unconfirmed=int(row.get("total") or 0), link_menu_key=MENU_DONATION_CONFIRM)
+
+
+async def get_queue(
+    branch: str | None,
+    include_submissions: bool = False,
+    include_batches: bool = False,
+    include_donation_confirm: bool = False,
+) -> dict | None:
+    """Antrean kerja saat ini. Sumber tanpa flag → None; sumber gagal → objek dengan `error=True`."""
+    if not await ping():
+        return None
+
+    async def guarded(source: str, enabled: bool, fn, fallback):
+        if not enabled:
+            return None
+        try:
+            return await fn(branch)
+        except Exception as exc:  # isolasi: satu sumber gagal tidak menjatuhkan respons
+            _queue_unavailable_note(source, exc)
+            return fallback
+
+    subs, batches, confirm = await asyncio.gather(
+        guarded("submissions", include_submissions, _queue_submissions,
+                QueueSubmissions(link_menu_key=MENU_SUBMISSIONS, error=True)),
+        guarded("batches", include_batches, _queue_batches,
+                QueueBatches(link_menu_key=MENU_BATCHES, error=True)),
+        guarded("donation_confirm", include_donation_confirm, _queue_donation_confirm,
+                QueueDonationConfirm(link_menu_key=MENU_DONATION_CONFIRM, error=True)),
+    )
+    return QueueResponse(
+        branch=branch, submissions=subs, batches=batches, donation_confirm=confirm,
+    ).model_dump()

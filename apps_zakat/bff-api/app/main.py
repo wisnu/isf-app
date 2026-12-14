@@ -85,6 +85,7 @@ from app.modules.fundraising.account_manager import router as fundraising_accoun
 from app.modules.fundraising.export import router as fundraising_export_router
 from app.modules.fundraising.notification import router as fundraising_notification_router  # FUND-GATEWAY
 from app.modules.fundraising.reports import router as fundraising_reports_router  # FUND-009 laporan
+from app.modules.fundraising.dashboard import router as fundraising_dashboard_router  # DASHBOARD-PENGHIMPUNAN
 # [FUND-MIGRATION 009] Target Penghimpunan (baca + submit otorisasi)
 from app.modules.fundraising.collection_target import router as fundraising_collection_target_router
 # [FUND-MIGRATION 007] parameter master: Kantor Wilayah & Bidang Pekerjaan
@@ -278,6 +279,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(fundraising_export_router)
     app.include_router(fundraising_notification_router)  # FUND-GATEWAY
     app.include_router(fundraising_reports_router)  # FUND-009 laporan
+    app.include_router(fundraising_dashboard_router)  # DASHBOARD-PENGHIMPUNAN
     # [FUND-MIGRATION 009] Target Penghimpunan
     app.include_router(fundraising_collection_target_router)
     # [FUND-MIGRATION 007] parameter master
