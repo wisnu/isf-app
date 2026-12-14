@@ -11,13 +11,19 @@ export function useFetch<T>(fetcher: () => Promise<T>) {
   const loading = shallowRef(false)
   const error = shallowRef<string | null>(null)
   const data = shallowRef<T | null>(null)
+  /** Nomor request terakhir — respons dari request lama diabaikan (latest-wins). */
+  let seq = 0
 
   async function load() {
+    const id = ++seq
     loading.value = true
     error.value = null
     try {
-      data.value = (await fetcher()) as T
+      const result = (await fetcher()) as T
+      if (id !== seq) return
+      data.value = result
     } catch (e) {
+      if (id !== seq) return
       if (e instanceof ApiError) {
         error.value = e.message || 'Gagal memuat data'
       } else {
@@ -25,7 +31,7 @@ export function useFetch<T>(fetcher: () => Promise<T>) {
       }
       data.value = null
     } finally {
-      loading.value = false
+      if (id === seq) loading.value = false
     }
   }
 

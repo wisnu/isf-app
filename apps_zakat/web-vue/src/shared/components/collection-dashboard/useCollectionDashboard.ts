@@ -47,25 +47,30 @@ export function useCollectionDashboard() {
 
   /** top-donors 403 MENU_DENIED (D7) → widget disembunyikan, bukan error. */
   const topDonorsDenied = shallowRef(false)
+  let topDonorsSeq = 0
 
   async function loadTopDonors() {
+    const id = ++topDonorsSeq
     topDonorsDenied.value = false
     topDonors.data.value = null
     topDonors.loading.value = true
     topDonors.error.value = null
     try {
-      topDonors.data.value = await api.get<TopDonorsData>(`${BASE}/top-donors`, {
+      const result = await api.get<TopDonorsData>(`${BASE}/top-donors`, {
         ...periodParams(),
         limit: 10,
       })
+      if (id !== topDonorsSeq) return
+      topDonors.data.value = result
     } catch (e) {
+      if (id !== topDonorsSeq) return
       if (e instanceof ApiError && e.status === 403 && e.code === 'MENU_DENIED') {
         topDonorsDenied.value = true
       } else {
         topDonors.error.value = e instanceof ApiError ? e.message || 'Gagal memuat data' : 'Gagal memuat data'
       }
     } finally {
-      topDonors.loading.value = false
+      if (id === topDonorsSeq) topDonors.loading.value = false
     }
   }
 
