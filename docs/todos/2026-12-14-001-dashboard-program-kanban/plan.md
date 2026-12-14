@@ -86,3 +86,10 @@ BASE_URL=https://isf-zakat.ekyqmp.easypanel.host E2E_PASS=<password-dev> bash te
 - Security review: PASS (0 HIGH/MEDIUM) — `SECURITY-REVIEW.md`.
 - Browser (headless, HADI, 1600px): 4 kolom, filter, progress bar, "Menampilkan 50 dari N", klik kartu → route memo non-rutin. Viewport 800px hanya dicek sebagian (filter wrap rapi; scroll horizontal kolom belum ter-screenshot).
 - Seed: no-op — DIST & SPVDIST sudah punya `view` di kedua menu memo (`isf_auth_zakat_dev`).
+
+## Addendum — Detail kartu (2026-12-14)
+- [x] api-python: route + service `get_memo_pipeline_detail` + 10 pytest (stage paritas Decimal, filter memo_type, in_scope 404, 422)
+- [x] BFF: route detail + `_allowed_memo_type` + 4 pytest (403, paksa memo_type & cabang, 422 id non-angka)
+- [x] FE: `MemoPipelineDetailModal.vue`, kartu → modal; vue-tsc bersih
+- [x] E2E: +9 kasus detail → 34 PASS / 1 SKIP (memo cabang lain: dev tidak punya memo cabang ≠ 001; tercakup pytest `in_scope`)
+- [x] Browser: modal MAI.DPNY/00902/2026 (Realisasi Sebagian, 86%), ganti kartu memuat ulang data, "Buka halaman memo" → route non-rutin

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { AlertTriangle, Clock, RefreshCw, Undo2 } from 'lucide-vue-next'
-import { computed, onMounted, watch } from 'vue'
+import { computed, onMounted, shallowRef, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { useAuthStore } from '@/app/stores/auth.store'
@@ -19,6 +19,7 @@ import {
   type MemoCard,
   type MemoStageColumn,
 } from './types'
+import MemoPipelineDetailModal from './MemoPipelineDetailModal.vue'
 import { useMemoPipeline } from './useMemoPipeline'
 
 const router = useRouter()
@@ -69,14 +70,24 @@ function showAging(col: MemoStageColumn, c: MemoCard): boolean {
   return AGING_STAGES.includes(col.stage) && c.age_days > AGING_THRESHOLD_DAYS
 }
 
-function canOpen(c: MemoCard): boolean {
-  return c.memo_type === 'R' ? canRegular.value : canNonRegular.value
+function canOpenPage(memoType: 'R' | 'N' | null | undefined): boolean {
+  return memoType === 'R' ? canRegular.value : memoType === 'N' ? canNonRegular.value : false
 }
 
+// ── Modal detail kartu ──
+const detailOpen = shallowRef(false)
+const selected = shallowRef<MemoCard | null>(null)
+
 function openCard(c: MemoCard) {
-  if (!canOpen(c)) return
+  selected.value = c
+  detailOpen.value = true
+}
+
+function openMemoPage(memoType: 'R' | 'N') {
+  if (!canOpenPage(memoType)) return
+  detailOpen.value = false
   void router.push({
-    name: c.memo_type === 'R' ? 'distribution-program-memo-regular' : 'distribution-program-memo-non-regular',
+    name: memoType === 'R' ? 'distribution-program-memo-regular' : 'distribution-program-memo-non-regular',
   })
 }
 
@@ -156,15 +167,12 @@ onMounted(() => void load())
         <div class="p-2 space-y-2 flex-1 max-h-[560px] overflow-y-auto">
           <p v-if="!col.items.length" class="px-2 py-6 text-center text-xs text-muted italic">Tidak ada memo</p>
 
-          <component
-            :is="canOpen(card) ? 'button' : 'div'"
+          <button
             v-for="card in col.items"
             :key="card.memo_id"
-            :type="canOpen(card) ? 'button' : undefined"
-            class="w-full text-left rounded-lg border border-border bg-surface p-2.5 space-y-1.5"
-            :class="canOpen(card)
-              ? 'hover:border-blue-300 dark:hover:border-blue-500/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500'
-              : ''"
+            type="button"
+            class="w-full text-left rounded-lg border border-border bg-surface p-2.5 space-y-1.5 cursor-pointer hover:border-blue-300 dark:hover:border-blue-500/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+            :aria-label="`Lihat detail memo ${card.memo_number}`"
             @click="openCard(card)"
           >
             <div class="flex items-start justify-between gap-2">
@@ -208,7 +216,7 @@ onMounted(() => void load())
                 <Undo2 class="w-3 h-3" aria-hidden="true" /> Ada pengembalian
               </span>
             </div>
-          </component>
+          </button>
         </div>
 
         <footer v-if="col.count > col.items.length" class="px-3 py-1.5 border-t border-border text-2xs text-muted">
@@ -216,5 +224,14 @@ onMounted(() => void load())
         </footer>
       </div>
     </div>
+
+    <MemoPipelineDetailModal
+      v-if="selected"
+      v-model:open="detailOpen"
+      :memo-id="selected.memo_id"
+      :memo-number="selected.memo_number"
+      :can-open-page="canOpenPage(selected.memo_type)"
+      @open-page="openMemoPage"
+    />
   </section>
 </template>

@@ -2,6 +2,7 @@
 source "$(dirname "${BASH_SOURCE[0]}")/_internal-token.sh"  # S10 X-Requested-With (+ S7 X-Internal-Token)
 # E2E: Dashboard Program — Kanban Posisi Penyaluran (portal zakat)
 # Endpoint (BFF): GET /api/distribution/dashboard/memo-pipeline
+#                 GET /api/distribution/dashboard/memo-pipeline/{memo_id}  (detail kartu)
 # Spec: docs/todos/2026-12-14-001-dashboard-program-kanban/specs.md
 #
 # Read-only (hanya GET) → aman diulang. Kredensial HANYA dari env (tidak ada default password):
@@ -196,6 +197,64 @@ if [[ "$HAVE_SINGLE" == 1 ]]; then
     fi
 else
     record "single-branch: cabang lain diabaikan" SKIP "SINGLE_USER/SINGLE_PASS kosong"
+fi
+
+# ── 6. Detail memo (panel kartu) ──────────────────────────────────────────────
+echo ">>> Detail memo"
+# getd <jar|-> <memo_id> → set HTTP + $BODY
+getd() {
+    local jar="$1" id="$2" args=()
+    [[ "$jar" != "-" ]] && args=(-b "$jar")
+    HTTP=$(curl -s -o "$BODY" -w "%{http_code}" "${args[@]}" "$BASE_URL$EP/$id")
+}
+if [[ "$HAVE_ALL" == 1 ]]; then
+    get "$JAR_ALL" "$BASE_QS"
+    MID=$(jq -r '[.data.stages[] | select(.items|length>0)][0].items[0].memo_id // empty' "$BODY")
+    MSTAGE=$(jq -r '[.data.stages[] | select(.items|length>0)][0].stage // empty' "$BODY")
+    MNUM=$(jq -r '[.data.stages[] | select(.items|length>0)][0].items[0].memo_number // empty' "$BODY")
+    if [[ -z "$MID" ]]; then
+        record "detail: ada memo untuk diuji" SKIP "kanban kosong"
+    else
+        getd - "$MID"
+        [[ "$HTTP" == "401" ]]; check "detail: tanpa login → 401" $? "HTTP $HTTP"
+        getd "$JAR_ALL" "$MID"
+        [[ "$HTTP" == "200" ]]; check "detail: GET $MNUM → 200" $? "HTTP $HTTP"
+        jq -e --arg n "$MNUM" '.data.memo_number == $n' "$BODY" >/dev/null
+        check "detail: memo_number sama dengan kartu" $? "beda"
+        jq -e --arg s "$MSTAGE" '.data.stage == $s' "$BODY" >/dev/null
+        check "detail: stage sama dengan kolom kanban ($MSTAGE)" $? "stage=$(jq -r .data.stage "$BODY")"
+        jq -e '(.data.details|type=="array") and (.data.realizations|type=="array")
+               and ((.data.realizations|map(.realization_amount)|add // 0) - .data.realized_amount | fabs < 0.01)' "$BODY" >/dev/null
+        check "detail: details/realizations array & Σ realisasi = realized_amount" $? "kontrak/total salah"
+        # Kartu tiap kolom yang terisi → stage detail harus sama dengan kolomnya
+        MISMATCH=0
+        while read -r id st; do
+            getd "$JAR_ALL" "$id"
+            [[ "$(jq -r .data.stage "$BODY")" == "$st" ]] || MISMATCH=$((MISMATCH + 1))
+        done < <(get "$JAR_ALL" "$BASE_QS"; jq -r '.data.stages[] | .stage as $s | .items[:3][] | "\(.memo_id) \($s)"' "$BODY")
+        [[ "$MISMATCH" == 0 ]]; check "detail: stage = kolom untuk 3 kartu teratas tiap kolom" $? "$MISMATCH beda"
+        getd "$JAR_ALL" 999999999
+        [[ "$HTTP" == "404" ]]; check "detail: memo tidak ada → 404" $? "HTTP $HTTP"
+        getd "$JAR_ALL" abc
+        [[ "$HTTP" == "422" ]]; check "detail: memo_id bukan angka → 422" $? "HTTP $HTTP"
+        if [[ "$HAVE_NOMENU" == 1 ]]; then
+            getd "$JAR_NOMENU" "$MID"
+            [[ "$HTTP" == "403" ]]; check "detail: user tanpa menu → 403" $? "HTTP $HTTP"
+        fi
+    fi
+    # Single-branch: memo cabang lain → 404 (cari memo cabang ≠ primary di rentang 2025)
+    if [[ "$HAVE_SINGLE" == 1 && -n "${PRIMARY:-}" && "${ACCESS:-}" != "all" ]]; then
+        get "$JAR_ALL" "date_from=2025-01-01&date_to=2025-12-31"
+        XID=$(jq -r --arg b "$PRIMARY" '[.data.stages[].items[] | select(.branch_code != $b)][0].memo_id // empty' "$BODY")
+        if [[ -z "$XID" ]]; then
+            record "detail single: memo cabang lain → 404" SKIP "tidak ada memo cabang ≠ $PRIMARY di 2025"
+        else
+            getd "$JAR_SINGLE" "$XID"
+            [[ "$HTTP" == "404" ]]; check "detail single: memo cabang lain → 404" $? "HTTP $HTTP"
+        fi
+    fi
+else
+    record "detail memo" SKIP "ALL_USER/ALL_PASS kosong"
 fi
 
 # ── Ringkasan ─────────────────────────────────────────────────────────────────

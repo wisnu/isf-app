@@ -42,3 +42,54 @@ export const MEMO_NON_REGULAR_KEY: MenuKey = 'distribution.program.memo-non-regu
 /** Kolom yang menampilkan badge umur memo (> 90 hari). */
 export const AGING_STAGES: readonly MemoStage[] = ['memo', 'partial']
 export const AGING_THRESHOLD_DAYS = 90
+
+/** Detail satu memo (GET /api/distribution/dashboard/memo-pipeline/{memo_id}). */
+export interface MemoDetailLine {
+  memo_detail_id: number
+  mustahiq_name: string | null
+  product_name: string | null
+  program_detail_name: string | null
+  amount: number
+}
+
+export interface MemoRealization {
+  realization_id: number
+  realization_date: string | null
+  realization_description: string | null
+  realization_location: string | null
+  realization_amount: number
+  /** 'Y' = uang muka / piutang. */
+  status_receivables: string | null
+  /** 'Y' = LPJ sudah diterima. */
+  status_reclpj: string | null
+  return_amount: number
+  return_count: number
+}
+
+export interface MemoPipelineDetail {
+  memo_id: number
+  memo_number: string | null
+  memo_subject: string | null
+  memo_date: string | null
+  memo_type: MemoType | null
+  memo_from: string | null
+  memo_to: string | null
+  branch_code: string | null
+  user_input: string | null
+  memo_amount: number
+  realized_amount: number
+  return_amount: number
+  age_days: number
+  stage: MemoStage
+  stage_label: string
+  details: MemoDetailLine[]
+  realizations: MemoRealization[]
+}
+
+/** Kelas badge per tahap (dipakai di modal detail). */
+export const STAGE_BADGE_CLASS: Record<MemoStage, string> = {
+  memo: 'bg-surface-muted text-secondary',
+  partial: 'bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300',
+  awaiting_lpj: 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300',
+  done: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300',
+}

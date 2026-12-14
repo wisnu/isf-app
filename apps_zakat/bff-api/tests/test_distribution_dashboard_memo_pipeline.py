@@ -151,3 +151,33 @@ def test_validation_422_without_downstream(setup, params):
     assert r.status_code == 422
     assert r.json()["error"]["code"] == "VALIDATION_ERROR"
     assert rec == []
+
+
+# ── Detail memo (panel kartu) ────────────────────────────────────────────────
+
+def test_detail_denied_without_any_menu(setup):
+    rec, _ = setup
+    r = _client(ALL).get(f"{URL}/7")
+    assert r.status_code == 403 and rec == []
+
+
+def test_detail_forces_memo_type_and_branch(setup):
+    rec, granted = setup
+    granted.add(NON)
+    assert _client(SINGLE).get(f"{URL}/7", params={"memo_type": "R", "scope_branch": "999"}).status_code == 200
+    assert rec[-1]["path"].endswith("/memo-pipeline/7")
+    assert rec[-1]["params"] == {"memo_type": "N", "scope_branch": "001"}
+
+
+def test_detail_all_branch_both_keys_no_params(setup):
+    rec, granted = setup
+    granted.update({REG, NON})
+    _client(ALL).get(f"{URL}/7", params={"memo_type": "R", "scope_branch": "002"})
+    assert rec[-1]["params"] == {}
+
+
+def test_detail_non_int_id_422(setup):
+    rec, granted = setup
+    granted.update({REG, NON})
+    assert _client(ALL).get(f"{URL}/abc").status_code == 422
+    assert rec == []

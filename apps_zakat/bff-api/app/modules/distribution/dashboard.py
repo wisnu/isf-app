@@ -17,6 +17,17 @@ _MENU_REGULAR = 'distribution.program.memo-regular'
 _MENU_NON_REGULAR = 'distribution.program.memo-non-regular'
 
 
+async def _allowed_memo_type(request: Request, memo_type: str | None) -> str | None:
+    """User dengan hanya satu menu memo → memo_type dipaksa ke tipe itu; keduanya → apa adanya."""
+    can_regular = await has_menu(request, _MENU_REGULAR, 'view')
+    can_non_regular = await has_menu(request, _MENU_NON_REGULAR, 'view')
+    if can_regular and not can_non_regular:
+        return 'R'
+    if can_non_regular and not can_regular:
+        return 'N'
+    return memo_type
+
+
 @router.get('/memo-pipeline')
 async def memo_pipeline(
     request: Request,
@@ -38,12 +49,7 @@ async def memo_pipeline(
         )
 
     # Batasi memo_type sesuai hak menu: hanya satu key → tipe dipaksa.
-    can_regular = await has_menu(request, _MENU_REGULAR, 'view')
-    can_non_regular = await has_menu(request, _MENU_NON_REGULAR, 'view')
-    if can_regular and not can_non_regular:
-        memo_type = 'R'
-    elif can_non_regular and not can_regular:
-        memo_type = 'N'
+    memo_type = await _allowed_memo_type(request, memo_type)
 
     params: dict = {'date_from': date_from, 'date_to': date_to}
     if memo_type:
@@ -59,5 +65,26 @@ async def memo_pipeline(
 
     downstream = await get_api_python(
         '/api/distribution/dashboard/memo-pipeline', params=params
+    )
+    return JSONResponse(status_code=downstream.status_code, content=downstream.json())
+
+
+@router.get('/memo-pipeline/{memo_id}')
+async def memo_pipeline_detail(
+    request: Request,
+    memo_id: int,
+    _: str = Depends(
+        require_any_menu(_MENU_REGULAR, _MENU_NON_REGULAR, action='view')
+    ),
+):
+    """Detail satu memo untuk panel kartu kanban (header, rincian mustahiq, realisasi)."""
+    params: dict = {}
+    memo_type = await _allowed_memo_type(request, None)
+    if memo_type:
+        params['memo_type'] = memo_type
+    if request.session.get('branch_access', 'single') != 'all':
+        params.update(branch_scope(request))
+    downstream = await get_api_python(
+        f'/api/distribution/dashboard/memo-pipeline/{memo_id}', params=params
     )
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())

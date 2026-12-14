@@ -5,10 +5,13 @@ from decimal import Decimal
 
 from app.modules.distribution.dashboard.schema import (
     MemoPipelineCard,
+    MemoPipelineDetail,
+    MemoPipelineDetailLine,
+    MemoPipelineRealization,
     MemoPipelineResponse,
     MemoPipelineStage,
 )
-from app.shared.db import fetch_all
+from app.shared.db import fetch_all, fetch_one
 
 ITEM_LIMIT = 50
 
@@ -153,4 +156,136 @@ async def get_memo_pipeline(
         date_to=date_to.isoformat(),
         item_limit=ITEM_LIMIT,
         stages=[by_stage[key] for key, _ in STAGES],
+    )
+
+
+# ── Detail satu memo (panel detail kartu kanban) ─────────────────────────────
+
+_STAGE_LABELS = dict(STAGES)
+
+
+async def get_memo_pipeline_detail(
+    memo_id: int,
+    memo_type: str | None = None,
+) -> MemoPipelineDetail | None:
+    """Header memo + rincian mustahiq + daftar realisasi; stage via `classify_stage`.
+
+    `memo_type` (bila diisi BFF sesuai hak menu) membatasi jenis memo → None/404 bila beda.
+    Scope cabang dicek router (`in_scope`) sebelum fungsi ini dipanggil.
+    """
+    params: list = [memo_id]
+    extra = ''
+    if memo_type:
+        params.append(memo_type)
+        extra = ' AND rm.realizationmemotype = $2'
+    head = await fetch_one(
+        f"""
+        SELECT rm.realmemoid AS memo_id,
+               rm.realmemonumber AS memo_number,
+               rm.realmemosubject AS memo_subject,
+               CAST(rm.realmemodate AS DATE) AS memo_date,
+               rm.realizationmemotype AS memo_type,
+               rm.realmemofrom AS memo_from,
+               rm.realmemoto AS memo_to,
+               rm.branchcode AS branch_code,
+               rm.userinput AS user_input,
+               rm.realmemoamount AS memo_amount,
+               GREATEST(CURRENT_DATE - CAST(rm.realmemodate AS DATE), 0) AS age_days
+        FROM program.realizationmemo rm
+        WHERE rm.realmemoid = $1{extra}
+        """,
+        *params,
+    )
+    if head is None:
+        return None
+
+    detail_rows = await fetch_all(
+        """
+        SELECT d.realmemodetailid AS memo_detail_id,
+               c.customername AS mustahiq_name,
+               p.productname AS product_name,
+               mp.mustahiqproductname AS program_detail_name,
+               d.realmemodetailamount AS amount
+        FROM program.realizationmemodetail d
+        JOIN program.mustahiqproduct mp ON mp.mustahiqproductid = d.mustahiqproductid
+        JOIN program.product p ON p.productid = mp.productid
+        JOIN program.mustahiq m ON m.mustahiqid = mp.mustahiqid
+        JOIN program.customer c ON c.customerid = m.customerid
+        WHERE d.realmemoid = $1
+        ORDER BY d.realmemodetailid
+        """,
+        memo_id,
+    )
+
+    real_rows = await fetch_all(
+        """
+        SELECT r.realizationid AS realization_id,
+               CAST(r.realizationdate AS DATE) AS realization_date,
+               r.realizationdescription AS realization_description,
+               r.realizationlocation AS realization_location,
+               r.realizationamount AS realization_amount,
+               r.statusreceivables AS status_receivables,
+               r.statusreclpj AS status_reclpj,
+               COALESCE((SELECT SUM(rr.returnamount) FROM program.realizationreturn rr
+                         WHERE rr.realizationid = r.realizationid), 0) AS return_amount,
+               (SELECT COUNT(*) FROM program.realizationreturn rr
+                 WHERE rr.realizationid = r.realizationid) AS return_count
+        FROM program.realization r
+        WHERE r.realmemoid = $1
+        ORDER BY r.realizationdate, r.realizationid
+        """,
+        memo_id,
+    )
+
+    realizations = [
+        MemoPipelineRealization(
+            realization_id=r['realization_id'],
+            realization_date=_iso(r['realization_date']),
+            realization_description=r['realization_description'],
+            realization_location=r['realization_location'],
+            realization_amount=_f(r['realization_amount']),
+            status_receivables=r['status_receivables'],
+            status_reclpj=r['status_reclpj'],
+            return_amount=_f(r['return_amount']),
+            return_count=int(r['return_count'] or 0),
+        )
+        for r in real_rows
+    ]
+    # Klasifikasi pakai Decimal mentah agar identik dengan CASE SQL kanban (hindari galat float).
+    realized_dec = sum((Decimal(r['realization_amount'] or 0) for r in real_rows), Decimal(0))
+    memo_dec = Decimal(head['memo_amount'] or 0)
+    pending_lpj = any(
+        x.status_receivables == 'Y' and (x.status_reclpj or 'T') != 'Y' for x in realizations
+    )
+    stage = classify_stage(len(realizations), realized_dec, memo_dec, pending_lpj)
+    memo_amount = _f(head['memo_amount'])
+    realized = float(realized_dec)
+
+    return MemoPipelineDetail(
+        memo_id=head['memo_id'],
+        memo_number=head['memo_number'],
+        memo_subject=head['memo_subject'],
+        memo_date=_iso(head['memo_date']),
+        memo_type=head['memo_type'],
+        memo_from=head['memo_from'],
+        memo_to=head['memo_to'],
+        branch_code=head['branch_code'],
+        user_input=head['user_input'],
+        memo_amount=memo_amount,
+        realized_amount=realized,
+        return_amount=sum(x.return_amount for x in realizations),
+        age_days=max(int(head['age_days'] or 0), 0),
+        stage=stage,
+        stage_label=_STAGE_LABELS[stage],
+        details=[
+            MemoPipelineDetailLine(
+                memo_detail_id=d['memo_detail_id'],
+                mustahiq_name=d['mustahiq_name'],
+                product_name=d['product_name'],
+                program_detail_name=d['program_detail_name'],
+                amount=_f(d['amount']),
+            )
+            for d in detail_rows
+        ],
+        realizations=realizations,
     )

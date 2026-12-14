@@ -201,3 +201,30 @@ Untuk `awaiting_lpj` (0 di dev) paritas SQL-vs-fungsi dibuktikan lewat pytest fi
 4. User single-branch hanya melihat cabangnya (E2E: `branch_code` lain pada query diabaikan/ditolak); user tanpa kedua menu → 403 `MENU_DENIED`; tanpa login → 401.
 5. Widget gagal tidak menjatuhkan KPI; filter ulang tidak menampilkan data basi saat loading.
 6. `vue-tsc --noEmit` bersih; tidak ada inline style, `console.log`, atau raw `fetch`.
+
+---
+
+## Addendum 2026-12-14 — Detail kartu (klik kartu → info detail memo)
+
+Permintaan user: klik kartu kanban menampilkan info detail sesuai nomor memo (menggantikan navigasi langsung ke list memo).
+
+**api-python** `GET /api/distribution/dashboard/memo-pipeline/{memo_id}` (`dashboard/router.py`, `service.get_memo_pipeline_detail`)
+- Query `memo_type` (R|N, opsional — diisi BFF sesuai hak menu; beda jenis → 404), `scope_branch` (ScopeBranch).
+- `in_scope(REALIZATION_MEMO, memo_id, scope_branch)` sebelum query → memo cabang lain = 404 `NOT_FOUND`.
+- Respons: `memo_id, memo_number, memo_subject, memo_date, memo_type, memo_from, memo_to, branch_code, user_input, memo_amount,
+  realized_amount, return_amount, age_days, stage, stage_label, details[] {memo_detail_id, mustahiq_name, product_name,
+  program_detail_name, amount}, realizations[] {realization_id, realization_date, realization_description, realization_location,
+  realization_amount, status_receivables, status_reclpj, return_amount, return_count}`.
+- `stage` dihitung dengan `classify_stage` atas nilai **Decimal** mentah → identik dengan CASE SQL kanban (test 0.1+0.2=0.3).
+
+**BFF** `GET /api/distribution/dashboard/memo-pipeline/{memo_id}` — gate `require_any_menu` sama; `memo_type` dipaksa via
+`_allowed_memo_type` (user hanya satu menu memo); single-branch → `**branch_scope(request)`; parameter klien diabaikan.
+
+**FE** `components/dashboard/MemoPipelineDetailModal.vue` (shared `Modal.vue`, size xl). Semua kartu dapat diklik → modal:
+header (nomor, badge tahap & jenis, perihal), info (tanggal `dmy`, umur, cabang, inputer, dari, kepada), ringkasan
+(nominal, terealisasi %, sisa, pengembalian), tabel Realisasi (tanggal, keterangan, lokasi, nominal, uang muka, LPJ Sudah/Belum,
+pengembalian), tabel Rincian Mustahiq (+ total). Footer: "Buka halaman memo" (hanya bila punya menu jenis memo tsb) + Tutup.
+Loading skeleton, error alert + "Coba lagi" + toast error.
+
+**Keamanan**: nama mustahiq kini tampil di dashboard — hanya untuk pemegang menu memo yang sama, yang memang sudah melihat
+data ini di halaman memo. Tidak ada export.
