@@ -178,6 +178,9 @@ async def get_kpis(month: int, year: int, branch: str | None) -> dict | None:
         )
 
     async def year_target() -> dict | None:
+        # D6: target bersifat global — jangan dihitung/dikirim bila cabang ter-scope.
+        if branch is not None:
+            return None
         return await fetch_one_dwh(
             "SELECT COALESCE(SUM(target_amount), 0) AS total "
             "FROM dwh.v_fund_collection_target WHERE period_year = $1",
@@ -207,7 +210,7 @@ async def get_kpis(month: int, year: int, branch: str | None) -> dict | None:
         month=month, year=year, branch=branch,
         realized=Realized(amount=amount, prev_amount=prev, delta_pct=delta_pct(amount, prev)),
         target=Target(
-            available=available, year_target=ytarget, ytd_realized=ytd,
+            available=available, year_target=ytarget if branch is None else None, ytd_realized=ytd,
             achievement_pct=achievement_pct(ytd, ytarget) if available else None,
         ),
         transactions=Transactions(

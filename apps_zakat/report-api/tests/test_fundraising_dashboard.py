@@ -159,6 +159,9 @@ def test_kpis_target_unavailable_when_branch_selected(db):
     db["one"] = lambda q, a: {"total": 1000} if "v_fund_collection_target" in q else _kpi_one(q, a)
     out = _run(svc.get_kpis(10, 2026, "001"))
     assert out["target"]["available"] is False and out["target"]["achievement_pct"] is None
+    # Target global tidak boleh bocor ke respons ter-scope cabang (security review MEDIUM).
+    assert out["target"]["year_target"] is None
+    assert not any("v_fund_collection_target" in q for q, _ in db["calls"])
     assert out["branch"] == "001"
 
 

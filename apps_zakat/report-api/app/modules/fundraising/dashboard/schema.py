@@ -15,7 +15,7 @@ class Realized(BaseModel):
 
 class Target(BaseModel):
     available: bool
-    year_target: float
+    year_target: Optional[float] = None  # None bila cabang ter-scope (target global, D6)
     ytd_realized: float
     achievement_pct: Optional[float] = None
 

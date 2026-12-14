@@ -6,7 +6,7 @@ export interface KpisData {
   year: number
   branch: string | null
   realized: { amount: number; prev_amount: number; delta_pct: number | null }
-  target: { available: boolean; year_target: number; ytd_realized: number; achievement_pct: number | null }
+  target: { available: boolean; year_target: number | null; ytd_realized: number; achievement_pct: number | null }
   transactions: { count: number; unique_donors: number; average_amount: number }
   new_donors: { count: number }
 }
