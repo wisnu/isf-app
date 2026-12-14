@@ -1,5 +1,7 @@
 import {
   ArcElement,
+  BarController,
+  BarElement,
   CategoryScale,
   Chart,
   DoughnutController,
@@ -13,6 +15,8 @@ import {
 } from 'chart.js'
 
 Chart.register(
+  BarController,
+  BarElement,
   LineController,
   LineElement,
   PointElement,
