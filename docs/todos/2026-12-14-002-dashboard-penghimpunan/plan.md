@@ -102,5 +102,10 @@ BASE_URL=https://isf-zakat.ekyqmp.easypanel.host E2E_EXPECT_DEV=1 bash testing/e
 4. Tanpa `nuwis-validator` (bukan migrasi legacy).
 5. Commit per layer, tag `[DASHBOARD-PENGHIMPUNAN]` (tag baru — format `[TAG] type(scope): subject`); push/merge oleh user. Integrasi worktree → branch kerja oleh orkestrator sesi utama, bukan sub-agent.
 
-## Hasil
-_(diisi setelah eksekusi)_
+## Hasil (2026-12-14)
+- Layer 2–3: report-api 5 endpoint (pytest suite 345 passed), BFF 5 route (46 test baru passed). Angka dev Okt-2026 cocok specs.
+- Layer 4: no-op (dashboard.collection 3-way konsisten).
+- Layer 5: widget di /fundraising + /dashboard/collection (mock dihapus); vue-tsc bersih; useFetch latest-wins (d3c837e4). Browser: tampil benar (MIGRASI, Okt-2026).
+- Layer 6: testing/e2e-dashboard-penghimpunan.sh — 64 PASS / 0 FAIL (ALL=MIGRASI, NOTOP=QACTEST, SINGLE=PHPTEST, NOMENU=HADI).
+- Layer 7: 1 MEDIUM (target global bocor ke single-branch) → diperbaiki e34cbd8b.
+- **Terbuka**: (1) kinerja — kpis ~15 s & trend ~8 s di browser saat paralel (YTD/12-bulan scan v_collection ~2–2,5 s per query); (2) K4 — transaksi upload HC-ZIS/ZIS multi-bank diposting authstatus='A', tidak terhitung filter 'T' (juga Laporan Penghimpunan).
