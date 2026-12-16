@@ -314,3 +314,28 @@ Reviewer wajib: `nuwis-security-reviewer` pada diff; HIGH diperbaiki sebelum sel
 6. `/dashboard/collection` tidak lagi memuat data hardcoded; `/fundraising` menampilkan widget di bawah KPI lama tanpa mengubahnya.
 7. `vue-tsc --noEmit` bersih; pytest report-api & BFF hijau; tidak ada inline style, `console.log`, raw `fetch`.
 8. `nuwis-security-reviewer`: 0 HIGH.
+
+---
+
+## Addendum A — Ringkasan harian `dwh.agg_collection_daily` (2026-12-16, disetujui user: opsi a)
+
+**Masalah**: di browser `kpis` ±15 s & `trend` ±8 s (paralel). Penyebab: scan `dwh.v_collection` YTD / 12 bulan ±2–2,5 s per query; bulan tunggal 0,4 s.
+
+**Ukuran (dev)**: agregat seluruh histori (2024-01-01..2026-10-31) per (tanggal, cabang, dana) = **2.176 baris**, rebuild penuh **1,1 s**. Transaksi hari ini: index `idx_transaction_actualdate` → ms.
+
+**Catatan**: tabel ETL `dwh.dim_*/dm_*/fact_*` + `etl_log/etl_watermark` ada tetapi KOSONG (ETL belum dibangun ulang) → tidak ada pipeline ETL yang bisa ditumpangi; refresh memakai pola loop background api-python (seperti sweeper otorisasi).
+
+### Desain
+1. **Migrasi** `infra/db/migrations/dwh/agg_collection_daily.sql` (idempotent, CAST bukan `::`):
+   - `dwh.agg_collection_daily(actual_date DATE, branch_code VARCHAR, fund_entity <tipe sama dgn view>, amount NUMERIC(20,2), PRIMARY KEY (actual_date, branch_code, fund_entity))`.
+   - `dwh.agg_collection_daily_meta(id SMALLINT PK CHECK (id=1), cutoff_date DATE NOT NULL, refreshed_at TIMESTAMPTZ NOT NULL, row_count INTEGER, duration_ms INTEGER)`.
+   - Fungsi `dwh.refresh_agg_collection_daily() RETURNS INTEGER`: dalam satu transaksi → `DELETE` semua, `INSERT ... SELECT CAST(actualdate AS DATE), branch_code, fund_entity, SUM(amount) FROM dwh.v_collection WHERE authstatus='T' AND actualdate < CURRENT_DATE GROUP BY 1,2,3`, upsert meta `cutoff_date = CURRENT_DATE`. Pembaca melihat snapshot lama/baru secara konsisten (MVCC). Filter `'T'` = D3 (bila keputusan K4 berubah, ubah fungsi ini + query live).
+   - Panggil fungsi sekali di akhir migrasi (initial load).
+2. **Job refresh** di api-python zakat: modul `app/modules/dwh_refresh/` (atau lokasi sesuai konvensi) — `refresh_collection_daily()` memanggil `SELECT dwh.refresh_agg_collection_daily()` di bawah `pg_try_advisory_lock` (lewati bila terkunci); `run_..._forever(interval)` default **600 s** (env `COLLECTION_DAILY_REFRESH_SECONDS`, 0 = nonaktif); didaftarkan di `main.py` lifespan seperti sweeper (startup + loop, cancel saat shutdown). Log: jumlah baris + durasi saja. Gagal → log exception, loop lanjut.
+3. **report-api** `fundraising/dashboard/service.py` — query **hybrid** untuk semua penjumlahan amount:
+   - `amount(range, branch, group_by)` = SUM dari `agg_collection_daily` untuk `actual_date < cutoff` ∪ SUM `v_collection` (`authstatus='T'`) untuk `actualdate >= cutoff` (dibatasi ke range). `cutoff` dibaca dari meta; **bila meta kosong/tabel tidak ada → fallback penuh ke v_collection** (perilaku lama).
+   - Pakai untuk: `kpis` (realized, prev_realized, ytd_realized), `trend` (12 bulan), `composition`.
+   - `kpis.trx_count` & `unique_donors` tetap query live v_collection **bulan terpilih saja** (bukan lagi satu query YTD besar).
+   - `top-donors` & `queue` tidak berubah.
+   - Respons `kpis`/`trend`/`composition` tambah field opsional `data_as_of` (ISO timestamp `refreshed_at`) — non-breaking.
+4. **Kriteria**: angka dev Okt-2026 identik dengan §Angka Verifikasi (realized, prev, YTD, trend 12 titik, composition); `kpis` < 1 s & `trend` < 1 s di report-api; E2E `testing/e2e-dashboard-penghimpunan.sh` tetap 64/64.
