@@ -24,12 +24,17 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import re
 from datetime import date, datetime
 from typing import Any
 
 from app.modules.fundraising.dashboard.schema import (
     CompositionItem,
     CompositionResponse,
+    HcDelta,
+    HcMonth,
+    HcStatusResponse,
+    HcSummary,
     KpisResponse,
     NewDonors,
     QueueBatches,
@@ -44,7 +49,7 @@ from app.modules.fundraising.dashboard.schema import (
     TrendPoint,
     TrendResponse,
 )
-from app.shared.db import fetch_all_dwh, fetch_one, fetch_one_dwh, ping, ping_dwh
+from app.shared.db import fetch_all, fetch_all_dwh, fetch_one, fetch_one_dwh, ping, ping_dwh
 
 logger = logging.getLogger("app.fundraising.dashboard")
 
@@ -509,3 +514,134 @@ async def get_queue(
     return QueueResponse(
         branch=branch, submissions=subs, batches=batches, donation_confirm=confirm,
     ).model_dump()
+
+
+# ── Addendum B: status upload HC ─────────────────────────────────────────────
+
+# batchperioddesc = 'PERIODE <NAMA_BULAN_ID> <YYYY>'; toleran huruf besar/kecil & spasi berlebih.
+_ID_MONTHS = {
+    "JANUARI": 1, "FEBRUARI": 2, "MARET": 3, "APRIL": 4, "MEI": 5, "JUNI": 6,
+    "JULI": 7, "AGUSTUS": 8, "SEPTEMBER": 9, "OKTOBER": 10, "NOVEMBER": 11, "DESEMBER": 12,
+}
+_PERIOD_RE = re.compile(r"^\s*PERIODE\s+([A-Za-z]+)\s+(\d{4})\s*$", re.IGNORECASE)
+
+
+def parse_hc_period(period_desc: str | None, transaction_date: date | datetime | None) -> tuple[int, int] | None:
+    """(year, month) dari `batchperioddesc`; fallback ke bulan `transactiondate`; None bila keduanya tak ada."""
+    if period_desc:
+        m = _PERIOD_RE.match(period_desc)
+        if m:
+            month = _ID_MONTHS.get(m.group(1).upper())
+            if month:
+                return int(m.group(2)), month
+    if transaction_date:
+        return transaction_date.year, transaction_date.month
+    return None
+
+
+def hc_month_status(year: int, month: int, has_batch: bool, today: date) -> str:
+    """uploaded | missing (lampau tanpa batch) | due (bulan berjalan) | upcoming (setelah bulan berjalan)."""
+    if has_batch:
+        return "uploaded"
+    cur = (today.year, today.month)
+    if (year, month) < cur:
+        return "missing"
+    if (year, month) == cur:
+        return "due"
+    return "upcoming"
+
+
+def _iso_date(v: date | datetime | None) -> str | None:
+    return v.date().isoformat() if isinstance(v, datetime) else (v.isoformat() if v else None)
+
+
+_HC_BATCHES_SQL = """
+    SELECT batchid, batchperioddesc, uploaddate, uploaduserid, transactiondate
+    FROM transaction.humancapitalbatch
+"""
+
+# Agregat item hanya untuk batch yang dibutuhkan ($1 = daftar batchid): tahun terpilih + Desember tahun lalu.
+_HC_ITEMS_SQL = """
+    SELECT batchid,
+           COUNT(*) AS employee_count,
+           COUNT(*) FILTER (WHERE iscreateemployeedata = 'T') AS new_employee_count,
+           COALESCE(SUM(COALESCE(amountzakat, 0) + COALESCE(amountinfaq, 0) + COALESCE(amountanakasuh, 0)
+                        + COALESCE(amountanakyatim, 0) + COALESCE(amountwakaf, 0)
+                        + COALESCE(amountqurban, 0)), 0) AS total_amount
+    FROM transaction.humancapitalbatchitem
+    WHERE batchid = ANY($1)
+    GROUP BY batchid
+"""
+
+
+async def get_hc_status(year: int, include_amounts: bool = False, today: date | None = None) -> dict | None:
+    """12 bulan status upload HC tahun `year`. Nominal & uploader hanya bila `include_amounts` (all-branch)."""
+    today = today or date.today()
+    if not await ping():
+        return None
+
+    # 1 batch per periode; bila ganda (tak terjadi di dev) ambil batchid terbesar.
+    by_period: dict[tuple[int, int], dict] = {}
+    for b in await fetch_all(_HC_BATCHES_SQL):
+        key = parse_hc_period(b.get("batchperioddesc"), b.get("transactiondate"))
+        if key is None or key[0] not in (year, year - 1):
+            continue
+        if key not in by_period or b["batchid"] > by_period[key]["batchid"]:
+            by_period[key] = b
+    # Batch pembanding Januari = Desember tahun sebelumnya; periode tahun lalu lain tidak dipakai.
+    by_period = {k: v for k, v in by_period.items() if k[0] == year or k == (year - 1, 12)}
+
+    stats: dict[int, dict] = {}
+    if by_period:
+        rows = await fetch_all(_HC_ITEMS_SQL, [b["batchid"] for b in by_period.values()])
+        stats = {r["batchid"]: r for r in rows}
+
+    def figures(key: tuple[int, int]) -> tuple[int, float] | None:
+        b = by_period.get(key)
+        if not b:
+            return None
+        st = stats.get(b["batchid"], {})
+        return int(st.get("employee_count") or 0), float(st.get("total_amount") or 0)
+
+    months: list[HcMonth] = []
+    for m in range(1, 13):
+        b = by_period.get((year, m))
+        status = hc_month_status(year, m, b is not None, today)
+        period = f"{year:04d}-{m:02d}"
+        if b is None:
+            months.append(HcMonth(period=period, status=status))
+            continue
+        st = stats.get(b["batchid"], {})
+        count, amount = figures((year, m))
+        prev_key = (year, m - 1) if m > 1 else (year - 1, 12)
+        prev = figures(prev_key)
+        delta = None
+        if prev is not None:
+            delta = HcDelta(
+                employee_count=count - prev[0],
+                total_amount=round(amount - prev[1], 2) if include_amounts else None,
+            )
+        months.append(HcMonth(
+            period=period, status=status, batch_id=b["batchid"],
+            uploaded_at=_iso_date(b.get("uploaddate")),
+            uploaded_by=b.get("uploaduserid") if include_amounts else None,
+            transaction_date=_iso_date(b.get("transactiondate")),
+            employee_count=count,
+            new_employee_count=int(st.get("new_employee_count") or 0),
+            total_amount=round(amount, 2) if include_amounts else None,
+            prev_delta=delta,
+        ))
+
+    uploaded = [x for x in months if x.status == "uploaded"]
+    last = uploaded[-1] if uploaded else None
+    current = None
+    if today.year == year:
+        current = months[today.month - 1].status
+    summary = HcSummary(
+        last_period=last.period if last else None,
+        last_uploaded_at=last.uploaded_at if last else None,
+        uploaded_count=len(uploaded),
+        missing_periods=[x.period for x in months if x.status == "missing"],
+        current_status=current,
+    )
+    return HcStatusResponse(year=year, months=months, summary=summary).model_dump()

@@ -114,3 +114,35 @@ class QueueResponse(BaseModel):
     submissions: Optional[QueueSubmissions] = None
     batches: Optional[QueueBatches] = None
     donation_confirm: Optional[QueueDonationConfirm] = None
+
+
+class HcDelta(BaseModel):
+    employee_count: Optional[int] = None
+    total_amount: Optional[float] = None
+
+
+class HcMonth(BaseModel):
+    period: str  # 'YYYY-MM'
+    status: Literal["uploaded", "missing", "due", "upcoming"]
+    batch_id: Optional[int] = None
+    uploaded_at: Optional[str] = None  # ISO YYYY-MM-DD
+    uploaded_by: Optional[str] = None  # null untuk non all-branch
+    transaction_date: Optional[str] = None
+    employee_count: Optional[int] = None
+    new_employee_count: Optional[int] = None
+    total_amount: Optional[float] = None  # null untuk non all-branch
+    prev_delta: Optional[HcDelta] = None
+
+
+class HcSummary(BaseModel):
+    last_period: Optional[str] = None
+    last_uploaded_at: Optional[str] = None
+    uploaded_count: int
+    missing_periods: list[str]
+    current_status: Optional[str] = None  # status bulan berjalan; null bila tahun terpilih bukan tahun berjalan
+
+
+class HcStatusResponse(BaseModel):
+    year: int
+    months: list[HcMonth]
+    summary: HcSummary

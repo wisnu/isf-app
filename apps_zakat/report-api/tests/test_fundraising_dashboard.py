@@ -492,3 +492,144 @@ def test_top_donors_and_queue_unchanged_do_not_read_agg(db):
 
 def test_service_module_has_no_double_colon_anywhere():
     assert "::" not in inspect.getsource(svc)
+
+
+# ── Addendum B: status upload HC ─────────────────────────────────────────────
+
+from datetime import date as _d  # noqa: E402
+
+
+def _batch(bid, desc, up=(2026, 7, 21), tdate=None, user="ADM"):
+    return {"batchid": bid, "batchperioddesc": desc, "uploaddate": datetime(*up),
+            "uploaduserid": user, "transactiondate": tdate}
+
+
+@pytest.fixture
+def hc(monkeypatch):
+    st = {"batches": [], "items": {}, "calls": []}
+
+    async def fake_all(q, *a):
+        st["calls"].append((q, a))
+        if "humancapitalbatchitem" in q:
+            return [{"batchid": i, "employee_count": v[0], "new_employee_count": v[1], "total_amount": v[2]}
+                    for i, v in st["items"].items() if i in a[0]]
+        return st["batches"]
+
+    async def fake_ping():
+        return True
+
+    monkeypatch.setattr(svc, "fetch_all", fake_all)
+    monkeypatch.setattr(svc, "ping", fake_ping)
+    return st
+
+
+def test_parse_hc_period_all_months_case_and_spaces():
+    names = ["JANUARI", "FEBRUARI", "MARET", "APRIL", "MEI", "JUNI", "JULI", "AGUSTUS",
+             "SEPTEMBER", "OKTOBER", "NOVEMBER", "DESEMBER"]
+    for i, n in enumerate(names, 1):
+        assert svc.parse_hc_period(f"PERIODE {n} 2026", None) == (2026, i)
+    assert svc.parse_hc_period("  periode   agustus   2025 ", None) == (2025, 8)
+
+
+def test_parse_hc_period_fallback_to_transaction_date():
+    assert svc.parse_hc_period("Gaji Mei", datetime(2026, 5, 25)) == (2026, 5)
+    assert svc.parse_hc_period("PERIODE BULANX 2026", datetime(2026, 3, 1)) == (2026, 3)
+    assert svc.parse_hc_period(None, None) is None
+
+
+@pytest.mark.parametrize("y,m,has,today,exp", [
+    (2026, 7, False, _d(2026, 12, 17), "missing"),
+    (2026, 12, False, _d(2026, 12, 17), "due"),
+    (2026, 12, True, _d(2026, 12, 17), "uploaded"),
+    (2026, 1, False, _d(2026, 1, 5), "due"),       # Januari = bulan berjalan
+    (2026, 2, False, _d(2026, 1, 5), "upcoming"),  # bulan depan
+    (2026, 12, False, _d(2026, 11, 30), "upcoming"),
+    (2025, 12, False, _d(2026, 1, 5), "missing"),  # Desember lampau lintas tahun
+    (2027, 1, False, _d(2026, 12, 17), "upcoming"),
+])
+def test_hc_month_status(y, m, has, today, exp):
+    assert svc.hc_month_status(y, m, has, today) == exp
+
+
+def test_hc_status_12_months_statuses_and_figures(hc):
+    hc["batches"] = [
+        _batch(599, "PERIODE DESEMBER 2025", (2026, 1, 6)),
+        _batch(607, "PERIODE JANUARI 2026", (2026, 7, 21), datetime(2026, 1, 23)),
+        _batch(620, "PERIODE OKTOBER 2026", (2026, 11, 18), datetime(2026, 10, 23), user="BUDI"),
+        _batch(500, "PERIODE OKTOBER 2024"),  # tahun lain: diabaikan
+    ]
+    hc["items"] = {599: (7000, 10, 1000.0), 607: (7100, 20, 1500.5), 620: (7229, 3, 900.25)}
+    out = _run(svc.get_hc_status(2026, include_amounts=True, today=_d(2026, 12, 17)))
+    ms = out["months"]
+    assert len(ms) == 12 and [m["period"] for m in ms][0] == "2026-01" and ms[-1]["period"] == "2026-12"
+    by = {m["period"]: m for m in ms}
+    assert by["2026-07"]["status"] == "missing" and by["2026-11"]["status"] == "missing"
+    assert by["2026-12"]["status"] == "due"
+    o = by["2026-10"]
+    assert o["status"] == "uploaded" and o["employee_count"] == 7229 and o["new_employee_count"] == 3
+    assert o["uploaded_by"] == "BUDI" and o["total_amount"] == 900.25
+    assert o["uploaded_at"] == "2026-11-18" and o["transaction_date"] == "2026-10-23"
+    assert o["prev_delta"] is None  # September 2026 tidak ada batch
+    # Januari: delta lintas tahun vs Desember 2025
+    j = by["2026-01"]["prev_delta"]
+    assert j == {"employee_count": 100, "total_amount": 500.5}
+    s = out["summary"]
+    assert s["last_period"] == "2026-10" and s["last_uploaded_at"] == "2026-11-18"
+    assert s["uploaded_count"] == 2 and s["current_status"] == "due"
+    assert "2026-07" in s["missing_periods"] and "2026-11" in s["missing_periods"]
+    assert "2026-12" not in s["missing_periods"]
+
+
+def test_hc_status_amounts_and_uploader_null_without_flag(hc):
+    hc["batches"] = [_batch(599, "PERIODE DESEMBER 2025"), _batch(607, "PERIODE JANUARI 2026")]
+    hc["items"] = {599: (7000, 0, 1000.0), 607: (7100, 0, 1500.0)}
+    out = _run(svc.get_hc_status(2026, include_amounts=False, today=_d(2026, 12, 17)))
+    j = out["months"][0]
+    assert j["total_amount"] is None and j["uploaded_by"] is None
+    assert j["prev_delta"] == {"employee_count": 100, "total_amount": None}
+    assert j["employee_count"] == 7100
+
+
+def test_hc_status_current_status_none_for_other_year_and_future_year(hc):
+    out = _run(svc.get_hc_status(2025, today=_d(2026, 12, 17)))
+    assert out["summary"]["current_status"] is None
+    assert all(m["status"] == "missing" for m in out["months"])
+    out = _run(svc.get_hc_status(2027, today=_d(2026, 12, 17)))
+    assert all(m["status"] == "upcoming" for m in out["months"])
+    assert out["summary"]["last_period"] is None and out["summary"]["uploaded_count"] == 0
+
+
+def test_hc_status_items_query_limited_to_needed_batches_and_parameterised(hc):
+    hc["batches"] = [_batch(599, "PERIODE DESEMBER 2025"), _batch(607, "PERIODE JANUARI 2026"),
+                     _batch(598, "PERIODE OKTOBER 2025"), _batch(1, "PERIODE JANUARI 2013")]
+    _run(svc.get_hc_status(2026, today=_d(2026, 12, 17)))
+    q, a = next(c for c in hc["calls"] if "humancapitalbatchitem" in c[0])
+    assert sorted(a[0]) == [599, 607] and "$1" in q and "::" not in q
+
+
+def test_hc_status_no_batches_skips_items_query(hc):
+    _run(svc.get_hc_status(2026, today=_d(2026, 12, 17)))
+    assert not any("humancapitalbatchitem" in c[0] for c in hc["calls"])
+
+
+def test_hc_status_fallback_period_from_transaction_date(hc):
+    hc["batches"] = [_batch(9, "gaji lama", tdate=datetime(2026, 3, 25))]
+    hc["items"] = {9: (5, 0, 1.0)}
+    out = _run(svc.get_hc_status(2026, today=_d(2026, 12, 17)))
+    assert out["months"][2]["status"] == "uploaded" and out["months"][2]["batch_id"] == 9
+
+
+def test_hc_status_db_down_returns_none(monkeypatch):
+    async def down():
+        return False
+    monkeypatch.setattr(svc, "ping", down)
+    assert _run(svc.get_hc_status(2026)) is None
+
+
+def test_hc_status_router_validation_and_flag(client, hc):
+    for y in ("abc", "1800", "3000"):
+        r = client.get(f"{BASE}/hc-status", params={"year": y})
+        assert r.status_code == 422 and _err(r) == "VALIDATION_ERROR"
+    assert client.get(f"{BASE}/hc-status").status_code == 422
+    r = client.get(f"{BASE}/hc-status", params={"year": 2026})
+    assert r.status_code == 200 and len(r.json()["data"]["months"]) == 12

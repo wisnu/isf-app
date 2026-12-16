@@ -65,3 +65,9 @@ async def queue(branch: str | None = _Branch, include_submissions: bool = False,
         include_batches=include_batches,
         include_donation_confirm=include_donation_confirm,
     ))
+
+
+@router.get("/hc-status")
+async def hc_status(year: int = Query(..., ge=1900, le=2999), include_amounts: bool = False):
+    """Status upload HC per bulan. `include_amounts` diturunkan BFF dari branch_access='all' (HC = total lembaga)."""
+    return _respond(await svc.get_hc_status(year, include_amounts=include_amounts))
