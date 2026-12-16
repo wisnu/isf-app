@@ -5,7 +5,14 @@ import { ApiError, api } from '@/shared/api/client'
 import { useFetch } from '@/shared/composables/useFetch'
 import { useToast } from '@/shared/composables/useToast'
 
-import type { CompositionData, KpisData, QueueData, TopDonorsData, TrendData } from './types'
+import type {
+  CompositionData,
+  HcStatusData,
+  KpisData,
+  QueueData,
+  TopDonorsData,
+  TrendData,
+} from './types'
 
 const BASE = '/api/fundraising/dashboard'
 
@@ -45,6 +52,9 @@ export function useCollectionDashboard() {
     api.get<QueueData>(`${BASE}/queue`, { branch: periodParams().branch }),
   )
 
+  // Status upload HC = total lembaga per bulan: hanya mengikuti filter tahun (bukan bulan/cabang).
+  const hcStatus = useFetch(() => api.get<HcStatusData>(`${BASE}/hc-status`, { year: String(year.value) }))
+
   /** top-donors 403 MENU_DENIED (D7) → widget disembunyikan, bukan error. */
   const topDonorsDenied = shallowRef(false)
   let topDonorsSeq = 0
@@ -81,11 +91,13 @@ export function useCollectionDashboard() {
     { key: 'antrean', f: queue },
   ]
 
-  async function loadAll() {
+  /** `withHc=false` saat hanya bulan/cabang berubah (HC hanya bergantung pada tahun). */
+  async function loadAll(withHc = true) {
+    const active = withHc ? [...loaders, { key: 'status upload HC', f: hcStatus }] : loaders
     // Reset agar data periode lama tidak tampil basi saat loading.
-    for (const { f } of loaders) f.data.value = null
-    await Promise.all([...loaders.map(({ f }) => f.load()), loadTopDonors()])
-    const failed = loaders.filter(({ f }) => f.error.value).map(({ key }) => key)
+    for (const { f } of active) f.data.value = null
+    await Promise.all([...active.map(({ f }) => f.load()), loadTopDonors()])
+    const failed = active.filter(({ f }) => f.error.value).map(({ key }) => key)
     if (topDonors.error.value) failed.push('top donatur')
     if (failed.length) {
       toast.error(`Gagal memuat: ${failed.join(', ')}`)
@@ -97,8 +109,8 @@ export function useCollectionDashboard() {
     await f.load()
   }
 
-  watch([month, year, branch], () => {
-    void loadAll()
+  watch([month, year, branch], (now, prev) => {
+    void loadAll(now[1] !== prev[1])
   })
 
   return {
@@ -112,6 +124,7 @@ export function useCollectionDashboard() {
     topDonors,
     topDonorsDenied,
     queue,
+    hcStatus,
     loadAll,
     reloadOne,
     loadTopDonors,

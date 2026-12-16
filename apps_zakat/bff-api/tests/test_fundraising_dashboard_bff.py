@@ -268,3 +268,40 @@ def test_upstream_status_and_body_passthrough(calls):
     calls.state["resp"] = R503()
     r = _client(ALL).get(f"{BASE}/kpis", params=PERIOD)
     assert r.status_code == 503 and r.json()["error"]["code"] == "DB_UNAVAILABLE"
+
+
+# ── hc-status (Addendum B) ───────────────────────────────────────────────────
+
+def test_hc_status_unauthenticated_401(calls):
+    assert _client(None).get(f"{BASE}/hc-status", params={"year": "2026"}).status_code == 401
+    assert calls.rec == []
+
+
+def test_hc_status_without_dashboard_menu_403(calls, monkeypatch):
+    _gate(monkeypatch, set())
+    r = _client(ALL).get(f"{BASE}/hc-status", params={"year": "2026"})
+    assert r.status_code == 403 and r.json()["error"]["code"] == "MENU_DENIED"
+    assert calls.rec == []
+
+
+def test_hc_status_single_branch_no_amounts_flag(calls):
+    _client(SINGLE).get(f"{BASE}/hc-status", params={"year": "2026"})
+    assert calls.rec[-1]["path"] == "/api/fundraising/dashboard/hc-status"
+    assert calls.rec[-1]["params"] == {"year": 2026}
+
+
+def test_hc_status_all_branch_gets_amounts_flag(calls):
+    _client(ALL).get(f"{BASE}/hc-status", params={"year": "2026"})
+    assert calls.rec[-1]["params"] == {"year": 2026, "include_amounts": 1}
+
+
+def test_hc_status_client_flag_and_branch_ignored(calls):
+    _client(SINGLE).get(f"{BASE}/hc-status",
+                        params={"year": "2026", "include_amounts": "1", "branch": "002", "evil": "x"})
+    assert calls.rec[-1]["params"] == {"year": 2026}
+
+
+@pytest.mark.parametrize("params", [{"year": "abc"}, {"year": "1800"}, {"year": "3000"}, {}])
+def test_hc_status_invalid_year_422(calls, params):
+    assert _client(ALL).get(f"{BASE}/hc-status", params=params).status_code == 422
+    assert calls.rec == []
