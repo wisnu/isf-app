@@ -6,6 +6,9 @@
 -- selalu melihat snapshot lama ATAU baru, tidak pernah setengah). Dipanggil periodik oleh api-python
 -- (modul dwh_refresh, di bawah pg_try_advisory_lock). Portal ZAKAT saja (wakaf tidak punya fundraising).
 --
+-- NULL branch_code/fund_entity (kolom sumber nullable) dipetakan ke '' / 0 agar nominal tidak hilang
+-- dan total tetap = v_collection (query live di report-api memakai COALESCE yang sama).
+--
 -- Idempotent: aman dijalankan berulang. Bila filter authstatus pada v_collection berubah (K4),
 -- ubah fungsi ini DAN query live di report-api/fundraising/dashboard/service.py.
 --
@@ -44,15 +47,13 @@ BEGIN
 
     INSERT INTO dwh.agg_collection_daily (actual_date, branch_code, fund_entity, amount)
     SELECT CAST(c.actualdate AS DATE),
-           c.branch_code,
-           c.fund_entity,
+           COALESCE(c.branch_code, ''),
+           COALESCE(c.fund_entity, 0),
            CAST(SUM(CAST(c.amount AS NUMERIC)) AS NUMERIC(20, 2))
     FROM dwh.v_collection c
     WHERE c.authstatus = 'T'
       AND c.actualdate < v_cutoff
-      AND c.branch_code IS NOT NULL
-      AND c.fund_entity IS NOT NULL
-    GROUP BY CAST(c.actualdate AS DATE), c.branch_code, c.fund_entity;
+    GROUP BY CAST(c.actualdate AS DATE), COALESCE(c.branch_code, ''), COALESCE(c.fund_entity, 0);
 
     GET DIAGNOSTICS v_rows = ROW_COUNT;
 
