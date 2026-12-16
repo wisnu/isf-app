@@ -176,8 +176,10 @@ def test_kpis_branch_is_parameter_not_in_sql(db):
     db["one"] = _kpi_one
     _run(svc.get_kpis(10, 2026, "001"))
     for q, a in db["calls"]:
-        if "FROM dwh.v_collection" in q:
-            assert "branch_code = $6" in q and a[-1] == "001"
+        if "agg_collection_daily_meta" in q or "v_fund_collection_target" in q:
+            continue
+        if "FROM dwh.v_collection" in q or "FROM dwh.agg_collection_daily" in q:
+            assert re.search(r"branch_code = \$\d+", q) and a[-1] == "001"
         elif "FROM dwh.v_fund_donor" in q:
             assert "branch_code = $3" in q and a[-1] == "001"
         assert "'001'" not in q
@@ -336,7 +338,8 @@ def test_queue_router_passes_flags(client, db):
 
 def test_valid_branch_forwarded_as_arg(client, db):
     client.get(f"{BASE}/composition", params={"month": 10, "year": 2026, "branch": "001"})
-    assert db["calls"][0][1][-1] == "001"
+    q, a = next(c for c in db["calls"] if "v_collection" in c[0])
+    assert a[-1] == "001"
 
 
 # ── statis: tanpa `::` dan tanpa interpolasi input user ───────────────────────
@@ -349,4 +352,143 @@ def test_sql_has_no_double_colon_cast_and_only_constant_fstrings():
         assert "::" not in s
         # satu-satunya interpolasi: konstanta kode (clause cabang / POSTED / filter default donor)
         for expr in re.findall(r"\{([^}]*)\}", s):
-            assert expr in {"clause", "dclause", "POSTED", "_NOT_DEFAULT_DONOR"}, expr
+            assert expr in {"clause", "dclause", "POSTED", "_NOT_DEFAULT_DONOR", "source",
+                            "n", "n + 1", "n + 2"}, expr
+
+
+# ── hybrid: ringkasan harian + live (Addendum A) ─────────────────────────────
+
+from datetime import date as _date  # noqa: E402
+
+CUTOFF = _date(2026, 10, 15)
+AS_OF = datetime(2026, 12, 16, 4, 30, 20)
+
+
+def _with_meta(inner, cutoff=CUTOFF, as_of=AS_OF):
+    """Handler `one`: baris meta untuk query meta, selain itu delegasi ke `inner`."""
+    def h(q, a):
+        if "agg_collection_daily_meta" in q:
+            return {"cutoff_date": cutoff, "refreshed_at": as_of}
+        return inner(q, a)
+    return h
+
+
+def _source_sql(db, marker="UNION ALL"):
+    return next((q, a) for q, a in db["calls"] if marker in q)
+
+
+def test_split_range_cutoff_inside_range():
+    s, e = datetime(2026, 1, 1), datetime(2026, 11, 1)
+    agg, live = svc.split_range(s, e, datetime(2026, 10, 15))
+    assert agg == (s, datetime(2026, 10, 15)) and live == (datetime(2026, 10, 15), e)
+
+
+def test_split_range_cutoff_after_range_is_agg_only_and_before_is_live_only():
+    s, e = datetime(2026, 1, 1), datetime(2026, 11, 1)
+    assert svc.split_range(s, e, datetime(2026, 12, 16)) == ((s, e), None)
+    assert svc.split_range(s, e, datetime(2025, 12, 1)) == (None, (s, e))
+    assert svc.split_range(s, e, s) == (None, (s, e))
+    assert svc.split_range(s, e, None) == (None, (s, e))
+
+
+def test_kpis_hybrid_cutoff_mid_range_uses_both_sources_with_split_bounds(db):
+    db["one"] = _with_meta(_kpi_one)
+    out = _run(svc.get_kpis(10, 2026, None))
+    q, a = _source_sql(db)
+    assert "dwh.agg_collection_daily WHERE actual_date >= $5 AND actual_date < $6" in q
+    assert "dwh.v_collection WHERE authstatus = 'T' AND actualdate >= $7 AND actualdate < $8" in q
+    # scan mulai = 1 Jan (YTD), agg s.d. cutoff, live dari cutoff s.d. akhir bulan
+    assert a[4:] == (_date(2026, 1, 1), _date(2026, 10, 15), datetime(2026, 10, 15), datetime(2026, 11, 1))
+    assert out["data_as_of"] == AS_OF.isoformat()
+    assert out["realized"]["amount"] == 200.0  # nilai dari hasil query, bukan dihitung ulang
+
+
+def test_kpis_counts_query_is_live_month_only_not_ytd(db):
+    db["one"] = _with_meta(_kpi_one)
+    _run(svc.get_kpis(10, 2026, None))
+    q, a = next(c for c in db["calls"] if "COUNT(DISTINCT transactionno)" in c[0])
+    assert "dwh.v_collection" in q and "agg_collection_daily" not in q
+    assert a == (datetime(2026, 10, 1), datetime(2026, 11, 1))
+
+
+def test_kpis_meta_empty_falls_back_to_full_live(db):
+    db["one"] = _kpi_one  # meta query dijawab dict tanpa cutoff_date → fallback
+    out = _run(svc.get_kpis(10, 2026, None))
+    q, a = _source_sql(db, "FROM (")
+    assert "agg_collection_daily WHERE" not in q and "dwh.v_collection" in q
+    assert a[4:] == (datetime(2026, 1, 1), datetime(2026, 11, 1))
+    assert out["data_as_of"] is None
+
+
+def test_meta_table_missing_falls_back_not_error(db, monkeypatch):
+    async def fake_one(q, *a):
+        db["calls"].append((q, a))
+        if "agg_collection_daily_meta" in q:
+            raise RuntimeError('relation "dwh.agg_collection_daily_meta" does not exist')
+        return _kpi_one(q, a)
+    monkeypatch.setattr(svc, "fetch_one_dwh", fake_one)
+    out = _run(svc.get_kpis(10, 2026, None))
+    assert out["data_as_of"] is None and out["realized"]["amount"] == 200.0
+    assert not any("agg_collection_daily WHERE" in q for q, _ in db["calls"])
+
+
+def test_hybrid_branch_is_bind_parameter_in_both_halves(db):
+    db["one"] = _with_meta(_kpi_one)
+    _run(svc.get_kpis(10, 2026, "001"))
+    q, a = _source_sql(db)
+    assert q.count("branch_code = $") == 2 and "'001'" not in q
+    assert a.count("001") == 2
+    assert re.search(r"agg_collection_daily WHERE actual_date >= \$5 AND actual_date < \$6 AND branch_code = \$7", q)
+    assert re.search(r"actualdate >= \$8 AND actualdate < \$9 AND branch_code = \$10", q)
+
+
+def test_hybrid_no_branch_no_branch_param(db):
+    db["one"] = _with_meta(_kpi_one)
+    _run(svc.get_kpis(10, 2026, None))
+    q, a = _source_sql(db)
+    assert "branch_code = $" not in q and None not in a
+
+
+def test_trend_hybrid_split_and_data_as_of(db):
+    db["one"] = _with_meta(lambda q, a: {})
+    db["all"] = lambda q, a: ([{"y": 2026, "m": 10, "realized": 50.0}] if "src" in q else [{"y": 2026, "total": 0}])
+    out = _run(svc.get_trend(10, 2026, None))
+    q, a = next(c for c in db["calls"] if "GROUP BY 1, 2" in c[0])
+    assert "agg_collection_daily" in q and "v_collection" in q
+    assert a == (_date(2025, 11, 1), CUTOFF, datetime(2026, 10, 15), datetime(2026, 11, 1))
+    assert len(out["points"]) == 12 and out["points"][-1]["realized"] == 50.0
+    assert out["data_as_of"] == AS_OF.isoformat()
+
+
+def test_composition_hybrid_agg_only_when_cutoff_after_range(db):
+    db["one"] = _with_meta(lambda q, a: {}, cutoff=_date(2026, 12, 16))
+    db["all"] = [{"fund_entity": 1, "amount": 10.0}]
+    out = _run(svc.get_composition(10, 2026, None))
+    q, a = _source_sql(db, "FROM (")
+    assert "agg_collection_daily WHERE" in q and "v_collection" not in q
+    assert a == (_date(2026, 10, 1), _date(2026, 11, 1))
+    assert out["total"] == 10.0 and out["data_as_of"] == AS_OF.isoformat()
+
+
+def test_composition_meta_empty_fallback_full_live(db):
+    db["all"] = [{"fund_entity": 2, "amount": 5.0}]
+    out = _run(svc.get_composition(10, 2026, None))
+    q, _ = _source_sql(db, "FROM (")
+    assert "agg_collection_daily WHERE" not in q and "COALESCE(fund_entity, 0)" in q
+    assert out["data_as_of"] is None
+
+
+def test_data_as_of_present_in_router_response(client, db):
+    db["one"] = _with_meta(_kpi_one)
+    d = client.get(f"{BASE}/kpis", params={"month": 10, "year": 2026}).json()["data"]
+    assert d["data_as_of"] == AS_OF.isoformat()
+
+
+def test_top_donors_and_queue_unchanged_do_not_read_agg(db):
+    _run(svc.get_top_donors(10, 2026, None, 5))
+    _run(svc.get_queue(None, True, True, True))
+    assert not any("agg_collection_daily" in q for q, _ in db["calls"] + db["biz_calls"])
+
+
+def test_service_module_has_no_double_colon_anywhere():
+    assert "::" not in inspect.getsource(svc)

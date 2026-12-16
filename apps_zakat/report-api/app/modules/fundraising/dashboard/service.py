@@ -13,6 +13,11 @@ Keputusan (docs/todos/2026-12-14-002-dashboard-penghimpunan/specs.md):
   `branch=None` → seluruh cabang (BFF hanya mengirim None untuk user branch_access='all').
 - Semua nilai user lewat bind parameter asyncpg; `column` di klausa cabang konstanta kode.
 - Nama donatur tidak pernah dicatat ke log.
+- Addendum A: semua penjumlahan amount (kpis, trend, composition) memakai query HYBRID — ringkasan harian
+  `dwh.agg_collection_daily` untuk hari < cutoff (dibaca dari `agg_collection_daily_meta`) ∪ `dwh.v_collection`
+  live untuk hari >= cutoff. Meta kosong / tabel belum ada → fallback penuh ke v_collection (perilaku lama).
+  `COALESCE(branch_code,'')`/`COALESCE(fund_entity,0)` identik dengan fungsi refresh di migrasi.
+- `trx_count`/`unique_donors` tetap live (bulan terpilih saja): butuh DISTINCT lintas baris.
 """
 
 from __future__ import annotations
@@ -149,6 +154,73 @@ def _f(value: Any) -> float:
     return round(float(value or 0), 2)
 
 
+def _day(d: date) -> datetime:
+    return datetime(d.year, d.month, d.day)
+
+
+def split_range(
+    start: datetime, end: datetime, cutoff: datetime | None,
+) -> tuple[tuple[datetime, datetime] | None, tuple[datetime, datetime] | None]:
+    """Pecah [start, end) menjadi (rentang ringkasan harian, rentang live). Rentang kosong → None.
+
+    Ringkasan: hari < cutoff; live: hari >= cutoff. `cutoff=None` (meta kosong) → seluruhnya live.
+    """
+    if cutoff is None:
+        return None, (start, end)
+    agg_end = min(end, cutoff)
+    live_start = max(start, cutoff)
+    return (
+        (start, agg_end) if start < agg_end else None,
+        (live_start, end) if live_start < end else None,
+    )
+
+
+def _hybrid_source(
+    start: datetime, end: datetime, cutoff: datetime | None, branch: str | None, first_param: int,
+) -> tuple[str, list]:
+    """Subquery `(d TIMESTAMP, fund_entity INT, amount NUMERIC)` untuk [start, end) + argumennya.
+
+    Param bernomor mulai `first_param`. Semua teks SQL konstanta kode; nilai lewat bind parameter.
+    """
+    agg, live = split_range(start, end, cutoff)
+    parts: list[str] = []
+    args: list = []
+    n = first_param
+    if agg is not None:
+        clause, bargs = _branch_clause("branch_code", branch, n + 2)
+        parts.append(
+            "SELECT CAST(actual_date AS TIMESTAMP) AS d, fund_entity, amount "
+            f"FROM dwh.agg_collection_daily WHERE actual_date >= ${n} AND actual_date < ${n + 1}{clause}"
+        )
+        args += [agg[0].date(), agg[1].date(), *bargs]
+        n += 2 + len(bargs)
+    if live is not None:
+        clause, bargs = _branch_clause("branch_code", branch, n + 2)
+        parts.append(
+            "SELECT actualdate AS d, COALESCE(fund_entity, 0) AS fund_entity, CAST(amount AS NUMERIC) AS amount "
+            f"FROM dwh.v_collection WHERE authstatus = '{POSTED}' "
+            f"AND actualdate >= ${n} AND actualdate < ${n + 1}{clause}"
+        )
+        args += [live[0], live[1], *bargs]
+    return " UNION ALL ".join(parts), args
+
+
+async def _load_agg_meta() -> tuple[datetime | None, str | None]:
+    """(cutoff, data_as_of ISO) dari meta ringkasan; (None, None) bila kosong/tabel belum ada/error."""
+    try:
+        row = await fetch_one_dwh(
+            "SELECT cutoff_date, refreshed_at FROM dwh.agg_collection_daily_meta WHERE id = 1"
+        )
+    except Exception as exc:  # tabel belum dimigrasi / izin → fallback penuh ke v_collection
+        logger.warning("agg_collection_daily_meta tidak terbaca (%s) — fallback ke v_collection", type(exc).__name__)
+        return None, None
+    cutoff = (row or {}).get("cutoff_date")
+    if not isinstance(cutoff, date):
+        return None, None
+    as_of = row.get("refreshed_at")
+    return _day(cutoff), (as_of.isoformat() if isinstance(as_of, datetime) else None)
+
+
 # ── query ────────────────────────────────────────────────────────────────────
 
 async def get_kpis(month: int, year: int, branch: str | None) -> dict | None:
@@ -156,25 +228,36 @@ async def get_kpis(month: int, year: int, branch: str | None) -> dict | None:
         return None
     b = period_bounds(month, year)
     scan_start = min(b["prev_start"], b["ytd_start"])
-    clause, bargs = _branch_clause("branch_code", branch, 6)
+    cutoff, as_of = await _load_agg_meta()
     # Cabang donor (bukan cabang transaksi) untuk donatur baru.
     dclause, dargs = _branch_clause("branch_code", branch, 3)
 
-    async def realization() -> dict | None:
+    async def sums() -> dict | None:
+        # Realisasi periode / bulan lalu / YTD dari sumber hybrid (ringkasan harian + live hari ini).
+        source, sargs = _hybrid_source(scan_start, b["end"], cutoff, branch, 5)
         return await fetch_one_dwh(
             f"""
             SELECT
-              COALESCE(SUM(amount) FILTER (WHERE actualdate >= $1 AND actualdate < $2), 0) AS realized,
-              COALESCE(SUM(amount) FILTER (WHERE actualdate >= $3 AND actualdate < $1), 0) AS prev_realized,
-              COALESCE(SUM(amount) FILTER (WHERE actualdate >= $4 AND actualdate < $2), 0) AS ytd_realized,
-              COUNT(DISTINCT transactionno) FILTER (WHERE actualdate >= $1 AND actualdate < $2) AS trx_count,
-              COUNT(DISTINCT donorid) FILTER (WHERE actualdate >= $1 AND actualdate < $2
-                                              AND {_NOT_DEFAULT_DONOR}) AS unique_donors
-            FROM dwh.v_collection
-            WHERE authstatus = '{POSTED}'
-              AND actualdate >= $5 AND actualdate < $2{clause}
+              COALESCE(SUM(amount) FILTER (WHERE d >= $1 AND d < $2), 0) AS realized,
+              COALESCE(SUM(amount) FILTER (WHERE d >= $3 AND d < $1), 0) AS prev_realized,
+              COALESCE(SUM(amount) FILTER (WHERE d >= $4 AND d < $2), 0) AS ytd_realized
+            FROM ({source}) src
             """,
-            b["start"], b["end"], b["prev_start"], b["ytd_start"], scan_start, *bargs,
+            b["start"], b["end"], b["prev_start"], b["ytd_start"], *sargs,
+        )
+
+    async def counts() -> dict | None:
+        # DISTINCT lintas baris → tetap live, hanya bulan terpilih.
+        clause, bargs = _branch_clause("branch_code", branch, 3)
+        return await fetch_one_dwh(
+            f"""
+            SELECT
+              COUNT(DISTINCT transactionno) AS trx_count,
+              COUNT(DISTINCT donorid) FILTER (WHERE {_NOT_DEFAULT_DONOR}) AS unique_donors
+            FROM dwh.v_collection
+            WHERE authstatus = '{POSTED}' AND actualdate >= $1 AND actualdate < $2{clause}
+            """,
+            b["start"], b["end"], *bargs,
         )
 
     async def year_target() -> dict | None:
@@ -196,8 +279,9 @@ async def get_kpis(month: int, year: int, branch: str | None) -> dict | None:
             b["start"].date(), b["end"].date(), *dargs,
         )
 
-    r, t, n = await asyncio.gather(realization(), year_target(), new_donors())
-    r, t, n = r or {}, t or {}, n or {}
+    r_sums, r_counts, t, n = await asyncio.gather(sums(), counts(), year_target(), new_donors())
+    r = {**(r_sums or {}), **(r_counts or {})}
+    t, n = t or {}, n or {}
 
     amount = _f(r.get("realized"))
     prev = _f(r.get("prev_realized"))
@@ -218,6 +302,7 @@ async def get_kpis(month: int, year: int, branch: str | None) -> dict | None:
             average_amount=round(amount / count, 2) if count else 0.0,
         ),
         new_donors=NewDonors(count=int(n.get("total") or 0)),
+        data_as_of=as_of,
     ).model_dump()
 
 
@@ -225,20 +310,20 @@ async def get_trend(month: int, year: int, branch: str | None) -> dict | None:
     if not await ping_dwh():
         return None
     b = period_bounds(month, year)
-    clause, bargs = _branch_clause("branch_code", branch, 3)
     first_year = b["trend_start"].year
+    cutoff, as_of = await _load_agg_meta()
+    source, sargs = _hybrid_source(b["trend_start"], b["end"], cutoff, branch, 1)
 
     rows, target_rows = await asyncio.gather(
         fetch_all_dwh(
             f"""
-            SELECT CAST(EXTRACT(YEAR FROM actualdate) AS INTEGER) AS y,
-                   CAST(EXTRACT(MONTH FROM actualdate) AS INTEGER) AS m,
+            SELECT CAST(EXTRACT(YEAR FROM d) AS INTEGER) AS y,
+                   CAST(EXTRACT(MONTH FROM d) AS INTEGER) AS m,
                    SUM(amount) AS realized
-            FROM dwh.v_collection
-            WHERE authstatus = '{POSTED}' AND actualdate >= $1 AND actualdate < $2{clause}
+            FROM ({source}) src
             GROUP BY 1, 2
             """,
-            b["trend_start"], b["end"], *bargs,
+            *sargs,
         ),
         fetch_all_dwh(
             """
@@ -255,6 +340,7 @@ async def get_trend(month: int, year: int, branch: str | None) -> dict | None:
     points = build_trend_buckets(month, year, realized, targets, branch)
     return TrendResponse(
         branch=branch, target_available=any(p.target is not None for p in points), points=points,
+        data_as_of=as_of,
     ).model_dump()
 
 
@@ -262,21 +348,21 @@ async def get_composition(month: int, year: int, branch: str | None) -> dict | N
     if not await ping_dwh():
         return None
     b = period_bounds(month, year)
-    clause, bargs = _branch_clause("branch_code", branch, 3)
+    cutoff, as_of = await _load_agg_meta()
+    source, sargs = _hybrid_source(b["start"], b["end"], cutoff, branch, 1)
     rows = await fetch_all_dwh(
         f"""
         SELECT fund_entity, SUM(amount) AS amount
-        FROM dwh.v_collection
-        WHERE authstatus = '{POSTED}' AND actualdate >= $1 AND actualdate < $2{clause}
+        FROM ({source}) src
         GROUP BY fund_entity
         ORDER BY fund_entity
         """,
-        b["start"], b["end"], *bargs,
+        *sargs,
     )
     amounts = [(r["fund_entity"], _f(r["amount"])) for r in rows if r["fund_entity"] is not None]
     total = round(sum(a for _, a in amounts), 2)
     return CompositionResponse(
-        month=month, year=year, branch=branch, total=total,
+        month=month, year=year, branch=branch, total=total, data_as_of=as_of,
         items=[
             CompositionItem(
                 fund_entity=int(fe), label=FUND_ENTITY_LABELS.get(int(fe), _OTHER_LABEL),

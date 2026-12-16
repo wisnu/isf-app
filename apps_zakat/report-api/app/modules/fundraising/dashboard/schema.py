@@ -38,6 +38,7 @@ class KpisResponse(BaseModel):
     target: Target
     transactions: Transactions
     new_donors: NewDonors
+    data_as_of: Optional[str] = None  # ISO refreshed_at ringkasan harian; None = fallback live penuh
 
 
 class TrendPoint(BaseModel):
@@ -50,6 +51,7 @@ class TrendResponse(BaseModel):
     branch: Optional[str] = None
     target_available: bool
     points: list[TrendPoint]
+    data_as_of: Optional[str] = None
 
 
 class CompositionItem(BaseModel):
@@ -65,6 +67,7 @@ class CompositionResponse(BaseModel):
     branch: Optional[str] = None
     total: float
     items: list[CompositionItem]
+    data_as_of: Optional[str] = None
 
 
 class TopDonorItem(BaseModel):

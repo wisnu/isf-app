@@ -50,6 +50,11 @@ from app.modules.finance.transaction._shared.commit import (
     sweep_stale_batches,
 )
 
+from app.modules.dwh_refresh.service import (
+    refresh_interval_seconds,
+    run_collection_daily_refresh_forever,
+)
+
 # ── Distribution ─────────────────────────────────────────────────────────────
 from app.modules.distribution.mustahiq.router import router as mustahiq_router
 from app.modules.distribution.partner.router import router as partner_router
@@ -137,6 +142,11 @@ async def lifespan(app: FastAPI):
             except Exception:  # noqa: BLE001 — jangan gagalkan startup
                 logging.getLogger(__name__).exception('%s sweeper startup gagal', name)
             sweeper_tasks.append(asyncio.create_task(loop_forever()))
+        # Ringkasan harian dashboard penghimpunan (Addendum A): putaran pertama langsung di
+        # background (tidak memblokir startup), lalu periodik. Env COLLECTION_DAILY_REFRESH_SECONDS
+        # (default 600; 0 = nonaktif).
+        if refresh_interval_seconds() > 0:
+            sweeper_tasks.append(asyncio.create_task(run_collection_daily_refresh_forever()))
     yield
     for task in sweeper_tasks:
         task.cancel()
