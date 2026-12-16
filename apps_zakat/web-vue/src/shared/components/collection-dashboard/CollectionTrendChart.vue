@@ -132,7 +132,11 @@ const options = computed(() => ({
         <Chart type="bar" :data="chartData" :options="options" />
       </div>
       <p v-if="data && !data.target_available && !loading && !error" class="mt-2 text-xs text-muted">
-        Target bersifat global (seluruh cabang) — garis target tidak ditampilkan.
+        {{
+          data.branch
+            ? 'Target bersifat global (seluruh cabang) — garis target tidak ditampilkan per cabang.'
+            : 'Target penghimpunan belum diatur — garis target tidak ditampilkan.'
+        }}
       </p>
     </CardContent>
   </Card>

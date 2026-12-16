@@ -56,7 +56,11 @@ const txSubtitle = computed(() => {
             </span>
           </div>
           <p class="text-sm text-muted">
-            Target bersifat global (seluruh cabang) dan belum tersedia untuk tampilan ini.
+            {{
+              data?.branch
+                ? 'Target bersifat global (seluruh cabang) dan tidak ditampilkan per cabang.'
+                : 'Target penghimpunan tahun ini belum diatur.'
+            }}
           </p>
         </CardContent>
       </Card>
