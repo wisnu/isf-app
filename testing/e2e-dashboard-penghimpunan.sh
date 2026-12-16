@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 source "$(dirname "${BASH_SOURCE[0]}")/_internal-token.sh"  # S10 X-Requested-With (+ S7 X-Internal-Token)
 # E2E: Dashboard Penghimpunan (portal zakat)
-# Endpoint (BFF): GET /api/fundraising/dashboard/{kpis,trend,composition,top-donors,queue}
+# Endpoint (BFF): GET /api/fundraising/dashboard/{kpis,trend,composition,top-donors,queue,hc-status}
 # Spec: docs/todos/2026-12-14-002-dashboard-penghimpunan/specs.md
 #
 # Read-only (hanya GET) → aman diulang. Kredensial HANYA dari env (tanpa default password):
@@ -13,6 +13,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/_internal-token.sh"  # S10 X-Requested-Wi
 # Env opsional:
 #   BASE_URL (default http://localhost:7000; dev: https://isf-zakat.ekyqmp.easypanel.host)
 #   E2E_EXPECT_DEV=1  → cek angka dev month=10&year=2026 (realized 1031556272.28, dst.)
+#                       + hc-status 2026 (Jul/Nov missing, Okt uploaded 7229 karyawan)
 # Contoh:
 #   ALL_USER=... ALL_PASS=... SINGLE_USER=... SINGLE_PASS=... BASE_URL=... bash testing/e2e-dashboard-penghimpunan.sh
 #
@@ -283,6 +284,81 @@ if [[ "$HAVE_SINGLE" == 1 ]]; then
     fi
 else
     record "single-branch: BRANCH_DENIED, paksa primary, queue null, target" SKIP "SINGLE_USER/SINGLE_PASS kosong"
+fi
+
+# ── 5. Status Upload HC (Addendum B) ──────────────────────────────────────────
+echo ">>> hc-status"
+HCQ="year=2026"
+TODAY_PERIOD="$(date +%Y-%m)"
+get - hc-status "$HCQ"
+[[ "$HTTP" == "401" ]]; check "tanpa login hc-status → 401" $? "HTTP $HTTP"
+
+if [[ "$HAVE_NOMENU" == 1 ]]; then
+    get "$JAR_NOMENU" hc-status "$HCQ"
+    [[ "$HTTP" == "403" && "$(errcode)" == "MENU_DENIED" ]]; check "tanpa dashboard.collection: hc-status → 403 MENU_DENIED" $? "HTTP $HTTP code=$(errcode)"
+else
+    record "tanpa dashboard.collection: hc-status → 403" SKIP "NOMENU_USER/NOMENU_PASS kosong"
+fi
+
+if [[ "$HAVE_ALL" == 1 ]]; then
+    get "$JAR_ALL" hc-status "$HCQ"
+    if [[ "$HTTP" != "200" ]]; then
+        record "all: hc-status 200" FAIL "HTTP $HTTP"
+    else
+        record "all: hc-status 200" PASS
+        jqt '.data.year == 2026 and (.data.months | length) == 12 and .data.months[0].period == "2026-01" and .data.months[11].period == "2026-12"'
+        check "all: hc-status 12 bulan 2026-01..2026-12" $? "jumlah/urutan bulan salah"
+        jqt '[.data.months[].status] | all(. == "uploaded" or . == "missing" or . == "due" or . == "upcoming")'
+        check "all: hc-status status valid" $? "status di luar 4 nilai"
+        # Status bulan berjalan mengikuti tanggal hari ini (tidak hardcode Desember)
+        if [[ "$TODAY_PERIOD" == 2026-* ]]; then
+            jqt --arg p "$TODAY_PERIOD" '[.data.months[] | select(.period == $p)][0].status as $s
+                | ($s == "uploaded" or $s == "due")
+                and ([.data.months[] | select(.period > $p) | .status] | all(. == "upcoming"))
+                and ([.data.months[] | select(.period < $p and .status != "uploaded") | .status] | all(. == "missing"))
+                and .data.summary.current_status == $s'
+            check "all: hc-status status bulan berjalan ($TODAY_PERIOD) sesuai tanggal hari ini" $? "status due/missing/upcoming tidak konsisten"
+        else
+            jqt '.data.summary.current_status == null'
+            check "all: hc-status current_status null (tahun 2026 bukan tahun berjalan)" $? "current_status terisi"
+        fi
+        jqt '.data.summary.uploaded_count == ([.data.months[] | select(.status == "uploaded")] | length)'
+        check "all: hc-status summary.uploaded_count konsisten" $? "uploaded_count salah"
+        # Nominal & uploader tersedia untuk all-branch
+        jqt '[.data.months[] | select(.status == "uploaded")] | length > 0 and all(.total_amount | type == "number")'
+        check "all: hc-status total_amount number" $? "total_amount bukan number"
+        if [[ "${E2E_EXPECT_DEV:-0}" == "1" ]]; then
+            jqt '(.data.months[6].period == "2026-07") and .data.months[6].status == "missing"
+                 and .data.months[9].status == "uploaded" and .data.months[9].employee_count == 7229'
+            check "all: hc-status dev — Jul missing, Okt uploaded 7229 karyawan" $? "angka dev berbeda"
+            jqt '.data.months[9].uploaded_by | type == "string"'
+            check "all: hc-status dev — uploaded_by terisi" $? "uploaded_by null"
+        fi
+    fi
+    for bad in "year=abc" "year=1800" "year=3000" ""; do
+        get "$JAR_ALL" hc-status "$bad"
+        [[ "$HTTP" == "422" ]]; check "all: hc-status ${bad:-tanpa year} → 422" $? "HTTP $HTTP"
+    done
+else
+    record "all-branch: hc-status" SKIP "ALL_USER/ALL_PASS kosong"
+fi
+
+if [[ "$HAVE_SINGLE" == 1 ]]; then
+    # include_amounts/branch dari klien diabaikan: nominal & uploader tetap null untuk single-branch
+    get "$JAR_SINGLE" hc-status "$HCQ&include_amounts=1&branch=ALL"
+    if [[ "$HTTP" != "200" ]]; then
+        record "single: hc-status 200" FAIL "HTTP $HTTP"
+    else
+        record "single: hc-status 200" PASS
+        jqt '(.data.months | length) == 12'
+        check "single: hc-status 12 bulan" $? "jumlah bulan salah"
+        jqt '[.data.months[] | .total_amount, .uploaded_by, .prev_delta.total_amount?] | all(. == null)'
+        check "single: hc-status total_amount & uploaded_by null (include_amounts klien diabaikan)" $? "nominal/uploader bocor"
+        jqt '[.data.months[] | select(.status == "uploaded")] | length > 0 and all(.employee_count | type == "number")'
+        check "single: hc-status employee_count tetap tampil" $? "employee_count hilang"
+    fi
+else
+    record "single-branch: hc-status amount null" SKIP "SINGLE_USER/SINGLE_PASS kosong"
 fi
 
 # ── Ringkasan ─────────────────────────────────────────────────────────────────
