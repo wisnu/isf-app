@@ -339,3 +339,26 @@ Reviewer wajib: `nuwis-security-reviewer` pada diff; HIGH diperbaiki sebelum sel
    - `top-donors` & `queue` tidak berubah.
    - Respons `kpis`/`trend`/`composition` tambah field opsional `data_as_of` (ISO timestamp `refreshed_at`) — non-breaking.
 4. **Kriteria**: angka dev Okt-2026 identik dengan §Angka Verifikasi (realized, prev, YTD, trend 12 titik, composition); `kpis` < 1 s & `trend` < 1 s di report-api; E2E `testing/e2e-dashboard-penghimpunan.sh` tetap 64/64.
+
+---
+
+## Addendum B — Widget "Status Upload HC" (2026-12-17) — DIKONFIRMASI USER (di dashboard penghimpunan; nominal+uploader hanya all-branch; bug upload HC = issue terpisah)
+
+**Kebutuhan user**: dashboard yang menunjukkan HC (payroll karyawan, ZIS rutin) sudah diupload atau belum — HC = 1 batch per bulan.
+
+**Data (dev, read-only)**: `transaction.humancapitalbatch` 165 batch (2013-01 … 2026-10), tidak ada periode ganda. Kolom yang ADA: `batchid, description, batchperioddesc ('PERIODE <BULAN> <YYYY>', 100% cocok pola), uploaddate, uploaduserid, transactiondate, namafile`. Item: `humancapitalbatchitem` (±7.200 karyawan/batch; amountzakat/infaq/anakasuh/anakyatim/wakaf/qurban; `iscreateemployeedata='T'` = donatur baru). Upload biasanya tgl 23–25. **Dev: Juli 2026 TIDAK ADA batch** (kasus nyata gap).
+
+**Temuan pra-ada (bukan scope)**: `infra/db/migrations/transaction/012_create_humancapital_tables.sql` = `CREATE TABLE IF NOT EXISTS` atas tabel legacy yang sudah ada → kolom `branchcode/grandtotal/totalrecord/total*/submissionid/created_at/updated_at` tidak pernah dibuat dan `batchid` tanpa default; `finance/upload/hc_zis/commit.py:329` meng-INSERT kolom tersebut tanpa `batchid` → upload HC dari aplikasi baru akan gagal. Dashboard ini hanya memakai kolom yang ada.
+
+### Desain
+- **Periode** = parse `batchperioddesc` (`PERIODE <NAMA_BULAN_ID> <YYYY>`); fallback bulan `transactiondate` bila tidak cocok pola.
+- **Endpoint** `GET /api/fundraising/dashboard/hc-status?year=YYYY` (report-api → BFF, gate `dashboard.collection`, pola sama dengan endpoint dashboard lain). Respons:
+  - `months[12]`: `{ period: 'YYYY-MM', status: 'uploaded'|'missing'|'due'|'upcoming', batch_id, uploaded_at, uploaded_by, transaction_date, employee_count, new_employee_count, total_amount, prev_delta: { employee_count, total_amount } }`
+    - `uploaded` = ada batch; `missing` = bulan lampau tanpa batch; `due` = bulan berjalan belum ada batch; `upcoming` = bulan depan.
+  - `summary`: `{ last_period, last_uploaded_at, uploaded_count, missing_periods[], current_status }`
+  - Amount (`total_amount`, `prev_delta.total_amount`) & `uploaded_by` hanya untuk `branch_access='all'`; single-branch → `null` (HC = total lembaga, mengikuti preseden D6).
+- **UI** (`shared/components/collection-dashboard/CollectionHcStatus.vue`, dipasang di `CollectionDashboard`):
+  - Banner status bulan berjalan: "HC Desember 2026 belum diupload" (warning) / "sudah diupload tgl …" (success) + daftar bulan terlewat (danger).
+  - Grid 12 bulan (filter tahun ikut filter dashboard): ✓ hijau (tgl upload, jumlah karyawan), ✗ merah (terlewat), ⏳ kuning (bulan berjalan), abu-abu (akan datang). Klik bulan uploaded → detail ringkas (karyawan, baru, total, Δ vs bulan sebelumnya).
+  - Tombol "Upload HC" → `finance-upload-zis-routine` (bila `hasMenu('finance.upload.zis_routine')`), "Daftar Upload" → `finance-upload-zis-routine-list` (bila punya menu).
+- **Tes**: pytest report-api (parse periode + fallback, status 4 kasus termasuk Januari/Desember, delta lintas tahun, amount null untuk branch), pytest BFF (gate + single-branch amount null), E2E tambah kasus `hc-status` (dev 2026: Juli `missing`, Okt `uploaded` 7.229 karyawan, Nov `missing`, Des `due`).
