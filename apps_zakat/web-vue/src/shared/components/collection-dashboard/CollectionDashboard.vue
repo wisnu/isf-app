@@ -7,6 +7,7 @@ import Button from '@/shared/components/Button.vue'
 import PeriodFilter from '@/shared/components/PeriodFilter.vue'
 import SearchSelect from '@/shared/components/SearchSelect.vue'
 
+import CollectionHcStatus from './CollectionHcStatus.vue'
 import CollectionFundDonut from './CollectionFundDonut.vue'
 import CollectionKpiCards from './CollectionKpiCards.vue'
 import CollectionQueueCards from './CollectionQueueCards.vue'
@@ -24,7 +25,8 @@ const anyLoading = computed(
     d.trend.loading.value ||
     d.composition.loading.value ||
     d.topDonors.loading.value ||
-    d.queue.loading.value,
+    d.queue.loading.value ||
+    d.hcStatus.loading.value,
 )
 
 // Dashboard: auto-load saat mount (pengecualian eksplisit — bukan halaman laporan).
@@ -76,6 +78,13 @@ onMounted(() => {
       :loading="d.queue.loading.value"
       :error="d.queue.error.value"
       @retry="d.reloadOne(d.queue)"
+    />
+
+    <CollectionHcStatus
+      :data="d.hcStatus.data.value"
+      :loading="d.hcStatus.loading.value"
+      :error="d.hcStatus.error.value"
+      @retry="d.reloadOne(d.hcStatus)"
     />
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">

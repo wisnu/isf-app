@@ -71,3 +71,43 @@ export interface QueueData {
   batches: (QueueSourceBase & { pending: number; processing: number; failed: number }) | null
   donation_confirm: (QueueSourceBase & { unconfirmed: number }) | null
 }
+
+export type HcMonthStatus = 'uploaded' | 'missing' | 'due' | 'upcoming'
+
+export interface HcPrevDelta {
+  employee_count: number | null
+  /** null untuk user non all-branch */
+  total_amount: number | null
+}
+
+export interface HcMonth {
+  /** 'YYYY-MM' */
+  period: string
+  status: HcMonthStatus
+  batch_id: number | null
+  /** ISO YYYY-MM-DD */
+  uploaded_at: string | null
+  /** null untuk user non all-branch */
+  uploaded_by: string | null
+  transaction_date: string | null
+  employee_count: number | null
+  new_employee_count: number | null
+  /** null untuk user non all-branch */
+  total_amount: number | null
+  prev_delta: HcPrevDelta | null
+}
+
+export interface HcSummary {
+  last_period: string | null
+  last_uploaded_at: string | null
+  uploaded_count: number
+  missing_periods: string[]
+  /** status bulan berjalan; null bila tahun terpilih bukan tahun berjalan */
+  current_status: HcMonthStatus | null
+}
+
+export interface HcStatusData {
+  year: number
+  months: HcMonth[]
+  summary: HcSummary
+}
