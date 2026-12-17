@@ -26,6 +26,22 @@ Fitur ini ≈ **Upload ZIS Multi Bank** (`zis_multi_bank`) dengan 1 rekening + 1
 | K3 | Duplikat | Key `(rekening bank [batchupload.accountno], transactiondate, description, amount)` — **dibatasi per rekening**, bukan global (beda dari legacy yang global tanpa rekening). |
 | K4 | Otorisasi | Ikuti limit: `otorisasi_svc.save_and_submit('zis_non_routine_upload')`; `ENTITY_TRANSACTION_CODE['zis_non_routine_upload'] = 'SDULBA'`; amount extractor = Σ `rows[*].amount` **dihitung ulang server** (fail-closed). Batch ≤ limit → auto-AUTHORIZED; > limit / tanpa limit → PENDING. Hapus **tidak** didaftarkan di `ENTITY_TRANSACTION_CODE` → selalu PENDING (pola Multi Bank). |
 
+### Temuan file sampel (2026-12-18, `testing/ui-e2e/fixtures/`, tidak di-commit — berisi nama asli)
+
+| File | Format nyata | Layout | Status |
+|---|---|---|---|
+| `zis-accountstatement-mandiri.xls` | XLS (BIFF, 2 sheet → pakai sheet pertama) | baris 1 header `Tgl., Tgl. Val., Rincian Transaksi, No. Referensi, Debit, Kredit, Saldo, Branch Code`; data mulai baris 2; **semua sel teks** — tgl val `dd/mm/yyyy` (kol 2), Debit/Kredit `"1,000,000.00"`; Rincian sering **kosong/spasi** → pakai nama produk (parity) | cocok legacy §4 |
+| `zis-accountstatement-bsi.xlsx` | **XLSX** (bukan .xls) | baris 1–10 info rekening, baris 12 header `Date, FT Number, Description, Currency, Amount, DB, CR, Balance`; data baris 13; Date teks `YYYY-MM-DD HH:MM:SS`; Amount teks `"10,000.00"` **atau int**; kredit bila kol 7 == `CR` | layout = legacy BSI xls, ekstensi .xlsx |
+| `zis-accountstatement-bsi-csv.xlsx` | identik byte-per-byte dengan `bsi.xlsx` | — | **bukan CSV — abaikan** (user: belum punya BSI csv) |
+| `zis-accountstatement-bsm-csv.csv` | CSV (Bank Syariah Mandiri, 2020) | 9 baris info + baris kosong, baris 11 header `TrxId, Tgl, Trx Time, D/K, Mutasi, Saldo, Keterangan`; data baris 12; field diawali spasi; Tgl `YYYYMMDD`; D/K `K`=kredit | = cabang CSV legacy §4 |
+
+Keputusan turunan (orkestrator, bisa diubah):
+- **K1a** BSI (`002`) menerima **.xlsx dan .xls** (layout sama; baca xlsx via openpyxl, xls via xlrd) + **.csv** layout BSM legacy (parity; diuji dengan fixture BSM). Mandiri (`001`) menerima **.xls dan .xlsx** (layout sama).
+- Parser dipisah: *reader* (file → list baris nilai mentah) dan *mapper per bank* (baris → ParsedRow), sehingga logika bank diuji dengan baris sintetis tanpa perlu menulis .xls (xlwt tidak tersedia di image). Test integrasi memakai file asli hanya bila env `ZNR_FIXTURE_DIR` diisi (skip bila tidak) — file asli **tidak** di-commit.
+- Mapper toleran: sel angka bisa str/int/float; strip spasi; header dicari (baris yang memuat `Kredit`/`CR`/`D/K`) dengan fallback ke indeks legacy.
+- Data dev: rekening `002` hanya 3 (semua punya productid), `001` 35 (33 punya productid). Rekening BSI di fixture (7203030309) **tidak** ada di `mziss_laz_dev` (rekening wakaf) — E2E memakai rekening BSI dev yang ada; nomor rekening file **tidak** divalidasi terhadap rekening terpilih (parity).
+- `transactionno` SDULBA terbaru di dev berformat `KM-2025-001-LAZ-0038241` (prefix kas masuk, bukan `SDULBA-…`) — python-builder memakai generator nomor yang sama dengan yang menghasilkan pola ini (cari di kode `_shared`/fund_collection), bukan pola SDMULTI.
+
 ### Default orkestrator (**asumsi, bisa diubah**)
 
 | # | Topik | Default |
