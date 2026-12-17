@@ -111,3 +111,25 @@ def test_parse_stops_on_two_empty_rows():
     )
     assert res.summary.total_record == 1
     assert res.rows[0].reference_no == 'R1'
+
+
+def test_xlsx_content_with_xls_name_is_parsed_by_content():
+    """Ekspor bank sering salah ekstensi: isi xlsx bernama .xls tetap terbaca."""
+    data = _append_rows_to_template([
+        ['1110001', '01/12/2026', 'TRF DARI BUDI', 'REF-1', 1000, 1000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    ])
+    res = parse_excel_bytes(
+        'mutasi.xls', data,
+        known_accounts={'1110001'}, existing_keys=set(), donor_map={}, default_donor_id=1,
+    )
+    assert res.summary.total_record == 1 and res.summary.total_amount == 1000.0
+
+
+def test_non_excel_content_rejected():
+    import pytest
+
+    with pytest.raises(ValueError, match='bukan Excel'):
+        parse_excel_bytes(
+            'mutasi.xls', b'<html>bukan excel</html>',
+            known_accounts=set(), existing_keys=set(), donor_map={}, default_donor_id=1,
+        )

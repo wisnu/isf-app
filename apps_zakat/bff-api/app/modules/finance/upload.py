@@ -148,7 +148,7 @@ async def parse_hc_zis(
 ):
     """Parse file HC ZIS ke preview rows (validasi, ekstrak data tanpa simpan)."""
     branch_code = _branch_for_session(request)
-    data = await read_upload(file, allowed_ext=EXCEL_EXT)
+    data = await read_upload(file, allowed_ext=EXCEL_EXT, excel_any_format=True)
     downstream = await post_multipart_api_python(
         '/api/finance/upload/hc-zis/parse',
         params={'tanggal_transaksi': tanggal_transaksi, 'branch_code': branch_code},
@@ -295,7 +295,7 @@ async def zmb_parse(
     _: str = Depends(require_menu(_ZMB_UPLOAD_MENU, action="view")),
     file: UploadFile = File(...),
 ):
-    data = await read_upload(file, allowed_ext=EXCEL_EXT)
+    data = await read_upload(file, allowed_ext=EXCEL_EXT, excel_any_format=True)
     downstream = await post_multipart_api_python(
         '/api/finance/upload/zis-multi-bank/parse',
         data={},

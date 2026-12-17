@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from app.shared.db import get_pool
 from app.shared.scope import add_branch_filter
-from .parse import parse_hc_zis_file_async
+from .parse import compute_totals, parse_hc_zis_file_async
 from .schema import (
     HCZisParseResult,
     HCZisSubmitRequest,
@@ -25,15 +25,27 @@ async def parse_and_validate(
     result.tanggal_transaksi = tanggal_transaksi
     result.namafile = filename
 
+    result.is_duplicate = await _is_duplicate_period(result.batch_period_desc)
+    return result
+
+
+async def _is_duplicate_period(batch_period_desc: str) -> bool:
+    """Periode sudah pernah diupload (batch tercatat) atau masih antre di otorisasi.
+
+    Legacy fUploadHCTrans menolak file dengan BatchPeriodDesc yang sudah ada.
+    """
     pool = get_pool()
     exists = await pool.fetchval(
-        "SELECT 1 FROM transaction.humancapitalbatch WHERE batchperioddesc = $1",
-        result.batch_period_desc,
+        """SELECT 1 FROM transaction.humancapitalbatch WHERE batchperioddesc = $1
+           UNION ALL
+           SELECT 1 FROM otorisasi.submission
+           WHERE entity_type = 'hc_zis_upload'
+             AND status IN ('DRAFT', 'PENDING', 'PROCESSING')
+             AND payload->>'batch_period_desc' = $1
+           LIMIT 1""",
+        batch_period_desc,
     )
-    if exists:
-        result.is_duplicate = True
-
-    return result
+    return bool(exists)
 
 
 async def submit_upload(
@@ -43,6 +55,19 @@ async def submit_upload(
 ) -> dict:
     """Submit HC ZIS upload to otorisasi — goes to PENDING."""
     from app.modules.finance.monitoring.authorization import service as otorisasi_svc
+
+    if not req.items:
+        raise ValueError('Tidak ada transaksi yang dapat diproses')
+    if not (req.tanggal_transaksi or '').strip():
+        raise ValueError('Tanggal transaksi belum diisi')
+    if await _is_duplicate_period(req.batch_period_desc):
+        raise ValueError(
+            f'File periode "{req.batch_period_desc}" sudah pernah diupload / masih menunggu otorisasi'
+        )
+
+    # Jangan percaya `totals` dari klien: hitung ulang dari item (yang ditampilkan ke
+    # otorisator & ditulis ke humancapitalbatch.grandtotal oleh dispatcher).
+    req = req.model_copy(update={'totals': compute_totals(req.items)})
 
     return await otorisasi_svc.save_and_submit(
         entity_type='hc_zis_upload',

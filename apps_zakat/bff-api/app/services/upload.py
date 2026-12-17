@@ -58,6 +58,7 @@ _MIME_BY_EXT: dict[str, set[str]] = {
 }
 
 # Magic bytes: xlsx = ZIP (PK\x03\x04), xls = OLE2 compound file.
+_EXCEL_SIGNATURES: tuple[bytes, ...] = (b"PK\x03\x04", b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1")
 _SIGNATURE_BY_EXT: dict[str, tuple[bytes, ...]] = {
     "xlsx": (b"PK\x03\x04",),
     "xls": (b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1",),
@@ -88,8 +89,15 @@ async def read_upload(
     *,
     allowed_ext: frozenset[str] | set[str] = EXCEL_EXT,
     max_bytes: int | None = None,
+    excel_any_format: bool = False,
 ) -> bytes:
-    """Baca isi `file` dengan batas `max_bytes` (default `settings.upload_max_bytes`)."""
+    """Baca isi `file` dengan batas `max_bytes` (default `settings.upload_max_bytes`).
+
+    `excel_any_format=True`: file .xls/.xlsx boleh berisi format Excel yang mana pun
+    (ekspor bank/HC sering salah ekstensi). HANYA untuk endpoint yang sekadar mem-parse
+    isi (api-python memilih parser dari magic bytes) — jangan untuk upload yang disimpan,
+    karena pemeriksaan isi OOXML (macro/zip-bomb) di hilir bergantung pada ekstensi.
+    """
     limit = settings.upload_max_bytes if max_bytes is None else max_bytes
 
     ext = _ext(file.filename)
@@ -124,6 +132,8 @@ async def read_upload(
         raise AppHTTPError(status_code=422, content=err("VALIDATION_ERROR", "File kosong."))
 
     signatures = _SIGNATURE_BY_EXT.get(ext)
+    if excel_any_format and ext in ("xls", "xlsx"):
+        signatures = _EXCEL_SIGNATURES
     if signatures and not any(bytes(buf[: len(s)]) == s for s in signatures):
         raise _unsupported(allowed_ext)
     return bytes(buf)

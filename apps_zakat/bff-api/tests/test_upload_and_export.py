@@ -98,6 +98,22 @@ def test_read_upload_rejects_wrong_type(filename, content_type, data):
     assert ei.value.content["error"]["code"] == "UNSUPPORTED_MEDIA_TYPE"
 
 
+@pytest.mark.parametrize("filename", ["a.xls", "a.xlsx"])
+@pytest.mark.parametrize("data", [_XLSX_BYTES, b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1rest"])
+def test_read_upload_excel_any_format_accepts_both_signatures(filename, data):
+    """Endpoint parse ZIS: isi xlsx bernama .xls (dan sebaliknya) diterima."""
+    out = _run(read_upload(_upload(data, filename, "application/octet-stream"),
+                           allowed_ext=EXCEL_EXT, excel_any_format=True))
+    assert out == data
+
+
+def test_read_upload_excel_any_format_still_rejects_non_excel():
+    with pytest.raises(AppHTTPError) as ei:
+        _run(read_upload(_upload(b"<html>bukan excel</html>", "a.xls", "application/octet-stream"),
+                         allowed_ext=EXCEL_EXT, excel_any_format=True))
+    assert ei.value.status_code == 415
+
+
 def test_read_upload_empty_file():
     with pytest.raises(AppHTTPError) as ei:
         _run(read_upload(_upload(b"")))
