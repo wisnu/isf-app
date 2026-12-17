@@ -90,7 +90,8 @@ async def znr_bank_defaults(
 ):
     acc = _account_no(account_no)
     downstream = await get_api_python(
-        f'{_BASE}/banks/{quote(acc, safe="")}/defaults', params=branch_scope(request)
+        f'{_BASE}/banks/{quote(acc, safe="")}/defaults',
+        params={**branch_scope(request), 'branch_code': _posting_branch(request)},
     )
     return _relay(downstream)
 

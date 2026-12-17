@@ -206,7 +206,12 @@ def test_banks_and_defaults_scoped_and_path_quoted():
         assert g.call_args.kwargs["params"] == {"scope_branch": "001"}
         assert c.get(f"{BASE}/banks/1010101001/defaults").status_code == 200
         assert g.call_args.args[0] == f"{BASE}/banks/1010101001/defaults"
-        assert g.call_args.kwargs["params"] == {"scope_branch": "001"}
+        # api-python mewajibkan branch_code (= primary_branch session) di defaults
+        assert g.call_args.kwargs["params"] == {"scope_branch": "001", "branch_code": "001"}
+        c = _client(_ALL)
+        c.get(f"{BASE}/banks/1010101001/defaults?branch_code=999")
+        assert g.call_args.kwargs["params"] == {"branch_code": "007"}
+        c = _client(_SINGLE)
         g.reset_mock()
         c.get(f"{BASE}/banks/a%3Fb%23c/defaults")  # karakter khusus di-quote, tidak mengubah path
         assert g.call_args.args[0] == f"{BASE}/banks/a%3Fb%23c/defaults"
