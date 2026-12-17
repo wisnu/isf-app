@@ -252,6 +252,8 @@ async def submit_upload(
         'product_name': product['productname'],
         'total_rows': len(rows_payload),
         'total_amount': float(total),
+        # m8: scope cabang saat submit ('' = akses semua cabang) — dicek ulang oleh dispatcher
+        'scope_branch': (scope_branch or '').strip(),
         'rows': rows_payload,
     }
 
@@ -298,7 +300,12 @@ async def list_batches(
 
 
 async def _delete_blocked_reason(batch_id: int) -> tuple[str | None, list[date]]:
-    """Alasan batch tidak boleh dihapus karena periode (K2), atau None; + daftar tanggal."""
+    """Alasan batch tidak boleh dihapus (integritas m7, periode K2), atau None; + daftar tanggal."""
+    from .commit import integrity_problem
+
+    problem = integrity_problem(await repo.get_batch_integrity(batch_id))
+    if problem:
+        return problem, []
     dates = await repo.get_batch_transaction_dates(batch_id)
     errors = await repo.check_dates_open({d.isoformat() for d in dates})
     for d in dates:

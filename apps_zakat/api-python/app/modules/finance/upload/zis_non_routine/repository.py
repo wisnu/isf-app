@@ -279,6 +279,22 @@ async def get_batch_transaction_dates(batch_id: int, conn=None) -> list[date]:
     return [to_posting_date(r['d']) for r in rows]
 
 
+async def get_batch_integrity(batch_id: int, conn=None) -> dict | None:
+    """totalrecord header, jumlah item, dan jumlah transaksi SDULBA tertaut (guard anomali m7)."""
+    return await fetch_one(
+        """SELECT COALESCE(b.totalrecord, 0) AS totalrecord,
+                  (SELECT COUNT(*) FROM transaction.batchuploaditem i
+                    WHERE i.batchid = b.batchid) AS item_count,
+                  (SELECT COUNT(DISTINCT t.transactionid)
+                     FROM transaction.batchuploaditem i
+                     JOIN transaction.transaction t ON t.transactionid = i.transactionid
+                    WHERE i.batchid = b.batchid AND t.transactioncode = 'SDULBA') AS tx_count
+           FROM transaction.batchupload b
+           WHERE b.batchid = $1 AND b.batchuploadtype = 'B'""",
+        batch_id, conn=conn,
+    )
+
+
 async def has_pending_delete_submission(batch_id: int) -> bool:
     row = await fetch_one(
         f"""SELECT id
