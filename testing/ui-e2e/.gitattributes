@@ -1,0 +1,6 @@
+# Cross-platform: Windows checkout tidak boleh mengubah EOL skrip Node.
+*.mjs text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+.env.example text eol=lf
+.gitignore text eol=lf

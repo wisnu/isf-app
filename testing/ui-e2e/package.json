@@ -1,0 +1,19 @@
+{
+  "name": "isf-qa-browser",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "QA browser (Playwright) untuk FE isf-app - portal zakat",
+  "scripts": {
+    "qa": "node run.mjs",
+    "qa:list": "node run.mjs --list",
+    "qa:smoke": "node run.mjs --tag smoke",
+    "qa:headed": "node run.mjs --headed --slowmo 300",
+    "qa:report": "node run.mjs --show-report",
+    "install:browsers": "playwright install chromium"
+  },
+  "engines": { "node": ">=18" },
+  "devDependencies": {
+    "@playwright/test": "1.62.1"
+  }
+}

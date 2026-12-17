@@ -5,7 +5,7 @@ Struktur folder:
 | Folder | Isi |
 |---|---|
 | `testing/api-e2e/` | Skrip curl bash untuk endpoint BFF/API (`e2e-<fitur>.sh`, `_internal-token.sh`, `setup-e2e-users.sh`). Jalankan dari root repo: `bash testing/api-e2e/e2e-<fitur>.sh`. |
-| `testing/ui-e2e/` | Tool QA browser (headless/headed, skenario dapat dipilih & dikonfigurasi, cross-platform Windows/Linux). *(sedang dibangun)* |
+| `testing/ui-e2e/` | Tool QA browser Playwright (headless/headed, skenario dapat dipilih & dikonfigurasi, cross-platform Windows/Linux/macOS). Mulai: `cd testing/ui-e2e && npm install && npx playwright install chromium`, lalu `node run.mjs --list`. Lihat [`ui-e2e/README.md`](ui-e2e/README.md). |
 
 ---
 

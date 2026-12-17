@@ -1,0 +1,147 @@
+# QA Browser (Playwright) — isf-app, portal Zakat
+
+Tool QA berbasis browser untuk FE `web-vue`. Skenario dapat **dipilih** (id/tag/menu interaktif) dan **dikonfigurasi** (headless/headed, slowMo, browser, viewport, timeout, retry, screenshot/video/trace, user). Berjalan di **Windows (PowerShell/cmd), Linux, dan macOS** — semua lewat Node, tanpa skrip shell.
+
+Default **read-only**: skenario yang menulis data ber-tag `write` dan hanya jalan dengan `--allow-write`.
+
+## Instalasi
+
+Prasyarat: Node.js ≥ 18 (disarankan 20+).
+
+```bash
+cd testing/ui-e2e
+npm install
+npx playwright install chromium     # sekali; ke-cache di ~/.cache/ms-playwright (Windows: %USERPROFILE%\AppData\Local\ms-playwright)
+```
+
+Linux server tanpa library sistem browser: `sudo npx playwright install-deps chromium` (hanya Linux, sekali).
+
+## Kredensial (jangan di-commit)
+
+Username ada di `qa.config.json` → `users` (profil → username). **Password hanya dari env** `QA_PASS_<PROFIL>` atau file `.env.local` (gitignored):
+
+```bash
+cp .env.example .env.local      # PowerShell: Copy-Item .env.example .env.local
+# isi QA_PASS_HADI=..., QA_PASS_RAIS=..., QA_PASS_ADM=...
+```
+
+Atau per sesi:
+
+```bash
+export QA_PASS_HADI=xxxx QA_PASS_RAIS=xxxx QA_PASS_ADM=xxxx           # bash/zsh
+```
+```powershell
+$env:QA_PASS_HADI='xxxx'; $env:QA_PASS_RAIS='xxxx'; $env:QA_PASS_ADM='xxxx'   # PowerShell
+```
+```bat
+set QA_PASS_HADI=xxxx                                                  :: cmd
+```
+
+Profil tanpa password → skenarionya **SKIP** dengan pesan jelas (bukan crash). Profil: `hadi` (DIST/SPVDIST, semua cabang), `rais` (ACC/KEU, cabang tunggal 001), `adm` (semua role; dipakai skenario yang butuh menu `dashboard.collection`, yang tidak dimiliki HADI).
+
+## Perintah
+
+`npm run qa -- <opsi>` sama dengan `node run.mjs <opsi>` (pakai `node run.mjs` bila PowerShell lama menelan `--`).
+
+```bash
+node run.mjs --list                              # daftar skenario + tag + deskripsi
+node run.mjs --tag smoke                         # per tag (boleh koma: smoke,report)
+node run.mjs --scenario login-logout,pagination-top
+node run.mjs --all
+node run.mjs                                     # tanpa argumen di terminal → menu interaktif
+```
+
+Menu interaktif: ketik nomor (`1,3` / `2-4`), `a` = semua, `t:smoke` = per tag.
+
+Opsi konfigurasi (prioritas **CLI > env `QA_*` > `qa.config.json`**):
+
+| Opsi CLI | Env | Keterangan |
+|---|---|---|
+| `--base-url URL` | `QA_BASE_URL` | default URL dev eksternal; host produksi **diblokir** (`blockedHosts`) |
+| `--headed` / `--headless` | `QA_HEADED` | tampilkan browser |
+| `--slowmo MS` | `QA_SLOWMO` | jeda tiap aksi |
+| `--browser` | `QA_BROWSER` | `chromium` (teruji), `firefox`, `webkit` (perlu `npx playwright install firefox`) |
+| `--viewport WxH` | `QA_VIEWPORT` | mis. `1366x768` |
+| `--retries N` `--workers N` `--timeout MS` | `QA_RETRIES` `QA_WORKERS` `QA_TIMEOUT_TEST` | timeout lain: `QA_TIMEOUT_ACTION/NAV/EXPECT` |
+| `--screenshot` | `QA_SCREENSHOT` | `off` / `on-failure` / `always` |
+| `--video` | `QA_VIDEO` | `off` / `on-failure` / `always` |
+| `--trace` | `QA_TRACE` | `off` / `on` / `on-failure` / `on-first-retry` |
+| `--output-dir DIR` | `QA_OUTPUT_DIR` | default `report` (relatif ke folder ini) |
+| `--user PROFIL=USERNAME` | `QA_USER_<PROFIL>` | ganti username profil (password tetap `QA_PASS_<PROFIL>`) |
+| `--allow-write` | `QA_ALLOW_WRITE` | izinkan skenario ber-tag `write` |
+| `--dry-run` | – | cetak config efektif + launch options, tanpa menjalankan browser |
+| `--show-report` | – | buka laporan HTML terakhir |
+
+### Contoh
+
+bash / zsh:
+```bash
+node run.mjs --tag smoke --headed --slowmo 300
+QA_BASE_URL=http://localhost:5173 node run.mjs -s dashboard-penghimpunan     # env satu perintah (bash)
+export QA_BASE_URL=https://dev.contoh.id/ && node run.mjs --all
+xvfb-run -a node run.mjs --tag smoke --headed                                # Linux server tanpa layar (opsional)
+```
+
+PowerShell:
+```powershell
+node run.mjs --tag smoke --headed --slowmo 300
+$env:QA_BASE_URL='http://localhost:5173'; node run.mjs -s dashboard-penghimpunan
+node run.mjs -s login-logout --user hadi=WISNU
+Remove-Item Env:QA_BASE_URL            # kembalikan ke default
+```
+
+## Tiga cara menjalankan
+
+1. **Headless di server** (default): `node run.mjs --tag smoke`.
+2. **Headed di laptop** (Windows/macOS/Linux desktop, jalan langsung): `node run.mjs --tag smoke --headed --slowmo 300` dengan `QA_BASE_URL` ke URL dev eksternal.
+3. **Linux server tanpa DISPLAY**: `xvfb-run -a node run.mjs --tag smoke --headed` (opsi khusus Linux; tidak diperlukan di Windows/macOS).
+
+> Catatan `baseUrl`: FE yang dibuka harus memanggil API pada origin yang sama atau yang mengizinkan cookie sesi. Instance `http://localhost:5173` di host dev kami dikonfigurasi `VITE_API_BASE_URL` ke URL eksternal sehingga login via localhost gagal (cookie lintas-origin) — gunakan URL eksternal tersebut.
+
+## Laporan
+
+- Terminal: PASS/FAIL/SKIP per skenario + durasi + ringkasan; **exit code ≠ 0** bila ada FAIL (2 = salah argumen/config).
+- HTML: `report/html/index.html` (`node run.mjs --show-report`); artefak (screenshot/video/trace) di `report/artifacts/`.
+- Setiap skenario otomatis gagal bila ada **console error**, `pageerror`, atau **response HTTP 5xx** (`lib/console-guard.mjs`). Pola yang diabaikan: `ignoreConsole` di config atau `guard.allow(/regex/)` di skenario.
+
+## Skenario awal
+
+| id | tag | user | Verifikasi |
+|---|---|---|---|
+| `login-logout` | smoke, auth | hadi | login salah → error, login benar, logout |
+| `sidebar-navigation` | smoke, rbac | hadi, rais | rail domain sesuai menu `view` role (dari `/api/auth/me`); tiap domain + sampel link terbuka tanpa Access Denied/5xx |
+| `dashboard-penghimpunan` | dashboard, smoke | adm | KPI, canvas grafik, filter bulan/tahun mengubah data (periode data dev: Okt 2026) |
+| `report-no-autoload` | report | adm | tidak ada request data saat mount; data muncul setelah "Tampilkan"; Export nonaktif sebelum data |
+| `pagination-top` | crud, ui-rule | adm | paginator & "Showing X–Y of Z records" di atas tabel |
+| `upload-hc-zis` | upload, needs-fixture | adm | form Upload ZIS Multi Bank; pilih file `fixtures/zis-multi-bank.xlsx` bila ada (tidak disubmit); tanpa fixture → SKIP |
+
+Catatan: logout membatalkan sesi server user tsb, jadi skenario yang logout/login ulang diberi `endsSession: true` di `meta` dan selalu dijalankan **paling akhir**.
+
+Parameter data (periode dashboard, path laporan/daftar, jumlah sampel link) ada di `qa.config.json` → `data`.
+
+## Menambah skenario
+
+1. Salin `scenarios/_template.mjs` → `scenarios/<id>.mjs` (berawalan `_` diabaikan).
+2. Ekspor `meta {id, title, tags, user, description}` dan `run({ qa, expect, test })`.
+3. `const { page, guard } = await qa.open('<profil>')` — sesi ter-login (login sekali per profil di awal run, `storageState` di `.auth/`), skip otomatis bila password tak ada. `qa.anonymous()` untuk sesi tanpa login. Profil baru: tambahkan di `qa.config.json` → `users`.
+4. Locator utamakan role/label/teks; tambahkan `data-testid` di FE hanya bila terpaksa. Skenario yang menulis data: tag `write`. Prasyarat tak terpenuhi: `test.skip(true, 'alasan')`.
+5. Cek `node run.mjs --list`, lalu `node run.mjs -s <id> --headed --slowmo 300`.
+
+## Debug
+
+```bash
+node run.mjs -s <id> --headed --slowmo 300         # lihat browser
+node run.mjs -s <id> --trace on --video always     # rekam
+npx playwright show-trace report/artifacts/<folder>/trace.zip
+```
+PowerShell: `$env:PWDEBUG='1'; node run.mjs -s <id> --headed` · bash: `PWDEBUG=1 node run.mjs -s <id> --headed` (Playwright Inspector; step-through).
+Error context (snapshot halaman saat gagal): `report/artifacts/<folder>/error-context.md`.
+
+## Struktur
+
+```
+run.mjs               CLI (pilih skenario, config, jalankan Playwright)
+qa.config.json        config (tanpa secret)       .env.example → .env.local (password, gitignored)
+playwright.config.mjs lib/{config,scenarios,auth,console-guard,fixtures,global-setup,helpers,run-context,runner.spec,summary-reporter}.mjs
+scenarios/            satu file per skenario      fixtures/  file uji (mis. xlsx)
+```
