@@ -54,3 +54,66 @@ Catatan non-temuan (LOW, tidak dilaporkan):
   (pola sama dengan endpoint report-api lain).
 
 ==== END SECURITY REVIEW ====
+
+
+---
+
+# Review Ulang — Addendum A + B (2026-12-17)
+
+
+LINGKUP:  diff e34cbd8b..HEAD — fitur dashboard-penghimpunan (Addendum A: agg_collection_daily + refresh + query hybrid; Addendum B: hc-status)
+PORTAL:   zakat (wakaf tidak berubah)
+TANGGAL:  2026-12-17
+HASIL:    PASS — 0 HIGH, 0 MEDIUM (confidence >= 8)
+
+Tidak ada temuan yang lolos ambang. Keputusan user 2026-12-17 (nominal + uploaded_by HC untuk semua pemegang
+menu dashboard.collection/finance/overview) tidak dilaporkan sebagai temuan.
+
+── DIPERIKSA, TIDAK ADA TEMUAN ─────────────────────────────
+
+ADDENDUM A
+B1/B2  SQL hybrid (`_hybrid_source`): teks SQL hanya konstanta kode (`dwh.agg_collection_daily`, `dwh.v_collection`,
+       `POSTED`='T', nama kolom `branch_code`). Tanggal & cabang lewat `$n`. Penomoran placeholder diverifikasi
+       (agg: n, n+1, cabang n+2; live: geser sesuai len(bargs); kpis mulai $5 setelah $1–$4). Tidak ada ORDER BY dinamis ✅
+A11    Scope cabang pada agregat harian: `branch_code = $n` dipasang pada KEDUA cabang UNION (ringkasan & live), jadi
+       user single-branch tidak melihat agregat lintas cabang. Grain agregat memuat branch_code → tidak ada kebocoran
+       lintas cabang. `branch` tetap hasil `_resolve_branch` BFF (single dipaksa primary_branch) ✅
+       Baris NULL branch dipetakan ke '' → tidak cocok filter cabang; konsisten di agg & live (tidak bocor ke single-branch) ✅
+SECURITY DEFINER / izin  `dwh.refresh_agg_collection_daily()` = LANGUAGE plpgsql biasa (BUKAN SECURITY DEFINER), tanpa
+       GRANT/REVOKE; berjalan dengan hak pemanggil (api-python). Tidak ada eskalasi hak; fungsi tanpa argumen user ✅
+       report-api hanya SELECT meta/tabel; bila tak terbaca → fallback ke v_collection (log hanya `type(exc).__name__`) ✅
+Refresh job  Tidak ada input user (interval dari env = trusted); advisory lock dilepas di `finally`; log hanya
+       rows + durasi (tanpa data donatur); error log `type(exc).__name__` (F1–F3) ✅
+       Tidak ada endpoint baru yang memicu refresh (tidak ada vektor DoS dari klien) ✅
+F6     `data_as_of` hanya timestamp refresh; `kpis/trend/composition` tidak menambah field sensitif ✅
+B11    Tidak ada route baru di api-python; report-api tetap di bawah `install_internal_auth` ✅
+
+ADDENDUM B
+A1/A6  BFF `/hc-status`: `Depends(_HC_STATUS)` = `require_any_menu(dashboard.collection, dashboard.finance,
+       dashboard.overview, action="view")` — any-of dengan `menus_allow`, 401 bila tak login, 403 MENU_DENIED + audit
+       metadata saja (menu_key/action/endpoint). Tidak ada fallback longgar; GET read-only ✅
+Param klien  Route hanya mendeklarasikan `year` (ge=1900, le=2999). `include_amounts`/`branch`/lainnya tidak
+       dideklarasikan sehingga tidak diteruskan; BFF membuat sendiri `{"year", "include_amounts": 1}` ✅
+       Query string klien `include_amounts=0` tidak berefek (sesuai keputusan, bukan celah) ✅
+A7/A9  Path ke report-api konstan (`/api/fundraising/dashboard/hc-status`) ✅
+B1     `_HC_BATCHES_SQL` konstan tanpa input; `_HC_ITEMS_SQL` memakai `batchid = ANY($1)` (list int dari DB) ✅
+       `year` bertipe int tervalidasi; parse `batchperioddesc` via regex ber-anchor (tanpa eval/format SQL) ✅
+F6/cakupan data  Respons hanya: periode, status, batch_id, tanggal upload/transaksi, `uploaded_by` (user id operator,
+       sesuai keputusan), jumlah karyawan, jumlah donatur baru, total nominal agregat + delta. Tidak ada
+       nama/NIK/HP/rekening karyawan, tidak ada data per-individu (hanya COUNT/SUM). Tidak ada data di luar
+       keputusan user ✅
+       Catatan informatif (bukan temuan): `uploaded_by` ada di JSON walau UI `CollectionHcStatus.vue` tidak menampilkannya;
+       masih dalam cakupan keputusan user.
+B4/F7  Error ke klien hanya pesan generik BFF (504/502/UPSTREAM_ERROR); service tidak memakai `str(e)` ✅
+F1–F5  Tidak ada logger/print/audit baru yang memuat nama uploader/karyawan/nominal HC ✅
+D1/D2/F9  `CollectionHcStatus.vue`, `DashboardView.vue`, `DashboardFinanceView.vue`: tidak ada `v-html`/`innerHTML`/
+       `console.*`/`localStorage`/`:href`/`window.open` dari data API; semua tampilan via `{{ }}` (auto-escape) ✅
+D4     FE hanya memakai client BFF (`api.get`) ke `/api/fundraising/dashboard/hc-status`; tidak ada panggilan :8010 ✅
+E3/F10 `testing/e2e-dashboard-penghimpunan.sh`: diff tidak menambah echo DSN/password, `set -x`, `curl -v`, atau psql ✅
+
+Catatan non-temuan (tidak dilaporkan):
+- Data agregat harian < cutoff tidak otomatis mengikuti perubahan hari lampau hingga refresh berikutnya (maks. 10 mnt) —
+  isu akurasi, bukan keamanan.
+- report-api menerima `include_amounts` dari pemanggil internal; hanya dapat dijangkau BFF ber-X-Internal-Token (pola
+  proyek yang sama dengan endpoint lain).
+
