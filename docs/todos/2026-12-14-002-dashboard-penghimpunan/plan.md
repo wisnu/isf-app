@@ -10,21 +10,21 @@ report-api dan BFF boleh paralel (kontrak dibekukan di specs); UI menunggu **pat
 
 ## Gerbang sebelum eksekusi
 - [x] **User mengonfirmasi D1–D8 + K5** (2026-12-14, semua sesuai usulan). Terutama D2 (`dashboard.collection`), D5 (target bulanan = tahunan÷12), D7 (gate nama donatur), K5 (batch HC → `batchupload`).
-- [ ] Pastikan `HC_TERMINAL_ID` terisi → jalankan builder sebagai terminal `hc` di worktree, bukan Agent in-process.
+- [x] Pastikan `HC_TERMINAL_ID` terisi → jalankan builder sebagai terminal `hc` di worktree, bukan Agent in-process.
 
 ## Layer 1 — DB / DWH
 - [x] **Tidak ada** (tanpa migrasi, tanpa view baru). View existing: `dwh.v_collection`, `dwh.v_fund_donor`, `dwh.v_fund_collection_target`.
-- [ ] (read-only, dikerjakan builder report-api) `EXPLAIN (ANALYZE)` untuk query `kpis` & `trend` di `mziss_laz_dev`; target < 500 ms. Bila lebih lambat **laporkan** ke architect (opsi view ringkas / index `transaction.actualdate`) — jangan buat sendiri.
-- [ ] (read-only) cek `report-api` dapat `SELECT` ke `otorisasi.submission` & `transaction.batchupload`, dan nama kolom cabang `otorisasi.submission.branch_code`; laporkan bila `permission denied`.
+- [x] (read-only, dikerjakan builder report-api) `EXPLAIN (ANALYZE)` untuk query `kpis` & `trend` di `mziss_laz_dev`; target < 500 ms. Bila lebih lambat **laporkan** ke architect (opsi view ringkas / index `transaction.actualdate`) — jangan buat sendiri.
+- [x] (read-only) cek `report-api` dapat `SELECT` ke `otorisasi.submission` & `transaction.batchupload`, dan nama kolom cabang `otorisasi.submission.branch_code`; laporkan bila `permission denied`.
 
 ## Layer 2 — report-api (nuwis-python-builder, haiku)
 Path: `apps_zakat/report-api/app/modules/fundraising/dashboard/`
-- [ ] `__init__.py`
-- [ ] `schema.py` — model respons `KpisResponse`, `TrendResponse`, `CompositionResponse`, `TopDonorsResponse`, `QueueResponse` (field English snake_case sesuai specs).
-- [ ] `service.py` — fungsi murni + query terparameter (`CAST`, bukan `::`; kolom/tabel konstanta): `resolve_period`, `period_bounds`, `delta_pct`, `build_trend_buckets` (12 bucket di Python), `share_pct`, `classify_donor_trend` (`new/up/down/same`), `FUND_ENTITY_LABELS`, `get_kpis`, `get_trend`, `get_composition`, `get_top_donors`, `get_queue` (3 query via `asyncio.gather`; satu sumber gagal → `null`+`error:true`). Donatur default dikecualikan (D4); target `available` (D6); realisasi hanya `authstatus='T'` (D3).
-- [ ] `router.py` — `APIRouter(prefix="/fundraising/dashboard")`: `/kpis`, `/trend`, `/composition`, `/top-donors`, `/queue`; `Query` validasi (`month` 1–12, `year` 1900–2999, `branch` regex `^[A-Za-z0-9]{1,20}$`, `limit` 1–10); 503 `DB_UNAVAILABLE`, 422 `VALIDATION_ERROR`, 500 via `safe_error`.
-- [ ] Daftarkan di `apps_zakat/report-api/app/main.py` (dekat `fundraising_router`, `prefix="/api"`).
-- [ ] `apps_zakat/report-api/tests/test_fundraising_dashboard.py` — pytest tanpa Postgres (monkeypatch `fetch_all/fetch_one`, pola `tests/test_fundraising_reports.py` & `test_dashboard_branch.py`): `delta_pct` (prev 0 → None), `period_bounds` (Jan → prev Des tahun lalu; Des → batas 1 Jan), 12 bucket melintasi tahun & bulan kosong = 0, `target.available` (cabang terisi / target 0 / normal), `classify_donor_trend` (4 kasus + prev 0 bukan baru → up), klausa cabang ikut terparameter (argumen `branch` ada di args SQL, bukan di string), `queue` null per sumber & isolasi error, validasi param 422, `limit>10` 422, SQL tidak berisi `::` dan tidak ada f-string berisi input user.
+- [x] `__init__.py`
+- [x] `schema.py` — model respons `KpisResponse`, `TrendResponse`, `CompositionResponse`, `TopDonorsResponse`, `QueueResponse` (field English snake_case sesuai specs).
+- [x] `service.py` — fungsi murni + query terparameter (`CAST`, bukan `::`; kolom/tabel konstanta): `resolve_period`, `period_bounds`, `delta_pct`, `build_trend_buckets` (12 bucket di Python), `share_pct`, `classify_donor_trend` (`new/up/down/same`), `FUND_ENTITY_LABELS`, `get_kpis`, `get_trend`, `get_composition`, `get_top_donors`, `get_queue` (3 query via `asyncio.gather`; satu sumber gagal → `null`+`error:true`). Donatur default dikecualikan (D4); target `available` (D6); realisasi hanya `authstatus='T'` (D3).
+- [x] `router.py` — `APIRouter(prefix="/fundraising/dashboard")`: `/kpis`, `/trend`, `/composition`, `/top-donors`, `/queue`; `Query` validasi (`month` 1–12, `year` 1900–2999, `branch` regex `^[A-Za-z0-9]{1,20}$`, `limit` 1–10); 503 `DB_UNAVAILABLE`, 422 `VALIDATION_ERROR`, 500 via `safe_error`.
+- [x] Daftarkan di `apps_zakat/report-api/app/main.py` (dekat `fundraising_router`, `prefix="/api"`).
+- [x] `apps_zakat/report-api/tests/test_fundraising_dashboard.py` — pytest tanpa Postgres (monkeypatch `fetch_all/fetch_one`, pola `tests/test_fundraising_reports.py` & `test_dashboard_branch.py`): `delta_pct` (prev 0 → None), `period_bounds` (Jan → prev Des tahun lalu; Des → batas 1 Jan), 12 bucket melintasi tahun & bulan kosong = 0, `target.available` (cabang terisi / target 0 / normal), `classify_donor_trend` (4 kasus + prev 0 bukan baru → up), klausa cabang ikut terparameter (argumen `branch` ada di args SQL, bukan di string), `queue` null per sumber & isolasi error, validasi param 422, `limit>10` 422, SQL tidak berisi `::` dan tidak ada f-string berisi input user.
 
 **Kriteria selesai**: pytest hijau; K4 (status `'A'` jalur HC-ZIS) diverifikasi & dilaporkan; angka dev (month=10&year=2026) cocok §Angka Verifikasi di specs (lewat curl internal / `docker run`).
 ```bash
@@ -38,11 +38,11 @@ sudo -n docker run --rm -v "$PWD/apps_zakat/report-api":/app -w /app isf-zakat-r
 
 ## Layer 3 — BFF (nuwis-bff-builder, haiku)
 Path: `apps_zakat/bff-api/app/modules/fundraising/dashboard.py`
-- [ ] 5 route `GET /api/fundraising/dashboard/{kpis,trend,composition,top-donors,queue}`; `require_menu('dashboard.collection', action='view')`; `top-donors` tambah `require_menu('fundraising.report.top-donor', action='view')` (D7); `queue` menurunkan `include_*` dari `has_menu` per sumber (D8, flag klien diabaikan).
-- [ ] Resolusi cabang: single → `primary_branch` dipaksa, param lain → 403 `BRANCH_DENIED`; all → kosong/`ALL` = semua, selain itu regex (422). Allowlist param `month`,`year`,`branch`,`limit` (lainnya dibuang). Echo `branch` efektif di respons.
-- [ ] Proxy ke report-api (`get_report_api`) dengan penanganan timeout 504 / `UPSTREAM_ERROR` 502 / non-JSON (pola `finance/dashboard.py:_proxy_report`). Tidak ada audit tulis; **tidak** log nama donatur.
-- [ ] Daftarkan di `apps_zakat/bff-api/app/main.py` (impor + `include_router`, dekat modul fundraising lain).
-- [ ] `apps_zakat/bff-api/tests/test_fundraising_dashboard_bff.py` (pola `test_fundraising_reports_bff.py` / `test_dashboard_branch_scope.py`): 401 tanpa login; 403 tanpa `dashboard.collection`; `top-donors` 403 tanpa `fundraising.report.top-donor`; single-branch memaksa cabang & 403 untuk cabang lain; all-access meneruskan `branch`; `queue` flag per sumber sesuai menu (sumber tanpa hak tak diminta ke report-api); param klien liar dibuang; 422 cabang tidak valid.
+- [x] 5 route `GET /api/fundraising/dashboard/{kpis,trend,composition,top-donors,queue}`; `require_menu('dashboard.collection', action='view')`; `top-donors` tambah `require_menu('fundraising.report.top-donor', action='view')` (D7); `queue` menurunkan `include_*` dari `has_menu` per sumber (D8, flag klien diabaikan).
+- [x] Resolusi cabang: single → `primary_branch` dipaksa, param lain → 403 `BRANCH_DENIED`; all → kosong/`ALL` = semua, selain itu regex (422). Allowlist param `month`,`year`,`branch`,`limit` (lainnya dibuang). Echo `branch` efektif di respons.
+- [x] Proxy ke report-api (`get_report_api`) dengan penanganan timeout 504 / `UPSTREAM_ERROR` 502 / non-JSON (pola `finance/dashboard.py:_proxy_report`). Tidak ada audit tulis; **tidak** log nama donatur.
+- [x] Daftarkan di `apps_zakat/bff-api/app/main.py` (impor + `include_router`, dekat modul fundraising lain).
+- [x] `apps_zakat/bff-api/tests/test_fundraising_dashboard_bff.py` (pola `test_fundraising_reports_bff.py` / `test_dashboard_branch_scope.py`): 401 tanpa login; 403 tanpa `dashboard.collection`; `top-donors` 403 tanpa `fundraising.report.top-donor`; single-branch memaksa cabang & 403 untuk cabang lain; all-access meneruskan `branch`; `queue` flag per sumber sesuai menu (sumber tanpa hak tak diminta ke report-api); param klien liar dibuang; 422 cabang tidak valid.
 
 **Kriteria selesai**: path BFF terkonfirmasi (login dev → 200 + payload); user tanpa menu → 403 `MENU_DENIED`; single-branch dengan `branch=<lain>` → 403 (tidak bocor).
 ```bash
@@ -52,21 +52,21 @@ sudo -n docker run --rm -v "$PWD/apps_zakat/bff-api":/app -w /app isf-zakat-bff-
 ```
 
 ## Layer 4 — Seed (nuwis-seed-gen, haiku) — **VERIFIKASI SAJA, no-op**
-- [ ] Konfirmasi 3-way `dashboard.collection`: `shared/constants/menu-keys.ts:6` ↔ `modules/finance/routes.ts:36-39` ↔ `isf_auth.menu` + `isf_auth.role_menu_permission` (SELECT read-only di `isf_auth_zakat_dev`).
-- [ ] Catat role pemegang `view` (dev: ADM, PHP, QAC, SPVACC, SPVADM, SPVKEU, SPVPHP) & role pemegang `fundraising.report.top-donor`, `finance.monitoring.authorization`, `finance.upload.collection.approve`, `fundraising.donation.confirm` → dipakai memilih user E2E (mis. all-branch dengan semua menu, single-branch, PHP tanpa otorisasi/batch, role tanpa `dashboard.collection`).
-- [ ] **Tidak** membuat file `seed/*.sql` baru (kecuali user menolak D2 → baru tulis seed `isf_auth_zakat_dev` saja).
+- [x] Konfirmasi 3-way `dashboard.collection`: `shared/constants/menu-keys.ts:6` ↔ `modules/finance/routes.ts:36-39` ↔ `isf_auth.menu` + `isf_auth.role_menu_permission` (SELECT read-only di `isf_auth_zakat_dev`).
+- [x] Catat role pemegang `view` (dev: ADM, PHP, QAC, SPVACC, SPVADM, SPVKEU, SPVPHP) & role pemegang `fundraising.report.top-donor`, `finance.monitoring.authorization`, `finance.upload.collection.approve`, `fundraising.donation.confirm` → dipakai memilih user E2E (mis. all-branch dengan semua menu, single-branch, PHP tanpa otorisasi/batch, role tanpa `dashboard.collection`).
+- [x] **Tidak** membuat file `seed/*.sql` baru (kecuali user menolak D2 → baru tulis seed `isf_auth_zakat_dev` saja).
 
 **Kriteria selesai**: laporan 1 paragraf "key terkonfirmasi, role X/Y punya view, tidak ada seed baru".
 
 ## Layer 5 — UI (nuwis-ui-builder, haiku) — mulai setelah Layer 3 terkonfirmasi
 Skill wajib: `vue-primevue-zakat-ui` (menang atas lainnya), `vue-best-practices`.
-- [ ] `apps_zakat/web-vue/src/shared/components/collection-dashboard/types.ts`
-- [ ] `.../collection-dashboard/useCollectionDashboard.ts` — filter (bulan/tahun default berjalan, cabang), 5 `useFetch` independen, reload saat filter berubah, `403 MENU_DENIED` pada top-donors → flag sembunyikan.
-- [ ] `.../CollectionKpiCards.vue`, `CollectionTrendChart.vue` (Chart.js bar+line), `CollectionFundDonut.vue`, `CollectionTopDonors.vue`, `CollectionQueueCards.vue`, `CollectionDashboard.vue` (reuse `KpiCardWidget`/`TrendChartWidget`/`PeriodFilter`/`SearchSelect`/`Card*`/`formatIdr` bila cocok).
-- [ ] `modules/fundraising/views/DashboardView.vue` — tambahkan `<CollectionDashboard v-if="auth.hasMenu(MENU_KEYS['dashboard.collection'])">` di bawah `<ModuleDashboard>` (KPI lama tidak diubah).
-- [ ] `modules/finance/views/dashboard/DashboardCollectionView.vue` — hapus data hardcoded, pasang `<CollectionDashboard />`.
-- [ ] Tidak ada perubahan `routes.ts` / `menu.ts` / `menu-keys.ts` (kunci sudah ada). Konfirmasi nama route tujuan antrean (`finance-monitoring-authorization`, `finance-upload-collection-list`, `fundraising-donation-confirm`, route ZIS multi-bank) dari `routes.ts`.
-- [ ] Aturan: pagination-on-top tidak berlaku (tabel 10 baris, tanpa paginator); tanpa inline `style`, tanpa `console.log/alert`, Lucide, `dmy()` bila ada tanggal, loading/error/empty state per widget.
+- [x] `apps_zakat/web-vue/src/shared/components/collection-dashboard/types.ts`
+- [x] `.../collection-dashboard/useCollectionDashboard.ts` — filter (bulan/tahun default berjalan, cabang), 5 `useFetch` independen, reload saat filter berubah, `403 MENU_DENIED` pada top-donors → flag sembunyikan.
+- [x] `.../CollectionKpiCards.vue`, `CollectionTrendChart.vue` (Chart.js bar+line), `CollectionFundDonut.vue`, `CollectionTopDonors.vue`, `CollectionQueueCards.vue`, `CollectionDashboard.vue` (reuse `KpiCardWidget`/`TrendChartWidget`/`PeriodFilter`/`SearchSelect`/`Card*`/`formatIdr` bila cocok).
+- [x] `modules/fundraising/views/DashboardView.vue` — tambahkan `<CollectionDashboard v-if="auth.hasMenu(MENU_KEYS['dashboard.collection'])">` di bawah `<ModuleDashboard>` (KPI lama tidak diubah).
+- [x] `modules/finance/views/dashboard/DashboardCollectionView.vue` — hapus data hardcoded, pasang `<CollectionDashboard />`.
+- [x] Tidak ada perubahan `routes.ts` / `menu.ts` / `menu-keys.ts` (kunci sudah ada). Konfirmasi nama route tujuan antrean (`finance-monitoring-authorization`, `finance-upload-collection-list`, `fundraising-donation-confirm`, route ZIS multi-bank) dari `routes.ts`.
+- [x] Aturan: pagination-on-top tidak berlaku (tabel 10 baris, tanpa paginator); tanpa inline `style`, tanpa `console.log/alert`, Lucide, `dmy()` bila ada tanggal, loading/error/empty state per widget.
 
 **Kriteria selesai**: `vue-tsc` bersih; tampilan terverifikasi di browser dev (skill `run-isf-app`, user all-branch): 5 widget, angka cocok specs (Okt-2026), single-branch menyembunyikan selector cabang & kartu target, error state per widget, responsif 800px & 1600px; `/dashboard/collection` bebas mock.
 ```bash
@@ -75,7 +75,7 @@ cd /home/ubuntu/workshop/isf-app-wt/dashboard-penghimpunan/apps_zakat/web-vue &&
 ```
 
 ## Layer 6 — Test (nuwis-test-gen, haiku)
-- [ ] `testing/e2e-dashboard-penghimpunan.sh` — pola `testing/e2e-dashboard-program-kanban.sh` & `e2e-branch-scoping-distribution.sh` (`source _internal-token.sh`; user/password dari env **tanpa hardcode**; `BASE_URL` default `http://localhost:7000`; `jq`). Cek:
+- [x] `testing/e2e-dashboard-penghimpunan.sh` — pola `testing/e2e-dashboard-program-kanban.sh` & `e2e-branch-scoping-distribution.sh` (`source _internal-token.sh`; user/password dari env **tanpa hardcode**; `BASE_URL` default `http://localhost:7000`; `jq`). Cek:
   - 401 tanpa login; 403 tanpa `dashboard.collection`; 403 `top-donors` tanpa `fundraising.report.top-donor`.
   - `kpis` (`month=10&year=2026`): angka dev di specs (`E2E_EXPECT_DEV=1`), `target.available=false`; Σ `composition.items.amount` = `kpis.realized.amount` (±0,01).
   - `trend`: tepat 12 titik, urut naik, titik terakhir `2026-10`.
@@ -84,7 +84,7 @@ cd /home/ubuntu/workshop/isf-app-wt/dashboard-penghimpunan/apps_zakat/web-vue &&
   - 422: `month=13`, `year=abc`, `branch=bad!`, `limit=11`.
   - single-branch: `branch=<lain>` → 403 `BRANCH_DENIED`; tanpa `branch` → data cabang sendiri; `target.available=false`.
   - Periode kosong (`month=12&year=2026`): 200, `realized.amount=0`, `delta_pct` null/bernilai, tren 12 titik.
-- [ ] `chmod +x`.
+- [x] `chmod +x`.
 
 **Kriteria selesai**: script exit 0 di dev dengan user all-branch, single-branch, dan role tanpa menu.
 ```bash
@@ -92,8 +92,8 @@ BASE_URL=https://isf-zakat.ekyqmp.easypanel.host E2E_EXPECT_DEV=1 bash testing/e
 ```
 
 ## Layer 7 — Security (nuwis-security-reviewer, sonnet)
-- [ ] Review diff `base=dev` (`/nuwis-security dashboard-penghimpunan`): scope cabang semua endpoint (termasuk `queue`), gate menu berlapis (D7/D8), target tidak bocor ke single-branch, SQL terparameter/CAST, PII (nama donatur: tidak di log/audit), DoS (rentang/limit), error leakage, `v-html` tidak dipakai.
-- [ ] Simpan `SECURITY-REVIEW.md` di folder ini; HIGH wajib diperbaiki sebelum dinyatakan selesai.
+- [x] Review diff `base=dev` (`/nuwis-security dashboard-penghimpunan`): scope cabang semua endpoint (termasuk `queue`), gate menu berlapis (D7/D8), target tidak bocor ke single-branch, SQL terparameter/CAST, PII (nama donatur: tidak di log/audit), DoS (rentang/limit), error leakage, `v-html` tidak dipakai.
+- [x] Simpan `SECURITY-REVIEW.md` di folder ini; HIGH wajib diperbaiki sebelum dinyatakan selesai.
 
 ## Verifikasi akhir (architect — Langkah 6; butuh izin restart terpisah)
 1. Seed: **tidak ada** yang di-apply (D2 → no-op).
