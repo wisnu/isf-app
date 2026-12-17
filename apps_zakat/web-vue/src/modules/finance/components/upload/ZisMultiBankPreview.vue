@@ -175,12 +175,12 @@ function donorBadge(r: ZmbRow): { label: string; cls: string } {
     <section class="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-7">
       <div v-for="p in usedProducts" :key="p.key" class="rounded-lg border border-border bg-surface px-3 py-2">
         <div class="text-2xs font-semibold uppercase tracking-wide text-primary">{{ p.label }}</div>
-        <div class="mt-1 text-sm font-semibold tabular-nums">Rp {{ fmt(p.amount) }}</div>
+        <div class="mt-1 whitespace-nowrap text-sm font-semibold tabular-nums">Rp {{ fmt(p.amount) }}</div>
         <div class="text-xs text-muted tabular-nums">{{ fmtCount(p.count) }} transaksi</div>
       </div>
       <div class="col-span-2 rounded-lg border border-primary bg-primary/5 px-3 py-2 md:col-span-1">
         <div class="text-2xs font-semibold uppercase tracking-wide text-primary">Grand Total</div>
-        <div class="mt-1 text-base font-bold tabular-nums text-primary">Rp {{ fmt(summary.total_amount) }}</div>
+        <div class="mt-1 whitespace-nowrap text-base font-bold tabular-nums text-primary">Rp {{ fmt(summary.total_amount) }}</div>
         <div class="text-xs text-muted tabular-nums">{{ fmtCount(summary.total_record) }} transaksi</div>
       </div>
     </section>

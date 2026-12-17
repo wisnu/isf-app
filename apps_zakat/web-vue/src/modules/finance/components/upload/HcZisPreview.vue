@@ -50,6 +50,9 @@ const skippedCount = computed(() => props.items.length - posted.value.count)
 const negativeCount = computed(
   () => props.items.filter((i) => HC_FUNDS.some((f) => hcAmount(i, f.key) < 0)).length,
 )
+const negativeAmount = computed(() =>
+  props.items.reduce((s, i) => s + HC_FUNDS.reduce((a, f) => a + Math.min(0, hcAmount(i, f.key)), 0), 0),
+)
 
 const filteredItems = computed(() => {
   const q = search.value.trim().toLowerCase()
@@ -104,7 +107,7 @@ watch([search, rowFilter, pageSize, () => props.items], () => {
     </section>
 
     <!-- Rekap per dana: Nominal + Jumlah Donatur -->
-    <section class="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-7">
+    <section class="grid grid-cols-2 gap-3 md:grid-cols-4 2xl:grid-cols-8">
       <div
         v-for="f in HC_FUNDS"
         :key="f.key"
@@ -114,14 +117,16 @@ watch([search, rowFilter, pageSize, () => props.items], () => {
         ]"
       >
         <div class="text-2xs font-semibold uppercase tracking-wide text-primary">{{ f.label }}</div>
-        <div class="mt-1 text-sm font-semibold tabular-nums">Rp {{ fmt(totals[`${f.key}_amount`]) }}</div>
+        <div class="mt-1 whitespace-nowrap text-sm font-semibold tabular-nums">Rp {{ fmt(totals[`${f.key}_amount`]) }}</div>
         <div class="text-xs text-muted tabular-nums">{{ fmtCount(totals[`${f.key}_count`]) }} donatur</div>
         <div v-if="f.key === 'wakaf' && totals.wakaf_count" class="mt-1 text-2xs text-warning">Tidak diposting</div>
       </div>
-      <div class="col-span-2 rounded-lg border border-primary bg-primary/5 px-3 py-2 md:col-span-4 xl:col-span-1">
+      <div class="col-span-2 rounded-lg border border-primary bg-primary/5 px-3 py-2">
         <div class="text-2xs font-semibold uppercase tracking-wide text-primary">Grand Total</div>
-        <div class="mt-1 text-base font-bold tabular-nums text-primary">Rp {{ fmt(totals.grand_total) }}</div>
-        <div class="text-xs text-muted tabular-nums">{{ fmtCount(donorCount) }} donatur</div>
+        <div class="mt-1 whitespace-nowrap text-base font-bold tabular-nums text-primary">Rp {{ fmt(totals.grand_total) }}</div>
+        <div class="text-xs text-muted tabular-nums">
+          {{ fmtCount(donorCount) }} donatur · diposting Rp {{ fmt(posted.amount) }}
+        </div>
       </div>
     </section>
 
@@ -136,7 +141,10 @@ watch([search, rowFilter, pageSize, () => props.items], () => {
           (dana wakaf dikelola portal Wakaf).
         </li>
         <li v-if="negativeCount > 0">
-          {{ fmtCount(negativeCount) }} baris memiliki nominal negatif (koreksi) — periksa sebelum disetujui.
+          {{ fmtCount(negativeCount) }} baris memiliki nominal negatif (koreksi) total Rp {{ fmt(negativeAmount) }} —
+          nominal negatif <strong>tidak diposting</strong> (sama dengan legacy), sehingga total diposting
+          Rp {{ fmt(posted.amount) }} berbeda dari Grand Total file Rp {{ fmt(totals.grand_total) }}.
+          Periksa baris tsb. (filter "Bernominal", angka merah) sebelum disetujui.
         </li>
       </ul>
     </Alert>

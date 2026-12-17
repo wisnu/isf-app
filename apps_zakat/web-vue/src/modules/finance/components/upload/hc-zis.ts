@@ -63,9 +63,32 @@ export function hcRowTotal(item: HCZisItem): number {
   return HC_FUNDS.reduce((s, f) => s + hcAmount(item, f.key), 0)
 }
 
-/** Dispatcher hanya memposting baris dengan nominal non-wakaf > 0 (wakaf / fund_entity 3 dilewati). */
+/** Dana yang diposting dispatcher (wakaf / fund_entity 3 dilewati). */
+const POSTED_FUNDS = HC_FUNDS.filter((f) => f.key !== 'wakaf')
+
+/**
+ * Cermin dispatcher `hc_zis/commit.py` (paritas legacy): baris dilewati bila jumlah dana
+ * non-wakaf ≤ 0; per dana hanya nominal > 0 yang diposting (koreksi negatif tidak diposting).
+ */
 export function hcIsPosted(item: HCZisItem): boolean {
-  return hcRowTotal(item) - hcAmount(item, 'wakaf') > 0
+  return POSTED_FUNDS.reduce((s, f) => s + hcAmount(item, f.key), 0) > 0
+}
+
+export function hcPostedAmount(item: HCZisItem): number {
+  if (!hcIsPosted(item)) return 0
+  return POSTED_FUNDS.reduce((s, f) => s + Math.max(0, hcAmount(item, f.key)), 0)
+}
+
+export function hcPostedSummary(items: readonly HCZisItem[]): { count: number; amount: number } {
+  let count = 0
+  let amount = 0
+  for (const item of items) {
+    if (hcIsPosted(item)) {
+      count += 1
+      amount += hcPostedAmount(item)
+    }
+  }
+  return { count, amount }
 }
 
 export function computeHcTotals(items: readonly HCZisItem[]): HCZisTotals {
@@ -86,16 +109,4 @@ export function computeHcTotals(items: readonly HCZisItem[]): HCZisTotals {
   }
   t.grand_total = HC_FUNDS.reduce((s, f) => s + t[`${f.key}_amount`], 0)
   return t
-}
-
-export function hcPostedSummary(items: readonly HCZisItem[]): { count: number; amount: number } {
-  let count = 0
-  let amount = 0
-  for (const item of items) {
-    if (hcIsPosted(item)) {
-      count += 1
-      amount += hcRowTotal(item) - hcAmount(item, 'wakaf')
-    }
-  }
-  return { count, amount }
 }
