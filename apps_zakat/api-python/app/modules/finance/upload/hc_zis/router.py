@@ -70,11 +70,16 @@ async def submit_upload(
     try:
         result = await hc_zis_service.submit_upload(req, user_id, branch_code)
         return ok({
-            "submission_id": result["id"],
+            "submission_id": result["submission_id"],
             "status": result["status"],
             "kode_entri": "TRANS041",
             "entity_type": "hc_zis_upload",
         })
+    except ValueError as exc:
+        return JSONResponse(
+            status_code=400,
+            content=err("VALIDATION_ERROR", safe_error(exc)),
+        )
     except Exception as exc:
         return JSONResponse(
             status_code=400,
@@ -164,7 +169,7 @@ async def update_batch_date(
         )
 
         return ok({
-            "submission_id": result["id"],
+            "submission_id": result["submission_id"],
             "status": result["status"],
             "kode_entri": "TRANS044",
             "entity_type": "hc_zis_update_date",
@@ -196,7 +201,7 @@ async def delete_batch(
         )
 
         return ok({
-            "submission_id": result["id"],
+            "submission_id": result["submission_id"],
             "status": result["status"],
             "kode_entri": "TRANS043",
             "entity_type": "hc_zis_delete",

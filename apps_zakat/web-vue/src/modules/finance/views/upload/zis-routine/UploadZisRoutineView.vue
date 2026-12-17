@@ -1,48 +1,30 @@
 <script setup lang="ts">
-import { Download, FileCheck } from 'lucide-vue-next'
-import { computed, ref, shallowRef } from 'vue'
+import { FileCheck, FileSpreadsheet, List, RotateCcw, Send, Upload, X } from 'lucide-vue-next'
+import { computed, ref, shallowRef, useTemplateRef } from 'vue'
 import { useRouter } from 'vue-router'
 
 import Alert from '@/shared/components/Alert.vue'
 import Button from '@/shared/components/Button.vue'
 import DateField from '@/shared/components/DateField.vue'
+import Modal from '@/shared/components/Modal.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
 import { api } from '@/shared/api/client'
-import { dmy } from '@/shared/utils/date'
+import { dmy, todayIso } from '@/shared/utils/date'
 import { useToast } from '@/shared/composables/useToast'
-
-interface HCZisItem {
-  data_no: number
-  employee_number: string
-  employee_name: string
-  business_area_code: string
-  gender: string
-  zakat_amount: number
-  infaq_amount: number
-  anak_asuh_amount: number
-  anak_yatim_amount: number
-  taqurma_amount: number
-  total_amount: number
-}
+import HcZisPreview from '@/modules/finance/components/upload/HcZisPreview.vue'
+import {
+  computeHcTotals,
+  hcPostedSummary,
+  type HCZisItem,
+  type HCZisTotals,
+} from '@/modules/finance/components/upload/hc-zis'
 
 interface HCZisParseResult {
   batch_period_desc: string
   tanggal_transaksi: string
   namafile: string
   is_duplicate: boolean
-  totals: {
-    zakat_count: number
-    zakat_amount: number
-    infaq_count: number
-    infaq_amount: number
-    anak_asuh_count: number
-    anak_asuh_amount: number
-    anak_yatim_count: number
-    anak_yatim_amount: number
-    taqurma_count: number
-    taqurma_amount: number
-    grand_total: number
-  }
+  totals: HCZisTotals
   items: HCZisItem[]
 }
 
@@ -50,37 +32,74 @@ const router = useRouter()
 const toast = useToast()
 
 const phase = shallowRef<'idle' | 'preview' | 'submitted'>('idle')
-const selectedFile = ref<File | null>(null)
-const tanggalTransaksi = ref('')
-const parseResult = ref<HCZisParseResult | null>(null)
+const selectedFile = shallowRef<File | null>(null)
+const transactionDate = ref(todayIso())
+const parseResult = shallowRef<HCZisParseResult | null>(null)
 const submissionId = shallowRef<number | null>(null)
 const loading = shallowRef(false)
 const errorMsg = shallowRef<string | null>(null)
+const dragOver = shallowRef(false)
+const confirmOpen = shallowRef(false)
+const fileInput = useTemplateRef<HTMLInputElement>('fileInput')
 
-const idr = new Intl.NumberFormat('id-ID', { minimumFractionDigits: 0 })
+const idr = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 })
 const fmt = (n: number) => idr.format(n)
+const fmtCount = (n: number) => n.toLocaleString('id-ID')
+
+const items = computed(() => parseResult.value?.items ?? [])
+const totals = computed(() => computeHcTotals(items.value))
+const posted = computed(() => hcPostedSummary(items.value))
+
+const canSubmit = computed(
+  () =>
+    phase.value === 'preview' &&
+    !!parseResult.value &&
+    !parseResult.value.is_duplicate &&
+    posted.value.count > 0 &&
+    !!transactionDate.value &&
+    !loading.value,
+)
+
+function clearPreview() {
+  parseResult.value = null
+  errorMsg.value = null
+  if (phase.value !== 'submitted') phase.value = 'idle'
+}
+
+function pickFile(file: File | null | undefined) {
+  if (!file) return
+  if (!/\.xlsx?$/i.test(file.name)) {
+    errorMsg.value = 'Hanya file .xls atau .xlsx yang diterima'
+    return
+  }
+  selectedFile.value = file
+  clearPreview()
+}
+
+function onFileChange(e: Event) {
+  const input = e.target as HTMLInputElement
+  pickFile(input.files?.[0])
+  input.value = ''
+}
+
+function onDrop(e: DragEvent) {
+  dragOver.value = false
+  pickFile(e.dataTransfer?.files?.[0])
+}
 
 function resetUpload() {
-  phase.value = 'idle'
   selectedFile.value = null
-  tanggalTransaksi.value = ''
-  parseResult.value = null
+  transactionDate.value = todayIso()
   submissionId.value = null
-  errorMsg.value = null
+  confirmOpen.value = false
+  phase.value = 'idle'
+  clearPreview()
 }
 
-async function downloadTemplate() {
-  try {
-    // api.blob tidak ada (TypeError); downloadBlob memakai Content-Disposition + fallback nama
-    await api.downloadBlob('/api/finance/upload/collection/hc-zis/template', 'template-upload-zis-rutin.xlsx')
-  } catch (e) {
-    errorMsg.value = e instanceof Error ? e.message : String(e)
-  }
-}
-
+// Tanggal transaksi berubah setelah dibaca → payload memakai nilai terbaru saat submit.
 async function parseFile() {
-  if (!selectedFile.value || !tanggalTransaksi.value) {
-    errorMsg.value = 'Pilih file dan tanggal terlebih dahulu'
+  if (!selectedFile.value || !transactionDate.value) {
+    errorMsg.value = 'Pilih file dan tanggal transaksi terlebih dahulu'
     return
   }
   loading.value = true
@@ -88,13 +107,15 @@ async function parseFile() {
   try {
     const formData = new FormData()
     formData.append('file', selectedFile.value)
-    const result = await api.upload<HCZisParseResult>(
-      `/api/transaction/upload/hc-zis/parse?tanggal_transaksi=${tanggalTransaksi.value}`,
+    const params = new URLSearchParams({ tanggal_transaksi: transactionDate.value })
+    parseResult.value = await api.upload<HCZisParseResult>(
+      `/api/finance/upload/hc-zis/parse?${params}`,
       formData,
     )
-    parseResult.value = result
     phase.value = 'preview'
+    toast.success(`File terbaca: ${fmtCount(parseResult.value.items.length)} baris`)
   } catch (e: unknown) {
+    parseResult.value = null
     errorMsg.value = e instanceof Error ? e.message : String(e)
     toast.error('Gagal membaca file')
   } finally {
@@ -102,28 +123,27 @@ async function parseFile() {
   }
 }
 
-async function submitUntukOtorisasi() {
-  if (!parseResult.value) return
+async function submitForAuthorization() {
+  if (!parseResult.value || !canSubmit.value) return
   loading.value = true
   errorMsg.value = null
   try {
-    const payload = {
-      batch_period_desc: parseResult.value.batch_period_desc,
-      tanggal_transaksi: parseResult.value.tanggal_transaksi,
-      namafile: parseResult.value.namafile,
-      totals: parseResult.value.totals,
-      items: parseResult.value.items,
-    }
-    const result = await api.post<{ id: number }>(
-      '/api/finance/upload/collection/hc-zis/submit',
-      payload,
-    )
-    submissionId.value = result.id
+    const { batch_period_desc, namafile, items: rows } = parseResult.value
+    const result = await api.post<{ submission_id: number }>('/api/finance/upload/hc-zis/submit', {
+      batch_period_desc,
+      tanggal_transaksi: transactionDate.value,
+      namafile,
+      totals: computeHcTotals(rows),
+      items: rows,
+    })
+    submissionId.value = result.submission_id
+    confirmOpen.value = false
     phase.value = 'submitted'
     toast.success('Upload ZIS Rutin disimpan dan dikirim ke otorisasi')
   } catch (e: unknown) {
+    confirmOpen.value = false
     errorMsg.value = e instanceof Error ? e.message : String(e)
-    toast.error('Gagal menyimpan submission')
+    toast.error('Gagal menyimpan upload')
   } finally {
     loading.value = false
   }
@@ -131,149 +151,165 @@ async function submitUntukOtorisasi() {
 </script>
 
 <template>
-  <div class="space-y-4 max-w-full">
-    <PageHeader title="Upload ZIS Rutin" subtitle="Unggah data penerimaan ZIS rutin (HC) dari file Excel." />
-
-    <div v-if="phase === 'idle' || phase === 'preview'" class="space-y-4">
-      <!-- File selection and date picker -->
-      <div class="space-y-3">
-        <div class="flex flex-wrap items-center gap-3">
-          <input
-            type="file"
-            accept=".xls,.xlsx"
-            class="block cursor-pointer text-sm text-muted file:mr-3 file:cursor-pointer file:rounded file:border-0 file:bg-primary file:px-3 file:py-1.5 file:text-xs file:text-primary-foreground"
-            @change="
-              (e) => {
-                selectedFile = (e.target as HTMLInputElement).files?.[0] ?? null
-                phase = 'idle'
-                parseResult = null
-              }
-            "
-          />
-          <Button size="sm" variant="outline" @click="downloadTemplate">
-            <Download class="mr-1 h-3.5 w-3.5" /> Template
-          </Button>
-        </div>
-
-        <div class="flex flex-wrap items-end gap-3">
-          <div class="flex flex-col gap-1">
-            <label class="text-xs font-medium text-muted">Tanggal Transaksi</label>
-            <DateField v-model="tanggalTransaksi" />
-          </div>
-          <Button
-            size="sm"
-            :disabled="!selectedFile || !tanggalTransaksi || loading"
-            @click="parseFile"
-          >
-            {{ loading ? 'Membaca...' : 'Proses Baca File' }}
-          </Button>
-        </div>
-      </div>
-
-      <Alert v-if="errorMsg" variant="destructive" :message="errorMsg" />
-
-      <!-- Preview section -->
-      <template v-if="phase === 'preview' && parseResult">
-        <!-- Duplicate warning -->
-        <Alert
-          v-if="parseResult.is_duplicate"
-          variant="warning"
-          message="File ini sudah pernah di-upload sebelumnya. Anda masih dapat melanjutkan jika diperlukan."
-        />
-
-        <!-- Summary cards -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
-          <div class="rounded-lg border border-border bg-surface px-3 py-2">
-            <div class="text-2xs uppercase tracking-wide text-muted">Zakat</div>
-            <div class="text-xs font-semibold">{{ parseResult.totals.zakat_count }} org</div>
-            <div class="text-xs font-medium">Rp {{ fmt(parseResult.totals.zakat_amount) }}</div>
-          </div>
-          <div class="rounded-lg border border-border bg-surface px-3 py-2">
-            <div class="text-2xs uppercase tracking-wide text-muted">Infaq</div>
-            <div class="text-xs font-semibold">{{ parseResult.totals.infaq_count }} org</div>
-            <div class="text-xs font-medium">Rp {{ fmt(parseResult.totals.infaq_amount) }}</div>
-          </div>
-          <div class="rounded-lg border border-border bg-surface px-3 py-2">
-            <div class="text-2xs uppercase tracking-wide text-muted">Anak Asuh</div>
-            <div class="text-xs font-semibold">{{ parseResult.totals.anak_asuh_count }} org</div>
-            <div class="text-xs font-medium">Rp {{ fmt(parseResult.totals.anak_asuh_amount) }}</div>
-          </div>
-          <div class="rounded-lg border border-border bg-surface px-3 py-2">
-            <div class="text-2xs uppercase tracking-wide text-muted">Anak Yatim</div>
-            <div class="text-xs font-semibold">{{ parseResult.totals.anak_yatim_count }} org</div>
-            <div class="text-xs font-medium">Rp {{ fmt(parseResult.totals.anak_yatim_amount) }}</div>
-          </div>
-          <div class="rounded-lg border border-border bg-surface px-3 py-2">
-            <div class="text-2xs uppercase tracking-wide text-muted">Taqurma</div>
-            <div class="text-xs font-semibold">{{ parseResult.totals.taqurma_count }} org</div>
-            <div class="text-xs font-medium">Rp {{ fmt(parseResult.totals.taqurma_amount) }}</div>
-          </div>
-          <div class="rounded-lg border border-primary bg-primary/5 px-3 py-2">
-            <div class="text-2xs uppercase tracking-wide text-primary font-semibold">Grand Total</div>
-            <div class="text-sm font-bold text-primary">Rp {{ fmt(parseResult.totals.grand_total) }}</div>
-          </div>
-        </div>
-
-        <!-- Items table -->
-        <div class="overflow-x-auto rounded-lg border border-border">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>No</th>
-                <th>NIP</th>
-                <th>Nama</th>
-                <th>Divisi</th>
-                <th class="text-center">L/P</th>
-                <th class="text-right">Zakat</th>
-                <th class="text-right">Infaq</th>
-                <th class="text-right">A. Asuh</th>
-                <th class="text-right">A. Yatim</th>
-                <th class="text-right">Taqurma</th>
-                <th class="text-right">Total</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="item in parseResult.items" :key="item.data_no">
-                <td class="text-center">{{ item.data_no }}</td>
-                <td class="font-mono">{{ item.employee_number }}</td>
-                <td>{{ item.employee_name }}</td>
-                <td>{{ item.business_area_code }}</td>
-                <td class="text-center">{{ item.gender }}</td>
-                <td class="text-right">{{ fmt(item.zakat_amount) }}</td>
-                <td class="text-right">{{ fmt(item.infaq_amount) }}</td>
-                <td class="text-right">{{ fmt(item.anak_asuh_amount) }}</td>
-                <td class="text-right">{{ fmt(item.anak_yatim_amount) }}</td>
-                <td class="text-right">{{ fmt(item.taqurma_amount) }}</td>
-                <td class="text-right font-medium">{{ fmt(item.total_amount) }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <div class="flex justify-end">
-          <Button :disabled="loading" @click="submitUntukOtorisasi">
-            {{ loading ? 'Menyimpan...' : 'Simpan & Kirim ke Otorisasi' }}
-          </Button>
-        </div>
+  <div class="max-w-full space-y-4">
+    <PageHeader
+      title="Upload ZIS Rutin"
+      subtitle="Upload transaksi penghimpunan dana rutin (potongan ZIS pegawai / Human Capital) dari file Excel."
+    >
+      <template #actions>
+        <Button size="sm" variant="outline" @click="router.push({ name: 'finance-upload-zis-routine-list' })">
+          <List class="mr-1 h-3.5 w-3.5" aria-hidden="true" /> Daftar Upload
+        </Button>
       </template>
-    </div>
+    </PageHeader>
 
-    <!-- Success state -->
-    <div v-if="phase === 'submitted'" class="flex flex-col items-center gap-4 py-12">
-      <FileCheck class="h-12 w-12 text-green-600 dark:text-green-400" />
+    <!-- ── Sukses ─────────────────────────────────────────────── -->
+    <div
+      v-if="phase === 'submitted'"
+      class="flex flex-col items-center gap-4 rounded-xl border border-border bg-surface py-12"
+    >
+      <FileCheck class="h-12 w-12 text-positive" aria-hidden="true" />
       <p class="text-lg font-medium">Data ZIS Rutin berhasil disimpan</p>
-      <div v-if="submissionId" class="text-sm text-muted">
-        Submission #{{ submissionId }} menunggu otorisasi supervisor
-      </div>
-      <p class="text-sm text-muted text-center">
-        Data akan diproses setelah supervisor memberikan persetujuan.
+      <p v-if="submissionId" class="text-sm text-muted">
+        Submission #{{ submissionId }} menunggu otorisasi supervisor.
+      </p>
+      <p class="text-center text-sm text-muted">
+        Transaksi diposting setelah supervisor menyetujui di menu Otorisasi.
       </p>
       <div class="flex gap-3">
         <Button variant="outline" @click="resetUpload">Upload Lagi</Button>
-        <Button @click="router.push({ name: 'finance-upload-zis-routine-list' })">
-          Lihat Daftar Upload
-        </Button>
+        <Button @click="router.push({ name: 'finance-upload-zis-routine-list' })">Lihat Daftar Upload</Button>
       </div>
     </div>
+
+    <template v-else>
+      <!-- ── Langkah 1: file + tanggal ────────────────────────── -->
+      <section class="rounded-xl border border-border bg-surface p-4">
+        <div class="grid gap-4 lg:grid-cols-[1fr_auto]">
+          <div
+            role="button"
+            tabindex="0"
+            :class="[
+              'flex cursor-pointer items-center gap-3 rounded-lg border-2 border-dashed px-4 py-4 transition-colors',
+              dragOver ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/60 hover:bg-background',
+            ]"
+            @click="fileInput?.click()"
+            @keydown.enter.prevent="fileInput?.click()"
+            @keydown.space.prevent="fileInput?.click()"
+            @dragover.prevent="dragOver = true"
+            @dragleave.prevent="dragOver = false"
+            @drop.prevent="onDrop"
+          >
+            <FileSpreadsheet class="h-8 w-8 shrink-0 text-primary" aria-hidden="true" />
+            <div class="min-w-0 flex-1">
+              <template v-if="selectedFile">
+                <p class="truncate text-sm font-medium">{{ selectedFile.name }}</p>
+                <p class="text-xs text-muted">
+                  {{ (selectedFile.size / 1024).toLocaleString('id-ID', { maximumFractionDigits: 0 }) }} KB ·
+                  klik untuk ganti file
+                </p>
+              </template>
+              <template v-else>
+                <p class="text-sm font-medium">Pilih atau seret file Excel ke sini</p>
+                <p class="text-xs text-muted">
+                  Format .xls / .xlsx · periode di sel A2 · data mulai baris 8
+                </p>
+              </template>
+            </div>
+            <button
+              v-if="selectedFile"
+              type="button"
+              aria-label="Hapus file"
+              class="rounded p-1 text-muted hover:bg-background hover:text-foreground"
+              @click.stop="resetUpload"
+            >
+              <X class="h-4 w-4" aria-hidden="true" />
+            </button>
+            <input
+              ref="fileInput"
+              type="file"
+              accept=".xls,.xlsx"
+              class="hidden"
+              data-testid="hc-zis-file"
+              @change="onFileChange"
+            />
+          </div>
+
+          <div class="flex flex-wrap items-end gap-3">
+            <div class="flex flex-col gap-1">
+              <label class="text-xs font-medium text-muted">Tanggal Transaksi</label>
+              <DateField v-model="transactionDate" />
+            </div>
+            <Button :disabled="!selectedFile || !transactionDate || loading" @click="parseFile">
+              <Upload class="mr-1 h-4 w-4" aria-hidden="true" />
+              {{ loading && phase === 'idle' ? 'Membaca…' : phase === 'preview' ? 'Baca Ulang' : 'Proses Baca File' }}
+            </Button>
+          </div>
+        </div>
+      </section>
+
+      <Alert v-if="errorMsg" variant="destructive" :message="errorMsg" />
+
+      <div
+        v-if="phase === 'idle' && !errorMsg"
+        class="rounded-xl border border-dashed border-border px-4 py-10 text-center text-sm text-muted"
+      >
+        Pilih file dan tanggal transaksi, lalu klik <strong>Proses Baca File</strong> untuk melihat rincian
+        sebelum disimpan.
+      </div>
+
+      <!-- ── Langkah 2: preview ───────────────────────────────── -->
+      <template v-if="phase === 'preview' && parseResult">
+        <Alert
+          v-if="parseResult.is_duplicate"
+          variant="destructive"
+          :message="`File periode &quot;${parseResult.batch_period_desc}&quot; sudah pernah diupload atau masih menunggu otorisasi. Data tidak dapat disimpan lagi.`"
+        />
+
+        <HcZisPreview
+          :items="items"
+          :batch-period-desc="parseResult.batch_period_desc"
+          :transaction-date="transactionDate"
+          :filename="parseResult.namafile"
+        />
+
+        <!-- Aksi -->
+        <div class="sticky bottom-0 z-10 -mx-1 flex flex-wrap items-center justify-end gap-3 border-t border-border bg-background/95 px-1 py-3 backdrop-blur">
+          <span class="mr-auto text-xs text-muted tabular-nums">
+            {{ fmtCount(posted.count) }} transaksi · Rp {{ fmt(posted.amount) }} akan diposting
+          </span>
+          <Button variant="outline" :disabled="loading" @click="resetUpload">
+            <RotateCcw class="mr-1 h-4 w-4" aria-hidden="true" /> Batal
+          </Button>
+          <Button :disabled="!canSubmit" @click="confirmOpen = true">
+            <Send class="mr-1 h-4 w-4" aria-hidden="true" /> Simpan &amp; Kirim ke Otorisasi
+          </Button>
+        </div>
+      </template>
+    </template>
+
+    <Modal v-model:open="confirmOpen" title="Kirim ke Otorisasi?" size="sm">
+      <div v-if="parseResult && totals" class="space-y-3 text-sm">
+        <p>Data berikut akan disimpan dan menunggu persetujuan supervisor:</p>
+        <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-xs">
+          <dt class="text-muted">Periode</dt>
+          <dd class="font-medium">{{ parseResult.batch_period_desc }}</dd>
+          <dt class="text-muted">Tanggal Transaksi</dt>
+          <dd class="font-medium">{{ dmy(transactionDate) }}</dd>
+          <dt class="text-muted">Transaksi diposting</dt>
+          <dd class="font-medium tabular-nums">{{ fmtCount(posted.count) }} dari {{ fmtCount(items.length) }} baris</dd>
+          <dt class="text-muted">Grand Total</dt>
+          <dd class="font-semibold tabular-nums text-primary">Rp {{ fmt(totals.grand_total) }}</dd>
+        </dl>
+      </div>
+      <template #footer>
+        <div class="flex justify-end gap-2">
+          <Button variant="outline" size="sm" :disabled="loading" @click="confirmOpen = false">Kembali</Button>
+          <Button size="sm" :disabled="!canSubmit" @click="submitForAuthorization">
+            {{ loading ? 'Menyimpan…' : 'Ya, Kirim' }}
+          </Button>
+        </div>
+      </template>
+    </Modal>
   </div>
 </template>

@@ -218,13 +218,12 @@ def parse_excel_bytes(
     default_donor_id: int,
 ) -> ParseResponse:
     """Parse file .xls atau .xlsx multi-bank menjadi preview & daftar validasi."""
-    ext = filename.rsplit('.', 1)[-1].lower() if '.' in filename else ''
-    if ext == 'xlsx':
+    from app.core.uploads import detect_excel_format
+
+    if detect_excel_format(filename, data) == 'xlsx':
         raw_rows = _iter_xlsx_rows(data)
-    elif ext == 'xls':
-        raw_rows = _iter_xls_rows(data)
     else:
-        raise ValueError(f'Format file tidak didukung: .{ext}. Gunakan .xls atau .xlsx')
+        raw_rows = _iter_xls_rows(data)
 
     seen_keys = set(existing_keys)
     parsed_rows: list[ParsedRow] = []

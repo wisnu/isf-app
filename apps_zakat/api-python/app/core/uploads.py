@@ -110,6 +110,25 @@ async def read_upload(
     return bytes(buf), ext
 
 
+def detect_excel_format(filename: str | None, data: bytes) -> str:
+    """Format Excel sebenarnya dari isi file: 'xlsx' (ZIP/OOXML) atau 'xls' (OLE2/BIFF).
+
+    Ekstensi sering tidak sesuai isi (mis. ekspor bank/HC `.xls` yang sebenarnya xlsx,
+    atau sebaliknya) — magic bytes yang menentukan parser. Nama harus tetap .xls/.xlsx.
+    """
+    ext = file_ext(filename)
+    if ext not in ("xls", "xlsx"):
+        raise ValueError(f"Format file tidak didukung: .{ext or '?'}. Gunakan .xls atau .xlsx")
+    if data.startswith(b"PK\x03\x04"):
+        return "xlsx"
+    if data.startswith(_OLE2):
+        return "xls"
+    raise ValueError(
+        "Isi file bukan Excel .xls/.xlsx yang valid. Buka di Excel lalu simpan ulang "
+        "sebagai Excel Workbook (.xlsx) atau Excel 97-2003 (.xls)."
+    )
+
+
 def validate_office_content(data: bytes, ext: str) -> None:
     """Validasi isi OOXML (xlsx/docx): zip sehat, bukan zip-bomb, tanpa macro, struktur wajib.
 

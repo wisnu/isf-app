@@ -302,6 +302,20 @@ async def _commit_hc_item(
         )
 
 
+_HEARTBEAT_EVERY = 100
+
+
+async def _heartbeat(conn, batch_period_desc: str) -> None:
+    """Perbarui updated_at submission PROCESSING agar sweeper (ambang 15 menit) tidak
+    menganggap dispatch batch besar yang masih berjalan sebagai macet."""
+    await conn.execute(
+        """UPDATE otorisasi.submission SET updated_at = NOW()
+           WHERE entity_type = 'hc_zis_upload' AND status = 'PROCESSING'
+             AND payload->>'batch_period_desc' = $1""",
+        batch_period_desc,
+    )
+
+
 async def create_from_payload(payload: dict, user_id: str, branch_code: str) -> int:
     """Dispatcher: hc_zis_upload — INSERT batch + items + create transactions."""
     pool = get_pool()
@@ -323,22 +337,43 @@ async def create_from_payload(payload: dict, user_id: str, branch_code: str) -> 
         async with conn.transaction():
             await assert_posting_date_open(conn, tx_date)
 
-        # Insert batch header
-        async with conn.transaction():
-            batch_id = await conn.fetchval(
-                """INSERT INTO transaction.humancapitalbatch
-                   (batchperioddesc, transactiondate, uploaduserid, uploaddate,
-                    namafile, branchcode, grandtotal, totalrecord)
-                   VALUES ($1, CAST($2 AS DATE), $3, NOW(), $4, $5, $6, $7)
-                   RETURNING batchid""",
-                batch_period_desc, tanggal_transaksi, user_id,
-                namafile, branch_code,
-                float(totals.get('grand_total', 0)),
-                len(items_data),
-            )
+        # Resume: batch header periode ini sudah ada (dispatch sebelumnya terputus, mis.
+        # server restart) → pakai lagi; item yang sudah tercatat (datano) dilewati agar
+        # approve ulang tidak memposting ganda. Item + jurnal di-commit per transaksi item,
+        # jadi keberadaan baris item = bukti item itu sudah terposting.
+        batch_id = await conn.fetchval(
+            """SELECT batchid FROM transaction.humancapitalbatch
+               WHERE batchperioddesc = $1 ORDER BY batchid DESC LIMIT 1""",
+            batch_period_desc,
+        )
+        done_datano: set[int] = set()
+        if batch_id is not None:
+            done_datano = {
+                int(r['datano']) for r in await conn.fetch(
+                    "SELECT datano FROM transaction.humancapitalbatchitem WHERE batchid = $1",
+                    batch_id,
+                )
+            }
+        else:
+            async with conn.transaction():
+                batch_id = await conn.fetchval(
+                    """INSERT INTO transaction.humancapitalbatch
+                       (batchperioddesc, transactiondate, uploaduserid, uploaddate,
+                        namafile, branchcode, grandtotal, totalrecord)
+                       VALUES ($1, CAST($2 AS DATE), $3, NOW(), $4, $5, $6, $7)
+                       RETURNING batchid""",
+                    batch_period_desc, tanggal_transaksi, user_id,
+                    namafile, branch_code,
+                    float(totals.get('grand_total', 0)),
+                    len(items_data),
+                )
 
         # Process each item
-        for item_data in items_data:
+        for idx, item_data in enumerate(items_data, start=1):
+            if idx % _HEARTBEAT_EVERY == 0:
+                await _heartbeat(conn, batch_period_desc)
+            if int(item_data.get('data_no', 0)) in done_datano:
+                continue
             total_amount = (
                 float(item_data.get('zakat_amount', 0))
                 + float(item_data.get('infaq_amount', 0))
