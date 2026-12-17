@@ -1,0 +1,28 @@
+{
+  "baseUrl": "https://isf-zakat.ekyqmp.easypanel.host/",
+  "headed": false,
+  "slowMo": 0,
+  "browser": "chromium",
+  "viewport": { "width": 1440, "height": 900 },
+  "timeouts": { "test": 90000, "action": 15000, "navigation": 30000, "expect": 10000 },
+  "retries": 0,
+  "workers": 1,
+  "screenshot": "on-failure",
+  "video": "off",
+  "trace": "off",
+  "outputDir": "report",
+  "allowWrite": false,
+  "locale": "id-ID",
+  "timezoneId": "Asia/Jakarta",
+  "ignoreHTTPSErrors": false,
+  "launchArgs": [],
+  "ignoreConsole": ["favicon"],
+  "blockedHosts": ["isf-app-zakat.ekyqmp.easypanel.host"],
+  "users": { "hadi": "HADI", "rais": "RAIS", "adm": "ADM" },
+  "data": {
+    "dashboardCollection": { "month": 10, "year": 2026, "emptyMonth": 11 },
+    "sidebarSampleLinks": 2,
+    "reportPath": "/finance/reports/fund-collection",
+    "paginationPath": "/fundraising/targets/collection"
+  }
+}
