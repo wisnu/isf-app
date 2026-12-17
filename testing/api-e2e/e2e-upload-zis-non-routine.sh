@@ -1,20 +1,28 @@
 #!/usr/bin/env bash
 source "$(dirname "${BASH_SOURCE[0]}")/_internal-token.sh"  # S10 X-Requested-With (+ S7 X-Internal-Token)
-# E2E Smoke Test: Upload ZIS Non Rutin (fFundCollectionUploadBank) — TEMPLATE
+# E2E Smoke Test: Upload ZIS Non Rutin (fFundCollectionUploadBank, batch type 'B')
 # Portal: zakat (BFF default :7000, auth berbasis cookie)
 # Spec  : docs/todos/2026-12-18-001-upload-zis-non-routine/specs.md
 #
-# Kredensial & lokasi fixture dibaca dari environment — TIDAK ada secret di file ini:
-#   ACC_USER / ACC_PASS      maker (wajib)   — role ACC/KEU
-#   SPV_USER / SPV_PASS      checker (opsional) — SPVKEU; bila kosong, langkah approve/hapus dilewati
-#   BFF_URL                  default http://localhost:7000
-#   FIXTURE_MANDIRI_XLS      path file mutasi Mandiri .xls ASLI/sintetis   (TODO: sampel asli belum ada)
-#   FIXTURE_BSI_XLS          path file mutasi BSI .xls                      (TODO)
-#   FIXTURE_BSI_CSV          path file mutasi BSI .csv                      (TODO)
-#   MANDIRI_ACCOUNT_NO       cashaccount.accountno rekening Mandiri uji (opsional; default: pilih otomatis dari /banks)
-# Contoh:
-#   ACC_USER=... ACC_PASS=... FIXTURE_MANDIRI_XLS=/path/mutasi.xls bash testing/api-e2e/e2e-upload-zis-non-routine.sh
+# Kredensial dibaca dari environment — TIDAK ada secret di file ini:
+#   ACC_USER / ACC_PASS        maker (wajib), role ACC/KEU
+#   SPV_USER / SPV_PASS        checker (opsional; tanpa ini approve/hapus dilewati)
+#   NOMENU_USER / NOMENU_PASS  user TANPA menu upload ZNR (opsional; tes 403 MENU_DENIED)
+#   SINGLE_USER / SINGLE_PASS  user branch_access='single' (opsional; tes scope cabang by-id)
+# Konfigurasi:
+#   BFF_URL                    default http://localhost:7000 (atau argumen $1 = port)
+#   ZNR_FIXTURE_DIR            default testing/ui-e2e/fixtures (berisi data ASLI — jangan di-commit)
+#   ZNR_FIXTURE_MANDIRI        override path .xls/.xlsx Mandiri (default: <dir>/mandiri*.xls*)
+#   ZNR_FIXTURE_BSI            override path .xlsx BSI           (default: <dir>/bsi*.xlsx)
+#   ZNR_FIXTURE_BSM            override path .csv BSM            (default: <dir>/bsm*.csv)
+#   ZNR_MANDIRI_ACCOUNT_NO / ZNR_BSI_ACCOUNT_NO   cashaccount.accountno uji (default: auto dari /banks)
+# Flag destruktif (default OFF — memposting/menghapus transaksi di DB dev):
+#   ZNR_E2E_SUBMIT=1           submit sebagian baris valid hasil parse fixture (maks 2 baris)
+#   ZNR_E2E_DELETE=1           (butuh ZNR_E2E_SUBMIT=1 + SPV_*) approve lalu hapus HANYA batch buatan skrip ini
 set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 
 BFF_URL="${BFF_URL:-${1:+http://localhost:$1}}"
 BFF_URL="${BFF_URL:-http://localhost:7000}"
@@ -23,16 +31,20 @@ API="${BASE_URL}/api/finance/upload/zis-non-routine"
 
 : "${ACC_USER:?ACC_USER wajib di-set (maker, role ACC/KEU)}"
 : "${ACC_PASS:?ACC_PASS wajib di-set}"
-SPV_USER="${SPV_USER:-}"
-SPV_PASS="${SPV_PASS:-}"
-FIXTURE_MANDIRI_XLS="${FIXTURE_MANDIRI_XLS:-}"
-FIXTURE_BSI_XLS="${FIXTURE_BSI_XLS:-}"
-FIXTURE_BSI_CSV="${FIXTURE_BSI_CSV:-}"
-MANDIRI_ACCOUNT_NO="${MANDIRI_ACCOUNT_NO:-}"
+SPV_USER="${SPV_USER:-}";       SPV_PASS="${SPV_PASS:-}"
+NOMENU_USER="${NOMENU_USER:-}"; NOMENU_PASS="${NOMENU_PASS:-}"
+SINGLE_USER="${SINGLE_USER:-}"; SINGLE_PASS="${SINGLE_PASS:-}"
+ZNR_FIXTURE_DIR="${ZNR_FIXTURE_DIR:-$REPO_ROOT/testing/ui-e2e/fixtures}"
+ZNR_E2E_SUBMIT="${ZNR_E2E_SUBMIT:-0}"
+ZNR_E2E_DELETE="${ZNR_E2E_DELETE:-0}"
+MANDIRI_ACCOUNT_NO="${ZNR_MANDIRI_ACCOUNT_NO:-}"
+BSI_ACCOUNT_NO="${ZNR_BSI_ACCOUNT_NO:-}"
 
 TMP_DIR="$(mktemp -d)"
 COOKIE_ACC="$TMP_DIR/acc.cookies"
 COOKIE_SPV="$TMP_DIR/spv.cookies"
+COOKIE_NOMENU="$TMP_DIR/nomenu.cookies"
+COOKIE_SINGLE="$TMP_DIR/single.cookies"
 trap 'rm -rf "$TMP_DIR"' EXIT
 
 GREEN='\033[0;32m'; RED='\033[0;31m'; YELLOW='\033[1;33m'; NC='\033[0m'; BOLD='\033[1m'
@@ -61,7 +73,7 @@ http_call() {
   HTTP_BODY="${raw%$'\n'*}"
 }
 
-# parse_file COOKIE FILE ACCOUNT_NO  → isi HTTP_STATUS/HTTP_BODY (multipart; --form-string untuk nilai non-file)
+# parse_file COOKIE FILE ACCOUNT_NO  (multipart; --form-string untuk nilai non-file)
 parse_file() {
   local cookie="$1" file="$2" account_no="$3" raw
   raw="$(curl -sS -b "$cookie" -w $'\n%{http_code}' \
@@ -79,69 +91,141 @@ assert_status() {
 
 jget() { python3 -c "import sys,json; d=json.load(sys.stdin); print($1)" 2>/dev/null; }
 
+# find_fixture OVERRIDE GLOB...  → cetak path file pertama yang ada (kosong bila tidak ada)
+find_fixture() {
+  local override="$1"; shift
+  if [ -n "$override" ]; then [ -f "$override" ] && echo "$override"; return 0; fi
+  local g f
+  for g in "$@"; do
+    for f in "$ZNR_FIXTURE_DIR"/$g; do
+      [ -f "$f" ] && { echo "$f"; return 0; }
+    done
+  done
+  return 0
+}
+
+# bank_account CODE REQUIRE_PRODUCT → accountno pertama (bank_code, supported, [punya produk default])
+bank_account() {
+  echo "$BANKS_JSON" | CODE="$1" NEED="$2" python3 -c "
+import sys, json, os
+rows = json.load(sys.stdin)['data']['rows']
+need = os.environ['NEED'] == '1'
+print(next((r['account_no'] for r in rows if r.get('bank_code') == os.environ['CODE'] and r.get('supported')
+            and (r.get('has_default_product') or not need)), ''))" 2>/dev/null || true
+}
+
+# login LABEL USER PASS COOKIE → HTTP_STATUS (tanpa mencetak body/cookie)
+login() {
+  http_call POST "$BASE_URL/api/auth/login" "save:$4" "{\"username\":\"$2\",\"password\":\"$3\"}"
+  assert_status "200" "Login $1 ($2)"
+  pass "Login $1 berhasil ($2)"
+}
+
 # ── 1. Health & Login maker ──────────────────────────────────────────────────
-section "1. Setup & Login ($ACC_USER)"
+section "1. Setup & Login"
 curl -sf "$BASE_URL/health" >/dev/null || fail "BFF tidak dapat diakses di $BASE_URL"
 pass "BFF reachable ($BASE_URL)"
+login maker "$ACC_USER" "$ACC_PASS" "$COOKIE_ACC"
 
-http_call POST "$BASE_URL/api/auth/login" "save:$COOKIE_ACC" \
-  "{\"username\":\"$ACC_USER\",\"password\":\"$ACC_PASS\"}"
-assert_status "200" "Login $ACC_USER"
-pass "Login berhasil: $ACC_USER"
-
-# ── 2. Auth guard ────────────────────────────────────────────────────────────
-section "2. Guard autentikasi"
+# ── 2. Guard autentikasi & menu ──────────────────────────────────────────────
+section "2. Guard autentikasi & menu"
 http_call GET "$API/banks" "none"
 case "$HTTP_STATUS" in 401|403) pass "GET /banks tanpa sesi ditolak (HTTP $HTTP_STATUS)" ;; *) fail "GET /banks tanpa sesi seharusnya 401/403, dapat $HTTP_STATUS" ;; esac
 
-# ── 3. List banks ────────────────────────────────────────────────────────────
+if [ -n "$NOMENU_USER" ]; then
+  login nomenu "$NOMENU_USER" "$NOMENU_PASS" "$COOKIE_NOMENU"
+  for ep in "GET|$API/banks|" "GET|$API/batches|" "GET|$API/batches/1|" "DELETE|$API/batches/1|" \
+            "POST|$API/submit|{\"filename\":\"x.xls\",\"description\":\"X\",\"account_no\":\"X\",\"rows\":[]}"; do
+    IFS='|' read -r m u p <<<"$ep"
+    http_call "$m" "$u" "use:$COOKIE_NOMENU" "$p"
+    assert_status "403" "$m ${u#$API} tanpa menu"
+    echo "$HTTP_BODY" | grep -q "MENU_DENIED" || fail "$m ${u#$API}: kode MENU_DENIED tidak ditemukan"
+  done
+  pass "Endpoint tanpa menu → 403 MENU_DENIED (banks, batches, detail, delete, submit)"
+else
+  skip "403 tanpa menu (set NOMENU_USER/NOMENU_PASS)"
+fi
+
+# ── 3. GET /banks ────────────────────────────────────────────────────────────
 section "3. GET /banks"
 http_call GET "$API/banks" "use:$COOKIE_ACC"
 assert_status "200" "GET /banks"
 BANKS_JSON="$HTTP_BODY"
 N_BANKS=$(echo "$BANKS_JSON" | jget "len(d['data']['rows'])" || echo 0)
 [ "${N_BANKS:-0}" -ge 1 ] || fail "Daftar bank kosong (cek scope cabang user / data cashaccount)"
-pass "GET /banks OK ($N_BANKS rekening)"
+echo "$BANKS_JSON" | python3 -c "
+import sys, json
+rows = json.load(sys.stdin)['data']['rows']
+for r in rows:
+    for k in ('account_no', 'bank_code', 'supported', 'has_default_product', 'accepted_extensions'):
+        assert k in r, f'field {k} tidak ada'
+    assert isinstance(r['accepted_extensions'], list)
+    if r['supported']:
+        assert r['accepted_extensions'], f\"bank {r['bank_code']} supported tapi accepted_extensions kosong\"
+    else:
+        assert not r['accepted_extensions'], f\"bank {r['bank_code']} unsupported tapi punya ekstensi\"
+    if r['bank_code'] == '001':
+        assert {'xls', 'xlsx'} <= set(r['accepted_extensions']), 'Mandiri harus menerima xls & xlsx'
+    if r['bank_code'] == '002':
+        assert {'xls', 'xlsx', 'csv'} <= set(r['accepted_extensions']), 'BSI/BSM harus menerima xls, xlsx & csv'
+" || fail "Struktur /banks tidak sesuai kontrak (supported/accepted_extensions)"
+pass "GET /banks OK ($N_BANKS rekening; supported + accepted_extensions konsisten)"
 
-# Pilih rekening Mandiri (001) yang didukung & punya produk default (atau MANDIRI_ACCOUNT_NO), serta 1 bank tak didukung (bila ada)
-if [ -z "$MANDIRI_ACCOUNT_NO" ]; then
-  MANDIRI_ACCOUNT_NO=$(echo "$BANKS_JSON" | jget "next((r['account_no'] for r in d['data']['rows'] if r.get('bank_code')=='001' and r.get('supported') and r.get('has_default_product')), '')" || true)
-fi
+[ -n "$MANDIRI_ACCOUNT_NO" ] || MANDIRI_ACCOUNT_NO=$(bank_account 001 1)
+[ -n "$BSI_ACCOUNT_NO" ]     || BSI_ACCOUNT_NO=$(bank_account 002 1)
+NOPRODUCT_ACCOUNT_NO=$(echo "$BANKS_JSON" | jget "next((r['account_no'] for r in d['data']['rows'] if not r.get('has_default_product')), '')" || true)
 UNSUPPORTED_ACCOUNT_NO=$(echo "$BANKS_JSON" | jget "next((r['account_no'] for r in d['data']['rows'] if not r.get('supported')), '')" || true)
-[ -n "$MANDIRI_ACCOUNT_NO" ] && pass "Rekening Mandiri uji: $MANDIRI_ACCOUNT_NO" || warn "Tidak ada rekening Mandiri (001) berproduk default di /banks — langkah parse/submit dilewati"
+[ -n "$MANDIRI_ACCOUNT_NO" ] && pass "Rekening Mandiri uji: $MANDIRI_ACCOUNT_NO" || warn "Tidak ada rekening Mandiri (001) berproduk default — langkah terkait dilewati"
+[ -n "$BSI_ACCOUNT_NO" ]     && pass "Rekening BSI/BSM uji: $BSI_ACCOUNT_NO"     || warn "Tidak ada rekening BSI/BSM (002) berproduk default — langkah terkait dilewati"
 
 # ── 4. Defaults ──────────────────────────────────────────────────────────────
 section "4. GET /banks/{account_no}/defaults"
 if [ -n "$MANDIRI_ACCOUNT_NO" ]; then
   http_call GET "$API/banks/$MANDIRI_ACCOUNT_NO/defaults" "use:$COOKIE_ACC"
-  assert_status "200" "GET /banks/$MANDIRI_ACCOUNT_NO/defaults"
+  assert_status "200" "Defaults Mandiri"
   PROD_NAME=$(echo "$HTTP_BODY" | jget "d['data'].get('default_product_name') or ''" || true)
   DONOR_NAME=$(echo "$HTTP_BODY" | jget "d['data'].get('default_donor_name') or ''" || true)
-  [ -n "$PROD_NAME" ] || fail "default_product_name kosong"
+  [ -n "$PROD_NAME" ]  || fail "default_product_name kosong"
   [ -n "$DONOR_NAME" ] || fail "default_donor_name kosong"
-  pass "Defaults OK (produk=$PROD_NAME, donatur=$DONOR_NAME)"
+  pass "Defaults Mandiri OK (produk=$PROD_NAME, donatur=$DONOR_NAME)"
 else
-  skip "defaults (tidak ada rekening Mandiri uji)"
+  skip "defaults Mandiri (tidak ada rekening uji)"
+fi
+
+if [ -n "$NOPRODUCT_ACCOUNT_NO" ]; then
+  http_call GET "$API/banks/$NOPRODUCT_ACCOUNT_NO/defaults" "use:$COOKIE_ACC"
+  assert_status "422" "Defaults rekening tanpa productid"
+  pass "Rekening tanpa productid → 422"
+else
+  skip "defaults tanpa productid (semua rekening di /banks punya produk default)"
 fi
 
 http_call GET "$API/banks/REK-TIDAK-ADA-$$/defaults" "use:$COOKIE_ACC"
 assert_status "404" "Defaults rekening tidak ada"
 pass "Rekening tak dikenal → 404"
 
-# ── 5. Parse: guard format & bank tak didukung ───────────────────────────────
-section "5. POST /parse — guard"
+# ── 5. Parse: guard ──────────────────────────────────────────────────────────
+section "5. POST /parse — guard format & bank"
 printf 'bukan,file,mutasi\n' > "$TMP_DIR/dummy.csv"
-printf 'x' > "$TMP_DIR/dummy.exe"
+printf 'bukan file mutasi\n' > "$TMP_DIR/dummy.txt"
+ANY_ACCOUNT_NO="${MANDIRI_ACCOUNT_NO:-${BSI_ACCOUNT_NO:-}}"
 
-if [ -n "$MANDIRI_ACCOUNT_NO" ]; then
-  parse_file "$COOKIE_ACC" "$TMP_DIR/dummy.exe" "$MANDIRI_ACCOUNT_NO"
-  case "$HTTP_STATUS" in 400|415|422) pass "Ekstensi .exe ditolak (HTTP $HTTP_STATUS)" ;; *) fail "Ekstensi .exe seharusnya ditolak, dapat HTTP $HTTP_STATUS" ;; esac
-
-  parse_file "$COOKIE_ACC" "$TMP_DIR/dummy.csv" "$MANDIRI_ACCOUNT_NO"
-  assert_status "422" "Mandiri hanya .xls (CSV ditolak)"
-  pass ".csv pada bank Mandiri ditolak 422 (format per bank)"
+if [ -n "$ANY_ACCOUNT_NO" ]; then
+  parse_file "$COOKIE_ACC" "$TMP_DIR/dummy.txt" "$ANY_ACCOUNT_NO"
+  case "$HTTP_STATUS" in 400|415|422) pass "Ekstensi .txt ditolak (HTTP $HTTP_STATUS)" ;; *) fail "Ekstensi .txt seharusnya ditolak (400/415/422), dapat HTTP $HTTP_STATUS | ${HTTP_BODY:0:300}" ;; esac
+  [ "$HTTP_STATUS" = "422" ] || warn "Ditolak dengan HTTP $HTTP_STATUS (spec: 422)"
 fi
-
+if [ -n "$MANDIRI_ACCOUNT_NO" ]; then
+  # csv bukan layout Mandiri → ditolak per-bank (format per bank)
+  parse_file "$COOKIE_ACC" "$TMP_DIR/dummy.csv" "$MANDIRI_ACCOUNT_NO"
+  assert_status "422" "Mandiri tidak menerima .csv"
+  pass ".csv pada rekening Mandiri ditolak 422"
+  # isi bukan OLE2 padahal berekstensi .xls
+  cp "$TMP_DIR/dummy.txt" "$TMP_DIR/palsu.xls"
+  parse_file "$COOKIE_ACC" "$TMP_DIR/palsu.xls" "$MANDIRI_ACCOUNT_NO"
+  assert_status "422" "Signature .xls palsu"
+  pass "Isi file tak sesuai ekstensi (.xls palsu) → 422"
+fi
 if [ -n "$UNSUPPORTED_ACCOUNT_NO" ]; then
   parse_file "$COOKIE_ACC" "$TMP_DIR/dummy.csv" "$UNSUPPORTED_ACCOUNT_NO"
   assert_status "422" "Bank belum didukung"
@@ -150,103 +234,189 @@ if [ -n "$UNSUPPORTED_ACCOUNT_NO" ]; then
 else
   skip "bank belum didukung (semua rekening di /banks didukung)"
 fi
+parse_file "$COOKIE_ACC" "$TMP_DIR/dummy.csv" "REK-TIDAK-ADA-$$"
+assert_status "404" "Parse rekening tidak ada"
+pass "Parse rekening tak dikenal → 404"
 
-# ── 6. Parse fixture (TODO: file sampel asli) ────────────────────────────────
-section "6. POST /parse — fixture"
+# ── 6. Parse fixture (data asli, tidak di-commit) ────────────────────────────
+section "6. POST /parse — fixture ($ZNR_FIXTURE_DIR)"
+FIX_MANDIRI="$(find_fixture "${ZNR_FIXTURE_MANDIRI:-}" 'mandiri*.xls' 'mandiri*.xlsx')"
+FIX_BSI="$(find_fixture "${ZNR_FIXTURE_BSI:-}" 'bsi*.xlsx' 'bsi*.xls')"
+FIX_BSM="$(find_fixture "${ZNR_FIXTURE_BSM:-}" 'bsm*.csv' 'bsi*.csv')"
 PARSE_BODY=""
-if [ -n "$FIXTURE_MANDIRI_XLS" ] && [ -f "$FIXTURE_MANDIRI_XLS" ] && [ -n "$MANDIRI_ACCOUNT_NO" ]; then
-  parse_file "$COOKIE_ACC" "$FIXTURE_MANDIRI_XLS" "$MANDIRI_ACCOUNT_NO"
-  assert_status "200" "Parse fixture Mandiri"
-  PARSE_BODY="$HTTP_BODY"
-  T_REC=$(echo "$PARSE_BODY" | jget "d['data']['summary']['total_record']")
-  T_INV=$(echo "$PARSE_BODY" | jget "d['data']['summary']['total_invalid']")
-  pass "Parse Mandiri OK (total_record=$T_REC, total_invalid=$T_INV)"
-else
-  # TODO(nuwis-test-gen): sediakan fixture sintetis/asli (header+baris mulai sesuai specs §3 parser per bank)
-  skip "fixture Mandiri (set FIXTURE_MANDIRI_XLS=/path/file.xls) — TODO sampel asli"
-fi
-[ -n "$FIXTURE_BSI_XLS" ] && [ -f "$FIXTURE_BSI_XLS" ] && skip "TODO: assert parse BSI .xls (butuh MANDIRI→BSI_ACCOUNT_NO)" || skip "fixture BSI .xls — TODO"
-[ -n "$FIXTURE_BSI_CSV" ] && [ -f "$FIXTURE_BSI_CSV" ] && skip "TODO: assert parse BSI .csv (butuh BSI_ACCOUNT_NO)" || skip "fixture BSI .csv — TODO"
 
-# ── 7. Submit ────────────────────────────────────────────────────────────────
+# check_fixture LABEL FILE ACCOUNT_NO [keep=1 → simpan hasil ke PARSE_BODY]
+check_fixture() {
+  local label="$1" file="$2" acc="$3" keep="${4:-0}"
+  if [ -z "$file" ];  then skip "fixture $label (file tidak ada di $ZNR_FIXTURE_DIR / env override)"; return 0; fi
+  if [ -z "$acc" ];   then skip "fixture $label (tidak ada rekening uji bank terkait)"; return 0; fi
+  parse_file "$COOKIE_ACC" "$file" "$acc"
+  assert_status "200" "Parse fixture $label"
+  local t_rec t_inv
+  t_rec=$(echo "$HTTP_BODY" | jget "d['data']['summary']['total_record']")
+  t_inv=$(echo "$HTTP_BODY" | jget "d['data']['summary']['total_invalid']")
+  [ "${t_rec:-0}" -ge 1 ] || fail "Fixture $label: total_record=0 (layout tidak terbaca)"
+  echo "$HTTP_BODY" | python3 -c "
+import sys, json
+d = json.load(sys.stdin)['data']
+assert d['rows'], 'rows kosong'
+for r in d['rows']:
+    assert r['transaction_date'][4] == '-', 'tanggal bukan ISO'
+    assert r['amount'] > 0 or not r['is_valid'], 'baris valid dengan nominal <= 0'
+" || fail "Fixture $label: bentuk baris tidak sesuai kontrak"
+  pass "Parse $label OK (total_record=$t_rec, total_invalid=$t_inv)"
+  if [ "$keep" = "1" ]; then PARSE_BODY="$HTTP_BODY"; fi
+}
+check_fixture "Mandiri .xls"  "$FIX_MANDIRI" "$MANDIRI_ACCOUNT_NO" 1
+check_fixture "BSI .xlsx"     "$FIX_BSI"     "$BSI_ACCOUNT_NO"
+check_fixture "BSM .csv"      "$FIX_BSM"     "$BSI_ACCOUNT_NO"
+
+# ── 7. Submit (negatif selalu; positif di balik flag) ────────────────────────
 section "7. POST /submit"
 SUB_ID=""
+SUB_STATUS=""
 if [ -n "$MANDIRI_ACCOUNT_NO" ]; then
-  # 7a. rows kosong → ditolak
   http_call POST "$API/submit" "use:$COOKIE_ACC" \
     "{\"filename\":\"e2e.xls\",\"description\":\"E2E KOSONG\",\"account_no\":\"$MANDIRI_ACCOUNT_NO\",\"rows\":[]}"
   case "$HTTP_STATUS" in 400|422) pass "Submit tanpa baris ditolak (HTTP $HTTP_STATUS)" ;; *) fail "Submit rows kosong seharusnya 400/422, dapat $HTTP_STATUS" ;; esac
 
-  # 7b. nominal ≤ 0 → ditolak (server tidak percaya is_valid dari client)
+  # nominal 0 + is_valid=true palsu + total_amount palsu: server menghitung ulang, tidak mempercayai client
   http_call POST "$API/submit" "use:$COOKIE_ACC" \
-    "{\"filename\":\"e2e.xls\",\"description\":\"E2E NOMINAL NOL\",\"account_no\":\"$MANDIRI_ACCOUNT_NO\",\"rows\":[{\"row_no\":2,\"transaction_date\":\"2026-12-01\",\"description\":\"TRANSFER DARI E2E\",\"amount\":0,\"donor_id\":1,\"donor_name_from_desc\":\"\",\"is_donor_registered\":\"F\",\"is_valid\":true,\"process_message\":\"Valid\"}]}"
+    "{\"filename\":\"e2e.xls\",\"description\":\"E2E NOMINAL NOL\",\"account_no\":\"$MANDIRI_ACCOUNT_NO\",\"total_amount\":999999999,\"rows\":[{\"row_no\":2,\"transaction_date\":\"2026-12-01\",\"description\":\"TRANSFER DARI E2E\",\"amount\":0,\"donor_id\":1,\"donor_name_from_desc\":\"\",\"is_donor_registered\":\"F\",\"is_valid\":true,\"process_message\":\"Valid\"}]}"
   assert_status "422" "Submit nominal 0 (is_valid=true palsu)"
-  pass "Revalidasi server: nominal 0 ditolak walau is_valid=true"
+  pass "Revalidasi server: nominal 0 ditolak walau is_valid=true & total_amount palsu"
 
-  # 7c. submit valid dari hasil parse fixture (bila ada & tanpa baris invalid)
-  if [ -n "$PARSE_BODY" ] && [ "${T_INV:-1}" = "0" ] && [ "${T_REC:-0}" -ge 1 ]; then
+  http_call POST "$API/submit" "use:$COOKIE_ACC" \
+    "{\"filename\":\"e2e.xls\",\"description\":\"E2E REK TAK ADA\",\"account_no\":\"REK-TIDAK-ADA-$$\",\"rows\":[{\"row_no\":2,\"transaction_date\":\"2026-12-01\",\"description\":\"X\",\"amount\":1000,\"is_valid\":true}]}"
+  assert_status "404" "Submit rekening tidak ada"
+  pass "Submit rekening tak dikenal → 404"
+else
+  skip "submit negatif (tidak ada rekening Mandiri uji)"
+fi
+
+if [ "$ZNR_E2E_SUBMIT" = "1" ]; then
+  if [ -n "$PARSE_BODY" ] && [ -n "$MANDIRI_ACCOUNT_NO" ]; then
+    # Hanya baris valid, maks 2 — membatasi data yang diposting ke DB dev
     GOOD=$(echo "$PARSE_BODY" | ACC="$MANDIRI_ACCOUNT_NO" python3 -c "
 import sys, json, os
 d = json.load(sys.stdin)['data']
+rows = [r for r in d['rows'] if r.get('is_valid')][:2]
 print(json.dumps({'filename': d['filename'], 'description': 'E2E UPLOAD ZIS NON RUTIN',
-                  'account_no': os.environ['ACC'], 'rows': d['rows']}))")
-    http_call POST "$API/submit" "use:$COOKIE_ACC" "$GOOD"
-    assert_status "200" "Submit valid"
-    SUB_ID=$(echo "$HTTP_BODY" | jget "d['data']['submission_id']")
-    SUB_ST=$(echo "$HTTP_BODY" | jget "d['data']['status']")
-    pass "Submit berhasil → submission_id=$SUB_ID (status=$SUB_ST)"
+                  'account_no': os.environ['ACC'], 'rows': rows}) if rows else '')")
+    if [ -n "$GOOD" ]; then
+      http_call POST "$API/submit" "use:$COOKIE_ACC" "$GOOD"
+      assert_status "200" "Submit valid"
+      SUB_ID=$(echo "$HTTP_BODY" | jget "d['data']['submission_id']")
+      SUB_STATUS=$(echo "$HTTP_BODY" | jget "d['data']['status']")
+      pass "Submit berhasil → submission_id=$SUB_ID (status=$SUB_STATUS)"
+
+      # Maker tidak boleh meng-approve submission miliknya sendiri
+      if [ "$SUB_STATUS" = "PENDING" ]; then
+        http_call POST "$BASE_URL/api/finance/monitoring/authorization/$SUB_ID/approve" "use:$COOKIE_ACC" "{}"
+        assert_status "403" "Maker approve submission sendiri"
+        pass "Maker approve sendiri → 403"
+      else
+        skip "self-approve (submission sudah $SUB_STATUS otomatis ≤ limit)"
+      fi
+    else
+      skip "submit valid (tidak ada baris valid di fixture — mungkin sudah pernah di-upload / duplikat)"
+    fi
   else
-    skip "submit valid (butuh fixture Mandiri tanpa baris invalid / belum pernah di-upload — duplikat per rekening)"
+    skip "submit valid (butuh fixture Mandiri + rekening uji)"
   fi
 else
-  skip "submit (tidak ada rekening Mandiri uji)"
+  skip "submit positif (set ZNR_E2E_SUBMIT=1 — memposting transaksi ke DB dev)"
 fi
 
 # ── 8. List batches ──────────────────────────────────────────────────────────
 section "8. GET /batches (type B)"
-http_call GET "$API/batches?page=1&limit=25" "use:$COOKIE_ACC"
+http_call GET "$API/batches?page=1&limit=100" "use:$COOKIE_ACC"
 assert_status "200" "GET /batches"
-B_TOTAL=$(echo "$HTTP_BODY" | jget "d['data']['pagination']['total']")
-FIRST_BATCH=$(echo "$HTTP_BODY" | jget "(d['data']['rows'] or [{}])[0].get('batch_id','')" || true)
+LIST_BODY="$HTTP_BODY"
+B_TOTAL=$(echo "$LIST_BODY" | jget "d['data']['pagination']['total']")
 pass "GET /batches OK (total=$B_TOTAL)"
+http_call GET "$API/batches?page=1&limit=1000" "use:$COOKIE_ACC"
+case "$HTTP_STATUS" in 400|422) pass "limit > 100 ditolak (HTTP $HTTP_STATUS)" ;; *) fail "limit > 100 seharusnya 400/422, dapat $HTTP_STATUS" ;; esac
 
-# ── 9. Detail ────────────────────────────────────────────────────────────────
-section "9. GET /batches/{id}"
+# ── 9. Detail batch lama (read-only) + guard periode tertutup ────────────────
+section "9. GET /batches/{id} (read-only)"
+FIRST_BATCH=$(echo "$LIST_BODY" | jget "next((r['batch_id'] for r in d['data']['rows'] if r.get('auth_status')=='A'), '')" || true)
 if [ -n "$FIRST_BATCH" ]; then
   http_call GET "$API/batches/$FIRST_BATCH" "use:$COOKIE_ACC"
   assert_status "200" "GET /batches/$FIRST_BATCH"
-  N_ITEMS=$(echo "$HTTP_BODY" | jget "len(d['data']['items'])")
-  pass "Detail batch #$FIRST_BATCH OK ($N_ITEMS item)"
+  echo "$HTTP_BODY" | python3 -c "
+import sys, json
+d = json.load(sys.stdin)['data']
+for k in ('batch_id', 'items', 'can_delete', 'delete_blocked_reason', 'total_record'):
+    assert k in d, f'field {k} tidak ada'
+assert d['can_delete'] or d['delete_blocked_reason'], 'can_delete=false wajib punya alasan'
+" || fail "Struktur detail batch tidak sesuai kontrak"
+  pass "Detail batch #$FIRST_BATCH OK ($(echo "$HTTP_BODY" | jget "len(d['data']['items'])") item)"
+
+  # Cari batch yang diblokir karena periode ditutup (maks 15 detail diperiksa)
+  CLOSED_ID=""
+  for id in $(echo "$LIST_BODY" | jget "' '.join(str(r['batch_id']) for r in d['data']['rows'] if r.get('auth_status')=='A')" | tr ' ' '\n' | head -15); do
+    http_call GET "$API/batches/$id" "use:$COOKIE_ACC"
+    [ "$HTTP_STATUS" = "200" ] || continue
+    if [ "$(echo "$HTTP_BODY" | jget "d['data']['can_delete'] is False and 'ditutup' in (d['data']['delete_blocked_reason'] or '')")" = "True" ]; then
+      CLOSED_ID="$id"; break
+    fi
+  done
+  if [ -n "$CLOSED_ID" ]; then
+    pass "Batch #$CLOSED_ID periode tertutup → can_delete=false + alasan (tanpa DELETE)"
+  else
+    skip "guard periode tertutup (tidak ada batch 'B' terotorisasi di periode tertutup pada 15 batch pertama)"
+  fi
 else
-  skip "detail (belum ada batch type B yang terlihat oleh user ini)"
+  skip "detail (belum ada batch type B terotorisasi yang terlihat oleh user ini)"
 fi
 http_call GET "$API/batches/999999999" "use:$COOKIE_ACC"
 assert_status "404" "Detail batch tidak ada"
 pass "Batch tak ada → 404"
 
-# ── 10. Delete-submit guard ──────────────────────────────────────────────────
-section "10. DELETE /batches/{id} — guard"
+# ── 10. Scope cabang (user single) ───────────────────────────────────────────
+section "10. Scope cabang (branch_access=single)"
+if [ -n "$SINGLE_USER" ]; then
+  login single "$SINGLE_USER" "$SINGLE_PASS" "$COOKIE_SINGLE"
+  http_call GET "$API/batches?page=1&limit=100" "use:$COOKIE_SINGLE"
+  assert_status "200" "List batches user single"
+  echo "$LIST_BODY" > "$TMP_DIR/list_acc.json"
+  echo "$HTTP_BODY" > "$TMP_DIR/list_single.json"
+  OTHER_ID=$(python3 -c "
+import json, sys
+acc = json.load(open(sys.argv[1]))['data']['rows']
+own = {r['batch_id'] for r in json.load(open(sys.argv[2]))['data']['rows']}
+print(next((r['batch_id'] for r in acc if r['batch_id'] not in own), ''))" "$TMP_DIR/list_acc.json" "$TMP_DIR/list_single.json" || true)
+  if [ -n "$OTHER_ID" ]; then
+    http_call GET "$API/batches/$OTHER_ID" "use:$COOKIE_SINGLE"
+    assert_status "404" "Detail batch cabang lain (user single)"
+    http_call DELETE "$API/batches/$OTHER_ID" "use:$COOKIE_SINGLE"
+    assert_status "404" "Hapus batch cabang lain (user single)"
+    pass "Batch cabang lain (#$OTHER_ID) → 404 untuk detail & hapus"
+  else
+    skip "by-id lintas cabang (maker tidak melihat batch di luar cabang user single)"
+  fi
+else
+  skip "scope cabang (set SINGLE_USER/SINGLE_PASS)"
+fi
+
+# ── 11. Delete guard ─────────────────────────────────────────────────────────
+section "11. DELETE /batches/{id} — guard"
 http_call DELETE "$API/batches/999999999" "use:$COOKIE_ACC"
 assert_status "404" "Hapus batch tidak ada"
 pass "Hapus batch tak ada → 404"
 
-# TODO(nuwis-test-gen): batch di periode TERTUTUP → 409 DELETE_CONFLICT (butuh batch uji pada periode ditutup di dev)
-# TODO(nuwis-test-gen): batch type M (Multi Bank) lewat endpoint ini → 404 (discriminator 'B')
-# TODO(nuwis-test-gen): batch cabang lain oleh user 'single' → 404 (scope cabang)
-
-# ── 11. Opsional: approve → hapus → approve hapus (butuh SPV_USER) ───────────
-if [ -n "$SPV_USER" ] && [ -n "$SUB_ID" ]; then
-  section "11. SPVKEU approve → detail → hapus ($SPV_USER)"
-  http_call POST "$BASE_URL/api/auth/login" "save:$COOKIE_SPV" \
-    "{\"username\":\"$SPV_USER\",\"password\":\"$SPV_PASS\"}"
-  assert_status "200" "Login $SPV_USER"
-
-  # Submission mungkin sudah AUTHORIZED otomatis (≤ limit SDULBA) → approve boleh gagal/skip
-  http_call POST "$BASE_URL/api/finance/monitoring/authorization/$SUB_ID/approve" "use:$COOKIE_SPV" "{}"
-  [ "$HTTP_STATUS" = "200" ] && pass "Approve submission $SUB_ID" || warn "Approve HTTP $HTTP_STATUS (mungkin sudah AUTHORIZED otomatis)"
-
+# ── 12. Approve → hapus (hanya batch buatan skrip ini) ───────────────────────
+if [ "$ZNR_E2E_DELETE" = "1" ] && [ -n "$SUB_ID" ] && [ -n "$SPV_USER" ]; then
+  section "12. Approve upload → hapus batch buatan skrip ($SPV_USER)"
+  login checker "$SPV_USER" "$SPV_PASS" "$COOKIE_SPV"
+  if [ "$SUB_STATUS" = "PENDING" ]; then
+    http_call POST "$BASE_URL/api/finance/monitoring/authorization/$SUB_ID/approve" "use:$COOKIE_SPV" "{}"
+    assert_status "200" "Approve submission $SUB_ID"
+    pass "Approve submission $SUB_ID"
+  fi
   BATCH_ID=""
-  for _ in $(seq 1 20); do
+  for _ in $(seq 1 30); do
     sleep 1
     http_call GET "$BASE_URL/api/finance/monitoring/authorization/submissions/$SUB_ID" "use:$COOKIE_SPV"
     ST=$(echo "$HTTP_BODY" | jget "d['data']['status']" || echo "")
@@ -267,7 +437,7 @@ if [ -n "$SPV_USER" ] && [ -n "$SUB_ID" ]; then
   [ -n "$TXNO" ] || fail "transaction_no kosong pada item pertama"
   pass "Item memiliki transaction_no ($TXNO)"
 
-  # Submit hapus (maker) → duplikat pengajuan harus 409
+  # Hapus: HANYA batch $BATCH_ID yang dibuat skrip ini
   http_call DELETE "$API/batches/$BATCH_ID" "use:$COOKIE_ACC"
   assert_status "200" "Submit hapus batch #$BATCH_ID"
   DEL_SUB_ID=$(echo "$HTTP_BODY" | jget "d['data']['submission_id']")
@@ -276,16 +446,16 @@ if [ -n "$SPV_USER" ] && [ -n "$SUB_ID" ]; then
   assert_status "409" "Pengajuan hapus ganda"
   pass "Pengajuan hapus ganda → 409"
 
+  http_call POST "$BASE_URL/api/finance/monitoring/authorization/$DEL_SUB_ID/approve" "use:$COOKIE_ACC" "{}"
+  assert_status "403" "Maker approve pengajuan hapus sendiri"
+  pass "Maker approve hapus sendiri → 403"
   http_call POST "$BASE_URL/api/finance/monitoring/authorization/$DEL_SUB_ID/approve" "use:$COOKIE_SPV" "{}"
   assert_status "200" "Approve hapus batch #$BATCH_ID"
-  pass "Rollback hapus diotorisasi (submission_id=$DEL_SUB_ID)"
+  pass "Rollback hapus diotorisasi (submission_id=$DEL_SUB_ID) — data uji dibersihkan, skrip dapat diulang"
 else
-  skip "approve/hapus (set SPV_USER/SPV_PASS dan sediakan fixture valid)"
+  section "12. Approve → hapus"
+  skip "approve/hapus (butuh ZNR_E2E_SUBMIT=1, ZNR_E2E_DELETE=1, SPV_USER/SPV_PASS, dan submit yang sukses)"
 fi
 
 echo ""
-echo -e "${GREEN}${BOLD}╔════════════════════════════════════════╗${NC}"
-echo -e "${GREEN}${BOLD}║  E2E selesai (lihat ↷ SKIP / TODO)     ║${NC}"
-echo -e "${GREEN}${BOLD}║  Fitur: Upload ZIS Non Rutin           ║${NC}"
-echo -e "${GREEN}${BOLD}║  Portal: zakat                         ║${NC}"
-echo -e "${GREEN}${BOLD}╚════════════════════════════════════════╝${NC}"
+echo -e "${GREEN}${BOLD}E2E Upload ZIS Non Rutin selesai (lihat ↷ SKIP untuk skenario yang dilewati)${NC}"
