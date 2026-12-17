@@ -9,6 +9,7 @@ import GaAssetPayload from '@/modules/finance/components/authorization/payload/G
 import HrEmployeePayload from '@/modules/finance/components/authorization/payload/HrEmployeePayload.vue'
 import HrPayrollParamPayload from '@/modules/finance/components/authorization/payload/HrPayrollParamPayload.vue'
 import HrSalarySlipPayload from '@/modules/finance/components/authorization/payload/HrSalarySlipPayload.vue'
+import ZisNonRoutinePayload from '@/modules/finance/components/authorization/payload/ZisNonRoutinePayload.vue'
 
 /**
  * Renderer payload khusus per `entity_type` di SubmissionDetailDrawer.
@@ -40,4 +41,7 @@ export const PAYLOAD_RENDERERS: Readonly<Record<string, Component>> = {
   // [TUTUP-BUKU] Tutup Buku & BackDate
   accounting_close_day: ClosingPayload,
   accounting_backdate: ClosingPayload,
+  // [UPLOAD-ZIS-NON-ROUTINE] Upload mutasi bank & hapus batch
+  zis_non_routine_upload: ZisNonRoutinePayload,
+  zis_non_routine_delete: ZisNonRoutinePayload,
 }
