@@ -6,7 +6,9 @@ Default **read-only**: skenario yang menulis data ber-tag `write` dan hanya jala
 
 ## Instalasi
 
-Prasyarat: Node.js ≥ 18 (disarankan 20+).
+**Prasyarat wajib: Node.js ≥ 18 (disarankan LTS 20+).** Tool ini berbasis Playwright (Node), jadi Node harus terpasang. Cek dengan `node -v`.
+Belum punya? Unduh installer LTS dari https://nodejs.org, atau Windows: `winget install OpenJS.NodeJS.LTS`, macOS: `brew install node`, Linux: lewat nvm/paket distro.
+Developer FE biasanya sudah punya Node (sama dengan kebutuhan `web-vue`).
 
 ```bash
 cd testing/ui-e2e
