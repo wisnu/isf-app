@@ -205,7 +205,7 @@ async def _commit_hc_item(
                 branchcode, authstatus, isposted, batchid,
                 donorid, donorname, amount, currencycode, transactionno)
                VALUES ($1, $2, $3, $2, $4, $5, 'SD002', 'A', $6,
-                       'A', 'T', $7, $8, $9, $10, 'IDR', $11)""",
+                       'T', 'T', $7, $8, $9, $10, 'IDR', $11)""",
             trx_id, tx_date, now_naive,
             description, inputer, branch_code,
             batch_id, donor_id, item.get('name', ''), amount, transactionno,
