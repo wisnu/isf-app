@@ -21,13 +21,15 @@ import httpx
 from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import JSONResponse
 
-from app.services.auth import AppHTTPError, has_menu, require_menu
+from app.services.auth import AppHTTPError, has_menu, require_any_menu, require_menu
 from app.services.proxy import get_report_api
 from app.shared.response import err
 
 router = APIRouter(prefix="/api/fundraising/dashboard", tags=["fundraising-dashboard"])
 
 MENU_DASHBOARD = "dashboard.collection"
+# Status upload HC juga tampil di Dashboard Keuangan (operator upload HC = ACC/KEU).
+MENU_DASHBOARD_FINANCE = "dashboard.finance"
 MENU_TOP_DONOR = "fundraising.report.top-donor"
 # Sumber antrean → (menu pemberi hak, flag ke report-api)
 QUEUE_SOURCES: dict[str, str] = {
@@ -38,6 +40,7 @@ QUEUE_SOURCES: dict[str, str] = {
 
 _DASHBOARD = require_menu(MENU_DASHBOARD, action="view")
 _TOP_DONOR = require_menu(MENU_TOP_DONOR, action="view")
+_HC_STATUS = require_any_menu(MENU_DASHBOARD, MENU_DASHBOARD_FINANCE, action="view")
 
 _BRANCH_RE = re.compile(r"^[A-Za-z0-9]{1,20}$")
 _Month = Query(default=None, ge=1, le=12)
@@ -143,7 +146,7 @@ async def queue(request: Request, branch: str | None = None, _gate: str = Depend
 
 @router.get("/hc-status")
 async def hc_status(request: Request, year: int = Query(..., ge=1900, le=2999),
-                    _gate: str = Depends(_DASHBOARD)):
+                    _gate: str = Depends(_HC_STATUS)):
     """Status upload HC per bulan (HC = total lembaga, tanpa scope cabang).
 
     Nominal & uploader hanya untuk branch_access='all' — diturunkan dari session; `include_amounts`

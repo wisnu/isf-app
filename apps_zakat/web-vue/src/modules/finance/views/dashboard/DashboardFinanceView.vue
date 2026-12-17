@@ -9,6 +9,8 @@ import KpiCard from '@/modules/finance/components/widgets/KpiCardWidget.vue'
 import RekeningList from '@/modules/finance/components/widgets/RekeningListWidget.vue'
 import TrendChart from '@/modules/finance/components/widgets/TrendChartWidget.vue'
 import { api } from '@/shared/api/client'
+import CollectionHcStatus from '@/shared/components/collection-dashboard/CollectionHcStatus.vue'
+import type { HcStatusData } from '@/shared/components/collection-dashboard/types'
 import { useFetch } from '@/shared/composables/useFetch'
 
 interface KpiCardData {
@@ -84,6 +86,11 @@ const accountQ = useFetch<RekeningBundle>(() =>
   api.get<RekeningBundle>(`/api/finance/dashboard/finance/account?${branchQuery().slice(1)}`),
 )
 
+// Status upload HC (payroll ZIS rutin) — total lembaga, hanya bergantung pada tahun.
+const hcQ = useFetch<HcStatusData>(() =>
+  api.get<HcStatusData>('/api/fundraising/dashboard/hc-status', { year: String(tahun.value) }),
+)
+
 const isPeriodEmpty = computed(
   () =>
     !kpisQ.loading.value &&
@@ -101,8 +108,12 @@ function loadAll() {
   void accountQ.load()
 }
 
-onMounted(loadAll)
+onMounted(() => {
+  loadAll()
+  void hcQ.load()
+})
 watch([bulan, tahun, branch], loadAll)
+watch(tahun, () => void hcQ.load())
 </script>
 
 <template>
@@ -193,7 +204,15 @@ watch([bulan, tahun, branch], loadAll)
       :error-message="trendQ.error.value ?? undefined"
     />
 
-    <!-- Row 3: Budget + Rekening -->
+    <!-- Row 3: Status upload HC -->
+    <CollectionHcStatus
+      :data="hcQ.data.value"
+      :loading="hcQ.loading.value"
+      :error="hcQ.error.value"
+      @retry="hcQ.load()"
+    />
+
+    <!-- Row 4: Budget + Rekening -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
       <BudgetProgress
         :items="budgetQ.data.value?.budget ?? []"

@@ -284,6 +284,22 @@ def test_hc_status_without_dashboard_menu_403(calls, monkeypatch):
     assert calls.rec == []
 
 
+def test_hc_status_allowed_with_finance_dashboard_only(calls, monkeypatch):
+    # Operator upload HC (ACC/KEU) hanya punya dashboard.finance.
+    _gate(monkeypatch, {"dashboard.finance"})
+    r = _client(ALL).get(f"{BASE}/hc-status", params={"year": "2026"})
+    assert r.status_code == 200
+    assert calls.rec[-1]["path"] == "/api/fundraising/dashboard/hc-status"
+
+
+def test_finance_dashboard_menu_does_not_open_other_endpoints(calls, monkeypatch):
+    _gate(monkeypatch, {"dashboard.finance"})
+    for ep in ("kpis", "trend", "composition", "queue"):
+        r = _client(ALL).get(f"{BASE}/{ep}", params={"month": "10", "year": "2026"})
+        assert r.status_code == 403, ep
+    assert calls.rec == []
+
+
 def test_hc_status_single_branch_no_amounts_flag(calls):
     _client(SINGLE).get(f"{BASE}/hc-status", params={"year": "2026"})
     assert calls.rec[-1]["path"] == "/api/fundraising/dashboard/hc-status"

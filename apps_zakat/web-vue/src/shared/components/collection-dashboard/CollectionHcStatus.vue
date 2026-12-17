@@ -19,7 +19,7 @@ import CardDescription from '@/shared/components/CardDescription.vue'
 import CardHeader from '@/shared/components/CardHeader.vue'
 import CardTitle from '@/shared/components/CardTitle.vue'
 import { dmy } from '@/shared/utils/date'
-import { formatIdr, formatNumber } from '@/shared/utils/format'
+import { formatIdr, formatIdrShort, formatNumber } from '@/shared/utils/format'
 
 import type { HcMonth, HcMonthStatus, HcStatusData } from './types'
 
@@ -102,6 +102,15 @@ const banner = computed<{ kind: 'success' | 'warning'; text: string } | null>(()
   return { kind: 'warning', text: `HC ${label} belum diupload` }
 })
 
+/** Total nominal HC setahun (hanya bila server mengirim nominal — user all-branch). */
+const yearTotal = computed<{ amount: number; months: number } | null>(() => {
+  const withAmount = (props.data?.months ?? []).filter(
+    (m) => m.status === 'uploaded' && m.total_amount !== null,
+  )
+  if (!withAmount.length) return null
+  return { amount: withAmount.reduce((sum, m) => sum + (m.total_amount ?? 0), 0), months: withAmount.length }
+})
+
 const missingPeriods = computed(() => props.data?.summary.missing_periods ?? [])
 
 const selected = shallowRef<string | null>(null)
@@ -124,7 +133,9 @@ function toggle(m: HcMonth) {
 
 function tileLabel(m: HcMonth): string {
   const base = `${periodLabel(m.period)}: ${STATUS[m.status].label}`
-  return m.status === 'uploaded' ? `${base}, ${formatNumber(m.employee_count ?? 0)} karyawan` : base
+  if (m.status !== 'uploaded') return base
+  const amount = m.total_amount !== null ? `, ${formatIdr(m.total_amount)}` : ''
+  return `${base}, ${formatNumber(m.employee_count ?? 0)} karyawan${amount}`
 }
 
 function signed(n: number): string {
@@ -149,6 +160,11 @@ const linkClass =
         <div>
           <CardTitle>Status Upload HC</CardTitle>
           <CardDescription>Payroll karyawan (ZIS rutin) — satu batch per bulan</CardDescription>
+          <p v-if="yearTotal && data" class="mt-2 text-sm text-muted">
+            Total HC {{ data.year }}:
+            <span class="text-base font-semibold text-foreground tabular-nums">{{ formatIdr(yearTotal.amount) }}</span>
+            ({{ yearTotal.months }} bulan)
+          </p>
         </div>
         <div v-if="canUpload || canList" class="flex flex-wrap gap-2">
           <RouterLink v-if="canUpload" :to="{ name: 'finance-upload-zis-routine' }" :class="linkClass">
@@ -232,6 +248,13 @@ const linkClass =
               </span>
               <span v-if="m.status === 'uploaded'" class="text-2xs text-muted">
                 {{ dmy(m.uploaded_at) }}<br />{{ formatNumber(m.employee_count ?? 0) }} karyawan
+              </span>
+              <span
+                v-if="m.status === 'uploaded' && m.total_amount !== null"
+                class="text-xs font-semibold text-foreground tabular-nums"
+                :title="formatIdr(m.total_amount)"
+              >
+                {{ formatIdrShort(m.total_amount) }}
               </span>
               <span v-else class="text-2xs text-muted">{{ STATUS[m.status].label }}</span>
             </component>

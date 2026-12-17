@@ -8,6 +8,8 @@ source "$(dirname "${BASH_SOURCE[0]}")/_internal-token.sh"  # S10 X-Requested-Wi
 #   ALL_USER / ALL_PASS         all-branch, semua menu (dashboard.collection + top-donor + sumber antrean) — dev: MIGRASI
 #   NOTOP_USER / NOTOP_PASS     all-branch, punya dashboard.collection TANPA fundraising.report.top-donor — dev: UKTA
 #   SINGLE_USER / SINGLE_PASS   single-branch (mis. role PHP)                                          — dev: PHPTEST
+#   FIN_USER / FIN_PASS         hanya dashboard.finance (operator HC, role ACC/KEU)                   — dev: RAIS
+#   NOHC_USER / NOHC_PASS       tanpa dashboard.collection & dashboard.finance (uji 403 hc-status)    — dev: GATEST
 #   NOMENU_USER / NOMENU_PASS   tanpa dashboard.collection                                              — dev: HADI
 # Kasus yang butuh user yang env-nya kosong → SKIP.
 # Env opsional:
@@ -27,8 +29,8 @@ PQ="month=10&year=2026"   # data dev berakhir 2026-10-31
 
 command -v jq >/dev/null || { echo "ERROR: jq diperlukan" >&2; exit 2; }
 
-JAR_ALL="$(mktemp)"; JAR_NOTOP="$(mktemp)"; JAR_SINGLE="$(mktemp)"; JAR_NOMENU="$(mktemp)"; BODY="$(mktemp)"
-trap 'rm -f "$JAR_ALL" "$JAR_NOTOP" "$JAR_SINGLE" "$JAR_NOMENU" "$BODY"' EXIT
+JAR_ALL="$(mktemp)"; JAR_NOTOP="$(mktemp)"; JAR_SINGLE="$(mktemp)"; JAR_NOMENU="$(mktemp)"; BODY="$(mktemp)"; JAR_FIN="$(mktemp)"; JAR_NOHC="$(mktemp)"
+trap 'rm -f "$JAR_ALL" "$JAR_NOTOP" "$JAR_SINGLE" "$JAR_NOMENU" "$JAR_FIN" "$JAR_NOHC" "$BODY"' EXIT
 
 PASS=0; FAIL=0; SKIP=0
 declare -a RESULTS=()
@@ -83,6 +85,9 @@ try_login all-branch "$JAR_ALL" "${ALL_USER:-}" "${ALL_PASS:-}" HAVE_ALL
 try_login no-top-donor "$JAR_NOTOP" "${NOTOP_USER:-}" "${NOTOP_PASS:-}" HAVE_NOTOP
 try_login single-branch "$JAR_SINGLE" "${SINGLE_USER:-}" "${SINGLE_PASS:-}" HAVE_SINGLE
 try_login no-menu "$JAR_NOMENU" "${NOMENU_USER:-}" "${NOMENU_PASS:-}" HAVE_NOMENU
+HAVE_FIN=0; HAVE_NOHC=0
+try_login finance-only "$JAR_FIN" "${FIN_USER:-}" "${FIN_PASS:-}" HAVE_FIN
+try_login no-dashboard "$JAR_NOHC" "${NOHC_USER:-}" "${NOHC_PASS:-}" HAVE_NOHC
 
 # ── 2. Gate menu ──────────────────────────────────────────────────────────────
 echo ">>> Gate menu"
@@ -293,11 +298,12 @@ TODAY_PERIOD="$(date +%Y-%m)"
 get - hc-status "$HCQ"
 [[ "$HTTP" == "401" ]]; check "tanpa login hc-status → 401" $? "HTTP $HTTP"
 
-if [[ "$HAVE_NOMENU" == 1 ]]; then
-    get "$JAR_NOMENU" hc-status "$HCQ"
-    [[ "$HTTP" == "403" && "$(errcode)" == "MENU_DENIED" ]]; check "tanpa dashboard.collection: hc-status → 403 MENU_DENIED" $? "HTTP $HTTP code=$(errcode)"
+# hc-status terbuka untuk dashboard.collection ATAU dashboard.finance → uji 403 pakai user tanpa keduanya.
+if [[ "$HAVE_NOHC" == 1 ]]; then
+    get "$JAR_NOHC" hc-status "$HCQ"
+    [[ "$HTTP" == "403" && "$(errcode)" == "MENU_DENIED" ]]; check "tanpa dashboard.collection & dashboard.finance: hc-status → 403 MENU_DENIED" $? "HTTP $HTTP code=$(errcode)"
 else
-    record "tanpa dashboard.collection: hc-status → 403" SKIP "NOMENU_USER/NOMENU_PASS kosong"
+    record "tanpa menu dashboard: hc-status → 403" SKIP "NOHC_USER/NOHC_PASS kosong"
 fi
 
 if [[ "$HAVE_ALL" == 1 ]]; then
@@ -359,6 +365,18 @@ if [[ "$HAVE_SINGLE" == 1 ]]; then
     fi
 else
     record "single-branch: hc-status amount null" SKIP "SINGLE_USER/SINGLE_PASS kosong"
+fi
+
+# hc-status juga untuk Dashboard Keuangan: dashboard.finance cukup untuk hc-status, tidak untuk endpoint lain
+if [[ "$HAVE_FIN" == 1 ]]; then
+    get "$JAR_FIN" hc-status "$HCQ"
+    [[ "$HTTP" == "200" ]]; check "finance-only: hc-status 200" $? "HTTP $HTTP"
+    jqt '(.data.months | length) == 12'; check "finance-only: hc-status 12 bulan" $? "jumlah bulan salah"
+    get "$JAR_FIN" kpis "month=10&year=2026"
+    [[ "$HTTP" == "403" && "$(errcode)" == "MENU_DENIED" ]]
+    check "finance-only: kpis tetap 403 MENU_DENIED" $? "HTTP $HTTP"
+else
+    record "finance-only: hc-status via dashboard.finance" SKIP "FIN_USER/FIN_PASS kosong"
 fi
 
 # ── Ringkasan ─────────────────────────────────────────────────────────────────
