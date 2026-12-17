@@ -76,8 +76,7 @@ ALTER TABLE transaction.humancapitalbatch
 ALTER TABLE transaction.humancapitalbatchitem
   ALTER COLUMN batchitemid SET DEFAULT nextval('transaction.seq_humancapitalbatchitem');
 
-ALTER SEQUENCE transaction.seq_humancapitalbatch     OWNED BY transaction.humancapitalbatch.batchid;
-ALTER SEQUENCE transaction.seq_humancapitalbatchitem OWNED BY transaction.humancapitalbatchitem.batchitemid;
+-- (OWNED BY sengaja tidak dipakai: owner sequence legacy berbeda dari owner tabel -> error.)
 
 -- VERIFIKASI (read-only):
 --   SELECT table_name, column_name, column_default FROM information_schema.columns
