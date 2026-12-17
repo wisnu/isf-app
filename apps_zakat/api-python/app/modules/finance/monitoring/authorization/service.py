@@ -14,8 +14,34 @@ logger = logging.getLogger(__name__)
 _DISPATCHERS: dict = {}
 
 
-def register_dispatcher(entity_type: str, fn) -> None:
+# Entity yang dispatcher-nya menerima kwarg `authorized_by` (identitas approver). Opt-in agar
+# dispatcher lain (signature lama payload/user_id/branch_code) tidak berubah perilakunya.
+_AUTHORIZER_AWARE: set[str] = set()
+# Approver untuk auto-AUTHORIZED (≤ limit) — sama dengan authorizer_id approval_log 'Dalam limit'.
+AUTO_APPROVER = 'SYSTEM_AUTO'
+
+
+def register_dispatcher(entity_type: str, fn, *, pass_authorizer: bool = False) -> None:
     _DISPATCHERS[entity_type] = fn
+    if pass_authorizer:
+        _AUTHORIZER_AWARE.add(entity_type)
+    else:
+        _AUTHORIZER_AWARE.discard(entity_type)
+
+
+async def _last_approver(submission_id: int) -> str | None:
+    """authorizer_id APPROVED terakhir untuk submission (level akhir yang memicu dispatch)."""
+    from app.shared.db import fetch_one
+
+    row = await fetch_one(
+        """SELECT authorizer_id
+           FROM otorisasi.approval_log
+           WHERE submission_id = $1 AND status = 'APPROVED'
+           ORDER BY logged_at DESC, id DESC
+           LIMIT 1""",
+        submission_id,
+    )
+    return (row or {}).get('authorizer_id')
 
 
 def _register_defaults() -> None:
@@ -42,8 +68,13 @@ def _register_defaults() -> None:
     # mengunci per rekening + re-cek duplikat/periode; hapus dijaga cek pending di service +
     # FOR UPDATE NOWAIT + cek batch masih ada di dispatcher (approve kedua gagal aman).
     from app.modules.finance.upload.zis_non_routine import commit as zis_non_routine_commit
-    register_dispatcher('zis_non_routine_upload', zis_non_routine_commit.create_from_payload)
-    register_dispatcher('zis_non_routine_delete', zis_non_routine_commit.delete_from_payload)
+    # pass_authorizer: authorizeduser batch & history 'D' = approver (parity legacy, M1)
+    register_dispatcher(
+        'zis_non_routine_upload', zis_non_routine_commit.create_from_payload, pass_authorizer=True,
+    )
+    register_dispatcher(
+        'zis_non_routine_delete', zis_non_routine_commit.delete_from_payload, pass_authorizer=True,
+    )
     # Uang Muka dispatcher
     from app.modules.finance.transaction.cash_advance import service as cash_advance_service
     register_dispatcher('uang_muka', cash_advance_service.create_from_payload)
@@ -342,10 +373,14 @@ async def execute_dispatch(
 
     try:
         dispatcher = _DISPATCHERS[entity_type]
+        extra = {}
+        if entity_type in _AUTHORIZER_AWARE:
+            extra['authorized_by'] = await _last_approver(submission_id)
         result_entity_id = await dispatcher(
             payload=payload,
             user_id=submitted_by,
             branch_code=branch_code,
+            **extra,
         )
     except Exception as exc:  # noqa: BLE001
         await repo.revert_processing(submission_id, 'PENDING', safe_error(exc)[:500])
@@ -610,13 +645,14 @@ async def _decide_and_finalize(
         result_entity_id = None
         if dispatcher:
             try:
+                extra = {'authorized_by': AUTO_APPROVER} if entity_type in _AUTHORIZER_AWARE else {}
                 result_entity_id = await dispatcher(
-                    payload=dict(payload), user_id=user_id, branch_code=branch_code,
+                    payload=dict(payload), user_id=user_id, branch_code=branch_code, **extra,
                 )
             except Exception:
                 await repo.revert_processing(sub_id, 'DRAFT', None)
                 raise
-        await repo.insert_approval_log(sub_id, 0, 'SYSTEM_AUTO', 'APPROVED', 'Dalam limit')
+        await repo.insert_approval_log(sub_id, 0, AUTO_APPROVER, 'APPROVED', 'Dalam limit')
         await _finalize_after_dispatch(sub_id, result_entity_id)
         return {
             'submission_id': sub_id,
