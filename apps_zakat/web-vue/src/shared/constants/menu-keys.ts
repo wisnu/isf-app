@@ -57,6 +57,8 @@ export const MENU_KEYS = [
   'finance.upload.zis_routine_list',
   'finance.upload.zis_multi_bank',
   'finance.upload.zis_multi_bank_list',
+  'finance.upload.zis_non_routine',
+  'finance.upload.zis_non_routine_list',
   'finance.monitoring.authorization',
   'finance.monitoring.history',
   'appadmin.role_menu',

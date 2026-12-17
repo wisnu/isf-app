@@ -14,8 +14,34 @@ logger = logging.getLogger(__name__)
 _DISPATCHERS: dict = {}
 
 
-def register_dispatcher(entity_type: str, fn) -> None:
+# Entity yang dispatcher-nya menerima kwarg `authorized_by` (identitas approver). Opt-in agar
+# dispatcher lain (signature lama payload/user_id/branch_code) tidak berubah perilakunya.
+_AUTHORIZER_AWARE: set[str] = set()
+# Approver untuk auto-AUTHORIZED (≤ limit) — sama dengan authorizer_id approval_log 'Dalam limit'.
+AUTO_APPROVER = 'SYSTEM_AUTO'
+
+
+def register_dispatcher(entity_type: str, fn, *, pass_authorizer: bool = False) -> None:
     _DISPATCHERS[entity_type] = fn
+    if pass_authorizer:
+        _AUTHORIZER_AWARE.add(entity_type)
+    else:
+        _AUTHORIZER_AWARE.discard(entity_type)
+
+
+async def _last_approver(submission_id: int) -> str | None:
+    """authorizer_id APPROVED terakhir untuk submission (level akhir yang memicu dispatch)."""
+    from app.shared.db import fetch_one
+
+    row = await fetch_one(
+        """SELECT authorizer_id
+           FROM otorisasi.approval_log
+           WHERE submission_id = $1 AND status = 'APPROVED'
+           ORDER BY logged_at DESC, id DESC
+           LIMIT 1""",
+        submission_id,
+    )
+    return (row or {}).get('authorizer_id')
 
 
 def _register_defaults() -> None:
@@ -37,6 +63,18 @@ def _register_defaults() -> None:
     from app.modules.finance.upload.zis_multi_bank import commit as zis_multi_bank_commit
     register_dispatcher('zis_multi_bank_upload', zis_multi_bank_commit.create_from_payload)
     register_dispatcher('zis_multi_bank_delete', zis_multi_bank_commit.delete_from_payload)
+    # ZIS Non Rutin dispatchers (batch 'B', SDULBA). Tanpa hold guard (keputusan eksplisit, pola
+    # Multi Bank): upload membuat data baru (tak ada objek target untuk di-hold) dan dispatcher
+    # mengunci per rekening + re-cek duplikat/periode; hapus dijaga cek pending di service +
+    # FOR UPDATE NOWAIT + cek batch masih ada di dispatcher (approve kedua gagal aman).
+    from app.modules.finance.upload.zis_non_routine import commit as zis_non_routine_commit
+    # pass_authorizer: authorizeduser batch & history 'D' = approver (parity legacy, M1)
+    register_dispatcher(
+        'zis_non_routine_upload', zis_non_routine_commit.create_from_payload, pass_authorizer=True,
+    )
+    register_dispatcher(
+        'zis_non_routine_delete', zis_non_routine_commit.delete_from_payload, pass_authorizer=True,
+    )
     # Uang Muka dispatcher
     from app.modules.finance.transaction.cash_advance import service as cash_advance_service
     register_dispatcher('uang_muka', cash_advance_service.create_from_payload)
@@ -335,10 +373,14 @@ async def execute_dispatch(
 
     try:
         dispatcher = _DISPATCHERS[entity_type]
+        extra = {}
+        if entity_type in _AUTHORIZER_AWARE:
+            extra['authorized_by'] = await _last_approver(submission_id)
         result_entity_id = await dispatcher(
             payload=payload,
             user_id=submitted_by,
             branch_code=branch_code,
+            **extra,
         )
     except Exception as exc:  # noqa: BLE001
         await repo.revert_processing(submission_id, 'PENDING', safe_error(exc)[:500])
@@ -449,6 +491,8 @@ ENTITY_TRANSACTION_CODE: dict[str, str] = {
     'penyaluran':            'DD001',
     'upload_penghimpunan':   'SDULBA',
     'zis_multi_bank_upload': 'SDMULTI',
+    # Upload ZIS Non Rutin (K4). 'zis_non_routine_delete' sengaja TIDAK didaftarkan → selalu PENDING.
+    'zis_non_routine_upload': 'SDULBA',
     'uang_muka':             'KK',
     'piutang':               'EAR',
     'amil_income':           'CI',
@@ -493,6 +537,31 @@ def _sum_zis_multi_bank_products(payload: dict) -> float | None:
     return total
 
 
+def _sum_zis_non_routine_amount(payload: dict) -> float | None:
+    """Σ rows[*].amount (nominal yang benar-benar diposting dispatcher, 1 produk/baris).
+    Fail-closed (None) bila tidak ada baris / ada amount ≤ 0, NaN, inf, bool, atau non-numerik."""
+    import math
+
+    rows = payload.get('rows')
+    if not isinstance(rows, list) or not rows:
+        return None
+    total = 0.0
+    for r in rows:
+        if not isinstance(r, dict):
+            return None
+        raw = r.get('amount')
+        if raw is None or isinstance(raw, bool):
+            return None
+        try:
+            v = float(raw)
+        except (TypeError, ValueError):
+            return None
+        if not math.isfinite(v) or v <= 0:
+            return None
+        total += v
+    return total
+
+
 def _top_level_amount(payload: dict) -> float | None:
     """payload['amount'] (uang muka, piutang). None jika tidak ada / tak valid."""
     raw = payload.get('amount')
@@ -520,6 +589,8 @@ ENTITY_AMOUNT_EXTRACTOR: dict[str, Callable[[dict], float | None]] = {
     # H2: total = Σ field produk per baris (sama dengan yang diposting dispatcher),
     # BUKAN rows[*].amount dari client.
     'zis_multi_bank_upload': lambda p: _sum_zis_multi_bank_products(p),
+    # Upload ZIS Non Rutin: Σ rows[*].amount dihitung ulang (total_amount payload diabaikan)
+    'zis_non_routine_upload': _sum_zis_non_routine_amount,
     # Import anggaran: Σ rows[*].amount (jangan percaya total_amount)
     'budget_import': lambda p: _sum_items_amount({'items': p.get('rows')}),
     # Anggaran tunggal (buat / edit): nilai anggaran (baru) di payload['amount']
@@ -574,13 +645,14 @@ async def _decide_and_finalize(
         result_entity_id = None
         if dispatcher:
             try:
+                extra = {'authorized_by': AUTO_APPROVER} if entity_type in _AUTHORIZER_AWARE else {}
                 result_entity_id = await dispatcher(
-                    payload=dict(payload), user_id=user_id, branch_code=branch_code,
+                    payload=dict(payload), user_id=user_id, branch_code=branch_code, **extra,
                 )
             except Exception:
                 await repo.revert_processing(sub_id, 'DRAFT', None)
                 raise
-        await repo.insert_approval_log(sub_id, 0, 'SYSTEM_AUTO', 'APPROVED', 'Dalam limit')
+        await repo.insert_approval_log(sub_id, 0, AUTO_APPROVER, 'APPROVED', 'Dalam limit')
         await _finalize_after_dispatch(sub_id, result_entity_id)
         return {
             'submission_id': sub_id,

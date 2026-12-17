@@ -39,6 +39,8 @@ const entityTypes = [
   { label: 'Upload', value: 'upload_penghimpunan' },
   { label: 'Upload ZIS Multi Bank', value: 'zis_multi_bank_upload' },
   { label: 'Hapus ZIS Multi Bank', value: 'zis_multi_bank_delete' },
+  { label: 'Upload ZIS Non Rutin', value: 'zis_non_routine_upload' },
+  { label: 'Hapus ZIS Non Rutin', value: 'zis_non_routine_delete' },
   { label: 'COA', value: 'coa' },
   { label: 'Kas', value: 'kas' },
   { label: 'Bank', value: 'bank' },
@@ -130,6 +132,10 @@ function summaryText(row: SubmissionRow): string {
     case 'zis_multi_bank_upload':
       return p.description ?? p.filename ?? `${p.total_rows ?? 0} baris`
     case 'zis_multi_bank_delete':
+      return `Hapus Batch #${p.batch_id ?? '—'}${p.filename ? ` (${p.filename})` : ''}`
+    case 'zis_non_routine_upload':
+      return p.description ?? p.filename ?? `${p.total_rows ?? 0} baris`
+    case 'zis_non_routine_delete':
       return `Hapus Batch #${p.batch_id ?? '—'}${p.filename ? ` (${p.filename})` : ''}`
     case 'accounting_year_create':
       return `Buat tahun ${p.year ?? '—'}`

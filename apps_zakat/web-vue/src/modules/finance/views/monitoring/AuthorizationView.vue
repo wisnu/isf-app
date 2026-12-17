@@ -57,6 +57,8 @@ const entityTypes = [
   { label: 'Upload ZIS Rutin', value: 'hc_zis_upload' },
   { label: 'Upload ZIS Multi Bank', value: 'zis_multi_bank_upload' },
   { label: 'Hapus ZIS Multi Bank', value: 'zis_multi_bank_delete' },
+  { label: 'Upload ZIS Non Rutin', value: 'zis_non_routine_upload' },
+  { label: 'Hapus ZIS Non Rutin', value: 'zis_non_routine_delete' },
   { label: 'COA', value: 'coa' },
   { label: 'Kas', value: 'kas' },
   { label: 'Bank', value: 'bank' },
@@ -147,6 +149,22 @@ function summaryFor(row: SubmissionRow & { _parsed?: Record<string, any> }): Sum
       )
       break
     case 'zis_multi_bank_delete':
+      items.push(
+        { label: 'Aksi', value: 'HAPUS BATCH', isAction: true },
+        p.batch_id != null ? { label: 'Batch', value: `#${p.batch_id}` } : null,
+        p.filename ? { label: 'File', value: p.filename } : null,
+      )
+      break
+    case 'zis_non_routine_upload':
+      items.push(
+        p.filename ? { label: 'File', value: p.filename } : null,
+        p.description ? { label: 'Ket', value: p.description } : null,
+        (p.total_rows ?? p.rows?.length) != null
+          ? { label: 'Baris', value: String(p.total_rows ?? p.rows?.length) }
+          : null,
+      )
+      break
+    case 'zis_non_routine_delete':
       items.push(
         { label: 'Aksi', value: 'HAPUS BATCH', isAction: true },
         p.batch_id != null ? { label: 'Batch', value: `#${p.batch_id}` } : null,

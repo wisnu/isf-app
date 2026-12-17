@@ -367,6 +367,25 @@ export const financeRoutes: RouteRecordRaw[] = [
     component: () => import('./views/upload/zis-multi-bank/UploadZisMultiBankDetailView.vue'),
     meta: { title: 'Detail Batch Upload ZIS Multi Bank', menu_key: 'finance.upload.zis_multi_bank_list', domain: 'finance' },
   },
+  {
+    path: '/finance/upload/zis-non-routine',
+    name: 'finance-upload-zis-non-routine',
+    component: () => import('./views/upload/zis-non-routine/UploadZisNonRoutineView.vue'),
+    meta: { title: 'Upload ZIS Non Rutin', menu_key: 'finance.upload.zis_non_routine', domain: 'finance' },
+  },
+  // `/list` harus didaftarkan SEBELUM `/:id` agar tidak tertangkap sebagai param.
+  {
+    path: '/finance/upload/zis-non-routine/list',
+    name: 'finance-upload-zis-non-routine-list',
+    component: () => import('./views/upload/zis-non-routine/UploadZisNonRoutineListView.vue'),
+    meta: { title: 'Daftar Upload ZIS Non Rutin', menu_key: 'finance.upload.zis_non_routine_list', domain: 'finance' },
+  },
+  {
+    path: '/finance/upload/zis-non-routine/:id',
+    name: 'finance-upload-zis-non-routine-detail',
+    component: () => import('./views/upload/zis-non-routine/UploadZisNonRoutineDetailView.vue'),
+    meta: { title: 'Detail Batch Upload ZIS Non Rutin', menu_key: 'finance.upload.zis_non_routine_list', domain: 'finance' },
+  },
 
   // ── Reports ───────────────────────────────────────────────────────────────
   {

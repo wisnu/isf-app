@@ -95,6 +95,8 @@ export const financeMenu: DomainConfig = {
         { label: 'Daftar Upload ZIS',            to: '/finance/upload/zis-routine/list',  menu_key: 'finance.upload.zis_routine_list' },
         { label: 'Upload ZIS Multi Bank',        to: '/finance/upload/zis-multi-bank',    menu_key: 'finance.upload.zis_multi_bank' },
         { label: 'Daftar Upload ZIS Multi Bank', to: '/finance/upload/zis-multi-bank/list', menu_key: 'finance.upload.zis_multi_bank_list' },
+        { label: 'Upload ZIS Non Rutin',        to: '/finance/upload/zis-non-routine',      menu_key: 'finance.upload.zis_non_routine' },
+        { label: 'Daftar Upload ZIS Non Rutin', to: '/finance/upload/zis-non-routine/list', menu_key: 'finance.upload.zis_non_routine_list' },
       ],
     },
     {
