@@ -18,6 +18,7 @@ import { canDecideEntity, isActivelyProcessing, needsManualCheck } from '@/types
 import type { SubmissionRow } from '@/types/authorization'
 import { computeHcTotals, hcPostedSummary } from '@/modules/finance/components/upload/hc-zis'
 import { computeZmbSummary } from '@/modules/finance/components/upload/zis-multi-bank'
+import { computeZnrSummary } from '@/modules/finance/components/upload/zis-non-routine'
 
 const toast = useToast()
 
@@ -93,6 +94,7 @@ function rowTotal(row: SubmissionRow & { _parsed?: Record<string, any> }): strin
   // Upload ZIS: total dihitung dari baris (sama dengan preview di drawer)
   if (row.entity_type === 'hc_zis_upload' && Array.isArray(p.items)) return fmt(computeHcTotals(p.items).grand_total)
   if (row.entity_type === 'zis_multi_bank_upload' && Array.isArray(p.rows)) return fmt(computeZmbSummary(p.rows).total_amount)
+  if (row.entity_type === 'zis_non_routine_upload' && Array.isArray(p.rows)) return fmt(computeZnrSummary(p.rows).total_amount)
   const items: any[] = p.items ?? []
   const total = items.reduce((s, i) => s + (i.amount ?? 0), 0)
   if (total > 0) return fmt(total)

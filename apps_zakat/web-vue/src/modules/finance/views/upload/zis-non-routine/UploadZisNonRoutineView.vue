@@ -1,18 +1,23 @@
 <script setup lang="ts">
-import { AlertTriangle, CheckCircle2, FileCheck, RotateCcw, Upload } from 'lucide-vue-next'
-import { computed, onMounted, ref, shallowRef, watch } from 'vue'
+import { FileCheck, FileSpreadsheet, List, RotateCcw, Send, Upload, X } from 'lucide-vue-next'
+import { computed, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { api, ApiError } from '@/shared/api/client'
 import Alert from '@/shared/components/Alert.vue'
 import Button from '@/shared/components/Button.vue'
 import Input from '@/shared/components/Input.vue'
+import Modal from '@/shared/components/Modal.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
 import SearchSelect from '@/shared/components/SearchSelect.vue'
-import TablePagination from '@/shared/components/TablePagination.vue'
 import { usePermission } from '@/shared/composables/usePermission'
 import { useToast } from '@/shared/composables/useToast'
-import { dmy } from '@/shared/utils/date'
+import ZisNonRoutinePreview from '@/modules/finance/components/upload/ZisNonRoutinePreview.vue'
+import {
+  computeZnrSummary,
+  type ZnrRow,
+  type ZnrSummary,
+} from '@/modules/finance/components/upload/zis-non-routine'
 
 interface BankOption {
   account_no: string
@@ -38,37 +43,17 @@ interface BankDefaults {
   default_donor_name: string
 }
 
-interface ParsedRow {
-  row_no: number
-  bank_account_no?: string
-  transaction_date: string
-  description: string
-  amount: number
-  donor_id: number
-  donor_name_from_desc: string
-  is_donor_registered: string
-  is_valid: boolean
-  process_message: string
-}
-
 interface InvalidRow {
   row_no: number
   invalid_message: string
-}
-
-interface ParseSummary {
-  total_record: number
-  total_valid: number
-  total_invalid: number
-  total_amount: number
 }
 
 interface ParseResponse {
   filename: string
   bank_code: string
   bank_name: string
-  summary: ParseSummary
-  rows: ParsedRow[]
+  summary: ZnrSummary
+  rows: ZnrRow[]
   invalid_rows: InvalidRow[]
 }
 
@@ -85,7 +70,6 @@ const toast = useToast()
 const { canAdd } = usePermission('finance.upload.zis_non_routine')
 
 const phase = shallowRef<'idle' | 'preview' | 'submitted'>('idle')
-const activeTab = shallowRef<'data' | 'invalid'>('data')
 
 // Bank & defaults
 const banks = ref<BankOption[]>([])
@@ -95,17 +79,14 @@ const defaults = ref<BankDefaults | null>(null)
 const loadingDefaults = shallowRef(false)
 const defaultsError = shallowRef<string | null>(null)
 
-const selectedFile = ref<File | null>(null)
-const fileInputRef = ref<HTMLInputElement | null>(null)
+const selectedFile = shallowRef<File | null>(null)
+const fileInput = useTemplateRef<HTMLInputElement>('fileInput')
 const description = ref('')
+const dragOver = shallowRef(false)
+const confirmOpen = shallowRef(false)
 
 const parsedFilename = shallowRef('')
-const summary = ref<ParseSummary>({ total_record: 0, total_valid: 0, total_invalid: 0, total_amount: 0 })
-const rows = ref<ParsedRow[]>([])
-const invalidRows = ref<InvalidRow[]>([])
-
-const page = shallowRef(1)
-const pageSize = shallowRef(25)
+const parsedRows = shallowRef<ZnrRow[]>([])
 
 const parsing = shallowRef(false)
 const submitting = shallowRef(false)
@@ -113,8 +94,9 @@ const errorMsg = shallowRef<string | null>(null)
 const submissionId = shallowRef<number | null>(null)
 const submissionStatus = shallowRef<string | null>(null)
 
-const idr = new Intl.NumberFormat('id-ID', { minimumFractionDigits: 0 })
+const idr = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 })
 const fmt = (n: number) => idr.format(n)
+const fmtCount = (n: number) => n.toLocaleString('id-ID')
 
 const bankOptions = computed(() =>
   banks.value.map((b) => ({
@@ -124,49 +106,40 @@ const bankOptions = computed(() =>
     }`,
   })),
 )
+const bankLabel = computed(() => bankOptions.value.find((o) => o.value === accountNo.value)?.label ?? '')
 
-const acceptAttr = computed(() => {
-  const exts = defaults.value?.accepted_extensions ?? []
-  return exts.map((e) => `.${e.replace(/^\./, '')}`).join(',')
-})
+const acceptedExts = computed(() =>
+  (defaults.value?.accepted_extensions ?? []).map((e) => e.replace(/^\./, '').toLowerCase()),
+)
+const acceptAttr = computed(() => acceptedExts.value.map((e) => `.${e}`).join(','))
 const acceptLabel = computed(() => (acceptAttr.value ? acceptAttr.value.replace(/,/g, ' / ') : '—'))
+const fileEnabled = computed(() => !!defaults.value?.supported && phase.value !== 'submitted')
 
-const totalPages = computed(() => Math.max(1, Math.ceil(rows.value.length / pageSize.value)))
-const pagedRows = computed(() => {
-  const start = (page.value - 1) * pageSize.value
-  return rows.value.slice(start, start + pageSize.value)
-})
+const rows = computed(() => parsedRows.value)
+// Dihitung dari baris (sama dengan tampilan otorisator), bukan dari ringkasan respons.
+const summary = computed(() => computeZnrSummary(rows.value))
+const validRows = computed(() => rows.value.filter((r) => r.is_valid))
+const validSummary = computed(() => computeZnrSummary(validRows.value))
 
 const canParse = computed(
-  () =>
-    !!defaults.value &&
-    defaults.value.supported &&
-    !!selectedFile.value &&
-    description.value.trim().length > 0 &&
-    !parsing.value &&
-    !loadingDefaults.value &&
-    phase.value !== 'submitted',
+  () => fileEnabled.value && !!selectedFile.value && !parsing.value && !loadingDefaults.value,
 )
 
 const canSubmit = computed(
   () =>
     canAdd.value &&
+    phase.value === 'preview' &&
     description.value.trim().length > 0 &&
-    rows.value.length > 0 &&
+    validRows.value.length > 0 &&
     summary.value.total_invalid === 0 &&
     !submitting.value,
 )
-
-function donorStatusLabel(r: ParsedRow) {
-  if (r.is_donor_registered === 'T') return 'Terdaftar'
-  return r.donor_name_from_desc ? 'Baru (Auto)' : 'Default'
-}
-
-function donorStatusClass(r: ParsedRow) {
-  if (r.is_donor_registered === 'T') return 'bg-blue-100 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300'
-  if (r.donor_name_from_desc) return 'bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300'
-  return 'bg-surface-muted text-secondary'
-}
+const submitBlockReason = computed(() => {
+  if (summary.value.total_record === 0) return 'Tidak ada data transaksi yang dapat diproses'
+  if (summary.value.total_invalid > 0) return `Perbaiki ${fmtCount(summary.value.total_invalid)} baris invalid lalu baca ulang file`
+  if (!description.value.trim()) return 'Isi Keterangan terlebih dahulu'
+  return ''
+})
 
 async function loadBanks() {
   loadingBanks.value = true
@@ -186,17 +159,13 @@ onMounted(loadBanks)
 
 function clearFile() {
   selectedFile.value = null
-  if (fileInputRef.value) fileInputRef.value.value = ''
+  if (fileInput.value) fileInput.value.value = ''
 }
 
 function clearParseResult() {
   phase.value = 'idle'
-  activeTab.value = 'data'
   parsedFilename.value = ''
-  summary.value = { total_record: 0, total_valid: 0, total_invalid: 0, total_amount: 0 }
-  rows.value = []
-  invalidRows.value = []
-  page.value = 1
+  parsedRows.value = []
 }
 
 let defaultsSeq = 0
@@ -239,11 +208,37 @@ watch(accountNo, (acc, prev) => {
   loadDefaults(acc)
 })
 
-function onFileChange(event: Event) {
-  const input = event.target as HTMLInputElement
-  selectedFile.value = input.files?.[0] ?? null
+function pickFile(file: File | null | undefined) {
+  if (!file || !fileEnabled.value) return
+  const ext = file.name.split('.').pop()?.toLowerCase() ?? ''
+  if (acceptedExts.value.length && !acceptedExts.value.includes(ext)) {
+    errorMsg.value = `Hanya file ${acceptLabel.value} yang diterima untuk bank ini`
+    return
+  }
+  selectedFile.value = file
   errorMsg.value = null
   if (phase.value === 'preview') clearParseResult()
+}
+
+function onFileChange(e: Event) {
+  const input = e.target as HTMLInputElement
+  pickFile(input.files?.[0])
+  input.value = ''
+}
+
+function onDrop(e: DragEvent) {
+  dragOver.value = false
+  pickFile(e.dataTransfer?.files?.[0])
+}
+
+function openFilePicker() {
+  if (fileEnabled.value) fileInput.value?.click()
+}
+
+function removeFile() {
+  clearFile()
+  clearParseResult()
+  errorMsg.value = null
 }
 
 function resetUpload() {
@@ -254,6 +249,7 @@ function resetUpload() {
   errorMsg.value = null
   submissionId.value = null
   submissionStatus.value = null
+  confirmOpen.value = false
 }
 
 async function parseFile() {
@@ -266,20 +262,19 @@ async function parseFile() {
     form.append('account_no', accountNo.value)
     const result = await api.upload<ParseResponse>(`${BASE}/parse`, form)
     parsedFilename.value = result.filename
-    summary.value = result.summary
-    rows.value = result.rows ?? []
-    invalidRows.value = result.invalid_rows ?? []
-    page.value = 1
-    activeTab.value = result.summary.total_invalid > 0 ? 'invalid' : 'data'
+    parsedRows.value = result.rows ?? []
     phase.value = 'preview'
-    if (result.summary.total_record === 0) {
+    const s = computeZnrSummary(parsedRows.value)
+    if (s.total_record === 0) {
       toast.warning('Tidak ada data transaksi yang dapat diproses')
-    } else if (result.summary.total_invalid > 0) {
-      toast.warning(`Ditemukan ${result.summary.total_invalid} baris tidak valid`)
+    } else if (s.total_invalid > 0) {
+      toast.warning(`Ditemukan ${fmtCount(s.total_invalid)} baris tidak valid`)
     } else {
-      toast.success(`Berhasil membaca ${result.summary.total_record} baris data`)
+      toast.success(`Berhasil membaca ${fmtCount(s.total_record)} baris data`)
     }
   } catch (e: unknown) {
+    parsedRows.value = []
+    phase.value = 'idle'
     const msg = e instanceof ApiError ? e.message : 'Gagal membaca file'
     errorMsg.value = msg
     toast.error(msg)
@@ -297,7 +292,7 @@ async function submitBatch() {
       filename: parsedFilename.value || selectedFile.value?.name || 'upload',
       description: description.value.trim().toUpperCase(),
       account_no: accountNo.value,
-      rows: rows.value.map((r) => ({
+      rows: validRows.value.map((r) => ({
         row_no: r.row_no,
         transaction_date: r.transaction_date,
         description: r.description,
@@ -311,6 +306,7 @@ async function submitBatch() {
     })
     submissionId.value = result.submission_id
     submissionStatus.value = result.status
+    confirmOpen.value = false
     phase.value = 'submitted'
     toast.success(
       result.status === 'AUTHORIZED'
@@ -318,6 +314,7 @@ async function submitBatch() {
         : 'Upload ZIS Non Rutin disubmit untuk otorisasi',
     )
   } catch (e: unknown) {
+    confirmOpen.value = false
     const msg = e instanceof ApiError ? e.message : 'Gagal mengirim upload'
     errorMsg.value = msg
     toast.error(msg)
@@ -328,39 +325,46 @@ async function submitBatch() {
 </script>
 
 <template>
-  <div class="space-y-4">
+  <div class="max-w-full space-y-4">
     <PageHeader
       title="Upload ZIS Non Rutin"
       subtitle="Unggah mutasi rekening bank (Mandiri / BSI) untuk penerimaan ZIS non rutin."
-    />
+    >
+      <template #actions>
+        <Button size="sm" variant="outline" @click="router.push({ name: 'finance-upload-zis-non-routine-list' })">
+          <List class="mr-1 h-3.5 w-3.5" aria-hidden="true" /> Daftar Upload
+        </Button>
+      </template>
+    </PageHeader>
 
-    <Alert v-if="errorMsg" variant="destructive">{{ errorMsg }}</Alert>
-
-    <!-- Card Form Upload -->
-    <div class="rounded-lg border border-border bg-surface overflow-hidden">
-      <div class="flex items-center gap-2 bg-slate-800 px-4 py-2">
-        <Upload class="h-4 w-4 text-white" aria-hidden="true" />
-        <h2 class="font-bold text-xs tracking-widest text-white uppercase">
-          Upload Mutasi Rekening Bank
-        </h2>
+    <!-- ── Sukses ─────────────────────────────────────────────── -->
+    <div
+      v-if="phase === 'submitted'"
+      class="flex flex-col items-center gap-4 rounded-xl border border-border bg-surface py-12"
+    >
+      <FileCheck class="h-12 w-12 text-positive" aria-hidden="true" />
+      <p class="text-lg font-medium">Data ZIS Non Rutin berhasil disimpan</p>
+      <p v-if="submissionId" class="text-sm text-muted">
+        Submission #{{ submissionId }}
+        <template v-if="submissionStatus === 'AUTHORIZED'">langsung terotorisasi (dalam limit).</template>
+        <template v-else>menunggu otorisasi supervisor.</template>
+      </p>
+      <p class="text-center text-sm text-muted tabular-nums">
+        {{ fmtCount(validSummary.total_record) }} transaksi · Rp {{ fmt(validSummary.total_amount) }}
+      </p>
+      <div class="flex gap-3">
+        <Button variant="outline" @click="resetUpload">Upload Lagi</Button>
+        <Button @click="router.push({ name: 'finance-upload-zis-non-routine-list' })">Lihat Daftar Upload</Button>
       </div>
+    </div>
 
-      <div class="p-4 space-y-4">
-        <Alert>
-          <ul class="list-disc pl-4 space-y-0.5 text-xs">
-            <li>Pilih rekening bank terlebih dahulu.</li>
-            <li>Pilih file mutasi rekening koran lewat tombol "Pilih File".</li>
-            <li>Lengkapi keterangan, lalu klik "Baca &amp; Validasi File".</li>
-            <li class="text-muted">
-              Format yang didukung: Mandiri (.xls / .xlsx) dan BSI (.xlsx / .xls / .csv). Bank lain belum didukung.
-            </li>
-          </ul>
-        </Alert>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <template v-else>
+      <!-- ── Langkah 1: bank + file + keterangan ──────────────── -->
+      <section class="rounded-xl border border-border bg-surface p-4">
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div class="md:col-span-2">
             <label class="mb-1 block text-xs font-medium text-muted">
-              Bank <span class="text-red-500">*</span>
+              Rekening Bank <span class="text-destructive">*</span>
             </label>
             <SearchSelect
               v-model="accountNo"
@@ -391,235 +395,147 @@ async function submitBatch() {
               placeholder="Terisi otomatis"
             />
           </div>
+        </div>
 
-          <div>
-            <label class="mb-1 block text-xs font-medium text-muted">
-              File Mutasi ({{ acceptLabel }}) <span class="text-red-500">*</span>
-            </label>
+        <div class="mt-4 grid gap-4 lg:grid-cols-[1fr_auto]">
+          <div
+            role="button"
+            :tabindex="fileEnabled ? 0 : -1"
+            :aria-disabled="!fileEnabled"
+            :class="[
+              'flex items-center gap-3 rounded-lg border-2 border-dashed px-4 py-4 transition-colors',
+              fileEnabled ? 'cursor-pointer' : 'cursor-not-allowed opacity-50',
+              dragOver && fileEnabled
+                ? 'border-primary bg-primary/5'
+                : 'border-border hover:border-primary/60 hover:bg-background',
+            ]"
+            @click="openFilePicker"
+            @keydown.enter.prevent="openFilePicker"
+            @keydown.space.prevent="openFilePicker"
+            @dragover.prevent="dragOver = true"
+            @dragleave.prevent="dragOver = false"
+            @drop.prevent="onDrop"
+          >
+            <FileSpreadsheet class="h-8 w-8 shrink-0 text-primary" aria-hidden="true" />
+            <div class="min-w-0 flex-1">
+              <template v-if="selectedFile">
+                <p class="truncate text-sm font-medium">{{ selectedFile.name }}</p>
+                <p class="text-xs text-muted">
+                  {{ (selectedFile.size / 1024).toLocaleString('id-ID', { maximumFractionDigits: 0 }) }} KB ·
+                  klik untuk ganti file
+                </p>
+              </template>
+              <template v-else>
+                <p class="text-sm font-medium">Pilih atau seret file mutasi ke sini</p>
+                <p class="text-xs text-muted">
+                  <template v-if="fileEnabled">Format {{ acceptLabel }} · mutasi rekening koran bank terpilih</template>
+                  <template v-else>Pilih rekening bank terlebih dahulu</template>
+                </p>
+              </template>
+            </div>
+            <button
+              v-if="selectedFile"
+              type="button"
+              aria-label="Hapus file"
+              class="rounded p-1 text-muted hover:bg-background hover:text-foreground"
+              @click.stop="removeFile"
+            >
+              <X class="h-4 w-4" aria-hidden="true" />
+            </button>
             <input
-              ref="fileInputRef"
+              ref="fileInput"
               type="file"
               :accept="acceptAttr"
-              :disabled="!defaults || !defaults.supported || phase === 'submitted'"
+              :disabled="!fileEnabled"
+              class="hidden"
               aria-label="Pilih file mutasi bank"
-              class="block w-full rounded border border-border px-3 py-1.5 text-sm file:mr-3 file:rounded file:border-0 file:bg-surface-muted file:px-3 file:py-1 file:text-xs file:font-semibold file:text-foreground disabled:opacity-50"
+              data-testid="zis-non-routine-file"
               @change="onFileChange"
             />
           </div>
 
-          <div>
-            <label class="mb-1 block text-xs font-medium text-muted">
-              Keterangan <span class="text-red-500">*</span>
-            </label>
-            <Input
-              v-model="description"
-              type="text"
-              maxlength="200"
-              :disabled="phase === 'submitted'"
-              placeholder="Contoh: PENERIMAAN ZIS NON RUTIN DESEMBER 2026"
-              class="uppercase"
-            />
+          <div class="flex flex-wrap items-end gap-3">
+            <Button :disabled="!canParse" @click="parseFile">
+              <Upload class="mr-1 h-4 w-4" aria-hidden="true" />
+              {{ parsing ? 'Membaca…' : phase === 'preview' ? 'Baca Ulang' : 'Proses Baca File' }}
+            </Button>
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2">
-          <Button :disabled="!canParse" size="sm" @click="parseFile">
-            <FileCheck class="h-4 w-4 mr-1" aria-hidden="true" />
-            {{ parsing ? 'Membaca File...' : 'Baca & Validasi File' }}
+        <div class="mt-4 flex flex-col gap-1">
+          <label for="znr-description" class="text-xs font-medium text-muted">
+            Keterangan <span class="text-destructive">*</span>
+          </label>
+          <Input
+            id="znr-description"
+            v-model="description"
+            type="text"
+            maxlength="200"
+            placeholder="Contoh: PENERIMAAN ZIS NON RUTIN DESEMBER 2026"
+            class="uppercase"
+          />
+        </div>
+      </section>
+
+      <Alert v-if="errorMsg" variant="destructive" :message="errorMsg" />
+
+      <div
+        v-if="phase === 'idle' && !errorMsg"
+        class="rounded-xl border border-dashed border-border px-4 py-10 text-center text-sm text-muted"
+      >
+        Pilih rekening bank dan file mutasi, lalu klik <strong>Proses Baca File</strong> untuk melihat rincian dan
+        hasil validasi sebelum disimpan.
+      </div>
+
+      <!-- ── Langkah 2: preview ───────────────────────────────── -->
+      <template v-if="phase === 'preview'">
+        <ZisNonRoutinePreview
+          :rows="rows"
+          :filename="parsedFilename"
+          :bank-label="bankLabel"
+          :product-label="defaults?.default_product_name"
+        />
+
+        <!-- Aksi -->
+        <div class="sticky bottom-0 z-10 -mx-1 flex flex-wrap items-center justify-end gap-3 border-t border-border bg-background/95 px-1 py-3 backdrop-blur">
+          <span class="mr-auto text-xs tabular-nums" :class="submitBlockReason ? 'text-warning' : 'text-muted'">
+            <template v-if="submitBlockReason">{{ submitBlockReason }}</template>
+            <template v-else>
+              {{ fmtCount(validSummary.total_record) }} transaksi · Rp {{ fmt(validSummary.total_amount) }} akan diposting
+            </template>
+          </span>
+          <Button variant="outline" :disabled="submitting" @click="resetUpload">
+            <RotateCcw class="mr-1 h-4 w-4" aria-hidden="true" /> Batal
           </Button>
-          <Button v-if="phase !== 'idle' || accountNo" variant="outline" size="sm" @click="resetUpload">
-            <RotateCcw class="h-3.5 w-3.5 mr-1" aria-hidden="true" /> Reset
+          <Button v-if="canAdd" :disabled="!canSubmit" @click="confirmOpen = true">
+            <Send class="mr-1 h-4 w-4" aria-hidden="true" /> Proses Transaksi
           </Button>
         </div>
-      </div>
-    </div>
-
-    <!-- Fase Submitted -->
-    <div
-      v-if="phase === 'submitted'"
-      class="rounded-xl border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/15 p-5 space-y-3"
-    >
-      <div class="flex items-center gap-2 text-emerald-800 dark:text-emerald-300 font-semibold text-sm">
-        <CheckCircle2 class="h-5 w-5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
-        Upload ZIS Non Rutin berhasil disubmit ke antrian otorisasi
-      </div>
-      <p class="text-xs text-emerald-700 dark:text-emerald-300">
-        Submission ID: <span class="font-mono font-bold">#{{ submissionId }}</span> ·
-        Status: <span class="font-semibold">{{ submissionStatus }}</span> ·
-        Total: <span class="font-semibold">{{ summary.total_record }} transaksi (Rp {{ fmt(summary.total_amount) }})</span>
-      </p>
-      <div class="flex flex-wrap gap-2">
-        <Button size="sm" @click="router.push({ name: 'finance-upload-zis-non-routine-list' })">
-          Lihat Daftar Upload ZIS Non Rutin
-        </Button>
-        <Button variant="outline" size="sm" @click="resetUpload">Upload File Lain</Button>
-      </div>
-    </div>
-
-    <!-- Fase Preview -->
-    <template v-if="phase === 'preview'">
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div class="rounded-lg border border-border bg-surface px-4 py-3">
-          <div class="text-xs uppercase tracking-wider text-muted">Total Data</div>
-          <div class="mt-1 text-lg font-bold tabular-nums">{{ summary.total_record }} baris</div>
-        </div>
-        <div class="rounded-lg border border-border bg-surface px-4 py-3">
-          <div class="text-xs uppercase tracking-wider text-muted">Total Data Invalid</div>
-          <div
-            class="mt-1 text-lg font-bold tabular-nums"
-            :class="summary.total_invalid > 0 ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'"
-          >
-            {{ summary.total_invalid }} baris
-          </div>
-        </div>
-        <div class="rounded-lg border border-border bg-surface px-4 py-3">
-          <div class="text-xs uppercase tracking-wider text-muted">Total Nominal</div>
-          <div class="mt-1 text-lg font-bold tabular-nums">Rp {{ fmt(summary.total_amount) }}</div>
-        </div>
-      </div>
-
-      <div class="rounded-xl border border-border bg-surface overflow-hidden">
-        <div class="px-4 py-2.5 border-b border-border flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-2">
-            <button
-              type="button"
-              class="rounded-md px-3 py-1.5 text-xs font-semibold transition-colors"
-              :class="activeTab === 'data'
-                ? 'bg-primary text-primary-foreground'
-                : 'bg-background text-muted hover:text-foreground border border-border'"
-              @click="activeTab = 'data'"
-            >
-              Data Upload ({{ rows.length }})
-            </button>
-            <button
-              type="button"
-              class="rounded-md px-3 py-1.5 text-xs font-semibold transition-colors flex items-center gap-1.5"
-              :class="activeTab === 'invalid'
-                ? 'bg-red-600 text-white'
-                : 'bg-background text-muted hover:text-foreground border border-border'"
-              @click="activeTab = 'invalid'"
-            >
-              <AlertTriangle v-if="invalidRows.length > 0" class="h-3.5 w-3.5" aria-hidden="true" />
-              Data Invalid ({{ invalidRows.length }})
-            </button>
-          </div>
-
-          <button
-            v-if="canAdd"
-            type="button"
-            :disabled="!canSubmit"
-            class="rounded bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-1.5 text-xs shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
-            @click="submitBatch"
-          >
-            {{ submitting ? 'Memproses...' : 'Proses Transaksi' }}
-          </button>
-        </div>
-
-        <!-- Tab 1: Data Upload (pagination di atas) -->
-        <template v-if="activeTab === 'data'">
-          <div class="px-4 py-2 border-b border-border flex items-center justify-between">
-            <span class="text-xs text-muted tabular-nums">
-              <template v-if="rows.length > 0">
-                {{ (page - 1) * pageSize + 1 }}–{{ Math.min(page * pageSize, rows.length) }} dari {{ rows.length }} data
-              </template>
-              <template v-else>Tidak ada data</template>
-            </span>
-            <TablePagination
-              :page="page"
-              :total-pages="totalPages"
-              :total="rows.length"
-              :page-size="pageSize"
-              :page-size-options="[25, 50, 100]"
-              @prev="page > 1 && page--"
-              @next="page < totalPages && page++"
-              @update:page-size="(s) => { pageSize = s; page = 1 }"
-            />
-          </div>
-
-          <div class="overflow-x-auto">
-            <table class="data-table whitespace-nowrap">
-              <thead>
-                <tr>
-                  <th>No</th>
-                  <th>Status</th>
-                  <th>Tgl</th>
-                  <th>Keterangan</th>
-                  <th class="text-right">Nominal</th>
-                  <th>Nama Donatur</th>
-                  <th>Status Donatur</th>
-                  <th>Keterangan Proses Upload</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-if="!pagedRows.length">
-                  <td colspan="8" class="py-8 text-center text-muted-foreground italic">
-                    Tidak ada data transaksi yang dapat diproses.
-                  </td>
-                </tr>
-                <tr v-for="r in pagedRows" :key="r.row_no">
-                  <td class="tabular-nums">{{ r.row_no }}</td>
-                  <td>
-                    <span
-                      class="inline-flex items-center px-1.5 py-px rounded text-2xs font-semibold"
-                      :class="r.is_valid
-                        ? 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
-                        : 'bg-red-100 dark:bg-red-500/20 text-red-700 dark:text-red-300'"
-                    >
-                      {{ r.is_valid ? 'Valid' : 'Invalid' }}
-                    </span>
-                  </td>
-                  <td class="tabular-nums">{{ r.transaction_date ? dmy(r.transaction_date) : '—' }}</td>
-                  <td class="max-w-[260px] truncate" :title="r.description">{{ r.description }}</td>
-                  <td class="text-right tabular-nums font-medium">{{ fmt(r.amount) }}</td>
-                  <td>{{ r.donor_name_from_desc || '—' }}</td>
-                  <td>
-                    <span
-                      class="inline-flex items-center px-1.5 py-px rounded text-2xs font-semibold"
-                      :class="donorStatusClass(r)"
-                    >
-                      {{ donorStatusLabel(r) }}
-                    </span>
-                  </td>
-                  <td :class="r.is_valid ? '' : 'text-red-600 dark:text-red-400'">
-                    {{ r.is_valid ? 'Valid' : r.process_message }}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <!-- Footer total -->
-          <div class="px-4 py-2 border-t border-border flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span class="text-muted">Total data: <span class="font-semibold text-foreground tabular-nums">{{ summary.total_record }}</span></span>
-            <span class="text-muted">Total nominal: <span class="font-semibold text-foreground tabular-nums">Rp {{ fmt(summary.total_amount) }}</span></span>
-          </div>
-        </template>
-
-        <!-- Tab 2: Data Invalid -->
-        <template v-else>
-          <div class="overflow-x-auto">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th class="w-20">No</th>
-                  <th>Keterangan Validasi</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-if="!invalidRows.length">
-                  <td colspan="2" class="py-8 text-center text-muted-foreground italic">
-                    Semua baris data valid. Silakan klik Proses Transaksi.
-                  </td>
-                </tr>
-                <tr v-for="inv in invalidRows" :key="inv.row_no">
-                  <td class="tabular-nums font-semibold">{{ inv.row_no }}</td>
-                  <td class="text-red-600 dark:text-red-400">{{ inv.invalid_message }}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </template>
-      </div>
+      </template>
     </template>
+
+    <Modal v-model:open="confirmOpen" title="Kirim ke Otorisasi?" size="sm">
+      <div class="space-y-3 text-sm">
+        <p>Data berikut akan disimpan dan diproses melalui otorisasi:</p>
+        <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-xs">
+          <dt class="text-muted">Keterangan</dt>
+          <dd class="font-medium uppercase">{{ description.trim() }}</dd>
+          <dt class="text-muted">Rekening</dt>
+          <dd class="font-medium">{{ bankLabel || '—' }}</dd>
+          <dt class="text-muted">Transaksi</dt>
+          <dd class="font-medium tabular-nums">{{ fmtCount(validSummary.total_record) }} baris</dd>
+          <dt class="text-muted">Grand Total</dt>
+          <dd class="font-semibold tabular-nums text-primary">Rp {{ fmt(validSummary.total_amount) }}</dd>
+        </dl>
+      </div>
+      <template #footer>
+        <div class="flex justify-end gap-2">
+          <Button variant="outline" size="sm" :disabled="submitting" @click="confirmOpen = false">Kembali</Button>
+          <Button size="sm" :disabled="!canSubmit" @click="submitBatch">
+            {{ submitting ? 'Menyimpan…' : 'Ya, Kirim' }}
+          </Button>
+        </div>
+      </template>
+    </Modal>
   </div>
 </template>
