@@ -12,7 +12,7 @@ import io
 import os
 import threading
 from contextlib import asynccontextmanager
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 
 import pytest
@@ -323,7 +323,11 @@ def fake_repo(monkeypatch):
         'bank': dict(BANK), 'product': dict(PRODUCT), 'keys': set(), 'period': {},
         'donors': {'BUDI SANTOSO': 120}, 'default_donor': 1, 'product_calls': [], 'saved': [],
         'batch': None, 'pending': False, 'dates': [],
+        'integrity': {'totalrecord': 2, 'item_count': 2, 'tx_count': 2},
     }
+
+    async def get_integrity(batch_id, conn=None):
+        return state['integrity']
 
     async def get_bank_account(account_no, scope_branch=None, conn=None):
         state['bank_call'] = (account_no, scope_branch)
@@ -371,6 +375,7 @@ def fake_repo(monkeypatch):
     monkeypatch.setattr(repo, 'get_batch_by_id', get_batch_by_id)
     monkeypatch.setattr(repo, 'has_pending_delete_submission', has_pending)
     monkeypatch.setattr(repo, 'get_batch_transaction_dates', get_dates)
+    monkeypatch.setattr(repo, 'get_batch_integrity', get_integrity)
     monkeypatch.setattr(auth_svc, 'save_and_submit', fake_save)
     return state
 
@@ -407,6 +412,7 @@ def test_submit_success_payload_built_by_server(fake_repo):
     assert p['description'] == 'ZIS DESEMBER'
     assert p['bank_code'] == '001' and p['product_id'] == 518 and p['account_no'] == 'BANK0001'
     assert p['total_amount'] == 150.5 and p['total_rows'] == 2
+    assert p['scope_branch'] == '002'  # m8: dicek ulang dispatcher
     r0, r1 = p['rows']
     assert (r0['donor_id'], r0['is_donor_registered'], r0['donor_name_from_desc']) == (120, 'T', 'BUDI SANTOSO')
     assert (r1['donor_id'], r1['is_donor_registered'], r1['donor_name_from_desc']) == (1, 'F', 'ANI')
@@ -515,6 +521,27 @@ def test_delete_blocked_when_period_closed(fake_repo):
     with pytest.raises(service.DeleteConflictError, match='Periode akuntansi 2025-02 sudah ditutup'):
         _delete()
     assert not fake_repo['saved']
+
+
+def test_delete_blocked_on_integrity_anomaly(fake_repo):  # m7
+    fake_repo['batch'] = dict(BATCH)
+    fake_repo['dates'] = [date(2026, 12, 1)]
+    fake_repo['integrity'] = {'totalrecord': 2, 'item_count': 2, 'tx_count': 1}
+    with pytest.raises(service.DeleteConflictError, match='tidak konsisten'):
+        _delete()
+    assert not fake_repo['saved']
+
+
+def test_detail_can_delete_false_on_anomaly(fake_repo, monkeypatch):
+    fake_repo['batch'] = dict(BATCH, uploaddate='2026-12-01', uploaduser='RAIS', authorizeduser='HADI')
+    fake_repo['integrity'] = {'totalrecord': 3, 'item_count': 2, 'tx_count': 2}
+
+    async def items(batch_id):
+        return []
+
+    monkeypatch.setattr(repo, 'get_batch_items', items)
+    d = asyncio.run(service.get_batch_detail(77))
+    assert d.can_delete is False and 'tidak konsisten' in d.delete_blocked_reason
 
 
 def test_delete_submits_server_payload(fake_repo):
@@ -669,11 +696,12 @@ def test_router_defaults_422_without_product(client, fake_repo):
 # ── Dispatcher (koneksi palsu perekam) ────────────────────────────────────────
 
 class FakeConn:
-    def __init__(self, fetchrow_handler=None, fetch_handler=None):
+    def __init__(self, fetchrow_handler=None, fetch_handler=None, taken_numbers=()):
         self.calls: list[tuple[str, str, tuple]] = []
         self.seq = 1000
         self.fetchrow_handler = fetchrow_handler or (lambda sql, args: None)
         self.fetch_handler = fetch_handler or (lambda sql, args: [])
+        self.taken = set(taken_numbers)
 
     def transaction(self):
         @asynccontextmanager
@@ -690,6 +718,13 @@ class FakeConn:
         if 'nextval' in sql:
             self.seq += 1
             return self.seq
+        if 'SELECT EXISTS' in sql:
+            return args[0] in self.taken
+        return None
+
+    def _fetch_taken(self, sql, args):
+        if 'transactionno LIKE' in sql:
+            return [{'transactionno': n} for n in self.taken if n.startswith(args[0].rstrip('%'))]
         return None
 
     async def fetchrow(self, sql, *args):
@@ -698,10 +733,14 @@ class FakeConn:
 
     async def fetch(self, sql, *args):
         self.calls.append(('fetch', sql, args))
-        return self.fetch_handler(sql, args)
+        taken = self._fetch_taken(sql, args)
+        return taken if taken is not None else self.fetch_handler(sql, args)
 
     def inserts(self, table):
         return [c for c in self.calls if c[0] == 'execute' and f'INSERT INTO {table}' in c[1]]
+
+    def updates(self, fragment):
+        return [c for c in self.calls if c[0] == 'execute' and fragment in c[1]]
 
 
 class FakePool:
@@ -719,13 +758,14 @@ class FakePool:
 
 @pytest.fixture
 def dispatch_env(monkeypatch):
-    state = {'keys': set(), 'closed': set(), 'donors': {'BUDI SANTOSO': 120}, 'created': []}
+    state = {'keys': set(), 'closed': set(), 'donors': {'BUDI SANTOSO': 120}, 'created': [],
+             'bank': dict(BANK)}
     conn = FakeConn(fetchrow_handler=lambda sql, args: {'donorid': args[0], 'donorno': 'P1', 'donorname': 'X'}
                     if 'FROM fund.donor WHERE' in sql else None)
     monkeypatch.setattr(commit, 'get_pool', lambda: FakePool(conn))
 
     async def bank(account_no, scope_branch=None, conn=None):
-        return dict(BANK)
+        return state['bank']
 
     async def product(bank_row, branch_code, conn=None):
         assert branch_code == '002'
@@ -777,26 +817,38 @@ def dispatch_env(monkeypatch):
     monkeypatch.setattr(commit, 'gl_for_collection', gl_coll)
     monkeypatch.setattr(commit, 'build_lines', lines)
     monkeypatch.setattr(commit, 'write_journal', journal)
+    monkeypatch.setattr(commit, '_now_wib', lambda: datetime(2026, 12, 18, 16, 11, 43))
     state['conn'] = conn
     return state
 
 
-def _payload(rows=None):
-    return {'filename': 'm.xls', 'description': 'ZIS DES', 'account_no': 'BANK0001', 'bank_code': '999',
-            'product_id': 1, 'rows': rows or [
-                {'row_no': 2, 'transaction_date': '2026-12-01', 'description': 'TRANSFER DARI BUDI SANTOSO',
-                 'amount': 100, 'donor_id': 777, 'is_donor_registered': 'T'},
-                {'row_no': 3, 'transaction_date': '2026-12-03', 'description': 'TRF DARI ANI', 'amount': 50.5},
-                {'row_no': 4, 'transaction_date': '2026-12-02', 'description': 'TRF DARI ANI', 'amount': 10},
-            ]}
+def _payload(rows=None, **kw):
+    p = {'filename': 'm.xls', 'description': 'ZIS DES', 'account_no': 'BANK0001', 'bank_code': '999',
+         'product_id': 1, 'rows': rows or [
+             {'row_no': 2, 'transaction_date': '2026-12-01', 'description': 'TRANSFER DARI BUDI SANTOSO',
+              'amount': 100, 'donor_id': 777, 'is_donor_registered': 'T'},
+             {'row_no': 3, 'transaction_date': '2026-12-03', 'description': 'TRF DARI ANI', 'amount': 50.5},
+             {'row_no': 4, 'transaction_date': '2026-12-02', 'description': 'TRF DARI ANI', 'amount': 10},
+         ]}
+    p.update(kw)
+    return p
+
+
+def _create(payload=None, branch='002', authorized_by='SPVKEU1'):
+    return asyncio.run(commit.create_from_payload(payload or _payload(), 'RAIS', branch,
+                                                  authorized_by=authorized_by))
+
+
+# Indeks argumen INSERT transaction.transaction (lihat commit.create_from_payload)
+TX_ID, TX_DATE, TX_TIME, TX_ACTUAL, TX_DESC, TX_INPUTER, TX_CHANNEL_ACCT, TX_BRANCH, TX_BATCH, TX_DONOR = range(10)
 
 
 def test_dispatcher_posts_batch_b_sdulba_journal(dispatch_env):
-    batch_id = asyncio.run(commit.create_from_payload(_payload(), 'RAIS', '002'))
+    batch_id = _create()
     conn = dispatch_env['conn']
     hdr, = conn.inserts('transaction.batchupload ')
     assert "'B'" in hdr[1] and hdr[2][0] == batch_id
-    assert 'BANK0001' in hdr[2] and '002' in hdr[2] and 'RAIS' in hdr[2]
+    assert hdr[2][3:7] == ('002', 'BANK0001', 'RAIS', 'SPVKEU1')  # branch, accountno, uploaduser, authorizeduser
     items = conn.inserts('transaction.batchuploaditem')
     assert len(items) == 3 and all("'T'" in i[1] for i in items)  # validationstatus 'T'
     txs = conn.inserts('transaction.transaction ')
@@ -807,28 +859,131 @@ def test_dispatcher_posts_batch_b_sdulba_journal(dispatch_env):
     assert [("'C'" in t[1]) for t in ti[:2]] == [True, False]  # kredit produk lalu debet bank
     ati = conn.inserts('transaction.accounttransactionitem')
     assert "'D'" in ati[0][1] and ati[0][2][2] == 1  # fundentity Z → 1
-    assert "'A'" in ati[1][1]
-    # donor: terdaftar di-resolve ulang dari deskripsi (bukan donor_id payload), ANI dibuat sekali
     assert dispatch_env['created'] == [('ANI', date(2026, 12, 2), '002')]
-    assert txs[0][2][8] == 120  # donorid
+    assert txs[0][2][TX_DONOR] == 120  # donor terdaftar di-resolve ulang dari deskripsi
     assert len(dispatch_env['journals']) == 3
     assert dispatch_env['journals'][0]['journal_type'] == 'SDULBA'
-    assert dispatch_env['journals'][0]['journal_no'].startswith('SDULBA.')
     lock = [c for c in conn.calls if 'pg_advisory_xact_lock' in c[1]]
     assert lock and 'BANK0001' in lock[0][2][0]
+
+
+def test_dispatcher_rate_and_ekuivalen_amount(dispatch_env):  # B1
+    _create()
+    conn = dispatch_env['conn']
+    for t in conn.inserts('transaction.transactionitem'):
+        assert 'rate, ekuivalenamount' in t[1] and "1, $4, 'A'" in t[1]
+    tx = conn.inserts('transaction.transaction ')[0]
+    assert 'currencycode, rate' in tx[1] and "'IDR', 1," in tx[1]
+
+
+def test_dispatcher_dates_audit_channel_parity(dispatch_env):  # M2, m2, m3
+    _create()
+    conn = dispatch_env['conn']
+    tx = conn.inserts('transaction.transaction ')[0]
+    args = tx[2]
+    assert args[TX_DATE] == date(2026, 12, 18)          # tanggal proses (WIB)
+    assert args[TX_ACTUAL] == date(2026, 12, 1)         # tanggal mutasi
+    assert args[TX_TIME] == datetime(2026, 12, 18, 16, 11, 43)
+    assert "'SDULBA', NULL," in tx[1]                   # channelcode NULL
+    assert 'AUTO APPROVAL' in args and "'A', $3, 'I', $3" in tx[1]
+    assert dispatch_env['journals'][0]['tx_date'] == date(2026, 12, 1)  # journal_date = mutasi
+    jupd = conn.updates('UPDATE transaction.journal SET transaction_date')
+    assert len(jupd) == 3 and jupd[0][2][1] == datetime(2026, 12, 18, 16, 11, 43)
+
+
+def test_dispatcher_sets_journalblockid(dispatch_env):  # M3
+    _create()
+    conn = dispatch_env['conn']
+    blocks = conn.inserts('transaction.journalblock')
+    upd = conn.updates('SET journalblockid')
+    assert len(upd) == 3
+    tx_ids = [t[2][TX_ID] for t in conn.inserts('transaction.transaction ')]
+    assert [(u[2][0], u[2][1]) for u in upd] == [(tx, b[2][0]) for tx, b in zip(tx_ids, blocks)]
+
+
+def test_dispatcher_bank_item_accounttitype_null(dispatch_env):  # m1
+    _create()
+    ati = dispatch_env['conn'].inserts('transaction.accounttransactionitem')
+    assert 'VALUES ($1, NULL, $2' in ati[1][1]
+
+
+def test_dispatcher_transaction_batch_per_mutation_date(dispatch_env):  # m4
+    _create()
+    conn = dispatch_env['conn']
+    tb = conn.inserts('transaction.transactionbatch')
+    assert len(tb) == 3  # 3 tanggal mutasi berbeda
+    assert tb[0][2][1] == date(2026, 12, 1) and tb[0][2][3] == 'SPVKEU1'
+    assert tb[0][2][2] == 'SPVKEU1_01/12/2026'
+    txs = conn.inserts('transaction.transaction ')
+    assert txs[0][2][TX_BATCH] == tb[0][2][0]
+
+
+def test_dispatcher_skips_taken_transaction_numbers(dispatch_env, monkeypatch):  # M4
+    taken = {f'KM-2026-002-LAZ-{n:07d}' for n in range(1001, 1010)} | {'SDULBA.2026.12.0001011'}
+    conn = FakeConn(fetchrow_handler=dispatch_env['conn'].fetchrow_handler, taken_numbers=taken)
+    monkeypatch.setattr(commit, 'get_pool', lambda: FakePool(conn))
+    rows = [{'row_no': i, 'transaction_date': '2026-12-01', 'description': f'A{i}', 'amount': 1} for i in (1, 2)]
+    _create(_payload(rows=rows))
+    txs = conn.inserts('transaction.transaction ')
+    tx_nos = [next(a for a in t[2] if isinstance(a, str) and a.startswith('KM-')) for t in txs]
+    j_nos = [next(a for a in t[2] if isinstance(a, str) and a.startswith('SDULBA.')) for t in txs]
+    assert tx_nos[0] == 'KM-2026-002-LAZ-0001010'          # 1001..1009 dilewati
+    assert j_nos[0] == 'SDULBA.2026.12.0001012'            # 1011 terpakai di journal
+    assert len(set(tx_nos)) == 2 and not set(tx_nos) & taken
+    like = [c for c in conn.calls if c[0] == 'fetch' and 'transactionno LIKE' in c[1]]
+    assert len(like) == 1  # nomor terpakai dimuat sekali per prefix per batch
+
+
+def test_unique_number_gives_up_with_clear_error(monkeypatch):
+    monkeypatch.setattr(commit, 'MAX_NUMBER_ATTEMPTS', 5)
+    conn = FakeConn(taken_numbers={f'X-{n:07d}' for n in range(1001, 1100)})
+    with pytest.raises(ValueError, match='nomor unik'):
+        asyncio.run(commit._next_transaction_no(conn, {}, 'X-'))
+
+    class AlwaysTaken(FakeConn):
+        async def fetchval(self, sql, *args):
+            return True if 'EXISTS' in sql else 1
+
+    with pytest.raises(ValueError, match='nomor unik'):
+        asyncio.run(commit._next_journal_no(AlwaysTaken(), 'J.'))
+
+
+def test_dispatcher_auto_approved_uses_system_approver(dispatch_env):  # M1 auto
+    _create(authorized_by=commit.AUTO_APPROVER)
+    conn = dispatch_env['conn']
+    hdr, = conn.inserts('transaction.batchupload ')
+    assert hdr[2][6] == 'SYSTEM_AUTO' == auth_svc.AUTO_APPROVER
+    tb = conn.inserts('transaction.transactionbatch')
+    assert tb[0][2][3] == 'RAIS'  # transactionbatch: user nyata (maker) bila tanpa approver
+
+
+def test_dispatcher_requires_authorizer(monkeypatch):
+    monkeypatch.setattr(commit, 'get_pool', lambda: (_ for _ in ()).throw(AssertionError('no DB')))
+    with pytest.raises(ValueError, match='pengotorisasi'):
+        _create(authorized_by=None)
+
+
+def test_dispatcher_scope_branch_defense(dispatch_env):  # m8
+    with pytest.raises(ValueError, match='scope cabang'):
+        _create(_payload(scope_branch='001'))  # submission cabang 002, scope user 001
+    dispatch_env['bank'] = dict(BANK, branch_code='001')
+    with pytest.raises(ValueError, match='di luar cabang'):
+        _create(_payload(scope_branch='002'))
+    assert not dispatch_env['conn'].inserts('transaction.batchupload ')
+    _create(_payload(scope_branch=''))  # akses semua cabang: rekening cabang lain sah
 
 
 def test_dispatcher_rejects_duplicate_vs_db(dispatch_env):
     dispatch_env['keys'] = {parse.dup_key('2026-12-03', 'TRF DARI ANI', Decimal('50.5'))}
     with pytest.raises(ValueError, match='pernah di upload'):
-        asyncio.run(commit.create_from_payload(_payload(), 'RAIS', '002'))
+        _create()
     assert not dispatch_env['conn'].inserts('transaction.batchupload ')
 
 
 def test_dispatcher_rejects_closed_period(dispatch_env):
     dispatch_env['closed'] = {date(2026, 12, 2)}
     with pytest.raises(PeriodClosedError):
-        asyncio.run(commit.create_from_payload(_payload(), 'RAIS', '002'))
+        _create()
     assert not dispatch_env['conn'].inserts('transaction.batchupload ')
 
 
@@ -843,51 +998,154 @@ def test_dispatcher_validates_before_db(monkeypatch, branch, rows, match):
 
     monkeypatch.setattr(commit, 'get_pool', boom)
     with pytest.raises(ValueError, match=match):
-        asyncio.run(commit.create_from_payload(_payload(rows), 'RAIS', branch))
+        _create(_payload(rows), branch=branch)
 
 
-def test_delete_dispatcher_rechecks_period(monkeypatch):
+GOOD_INTEGRITY = {'totalrecord': 2, 'item_count': 2, 'tx_count': 2}
+
+
+def _delete_env(monkeypatch, *, integrity=GOOD_INTEGRITY, period_ok=True):
     def row_handler(sql, args):
         if 'FROM transaction.batchupload' in sql:
             assert "batchuploadtype = 'B'" in sql and 'FOR UPDATE NOWAIT' in sql
             return {'batchid': 77, 'authstatus': 'A'}
         return None
 
-    conn = FakeConn(fetchrow_handler=row_handler)
+    conn = FakeConn(fetchrow_handler=row_handler,
+                    fetch_handler=lambda sql, args: [{'transactionid': 5, 'transactionno': 'KM-1'}]
+                    if 'tmp_znr_tx_group' in sql else [])
     monkeypatch.setattr(commit, 'get_pool', lambda: FakePool(conn))
 
     async def dates(batch_id, conn=None):
         return [date(2025, 2, 28)]
 
-    async def closed(c, d):
-        raise PeriodClosedError('Tanggal posting 28-02-2025 sudah ditutup')
+    async def period(c, d):
+        if not period_ok:
+            raise PeriodClosedError('Tanggal posting 28-02-2025 sudah ditutup')
+        return {}
+
+    async def integ(batch_id, conn=None):
+        return integrity
 
     monkeypatch.setattr(repo, 'get_batch_transaction_dates', dates)
-    monkeypatch.setattr(commit, 'assert_posting_date_open', closed)
-    with pytest.raises(PeriodClosedError):
-        asyncio.run(commit.delete_from_payload({'batch_id': 77}, 'SPV', '001'))
+    monkeypatch.setattr(repo, 'get_batch_integrity', integ)
+    monkeypatch.setattr(commit, 'assert_posting_date_open', period)
+    return conn
+
+
+def _no_delete(conn):
     assert not [c for c in conn.calls if c[0] == 'execute' and 'DELETE' in c[1]]
 
 
-def test_delete_dispatcher_filters_b_and_sdulba(monkeypatch):
-    conn = FakeConn(fetchrow_handler=lambda sql, args: {'batchid': 77, 'authstatus': 'A'}
-                    if 'FROM transaction.batchupload' in sql else None)
-    monkeypatch.setattr(commit, 'get_pool', lambda: FakePool(conn))
+def test_delete_dispatcher_rechecks_period(monkeypatch):
+    conn = _delete_env(monkeypatch, period_ok=False)
+    with pytest.raises(PeriodClosedError):
+        asyncio.run(commit.delete_from_payload({'batch_id': 77}, 'RAIS', '001', authorized_by='SPV'))
+    _no_delete(conn)
 
-    async def dates(batch_id, conn=None):
-        return [date(2026, 12, 1)]
 
-    async def ok_period(c, d):
-        return {}
+@pytest.mark.parametrize('integrity', [
+    {'totalrecord': 3, 'item_count': 2, 'tx_count': 2},
+    {'totalrecord': 2, 'item_count': 2, 'tx_count': 1},
+])
+def test_delete_dispatcher_blocks_anomaly(monkeypatch, integrity):  # m7
+    conn = _delete_env(monkeypatch, integrity=integrity)
+    with pytest.raises(ValueError, match='tidak konsisten'):
+        asyncio.run(commit.delete_from_payload({'batch_id': 77}, 'RAIS', '001', authorized_by='SPV'))
+    _no_delete(conn)
 
-    monkeypatch.setattr(repo, 'get_batch_transaction_dates', dates)
-    monkeypatch.setattr(commit, 'assert_posting_date_open', ok_period)
-    assert asyncio.run(commit.delete_from_payload({'batch_id': 77}, 'SPV', '001')) == 77
+
+def test_delete_dispatcher_filters_b_and_sdulba_history_by_approver(monkeypatch):
+    conn = _delete_env(monkeypatch)
+    assert asyncio.run(commit.delete_from_payload({'batch_id': 77}, 'RAIS', '001', authorized_by='SPV')) == 77
     sqls = ' '.join(c[1] for c in conn.calls)
-    assert "t.transactioncode = 'SDULBA'" in sqls
+    assert "t.transactioncode = 'SDULBA'" in sqls and "ati.accounttitype = 'D'" in sqls
     assert "DELETE FROM transaction.batchupload WHERE batchid = $1 AND batchuploadtype = 'B'" in sqls
     assert sqls.count('FOR UPDATE NOWAIT') >= 3
     assert '::' not in sqls
+    hist, = conn.inserts('transaction.transhistoryofchanges')
+    assert hist[2][3] == 'SPV'  # history 'D' = approver hapus (M1)
+
+
+# ── Core otorisasi: approver diteruskan hanya ke dispatcher opt-in (M1) ───────
+
+@pytest.fixture
+def core_env(monkeypatch):
+    from app.modules.finance.monitoring.authorization import repo as auth_repo
+    state = {'calls': [], 'finalized': [], 'reverted': []}
+
+    async def get_submission(sid):
+        return {'status': 'PROCESSING', 'dispatched_at': None, 'result_entity_id': None,
+                'dispatch_error': None, 'dispatch_started_at': None}
+
+    async def claim(sid):
+        return True
+
+    async def revert(sid, status, msg):
+        state['reverted'].append((sid, status, msg))
+
+    async def finalize(sid, rid):
+        state['finalized'].append((sid, rid))
+
+    async def approver(sid):
+        return 'SPVKEU1'
+
+    monkeypatch.setattr(auth_repo, 'get_submission', get_submission)
+    monkeypatch.setattr(auth_repo, 'claim_dispatch', claim)
+    monkeypatch.setattr(auth_repo, 'revert_processing', revert)
+    monkeypatch.setattr(auth_svc, '_finalize_after_dispatch', finalize)
+    monkeypatch.setattr(auth_svc, '_last_approver', approver)
+    saved = dict(auth_svc._DISPATCHERS), set(auth_svc._AUTHORIZER_AWARE)
+    yield state
+    auth_svc._DISPATCHERS.clear()
+    auth_svc._DISPATCHERS.update(saved[0])
+    auth_svc._AUTHORIZER_AWARE.clear()
+    auth_svc._AUTHORIZER_AWARE.update(saved[1])
+
+
+def test_execute_dispatch_passes_approver_only_to_aware(core_env):
+    async def aware(payload, user_id, branch_code, authorized_by=None):
+        core_env['calls'].append(('aware', authorized_by))
+        return 1
+
+    async def legacy(payload, user_id, branch_code):
+        core_env['calls'].append(('legacy', None))
+        return 2
+
+    auth_svc.register_dispatcher('t_aware', aware, pass_authorizer=True)
+    auth_svc.register_dispatcher('t_legacy', legacy)
+    asyncio.run(auth_svc.execute_dispatch(1, 't_aware', {}, 'RAIS', '001'))
+    asyncio.run(auth_svc.execute_dispatch(2, 't_legacy', {}, 'RAIS', '001'))
+    assert core_env['calls'] == [('aware', 'SPVKEU1'), ('legacy', None)]
+    assert core_env['finalized'] == [(1, 1), (2, 2)] and not core_env['reverted']
+
+
+def test_bypass_dispatch_passes_auto_approver(core_env, monkeypatch):
+    from app.modules.finance.monitoring.authorization import repo as auth_repo
+
+    async def claim_bypass(sid, status):
+        return True
+
+    async def log(*a, **kw):
+        return 1
+
+    monkeypatch.setattr(auth_repo, 'claim_for_bypass_dispatch', claim_bypass)
+    monkeypatch.setattr(auth_repo, 'insert_approval_log', log)
+
+    async def aware(payload, user_id, branch_code, authorized_by=None):
+        core_env['calls'].append(authorized_by)
+        return 9
+
+    auth_svc.register_dispatcher('t_aware', aware, pass_authorizer=True)
+    res = asyncio.run(auth_svc._decide_and_finalize(5, 't_aware', {'items': [{'amount': 10}]},
+                                                    'RAIS', '001', 100.0))
+    assert res['status'] == 'AUTHORIZED' and core_env['calls'] == ['SYSTEM_AUTO']
+
+
+def test_non_routine_dispatchers_registered_as_authorizer_aware():
+    auth_svc._register_defaults()
+    assert {'zis_non_routine_upload', 'zis_non_routine_delete'} <= auth_svc._AUTHORIZER_AWARE
+    assert 'zis_multi_bank_upload' not in auth_svc._AUTHORIZER_AWARE
 
 
 # ── Integrasi file mutasi asli (opsional) ─────────────────────────────────────
