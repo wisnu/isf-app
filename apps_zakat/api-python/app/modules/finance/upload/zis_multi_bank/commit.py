@@ -366,7 +366,7 @@ async def create_from_payload(payload: dict, user_id: str, branch_code: str) -> 
                         channelaccountno, branchcode, authstatus, isposted, batchid,
                         donorid, donorname, amount, currencycode, transactionno, journalno)
                        VALUES ($1, $2, $3, $2, $4, $5, $6, 'SDMULTI', 'A',
-                               $7, $8, 'A', 'T', $9, $10, $11, $12, 'IDR', $13, $14)""",
+                               $7, $8, 'T', 'T', $9, $10, $11, $12, 'IDR', $13, $14)""",
                     transaction_id, trx_date, now_naive,
                     ref_no, item_desc, user_id,
                     cash_accountno, eff_branch, batch_id,
