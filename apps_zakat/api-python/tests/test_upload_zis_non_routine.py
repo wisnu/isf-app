@@ -871,7 +871,8 @@ def test_dispatcher_rate_and_ekuivalen_amount(dispatch_env):  # B1
     _create()
     conn = dispatch_env['conn']
     for t in conn.inserts('transaction.transactionitem'):
-        assert 'rate, ekuivalenamount' in t[1] and "1, $4, 'A'" in t[1]
+        # ekuivalenamount (double) memakai $4 amount (numeric) → wajib CAST agar asyncpg tidak ambigu
+        assert 'rate, ekuivalenamount' in t[1] and "1, CAST($4 AS numeric), 'A'" in t[1]
     tx = conn.inserts('transaction.transaction ')[0]
     assert 'currencycode, rate' in tx[1] and "'IDR', 1," in tx[1]
 

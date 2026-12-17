@@ -352,7 +352,7 @@ async def create_from_payload(
                         branchcode, currencycode, mutationtype, amount, rate, ekuivalenamount,
                         transactionitemtype, description, refaccountno, refaccountname, accountcode,
                         parameterjournalid)
-                       VALUES ($1, $2, $3, 'IDR', 'C', $4, 1, $4, 'A', $5, $6, $7, $8, '10')""",
+                       VALUES ($1, $2, $3, 'IDR', 'C', $4, 1, CAST($4 AS numeric), 'A', $5, $6, $7, $8, '10')""",
                     item_id, transaction_id, coll_branch, amount, tx_desc, coll_acct,
                     coll_info['account_name'], coll_gl,
                 )
@@ -378,7 +378,7 @@ async def create_from_payload(
                         branchcode, currencycode, mutationtype, amount, rate, ekuivalenamount,
                         transactionitemtype, description, refaccountno, refaccountname, accountcode,
                         parameterjournalid)
-                       VALUES ($1, $2, $3, 'IDR', 'D', $4, 1, $4, 'A', $5, $6, $7, $8, '10')""",
+                       VALUES ($1, $2, $3, 'IDR', 'D', $4, 1, CAST($4 AS numeric), 'A', $5, $6, $7, $8, '10')""",
                     bank_item_id, transaction_id, cash_branch, amount, tx_desc, account_no,
                     cash_info['account_name'], cash_gl,
                 )
