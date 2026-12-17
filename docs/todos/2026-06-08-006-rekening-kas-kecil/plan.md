@@ -39,7 +39,7 @@ Menggunakan tabel `cashaccount` + `financialaccount` dengan discriminator `casha
 | A | Apply seed SQL ke isf_auth_zakat | ✅ Done (applied saat step 3) |
 | B | Restart container api-python dan bff-api zakat | ✅ Done |
 | C | User logout + login ulang di browser | ⏳ Pending (lakukan manual) |
-| D | Jalankan E2E script: `bash testing/e2e-rekening-kas-kecil.sh` | ✅ Done — 10/10 PASSED |
+| D | Jalankan E2E script: `bash testing/api-e2e/e2e-rekening-kas-kecil.sh` | ✅ Done — 10/10 PASSED |
 
 ---
 
@@ -119,4 +119,4 @@ PGPASSWORD=CHANGE_ME psql -U transaction -p 5432 -h localhost \
 
 ## Test E2E
 
-Lihat script: `testing/e2e-rekening-kas-kecil.sh`
+Lihat script: `testing/api-e2e/e2e-rekening-kas-kecil.sh`

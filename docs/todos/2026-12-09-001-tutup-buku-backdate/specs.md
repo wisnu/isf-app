@@ -712,7 +712,7 @@ approver ≠ maker (`service.py:220-221`) mencegah menyetujui pengajuan sendiri.
 | Seed P4 | `infra/db/migrations/seed/seed-menu-closing.sql` (isf_auth_zakat_dev), `seed-entity-config-closing.sql` (mziss_laz_dev) |
 | UI P5 | `src/modules/finance/views/closing/{ClosingView,CloseDayModal,BackdateModal}.vue` (baru); `routes.ts`; `menu.ts` (grup Transaksi); `shared/constants/menu-keys.ts`; `types/authorization.ts` (`ENTITY_APPROVER_MENU`); `components/authorization/payload/{ClosingPayload.vue,index.ts}`; `views/monitoring/{AuthorizationView,SubmissionHistoryView}.vue` (label filter + ringkasan) |
 | Infra | `infra/docker-compose.zakat.yml` (env), `infra/EASYPANEL_ZAKAT_DEPLOY.md` (catatan saklar) |
-| Test | `testing/e2e-closing.sh` |
+| Test | `testing/api-e2e/e2e-closing.sh` |
 
 ## UI (ringkas — detail di plan Layer 5)
 
@@ -750,7 +750,7 @@ Data dev (2026-12-09): hari aktif `2026-01-01`, dailybalance s.d. `2025-12-31`, 
 2. `GET /precheck?process_date=2026-01-01` → `ok=false`, isu `TXN_WITHOUT_JOURNAL` (2: id 1818416, 1818417). Ini perilaku benar (parity).
 3. Agar tutup buku 1 hari bisa diuji: keputusan user — tandai 2 transaksi GT tsb `flag_omit_journal='T'` di dev **atau** pilih untuk
    E2E destruktif hanya bila precheck `ok` (script melewati dengan peringatan bila tidak).
-4. E2E `testing/e2e-closing.sh` (non-destruktif default: submit → tolak; `E2E_ALLOW_CLOSE=1`: tutup `2026-01-01` → cek hari aktif `2026-01-02`
+4. E2E `testing/api-e2e/e2e-closing.sh` (non-destruktif default: submit → tolak; `E2E_ALLOW_CLOSE=1`: tutup `2026-01-01` → cek hari aktif `2026-01-02`
    & dailybalance `2026-01-01` ada → BackDate ke `2026-01-01` → cek pulih: hari aktif `2026-01-01`, `max(dailybalance)=2025-12-31`,
    `accountinstance.balance` = kumulatif 2025-12-31).
 5. Parity numerik (manual, SELECT): setelah tutup 1 hari, bandingkan `dailybalance` 2026-01-01 dengan hasil query legacy murni

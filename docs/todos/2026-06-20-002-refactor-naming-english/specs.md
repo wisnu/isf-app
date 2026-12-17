@@ -115,7 +115,7 @@ JSON field renames: see [`glossary.md`](./glossary.md) §3.
 |---|---|---|
 | `entity_type` values are persisted in `otorisasi.submission` + `entity_config` + dispatcher registry, and hardcoded in 5+ web-vue files | **High** | **Recommend FREEZE** (treat as opaque code). If renamed: needs SQL data migration + `_register_defaults()` keys + seed + FE literals, all atomic. Decision required before Phase 5. |
 | `id_peran` / `kode_cabang` flow into login → auth session → `stores/auth.ts` → sidebar filtering | High | Rename at api-python identity schema, BFF session-build, `auth.ts`, sidebar, all in one slice; re-test login + RBAC. |
-| URL path change without FE update → 404 | High | Lockstep per domain; verify with `testing/e2e-*.sh` after each slice. |
+| URL path change without FE update → 404 | High | Lockstep per domain; verify with `testing/api-e2e/e2e-*.sh` after each slice. |
 | JSON field change without FE binding update → blank UI | High | Rename schema + alias + TS interface + template together per domain. |
 | `transaksi_histori` camelCase fields are many & report pages depend on `saldo_*` | Medium | Normalize in one pass with the history slice; grep report pages for each key. |
 | Wakaf drift while zakat refactors | Medium | Zakat-only now; capture diffs, mirror as a discrete follow-up. |

@@ -1,4 +1,15 @@
-# Testing — E2E manual verification scripts
+# Testing
+
+Struktur folder:
+
+| Folder | Isi |
+|---|---|
+| `testing/api-e2e/` | Skrip curl bash untuk endpoint BFF/API (`e2e-<fitur>.sh`, `_internal-token.sh`, `setup-e2e-users.sh`). Jalankan dari root repo: `bash testing/api-e2e/e2e-<fitur>.sh`. |
+| `testing/ui-e2e/` | Tool QA browser (headless/headed, skenario dapat dipilih & dikonfigurasi, cross-platform Windows/Linux). *(sedang dibangun)* |
+
+---
+
+# API E2E — manual verification scripts (`testing/api-e2e/`)
 
 Folder ini berisi skrip untuk **end-to-end manual verification** stack `isf-app` (zakat & wakaf) di luar unit test pytest. Skrip dipakai untuk smoke test setelah deploy/perubahan besar — terutama fitur role-menu mapping (lihat `docs/superpowers/specs/2026-05-24-role-menu-mapping-design.md`).
 
@@ -20,12 +31,12 @@ Folder ini berisi skrip untuk **end-to-end manual verification** stack `isf-app`
 
 ```bash
 # Setup user test (sekali per stack)
-./testing/setup-e2e-users.sh zakat
-./testing/setup-e2e-users.sh wakaf
+./testing/api-e2e/setup-e2e-users.sh zakat
+./testing/api-e2e/setup-e2e-users.sh wakaf
 
 # Jalankan RBAC checks
-./testing/e2e-rbac.sh zakat
-./testing/e2e-rbac.sh wakaf
+./testing/api-e2e/e2e-rbac.sh zakat
+./testing/api-e2e/e2e-rbac.sh wakaf
 ```
 
 Output akhir setiap script: tabel PASS/FAIL untuk setiap check. Exit code 0 kalau semua pass, !=0 kalau ada fail.

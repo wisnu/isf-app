@@ -489,7 +489,7 @@ Hubungan ke Realisasi (07): `realization.realmemoid` mereferensikan `realization
 | Detail memo | B5.2 | `…/realization_memo/service.py:274-293, 342-366, 380-383` | B5.2.a–B5.2.d |
 | Transaksi DB | B4 | `api-python/app/shared/db.py:100-112` | – |
 | Konsumsi memo oleh Realisasi | – | `api-python/…/realization/service.py:330-340, 380-389` | – |
-| E2E | – | `testing/e2e-memo-penyaluran.sh` | – |
+| E2E | – | `testing/api-e2e/e2e-memo-penyaluran.sh` | – |
 
 ---
 

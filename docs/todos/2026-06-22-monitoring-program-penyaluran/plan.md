@@ -464,7 +464,7 @@ Pastikan group "Monitoring" ada dan link ke route di atas dengan menu_key `distr
 
 ### Task 6.1: Create Smoke Test Script
 
-**File**: `/home/wishnew/workshop/isf-app/testing/e2e-monitoring-visit.sh`
+**File**: `/home/wishnew/workshop/isf-app/testing/api-e2e/e2e-monitoring-visit.sh`
 
 Bash script dengan curl calls:
 1. `GET /api/distribution/monitoring-visits?begin_date=...&end_date=...` — list
@@ -479,7 +479,7 @@ Bash script dengan curl calls:
 
 **Run**:
 ```bash
-bash testing/e2e-monitoring-visit.sh
+bash testing/api-e2e/e2e-monitoring-visit.sh
 ```
 
 ---
@@ -501,7 +501,7 @@ curl -X GET "http://localhost:7000/api/distribution/monitoring-visits?begin_date
 # Coba: Tampilkan Data → Tambah → Fill 5 tab → Simpan → Lihat → Edit → Hapus
 
 # 4. Run E2E (Layer 6)
-bash testing/e2e-monitoring-visit.sh
+bash testing/api-e2e/e2e-monitoring-visit.sh
 ```
 
 ---

@@ -109,7 +109,7 @@ F1–F5  Tidak ada logger/print/audit baru yang memuat nama uploader/karyawan/no
 D1/D2/F9  `CollectionHcStatus.vue`, `DashboardView.vue`, `DashboardFinanceView.vue`: tidak ada `v-html`/`innerHTML`/
        `console.*`/`localStorage`/`:href`/`window.open` dari data API; semua tampilan via `{{ }}` (auto-escape) ✅
 D4     FE hanya memakai client BFF (`api.get`) ke `/api/fundraising/dashboard/hc-status`; tidak ada panggilan :8010 ✅
-E3/F10 `testing/e2e-dashboard-penghimpunan.sh`: diff tidak menambah echo DSN/password, `set -x`, `curl -v`, atau psql ✅
+E3/F10 `testing/api-e2e/e2e-dashboard-penghimpunan.sh`: diff tidak menambah echo DSN/password, `set -x`, `curl -v`, atau psql ✅
 
 Catatan non-temuan (tidak dilaporkan):
 - Data agregat harian < cutoff tidak otomatis mengikuti perubahan hari lampau hingga refresh berikutnya (maks. 10 mnt) —

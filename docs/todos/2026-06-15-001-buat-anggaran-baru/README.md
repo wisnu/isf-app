@@ -72,7 +72,7 @@ Ikuti order di `plan.md`:
 | 3 | BFF routes | apps_zakat/bff-api/app/routers/budget.py | 3 jam |
 | 4 | Seed SQL | infra/db/migrations/seed/budget-* | 2 jam |
 | 5 | Vue pages | apps_zakat/web-vue/src/pages/keuangan/Budget*.vue | 8 jam |
-| 6 | E2E tests | testing/e2e-budget-*.sh | 3 jam |
+| 6 | E2E tests | testing/api-e2e/e2e-budget-*.sh | 3 jam |
 
 Layers 2–3 dan 5 bisa paralel setelah Layer 1 selesai.
 
@@ -83,7 +83,7 @@ Layers 2–3 dan 5 bisa paralel setelah Layer 1 selesai.
 cd infra && podman-compose -f docker-compose.zakat.yml up -d
 
 # Run E2E
-bash testing/e2e-budget-import.sh --verbose
+bash testing/api-e2e/e2e-budget-import.sh --verbose
 
 # Manual QA: Login as SPVKEU (Supervisor Keuangan)
 # - Navigate to "Keuangan" > "Anggaran" > "Import Anggaran"
@@ -235,7 +235,7 @@ plan.md                                       573 lines
 adr-001-revisi-delete-bypass-otorisasi.md     118 lines
 adr-002-budget-year-subclass-vs-inheritance.md 193 lines
 adr-003-hierarki-item-2level.md               243 lines
-testing/e2e-budget-import.sh                  293 lines
+testing/api-e2e/e2e-budget-import.sh                  293 lines
 ```
 
 Total: ~2,925 lines of documentation + code template

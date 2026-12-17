@@ -171,7 +171,7 @@ psql -U transaction -d isf_auth_zakat -f infra/db/migrations/seed/transaksi-umum
 
 ## Layer 5 — Test (nuwis-test-gen, haiku)
 
-- [ ] `testing/e2e-transaksi-umum.sh` — E2E smoke test:
+- [ ] `testing/api-e2e/e2e-transaksi-umum.sh` — E2E smoke test:
   - Login sebagai ACC user
   - POST /api/transaction/general-transaction/create dengan 2 items (C + B)
   - Verify TransactionNo format GT-YYYY-BC-BPZIS-{7digit}
@@ -201,7 +201,7 @@ psql -U transaction -d mziss_laz -c "SELECT * FROM dwh.v_general_transaction LIM
 psql -U transaction -d isf_auth_zakat -f infra/db/migrations/seed/transaksi-umum-menu-and-rolemenu.sql
 
 # 4. Jalankan E2E
-bash testing/e2e-transaksi-umum.sh
+bash testing/api-e2e/e2e-transaksi-umum.sh
 
 # 5. Manual test di browser
 # - Login sebagai ACC

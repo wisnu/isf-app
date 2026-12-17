@@ -47,4 +47,4 @@
   - `GET http://127.0.0.1:8000/api/finance/upload/zis-multi-bank/batches` → HTTP `200` (`494` batch `batchuploadtype='M'` terbaca dari `mziss_laz_dev`)
   - `GET http://127.0.0.1:8000/api/finance/upload/zis-multi-bank/batches/3732` → HTTP `200` (`22` item terbaca)
 - **Belum dijalankan**:
-  - Full E2E flow terautentikasi (`bash testing/e2e-upload-zis-multi-bank.sh`) dengan akun ACC & SPVKEU aktif di `mziss_laz_dev`.
+  - Full E2E flow terautentikasi (`bash testing/api-e2e/e2e-upload-zis-multi-bank.sh`) dengan akun ACC & SPVKEU aktif di `mziss_laz_dev`.

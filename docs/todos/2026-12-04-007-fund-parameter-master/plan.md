@@ -42,7 +42,7 @@ Jangan commit sebelum diminta; format commit `[FUND-PARAMETER] feat(scope): subj
 - [ ] `vue-tsc --noEmit` bersih (`sudo -n docker exec isf-zakat-web-vue npx vue-tsc --noEmit`)
 
 ## 6. e2e (nuwis-test-gen)
-- [ ] `testing/e2e-fund-parameter-master.sh` (curl): login ADM → CRUD kedua master → delete in-use (ambil id yang dipakai donor) = 409 → login PHP: GET 200, POST 403 → bersihkan data uji
+- [ ] `testing/api-e2e/e2e-fund-parameter-master.sh` (curl): login ADM → CRUD kedua master → delete in-use (ambil id yang dipakai donor) = 409 → login PHP: GET 200, POST 403 → bersihkan data uji
 - [ ] Jangan menaruh password/DSN di skrip (baca dari env runtime)
 
 ## 7. verify & docs

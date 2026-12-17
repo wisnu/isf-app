@@ -143,7 +143,7 @@ Requirement berikut **menambah** baseline v1.4. ID baru memakai prefiks `CUT-` (
 | Integritas | Migrasi dan cut-over berjalan dalam transaksi atau dapat diulang tanpa efek samping (CUT-02) |
 | Performa | Setelah data produksi masuk (267 ribu transaksi, 543 ribu journal item): dashboard p95 < 3 dtk, laporan besar < 10 dtk atau ekspor asinkron. Perlu benchmark pada DB produksi hasil migrasi, bukan DB dev |
 | Ketersediaan | Jendela cut-over di luar jam kerja, notifikasi H-1 |
-| Testing | Setiap task punya skrip `testing/e2e-<slug>.sh` atau pytest; parity test (CUT-07) masuk CI manual sebelum sign-off |
+| Testing | Setiap task punya skrip `testing/api-e2e/e2e-<slug>.sh` atau pytest; parity test (CUT-07) masuk CI manual sebelum sign-off |
 
 ---
 
@@ -179,7 +179,7 @@ Kolom **Cara kerja**: fitur baru/migrasi lewat `/nuwis-build`, `/nuwis-migrate`,
 | P0-07 | Benchmark performa pada DB produksi hasil migrasi: dashboard, Buku Besar, Trial Balance, Neraca. Tambah index bila perlu (aditif, lewat file migrasi) | DB/TEST | M | P0-05 | p95 dashboard < 3 dtk; laporan besar < 10 dtk atau ekspor asinkron |
 | P0-08 | Onboarding user produksi (CUT-05): flag `must_change_password`, layar ganti password paksa saat login pertama, prosedur distribusi password aman, hapus CSV pasca distribusi | API/BFF/UI/OPS | M | — | User dengan password temp dipaksa ganti; audit log mencatat; CSV dihapus |
 | P0-09 | Validasi menu & role_menu_permission untuk 82 user produksi: tiap role legacy ter-map ke menu isf-app, tidak ada user aktif tanpa menu | SEED/TEST | M | — | Laporan user × menu; 0 user aktif tanpa akses ke domain yang semestinya |
-| P0-10 | E2E regresi gabungan sebelum go-live (`testing/e2e-regression.sh`): login 4 persona (ADM, KEU, DIST, PHP) → transaksi → otorisasi → laporan | TEST | M | P0-01 | Skrip hijau pada DB produksi hasil migrasi |
+| P0-10 | E2E regresi gabungan sebelum go-live (`testing/api-e2e/e2e-regression.sh`): login 4 persona (ADM, KEU, DIST, PHP) → transaksi → otorisasi → laporan | TEST | M | P0-01 | Skrip hijau pada DB produksi hasil migrasi |
 | P0-11 | Observabilitas minimum (OPS-02): health check, alert `dispatch_error`, monitor submission `PROCESSING` > N menit | OPS/API | M | — | Alert terbukti terpicu pada simulasi kegagalan dispatcher |
 | P0-12 | Panduan pengguna MkDocs (OPS-03): `/nuwis-userguide --setup`, lalu panduan per domain untuk menu yang di-cut-over (prioritas: Keuangan Transaksi, Penyaluran, Penghimpunan) | DOC | XL | — | Situs MkDocs build bersih; tiap menu operasional punya halaman |
 | P0-13 | UAT per domain dengan domain lead dan reviewer cadangan (R10): skenario, data uji, form sign-off | DOC/OPS | L | P0-06, P0-10 | Sign-off tertulis Keuangan, Penyaluran, Penghimpunan, Umum |
@@ -241,7 +241,7 @@ Dikerjakan **setelah** keputusan Q1 dan Q5. Task E5-01..04 adalah perbaikan bloc
 | P2-01 | Commit fix `app.state.audit` BFF wakaf (blocker #1) | BFF | S | P0-02 | Login wakaf tidak lagi 500 |
 | P2-02 | Mirror modul `appadmin.branch/role/user` ke `apps_wakaf/api-python` atau hapus include yang tak dipakai (blocker #2) | API | M | — | api-python wakaf start normal tanpa salinan di scratchpad |
 | P2-03 | Selaraskan path BFF ↔ api-python wakaf untuk Parameter dan COA (blocker #3) | BFF/API | M | — | Pemilik Anggaran dan COA wakaf 200 |
-| P2-04 | E2E smoke Portal Wakaf: login (user produksi `YANITA`), dashboard, master, 5 laporan, manajemen user | TEST | M | P2-01..03 | `testing/e2e-wakaf-smoke.sh` hijau |
+| P2-04 | E2E smoke Portal Wakaf: login (user produksi `YANITA`), dashboard, master, 5 laporan, manajemen user | TEST | M | P2-01..03 | `testing/api-e2e/e2e-wakaf-smoke.sh` hijau |
 | P2-05 | Eksekusi migrasi DB wakaf produksi + distribusi password (23 user aktif) | OPS | M | P2-04, Q1 | `isf_auth_wakaf` siap; postcheck lolos |
 | P2-06 | Field `domain ∈ {zakat, wakaf}` di konfigurasi portal dan branding (§7.0.1a) | UI/BFF | M | — | Nama lembaga/logo/aksen dari konfigurasi; menu khas domain tersembunyi di portal lain |
 | P2-07 | Port transaksi keuangan + otorisasi ke wakaf (paritas dengan Zakat): schema `otorisasi`, dispatcher registry, limit transaksi; **hanya transaksi yang relevan bagi wakaf** | DB/API/BFF/UI/SEED | XL | P2-05 | Penghimpunan/penyaluran/transaksi umum lewat `save-and-submit` hingga `AUTHORIZED` di wakaf |
@@ -302,7 +302,7 @@ Mengikuti PRD v1.4 §11, dengan tambahan untuk fase ini:
 - [ ] Halaman laporan **tidak auto-load**; ekspor nonaktif sampai ada data.
 - [ ] Transaksi tulis lewat `save-and-submit` (bukan `submission/` DRAFT).
 - [ ] SQL memakai `CAST(x AS type)`, bukan `x::type`; kolom legacy Indonesia di-alias di SELECT.
-- [ ] E2E `testing/e2e-<slug>.sh` hijau; laporan: parity 0 selisih.
+- [ ] E2E `testing/api-e2e/e2e-<slug>.sh` hijau; laporan: parity 0 selisih.
 - [ ] Mirror ke `apps_wakaf` atau catatan "zakat-only".
 - [ ] Panduan MkDocs diperbarui.
 - [ ] Commit berformat `[TAG] type(scope): subject`.

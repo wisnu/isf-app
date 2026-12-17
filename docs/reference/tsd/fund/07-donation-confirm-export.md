@@ -589,7 +589,7 @@ Hasil sukses: hapus → `{"status":"deleted","transaction_id":N}`; ganti donatur
 | View DWH | B7 | `infra/db/migrations/dwh/v_export_penghimpunan_hc_batch.sql` | – |
 | BFF export | B1 | `bff-api/app/modules/fundraising/export.py:21-118` | – |
 | Seed hak akses | A1 | `infra/db/migrations/seed/menu-fundraising-donation-confirm.sql`, `seed-menu-export-penghimpunan-website.sql` | – |
-| E2E | – | `testing/e2e-fund-donor-extras.sh:42-50` (detail, receipt, scope, ganti donatur) | – |
+| E2E | – | `testing/api-e2e/e2e-fund-donor-extras.sh:42-50` (detail, receipt, scope, ganti donatur) | – |
 
 # Catatan review
 

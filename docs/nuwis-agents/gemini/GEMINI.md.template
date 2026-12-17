@@ -83,7 +83,7 @@ Untuk fitur baru, ikuti urutan layer ini. Tanyakan portal (zakat/wakaf/keduanya)
 4. **BFF** — `apps_{portal}/bff-api/app/modules/{domain}/{group}.py` — proxy + `require_menu` + `session_ctx`
 5. **Seed** — `infra/db/migrations/seed/{slug}-seed.sql` — menu + `role_menu_permission`. Konfirmasi menu_key sebelum UI.
 6. **UI** — `apps_{portal}/web-vue/src/modules/{domain}/views/{group}/{Name}View.vue` — Vue 3, ikuti skill `nuwis-vue-isf`
-7. **Test** — `testing/e2e-{slug}.sh` — curl-based E2E script
+7. **Test** — `testing/api-e2e/e2e-{slug}.sh` — curl-based E2E script
 8. **Security** — aktifkan skill `nuwis-security-review`, review semua file yang diubah; temuan HIGH = blocker
 
 Layer 2+3 bisa paralel jika tidak ada dependency. Konfirmasi menu_key dari seed sebelum mulai UI.

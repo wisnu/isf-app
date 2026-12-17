@@ -323,7 +323,7 @@ ON CONFLICT DO NOTHING;
 - `test_delete_auth_transaction_marks_pending()` — verify UPDATE authstatus
 - `test_repost_journal_already_posted_raises()` — verify 409
 
-**E2E script**: `testing/e2e-histori-transaksi.sh`
+**E2E script**: `testing/api-e2e/e2e-histori-transaksi.sh`
 - GET search → 200 + list
 - GET detail → 200 + journal items
 - Double-delete attempt → 409

@@ -41,8 +41,8 @@ Prasyarat: jawab Keputusan #1–#8 di `SUMMARY.md` sebelum implementasi (khususn
 - [ ] `docker exec isf-zakat-web-vue npx vue-tsc --noEmit`; vitest untuk validasi filter & komposabel.
 
 ## Layer 6 — E2E / verifikasi
-- [ ] `testing/e2e-fundraising-collection-target.sh`: login ADM → GET periods → submit edit → login SPVADM approve → GET detail (nilai berubah, `periodamount` = SUM) → login PHP: submit 403.
-- [ ] `testing/e2e-fundraising-reports.sh`: tiap laporan 200 + xlsx valid; user single-branch minta cabang lain → 403; role tanpa menu → 403.
+- [ ] `testing/api-e2e/e2e-fundraising-collection-target.sh`: login ADM → GET periods → submit edit → login SPVADM approve → GET detail (nilai berubah, `periodamount` = SUM) → login PHP: submit 403.
+- [ ] `testing/api-e2e/e2e-fundraising-reports.sh`: tiap laporan 200 + xlsx valid; user single-branch minta cabang lain → 403; role tanpa menu → 403.
 - [ ] Parity vs legacy (nuwis-validator): B2 top donatur, B3 total Rutin/Non Rutin, B5 4 sheet, B6 total per donor — bandingkan dengan keluaran Excel legacy pada data yang sama bila tersedia.
 - [ ] `/nuwis-security fundraising-collection-target-reports` (authz, branch, PII, SQLi, xlsx injection).
 - [ ] `/nuwis-userguide` untuk 9 halaman.

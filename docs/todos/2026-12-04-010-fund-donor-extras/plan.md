@@ -29,7 +29,7 @@ Kompleksitas: A RENDAH · B SEDANG · C SEDANG (laporan) · D SEDANG (aksi massa
 - [ ] `views/DonationReceiptPage.vue` + route `fundraising-donation-receipt` (`meta.menu_key: 'fundraising.donation.confirm'`), `window.print()` (pola `BszPrintPage.vue`), tanggal via `dmy()`.
 - [ ] Hapus pemanggilan `downloadBlob(...pdf)`. `vue-tsc --noEmit` hijau.
 ### e2e
-- [ ] `testing/e2e-fund-donor-extras.sh` bagian donation-confirm: detail, ganti donor (F), blok (T), receipt JSON, delete.
+- [ ] `testing/api-e2e/e2e-fund-donor-extras.sh` bagian donation-confirm: detail, ganti donor (F), blok (T), receipt JSON, delete.
 - [ ] Bila **D3-B**: entity `donation_donor_change` (tahap 2) — registrasi dispatcher di `otorisasi/service.py:_register_defaults`, validator/guard, `seed-otorisasi-entity-config`, renderer `components/authorization/payload/`, `_ENTITY_MENU` BFF, dan test double-dispatch/idempotensi.
 
 ## Paket A — Generate NPWZ  *(RENDAH; dapat paralel dgn B bila file berbeda)*
@@ -47,7 +47,7 @@ Kompleksitas: A RENDAH · B SEDANG · C SEDANG (laporan) · D SEDANG (aksi massa
 ### web-vue
 - [ ] Aksi baris + `Modal.vue` konfirmasi di `IndividualDonorView.vue` & `CorporateDonorView.vue` (`v-if` `canEdit`); toast; refresh baris. Tampilkan pesan 422 dari server apa adanya.
 ### e2e
-- [ ] Bagian NPWZ di `testing/e2e-fund-donor-extras.sh` (donor dev eligible: 25 individu; siapkan 1 korporat uji — transaksi data uji harus dibersihkan).
+- [ ] Bagian NPWZ di `testing/api-e2e/e2e-fund-donor-extras.sh` (donor dev eligible: 25 individu; siapkan 1 korporat uji — transaksi data uji harus dibersihkan).
 
 ## Paket C — Histori Transaksi per Donatur  *(laporan; tergantung D2)*
 ### db-migration

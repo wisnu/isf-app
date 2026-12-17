@@ -241,7 +241,7 @@ Lokasi: `apps_zakat/web-vue/src/`
 
 ## Layer 5 — Test (nuwis-test-gen, haiku)
 
-- [ ] `testing/e2e-upload-zis-rutin.sh` — smoke test template (curl-based)
+- [ ] `testing/api-e2e/e2e-upload-zis-rutin.sh` — smoke test template (curl-based)
   - Login sebagai ACC user
   - Upload XLS file (sample)
   - Parse preview
@@ -279,7 +279,7 @@ podman-compose -f docker-compose.zakat.yml restart bff-api web-vue
 # Navigasi ke menu "Transaksi → Upload → Upload Data Penerimaan ZIS Rutin"
 
 # Step 6: Jalankan E2E test
-bash testing/e2e-upload-zis-rutin.sh
+bash testing/api-e2e/e2e-upload-zis-rutin.sh
 
 # Step 7: Manual test di browser
 # - Upload file XLS, verify parse output

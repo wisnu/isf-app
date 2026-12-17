@@ -111,7 +111,7 @@ Verifikasi dulu `SELECT current_database()` = `*_dev` sebelum apply. **Logout + 
   - [ ] guard/dispatch hari: tolak `D ≤ aktif`; tolak status `A`, `C`+kerja; T→F tolak bila ada jurnal (`journal_date` dan `journal_date_posting`; jurnal tgl `D+1 00:00` **tidak** menghalangi); T→F set `'F'/'C'`; F→T set `'T'/'O'`; no-op ditolak; hold 409 per tanggal
   - [ ] maker = approver → 403 (service sudah ada; tes integrasi); approve oleh SPVKEU/SPVADM → 403 (gate approver)
   - [ ] fixture pakai transaksi yang di-rollback / DB dev dengan tahun uji; **tidak** menyentuh `dailybalance`/`journal` selain INSERT jurnal uji yang dibersihkan
-- [ ] `testing/e2e-accounting-period.sh` (template terlampir; `nuwis-test-gen` melengkapi)
+- [ ] `testing/api-e2e/e2e-accounting-period.sh` (template terlampir; `nuwis-test-gen` melengkapi)
 - [ ] Security review `/nuwis-security accounting-period-tahap2` lulus **tanpa HIGH** — fokus: jalur generik `save-and-submit` (celah branch_access), approver gate, validasi ulang dispatcher, tidak ada PII/log payload, SQL parameterized, tidak ada perubahan pada baris `≤ hari aktif`
 
 ---
@@ -124,8 +124,8 @@ cd infra && sudo -n docker compose -f docker-compose.zakat.yml -f docker-compose
 
 # E2E (kredensial dari env, jangan di-hardcode)
 MAKER_USER=… MAKER_PASS=… CHECKER_USER=… CHECKER_PASS=… SINGLE_USER=… SINGLE_PASS=… \
-  bash testing/e2e-accounting-period.sh                       # aman: berhenti di Tolak
-E2E_ALLOW_CREATE_YEAR=1 … bash testing/e2e-accounting-period.sh  # PERMANEN: membuat tahun di dev
+  bash testing/api-e2e/e2e-accounting-period.sh                       # aman: berhenti di Tolak
+E2E_ALLOW_CREATE_YEAR=1 … bash testing/api-e2e/e2e-accounting-period.sh  # PERMANEN: membuat tahun di dev
 ```
 
 - [ ] E2E passed (mode aman)

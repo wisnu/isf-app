@@ -271,7 +271,7 @@ psql -U transaction -d isf_auth_zakat -f infra/db/migrations/seed/kas-harian-see
 cd infra && podman-compose -f docker-compose.zakat.yml restart api-python bff-api web-vue
 
 Step 5 — Test:
-bash testing/e2e-kas-harian.sh
+bash testing/api-e2e/e2e-kas-harian.sh
 
 Step 6 — Verifikasi parity:
 /nuwis-verify kas-harian

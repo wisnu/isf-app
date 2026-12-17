@@ -376,7 +376,7 @@ psql -U transaction -d mziss_zakat -f infra/db/migrations/seed/budget-test-data.
 
 ## Layer 6 — Test (nuwis-test-gen, haiku)
 
-- [ ] `testing/e2e-budget-import.sh`
+- [ ] `testing/api-e2e/e2e-budget-import.sh`
   - Smoke test: upload Excel file, verify submission created, approve, verify import
   - Setup: create budget owner, period, item categories
   - Test cases:
@@ -385,7 +385,7 @@ psql -U transaction -d mziss_zakat -f infra/db/migrations/seed/budget-test-data.
     3. Verify budgets created in DB
   - Cleanup: delete test data
 
-- [ ] `testing/e2e-budget-revise.sh`
+- [ ] `testing/api-e2e/e2e-budget-revise.sh`
   - Test: revise budget amounts
   - Setup: import a budget first (or seed test budget)
   - Test cases:
@@ -393,7 +393,7 @@ psql -U transaction -d mziss_zakat -f infra/db/migrations/seed/budget-test-data.
     2. PUT revise with new amounts → verify revision_number incremented
     3. Verify amounts updated in DB
 
-- [ ] `testing/e2e-budget-inquiry.sh`
+- [ ] `testing/api-e2e/e2e-budget-inquiry.sh`
   - Test: inquiry with filters
   - Setup: seed budget + transactions (realisasi)
   - Test cases:
@@ -401,7 +401,7 @@ psql -U transaction -d mziss_zakat -f infra/db/migrations/seed/budget-test-data.
     2. GET inquiry with owner_id → verify filtered rows
     3. Verify variance calculation (budget_amount - realisasi_amount)
 
-- [ ] `testing/e2e-budget-master.sh`
+- [ ] `testing/api-e2e/e2e-budget-master.sh`
   - Test: CRUD master data (owners, items, periods)
   - Test cases:
     1. POST owner → verify created
@@ -504,10 +504,10 @@ psql -U transaction -d mziss_zakat -f infra/db/migrations/seed/budget-test-data.
 
 - [ ] Run E2E scripts in order
   ```bash
-  bash testing/e2e-budget-import.sh
-  bash testing/e2e-budget-revise.sh
-  bash testing/e2e-budget-inquiry.sh
-  bash testing/e2e-budget-master.sh
+  bash testing/api-e2e/e2e-budget-import.sh
+  bash testing/api-e2e/e2e-budget-revise.sh
+  bash testing/api-e2e/e2e-budget-inquiry.sh
+  bash testing/api-e2e/e2e-budget-master.sh
   ```
 
 - [ ] All scripts pass (exit code 0)

@@ -409,7 +409,7 @@ Buat E2E smoke test script untuk memverifikasi implementasi.
 
 ### Checklist
 
-- [ ] **testing/e2e-amil-expense.sh** (curl-based template)
+- [ ] **testing/api-e2e/e2e-amil-expense.sh** (curl-based template)
   - Setup: health check + login as ACC user (HADI)
   - Test sequence:
     1. GET /api/transaction/amil-expense (list)
@@ -441,7 +441,7 @@ Buat E2E smoke test script untuk memverifikasi implementasi.
 ```bash
 # E2E smoke test
 cd /home/wishnew/workshop/isf-app
-bash testing/e2e-amil-expense.sh
+bash testing/api-e2e/e2e-amil-expense.sh
 
 # Unit tests (optional)
 cd apps_zakat/api-python
@@ -472,7 +472,7 @@ PGPASSWORD=CHANGE_ME psql -h localhost -U transaction -d isf_auth_zakat \
   -f infra/db/migrations/seed/seed-menu-amil-expense.sql
 
 # 5. Run E2E test
-bash testing/e2e-amil-expense.sh
+bash testing/api-e2e/e2e-amil-expense.sh
 
 # 6. Manual browser test
 # - Login as ACC (user: HADI, pass: test1234)

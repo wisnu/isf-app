@@ -88,7 +88,7 @@
   - Verifikasi `SPVGA` tidak mendapat `edit` finance, `SPVACC`/`SPVKEU` tidak melihat payload HR/GA di `list_pending` & `get_submission` (403/hidden), dan `GA`/`ADM` tetap sesuai cakupan.
 - [ ] **Test Hold & Kanonisasi ID (`apps_zakat/api-python/tests/test_hr_authorization_guard.py`)**:
   - Verifikasi 422 payload invalid, 409 hold dengan variasi spasi/huruf (`"emp01"` vs `"EMP01"`), dan `HOLD_GUARDED_ENTITIES` tidak pernah bypass limit.
-- [ ] **E2E Script (`testing/e2e-hr-ga-authorization.sh`)**:
+- [ ] **E2E Script (`testing/api-e2e/e2e-hr-ga-authorization.sh`)**:
   - Uji alur submit (`ADM`) → hidden dari `SPVACC` → approve oleh `SPVGA` → tampil di histori, serta cek 403 saat `SPVGA` mencoba approve submission keuangan dan saat `SPVACC` mencoba approve submission HR.
   - Pastikan tidak mencetak DSN/password/token (`E3`/`F10`).
 - [ ] **Security Review (`/nuwis-security hr-ga-authorization-parity`)**:

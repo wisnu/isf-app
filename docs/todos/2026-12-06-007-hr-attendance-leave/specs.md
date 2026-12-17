@@ -216,7 +216,7 @@ Mengacu `.agents/skills/nuwis-skill-security-review/SKILL.md`:
 - **F1 / F3 / F4 / F6 / F8 / F9 / F11 (PII & Audit Log)**:
   - Endpoint absensi/cuti **dilarang** mengembalikan PII sensitif yang tidak diperlukan (`individu.identitynumber`, `individu.accountno`, `individu.birthdate`, `individu.emailpersonal`, `individu.mobilenumberpersonal`). `offworkaddress` hanya tampil pada detail cuti untuk pihak berwenang (`STAFF` pemilik, atasan langsung, HR/GA) — tidak ditampilkan di log/audit_log/daftar publik.
   - `audit.log(...)` di BFF hanya mencatat metadata (`menu_key`, `action`, `offwork_id` / `attendance_id` / `employee_id`, `decision`), tanpa payload Excel maupun alamat/PII karyawan.
-  - Script `testing/e2e-hr-attendance-leave.sh` dan dokumentasi tidak boleh mencetak DSN/password (`E1/E3/F10`).
+  - Script `testing/api-e2e/e2e-hr-attendance-leave.sh` dan dokumentasi tidak boleh mencetak DSN/password (`E1/E3/F10`).
 
 ---
 

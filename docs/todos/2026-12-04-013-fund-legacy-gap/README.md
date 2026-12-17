@@ -119,10 +119,10 @@ User uji dev (hanya `isf_auth_zakat_dev` + `mziss_laz_dev`, cabang 001, akses si
 
 | Script | Hasil |
 |---|---|
-| `testing/e2e-fund-parameter-master.sh` | 32 PASS |
-| `testing/e2e-fund-gateway-sms-email.sh` | 25 PASS (script diperbaiki: rentang log dihapus ≤366 hari) |
-| `testing/e2e-fund-donor-extras.sh` | 9 PASS; kasus tulis (NPWZ, non aktivasi massal, ganti donatur) SKIP — butuh `WRITE_*`/ID uji |
-| `testing/e2e-fund-otorisasi.sh` | 24 PASS |
-| `testing/e2e-fund-zis-account-manager.sh` | 38 PASS, 2 SKIP (belum ada ZIS AM internal existing) — script diperbaiki: branch asing di body → 403 untuk user single-branch |
-| `testing/e2e-fundraising-collection-target.sh` | 19 PASS (nilai target dikembalikan) |
-| `testing/e2e-fundraising-reports.sh` | 31 PASS |
+| `testing/api-e2e/e2e-fund-parameter-master.sh` | 32 PASS |
+| `testing/api-e2e/e2e-fund-gateway-sms-email.sh` | 25 PASS (script diperbaiki: rentang log dihapus ≤366 hari) |
+| `testing/api-e2e/e2e-fund-donor-extras.sh` | 9 PASS; kasus tulis (NPWZ, non aktivasi massal, ganti donatur) SKIP — butuh `WRITE_*`/ID uji |
+| `testing/api-e2e/e2e-fund-otorisasi.sh` | 24 PASS |
+| `testing/api-e2e/e2e-fund-zis-account-manager.sh` | 38 PASS, 2 SKIP (belum ada ZIS AM internal existing) — script diperbaiki: branch asing di body → 403 untuk user single-branch |
+| `testing/api-e2e/e2e-fundraising-collection-target.sh` | 19 PASS (nilai target dikembalikan) |
+| `testing/api-e2e/e2e-fundraising-reports.sh` | 31 PASS |

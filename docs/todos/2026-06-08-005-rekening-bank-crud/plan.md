@@ -32,7 +32,7 @@ Lookup endpoints di api-python + BFF, dispatcher bank di otorisasi service, dan 
 |---|---------|--------|
 | A | Restart container api-python zakat | ⏳ Pending |
 | B | Restart container bff-api zakat | ⏳ Pending |
-| C | Test E2E: `bash testing/e2e-rekening-bank-crud.sh` | ⏳ Pending |
+| C | Test E2E: `bash testing/api-e2e/e2e-rekening-bank-crud.sh` | ⏳ Pending |
 
 ---
 
@@ -84,4 +84,4 @@ sequenceDiagram
 
 ## Test E2E
 
-Script: `testing/e2e-rekening-bank-crud.sh`
+Script: `testing/api-e2e/e2e-rekening-bank-crud.sh`

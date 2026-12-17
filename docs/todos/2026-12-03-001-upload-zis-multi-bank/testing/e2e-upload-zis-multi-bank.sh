@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # E2E Smoke Test: Upload ZIS Multi Bank (fFundCollectionUploadMulti)
 # Portal: zakat (BFF port 7000, cookie-based auth)
-# Usage: bash testing/e2e-upload-zis-multi-bank.sh [BFF_PORT]
-#        ACC_USER=RAIS ACC_PASS=test1234 SPV_USER=HADI SPV_PASS=test1234 bash testing/e2e-upload-zis-multi-bank.sh
+# Usage: bash testing/api-e2e/e2e-upload-zis-multi-bank.sh [BFF_PORT]
+#        ACC_USER=RAIS ACC_PASS=test1234 SPV_USER=HADI SPV_PASS=test1234 bash testing/api-e2e/e2e-upload-zis-multi-bank.sh
 set -euo pipefail
 
 BFF_PORT="${1:-7000}"

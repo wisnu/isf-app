@@ -28,7 +28,7 @@ Build lewat `/nuwis-migrate fund --portal=zakat` (worktree per grup, bukan di se
 - [ ] `MENU_KEYS` + `menu.ts` group "SMS Gateway"/"Email Gateway" + `routes.ts` (`meta.menu_key`)
 - [ ] `SmsTemplateView`, `EmailTemplateView` (counter karakter, placeholder chip), `SmsLogView` (tanpa auto-load, Paginator atas, export), api client + types (`vue-tsc`)
 ### e2e
-- [ ] `testing/e2e-fund-gateway-log.sh` (template get/put, log list/export, authz negatif)
+- [ ] `testing/api-e2e/e2e-fund-gateway-log.sh` (template get/put, log list/export, authz negatif)
 
 ## Fase 2 — Opsi B: outbox + adaptor SMS
 ### db-migration (nuwis-db-migrator)
@@ -53,7 +53,7 @@ Build lewat `/nuwis-migrate fund --portal=zakat` (worktree per grup, bukan di se
 - [ ] `SmsGenerateHcView`, `SmsGenerateDonationView`, `SmsGenerateBulkView` (+ import Excel & unduh template), `SmsSendView` (pilih donor via SearchSelect atau nomor manual), progress batch (poll 5 dtk, `useFetch`), konfirmasi Modal jumlah penerima, nomor ter-mask
 - [ ] `SmsLogView` mode deleted + aksi hapus (v-if action delete)
 ### e2e
-- [ ] `testing/e2e-fund-gateway-sms.sh` (NullProvider: generate → enqueue → batch SENT; enqueue ulang = skipped_duplicates; authz negatif; tanpa SMS nyata)
+- [ ] `testing/api-e2e/e2e-fund-gateway-sms.sh` (NullProvider: generate → enqueue → batch SENT; enqueue ulang = skipped_duplicates; authz negatif; tanpa SMS nyata)
 - [ ] `/nuwis-verify fund-gateway-sms-email` (parity + security review, `/nuwis-security`)
 
 ## Fase 3 — Opsi C: Email (hanya bila D2 = email dipakai)
@@ -64,7 +64,7 @@ Build lewat `/nuwis-migrate fund --portal=zakat` (worktree per grup, bukan di se
 ### bff/seed/web-vue
 - [ ] key email.* ; `EmailSenderSettingView` (password tidak ditampilkan/diubah dari UI), `EmailGenerateView`
 ### e2e
-- [ ] `testing/e2e-fund-gateway-email.sh`
+- [ ] `testing/api-e2e/e2e-fund-gateway-email.sh`
 
 ## Rollout
 - [ ] Produksi: `NOTIFICATION_SMS_PROVIDER=zenziva` + kredensial hanya setelah user setuju & uji 1 nomor sendiri

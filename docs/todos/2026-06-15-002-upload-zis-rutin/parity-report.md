@@ -335,7 +335,7 @@ yang logis (supervisor perlu monitoring) dan tidak merugikan.
 Script tersedia:
 
 ```bash
-bash /home/wishnew/workshop/isf-app/testing/e2e-upload-zis-rutin.sh
+bash /home/wishnew/workshop/isf-app/testing/api-e2e/e2e-upload-zis-rutin.sh
 ```
 
 Catatan: BUG-3 (tanggal_transaksi missing dari parse response) akan menyebabkan

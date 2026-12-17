@@ -22,7 +22,7 @@ Generate dokumentasi untuk: {ARGUMEN}
 1. Baca implementasi aktual:
    - specs.md yang ada di docs/todos/ (jika ada)
    - Kode di apps_{portal}/ untuk fitur terkait
-   - testing/e2e-{ARGUMEN}.sh (jika ada)
+   - testing/api-e2e/e2e-{ARGUMEN}.sh (jika ada)
 
 2. Buat atau update docs/todos/{YYYY-MM-DD}-NNN-{ARGUMEN}/:
    - specs.md: arsitektur + Mermaid sequence diagram + API contract

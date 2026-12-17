@@ -749,7 +749,7 @@ psql -U transaction -d isf_auth_zakat -c "SELECT menu_key, label FROM isf_auth.m
 
 ### Tasks
 
-- [ ] **Create E2E script** `testing/e2e-export-penghimpunan-website.sh`:
+- [ ] **Create E2E script** `testing/api-e2e/e2e-export-penghimpunan-website.sh`:
   ```bash
   #!/bin/bash
   set -e
@@ -888,7 +888,7 @@ psql -U transaction -d isf_auth_zakat -c "SELECT menu_key, label FROM isf_auth.m
 
 - [ ] **Make script executable**:
   ```bash
-  chmod +x testing/e2e-export-penghimpunan-website.sh
+  chmod +x testing/api-e2e/e2e-export-penghimpunan-website.sh
   ```
 
 - [ ] **Create unit tests** (optional, untuk business logic) `apps_zakat/api-python/tests/test_export_service.py`:
@@ -947,7 +947,7 @@ podman-compose -f docker-compose.zakat.yml restart api-python bff-api web-vue
 make health
 
 # 3. Run E2E test script
-bash testing/e2e-export-penghimpunan-website.sh
+bash testing/api-e2e/e2e-export-penghimpunan-website.sh
 
 # 4. Manual test di browser
 # - Buka http://localhost:5173

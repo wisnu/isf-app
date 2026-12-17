@@ -61,12 +61,12 @@ npx vitest run src/modules/distribution   # bila ada test composable
 ```
 
 ## Layer 6 — Test (nuwis-test-gen, haiku)
-- [x] `testing/e2e-dashboard-program-kanban.sh` (pola `testing/e2e-branch-scoping-distribution.sh`: `source _internal-token.sh`, env `*_USER/*_PASS` dari env, tanpa password di script, `BASE_URL` default `http://localhost:7000`; catatan cookie dev lewat host easypanel). Cek: 401 tanpa login; 403 user tanpa menu; 200 + 4 kolom urut tetap; Σ count = total; angka dev (jika `E2E_EXPECT_DEV=1`); `items` ≤ 50 & urut; `memo_type=R|N` menyaring; 422 untuk `date_from` kosong/format salah/rentang > 366/`memo_type=X`; single-branch tidak bisa melihat cabang lain.
+- [x] `testing/api-e2e/e2e-dashboard-program-kanban.sh` (pola `testing/api-e2e/e2e-branch-scoping-distribution.sh`: `source _internal-token.sh`, env `*_USER/*_PASS` dari env, tanpa password di script, `BASE_URL` default `http://localhost:7000`; catatan cookie dev lewat host easypanel). Cek: 401 tanpa login; 403 user tanpa menu; 200 + 4 kolom urut tetap; Σ count = total; angka dev (jika `E2E_EXPECT_DEV=1`); `items` ≤ 50 & urut; `memo_type=R|N` menyaring; 422 untuk `date_from` kosong/format salah/rentang > 366/`memo_type=X`; single-branch tidak bisa melihat cabang lain.
 - [x] `chmod +x`, `jq` untuk parsing.
 
 **Kriteria selesai**: script exit 0 di dev dengan user all-branch dan single-branch.
 ```bash
-BASE_URL=https://isf-zakat.ekyqmp.easypanel.host E2E_PASS=<password-dev> bash testing/e2e-dashboard-program-kanban.sh
+BASE_URL=https://isf-zakat.ekyqmp.easypanel.host E2E_PASS=<password-dev> bash testing/api-e2e/e2e-dashboard-program-kanban.sh
 ```
 
 ## Layer 7 — Security (nuwis-security-reviewer, sonnet)
@@ -76,13 +76,13 @@ BASE_URL=https://isf-zakat.ekyqmp.easypanel.host E2E_PASS=<password-dev> bash te
 ## Verifikasi akhir (architect — Langkah 6, butuh izin restart terpisah)
 1. Seed: tidak ada yang di-apply.
 2. Restart service dev sesuai prosedur lingkungan (docker compose easypanel zakat) — **hanya setelah user menyetujui**.
-3. `bash testing/e2e-dashboard-program-kanban.sh`.
+3. `bash testing/api-e2e/e2e-dashboard-program-kanban.sh`.
 4. Tanpa `nuwis-validator` (bukan migrasi legacy).
 5. Commit per layer dengan tag `[DASHBOARD-PROGRAM]`; push/merge oleh user.
 
 ## Hasil (2026-12-14)
 - pytest api-python 29 passed; pytest BFF 21 passed; vue-tsc bersih.
-- E2E `testing/e2e-dashboard-program-kanban.sh` di dev (HADI all-branch, NOACCTEST single-branch, RAIS tanpa menu): 25/25 PASS, angka 245/66/0/197 cocok.
+- E2E `testing/api-e2e/e2e-dashboard-program-kanban.sh` di dev (HADI all-branch, NOACCTEST single-branch, RAIS tanpa menu): 25/25 PASS, angka 245/66/0/197 cocok.
 - Security review: PASS (0 HIGH/MEDIUM) — `SECURITY-REVIEW.md`.
 - Browser (headless, HADI, 1600px): 4 kolom, filter, progress bar, "Menampilkan 50 dari N", klik kartu → route memo non-rutin. Viewport 800px hanya dicek sebagian (filter wrap rapi; scroll horizontal kolom belum ter-screenshot).
 - Seed: no-op — DIST & SPVDIST sudah punya `view` di kedua menu memo (`isf_auth_zakat_dev`).

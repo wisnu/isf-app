@@ -35,7 +35,7 @@ Menu/seed sudah done; hanya perlu api-python module + BFF route + UI rewrite.
 |---|---------|--------|
 | A | Restart container api-python zakat | ⏳ Pending |
 | B | Restart container bff-api zakat | ⏳ Pending |
-| C | Test E2E: `bash testing/e2e-rekening-bank.sh` | ⏳ Pending |
+| C | Test E2E: `bash testing/api-e2e/e2e-rekening-bank.sh` | ⏳ Pending |
 
 > Seed tidak diperlukan — menu + role_menu sudah ada di isf_auth_zakat.
 
@@ -77,4 +77,4 @@ sequenceDiagram
 
 ## Test E2E
 
-Script: `testing/e2e-rekening-bank.sh`
+Script: `testing/api-e2e/e2e-rekening-bank.sh`

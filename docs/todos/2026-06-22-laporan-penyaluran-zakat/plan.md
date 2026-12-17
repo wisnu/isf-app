@@ -402,7 +402,7 @@ apps_zakat/web-vue/src/modules/distribution/
 
 **Duration**: 2–3 hari (E2E smoke test + unit tests)
 
-### E2E Script: testing/e2e-laporan-penyaluran-zakat.sh
+### E2E Script: testing/api-e2e/e2e-laporan-penyaluran-zakat.sh
 
 ```bash
 #!/bin/bash
@@ -472,8 +472,8 @@ echo "[SUMMARY] Smoke test completed. Check logs above for any [FAIL] marks."
 
 ### Checklist
 
-- [ ] Create file: `testing/e2e-laporan-penyaluran-zakat.sh`
-- [ ] Make executable: `chmod +x testing/e2e-laporan-penyaluran-zakat.sh`
+- [ ] Create file: `testing/api-e2e/e2e-laporan-penyaluran-zakat.sh`
+- [ ] Make executable: `chmod +x testing/api-e2e/e2e-laporan-penyaluran-zakat.sh`
 
 - [ ] Python unit tests (optional, untuk query logic kompleks):
   - [ ] `apps_zakat/api-python/tests/test_distribution_reports.py` (jika ada query logic di service.py yang non-trivial)
@@ -486,7 +486,7 @@ echo "[SUMMARY] Smoke test completed. Check logs above for any [FAIL] marks."
 - [ ] Run E2E:
   ```bash
   cd infra && podman-compose -f docker-compose.zakat.yml up -d
-  bash testing/e2e-laporan-penyaluran-zakat.sh
+  bash testing/api-e2e/e2e-laporan-penyaluran-zakat.sh
   ```
 
 ---
@@ -503,7 +503,7 @@ podman-compose -f docker-compose.zakat.yml up -d
 podman-compose -f docker-compose.zakat.yml logs -f  # wait until all healthy
 
 # 2. Run E2E smoke test
-bash testing/e2e-laporan-penyaluran-zakat.sh
+bash testing/api-e2e/e2e-laporan-penyaluran-zakat.sh
 
 # 3. Manual verification di browser
 # - Login: http://localhost:5173 → HADI / test1234

@@ -110,7 +110,7 @@ Struktur domain baru `apps_zakat/api-python/app/modules/hr/`:
 
 ## Layer 7 — Testing, Verifikasi & Security Review
 
-- [x] `testing/e2e-hr-attendance-leave.sh` — E2E curl via BFF (login cookie session tanpa mencetak DSN/password):
+- [x] `testing/api-e2e/e2e-hr-attendance-leave.sh` — E2E curl via BFF (login cookie session tanpa mencetak DSN/password):
   - Absensi `clock-in` & `clock-out`, manual create/edit HRD, import `.xlsx` preview & commit
   - Isolasi cabang 403/404 & self-service `STAFF` 403 saat akses pegawai lain
   - Plafond CRUD, `year-rollover` (cek hanya per karyawan, tidak menimpa), `reset-previous`

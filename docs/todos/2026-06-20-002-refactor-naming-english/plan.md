@@ -2,7 +2,7 @@
 
 **Slug:** `2026-06-20-002-refactor-naming-english` · Portal: **zakat only** · See [`specs.md`](./specs.md) + [`glossary.md`](./glossary.md)
 
-**Strategy:** vertical slices per domain, ascending risk. Each slice = api-python + bff + web-vue changed together, then `make health` + the domain's `testing/e2e-*.sh` + a browser smoke check before moving on. Naming-only — **no logic/query-result changes**.
+**Strategy:** vertical slices per domain, ascending risk. Each slice = api-python + bff + web-vue changed together, then `make health` + the domain's `testing/api-e2e/e2e-*.sh` + a browser smoke check before moving on. Naming-only — **no logic/query-result changes**.
 
 **Convention reminders (CLAUDE.md):** `CAST(x AS t)` not `x::t`; never `:paginator`; `DateField`/`dmy()`; menu keys via `registry.ts`; no raw `fetch`. Commit tag: `[REFACTOR-NAMING]`.
 
@@ -79,7 +79,7 @@ petty-cash · budget-owner · receivable · inter-account-transfer · cash-advan
 
 ## Phase 7 — Verify & close
 - [ ] Grep guard: zero Indonesian tokens in `apps_zakat/{bff-api,web-vue/src}` paths/fields (penghimpunan, penyaluran, piutang, uang-muka, kas-kecil, transaksi, otorisasi, rekening, produk, pemilik-anggaran) — except frozen `entity_type` values.
-- [ ] All `testing/e2e-*.sh` green; browser smoke of each finance page (`/run` or run-isf-app skill).
+- [ ] All `testing/api-e2e/e2e-*.sh` green; browser smoke of each finance page (`/run` or run-isf-app skill).
 - [ ] Update CLAUDE.md references (Otorisasi section paths `/otorisasi`→`/authorization`, etc.) + `docs/menu-structure.md` if paths quoted.
 - [ ] Write wakaf-mirror follow-up note capturing the same slices for `apps_wakaf`.
 

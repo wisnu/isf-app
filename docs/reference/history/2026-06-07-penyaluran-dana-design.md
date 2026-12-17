@@ -504,7 +504,7 @@ ON CONFLICT DO NOTHING;
 
 ## 10. Testing
 
-File: `testing/e2e-penyaluran.sh`
+File: `testing/api-e2e/e2e-penyaluran.sh`
 
 Coverage:
 1. `GET /api/penyaluran/lookup/rekening?type=bank` — expect list rekening
@@ -525,4 +525,4 @@ Coverage:
 6. **web-vue**: `PenyaluranDanaPage.vue` (list)
 7. **web-vue**: `PenyaluranDanaFormPage.vue` (form create)
 8. **seed**: `seed-menu-penyaluran.sql`
-9. **testing**: `testing/e2e-penyaluran.sh`
+9. **testing**: `testing/api-e2e/e2e-penyaluran.sh`

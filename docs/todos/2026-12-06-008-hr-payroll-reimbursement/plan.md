@@ -117,7 +117,7 @@ Patuhi `nuwis-skill-vue-isf` (`<script setup lang="ts">`, `TablePagination` di a
 
 ## Layer 7 — Testing, Verifikasi & Security Review
 
-- [ ] `testing/e2e-hr-payroll.sh` — E2E curl via BFF (`:7000`, baca credential runtime tanpa mencetak DSN/password/nominal gaji):
+- [ ] `testing/api-e2e/e2e-hr-payroll.sh` — E2E curl via BFF (`:7000`, baca credential runtime tanpa mencetak DSN/password/nominal gaji):
   - CRUD Parameter Group, Item Parameter, Salary Scheme, Salary Variables + tolak formula berbahaya (`__import__`)
   - Calculate preview slip (`M`, `P`, `M;P`), create slip (`PENDING`), tolak duplikat periode 409, tolak self-approve 403, approve oleh supervisor berbeda (`AUTHORIZED`), blokir edit slip terotorisasi 409
   - Isolasi cabang 403/404 lintas cabang

@@ -80,7 +80,7 @@
 - Commit: `[DASHBOARD] feat(web-vue): branch filter + Dashboard Konsolidasi page`
 
 ## Tahap 6 — E2E (nuwis-test-gen)
-- [x] `testing/e2e-dashboard-consolidation.sh` (curl, login RAIS single & HADI all; tanpa password hard-code →
+- [x] `testing/api-e2e/e2e-dashboard-consolidation.sh` (curl, login RAIS single & HADI all; tanpa password hard-code →
       baca dari env `E2E_PASSWORD`): matriks Tahap 3 + konsistensi Σ by-branch = konsolidasi KPI.
 - Commit: `[DASHBOARD] test(e2e): dashboard branch scope + consolidation`
 

@@ -378,7 +378,7 @@ Nilai numerik dikembalikan sebagai `float` (`schema.py`: `total_target`, `target
 | Dispatcher: upsert + total | B5 | `authorization.py:121-146` | B5.1, B5.2 |
 | Registry | B4/B5 | `finance/monitoring/authorization/service.py:78-81,113` | – |
 | Baca | B7 | `collection_target/service.py:14-62`, `router.py:15-30` | B7.a–c |
-| E2E | – | `/testing/e2e-fundraising-collection-target.sh` | – |
+| E2E | – | `/testing/api-e2e/e2e-fundraising-collection-target.sh` | – |
 
 ## Catatan review
 

@@ -83,7 +83,7 @@ Tidak ada file selain laporan ini yang diubah; tidak ada test/service dijalankan
 8. Infra/DB/Log (E1, E3, F1–F5)
    - Tidak ada secret baru. `015` (CREATE IF NOT EXISTS), `016` (index), `017` (backfill manual, idempoten, ber-dry-run) aman.
      Seed menu hanya ke `isf_auth_zakat_dev`. Log hanya `run.id`, rentang, jumlah baris; `dispatch_error`/`error` lewat `safe_error`.
-     `testing/e2e-closing.sh` memberikan password lewat env (tidak di argv/echo).
+     `testing/api-e2e/e2e-closing.sh` memberikan password lewat env (tidak di argv/echo).
 
 ── CATATAN NON-SECURITY / HARDENING (confidence < 8 atau di luar kriteria) ──
 

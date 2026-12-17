@@ -295,7 +295,7 @@ Layer 1 (DB) dan Layer 2 (Python API) dapat berjalan paralel jika verifikasi sch
 
 ### Checklist
 
-- [ ] `testing/e2e-branch-appadmin.sh`
+- [ ] `testing/api-e2e/e2e-branch-appadmin.sh`
   - E2E smoke test script (curl-based)
   - Cases:
     1. Login (bfi auth endpoint)
@@ -321,7 +321,7 @@ cd infra && podman-compose -f docker-compose.zakat.yml down
 podman-compose -f docker-compose.zakat.yml up -d
 
 # Jalankan E2E
-bash testing/e2e-branch-appadmin.sh
+bash testing/api-e2e/e2e-branch-appadmin.sh
 ```
 
 ---
@@ -362,7 +362,7 @@ bash testing/e2e-branch-appadmin.sh
   - [ ] Role ADMIN has access to appadmin.branch.* keys
 
 - [ ] E2E:
-  - [ ] testing/e2e-branch-appadmin.sh passed
+  - [ ] testing/api-e2e/e2e-branch-appadmin.sh passed
   - [ ] Manual browser test: login → navigate → CRUD flow works
 
 ---
@@ -424,7 +424,7 @@ psql -U transaction -d isf_auth_zakat -f infra/db/migrations/seed/{YYYYMMDD}-men
 
 ### Run E2E Script
 ```bash
-bash testing/e2e-branch-appadmin.sh
+bash testing/api-e2e/e2e-branch-appadmin.sh
 ```
 
 ### Restart App Services

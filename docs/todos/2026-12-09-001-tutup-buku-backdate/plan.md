@@ -188,7 +188,7 @@ sudo -n docker run --rm -v "$PWD/apps_zakat/web-vue":/app -w /app isf-zakat-web-
 
 ## Layer 6 — Test & Security
 
-- [ ] `testing/e2e-closing.sh` (template ada; nuwis-test-gen melengkapi assert detail setelah P2/P4 merge).
+- [ ] `testing/api-e2e/e2e-closing.sh` (template ada; nuwis-test-gen melengkapi assert detail setelah P2/P4 merge).
 - [ ] Pytest P1–P4 hijau di worktree masing-masing dan setelah merge ke satu branch.
 - [ ] Security review (`/nuwis-security tutup-buku-backdate`) lulus **tanpa HIGH** — fokus: bypass maker-checker, branch global, double posting dailybalance, race posting vs chunk, payload asing.
 - [ ] `/nuwis-verify tutup-buku-backdate` (E2E + parity S2/S3 vs SQL legacy).
@@ -203,10 +203,10 @@ cd /home/ubuntu/workshop/isf-app/infra && sudo -n docker compose -f docker-compo
 
 # 2) E2E non-destruktif (password dari env, jangan ditulis di script)
 MAKER_USER=<SPVACC all/001> CHECKER_USER=<ADM, beda orang> NOMENU_USER=HADI E2E_PASS=... \
-  BASE_URL=https://isf-zakat.ekyqmp.easypanel.host bash testing/e2e-closing.sh
+  BASE_URL=https://isf-zakat.ekyqmp.easypanel.host bash testing/api-e2e/e2e-closing.sh
 
 # 3) E2E destruktif (tutup 1 hari lalu BackDate kembali) — hanya bila precheck hari aktif ok
-E2E_ALLOW_CLOSE=1 MAKER_USER=... CHECKER_USER=... NOMENU_USER=... E2E_PASS=... bash testing/e2e-closing.sh
+E2E_ALLOW_CLOSE=1 MAKER_USER=... CHECKER_USER=... NOMENU_USER=... E2E_PASS=... bash testing/api-e2e/e2e-closing.sh
 ```
 
 - [ ] E2E lulus (non-destruktif), dan destruktif bila data dev mengizinkan (lihat specs §Cara Uji butir 3).

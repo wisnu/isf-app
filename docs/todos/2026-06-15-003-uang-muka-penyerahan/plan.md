@@ -202,7 +202,7 @@ psql -U transaction -d isf_auth_zakat -f infra/db/migrations/seed/seed-menu-uang
 
 ## Layer 6 — Test (nuwis-test-gen, haiku)
 
-- [ ] `testing/e2e-uang-muka-penyerahan.sh`
+- [ ] `testing/api-e2e/e2e-uang-muka-penyerahan.sh`
   - Smoke test curl-based:
     - POST /api/transaksi/uang-muka (create)
     - GET /api/transaksi/uang-muka (list)
@@ -240,7 +240,7 @@ cd infra && podman build --security-opt label=disable -t isf-zakat-web-vue:dev a
 cd infra && podman-compose -f docker-compose.zakat.yml restart api-python bff-api web-vue
 
 # 4. Jalankan E2E smoke test
-bash testing/e2e-uang-muka-penyerahan.sh
+bash testing/api-e2e/e2e-uang-muka-penyerahan.sh
 
 # 5. Manual verification di browser
 # - Login dengan role ACC (e.g., HADI)

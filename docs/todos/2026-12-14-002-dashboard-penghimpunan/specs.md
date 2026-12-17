@@ -338,7 +338,7 @@ Reviewer wajib: `nuwis-security-reviewer` pada diff; HIGH diperbaiki sebelum sel
    - `kpis.trx_count` & `unique_donors` tetap query live v_collection **bulan terpilih saja** (bukan lagi satu query YTD besar).
    - `top-donors` & `queue` tidak berubah.
    - Respons `kpis`/`trend`/`composition` tambah field opsional `data_as_of` (ISO timestamp `refreshed_at`) — non-breaking.
-4. **Kriteria**: angka dev Okt-2026 identik dengan §Angka Verifikasi (realized, prev, YTD, trend 12 titik, composition); `kpis` < 1 s & `trend` < 1 s di report-api; E2E `testing/e2e-dashboard-penghimpunan.sh` tetap 64/64.
+4. **Kriteria**: angka dev Okt-2026 identik dengan §Angka Verifikasi (realized, prev, YTD, trend 12 titik, composition); `kpis` < 1 s & `trend` < 1 s di report-api; E2E `testing/api-e2e/e2e-dashboard-penghimpunan.sh` tetap 64/64.
 
 ---
 

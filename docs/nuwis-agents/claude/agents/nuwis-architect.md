@@ -101,10 +101,10 @@ Roles: [ADMIN, KEU, ACC, ...]
 - [ ] Entry di src/modules/{domain}/menu.ts (jika menu baru)
 
 ## Layer 6 — Test (nuwis-test-gen, haiku)
-- [ ] testing/e2e-{slug}.sh
+- [ ] testing/api-e2e/e2e-{slug}.sh
 ```
 
-### testing/e2e-{slug}.sh
+### testing/api-e2e/e2e-{slug}.sh
 Template smoke test curl untuk semua endpoint.
 
 ## Langkah 5 — Eksekusi Agents
@@ -137,7 +137,7 @@ Setelah semua layer selesai:
 1. Apply seed (baca DSN dari `infra/.env`; untuk dev zakat gunakan `ISF_AUTH_DATABASE_URL_ZAKAT` → `isf_auth_zakat_dev`):
    `bash -c 'set -a && source infra/.env && set +a && psql "${ISF_AUTH_DATABASE_URL_ZAKAT/host.containers.internal/localhost}" -f infra/db/migrations/seed/{slug}-seed.sql'`
 2. Restart: `cd infra && podman-compose -f docker-compose.{portal}.yml restart api-python bff-api web-vue`
-3. Jalankan: `bash testing/e2e-{slug}.sh`
+3. Jalankan: `bash testing/api-e2e/e2e-{slug}.sh`
 4. Panggil `nuwis-validator` dengan MIGRATION_ANALYSIS sebagai referensi (jika migrasi)
 
 ## Aturan Tidak Bisa Dilanggar

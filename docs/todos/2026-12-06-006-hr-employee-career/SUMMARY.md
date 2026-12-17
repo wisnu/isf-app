@@ -34,5 +34,5 @@
 
 ## 5. Status Implementasi (2026-12-06)
 - Keputusan terkunci: D1=A (save-and-submit `hr_employee`, approver SPVGA), D2=A (tier PII di api-python: full/supervisor/self via `logincorporate` + `employee.supervisorid`), D3=A, D4=A (`nextval seq_*` + sinkron MAX + advisory lock), D5=A, D6=A.
-- Selesai: api-python (`hr/employees|career|training|achievement|lookups`, `access.py`, `ids.py`), report-api (`hr/report`), BFF (`modules/hr/*`), web-vue (9 route), DWH `v_hr_employee_list`, seed menu (sort 1111–1115) & `entity_config`, E2E `testing/e2e-hr-employee-career.sh`.
+- Selesai: api-python (`hr/employees|career|training|achievement|lookups`, `access.py`, `ids.py`), report-api (`hr/report`), BFF (`modules/hr/*`), web-vue (9 route), DWH `v_hr_employee_list`, seed menu (sort 1111–1115) & `entity_config`, E2E `testing/api-e2e/e2e-hr-employee-career.sh`.
 - Menunggu operator: apply seed/DWH ke dev, restart, E2E live, smoke browser. Pending legacy `HR002` di `enterprise.otorentri` (1 baris) tidak diproses.

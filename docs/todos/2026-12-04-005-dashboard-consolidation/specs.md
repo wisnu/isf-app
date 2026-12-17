@@ -196,7 +196,7 @@ sequenceDiagram
    semua widget berubah; Dashboard Konsolidasi menampilkan total = Σ tabel per cabang.
 3. Total konsolidasi = total view legacy `dashboard.*` untuk periode yang sama (parity).
 4. Daftar rekening single tetap per cabang (regresi H5 tidak terjadi).
-5. pytest report-api + BFF lulus; `vue-tsc --noEmit` lulus; `testing/e2e-dashboard-consolidation.sh` lulus.
+5. pytest report-api + BFF lulus; `vue-tsc --noEmit` lulus; `testing/api-e2e/e2e-dashboard-consolidation.sh` lulus.
 6. Waktu respons widget per cabang ≤ waktu sebelumnya (diukur `EXPLAIN ANALYZE`/curl di dev).
 
 ## 7. File yang disentuh
@@ -208,7 +208,7 @@ sequenceDiagram
 | BFF | `apps_zakat/bff-api/app/modules/finance/dashboard.py`; `tests/test_dashboard_branch_scope.py` (baru), `tests/test_dashboard.py` (sesuaikan) |
 | Seed | `infra/db/migrations/seed/seed-menu-dashboard-consolidated.sql` (baru) |
 | FE | `shared/constants/{menu-keys,domains}.ts`, `modules/finance/{routes,menu}.ts`, `app/router/guards.ts`, `layouts/AppSidebar.vue`, `modules/finance/composables/useDashboardBranch.ts` (baru), `modules/finance/components/widgets/{DashboardBranchFilter,BranchSummaryWidget}.vue` (baru), `modules/finance/views/dashboard/{DashboardView,DashboardFinanceView,DashboardDistributionView,DashboardConsolidatedView}.vue`; `/branches` memakai `shared/components/BranchSelect.vue` (respons `{data:{data:[...]}}`) |
-| Test | `testing/e2e-dashboard-consolidation.sh` |
+| Test | `testing/api-e2e/e2e-dashboard-consolidation.sh` |
 | Docs | todo ini; `docs/todos/2026-12-04-002-security-audit-full/plan.md` (centang L-g/L-k) |
 
 ## 8. Bug pra-ada yang ikut diperbaiki
@@ -295,9 +295,9 @@ Asnaf tetap ditampilkan di wakaf: data penyaluran `accounttitype='Z'` + `eAshnaf
    Blok "Akses belum dikonfigurasi" (user tanpa menu) di Overview wakaf dipertahankan.
 5. **Seed**: `infra/db/migrations/seed/seed-menu-dashboard-consolidated-wakaf.sql` → `isf_auth_wakaf`
    (skema dicek read-only: `role_menu` sudah tidak ada, `role_menu_permission` + `menu_cache_version` ada).
-6. **E2E**: `testing/e2e-dashboard-consolidation-wakaf.sh` (BFF :7001; RAIS = single 001, HADI = all —
+6. **E2E**: `testing/api-e2e/e2e-dashboard-consolidation-wakaf.sh` (BFF :7001; RAIS = single 001, HADI = all —
    `enterprise.userapp` wakaf).
 
 ### W4. Urutan apply wakaf (butuh konfirmasi user)
 `dwh/v_dashboard_branch.sql` → `mziss_wakaf` · restart report-api + bff-api wakaf · seed wakaf →
-`isf_auth_wakaf` · web-vue wakaf · logout+login · `E2E_PASSWORD=... testing/e2e-dashboard-consolidation-wakaf.sh`.
+`isf_auth_wakaf` · web-vue wakaf · logout+login · `E2E_PASSWORD=... testing/api-e2e/e2e-dashboard-consolidation-wakaf.sh`.

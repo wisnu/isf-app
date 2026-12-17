@@ -34,7 +34,7 @@ Asumsi: opsi (c) hybrid. Tanpa keputusan user, **jangan** mulai implementasi.
 - [x] `vue-tsc --noEmit` bersih; tidak ada `alert()`/`console.log`.
 
 ### e2e (nuwis-test-gen)
-- [x] `testing/e2e-fund-otorisasi.sh`: PHP submit create → PENDING; PHP approve sendiri → 403; SPVPHP (cabang lain) → 404/403; SPVPHP approve → PROCESSING→AUTHORIZED, donor muncul, `input_user`=maker; edit ganda → 409; reject → REJECTED → revisi; toggle status tetap langsung.
+- [x] `testing/api-e2e/e2e-fund-otorisasi.sh`: PHP submit create → PENDING; PHP approve sendiri → 403; SPVPHP (cabang lain) → 404/403; SPVPHP approve → PROCESSING→AUTHORIZED, donor muncul, `input_user`=maker; edit ganda → 409; reject → REJECTED → revisi; toggle status tetap langsung.
 
 ### docs / verifikasi
 - [x] ADR final → `docs/adr/0002-otorisasi-fund-master-data.md`.

@@ -80,7 +80,7 @@ PGPASSWORD=CHANGE_ME psql -h localhost -U transaction -d isf_auth_zakat -f infra
 
 ## Layer 6 — Tests (`nuwis-test-gen`)
 
-- [ ] `testing/e2e-upload-zis-multi-bank.sh` (lengkapi dari template di `docs/todos/2026-12-03-001-upload-zis-multi-bank/testing/e2e-upload-zis-multi-bank.sh`)
+- [ ] `testing/api-e2e/e2e-upload-zis-multi-bank.sh` (lengkapi dari template di `docs/todos/2026-12-03-001-upload-zis-multi-bank/testing/api-e2e/e2e-upload-zis-multi-bank.sh`)
 - [ ] `apps_zakat/api-python/tests/test_upload_zis_multi_bank.py` (unit test parser `.xlsx`/`.xls`, 5 regex nama donor, validasi mismatch/tanggal/duplikat)
 
 ---
@@ -90,4 +90,4 @@ PGPASSWORD=CHANGE_ME psql -h localhost -U transaction -d isf_auth_zakat -f infra
 - [ ] Jalankan parity check antara `MIGRATION_ANALYSIS.md` dan implementasi baru (fields, discriminators, roles, rollback logic)
 - [ ] Jalankan unit test (`pytest apps_zakat/api-python/tests/test_upload_zis_multi_bank.py`)
 - [ ] Build check frontend (`npm run type-check` / `npm run build` di `apps_zakat/web-vue`)
-- [ ] Restart container zakat dan jalankan E2E (`bash testing/e2e-upload-zis-multi-bank.sh`)
+- [ ] Restart container zakat dan jalankan E2E (`bash testing/api-e2e/e2e-upload-zis-multi-bank.sh`)

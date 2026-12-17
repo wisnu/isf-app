@@ -118,5 +118,5 @@ Route (English kebab-case): `/hr/payroll/{parameter-groups,parameters,schemes,sc
 Halaman: ParamGroupView, ParamItemView (panduan variabel `Rb`/`GP`/`HE`/`OTT`/`UML`/`SPK`/`KS` — tooltip akurat `Rb`), SchemeListView + SchemeFormView, VariableView, SlipListView, SlipFormView (preview server, net read-only, **tanpa v-html**, print HTML via `@media print` + tombol export xlsx), `PayrollRecapReportView` (no-fetch-on-mount, tombol Tampilkan, export disabled sampai ada data). Semua mutasi menampilkan toast "diajukan, menunggu otorisasi". Renderer payload otorisasi: `finance/components/authorization/payload/` (append `index.ts`) untuk kedua entity (tanpa menampilkan nominal ke role tanpa hak — renderer hanya dipakai pada detail yang sudah di-gate server).
 Pagination `TablePagination` di atas (25), `dmy()`/`DateField`, Lucide icons, toast untuk semua async, `v-if` dengan `auth` store.
 
-## 7. E2E `testing/e2e-hr-payroll.sh`
+## 7. E2E `testing/api-e2e/e2e-hr-payroll.sh`
 Env: `PASS`. Maker `ADMTEST`, approver `SPVGATEST`. Skenario: CRUD parameter via submit (PENDING) → approve oleh SPVGATEST → tercatat; formula jahat → 422; preview slip; submit slip → PENDING; duplikat → 409; self-approve → 403; approve oleh SPVGATEST → slip muncul di list; recap + export.xlsx; STAFF/ESS → SKIP dengan pesan jelas; tanpa mencetak nominal/DSN/password.

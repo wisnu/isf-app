@@ -2,7 +2,7 @@
 name: nuwis-doc-gen
 description: >
   Generate dokumentasi teknis isf-app: specs.md (arsitektur + Mermaid diagram),
-  plan.md (checklist implementasi), ADR entry, dan testing/e2e-{slug}.sh template.
+  plan.md (checklist implementasi), ADR entry, dan testing/api-e2e/e2e-{slug}.sh template.
   Bekerja dari MIGRATION_ANALYSIS atau deskripsi fitur yang diberikan.
 model: haiku
 color: green
@@ -200,7 +200,7 @@ bash -c 'set -a && source infra/.env && set +a && psql "${ISF_AUTH_DATABASE_URL_
 
 ## Layer 6 — Test & Security
 
-- [ ] `testing/e2e-{slug}.sh`
+- [ ] `testing/api-e2e/e2e-{slug}.sh`
 - [ ] `apps_{portal}/api-python/tests/test_{module}.py` (jika logic kompleks)
 - [ ] Security review (`/nuwis-security {slug}`) lulus tanpa HIGH
 
@@ -213,7 +213,7 @@ bash -c 'set -a && source infra/.env && set +a && psql "${ISF_AUTH_DATABASE_URL_
 cd infra && podman-compose -f docker-compose.{portal}.yml restart api-python bff-api web-vue
 
 # Jalankan E2E
-bash testing/e2e-{slug}.sh
+bash testing/api-e2e/e2e-{slug}.sh
 ```
 
 - [ ] E2E passed

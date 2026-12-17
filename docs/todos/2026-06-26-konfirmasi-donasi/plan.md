@@ -117,7 +117,7 @@ Vue 3 halaman list + filter + DataTable + action modals.
 
 E2E smoke test script.
 
-- [ ] `testing/e2e-donation-confirm.sh`
+- [ ] `testing/api-e2e/e2e-donation-confirm.sh`
    - Test list (GET dengan berbagai filter — date, branch, donor, amount, description)
    - Test delete (DELETE dengan validasi branch + auth_status)
    - Test post journal (POST post-journal dengan cek is_posted flag berubah)
@@ -139,7 +139,7 @@ podman-compose -f docker-compose.zakat.yml restart api-python bff-api web-vue
 sleep 5
 
 # Jalankan E2E smoke test
-bash testing/e2e-donation-confirm.sh
+bash testing/api-e2e/e2e-donation-confirm.sh
 
 # Manual test di browser
 # 1. Login http://localhost:5173 → username SPVFUND, password test1234

@@ -617,7 +617,7 @@ BFF sesudah 200: `audit.log('account_manager_status_changed', user_id, payload={
 | Replace-set target | B5.5 | `authorization.py:204-228` | B5.5.a–c |
 | Aktif/nonaktif | B6 | `account_manager/service.py:192-228`, `router.py:88-105` | B6.a–c |
 | Registry dispatcher & guard | B5/B3 | `finance/monitoring/authorization/service.py:74-76,110-111` | – |
-| E2E | – | `/testing/e2e-fund-zis-account-manager.sh` | – |
+| E2E | – | `/testing/api-e2e/e2e-fund-zis-account-manager.sh` | – |
 
 ## Catatan review
 

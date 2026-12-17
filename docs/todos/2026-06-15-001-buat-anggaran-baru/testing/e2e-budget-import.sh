@@ -1,7 +1,7 @@
 #!/bin/bash
 # E2E Test: Budget Import Workflow
 # Smoke test for budget import, approval, and database validation
-# Usage: bash testing/e2e-budget-import.sh [--verbose] [--keep-data]
+# Usage: bash testing/api-e2e/e2e-budget-import.sh [--verbose] [--keep-data]
 
 set -euo pipefail
 

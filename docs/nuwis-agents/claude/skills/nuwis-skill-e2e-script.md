@@ -5,7 +5,7 @@
 
 ## Overview
 
-E2E scripts di `testing/e2e-{slug}.sh` adalah curl-based smoke tests yang
+E2E scripts di `testing/api-e2e/e2e-{slug}.sh` adalah curl-based smoke tests yang
 memvalidasi API end-to-end melalui BFF (bukan langsung ke api-python).
 
 ---
@@ -18,8 +18,8 @@ source "$(dirname "${BASH_SOURCE[0]}")/_internal-token.sh"  # S10 X-Requested-Wi
 # E2E Smoke Test: {Nama Fitur}
 # Portal: {zakat | wakaf}
 # User default: {USERNAME} ({role yang diperlukan})
-# Usage: bash testing/e2e-{slug}.sh
-#        BASE_URL=http://localhost:7001 bash testing/e2e-{slug}.sh  ← wakaf
+# Usage: bash testing/api-e2e/e2e-{slug}.sh
+#        BASE_URL=http://localhost:7001 bash testing/api-e2e/e2e-{slug}.sh  ← wakaf
 
 set -euo pipefail
 
@@ -153,7 +153,7 @@ echo -e "${GREEN}${BOLD}╚═════════════════�
 
 ### Negative Security & Otorisasi Checks
 
-Referensi: `testing/e2e-fund-otorisasi.sh`. Tambahkan cek negatif untuk fitur berisiko:
+Referensi: `testing/api-e2e/e2e-fund-otorisasi.sh`. Tambahkan cek negatif untuk fitur berisiko:
 - **Single-branch injection** (`branch_access='single'`): minta `branch=002` atau ID cabang lain → harus `403` / `404`
 - **Self-approve / role salah**: maker approve submission sendiri atau approver domain lain (mis. `SPVACC` approve entity `donor_*`) → harus `403`
 - **Hold conflict**: submit edit kedua untuk objek yang sudah punya submission `PENDING`/`PROCESSING` → harus `409`

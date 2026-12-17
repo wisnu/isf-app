@@ -111,7 +111,7 @@ sekadar daftarkan dispatcher. Rekomendasi: jadikan sub-task terpisah, lihat §Sc
 # Backend
 cd apps_zakat/api-python && pytest tests/ -k "coa or kas" -v   # bila test ada/dibuat
 
-# Manual E2E (ikuti testing/e2e-*.sh convention bila dibuat)
+# Manual E2E (ikuti testing/api-e2e/e2e-*.sh convention bila dibuat)
 # 1. Login sebagai ACC/KEU → Tambah COA baru → submit
 # 2. Login sebagai SPVACC/SPVKEU → approve submission COA di halaman Otorisasi
 # 3. Tunggu auto-refresh / refresh manual → status harus AUTHORIZED (bukan stuck PENDING)

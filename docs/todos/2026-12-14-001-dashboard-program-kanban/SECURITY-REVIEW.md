@@ -27,7 +27,7 @@ D1/D2 Tidak ada v-html/innerHTML/href dari data API; router.push memakai nama ro
 D4  Frontend hanya memanggil /api/distribution/dashboard/memo-pipeline lewat client BFF ✅
 F1–F5, F9 Tidak ada logger/print/console/audit payload baru ✅
 F6  Response hanya berisi nomor/subjek/jumlah memo; tanpa PII mustahiq ✅
-E1/E3/F10 testing/e2e-dashboard-program-kanban.sh: kredensial dari env, tanpa default, tidak dicetak,
+E1/E3/F10 testing/api-e2e/e2e-dashboard-program-kanban.sh: kredensial dari env, tanpa default, tidak dicetak,
     tanpa set -x / curl -v ✅
 
 Catatan non-temuan (LOW, tidak dilaporkan sebagai kerentanan):

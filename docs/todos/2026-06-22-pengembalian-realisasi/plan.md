@@ -169,7 +169,7 @@ Target path: `apps_zakat/web-vue/src/modules/distribution/`
 
 ## Layer 6 — Test (nuwis-test-gen, haiku)
 
-- [ ] `testing/e2e-realization-return.sh` — smoke test script (curl-based)
+- [ ] `testing/api-e2e/e2e-realization-return.sh` — smoke test script (curl-based)
   - Scenario 1: Login DIST → list realization-return → filter by realization
   - Scenario 2: Pilih realisasi yang belum ada return → auto-fill detail grid
   - Scenario 3: Isi return_amount + cost → validasi total == realisasi → submit (save-and-submit)
@@ -181,7 +181,7 @@ Target path: `apps_zakat/web-vue/src/modules/distribution/`
 
 **Apply setelah semua layer selesai**:
 ```bash
-bash testing/e2e-realization-return.sh
+bash testing/api-e2e/e2e-realization-return.sh
 ```
 
 ---
@@ -193,7 +193,7 @@ bash testing/e2e-realization-return.sh
 cd infra && podman-compose -f docker-compose.zakat.yml restart api-python bff-api web-vue
 
 # 2. Jalankan E2E smoke test
-bash testing/e2e-realization-return.sh
+bash testing/api-e2e/e2e-realization-return.sh
 
 # 3. Manual testing di browser
 # - Login sebagai DIST (user: DIST, password: test1234)

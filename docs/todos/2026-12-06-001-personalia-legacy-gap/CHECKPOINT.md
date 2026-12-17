@@ -55,7 +55,7 @@ Dokumen ini disiapkan agar sesi **Claude Code** berikutnya dapat langsung melanj
    - `web-vue`: domain baru `modules/hr/`, `modules/appadmin/views/role-menu/RoleMenuView.vue`, `modules/finance/components/authorization/payload/GaAssetPayload.vue`, `modules/generalaffair/views/external-relations/*`, `modules/generalaffair/views/assets/*`, `shared/constants/{domains,menu-keys}.ts`, `types/authorization.ts`.
 4. **Tests & E2E**:
    - Pytest baru/terupdate di `api-python/tests/{test_appadmin_roles_visibility.py,generalaffair/test_external_relations.py,generalaffair/test_assets.py}`, `report-api/tests/test_ga_assets_report.py`, `bff-api/tests/{test_hr_authorization_gate.py,test_ga_external_relations.py,test_ga_fixed_asset.py,test_donor_authorization.py}`.
-   - Script E2E executable: `testing/e2e-{hr-ga-authorization,ga-external-relations,ga-fixed-asset}.sh`.
+   - Script E2E executable: `testing/api-e2e/e2e-{hr-ga-authorization,ga-external-relations,ga-fixed-asset}.sh`.
 
 ### C. Hasil Verifikasi & Security Review Terakhir (`dev` @ `8433dae`)
 - **Security review (`nuwis-security-reviewer`)**: `0 HIGH, 1 MEDIUM` (`B12`/`B17`, preview spoofing pada jalur 2-langkah draft+submit) — **sudah diperbaiki di `6a1e0b9`**.
@@ -105,7 +105,7 @@ Saat memulai sesi di Claude Code:
    - `infra/db/migrations/seed/seed-menu-hr-otorisasi.sql`
    - `infra/db/migrations/seed/seed-menu-ga-external-relations.sql`
    - `infra/db/migrations/seed/seed-menu-ga-fixed-asset.sql`
-5. Verifikasi live E2E (`testing/e2e-hr-ga-authorization.sh`, `testing/e2e-ga-external-relations.sh`, `testing/e2e-ga-fixed-asset.sh`). Catatan: pastikan 1 pending legacy `HR002` di `enterprise.otorentri` ditangani sebelum cut-over.
+5. Verifikasi live E2E (`testing/api-e2e/e2e-hr-ga-authorization.sh`, `testing/api-e2e/e2e-ga-external-relations.sh`, `testing/api-e2e/e2e-ga-fixed-asset.sh`). Catatan: pastikan 1 pending legacy `HR002` di `enterprise.otorentri` ditangani sebelum cut-over.
 
 ### Opsi 2 — Lanjut **Fase B Gelombang 2** *(User sudah memilih opsi B)*
 Kerjakan **2 grup paralel** (masing-masing di worktree/branch terpisah dari `dev` terkini):

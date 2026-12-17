@@ -95,7 +95,7 @@
 
 ## 7. Layer Test & Security (`nuwis-test-gen` & `nuwis-security-reviewer`)
 
-- [x] `testing/e2e-hr-employee-career.sh` (curl via BFF `:7000`, baca credential runtime tanpa mencetak password/DSN, uji authz, CRUD karyawan/karier/grade/kontrak/pelatihan/prestasi, laporan, export xlsx, dan cleanup data uji).
+- [x] `testing/api-e2e/e2e-hr-employee-career.sh` (curl via BFF `:7000`, baca credential runtime tanpa mencetak password/DSN, uji authz, CRUD karyawan/karier/grade/kontrak/pelatihan/prestasi, laporan, export xlsx, dan cleanup data uji).
 - [ ] Jalankan `/nuwis-verify hr-employee-career` (parity legacy + 3-way consistency).
 - [ ] Jalankan security review (`/nuwis-security hr-employee-career`, checklist A1–F11) — **wajib lulus tanpa temuan HIGH**.
 
@@ -108,5 +108,5 @@
 
 ## 8. Verifikasi Akhir
 
-- [ ] Restart container dev Zakat (`api-python`, `report-api`, `bff-api`, `web-vue`) & jalankan `bash testing/e2e-hr-employee-career.sh`.
+- [ ] Restart container dev Zakat (`api-python`, `report-api`, `bff-api`, `web-vue`) & jalankan `bash testing/api-e2e/e2e-hr-employee-career.sh`.
 - [ ] Smoke test manual di browser (login HR & non-HR, cek masking PII, pagination di atas, dark mode/theme tokens, export `.xlsx`).

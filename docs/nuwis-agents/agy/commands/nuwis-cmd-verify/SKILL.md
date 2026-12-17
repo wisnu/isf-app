@@ -35,7 +35,7 @@ Verifikasi implementasi fitur: {ARGUMEN}
 
 4. Tampilkan instruksi menjalankan E2E:
    ```bash
-   bash testing/e2e-{ARGUMEN}.sh
+   bash testing/api-e2e/e2e-{ARGUMEN}.sh
    ```
 
 5. Tampilkan summary:

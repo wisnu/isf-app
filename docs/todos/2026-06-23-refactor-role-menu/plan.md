@@ -37,7 +37,7 @@
 | `apps_zakat/web-vue/src/app/stores/auth.store.ts` | Modify — new `User` type + `menuActions` |
 | `apps_zakat/web-vue/src/shared/composables/usePermission.ts` | Create |
 | `apps_zakat/web-vue/src/modules/appadmin/views/role-menu/RoleMenuView.vue` | Modify — redesign |
-| `testing/e2e-role-menu-permission.sh` | Create |
+| `testing/api-e2e/e2e-role-menu-permission.sh` | Create |
 
 Mirror steps to `apps_wakaf/` after zakat is validated (Task 6).
 
@@ -1448,7 +1448,7 @@ Co-Authored-By: Claude Sonnet 4.6 (1M context) <noreply@anthropic.com>"
 - Modify: `apps_wakaf/web-vue/src/app/stores/auth.store.ts`
 - Create: `apps_wakaf/web-vue/src/shared/composables/usePermission.ts`
 - Modify: `apps_wakaf/web-vue/src/modules/appadmin/views/role-menu/RoleMenuView.vue`
-- Create: `testing/e2e-role-menu-permission.sh`
+- Create: `testing/api-e2e/e2e-role-menu-permission.sh`
 
 - [ ] **Step 1: Mirror all zakat changes to wakaf**
 
@@ -1464,7 +1464,7 @@ Expected: count > 0
 
 - [ ] **Step 2: Write E2E test script**
 
-Create `testing/e2e-role-menu-permission.sh`:
+Create `testing/api-e2e/e2e-role-menu-permission.sh`:
 
 ```bash
 #!/usr/bin/env bash
@@ -1549,8 +1549,8 @@ echo "=== All tests passed ==="
 ```
 
 ```bash
-chmod +x testing/e2e-role-menu-permission.sh
-bash testing/e2e-role-menu-permission.sh
+chmod +x testing/api-e2e/e2e-role-menu-permission.sh
+bash testing/api-e2e/e2e-role-menu-permission.sh
 ```
 
 Expected: all 6 checks pass
@@ -1558,7 +1558,7 @@ Expected: all 6 checks pass
 - [ ] **Step 3: Commit**
 
 ```bash
-git add apps_wakaf/ testing/e2e-role-menu-permission.sh
+git add apps_wakaf/ testing/api-e2e/e2e-role-menu-permission.sh
 git commit -m "[ROLE-MENU] feat: mirror permission refactor to wakaf + E2E test script
 
 Mirror all role-menu-permission changes to apps_wakaf (identical logic,

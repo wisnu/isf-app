@@ -411,7 +411,7 @@ dan cermin di `web-vue/src/types/authorization.ts` (`ENTITY_APPROVER_MENU`).
 | UI | `.../web-vue/src/types/authorization.ts` | **ubah** — `ENTITY_APPROVER_MENU` ×2 |
 | UI | `.../web-vue/src/shared/constants/menu-keys.ts` | **ubah** — 3 key baru |
 | Test | `apps_zakat/api-python/tests/test_accounting_period_authorization.py` | **baru** — pytest |
-| Test | `testing/e2e-accounting-period.sh` | **baru** — E2E curl (template) |
+| Test | `testing/api-e2e/e2e-accounting-period.sh` | **baru** — E2E curl (template) |
 
 ## UI (ringkas — detail di plan Layer 5)
 

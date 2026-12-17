@@ -1,7 +1,7 @@
 ---
 name: nuwis-test-gen
 description: >-
-  Generate E2E smoke test scripts (curl-based) dan pytest unit tests untuk fitur isf-app. Input: specs.md atau endpoint list. Output: testing/e2e-{slug}.sh dan/atau tests/{module}/test_{nama}.py. (Role playbook subagent AGY; model disarankan: flash.)
+  Generate E2E smoke test scripts (curl-based) dan pytest unit tests untuk fitur isf-app. Input: specs.md atau endpoint list. Output: testing/api-e2e/e2e-{slug}.sh dan/atau tests/{module}/test_{nama}.py. (Role playbook subagent AGY; model disarankan: flash.)
 ---
 
 > **AGY adapter — role `nuwis-test-gen`**
@@ -36,7 +36,7 @@ apps_{portal}/api-python/tests/
 source "$(dirname "${BASH_SOURCE[0]}")/_internal-token.sh"  # S10 X-Requested-With (+ S7 X-Internal-Token)
 # E2E Smoke Test: {Nama Fitur}
 # Portal: {zakat | wakaf | keduanya}
-# Usage: bash testing/e2e-{slug}.sh
+# Usage: bash testing/api-e2e/e2e-{slug}.sh
 # Requires: isf-app stack running
 
 set -euo pipefail

@@ -350,7 +350,7 @@ SELECT DISTINCT role_id FROM isf_auth.role_menu_permission ORDER BY 1;
 3. `seed/seed-menu-otorisasi-wakaf.sql` → `isf_auth_wakaf`
 4. Restart `api-python` (startup: `register_defaults` + sweeper), `bff-api`, `web-vue` wakaf
 5. User logout + login (menus[] snapshot)
-6. `testing/e2e-wakaf-budget-owner-maker-checker.sh` (maker `KEU`-role user, checker `SPVKEU`-role user, password dev)
+6. `testing/api-e2e/e2e-wakaf-budget-owner-maker-checker.sh` (maker `KEU`-role user, checker `SPVKEU`-role user, password dev)
 
 **Urutan deploy penting**: DB (1–3) **sebelum** kode baru — api-python baru tanpa schema `otorisasi` akan gagal saat submit; kode lama tetap berjalan dengan schema baru.
 

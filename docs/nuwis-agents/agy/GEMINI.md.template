@@ -45,7 +45,7 @@ file-based agent / slash command kustom).
 | `nuwis-skill-bff-proxy` | BFF routes |
 | `nuwis-skill-pg-migration` | DB migration / DWH view |
 | `nuwis-skill-seed-sql` | Seed menu + role_menu_permission |
-| `nuwis-skill-e2e-script` | `testing/e2e-*.sh` |
+| `nuwis-skill-e2e-script` | `testing/api-e2e/e2e-*.sh` |
 | `nuwis-skill-parity-check` | Validasi legacy vs baru |
 | `nuwis-skill-security-review` | Security review diff / PR / fitur |
 | `nuwis-skill-daf-reader` | Baca legacy DAF (`docs/legacy-apps/`) |

@@ -371,7 +371,7 @@ Karakter `\ % _` pada pencarian di-escape (`escape_like`, `common.py:46-48`). `t
 | ID + lock | B4.1 | `parameter/common.py:55-62` | B4.0, B4.1 |
 | INSERT / UPDATE / DELETE | B4.2–B4.4 | `work_area/service.py:64-105`, `field_of_work/service.py:67-114` | B4.2–B4.4 |
 | Seed hak | – | `infra/db/migrations/seed/seed-menu-fundraising-parameter.sql:26-32` | – |
-| E2E | – | `/testing/e2e-fund-parameter-master.sh` | – |
+| E2E | – | `/testing/api-e2e/e2e-fund-parameter-master.sh` | – |
 
 ## Catatan review
 

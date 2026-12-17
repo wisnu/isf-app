@@ -599,7 +599,7 @@ UPDATE transaction.humancapitalbatch SET transactiondate = CAST($2 AS DATE) WHER
 | api-python | Dispatcher | `upload/hc_zis/commit.py:290` (upload), `:401` (hapus), `:459` (ubah tanggal) |
 | Registrasi | `register_dispatcher` | `monitoring/authorization/service.py:31-35` |
 | Seed | `otorisasi.entity_config` | `infra/db/migrations/seed/seed-otorisasi-hc-zis-config.sql:7-9` |
-| Test | E2E | `testing/e2e-upload-zis-rutin.sh` (⚠ memakai path lama `/api/transaksi/upload/hc-zis/*`) |
+| Test | E2E | `testing/api-e2e/e2e-upload-zis-rutin.sh` (⚠ memakai path lama `/api/transaksi/upload/hc-zis/*`) |
 
 ---
 

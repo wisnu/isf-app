@@ -91,7 +91,7 @@
   (G2 depends on decision: new `otorisasi` entity type `mustahiq_corporate` + dispatcher).
 - BFF: pass-through for new query params (`criteria`) if G8 accepted.
 - Vue: `MustahiqCorporate{View,FormView,DetailView}.vue` — G3, G4, G6, G7, G8.
-- Tests: pytest for delete-guard + duplicate check; `testing/e2e-mustahiq-corporate.sh`.
+- Tests: pytest for delete-guard + duplicate check; `testing/api-e2e/e2e-mustahiq-corporate.sh`.
 
 ## 6. Resolution (2026-12-04)
 

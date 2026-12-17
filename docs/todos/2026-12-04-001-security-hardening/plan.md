@@ -99,14 +99,14 @@ Scope: `apps_zakat/bff-api/` + `apps_zakat/api-python/` (urut: api-python dulu, 
       `resolve_branch`; branch `fix/fase2-finance`)
 - [ ] Hapus salinan `_resolve_branch` / `_session` yang tidak dipakai lagi.
       *Selesai bila*: test E2E user single-branch (`RAIS`, branch 001) mengakses ID milik cabang lain →
-      404 di semua modul; `testing/e2e-branch-scoping.sh` dibuat.
+      404 di semua modul; `testing/api-e2e/e2e-branch-scoping.sh` dibuat.
 - Per domain (agent paralel):
   - [x] **distribution + fundraising + generalaffair** — inventaris
         [`scoping-inventory-distribution.md`](scoping-inventory-distribution.md): 57 route BFF / 50 endpoint
         api-python di-scope (guard `app/modules/distribution/scope_guard.py`, 404 untuk cabang lain);
         14 route master nasional (parameter distribusi, jenis dokumen) sengaja tidak di-scope.
         Create mustahiq/mitra kini menyimpan `branchcode`. Test: `tests/test_branch_scoping_distribution.py`
-        (api-python & BFF), E2E `testing/e2e-branch-scoping-distribution.sh`. Branch `fix/fase2-other`.
+        (api-python & BFF), E2E `testing/api-e2e/e2e-branch-scoping-distribution.sh`. Branch `fix/fase2-other`.
         ~~Terbuka: list mustahiq/donatur/mitra/monitoring belum difilter branch~~
   - [x] List & lookup mustahiq/donatur/mitra/monitoring difilter branch untuk user single-branch
         (SELECT + COUNT; NULL tidak terlihat; 12 route). Branch `fix/list-scope`; detail & sisa terbuka di
@@ -120,7 +120,7 @@ Scope: `apps_zakat/bff-api/` + `apps_zakat/api-python/` (urut: api-python dulu, 
         (`fund-collection/lookup/donor`, dulu selalu 500 + param BFF ≠ api-python) kini `search` +
         `scope_branch`; `POST /fundraising/bsz` cek `in_scope(DONOR)` + `TRANSACTION_ITEM` → 404.
         Test `tests/test_open_gaps.py` (api-python & BFF).
-  - [x] Finance: `testing/e2e-branch-scoping-finance.sh` (RAIS; lulus terhadap kode branch ini).
+  - [x] Finance: `testing/api-e2e/e2e-branch-scoping-finance.sh` (RAIS; lulus terhadap kode branch ini).
         Salinan `_session`/`_resolve_receivable_branch` finance masih dipakai route list — belum dihapus.
 
 ## Fase 3 — Otorisasi lanjutan (api-python) · S3, S14, S15
@@ -174,7 +174,7 @@ Scope: `apps_zakat/api-python/app/modules/finance/monitoring/authorization/`, `.
         (role/user `created_by`/`updated_by`, branch `user_input`, amil income/expense/GT/piutang `inputer_id`,
         dispatcher & posting piutang). Jalur sistem sah yang tersisa: `'SYSTEM_AUTO'` eksplisit di approval log
         auto-otorisasi (`authorization/service.py`); sweeper tidak menulis identitas user.
-      → `testing/_internal-token.sh` di-source 12 script E2E yang curl langsung ke :8000/:8010.
+      → `testing/api-e2e/_internal-token.sh` di-source 12 script E2E yang curl langsung ke :8000/:8010.
       → commit `82c90c4` (branch `fix/fase5-internal-auth`).
       → Histori transaksi (`fix/open-gaps`): `is_spv`/`user_id` hanya dari session di BFF
         (`modules/finance/inquiry.py::is_finance_spv`; **definisi SPV = session `roles` memuat `SPVKEU` atau `SPVACC`** (keputusan 2026-12-04),
@@ -205,8 +205,8 @@ Scope: `apps_zakat/api-python/app/modules/finance/monitoring/authorization/`, `.
       `bff-api/app/shared/csrf.py` (ASGI, paling dalam) → POST/PUT/PATCH/DELETE `/api/*` tanpa
       `X-Requested-With: XMLHttpRequest` = 403 `CSRF_REJECTED`. GET (termasuk callback Google) & `/health` bebas.
       CORS: methods GET/POST/PUT/PATCH/DELETE/OPTIONS, headers Content-Type/X-Requested-With/X-Request-ID.
-      `client.ts` zakat & wakaf kirim header di semua request (JSON, upload, blob). `testing/_internal-token.sh`
-      kini selalu menambah header ini dan di-source oleh semua `testing/e2e-*.sh`.
+      `client.ts` zakat & wakaf kirim header di semua request (JSON, upload, blob). `testing/api-e2e/_internal-token.sh`
+      kini selalu menambah header ini dan di-source oleh semua `testing/api-e2e/e2e-*.sh`.
 - [x] **S13** Invalidasi cache menu lintas worker (TTL lebih pendek atau versi di DB).
       Migrasi `infra/db/migrations/isf_auth/add-menu-cache-version.sql` (tabel `isf_auth.menu_cache_version` id=1 +
       trigger statement-level di `role_menu_permission`; sudah diterapkan ke `isf_auth_zakat` & `isf_auth_wakaf`

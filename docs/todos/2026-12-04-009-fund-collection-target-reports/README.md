@@ -41,7 +41,7 @@ Kontrak API laporan: `report-contract.md`.
 4. `seed/seed-entity-config-collection-target.sql` → `mziss_laz_dev` (SETELAH kode baru jalan)
 5. 8 view `dwh/v_fund_*.sql`, `v_hc_*.sql` (+ `v_fund_marketer*.sql`) → `mziss_laz_dev`; opsional index `transaction/014`; jalankan `dwh/verify-fund-reports.sql`
 6. `seed/seed-menu-fundraising-target.sql` + `seed/seed-menu-fundraising-reports.sql` → `isf_auth_zakat`; logout + login
-7. `testing/e2e-fundraising-collection-target.sh`, `testing/e2e-fundraising-reports.sh`
+7. `testing/api-e2e/e2e-fundraising-collection-target.sh`, `testing/api-e2e/e2e-fundraising-reports.sh`
 
 ## Sisa TODO
 - Laporan sebelum view diapply → 500. B7/B8 kosong di dev (marketer grup 008; `transaction.marketerid` NULL).

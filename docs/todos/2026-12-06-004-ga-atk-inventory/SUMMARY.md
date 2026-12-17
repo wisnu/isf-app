@@ -41,7 +41,7 @@
 
 Keputusan #1–#8 = Opsi A (terkunci). Deviasi dari plan awal:
 - Migration bernama `personalia/002_inventorystock_integrity.sql` (bukan `V001__...`); hanya inventorystock (NOT NULL + UNIQUE(invid, branchcode)) + index laporan. UNIQUE `invunitcode`/`invcode` & backfill `inventoryunit.status` TIDAK dibuat (di luar keputusan terkunci) — butuh keputusan terpisah.
-- E2E: `testing/e2e-ga-atk-inventory.sh` (bukan `e2e-ga-atk.sh`). Seed: `seed-menu-ga-atk-inventory.sql`.
+- E2E: `testing/api-e2e/e2e-ga-atk-inventory.sh` (bukan `e2e-ga-atk.sh`). Seed: `seed-menu-ga-atk-inventory.sql`.
 - Tambah BFF `GET /api/generalaffair/stationery/branches/lookup` untuk filter cabang (role laporan QAC).
 - Rekap menambah field `opname_adjustment_qty`; PUT divalidasi atas stok bersih per item; tanggal opname = tolak edit bila tanggal lama/baru <= opname terakhir cabang.
 - Yang BELUM: apply SQL ke DB dev, E2E dijalankan di stack hidup, user guide.

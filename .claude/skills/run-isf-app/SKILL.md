@@ -194,8 +194,8 @@ curl -s http://localhost:7000/health   # bff-api
 Script E2E yang sudah ada:
 
 ```bash
-bash testing/e2e-histori-transaksi.sh    # histori transaksi
-bash testing/e2e-upload-penghimpunan.sh  # upload penghimpunan
+bash testing/api-e2e/e2e-histori-transaksi.sh    # histori transaksi
+bash testing/api-e2e/e2e-upload-penghimpunan.sh  # upload penghimpunan
 ```
 
 > ⚠️ Script E2E menggunakan port 8001 (hardcoded lama) — api-python aktual di port **8000**. Ganti `API="http://localhost:8000"` bila perlu.
@@ -214,7 +214,7 @@ bash testing/e2e-upload-penghimpunan.sh  # upload penghimpunan
 
 - **DateField tidak bisa diketik langsung via Playwright `fill()`**: gunakan `page.evaluate()` + dispatch `input` + `blur` event (lihat contoh di atas).
 
-- **E2E script port salah**: `testing/e2e-histori-transaksi.sh` dan `e2e-upload-penghimpunan.sh` hardcode `API=http://localhost:8001` — port lama. Api-python aktual: **8000**.
+- **E2E script port salah**: `testing/api-e2e/e2e-histori-transaksi.sh` dan `e2e-upload-penghimpunan.sh` hardcode `API=http://localhost:8001` — port lama. Api-python aktual: **8000**.
 
 ---
 

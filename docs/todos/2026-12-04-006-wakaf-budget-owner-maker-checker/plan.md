@@ -90,7 +90,7 @@ Urutan merge: db → api → bff → ui → test (konflik minimal; file disjoint
 
 ## Fase 2b — E2E (`wkmc-test`) · commit `test(e2e)`
 
-- [x] `testing/e2e-wakaf-budget-owner-maker-checker.sh` (BFF `:7001`, pola `_internal-token.sh`/`setup-e2e-users.sh`, kredensial dari env — **tanpa password di file**): login maker → create/edit/delete → PENDING; maker approve sendiri → 403; login checker → approve → poll AUTHORIZED → GET owner berubah; reject → REJECTED → update-and-submit; dua edit bersamaan → 409; POST budget-owner langsung → 404/405; cleanup owner uji
+- [x] `testing/api-e2e/e2e-wakaf-budget-owner-maker-checker.sh` (BFF `:7001`, pola `_internal-token.sh`/`setup-e2e-users.sh`, kredensial dari env — **tanpa password di file**): login maker → create/edit/delete → PENDING; maker approve sendiri → 403; login checker → approve → poll AUTHORIZED → GET owner berubah; reject → REJECTED → update-and-submit; dua edit bersamaan → 409; POST budget-owner langsung → 404/405; cleanup owner uji
 - [x] Tambah ke `testing/README.md`
 
 ## Fase 3 — Review & integrasi (orkestrator)
@@ -129,5 +129,5 @@ Urutan merge: db → api → bff → ui → test (konflik minimal; file disjoint
 - `infra/.env` (lokal, gitignored): ditambah `DATABASE_URL_WAKAF`, `DWH_DATABASE_URL_WAKAF`, `ISF_AUTH_DATABASE_URL_WAKAF` (server/kredensial sama dengan zakat, nama DB beda).
 - Stack wakaf dibangun (`isf-wakaf-*:dev`) dan dijalankan dengan override lokal yang mengikat `bff-api`/`web-vue` ke `127.0.0.1` (7001/5174) — tidak terekspos publik.
 - Password dev `test1234` di-set untuk `RAIS` (maker, KEU/ACC) dan `YANITA` (checker, SPVACC/SPVKEU) di `isf_auth_wakaf.user_credentials` atas persetujuan user; hash lama dicadangkan di luar repo.
-- E2E `testing/e2e-wakaf-budget-owner-maker-checker.sh`: **50 lulus, 0 gagal**. Data uji (owner `E2E…`) dibuat & dihapus lewat dispatcher; submission/approval_log tersisa sebagai histori.
+- E2E `testing/api-e2e/e2e-wakaf-budget-owner-maker-checker.sh`: **50 lulus, 0 gagal**. Data uji (owner `E2E…`) dibuat & dihapus lewat dispatcher; submission/approval_log tersisa sebagai histori.
 - Sequence `seq_budgetowner`/`seq_budgetownerhierarchy` di `mziss_wakaf` ≥ MAX(id) (cek read-only).

@@ -9,7 +9,7 @@
 | BFF | selesai — `modules/fundraising/notification.py` |
 | Seed | ditulis, **belum di-apply** — `seed/menu-fundraising-notification.sql` |
 | UI | selesai — grup sidebar "Notifikasi", 3 view |
-| Test | pytest 17+7, vue-tsc bersih, `testing/e2e-fund-gateway-sms-email.sh` (belum dijalankan ke stack) |
+| Test | pytest 17+7, vue-tsc bersih, `testing/api-e2e/e2e-fund-gateway-sms-email.sh` (belum dijalankan ke stack) |
 | Validator / Security | PASS / PASS (tanpa HIGH) |
 
 ## Keputusan builder

@@ -334,7 +334,7 @@ ON CONFLICT DO NOTHING;
 
 ## Testing
 
-File E2E: `testing/e2e-upload-penghimpunan.sh`
+File E2E: `testing/api-e2e/e2e-upload-penghimpunan.sh`
 
 Test cases:
 1. Parse file valid → 200 + daftar rows

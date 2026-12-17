@@ -623,7 +623,7 @@ Request ID diteruskan dari bff-api ke downstream via header `X-Request-ID`.
 
 ## 11. Testing
 
-- **E2E script** per fitur di `testing/e2e-<feature>.sh` (curl ke localhost)
+- **E2E script** per fitur di `testing/api-e2e/e2e-<feature>.sh` (curl ke localhost)
 - **pytest** di `tests/` tiap layanan Python
 - **Wrapper** `apps_*/api-python/test.sh`, `apps_*/bff-api/test.sh`
 - Belum ada CI/CD — semua test dijalankan lokal

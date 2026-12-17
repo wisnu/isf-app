@@ -24,7 +24,7 @@
 - `apps_zakat/bff-api/app/routers/histori_transaksi.py`
 - `apps_zakat/web-vue/src/pages/keuangan/HistoriTransaksiPage.vue`
 - `apps_zakat/web-vue/src/pages/keuangan/HistoriTransaksiDetailPage.vue`
-- `testing/e2e-histori-transaksi.sh`
+- `testing/api-e2e/e2e-histori-transaksi.sh`
 
 **Modify:**
 - `apps_zakat/api-python/app/main.py` — include transaksi_histori router
@@ -1990,13 +1990,13 @@ Co-Authored-By: Claude Sonnet 4.6 (1M context) <noreply@anthropic.com>"
 ## Task 10: E2E test script + smoke test
 
 **Files:**
-- Create: `testing/e2e-histori-transaksi.sh`
+- Create: `testing/api-e2e/e2e-histori-transaksi.sh`
 
 - [ ] **Buat script:**
 
 ```bash
 #!/usr/bin/env bash
-# testing/e2e-histori-transaksi.sh
+# testing/api-e2e/e2e-histori-transaksi.sh
 # Smoke test untuk fitur Histori Transaksi.
 # Jalankan terhadap api-python langsung (port 8001).
 set -e
@@ -2037,8 +2037,8 @@ echo "  Buka menu Keuangan > Histori Transaksi di sidebar"
 - [ ] **Buat executable dan run:**
 
 ```bash
-chmod +x testing/e2e-histori-transaksi.sh
-bash testing/e2e-histori-transaksi.sh 2>&1 | head -40 || true
+chmod +x testing/api-e2e/e2e-histori-transaksi.sh
+bash testing/api-e2e/e2e-histori-transaksi.sh 2>&1 | head -40 || true
 ```
 
 Expected: fixture jalan, curl mungkin fail (service down), tapi tidak ada syntax error.
@@ -2055,7 +2055,7 @@ Expected: 10 tests PASS.
 - [ ] **Commit:**
 
 ```bash
-git add testing/e2e-histori-transaksi.sh
+git add testing/api-e2e/e2e-histori-transaksi.sh
 git commit -m "[HISTORI-TRANSAKSI] test(e2e): script e2e histori transaksi
 
 Co-Authored-By: Claude Sonnet 4.6 (1M context) <noreply@anthropic.com>"

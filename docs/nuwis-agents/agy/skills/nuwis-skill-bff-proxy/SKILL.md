@@ -141,7 +141,7 @@ request tanpa token valid kecuali `/health`/`/ready`. Jangan pakai `internal_cli
 
 - `app/shared/csrf.py`: POST/PUT/PATCH/DELETE ke `/api/*` tanpa header `X-Requested-With: XMLHttpRequest`
   → 403 `CSRF_REJECTED`. GET/HEAD/OPTIONS & `/health` bebas.
-- FE `shared/api/client.ts` sudah mengirim header ini; script E2E: source `testing/_internal-token.sh`.
+- FE `shared/api/client.ts` sudah mengirim header ini; script E2E: source `testing/api-e2e/_internal-token.sh`.
 - Test BFF: `TestClient(app, headers={"X-Requested-With": "XMLHttpRequest"})` (fixture `client` di conftest).
 - CORS dibatasi: methods GET/POST/PUT/PATCH/DELETE/OPTIONS, headers Content-Type/X-Requested-With/X-Request-ID.
   Header custom baru → tambahkan di `create_app`.

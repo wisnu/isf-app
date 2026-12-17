@@ -36,14 +36,14 @@ Tidak ada tabel/kolom baru. Semua tabel sudah ada (diverifikasi `\d` di `mziss_l
 - [ ] route `/finance/transactions/receivable/:id/edit`
 
 ## Layer 6 — Test & Validasi
-- [ ] `testing/e2e-receivable.sh` (nuwis-test-gen): login ACC → lookup debtor/cash → create EAR → approve → list → create PEAR → edit → external-debtors
+- [ ] `testing/api-e2e/e2e-receivable.sh` (nuwis-test-gen): login ACC → lookup debtor/cash → create EAR → approve → list → create PEAR → edit → external-debtors
 - [ ] nuwis-validator: parity vs MIGRATION_ANALYSIS + cek jurnal di DB
 
 ## Apply
 ```bash
 psql -U transaction -d isf_auth_zakat -f infra/db/migrations/seed/seed-menu-receivable-external-debtors.sql
 cd infra && podman-compose -f docker-compose.zakat.yml restart api-python bff-api web-vue
-bash testing/e2e-receivable.sh
+bash testing/api-e2e/e2e-receivable.sh
 ```
 
 ## Commit

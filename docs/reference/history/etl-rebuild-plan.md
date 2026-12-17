@@ -204,7 +204,7 @@ Dari query inventarisasi `information_schema.tables` schema `transaction`, `acco
 ## Testing strategy
 
 1. **Unit test** per `refresh_*` module dengan mock DB pool — assert SQL pattern + watermark update
-2. **Integration test** di-trigger via `testing/e2e-etl-datamart.sh` (juga hilang, rebuild bareng) — kosongkan dwh, jalankan runner, verify row counts match expected aggregates dari source.
+2. **Integration test** di-trigger via `testing/api-e2e/e2e-etl-datamart.sh` (juga hilang, rebuild bareng) — kosongkan dwh, jalankan runner, verify row counts match expected aggregates dari source.
 3. **Idempotency test** — jalankan runner 2x, assert UPSERT tidak duplikasi rows.
 
 ## Implementation order (suggested)
@@ -217,7 +217,7 @@ Dari query inventarisasi `information_schema.tables` schema `transaction`, `acco
 6. Sisa `dm_*` satu per satu
 7. `runner.py` orchestrator
 8. `scheduler.py` registration
-9. E2E test `testing/e2e-etl-datamart.sh`
+9. E2E test `testing/api-e2e/e2e-etl-datamart.sh`
 
 ## Sumber referensi tambahan
 

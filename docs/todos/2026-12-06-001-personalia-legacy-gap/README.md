@@ -123,7 +123,7 @@ Mengikuti prioritas user (**P1 Aset Tetap → P2 Hubungan Eksternal → sisa**) 
 - **`bff-api` pytest (`test_hr_authorization_gate`, `test_ga_external_relations`, `test_ga_fixed_asset`, `test_donor_authorization`, `test_collection_target_bff`, `test_monitoring_dispatch_fields`)**: **60 passed, 0 failed**.
 - **`web-vue` (`npx vue-tsc --noEmit`)**: **exit 0 (0 error)**.
 - **`codemod-visual-tokens.mjs --check` pada seluruh file Vue Gelombang 1**: **`cek: 0 file`** (exit 0).
-- **E2E scripts (`bash -n`)**: `testing/e2e-hr-ga-authorization.sh`, `testing/e2e-ga-external-relations.sh`, `testing/e2e-ga-fixed-asset.sh` **exit 0**; zero changes di `apps_wakaf/`, `infra/.env`, `docs/legacy-apps/`.
+- **E2E scripts (`bash -n`)**: `testing/api-e2e/e2e-hr-ga-authorization.sh`, `testing/api-e2e/e2e-ga-external-relations.sh`, `testing/api-e2e/e2e-ga-fixed-asset.sh` **exit 0**; zero changes di `apps_wakaf/`, `infra/.env`, `docs/legacy-apps/`.
 
 ### Urutan Apply ke Environment Dev Portal Zakat (Menunggu Konfirmasi User)
 1. **Restart container Zakat**: `isf-zakat-api-python`, `isf-zakat-report-api`, `isf-zakat-bff-api`, `isf-zakat-web-vue`.
@@ -136,7 +136,7 @@ Mengikuti prioritas user (**P1 Aset Tetap → P2 Hubungan Eksternal → sisa**) 
    1. `infra/db/migrations/seed/seed-menu-hr-otorisasi.sql`
    2. `infra/db/migrations/seed/seed-menu-ga-external-relations.sql`
    3. `infra/db/migrations/seed/seed-menu-ga-fixed-asset.sql`
-4. **Verifikasi live**: logout + login ulang user uji (refresh snapshot `menus[]`), lalu jalankan `testing/e2e-hr-ga-authorization.sh`, `testing/e2e-ga-external-relations.sh`, dan `testing/e2e-ga-fixed-asset.sh`.
+4. **Verifikasi live**: logout + login ulang user uji (refresh snapshot `menus[]`), lalu jalankan `testing/api-e2e/e2e-hr-ga-authorization.sh`, `testing/api-e2e/e2e-ga-external-relations.sh`, dan `testing/api-e2e/e2e-ga-fixed-asset.sh`.
 
 ---
 
@@ -154,13 +154,13 @@ Mengikuti prioritas user (**P1 Aset Tetap → P2 Hubungan Eksternal → sisa**) 
 - **Security review (`nuwis-security-reviewer`, `20285d3..HEAD`)**: **0 HIGH, 1 MEDIUM** (B14/B15 POST ATK bertanggal mundur sebelum opname) — **diperbaiki di `30e5c4c`**. Authz BFF, branch scope ATK, IDOR, SQLi, upload/download Job Desk (ext+magic+10 MB, uuid, `resolve()`+`is_relative_to`), guard ADM/self-change pemetaan login, kompensasi lintas DB, `safe_cell()` xlsx: lolos.
 - **`api-python`**: **1036 passed, 16 skipped** (+10 test perbaikan ATK; suite ATK 58 passed). **`report-api`**: **219 passed**.
 - **`bff-api` full**: 786 passed, **77 error identik dengan baseline `20285d3`** (`socket.gaierror` DNS host DB di container sekali pakai — lingkungan, bukan regresi).
-- **`vue-tsc`**: exit 0 · **visual tokens**: `cek: 0 file` · **`bash -n`** `testing/e2e-ga-atk-inventory.sh`, `testing/e2e-hr-org-master.sh`: OK · 0 perubahan di `apps_wakaf/`, `infra/.env`, `docs/legacy-apps/`.
+- **`vue-tsc`**: exit 0 · **visual tokens**: `cek: 0 file` · **`bash -n`** `testing/api-e2e/e2e-ga-atk-inventory.sh`, `testing/api-e2e/e2e-hr-org-master.sh`: OK · 0 perubahan di `apps_wakaf/`, `infra/.env`, `docs/legacy-apps/`.
 
 ### Urutan Apply ke Environment Dev (Menunggu Konfirmasi User)
 1. **`mziss_laz_dev`**: `personalia/002_inventorystock_integrity.sql` (RAISE bila duplikat; hapus 78 baris `NULL`) → `dwh/v_ga_atk_{receipt,return,usage,disposal,mutation}.sql` → `personalia/003_hr_org_master_indexes.sql` (cek `uq_logincorporate_employeeid`).
 2. **`isf_auth_zakat_dev`**: `seed/seed-menu-ga-atk-inventory.sql`, `seed/seed-menu-hr-org-master.sql` (logout + login).
 3. **Recreate** `isf-zakat-api-python` (volume `isf-zakat-hr-files` + `JOBDESK_REPO_DIR`; pastikan user container bisa menulis `/data/hr-files`), restart `report-api`, `bff-api`, `web-vue`.
-4. E2E live: `testing/e2e-ga-atk-inventory.sh`, `testing/e2e-hr-org-master.sh` (butuh user single-branch & `QAC` di dev).
+4. E2E live: `testing/api-e2e/e2e-ga-atk-inventory.sh`, `testing/api-e2e/e2e-hr-org-master.sh` (butuh user single-branch & `QAC` di dev).
 
 ### Temuan Terbuka Gelombang 2
 - ATK: UNIQUE `invunitcode`/`invcode` + backfill `inventoryunit.status` (31 `NULL`) dari specs §4.1 belum dibuat — butuh keputusan.
@@ -219,7 +219,7 @@ D1 = K4 (`hr_employee` save-and-submit, approver **SPVGA saja**), D2 = K5 (tier 
 - **Security review independen (`nuwis-security-reviewer`, `5845cc9..HEAD`)**: **0 HIGH, 0 MEDIUM**. Catatan: N1 ditindaklanjuti; N2 grade/penempatan/kontrak/pelatihan/prestasi/foto = tulis langsung (sesuai D1); N3 `employeetraining.trainingid` = PK (1:1, hapus aman — diverifikasi di dev); N4 laporan memuat HP pribadi untuk role HR (parity).
 - **api-python 1184 passed**, **report-api 231 passed**, **bff-api 930 passed** (+77 error lingkungan `socket.gaierror`, jumlah sama dengan baseline), `vue-tsc` 0, visual tokens 0.
 - **Apply dev**: `dwh/v_hr_employee_list.sql` (49 baris), `seed-entity-config-hr-employee.sql` → `mziss_laz_dev`; `seed-menu-hr-employee-career.sql` → `isf_auth_zakat_dev`; 4 container di-restart (healthy).
-- **E2E live `testing/e2e-hr-employee-career.sh`: PASS (71 cek)**; SKIP uji lintas cabang (data dev hanya cabang 001).
+- **E2E live `testing/api-e2e/e2e-hr-employee-career.sh`: PASS (71 cek)**; SKIP uji lintas cabang (data dev hanya cabang 001).
 
 ### Terbuka
 - Label enum pendidikan/agama/pernikahan (`web-vue/src/modules/hr/types/employee.ts`) perlu konfirmasi bisnis.

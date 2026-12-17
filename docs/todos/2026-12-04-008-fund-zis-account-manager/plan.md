@@ -52,7 +52,7 @@ Penamaan commit: `[FUND-ZISAM] feat(scope): …` (tag baru; reuse bila ada) + tr
 - [ ] `sudo -n docker exec isf-zakat-web-vue npx vue-tsc --noEmit` hijau.
 
 ## 6. e2e / test-gen (nuwis-test-gen)
-- [ ] `testing/e2e-fund-zis-account-manager.sh` (curl, user dev `HADI`/`RAIS` sesuai role; butuh user PHP & SPVPHP di `isf_auth_zakat` — siapkan manual, jangan commit password):
+- [ ] `testing/api-e2e/e2e-fund-zis-account-manager.sh` (curl, user dev `HADI`/`RAIS` sesuai role; butuh user PHP & SPVPHP di `isf_auth_zakat` — siapkan manual, jangan commit password):
   1. login PHP → `GET list` internal & external (pagination, filter status, search)
   2. `POST` internal (karyawan valid) → 200 `PENDING`; `POST` duplikat karyawan → 409/422
   3. `PUT` edit saat PENDING sebelumnya → 409 (hold-guard)

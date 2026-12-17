@@ -2,7 +2,7 @@
 # E2E Test: Upload Data Penerimaan ZIS Rutin
 # Workflow: Upload XLS → Parse → Submit → Otorisasi → Authorize → Verify DB
 # Requirements: curl, jq, PostgreSQL client (psql)
-# Usage: bash testing/e2e-upload-zis-rutin.sh [--verbose] [--no-cleanup]
+# Usage: bash testing/api-e2e/e2e-upload-zis-rutin.sh [--verbose] [--no-cleanup]
 
 set -e
 

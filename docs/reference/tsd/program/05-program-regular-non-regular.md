@@ -488,7 +488,7 @@ atau `program.visit.mustahiqproductid` tetap terhapus (tidak ada FK, tidak ada p
 | INSERT | B5.1 | `…/regular_program/service.py:247-278`; `non_regular_program/service.py:247-` | B5.1.a, B5.1.b |
 | UPDATE | B5.2 | `…/regular_program/service.py:283-311` | B5.2 |
 | DELETE | B5.3 | `…/regular_program/service.py:316-328` | B5.3 |
-| E2E | – | `testing/e2e-program-rutin.sh`, `testing/e2e-program-non-rutin.sh` | – |
+| E2E | – | `testing/api-e2e/e2e-program-rutin.sh`, `testing/api-e2e/e2e-program-non-rutin.sh` | – |
 
 ---
 

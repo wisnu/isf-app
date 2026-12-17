@@ -27,7 +27,7 @@
 - `apps_zakat/web-vue/src/pages/keuangan/UploadPenghimpunanPage.vue`
 - `apps_zakat/web-vue/src/pages/keuangan/UploadPenghimpunanListPage.vue`
 - `apps_zakat/web-vue/src/pages/keuangan/UploadPenghimpunanDetailPage.vue`
-- `testing/e2e-upload-penghimpunan.sh`
+- `testing/api-e2e/e2e-upload-penghimpunan.sh`
 
 **Modify:**
 - `apps_zakat/api-python/pyproject.toml` — tambah xlrd
@@ -2303,13 +2303,13 @@ git commit -m "[UPLOAD-PENGHIMPUNAN] feat(web-vue): sidebar + router wiring 3 ha
 ## Task 14: E2E Test Script
 
 **Files:**
-- Create: `testing/e2e-upload-penghimpunan.sh`
+- Create: `testing/api-e2e/e2e-upload-penghimpunan.sh`
 
 - [ ] **Buat test fixture XLSX** dan **script E2E:**
 
 ```bash
 #!/usr/bin/env bash
-# testing/e2e-upload-penghimpunan.sh
+# testing/api-e2e/e2e-upload-penghimpunan.sh
 set -e
 BFF="http://localhost:7000"
 API="http://localhost:8001"
@@ -2355,13 +2355,13 @@ echo "    -c \"SELECT transactionno, amount FROM transaction.transaction WHERE t
 ```
 
 ```bash
-chmod +x testing/e2e-upload-penghimpunan.sh
+chmod +x testing/api-e2e/e2e-upload-penghimpunan.sh
 ```
 
 - [ ] **Run script:**
 
 ```bash
-bash testing/e2e-upload-penghimpunan.sh
+bash testing/api-e2e/e2e-upload-penghimpunan.sh
 ```
 
 Expected: fixture dibuat, parse endpoint → JSON rows (mungkin status invalid karena NoRekening test fiktif), template → `Content-Type: application/vnd...xlsx`.
@@ -2369,7 +2369,7 @@ Expected: fixture dibuat, parse endpoint → JSON rows (mungkin status invalid k
 - [ ] **Commit:**
 
 ```bash
-git add testing/e2e-upload-penghimpunan.sh
+git add testing/api-e2e/e2e-upload-penghimpunan.sh
 git commit -m "[UPLOAD-PENGHIMPUNAN] test(e2e): script e2e upload penghimpunan"
 ```
 

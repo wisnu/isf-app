@@ -39,10 +39,10 @@ K10 print HTML + `.xlsx` `safe_cell()`. Kontrak lintas-layer: [contract.md](./co
 
 **Diimplementasi:** migrasi `personalia/006_hr_payroll_guards.sql`, `dwh/v_hr_payroll_recap.sql`, seed `seed-menu-hr-payroll.sql` (sort_order 1141–1146 & 512) +
 `seed-entity-config-hr-payroll.sql`; api-python `hr/payroll/` (formula AST, baca, guard, dispatcher, registrasi core); BFF `hr/payroll.py` + `finance/monitoring.py`;
-report-api `hr/payroll_recap` & `hr/payroll_slip`; web-vue 9 halaman + 2 renderer payload otorisasi; `testing/e2e-hr-payroll.sh`.
+report-api `hr/payroll_recap` & `hr/payroll_slip`; web-vue 9 halaman + 2 renderer payload otorisasi; `testing/api-e2e/e2e-hr-payroll.sh`.
 
 **Urutan apply (belum dilakukan):** (1) `personalia/006` → `mziss_laz_dev`; (2) `dwh/v_hr_payroll_recap.sql` → `mziss_laz_dev`; (3) `seed-menu-hr-payroll.sql` → `isf_auth_zakat_dev`;
-(4) `seed-entity-config-hr-payroll.sql` → `mziss_laz_dev`; (5) restart api-python/bff-api/report-api/web-vue; (6) user logout+login; (7) `testing/e2e-hr-payroll.sh`.
+(4) `seed-entity-config-hr-payroll.sql` → `mziss_laz_dev`; (5) restart api-python/bff-api/report-api/web-vue; (6) user logout+login; (7) `testing/api-e2e/e2e-hr-payroll.sh`.
 Produksi (`mziss_laz`, `isf_auth_zakat`) hanya setelah dev lulus; **jangan** ke wakaf.
 
 **Test:** api-python 1432 passed/16 skipped · report-api 253 passed · bff-api penuh 1096 passed, 77 error lingkungan lama (`socket.gaierror`) · vue-tsc exit 0 · `bash -n` e2e OK.

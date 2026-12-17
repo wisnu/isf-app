@@ -269,7 +269,7 @@ state legacy `authstatus F/T` + `authoperationmode` (mekanisme otorisasi *legacy
 | web-vue | `fundraising/views/donor/DonorTransactionHistoryView.vue`, `DonorInactivationView.vue`; `DonationConfirmPage.vue` (detail drawer, edit donor, print); `…/DonationReceiptPage.vue`; list donor (aksi NPWZ); `routes.ts`, `menu.ts`, `shared/constants/menu-keys.ts`; hapus `DonorDetailView.vue` |
 | seed | `seed-menu-fundraising-donor-extras.sql` (+ role_menu) |
 | DB migration | tidak ada tabel/sekuens baru |
-| e2e | `testing/e2e-fund-donor-extras.sh`; pytest `tests/fundraising/` |
+| e2e | `testing/api-e2e/e2e-fund-donor-extras.sh`; pytest `tests/fundraising/` |
 
 ## 8. Ketergantungan ke grup lain
 - **007 fund-parameter-master**: `fnpwzcode` kosong pada 4 dari 11 bidang pekerjaan → CRUD Bidang Pekerjaan diperlukan agar NPWZ bisa digenerate untuk semuanya (sementara: 422).

@@ -25,7 +25,7 @@ Semua langkah dijalankan berurutan. Langkah paralel ditandai [PARALEL].
 
 2. @nuwis-doc-gen — buat specs.md + plan.md dari MIGRATION_ANALYSIS
    - Tentukan workflow type (CRUD/Report/Approval)
-   - Buat testing/e2e-{slug}.sh template
+   - Buat testing/api-e2e/e2e-{slug}.sh template
 
 --- SETELAH ANALISIS + SPECS DIKONFIRMASI ---
 
@@ -53,7 +53,7 @@ Semua langkah dijalankan berurutan. Langkah paralel ditandai [PARALEL].
    - Gunakan .agents/skills/nuwis-skill-vue-isf/SKILL.md
 
 8. @nuwis-test-gen — generate E2E script:
-   - testing/e2e-{slug}.sh dengan semua CRUD covered
+   - testing/api-e2e/e2e-{slug}.sh dengan semua CRUD covered
    - Gunakan .agents/skills/nuwis-skill-e2e-script/SKILL.md
 
 9. @nuwis-validator — validasi parity:
@@ -78,5 +78,5 @@ Semua langkah dijalankan berurutan. Langkah paralel ditandai [PARALEL].
     cd infra && podman-compose -f docker-compose.{portal}.yml restart api-python bff-api web-vue
 
     # E2E test:
-    bash testing/e2e-{slug}.sh
+    bash testing/api-e2e/e2e-{slug}.sh
     ```

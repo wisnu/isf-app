@@ -92,7 +92,7 @@ Layer 1 (`DB/DWH`) harus selesai lebih dulu untuk view & constraint. Layer 2 (`a
 - [x] `apps_zakat/report-api/tests/test_ga_stationery_reports.py` — pytest:
   - 5 laporan memfilter `branch_code` & discriminator benar; Rekap ATK menghitung `StokAwal` tanpa bug swap `R`/`T` dan tidak double-count hari opname.
   - Export `.xlsx` me-escape payload `=CMD|...` lewat `safe_cell()`.
-- [x] `testing/e2e-ga-atk.sh` — E2E curl-based (tanpa echo DSN/password):
+- [x] `testing/api-e2e/e2e-ga-atk.sh` — E2E curl-based (tanpa echo DSN/password):
   - Login `GA`/`ADM` → CRUD satuan & item → Penerimaan (+stok) → Pemakaian (-stok) → Retur (-stok) → Hilang/Rusak (-stok) → Stock Opname → verifikasi 5 laporan JSON & `.xlsx` → login `QAC` boleh akses 5 laporan (`200`), ditolak (`403`) pada POST/PUT transaksi/master → user `single` minta cabang lain (`403 BRANCH_DENIED`).
 - [x] Security review (`/nuwis-security ga-atk-inventory --portal=zakat`) **lulus tanpa temuan HIGH**.
 - [ ] User guide (`/nuwis-userguide`) untuk modul ATK & 5 laporan.

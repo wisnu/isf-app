@@ -165,7 +165,7 @@ Create Vue page + form modal + sidebar entry.
 
 Create E2E smoke test script.
 
-- [ ] `testing/e2e-piutang.sh`
+- [ ] `testing/api-e2e/e2e-piutang.sh`
   - Smoke test: POST create EAR (Pinjam), POST create PEAR (Bayar), GET list, PUT update
   - Test both transaction types (P/B)
   - Test limit check (auto-approval vs PENDING)
@@ -194,7 +194,7 @@ podman-compose -f docker-compose.zakat.yml restart api-python bff-api web-vue
 sleep 30
 
 # 3. Run E2E test
-bash testing/e2e-piutang.sh
+bash testing/api-e2e/e2e-piutang.sh
 
 # 4. Manual verification
 # - Login as RAIS (ACC role, zakat portal)

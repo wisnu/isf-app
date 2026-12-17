@@ -27,7 +27,7 @@ D8 kwitansi HTML `window.print`, lembaga dari `transaction.parameterglobal.COMPN
 
 1. `psql -d isf_auth_zakat -f infra/db/migrations/seed/seed-menu-fundraising-donor-extras.sql` (tidak ada migrasi DB bisnis).
 2. Restart `api-python bff-api web-vue` (zakat) → user logout + login.
-3. `bash -n` sudah lolos untuk `testing/e2e-fund-donor-extras.sh`; jalankan dengan variabel `DONOR_ID`/`TX_ID`… (lihat header skrip). Jangan aktifkan `WRITE_INACTIVATION` dengan cutoff default di DB dev (±10,5 rb donor).
+3. `bash -n` sudah lolos untuk `testing/api-e2e/e2e-fund-donor-extras.sh`; jalankan dengan variabel `DONOR_ID`/`TX_ID`… (lihat header skrip). Jangan aktifkan `WRITE_INACTIVATION` dengan cutoff default di DB dev (±10,5 rb donor).
 
 ## Sisa / catatan
 

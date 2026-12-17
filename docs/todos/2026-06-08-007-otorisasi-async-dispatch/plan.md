@@ -313,7 +313,7 @@ UPDATE transaction.batchupload SET authstatus='P' WHERE authstatus='Q';
 
 ## Test E2E
 
-Lihat script: `testing/e2e-otorisasi-async.sh` (dibuat saat eksekusi)
+Lihat script: `testing/api-e2e/e2e-otorisasi-async.sh` (dibuat saat eksekusi)
 
 Manual verification checklist:
 1. Login RAIS → submit penghimpunan besar → logout

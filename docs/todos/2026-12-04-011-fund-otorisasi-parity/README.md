@@ -15,7 +15,7 @@ otorisasi, aktif/nonaktif langsung + audit, gate approve per-entity), K5 opsi re
 | DB migrasi | — (tidak ada tabel/kolom baru) | — |
 | Seed | ✅ ditulis, **belum di-apply** | `infra/db/migrations/seed/seed-entity-config-donor.sql`, `seed-menu-fund-otorisasi.sql` |
 | web-vue | ✅ | form donor (Simpan & Ajukan), list donor (badge pending), `authorization/payload/` (renderer), drawer + `AuthorizationView` (gate UI), `menu-keys.ts` |
-| Test | ✅ | pytest api-python (`test_donor_authorization.py`, `finance/test_authorization_entity_gate.py`), pytest BFF (`test_donor_authorization.py`), `testing/e2e-fund-otorisasi.sh` (hanya `bash -n`) |
+| Test | ✅ | pytest api-python (`test_donor_authorization.py`, `finance/test_authorization_entity_gate.py`), pytest BFF (`test_donor_authorization.py`), `testing/api-e2e/e2e-fund-otorisasi.sh` (hanya `bash -n`) |
 
 ## Keputusan yang diambil builder (selain K1–K5)
 
@@ -35,7 +35,7 @@ otorisasi, aktif/nonaktif langsung + audit, gate approve per-entity), K5 opsi re
 1. Deploy kode (api-python → BFF → web-vue; restart ketiganya).
 2. `infra/db/migrations/seed/seed-entity-config-donor.sql` → **`mziss_laz` / `mziss_laz_dev`** (SETELAH kode baru jalan).
 3. `infra/db/migrations/seed/seed-menu-fund-otorisasi.sql` → **`isf_auth_zakat`**; lalu semua user logout + login (snapshot `menus[]`).
-4. (opsional) `testing/e2e-fund-otorisasi.sh` di dev dengan akun PHP / SPVPHP / SPVACC.
+4. (opsional) `testing/api-e2e/e2e-fund-otorisasi.sh` di dev dengan akun PHP / SPVPHP / SPVACC.
 
 Tidak ada seed/migrasi untuk wakaf.
 

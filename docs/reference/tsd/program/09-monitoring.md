@@ -202,7 +202,7 @@ Payload yang **sebenarnya dikirim FE** (`buildPayload`; bentuk `PersonItem` = `{
 }
 ```
 
-Payload yang **diharapkan server** (`schema.py`; juga dipakai `testing/e2e-monitoring-penyaluran.sh`):
+Payload yang **diharapkan server** (`schema.py`; juga dipakai `testing/api-e2e/e2e-monitoring-penyaluran.sh`):
 
 ```json
 {
@@ -510,7 +510,7 @@ DELETE FROM program.visititem WHERE visitid = $1;
 | `visit` | B5.1 | `service.py:393-409, 514-534, 632` | B5.1.a–d |
 | `visitperson` | B5.2 | `service.py:412-439, 537, 541-568, 631` | B5.2.a/b/d |
 | `visititem` | B5.3 | `service.py:442-481, 538, 570-610, 630` | B5.3.a/b/d |
-| E2E | – | `testing/e2e-monitoring-penyaluran.sh` | – |
+| E2E | – | `testing/api-e2e/e2e-monitoring-penyaluran.sh` | – |
 
 ---
 

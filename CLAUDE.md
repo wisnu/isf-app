@@ -499,8 +499,8 @@ Active tags: `UX`, `PRIMEVUE`, `INDEPENDENT-LOAD`, `DASHBOARD`, `DASHBOARD-KEUAN
 
 ## Testing Convention
 
-Every new feature → reusable E2E script in `testing/`:
-- `testing/e2e-<feature>.sh` (curl-based, targets localhost ports)
+Every new feature → reusable E2E script in `testing/api-e2e/` (API/curl); UI browser QA lives in `testing/ui-e2e/`:
+- `testing/api-e2e/e2e-<feature>.sh` (curl-based, targets localhost ports)
 - Per-service test wrappers: `apps_*/api-python/test.sh`, `apps_*/bff-api/test.sh`
 - Python tests in `tests/` with pytest. TDD for service logic with non-trivial branching
 
@@ -558,7 +558,7 @@ podman-compose -f docker-compose.wakaf.yml up -d   # → http://localhost:5174
 | `nuwis-seed-gen` | haiku | Seed SQL menu + role_menu | `infra/db/migrations/seed/` |
 | `nuwis-legacy-reader` | sonnet† | Baca & analisis kode DAF legacy | `docs/legacy-apps/{modul}/` |
 | `nuwis-schema-analyst` | sonnet | Analisis schema PostgreSQL + DWH | business DB |
-| `nuwis-test-gen` | haiku | E2E curl scripts + pytest | `testing/` |
+| `nuwis-test-gen` | haiku | E2E curl scripts + pytest | `testing/api-e2e/` |
 | `nuwis-validator` | sonnet | Parity check legacy vs baru | semua layer |
 | `nuwis-security-reviewer` | sonnet | Security review read-only (authz, SQLi, maker-checker, log sensitif) | semua layer |
 | `nuwis-doc-gen` | haiku | specs.md + plan.md + ADR | `docs/` |

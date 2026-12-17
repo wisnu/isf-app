@@ -86,7 +86,7 @@ Struktur pasca-refactor `apps_zakat/api-python/app/modules/generalaffair/`:
 
 ## Layer 7 — Testing, Verifikasi & Security Review
 
-- [ ] `testing/e2e-ga-fixed-asset.sh` — E2E curl via BFF (`_internal-token.sh` / login cookie session, tanpa mencetak DSN/password): CRUD jenis aset, CRUD aset, validasi `d>15` & kategori `'K'`, branch isolation 403/404, preview depresiasi, submit & approve maker!=checker, cek `transaction.journal` terposting, cek double-submit 409, report & export `.xlsx`
+- [ ] `testing/api-e2e/e2e-ga-fixed-asset.sh` — E2E curl via BFF (`_internal-token.sh` / login cookie session, tanpa mencetak DSN/password): CRUD jenis aset, CRUD aset, validasi `d>15` & kategori `'K'`, branch isolation 403/404, preview depresiasi, submit & approve maker!=checker, cek `transaction.journal` terposting, cek double-submit 409, report & export `.xlsx`
 - [ ] Jalankan pytest `apps_zakat/api-python/tests/generalaffair/test_assets.py`
 - [ ] Jalankan `npx vue-tsc --noEmit` & `node scripts/codemod-visual-tokens.mjs --check`
 - [ ] Jalankan parity check (`/nuwis-verify ga-fixed-asset`) terhadap `MIGRATION_ANALYSIS.md`

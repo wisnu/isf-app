@@ -75,7 +75,7 @@ cd /home/ubuntu/workshop/isf-app-wt/dashboard-penghimpunan/apps_zakat/web-vue &&
 ```
 
 ## Layer 6 — Test (nuwis-test-gen, haiku)
-- [x] `testing/e2e-dashboard-penghimpunan.sh` — pola `testing/e2e-dashboard-program-kanban.sh` & `e2e-branch-scoping-distribution.sh` (`source _internal-token.sh`; user/password dari env **tanpa hardcode**; `BASE_URL` default `http://localhost:7000`; `jq`). Cek:
+- [x] `testing/api-e2e/e2e-dashboard-penghimpunan.sh` — pola `testing/api-e2e/e2e-dashboard-program-kanban.sh` & `e2e-branch-scoping-distribution.sh` (`source _internal-token.sh`; user/password dari env **tanpa hardcode**; `BASE_URL` default `http://localhost:7000`; `jq`). Cek:
   - 401 tanpa login; 403 tanpa `dashboard.collection`; 403 `top-donors` tanpa `fundraising.report.top-donor`.
   - `kpis` (`month=10&year=2026`): angka dev di specs (`E2E_EXPECT_DEV=1`), `target.available=false`; Σ `composition.items.amount` = `kpis.realized.amount` (±0,01).
   - `trend`: tepat 12 titik, urut naik, titik terakhir `2026-10`.
@@ -88,7 +88,7 @@ cd /home/ubuntu/workshop/isf-app-wt/dashboard-penghimpunan/apps_zakat/web-vue &&
 
 **Kriteria selesai**: script exit 0 di dev dengan user all-branch, single-branch, dan role tanpa menu.
 ```bash
-BASE_URL=https://isf-zakat.ekyqmp.easypanel.host E2E_EXPECT_DEV=1 bash testing/e2e-dashboard-penghimpunan.sh   # kredensial dari env, jangan dicetak
+BASE_URL=https://isf-zakat.ekyqmp.easypanel.host E2E_EXPECT_DEV=1 bash testing/api-e2e/e2e-dashboard-penghimpunan.sh   # kredensial dari env, jangan dicetak
 ```
 
 ## Layer 7 — Security (nuwis-security-reviewer, sonnet)
@@ -98,7 +98,7 @@ BASE_URL=https://isf-zakat.ekyqmp.easypanel.host E2E_EXPECT_DEV=1 bash testing/e
 ## Verifikasi akhir (architect — Langkah 6; butuh izin restart terpisah)
 1. Seed: **tidak ada** yang di-apply (D2 → no-op).
 2. Restart service dev setelah user setuju: `cd infra && sudo -n docker compose -f docker-compose.zakat.yml -f docker-compose.zakat.easypanel.yml restart api-python report-api bff-api web-vue` (**jangan** menyentuh container `isf-app_zakat-*` produksi).
-3. `bash testing/e2e-dashboard-penghimpunan.sh`.
+3. `bash testing/api-e2e/e2e-dashboard-penghimpunan.sh`.
 4. Tanpa `nuwis-validator` (bukan migrasi legacy).
 5. Commit per layer, tag `[DASHBOARD-PENGHIMPUNAN]` (tag baru — format `[TAG] type(scope): subject`); push/merge oleh user. Integrasi worktree → branch kerja oleh orkestrator sesi utama, bukan sub-agent.
 
@@ -106,7 +106,7 @@ BASE_URL=https://isf-zakat.ekyqmp.easypanel.host E2E_EXPECT_DEV=1 bash testing/e
 - Layer 2–3: report-api 5 endpoint (pytest suite 345 passed), BFF 5 route (46 test baru passed). Angka dev Okt-2026 cocok specs.
 - Layer 4: no-op (dashboard.collection 3-way konsisten).
 - Layer 5: widget di /fundraising + /dashboard/collection (mock dihapus); vue-tsc bersih; useFetch latest-wins (d3c837e4). Browser: tampil benar (MIGRASI, Okt-2026).
-- Layer 6: testing/e2e-dashboard-penghimpunan.sh — 64 PASS / 0 FAIL (ALL=MIGRASI, NOTOP=QACTEST, SINGLE=PHPTEST, NOMENU=HADI).
+- Layer 6: testing/api-e2e/e2e-dashboard-penghimpunan.sh — 64 PASS / 0 FAIL (ALL=MIGRASI, NOTOP=QACTEST, SINGLE=PHPTEST, NOMENU=HADI).
 - Layer 7: 1 MEDIUM (target global bocor ke single-branch) → diperbaiki e34cbd8b.
 - Kinerja (Addendum A, 2026-12-16): `dwh.agg_collection_daily` + refresh api-python tiap 600 s + query hybrid report-api. Browser: kpis 15 s → 0,6 s, trend 8 s → 0,3 s; angka identik; E2E 64/64; report-api 359 passed, api-python 1868 passed.
 - **Deploy prod (urutan wajib)**: (1) apply `infra/db/migrations/dwh/agg_collection_daily.sql` ke `mziss_laz` saja (initial load ±2 s, idempotent); (2) pastikan izin: role api-python INSERT/DELETE/SELECT tabel agg + INSERT/UPDATE meta + EXECUTE fungsi, role report-api USAGE dwh + SELECT kedua tabel; (3) deploy api-python (env opsional `COLLECTION_DAILY_REFRESH_SECONDS`, default 600, 0 = nonaktif), cek log `collection daily refresh: rows=`; (4) deploy report-api + bff-api + web-vue. Tanpa tabel/izin report-api otomatis fallback ke v_collection (benar, lambat).

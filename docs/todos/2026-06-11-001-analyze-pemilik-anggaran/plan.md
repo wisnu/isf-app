@@ -474,7 +474,7 @@ Buat seeder di `infra/db/migrations/seed/` untuk kedua portal.
 
 ## Layer 5 — Testing (nuwis-test-gen, haiku)
 
-### File: `testing/e2e-pemilik-anggaran.sh`
+### File: `testing/api-e2e/e2e-pemilik-anggaran.sh`
 
 - [ ] Create E2E smoke test script:
   - [ ] Test 1: GET /api/parameter/pemilik-anggaran (list)
@@ -521,7 +521,7 @@ podman-compose -f docker-compose.wakaf.yml restart api-python bff-api web-vue
 sleep 10
 
 # Jalankan E2E
-bash testing/e2e-pemilik-anggaran.sh
+bash testing/api-e2e/e2e-pemilik-anggaran.sh
 
 # Manual testing di browser
 # - Login dengan user KEU (e.g., HADI atau RAIS)

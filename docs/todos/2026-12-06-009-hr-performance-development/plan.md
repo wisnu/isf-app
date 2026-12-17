@@ -94,7 +94,7 @@ Struktur modul pasca-refactor `apps_zakat/api-python/app/modules/hr/`:
 
 ## Layer 6 — Testing, Verifikasi & Security Review
 
-- [x] `testing/e2e-hr-performance.sh` — E2E curl via BFF (login cookie session, tanpa mencetak DSN/password):
+- [x] `testing/api-e2e/e2e-hr-performance.sh` — E2E curl via BFF (login cookie session, tanpa mencetak DSN/password):
   - CRUD Parameter Kinerja + circular parent 422 + delete guard 409
   - Assign & validasi bobot unit kerja `> 100%` ditolak 422
   - Upload/download Target, Pencapaian, PPK, dan File Legal PA + uji tolak ekstensi/magic-bytes invalid (`415`) & path traversal

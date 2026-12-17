@@ -470,7 +470,7 @@ Nilai `zakahobject` transaksi **diturunkan dari `product.zakahobject`** (default
 | INSERT bsz / detail / transaksi | B4.3–B4.5 | `bsz/service.py:322-364` | B4.3, B4.4, B4.5 |
 | Hapus | B5 | `bsz/router.py:124-136`, `service.py:367-375` | B5.a–d |
 | Baca | B6 | `bsz/service.py:71-319` | B6.* |
-| E2E | – | `/testing/e2e-cetak-bsz.sh` | – |
+| E2E | – | `/testing/api-e2e/e2e-cetak-bsz.sh` | – |
 
 ## Catatan review
 

@@ -376,7 +376,7 @@ Pasca-query: `phone_number` di-mask `mask_phone` (`service.py:130-137`): `0812**
 | Versioning template | B4 | `notification/service.py:95-121`, `repo.py:23-74` | B4.1–B4.5 |
 | Pengirim | B5 | `service.py:124-127`, `repo.py:14-20` | B5.b |
 | SMS log (+ mask) | B5 | `service.py:130-170`, `repo.py:80-139` | B5.c, B5.d |
-| E2E | – | `/testing/e2e-fund-gateway-sms-email.sh` | – |
+| E2E | – | `/testing/api-e2e/e2e-fund-gateway-sms-email.sh` | – |
 
 ## Catatan review
 

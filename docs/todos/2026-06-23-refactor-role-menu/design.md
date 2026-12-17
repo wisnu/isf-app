@@ -209,7 +209,7 @@ Kolom: **V** = view · **T** = tambah · **E** = edit · **H** = hapus · **D** 
 3. **BFF** — update `require_menu()` ke tabel baru + update session menus[]
 4. **web-vue** — update auth store + buat `usePermission` + redesign `RoleMenuView`
 5. **Drop `role_menu`** — setelah semua layer live & validated
-6. **E2E test** — `testing/e2e-role-menu-permission.sh`
+6. **E2E test** — `testing/api-e2e/e2e-role-menu-permission.sh`
 
 ---
 

@@ -22,7 +22,7 @@ Verifikasi implementasi fitur: $ARGUMENTS
 
 4. Tampilkan instruksi menjalankan E2E:
    ```bash
-   bash testing/e2e-$ARGUMENTS.sh
+   bash testing/api-e2e/e2e-$ARGUMENTS.sh
    ```
 
 5. Tampilkan summary:

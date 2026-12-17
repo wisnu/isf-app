@@ -81,7 +81,7 @@ Struktur pasca-refactor `apps_zakat/api-python/app/modules/hr/`:
 
 ## Layer 6 — Testing, Verifikasi & Security Review
 
-- [x] `testing/e2e-hr-org-master.sh` — E2E curl via BFF (`_internal-token.sh` / login cookie session, tanpa mencetak DSN/password): CRUD WorkUnit + circular check + deactivate/activate, CRUD Position + upload/download Job Desk + path traversal guard, CRUD WorkUnitPosition, WorkHours GET/PUT, AttendanceCodes CRUD + delete guard, LoginMapping CRUD + C3/C7 self-change 403
+- [x] `testing/api-e2e/e2e-hr-org-master.sh` — E2E curl via BFF (`_internal-token.sh` / login cookie session, tanpa mencetak DSN/password): CRUD WorkUnit + circular check + deactivate/activate, CRUD Position + upload/download Job Desk + path traversal guard, CRUD WorkUnitPosition, WorkHours GET/PUT, AttendanceCodes CRUD + delete guard, LoginMapping CRUD + C3/C7 self-change 403
 - [x] Jalankan pytest `apps_zakat/api-python/tests/hr/test_org_master_parameter.py`
 - [x] Jalankan `npx vue-tsc --noEmit` & `node scripts/codemod-visual-tokens.mjs --check`
 - [ ] Jalankan parity check (`/nuwis-verify hr-org-master`) — belum dijalankan (butuh DB seed ter-apply)

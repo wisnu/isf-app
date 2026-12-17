@@ -47,7 +47,7 @@
 | `apps_zakat/web-vue/src/pages/keuangan/PenyaluranDanaPage.vue` | CREATE | List page |
 | `apps_zakat/web-vue/src/pages/keuangan/PenyaluranDanaFormPage.vue` | CREATE | Form create |
 | `infra/db/migrations/seed/seed-menu-penyaluran.sql` | CREATE | Menu + role_menu seed |
-| `testing/e2e-penyaluran.sh` | CREATE | E2E curl tests |
+| `testing/api-e2e/e2e-penyaluran.sh` | CREATE | E2E curl tests |
 
 ---
 
@@ -1919,13 +1919,13 @@ Co-Authored-By: Claude Sonnet 4.6 (1M context) <noreply@anthropic.com>"
 ## Task 10: E2E Test + Final Smoke Test
 
 **Files:**
-- Create: `testing/e2e-penyaluran.sh`
+- Create: `testing/api-e2e/e2e-penyaluran.sh`
 
 - [ ] **Step 1: Buat e2e test script**
 
 ```bash
 #!/usr/bin/env bash
-# testing/e2e-penyaluran.sh
+# testing/api-e2e/e2e-penyaluran.sh
 # E2E curl tests untuk Penyaluran Dana API (port 7000 = BFF, 8000 = api-python)
 # Jalankan saat app sedang running (make run)
 
@@ -1999,7 +1999,7 @@ echo "=== Semua test selesai ==="
 Pastikan stack zakat berjalan (`make run` atau `cd infra && podman-compose -f docker-compose.zakat.yml up -d`). Lalu:
 
 ```bash
-bash testing/e2e-penyaluran.sh
+bash testing/api-e2e/e2e-penyaluran.sh
 ```
 
 Expected:
@@ -2016,9 +2016,9 @@ Expected:
 - [ ] **Step 3: Commit**
 
 ```bash
-git add testing/e2e-penyaluran.sh
-chmod +x testing/e2e-penyaluran.sh
-git add testing/e2e-penyaluran.sh
+git add testing/api-e2e/e2e-penyaluran.sh
+chmod +x testing/api-e2e/e2e-penyaluran.sh
+git add testing/api-e2e/e2e-penyaluran.sh
 git commit -m "[PENYALURAN] test: add e2e-penyaluran.sh smoke test
 
 Co-Authored-By: Claude Sonnet 4.6 (1M context) <noreply@anthropic.com>"

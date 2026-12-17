@@ -80,7 +80,7 @@
 
 ## 6. Layer Test & Security (`nuwis-test-gen` & `nuwis-security-reviewer`)
 
-- [ ] `testing/e2e-ga-external-relations.sh` (curl via BFF `:7000`, baca credential runtime tanpa mencetak password/DSN, login → CRUD 3 entitas + kontak → cleanup data uji)
+- [ ] `testing/api-e2e/e2e-ga-external-relations.sh` (curl via BFF `:7000`, baca credential runtime tanpa mencetak password/DSN, login → CRUD 3 entitas + kontak → cleanup data uji)
 - [ ] Jalankan `/nuwis-verify` (parity legacy + 3-way consistency)
 - [ ] Jalankan security review (`/nuwis-security ga-external-relations`, checklist A1–F11) — **wajib lulus tanpa temuan HIGH** (dan tanpa kebocoran PII di log/`audit_log`/response)
 
@@ -88,5 +88,5 @@
 
 ## 7. Verifikasi Akhir
 
-- [ ] Restart container dev (`api-python`, `bff-api`, `web-vue`) & jalankan `bash testing/e2e-ga-external-relations.sh`
+- [ ] Restart container dev (`api-python`, `bff-api`, `web-vue`) & jalankan `bash testing/api-e2e/e2e-ga-external-relations.sh`
 - [ ] Smoke test UI manual pada 3 halaman (search, pagination di atas, tambah/ubah/hapus master & kontak, dark mode/theme tokens)

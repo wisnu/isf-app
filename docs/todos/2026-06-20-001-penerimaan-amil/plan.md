@@ -377,7 +377,7 @@ Buat E2E smoke test script untuk memverifikasi implementasi.
 
 ### Checklist
 
-- [ ] **testing/e2e-amil-income.sh**
+- [ ] **testing/api-e2e/e2e-amil-income.sh**
   - Setup: login as ACC user (HADI)
   - Test sequence:
     1. GET /api/transaction/amil-income (list empty/with data)
@@ -407,7 +407,7 @@ Buat E2E smoke test script untuk memverifikasi implementasi.
 ```bash
 # E2E smoke test
 cd /home/wishnew/workshop/isf-app
-bash testing/e2e-amil-income.sh
+bash testing/api-e2e/e2e-amil-income.sh
 
 # Unit tests (jika ada)
 cd apps_zakat/api-python
@@ -438,7 +438,7 @@ PGPASSWORD=CHANGE_ME psql -h localhost -U transaction -d isf_auth_zakat \
   -f infra/db/migrations/seed/seed-menu-amil-income.sql
 
 # 5. Run E2E
-bash testing/e2e-amil-income.sh
+bash testing/api-e2e/e2e-amil-income.sh
 
 # 6. Manual test di browser
 # - Login as ACC (user: HADI, pass: test1234)
