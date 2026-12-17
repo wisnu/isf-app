@@ -16,6 +16,8 @@ import { useToast } from '@/shared/composables/useToast'
 import { useAuthStore } from '@/app/stores/auth.store'
 import { canDecideEntity, isActivelyProcessing, needsManualCheck } from '@/types/authorization'
 import type { SubmissionRow } from '@/types/authorization'
+import { computeHcTotals, hcPostedSummary } from '@/modules/finance/components/upload/hc-zis'
+import { computeZmbSummary } from '@/modules/finance/components/upload/zis-multi-bank'
 
 const toast = useToast()
 
@@ -52,6 +54,7 @@ const entityTypes = [
   { label: 'Penghimpunan', value: 'penghimpunan' },
   { label: 'Penyaluran', value: 'penyaluran' },
   { label: 'Upload', value: 'upload_penghimpunan' },
+  { label: 'Upload ZIS Rutin', value: 'hc_zis_upload' },
   { label: 'Upload ZIS Multi Bank', value: 'zis_multi_bank_upload' },
   { label: 'Hapus ZIS Multi Bank', value: 'zis_multi_bank_delete' },
   { label: 'COA', value: 'coa' },
@@ -85,6 +88,9 @@ function parsePayload(payload: unknown): Record<string, any> {
 
 function rowTotal(row: SubmissionRow & { _parsed?: Record<string, any> }): string {
   const p = row._parsed ?? parsePayload(row.payload)
+  // Upload ZIS: total dihitung dari baris (sama dengan preview di drawer)
+  if (row.entity_type === 'hc_zis_upload' && Array.isArray(p.items)) return fmt(computeHcTotals(p.items).grand_total)
+  if (row.entity_type === 'zis_multi_bank_upload' && Array.isArray(p.rows)) return fmt(computeZmbSummary(p.rows).total_amount)
   const items: any[] = p.items ?? []
   const total = items.reduce((s, i) => s + (i.amount ?? 0), 0)
   if (total > 0) return fmt(total)
@@ -122,6 +128,15 @@ function summaryFor(row: SubmissionRow & { _parsed?: Record<string, any> }): Sum
         p.total_amount != null ? { label: 'Total', value: fmt(p.total_amount) } : null,
       )
       break
+    case 'hc_zis_upload': {
+      const its: any[] = Array.isArray(p.items) ? p.items : []
+      items.push(
+        p.batch_period_desc ? { label: 'Periode', value: p.batch_period_desc } : null,
+        p.tanggal_transaksi ? { label: 'Tgl', value: dmy(p.tanggal_transaksi) } : null,
+        its.length ? { label: 'Baris', value: `${its.length.toLocaleString('id-ID')} (${hcPostedSummary(its).count.toLocaleString('id-ID')} diposting)` } : null,
+      )
+      break
+    }
     case 'zis_multi_bank_upload':
       items.push(
         p.filename ? { label: 'File', value: p.filename } : null,

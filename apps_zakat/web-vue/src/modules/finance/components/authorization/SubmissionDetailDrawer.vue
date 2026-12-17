@@ -7,7 +7,7 @@ import { useToast } from '@/shared/composables/useToast'
 import StatusBadge from '@/modules/finance/components/authorization/StatusBadge.vue'
 import Alert from '@/shared/components/Alert.vue'
 import { useAuthStore } from '@/app/stores/auth.store'
-import { PAYLOAD_RENDERERS } from '@/modules/finance/components/authorization/payload'
+import { PAYLOAD_RENDERERS, WIDE_PAYLOAD_ENTITIES } from '@/modules/finance/components/authorization/payload'
 import { canDecideEntity, needsManualCheck } from '@/types/authorization'
 import type { SubmissionItem, SubmissionRow } from '@/types/authorization'
 
@@ -24,6 +24,7 @@ const toast = useToast()
 const auth = useAuthStore()
 // Renderer payload khusus (mis. donatur) — menggantikan section generik.
 const payloadRenderer = computed(() => PAYLOAD_RENDERERS[props.submission?.entity_type ?? ''] ?? null)
+const wide = computed(() => WIDE_PAYLOAD_ENTITIES.has(props.submission?.entity_type ?? ''))
 // Entity bergate: aksi otorisasi/tolak hanya untuk pemegang menu approver-nya.
 const canDecide = computed(() => canDecideEntity(props.submission?.entity_type, auth.menuActions))
 const manualCheck = computed(() => needsManualCheck(props.submission))
@@ -112,7 +113,10 @@ const fmtRp = (n: number | string | null | undefined) => 'Rp ' + idr.format(Numb
 const v = (val: unknown, fallback = '—') =>
   val === null || val === undefined || val === '' ? fallback : String(val)
 
-const items = computed<SubmissionItem[]>(() => (p.value.items as SubmissionItem[] | undefined) ?? [])
+// Tabel item generik hanya untuk entity tanpa renderer khusus (mis. hc_zis_upload punya `items` sendiri).
+const items = computed<SubmissionItem[]>(() =>
+  payloadRenderer.value ? [] : ((p.value.items as SubmissionItem[] | undefined) ?? []),
+)
 const totalAmount = computed(() =>
   items.value.reduce((s, i) => s + (Number(i.amount) || 0), 0)
 )
@@ -177,18 +181,6 @@ const sections = computed<Section[]>(() => {
         { label: 'Total Baris',  value: v(p.value.total_rows ?? p.value.rows?.length) },
         { label: 'Total Jumlah', value: p.value.total_amount != null ? fmtRp(p.value.total_amount) : '—' },
         { label: 'Cabang',       value: v(p.value.branch_code) },
-      ].filter(f => f.value !== '—'),
-    }]
-  }
-
-  if (et === 'zis_multi_bank_upload') {
-    return [{
-      title: 'Info Upload ZIS Multi Bank',
-      fields: [
-        { label: 'File',         value: v(p.value.filename) },
-        { label: 'Keterangan',   value: v(p.value.description), wide: true },
-        { label: 'Total Baris',  value: v(p.value.total_rows ?? p.value.rows?.length) },
-        { label: 'Total Jumlah', value: p.value.total_amount != null ? fmtRp(p.value.total_amount) : '—' },
       ].filter(f => f.value !== '—'),
     }]
   }
@@ -273,7 +265,7 @@ const hasDesc   = computed(() => items.value.some(i => i.description))
         <div class="absolute inset-0 bg-black/40" @click="emit('close')" />
 
         <!-- Panel -->
-        <div role="dialog" aria-modal="true" :aria-labelledby="dialogTitleId1" class="relative flex flex-col w-full max-w-2xl max-h-[90vh] rounded-xl bg-surface shadow-2xl">
+        <div role="dialog" aria-modal="true" :aria-labelledby="dialogTitleId1" :class="['relative flex flex-col w-full max-h-[90vh] rounded-xl bg-surface shadow-2xl', wide ? 'max-w-7xl' : 'max-w-2xl']">
 
           <!-- ── Header (sticky) ──────────────────────────────────────── -->
           <div class="shrink-0 border-b bg-surface px-6 py-4">

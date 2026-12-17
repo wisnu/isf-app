@@ -9,6 +9,8 @@ import GaAssetPayload from '@/modules/finance/components/authorization/payload/G
 import HrEmployeePayload from '@/modules/finance/components/authorization/payload/HrEmployeePayload.vue'
 import HrPayrollParamPayload from '@/modules/finance/components/authorization/payload/HrPayrollParamPayload.vue'
 import HrSalarySlipPayload from '@/modules/finance/components/authorization/payload/HrSalarySlipPayload.vue'
+import HcZisPayload from '@/modules/finance/components/authorization/payload/HcZisPayload.vue'
+import ZisMultiBankPayload from '@/modules/finance/components/authorization/payload/ZisMultiBankPayload.vue'
 
 /**
  * Renderer payload khusus per `entity_type` di SubmissionDetailDrawer.
@@ -40,4 +42,10 @@ export const PAYLOAD_RENDERERS: Readonly<Record<string, Component>> = {
   // [TUTUP-BUKU] Tutup Buku & BackDate
   accounting_close_day: ClosingPayload,
   accounting_backdate: ClosingPayload,
+  // [UPLOAD-ZIS] Upload ZIS Rutin (HC) & Multi Bank — preview sama dengan layar input
+  hc_zis_upload: HcZisPayload,
+  zis_multi_bank_upload: ZisMultiBankPayload,
 }
+
+/** Entity dengan renderer berisi tabel lebar → drawer dibuka lebar. */
+export const WIDE_PAYLOAD_ENTITIES: ReadonlySet<string> = new Set(['hc_zis_upload', 'zis_multi_bank_upload'])
