@@ -91,7 +91,7 @@ const banner = computed<{ kind: 'success' | 'warning'; text: string } | null>(()
   if (!cm) return null
   const label = periodLabel(cm.period)
   if (cm.status === 'uploaded') {
-    return { kind: 'success', text: `HC ${label} sudah diupload tgl ${dmy(cm.uploaded_at)}` }
+    return { kind: 'success', text: `HC ${label} sudah diupload, tgl transaksi ${dmy(cm.transaction_date) || '–'}` }
   }
   return { kind: 'warning', text: `HC ${label} belum diupload` }
 })
@@ -129,7 +129,8 @@ function tileLabel(m: HcMonth): string {
   const base = `${periodLabel(m.period)}: ${STATUS[m.status].label}`
   if (m.status !== 'uploaded') return base
   const amount = m.total_amount !== null ? `, ${formatIdr(m.total_amount)}` : ''
-  return `${base}, ${formatNumber(m.employee_count ?? 0)} karyawan${amount}`
+  const trx = m.transaction_date ? `, tgl transaksi ${dmy(m.transaction_date)}` : ''
+  return `${base}${trx}, ${formatNumber(m.employee_count ?? 0)} karyawan${amount}`
 }
 
 function signed(n: number): string {
@@ -228,7 +229,7 @@ function signedIdr(n: number): string {
                 <component :is="STATUS[m.status].icon" class="h-4 w-4" :class="STATUS[m.status].iconClass" aria-hidden="true" />
               </span>
               <span v-if="m.status === 'uploaded'" class="text-2xs text-muted">
-                {{ dmy(m.uploaded_at) }}<br />{{ formatNumber(m.employee_count ?? 0) }} karyawan
+                <span title="Tanggal transaksi">{{ dmy(m.transaction_date) || '–' }}</span><br />{{ formatNumber(m.employee_count ?? 0) }} karyawan
               </span>
               <span
                 v-if="m.status === 'uploaded' && m.total_amount !== null"

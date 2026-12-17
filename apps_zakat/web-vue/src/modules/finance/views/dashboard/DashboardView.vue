@@ -11,6 +11,8 @@ import DashboardBranchFilter from '@/modules/finance/components/widgets/Dashboar
 import { useDashboardBranch } from '@/modules/finance/composables/useDashboardBranch'
 import { api } from '@/shared/api/client'
 import { useFetch } from '@/shared/composables/useFetch'
+import CollectionHcStatus from '@/shared/components/collection-dashboard/CollectionHcStatus.vue'
+import type { HcStatusData } from '@/shared/components/collection-dashboard/types'
 
 interface KpiCardData {
   total: number
@@ -56,6 +58,11 @@ const budgetQ = useFetch<{ budget: AnggaranItem[] }>(
   () => api.get(`/api/finance/dashboard/finance/budget?year=${tahun.value}${branchQuery()}`),
 )
 
+// Status upload HC (payroll ZIS rutin) — total lembaga, hanya bergantung pada tahun.
+const hcQ = useFetch<HcStatusData>(() =>
+  api.get<HcStatusData>('/api/fundraising/dashboard/hc-status', { year: String(tahun.value) }),
+)
+
 const isPeriodEmpty = computed(
   () =>
     !kpisQ.loading.value &&
@@ -72,8 +79,12 @@ function loadAll() {
   void budgetQ.load()
 }
 
-onMounted(loadAll)
+onMounted(() => {
+  loadAll()
+  void hcQ.load()
+})
 watch([bulan, tahun, branch], loadAll)
+watch(tahun, () => void hcQ.load())
 </script>
 
 <template>
@@ -162,6 +173,14 @@ watch([bulan, tahun, branch], loadAll)
       :loading="trendQ.loading.value"
       :error="!!trendQ.error.value"
       :error-message="trendQ.error.value ?? undefined"
+    />
+
+    <!-- Status upload HC -->
+    <CollectionHcStatus
+      :data="hcQ.data.value"
+      :loading="hcQ.loading.value"
+      :error="hcQ.error.value"
+      @retry="hcQ.load()"
     />
 
     <!-- Bottom row: Asnaf donut + Budget progress -->

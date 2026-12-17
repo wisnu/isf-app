@@ -30,6 +30,8 @@ router = APIRouter(prefix="/api/fundraising/dashboard", tags=["fundraising-dashb
 MENU_DASHBOARD = "dashboard.collection"
 # Status upload HC juga tampil di Dashboard Keuangan (operator upload HC = ACC/KEU).
 MENU_DASHBOARD_FINANCE = "dashboard.finance"
+# ... dan di Dashboard Overview (/). Nominal tetap hanya untuk branch_access='all'.
+MENU_DASHBOARD_OVERVIEW = "dashboard.overview"
 MENU_TOP_DONOR = "fundraising.report.top-donor"
 # Sumber antrean → (menu pemberi hak, flag ke report-api)
 QUEUE_SOURCES: dict[str, str] = {
@@ -40,7 +42,9 @@ QUEUE_SOURCES: dict[str, str] = {
 
 _DASHBOARD = require_menu(MENU_DASHBOARD, action="view")
 _TOP_DONOR = require_menu(MENU_TOP_DONOR, action="view")
-_HC_STATUS = require_any_menu(MENU_DASHBOARD, MENU_DASHBOARD_FINANCE, action="view")
+_HC_STATUS = require_any_menu(
+    MENU_DASHBOARD, MENU_DASHBOARD_FINANCE, MENU_DASHBOARD_OVERVIEW, action="view"
+)
 
 _BRANCH_RE = re.compile(r"^[A-Za-z0-9]{1,20}$")
 _Month = Query(default=None, ge=1, le=12)

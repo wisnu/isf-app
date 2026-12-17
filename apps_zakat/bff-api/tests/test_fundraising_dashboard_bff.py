@@ -292,8 +292,16 @@ def test_hc_status_allowed_with_finance_dashboard_only(calls, monkeypatch):
     assert calls.rec[-1]["path"] == "/api/fundraising/dashboard/hc-status"
 
 
-def test_finance_dashboard_menu_does_not_open_other_endpoints(calls, monkeypatch):
-    _gate(monkeypatch, {"dashboard.finance"})
+def test_hc_status_allowed_with_overview_dashboard_only(calls, monkeypatch):
+    _gate(monkeypatch, {"dashboard.overview"})
+    r = _client(ALL).get(f"{BASE}/hc-status", params={"year": "2026"})
+    assert r.status_code == 200
+    assert calls.rec[-1]["path"] == "/api/fundraising/dashboard/hc-status"
+
+
+@pytest.mark.parametrize("menu", ["dashboard.finance", "dashboard.overview"])
+def test_finance_dashboard_menu_does_not_open_other_endpoints(calls, monkeypatch, menu):
+    _gate(monkeypatch, {menu})
     for ep in ("kpis", "trend", "composition", "queue"):
         r = _client(ALL).get(f"{BASE}/{ep}", params={"month": "10", "year": "2026"})
         assert r.status_code == 403, ep
