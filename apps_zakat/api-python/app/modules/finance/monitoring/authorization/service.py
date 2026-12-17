@@ -37,6 +37,13 @@ def _register_defaults() -> None:
     from app.modules.finance.upload.zis_multi_bank import commit as zis_multi_bank_commit
     register_dispatcher('zis_multi_bank_upload', zis_multi_bank_commit.create_from_payload)
     register_dispatcher('zis_multi_bank_delete', zis_multi_bank_commit.delete_from_payload)
+    # ZIS Non Rutin dispatchers (batch 'B', SDULBA). Tanpa hold guard (keputusan eksplisit, pola
+    # Multi Bank): upload membuat data baru (tak ada objek target untuk di-hold) dan dispatcher
+    # mengunci per rekening + re-cek duplikat/periode; hapus dijaga cek pending di service +
+    # FOR UPDATE NOWAIT + cek batch masih ada di dispatcher (approve kedua gagal aman).
+    from app.modules.finance.upload.zis_non_routine import commit as zis_non_routine_commit
+    register_dispatcher('zis_non_routine_upload', zis_non_routine_commit.create_from_payload)
+    register_dispatcher('zis_non_routine_delete', zis_non_routine_commit.delete_from_payload)
     # Uang Muka dispatcher
     from app.modules.finance.transaction.cash_advance import service as cash_advance_service
     register_dispatcher('uang_muka', cash_advance_service.create_from_payload)
@@ -449,6 +456,8 @@ ENTITY_TRANSACTION_CODE: dict[str, str] = {
     'penyaluran':            'DD001',
     'upload_penghimpunan':   'SDULBA',
     'zis_multi_bank_upload': 'SDMULTI',
+    # Upload ZIS Non Rutin (K4). 'zis_non_routine_delete' sengaja TIDAK didaftarkan → selalu PENDING.
+    'zis_non_routine_upload': 'SDULBA',
     'uang_muka':             'KK',
     'piutang':               'EAR',
     'amil_income':           'CI',
@@ -493,6 +502,31 @@ def _sum_zis_multi_bank_products(payload: dict) -> float | None:
     return total
 
 
+def _sum_zis_non_routine_amount(payload: dict) -> float | None:
+    """Σ rows[*].amount (nominal yang benar-benar diposting dispatcher, 1 produk/baris).
+    Fail-closed (None) bila tidak ada baris / ada amount ≤ 0, NaN, inf, bool, atau non-numerik."""
+    import math
+
+    rows = payload.get('rows')
+    if not isinstance(rows, list) or not rows:
+        return None
+    total = 0.0
+    for r in rows:
+        if not isinstance(r, dict):
+            return None
+        raw = r.get('amount')
+        if raw is None or isinstance(raw, bool):
+            return None
+        try:
+            v = float(raw)
+        except (TypeError, ValueError):
+            return None
+        if not math.isfinite(v) or v <= 0:
+            return None
+        total += v
+    return total
+
+
 def _top_level_amount(payload: dict) -> float | None:
     """payload['amount'] (uang muka, piutang). None jika tidak ada / tak valid."""
     raw = payload.get('amount')
@@ -520,6 +554,8 @@ ENTITY_AMOUNT_EXTRACTOR: dict[str, Callable[[dict], float | None]] = {
     # H2: total = Σ field produk per baris (sama dengan yang diposting dispatcher),
     # BUKAN rows[*].amount dari client.
     'zis_multi_bank_upload': lambda p: _sum_zis_multi_bank_products(p),
+    # Upload ZIS Non Rutin: Σ rows[*].amount dihitung ulang (total_amount payload diabaikan)
+    'zis_non_routine_upload': _sum_zis_non_routine_amount,
     # Import anggaran: Σ rows[*].amount (jangan percaya total_amount)
     'budget_import': lambda p: _sum_items_amount({'items': p.get('rows')}),
     # Anggaran tunggal (buat / edit): nilai anggaran (baru) di payload['amount']

@@ -125,6 +125,9 @@ POSTING_ENTITY_DATE: dict[str, Callable[[dict, date], date | None]] = {
     'hc_zis_update_date': _hc_zis_update_date,
     'hc_zis_delete': _journal_dates_only,
     'zis_multi_bank_delete': _journal_dates_only,
+    # Upload ZIS Non Rutin: payload sama bentuknya (rows[*].transaction_date / journal_dates)
+    'zis_non_routine_upload': _zis_multi_bank_upload,
+    'zis_non_routine_delete': _journal_dates_only,
     'ga_asset_depreciation': _ga_depreciation,
     # 'uang_muka' tidak membuat jurnal (temuan #5) → tidak dicek.
 }
