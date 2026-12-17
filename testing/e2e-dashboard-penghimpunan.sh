@@ -9,7 +9,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/_internal-token.sh"  # S10 X-Requested-Wi
 #   NOTOP_USER / NOTOP_PASS     all-branch, punya dashboard.collection TANPA fundraising.report.top-donor — dev: UKTA
 #   SINGLE_USER / SINGLE_PASS   single-branch (mis. role PHP)                                          — dev: PHPTEST
 #   FIN_USER / FIN_PASS         hanya dashboard.finance (operator HC, role ACC/KEU)                   — dev: RAIS
-#   NOHC_USER / NOHC_PASS       tanpa dashboard.collection & dashboard.finance (uji 403 hc-status)    — dev: GATEST
+#   NOHC_USER / NOHC_PASS       tanpa dashboard.collection, .finance & .overview (uji 403 hc-status) — dev: belum ada (SKIP)
 #   NOMENU_USER / NOMENU_PASS   tanpa dashboard.collection                                              — dev: HADI
 # Kasus yang butuh user yang env-nya kosong → SKIP.
 # Env opsional:
@@ -301,7 +301,7 @@ get - hc-status "$HCQ"
 # hc-status terbuka untuk dashboard.collection ATAU dashboard.finance → uji 403 pakai user tanpa keduanya.
 if [[ "$HAVE_NOHC" == 1 ]]; then
     get "$JAR_NOHC" hc-status "$HCQ"
-    [[ "$HTTP" == "403" && "$(errcode)" == "MENU_DENIED" ]]; check "tanpa dashboard.collection & dashboard.finance: hc-status → 403 MENU_DENIED" $? "HTTP $HTTP code=$(errcode)"
+    [[ "$HTTP" == "403" && "$(errcode)" == "MENU_DENIED" ]]; check "tanpa dashboard.collection/finance/overview: hc-status → 403 MENU_DENIED" $? "HTTP $HTTP code=$(errcode)"
 else
     record "tanpa menu dashboard: hc-status → 403" SKIP "NOHC_USER/NOHC_PASS kosong"
 fi
@@ -350,21 +350,21 @@ else
 fi
 
 if [[ "$HAVE_SINGLE" == 1 ]]; then
-    # include_amounts/branch dari klien diabaikan: nominal & uploader tetap null untuk single-branch
-    get "$JAR_SINGLE" hc-status "$HCQ&include_amounts=1&branch=ALL"
+    # Nominal HC tampil juga untuk single-branch (keputusan 2026-12-17); param klien diabaikan
+    get "$JAR_SINGLE" hc-status "$HCQ&include_amounts=0&branch=ALL"
     if [[ "$HTTP" != "200" ]]; then
         record "single: hc-status 200" FAIL "HTTP $HTTP"
     else
         record "single: hc-status 200" PASS
         jqt '(.data.months | length) == 12'
         check "single: hc-status 12 bulan" $? "jumlah bulan salah"
-        jqt '[.data.months[] | .total_amount, .uploaded_by, .prev_delta.total_amount?] | all(. == null)'
-        check "single: hc-status total_amount & uploaded_by null (include_amounts klien diabaikan)" $? "nominal/uploader bocor"
+        jqt '[.data.months[] | select(.status == "uploaded")] | length > 0 and all(.total_amount | type == "number")'
+        check "single: hc-status total_amount number (include_amounts=0 klien diabaikan)" $? "nominal tidak tampil"
         jqt '[.data.months[] | select(.status == "uploaded")] | length > 0 and all(.employee_count | type == "number")'
         check "single: hc-status employee_count tetap tampil" $? "employee_count hilang"
     fi
 else
-    record "single-branch: hc-status amount null" SKIP "SINGLE_USER/SINGLE_PASS kosong"
+    record "single-branch: hc-status amount" SKIP "SINGLE_USER/SINGLE_PASS kosong"
 fi
 
 # hc-status juga untuk Dashboard Keuangan: dashboard.finance cukup untuk hc-status, tidak untuk endpoint lain

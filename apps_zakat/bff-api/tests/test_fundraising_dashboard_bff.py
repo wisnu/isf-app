@@ -308,10 +308,10 @@ def test_finance_dashboard_menu_does_not_open_other_endpoints(calls, monkeypatch
     assert calls.rec == []
 
 
-def test_hc_status_single_branch_no_amounts_flag(calls):
+def test_hc_status_single_branch_gets_amounts_flag(calls):
     _client(SINGLE).get(f"{BASE}/hc-status", params={"year": "2026"})
     assert calls.rec[-1]["path"] == "/api/fundraising/dashboard/hc-status"
-    assert calls.rec[-1]["params"] == {"year": 2026}
+    assert calls.rec[-1]["params"] == {"year": 2026, "include_amounts": 1}
 
 
 def test_hc_status_all_branch_gets_amounts_flag(calls):
@@ -321,8 +321,8 @@ def test_hc_status_all_branch_gets_amounts_flag(calls):
 
 def test_hc_status_client_flag_and_branch_ignored(calls):
     _client(SINGLE).get(f"{BASE}/hc-status",
-                        params={"year": "2026", "include_amounts": "1", "branch": "002", "evil": "x"})
-    assert calls.rec[-1]["params"] == {"year": 2026}
+                        params={"year": "2026", "include_amounts": "0", "branch": "002", "evil": "x"})
+    assert calls.rec[-1]["params"] == {"year": 2026, "include_amounts": 1}
 
 
 @pytest.mark.parametrize("params", [{"year": "abc"}, {"year": "1800"}, {"year": "3000"}, {}])

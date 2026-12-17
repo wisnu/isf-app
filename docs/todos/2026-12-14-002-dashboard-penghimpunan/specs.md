@@ -356,7 +356,8 @@ Reviewer wajib: `nuwis-security-reviewer` pada diff; HIGH diperbaiki sebelum sel
   - `months[12]`: `{ period: 'YYYY-MM', status: 'uploaded'|'missing'|'due'|'upcoming', batch_id, uploaded_at, uploaded_by, transaction_date, employee_count, new_employee_count, total_amount, prev_delta: { employee_count, total_amount } }`
     - `uploaded` = ada batch; `missing` = bulan lampau tanpa batch; `due` = bulan berjalan belum ada batch; `upcoming` = bulan depan.
   - `summary`: `{ last_period, last_uploaded_at, uploaded_count, missing_periods[], current_status }`
-  - Amount (`total_amount`, `prev_delta.total_amount`) & `uploaded_by` hanya untuk `branch_access='all'`; single-branch → `null` (HC = total lembaga, mengikuti preseden D6).
+  - ~~Amount (`total_amount`, `prev_delta.total_amount`) & `uploaded_by` hanya untuk `branch_access='all'`; single-branch → `null` (HC = total lembaga, mengikuti preseden D6)~~
+  - **Revisi 2026-12-17 (keputusan user):** nominal (dan `uploaded_by`) dikirim ke **semua** pemegang menu `dashboard.collection` / `dashboard.finance` / `dashboard.overview`, termasuk single-branch. BFF selalu meneruskan `include_amounts=1`. Widget juga tampil di Dashboard Keuangan dan Overview; kartu bulan menampilkan tanggal transaksi, karyawan + delta, donatur baru, dan nominal penuh (tanpa panel detail).
 - **UI** (`shared/components/collection-dashboard/CollectionHcStatus.vue`, dipasang di `CollectionDashboard`):
   - Banner status bulan berjalan: "HC Desember 2026 belum diupload" (warning) / "sudah diupload tgl …" (success) + daftar bulan terlewat (danger).
   - Grid 12 bulan (filter tahun ikut filter dashboard): ✓ hijau (tgl upload, jumlah karyawan), ✗ merah (terlewat), ⏳ kuning (bulan berjalan), abu-abu (akan datang). Klik bulan uploaded → detail ringkas (karyawan, baru, total, Δ vs bulan sebelumnya).

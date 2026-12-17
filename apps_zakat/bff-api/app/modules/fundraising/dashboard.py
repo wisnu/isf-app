@@ -8,8 +8,8 @@ Prefix `/api/fundraising/dashboard`. Spec: docs/todos/2026-12-14-002-dashboard-p
 - Scope cabang: `_resolve_branch` menetapkan cabang efektif dari session. single → primary_branch dipaksa,
   cabang lain → 403 BRANCH_DENIED; all → kosong/ALL = seluruh cabang, selain itu regex (422).
   `branch` klien TIDAK pernah diteruskan apa adanya.
-- `hc-status`: HC = total lembaga (tanpa scope cabang); `include_amounts` (nominal + uploader) hanya bila
-  session branch_access='all' (Addendum B).
+- `hc-status`: HC = total lembaga (tanpa scope cabang); nominal ditampilkan ke semua pemegang menu
+  dashboard (keputusan user 2026-12-17, menggantikan batasan branch_access='all' di Addendum B).
 - Tidak ada audit tulis dan nama donatur tidak pernah masuk log/audit_log.
 """
 
@@ -153,10 +153,8 @@ async def hc_status(request: Request, year: int = Query(..., ge=1900, le=2999),
                     _gate: str = Depends(_HC_STATUS)):
     """Status upload HC per bulan (HC = total lembaga, tanpa scope cabang).
 
-    Nominal & uploader hanya untuk branch_access='all' — diturunkan dari session; `include_amounts`
-    dan `branch` dari klien diabaikan (param tak dikenal tidak diteruskan).
+    Nominal selalu disertakan untuk semua pemegang menu dashboard (keputusan 2026-12-17).
+    Param dari klien (`include_amounts`, `branch`, dst.) tidak diteruskan.
     """
-    params: dict = {"year": year}
-    if request.session.get("branch_access", "single") == "all":
-        params["include_amounts"] = 1
+    params: dict = {"year": year, "include_amounts": 1}
     return await _proxy(request, "hc-status", params)
