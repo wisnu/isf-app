@@ -5,8 +5,8 @@ source "$(dirname "${BASH_SOURCE[0]}")/_internal-token.sh"  # S7: X-Internal-Tok
 # Jalankan saat stack zakat running: cd infra && podman-compose -f docker-compose.zakat.yml up -d
 
 set -e
-BASE_BFF="http://localhost:7000"
-BASE_API="http://localhost:8000"
+BASE_BFF="${BFF_URL:-http://localhost:7000}"
+BASE_API="${API_URL:-http://localhost:8000}"
 COOKIES="/tmp/cookies-kas-kecil.txt"
 TODAY=$(date +%Y-%m-%d)
 

@@ -7,8 +7,8 @@ source "$(dirname "${BASH_SOURCE[0]}")/_internal-token.sh"  # S7: X-Internal-Tok
 
 set -euo pipefail
 
-API="http://localhost:8000/api"
-BFF="http://localhost:7000/api"
+API="${API_URL:-http://localhost:8000}/api"
+BFF="${BFF_URL:-http://localhost:7000}/api"
 PASS=0
 FAIL=0
 CREATED_BSZ_ID=""

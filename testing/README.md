@@ -7,6 +7,15 @@ Struktur folder:
 | `testing/api-e2e/` | Skrip curl bash untuk endpoint BFF/API (`e2e-<fitur>.sh`, `_internal-token.sh`, `setup-e2e-users.sh`). Jalankan dari root repo: `bash testing/api-e2e/e2e-<fitur>.sh`. |
 | `testing/ui-e2e/` | Tool QA browser (headless/headed, skenario dapat dipilih & dikonfigurasi, cross-platform Windows/Linux). *(sedang dibangun)* |
 
+## Konfigurasi URL target (jangan hardcode)
+
+Semua URL target bisa diganti lewat environment/parameter — tidak perlu mengedit skrip:
+
+| Tool | Cara |
+|---|---|
+| `api-e2e/*.sh` | `BFF_URL`, `API_URL`, `REPORT_URL`, `WEB_URL` (nama umum; default `http://localhost:<port>`). Skrip lama yang memakai `BASE_URL`/`BFF_API`/`API_PYTHON` tetap berlaku dan otomatis mengikuti nama umum. Contoh: `BFF_URL=https://dev.example.test bash testing/api-e2e/e2e-budget.sh`. `e2e-program-rutin.sh` juga menerima argumen posisi (BFF, API). |
+| `ui-e2e` | `baseUrl` di `qa.config.json`, env `QA_BASE_URL`, atau flag `--base-url` (prioritas CLI > env > file). |
+
 ---
 
 # API E2E — manual verification scripts (`testing/api-e2e/`)

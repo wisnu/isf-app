@@ -5,7 +5,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/_internal-token.sh"  # S7: X-Internal-Tok
 # Jalankan saat stack zakat running (make run / podman-compose up)
 
 set -e
-BASE_API="http://localhost:8000"
+BASE_API="${API_URL:-http://localhost:8000}"
 TODAY=$(date +%Y-%m-%d)
 START="${TODAY:0:7}-01"
 

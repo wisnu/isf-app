@@ -10,9 +10,9 @@ set -e
 
 # === Configuration ===
 PORTAL="zakat"
-BFF_API="http://localhost:7000"
-API_PYTHON="http://localhost:8000"
-WEB_VUE="http://localhost:5173"
+BFF_API="${BFF_URL:-http://localhost:7000}"
+API_PYTHON="${API_URL:-http://localhost:8000}"
+WEB_VUE="${WEB_URL:-http://localhost:5173}"
 
 # Test users (must exist in isf_auth_zakat.users + isf_auth_zakat.user_credentials)
 TEST_ACC_USERNAME="TESTUSER_ACC"

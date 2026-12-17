@@ -4,7 +4,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/_internal-token.sh"  # S10 X-Requested-Wi
 # Smoke test untuk fitur Histori Transaksi.
 # Jalankan terhadap api-python langsung (port 8001).
 set -e
-API="http://localhost:8001"
+API="${API_URL:-http://localhost:8001}"
 TODAY=$(date +%Y-%m-%d)
 FIRST=$(date +%Y-%m-01)
 

@@ -5,8 +5,8 @@ source "$(dirname "${BASH_SOURCE[0]}")/_internal-token.sh"  # S7: X-Internal-Tok
 # Usage: bash testing/api-e2e/e2e-program-rutin.sh [BFF_BASE]
 set -euo pipefail
 
-BFF="${1:-http://localhost:7000}"
-API="${2:-http://localhost:8000}"
+BFF="${1:-${BFF_URL:-http://localhost:7000}}"
+API="${2:-${API_URL:-http://localhost:8000}}"
 COOKIE_JAR=$(mktemp)
 trap "rm -f $COOKIE_JAR" EXIT
 

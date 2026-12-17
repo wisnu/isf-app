@@ -3,7 +3,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/_internal-token.sh"  # S10 X-Requested-Wi
 # E2E smoke test: role-menu-permission endpoints (zakat portal)
 set -euo pipefail
 
-BASE="http://localhost:7000"
+BASE="${BFF_URL:-http://localhost:7000}"
 COOKIE="/tmp/e2e-rolemenu-$$.txt"
 trap 'rm -f "$COOKIE"' EXIT
 

@@ -5,7 +5,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/_internal-token.sh"  # S10 X-Requested-Wi
 # Runs against api-python directly (localhost:8001).
 # For BFF-authenticated flow, test manually via browser with session cookie.
 set -e
-API="http://localhost:8001"
+API="${API_URL:-http://localhost:8001}"
 
 echo "=== E2E: Upload Penghimpunan ==="
 

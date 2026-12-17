@@ -6,9 +6,9 @@ source "$(dirname "${BASH_SOURCE[0]}")/_internal-token.sh"  # S7: X-Internal-Tok
 
 set -euo pipefail
 
-API="http://localhost:8000"
-REPORT="http://localhost:8010"
-BFF="http://localhost:7000"
+API="${API_URL:-http://localhost:8000}"
+REPORT="${REPORT_URL:-http://localhost:8010}"
+BFF="${BFF_URL:-http://localhost:7000}"
 TEMP_HEADERS="/tmp/ga_e2e_headers_$$.txt"
 
 GREEN='\033[0;32m'; RED='\033[0;31m'; YELLOW='\033[1;33m'; NC='\033[0m'; BOLD='\033[1m'

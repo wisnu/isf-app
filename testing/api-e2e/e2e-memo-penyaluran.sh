@@ -6,7 +6,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/_internal-token.sh"  # S10 X-Requested-Wi
 # Dev user: HADI (DIST/SPVDIST) — password: test1234
 set -euo pipefail
 
-BFF="http://localhost:7000"
+BFF="${BFF_URL:-http://localhost:7000}"
 COOKIE_JAR=$(mktemp)
 MEMO_ID_REGULAR=""
 MEMO_ID_NON_REGULAR=""

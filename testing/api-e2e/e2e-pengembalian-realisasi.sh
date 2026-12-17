@@ -14,8 +14,8 @@ source "$(dirname "${BASH_SOURCE[0]}")/_internal-token.sh"  # S7: X-Internal-Tok
 
 set -euo pipefail
 
-BFF="http://localhost:7000"
-API="http://localhost:8000"
+BFF="${BFF_URL:-http://localhost:7000}"
+API="${API_URL:-http://localhost:8000}"
 COOKIE_FILE="/tmp/isf_e2e_pengembalian.txt"
 PASS=0
 FAIL=0

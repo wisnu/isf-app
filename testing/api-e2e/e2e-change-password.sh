@@ -49,8 +49,8 @@ else
     BFF_PORT=7001
 fi
 
-API_URL="http://localhost:${API_PORT}"
-BFF_URL="http://localhost:${BFF_PORT}"
+API_URL="${API_URL:-http://localhost:${API_PORT}}"
+BFF_URL="${BFF_URL:-http://localhost:${BFF_PORT}}"
 COOKIE="/tmp/c-${STACK}-chgpwd.txt"
 OLD_PASSWORD="e2e-test-123"
 NEW_PASSWORD="e2e-new-pwd-456"

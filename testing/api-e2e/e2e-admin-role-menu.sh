@@ -33,7 +33,7 @@ if [[ "$STACK" == "zakat" ]]; then
 else
     BFF_PORT=7001
 fi
-BFF_URL="http://localhost:${BFF_PORT}"
+BFF_URL="${BFF_URL:-http://localhost:${BFF_PORT}}"
 COOKIE_ADM="/tmp/c-${STACK}-adm.txt"
 COOKIE_LIMITED="/tmp/c-${STACK}-limited.txt"
 PASS=0

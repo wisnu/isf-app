@@ -11,7 +11,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/_internal-token.sh"  # S10 X-Requested-Wi
 set -e
 
 # Configuration
-API_BASE="http://localhost:7000"
+API_BASE="${BFF_URL:-http://localhost:7000}"
 AUTH_HEADER_ZAKAT="Authorization: Bearer ${TOKEN_ZAKAT:-test-token-zakat}"
 BRANCH_ID="${BRANCH_ID:-1}"
 PORTAL="${PORTAL:-zakat}"

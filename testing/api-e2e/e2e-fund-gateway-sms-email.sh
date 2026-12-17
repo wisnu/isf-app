@@ -9,8 +9,8 @@ source "$(dirname "${BASH_SOURCE[0]}")/_internal-token.sh"  # S7: X-Internal-Tok
 
 set -uo pipefail
 
-API="http://localhost:8000/api/fundraising/notification"
-BFF="http://localhost:7000/api/fundraising/notification"
+API="${API_URL:-http://localhost:8000}/api/fundraising/notification"
+BFF="${BFF_URL:-http://localhost:7000}/api/fundraising/notification"
 PASS=0
 FAIL=0
 GREEN='\033[0;32m'; RED='\033[0;31m'; NC='\033[0m'
