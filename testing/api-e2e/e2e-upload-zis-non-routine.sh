@@ -223,8 +223,9 @@ if [ -n "$MANDIRI_ACCOUNT_NO" ]; then
   # isi bukan OLE2 padahal berekstensi .xls
   cp "$TMP_DIR/dummy.txt" "$TMP_DIR/palsu.xls"
   parse_file "$COOKIE_ACC" "$TMP_DIR/palsu.xls" "$MANDIRI_ACCOUNT_NO"
-  assert_status "422" "Signature .xls palsu"
-  pass "Isi file tak sesuai ekstensi (.xls palsu) → 422"
+  # BFF memeriksa signature file (services/upload.py) → 415 sebelum sampai api-python
+  assert_status "415" "Signature .xls palsu"
+  pass "Isi file tak sesuai ekstensi (.xls palsu) → 415"
 fi
 if [ -n "$UNSUPPORTED_ACCOUNT_NO" ]; then
   parse_file "$COOKIE_ACC" "$TMP_DIR/dummy.csv" "$UNSUPPORTED_ACCOUNT_NO"
@@ -312,7 +313,7 @@ print(json.dumps({'filename': d['filename'], 'description': 'E2E UPLOAD ZIS NON 
 
       # Maker tidak boleh meng-approve submission miliknya sendiri
       if [ "$SUB_STATUS" = "PENDING" ]; then
-        http_call POST "$BASE_URL/api/finance/monitoring/authorization/$SUB_ID/approve" "use:$COOKIE_ACC" "{}"
+        http_call POST "$BASE_URL/api/finance/monitoring/authorization/submission/$SUB_ID/approve" "use:$COOKIE_ACC" "{}"
         assert_status "403" "Maker approve submission sendiri"
         pass "Maker approve sendiri → 403"
       else
@@ -411,14 +412,14 @@ if [ "$ZNR_E2E_DELETE" = "1" ] && [ -n "$SUB_ID" ] && [ -n "$SPV_USER" ]; then
   section "12. Approve upload → hapus batch buatan skrip ($SPV_USER)"
   login checker "$SPV_USER" "$SPV_PASS" "$COOKIE_SPV"
   if [ "$SUB_STATUS" = "PENDING" ]; then
-    http_call POST "$BASE_URL/api/finance/monitoring/authorization/$SUB_ID/approve" "use:$COOKIE_SPV" "{}"
+    http_call POST "$BASE_URL/api/finance/monitoring/authorization/submission/$SUB_ID/approve" "use:$COOKIE_SPV" "{}"
     assert_status "200" "Approve submission $SUB_ID"
     pass "Approve submission $SUB_ID"
   fi
   BATCH_ID=""
   for _ in $(seq 1 30); do
     sleep 1
-    http_call GET "$BASE_URL/api/finance/monitoring/authorization/submissions/$SUB_ID" "use:$COOKIE_SPV"
+    http_call GET "$BASE_URL/api/finance/monitoring/authorization/submission/$SUB_ID" "use:$COOKIE_SPV"
     ST=$(echo "$HTTP_BODY" | jget "d['data']['status']" || echo "")
     if [ "$ST" = "AUTHORIZED" ]; then
       BATCH_ID=$(echo "$HTTP_BODY" | jget "d['data'].get('result_entity_id') or ''")
@@ -446,10 +447,10 @@ if [ "$ZNR_E2E_DELETE" = "1" ] && [ -n "$SUB_ID" ] && [ -n "$SPV_USER" ]; then
   assert_status "409" "Pengajuan hapus ganda"
   pass "Pengajuan hapus ganda → 409"
 
-  http_call POST "$BASE_URL/api/finance/monitoring/authorization/$DEL_SUB_ID/approve" "use:$COOKIE_ACC" "{}"
+  http_call POST "$BASE_URL/api/finance/monitoring/authorization/submission/$DEL_SUB_ID/approve" "use:$COOKIE_ACC" "{}"
   assert_status "403" "Maker approve pengajuan hapus sendiri"
   pass "Maker approve hapus sendiri → 403"
-  http_call POST "$BASE_URL/api/finance/monitoring/authorization/$DEL_SUB_ID/approve" "use:$COOKIE_SPV" "{}"
+  http_call POST "$BASE_URL/api/finance/monitoring/authorization/submission/$DEL_SUB_ID/approve" "use:$COOKIE_SPV" "{}"
   assert_status "200" "Approve hapus batch #$BATCH_ID"
   pass "Rollback hapus diotorisasi (submission_id=$DEL_SUB_ID) — data uji dibersihkan, skrip dapat diulang"
 else
