@@ -4,15 +4,11 @@ import {
   CheckCircle2,
   CircleDashed,
   Clock,
-  List,
   Loader2,
-  Upload,
   XCircle,
 } from 'lucide-vue-next'
 import { computed, shallowRef, watch, type FunctionalComponent } from 'vue'
-import { RouterLink } from 'vue-router'
 
-import { useAuthStore } from '@/app/stores/auth.store'
 import Card from '@/shared/components/Card.vue'
 import CardContent from '@/shared/components/CardContent.vue'
 import CardDescription from '@/shared/components/CardDescription.vue'
@@ -30,8 +26,6 @@ const props = defineProps<{
 }>()
 
 defineEmits<{ retry: [] }>()
-
-const auth = useAuthStore()
 
 const MONTH_NAMES = [
   'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
@@ -146,11 +140,6 @@ function signedIdr(n: number): string {
   return `${n > 0 ? '+' : ''}${formatIdr(n)}`
 }
 
-const canUpload = computed(() => auth.hasMenu('finance.upload.zis_routine'))
-const canList = computed(() => auth.hasMenu('finance.upload.zis_routine_list'))
-
-const linkClass =
-  'inline-flex h-9 items-center justify-center gap-2 rounded-md border border-border bg-surface px-3 text-sm font-medium text-foreground transition-colors hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary'
 </script>
 
 <template>
@@ -165,14 +154,6 @@ const linkClass =
             <span class="text-base font-semibold text-foreground tabular-nums">{{ formatIdr(yearTotal.amount) }}</span>
             ({{ yearTotal.months }} bulan)
           </p>
-        </div>
-        <div v-if="canUpload || canList" class="flex flex-wrap gap-2">
-          <RouterLink v-if="canUpload" :to="{ name: 'finance-upload-zis-routine' }" :class="linkClass">
-            <Upload class="h-4 w-4" aria-hidden="true" />Upload HC
-          </RouterLink>
-          <RouterLink v-if="canList" :to="{ name: 'finance-upload-zis-routine-list' }" :class="linkClass">
-            <List class="h-4 w-4" aria-hidden="true" />Daftar Upload
-          </RouterLink>
         </div>
       </div>
     </CardHeader>
