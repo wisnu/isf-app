@@ -117,6 +117,7 @@ Remove-Item Env:QA_BASE_URL            # kembalikan ke default
 | `pagination-top` | crud, ui-rule | adm | paginator & "Showing X–Y of Z records" di atas tabel |
 | `upload-hc-zis` | upload, needs-fixture | adm | Upload ZIS Rutin: baca `fixtures/zis-hc.xls` → info batch, rekap per dana, tabel + filter/cari; tombol simpan sesuai status duplikat (tidak disubmit); tanpa fixture → SKIP |
 | `upload-zis-multi-bank` | upload, needs-fixture | adm | Upload ZIS Multi Bank: baca `fixtures/zis-multi-bank.xls` → info batch, rekap produk, tabel; simpan aktif hanya setelah Keterangan diisi (tidak disubmit); tanpa fixture → SKIP |
+| `upload-zis-non-routine` | upload, needs-fixture | adm | Upload ZIS Non Rutin: pilih bank + file (env `ZNR_FIXTURE`, `ZNR_BANK_QUERY`) → info batch, grand total, tabel; proses aktif hanya setelah Keterangan diisi (tidak disubmit); tanpa fixture → SKIP |
 
 Catatan: logout membatalkan sesi server user tsb, jadi skenario yang logout/login ulang diberi `endsSession: true` di `meta` dan selalu dijalankan **paling akhir**.
 

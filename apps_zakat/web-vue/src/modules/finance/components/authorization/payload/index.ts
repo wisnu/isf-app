@@ -52,4 +52,8 @@ export const PAYLOAD_RENDERERS: Readonly<Record<string, Component>> = {
 }
 
 /** Entity dengan renderer berisi tabel lebar → drawer dibuka lebar. */
-export const WIDE_PAYLOAD_ENTITIES: ReadonlySet<string> = new Set(['hc_zis_upload', 'zis_multi_bank_upload'])
+export const WIDE_PAYLOAD_ENTITIES: ReadonlySet<string> = new Set([
+  'hc_zis_upload',
+  'zis_multi_bank_upload',
+  'zis_non_routine_upload',
+])
