@@ -10,6 +10,10 @@ import HrEmployeePayload from '@/modules/finance/components/authorization/payloa
 import HrPayrollParamPayload from '@/modules/finance/components/authorization/payload/HrPayrollParamPayload.vue'
 import HrSalarySlipPayload from '@/modules/finance/components/authorization/payload/HrSalarySlipPayload.vue'
 import HcZisPayload from '@/modules/finance/components/authorization/payload/HcZisPayload.vue'
+import InterAccountTransferPayload from '@/modules/finance/components/authorization/payload/InterAccountTransferPayload.vue'
+import CashAdvancePayload from '@/modules/finance/components/authorization/payload/CashAdvancePayload.vue'
+import ReceivablePayload from '@/modules/finance/components/authorization/payload/ReceivablePayload.vue'
+import AmilTransactionPayload from '@/modules/finance/components/authorization/payload/AmilTransactionPayload.vue'
 import ZisMultiBankPayload from '@/modules/finance/components/authorization/payload/ZisMultiBankPayload.vue'
 
 /**
@@ -45,6 +49,13 @@ export const PAYLOAD_RENDERERS: Readonly<Record<string, Component>> = {
   // [UPLOAD-ZIS] Upload ZIS Rutin (HC) & Multi Bank — preview sama dengan layar input
   hc_zis_upload: HcZisPayload,
   zis_multi_bank_upload: ZisMultiBankPayload,
+  // [AUTHZ-DISPLAY] transaksi operasional
+  transfer_antar_rekening: InterAccountTransferPayload,
+  uang_muka: CashAdvancePayload,
+  uang_muka_pengembalian: CashAdvancePayload,
+  piutang: ReceivablePayload,
+  amil_income: AmilTransactionPayload,
+  amil_expense: AmilTransactionPayload,
 }
 
 /** Entity dengan renderer berisi tabel lebar → drawer dibuka lebar. */
