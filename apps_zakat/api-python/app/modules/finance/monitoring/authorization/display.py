@@ -11,7 +11,10 @@ Resolver: `fn(conn, payload, branch_code) -> dict[namespace, dict[kode, nama]]`.
 """
 from __future__ import annotations
 
+import logging
 from typing import Any, Callable
+
+logger = logging.getLogger(__name__)
 
 NAMESPACES = ('account', 'cash_account', 'product', 'donor', 'employee', 'debtor', 'budget', 'branch')
 
@@ -137,85 +140,107 @@ async def _fetch_labels(conn: Any, w: Wants) -> dict[str, dict[str, str]]:
     want = w.codes
 
     if want['account']:
-        codes = sorted(want['account'])
-        for r in await conn.fetch(
-            "SELECT accountno, accountname FROM transaction.financialaccount WHERE accountno = ANY($1)",
-            codes,
-        ):
-            put('account', r['accountno'], r['accountname'])
-        missing = [c for c in codes if c not in out.get('account', {})]
-        if missing:  # COA GL (akun ledger) yang bukan financialaccount
+        try:
+            codes = sorted(want['account'])
             for r in await conn.fetch(
-                "SELECT account_code, account_name FROM transaction.account WHERE account_code = ANY($1)",
-                missing,
+                "SELECT accountno, accountname FROM transaction.financialaccount WHERE accountno = ANY($1)",
+                codes,
             ):
-                put('account', r['account_code'], r['account_name'])
+                put('account', r['accountno'], r['accountname'])
+            missing = [c for c in codes if c not in out.get('account', {})]
+            if missing:  # COA GL (akun ledger) yang bukan financialaccount
+                for r in await conn.fetch(
+                    "SELECT account_code, account_name FROM transaction.account WHERE account_code = ANY($1)",
+                    missing,
+                ):
+                    put('account', r['account_code'], r['account_name'])
+        except Exception as exc:  # noqa: BLE001 — satu namespace gagal tidak menghapus label lain
+            logger.warning('display label %s gagal: %s', 'account', type(exc).__name__)
 
     if want['cash_account']:
-        codes = sorted(want['cash_account'])
-        requested = set(codes)
-        for r in await conn.fetch(
-            """SELECT ca.accountno, ca.cashaccountno, fa.accountname
-               FROM transaction.cashaccount ca
-               LEFT JOIN transaction.financialaccount fa ON fa.accountno = ca.accountno
-               WHERE ca.accountno = ANY($1) OR ca.cashaccountno = ANY($1)""",
-            codes,
-        ):
-            for key in (r['accountno'], r['cashaccountno']):
-                if key is not None and str(key).strip() in requested:
-                    put('cash_account', key, r['accountname'])
+        try:
+            # Kode rekening kas/bank = cashaccount.accountno (lihat lookup transfer antar rekening).
+            for r in await conn.fetch(
+                """SELECT ca.accountno, fa.accountname
+                   FROM transaction.cashaccount ca
+                   JOIN transaction.financialaccount fa ON fa.accountno = ca.accountno
+                   WHERE ca.accountno = ANY($1)""",
+                sorted(want['cash_account']),
+            ):
+                put('cash_account', r['accountno'], r['accountname'])
+        except Exception as exc:  # noqa: BLE001 — satu namespace gagal tidak menghapus label lain
+            logger.warning('display label %s gagal: %s', 'cash_account', type(exc).__name__)
 
     if want['product']:
-        for r in await conn.fetch(
-            "SELECT productid, productname FROM transaction.product WHERE productid = ANY($1)",
-            sorted(int(c) for c in want['product']),
-        ):
-            put('product', r['productid'], r['productname'])
+        try:
+            for r in await conn.fetch(
+                "SELECT productid, productname FROM transaction.product WHERE productid = ANY($1)",
+                sorted(int(c) for c in want['product']),
+            ):
+                put('product', r['productid'], r['productname'])
+        except Exception as exc:  # noqa: BLE001 — satu namespace gagal tidak menghapus label lain
+            logger.warning('display label %s gagal: %s', 'product', type(exc).__name__)
 
     if want['donor']:
-        for r in await conn.fetch(
-            "SELECT donorid, donorname FROM fund.donor WHERE donorid = ANY($1)",
-            sorted(int(c) for c in want['donor']),
-        ):
-            put('donor', r['donorid'], r['donorname'])
+        try:
+            for r in await conn.fetch(
+                "SELECT donorid, donorname FROM fund.donor WHERE donorid = ANY($1)",
+                sorted(int(c) for c in want['donor']),
+            ):
+                put('donor', r['donorid'], r['donorname'])
+        except Exception as exc:  # noqa: BLE001 — satu namespace gagal tidak menghapus label lain
+            logger.warning('display label %s gagal: %s', 'donor', type(exc).__name__)
 
     if want['employee']:
-        for r in await conn.fetch(
-            "SELECT employeeid, employeename FROM enterprise.employee WHERE employeeid = ANY($1)",
-            sorted(int(c) for c in want['employee']),
-        ):
-            put('employee', r['employeeid'], r['employeename'])
+        try:
+            for r in await conn.fetch(
+                """SELECT employeeid, COALESCE(NULLIF(TRIM(namaemployee), ''), nama_lengkap) AS employeename
+                   FROM enterprise.employee WHERE employeeid = ANY($1)""",
+                sorted(int(c) for c in want['employee']),
+            ):
+                put('employee', r['employeeid'], r['employeename'])
+        except Exception as exc:  # noqa: BLE001 — satu namespace gagal tidak menghapus label lain
+            logger.warning('display label %s gagal: %s', 'employee', type(exc).__name__)
 
     if want['debtor']:
-        by_id: dict[str, list[tuple[str, str]]] = {}
-        for r in await conn.fetch(
-            "SELECT debtorid, debtortype, debtorname FROM transaction.debtor_all WHERE debtorid = ANY($1)",
-            sorted(int(c) for c in want['debtor']),
-        ):
-            by_id.setdefault(str(r['debtorid']), []).append((str(r['debtortype']), r['debtorname']))
-        for did, rows in by_id.items():
-            hint = w.debtor_types.get(did)
-            if hint:
-                rows = [x for x in rows if x[0] == hint]
-            # id ambigu antar tipe (E/X) tanpa petunjuk → jangan menebak
-            if len(rows) == 1:
-                put('debtor', did, rows[0][1])
+        try:
+            by_id: dict[str, list[tuple[str, str]]] = {}
+            for r in await conn.fetch(
+                "SELECT debtorid, debtortype, debtorname FROM transaction.debtor_all WHERE debtorid = ANY($1)",
+                sorted(int(c) for c in want['debtor']),
+            ):
+                by_id.setdefault(str(r['debtorid']), []).append((str(r['debtortype']), r['debtorname']))
+            for did, rows in by_id.items():
+                hint = w.debtor_types.get(did)
+                if hint:
+                    rows = [x for x in rows if x[0] == hint]
+                # id ambigu antar tipe (E/X) tanpa petunjuk → jangan menebak
+                if len(rows) == 1:
+                    put('debtor', did, rows[0][1])
+        except Exception as exc:  # noqa: BLE001 — satu namespace gagal tidak menghapus label lain
+            logger.warning('display label %s gagal: %s', 'debtor', type(exc).__name__)
 
     if want['budget']:
-        for r in await conn.fetch(
-            "SELECT budgetid, budgetcode, description FROM transaction.budget WHERE budgetid = ANY($1)",
-            sorted(int(c) for c in want['budget']),
-        ):
-            code = (r['budgetcode'] or '').strip()
-            desc = (r['description'] or '').strip()
-            put('budget', r['budgetid'], f'{code} — {desc}' if code and desc else (code or desc))
+        try:
+            for r in await conn.fetch(
+                "SELECT budgetid, budgetcode, itemname FROM transaction.budget WHERE budgetid = ANY($1)",
+                sorted(int(c) for c in want['budget']),
+            ):
+                code = (r['budgetcode'] or '').strip()
+                desc = (r['itemname'] or '').strip()
+                put('budget', r['budgetid'], f'{code} — {desc}' if code and desc else (code or desc))
+        except Exception as exc:  # noqa: BLE001 — satu namespace gagal tidak menghapus label lain
+            logger.warning('display label %s gagal: %s', 'budget', type(exc).__name__)
 
     if want['branch']:
-        for r in await conn.fetch(
-            "SELECT branchcode, branchname FROM transaction.branch WHERE branchcode = ANY($1)",
-            sorted(want['branch']),
-        ):
-            put('branch', r['branchcode'], r['branchname'])
+        try:
+            for r in await conn.fetch(
+                "SELECT branchcode, branchname FROM transaction.branch WHERE branchcode = ANY($1)",
+                sorted(want['branch']),
+            ):
+                put('branch', r['branchcode'], r['branchname'])
+        except Exception as exc:  # noqa: BLE001 — satu namespace gagal tidak menghapus label lain
+            logger.warning('display label %s gagal: %s', 'branch', type(exc).__name__)
 
     return out
 
