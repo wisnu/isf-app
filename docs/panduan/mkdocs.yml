@@ -76,4 +76,6 @@ nav:
       - Data ZIS Account Manager: penghimpunan/laporan/data-zis-am.md
       - Target ZIS Account Manager: penghimpunan/laporan/target-zis-am.md
   - Keuangan:
+    - Upload:
+      - Upload ZIS Non Rutin: keuangan/upload/upload-zis-non-rutin.md
     - Laporan: keuangan/laporan/index.md
