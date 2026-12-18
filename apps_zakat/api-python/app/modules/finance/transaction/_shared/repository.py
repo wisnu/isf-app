@@ -1,4 +1,5 @@
 from __future__ import annotations
+from datetime import date
 from app.shared.db import fetch_all, fetch_one, get_pool
 from app.shared.scope import add_branch_filter
 
@@ -79,8 +80,8 @@ async def insert_batch_items(batch_id: int, rows: list[dict]) -> None:
 
 
 async def list_batches(
-    begin: str | None,
-    end: str | None,
+    begin: date | None,
+    end: date | None,
     status: str | None,
     scope_branch: str | None = None,
 ) -> list[dict]:

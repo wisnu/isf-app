@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+from datetime import date
 
 from fastapi import APIRouter, BackgroundTasks, File, Query, UploadFile
 from fastapi.responses import JSONResponse, Response
@@ -84,8 +85,8 @@ async def template_endpoint():
 
 @router.get('/upload/fund-collection/batches')
 async def batches_endpoint(
-    begin: str | None = Query(default=None),
-    end: str | None = Query(default=None),
+    begin: date | None = Query(default=None),
+    end: date | None = Query(default=None),
     status: str | None = Query(default=None),
     scope_branch: ScopeBranch = None,
 ):

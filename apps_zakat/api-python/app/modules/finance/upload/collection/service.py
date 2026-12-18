@@ -1,4 +1,5 @@
 from __future__ import annotations
+from datetime import date
 from app.modules.finance.transaction._shared import repository as repo
 from app.modules.finance.transaction._shared.parse import parse_file_async
 from app.modules.finance.upload.collection.schema import (
@@ -41,8 +42,8 @@ async def save_draft(
 
 
 async def list_batches(
-    begin: str | None = None,
-    end: str | None = None,
+    begin: date | None = None,
+    end: date | None = None,
     status: str | None = None,
     scope_branch: str | None = None,
 ) -> list[BatchSummary]:
