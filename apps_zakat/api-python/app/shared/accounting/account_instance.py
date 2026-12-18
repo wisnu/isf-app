@@ -474,9 +474,23 @@ async def resolve_lines(
     return out
 
 
+# Toleransi legacy `Journal.CheckBalance` (accountingapi.py:2679-2706)
+BALANCE_TOLERANCE = Decimal('0.05')
+
+
 def assert_balanced(lines: list[JournalLine]) -> None:
-    """Jurnal wajib seimbang (legacy `Journal.CheckBalance`)."""
-    debit = sum((_dec(l.debit) for l in lines), Decimal(0))
-    credit = sum((_dec(l.credit) for l in lines), Decimal(0))
-    if debit != credit:
+    """Total debit = total kredit, nominal dan ekuivalen (toleransi legacy `CheckBalance`).
+
+    Sengaja total seluruh jurnal, bukan per cabang: jurnal lintas cabang tanpa RAK sah
+    (legacy menandainya `journal_state='I'`, lihat `journal_writer.journal_state`).
+    """
+    debit = credit = debit_eq = credit_eq = Decimal(0)
+    for ln in lines:
+        rate = _dec(getattr(ln, 'nilai_kurs', None) or ln.rate or 1)
+        d, c = _dec(ln.debit), _dec(ln.credit)
+        debit += d
+        credit += c
+        debit_eq += d * rate
+        credit_eq += c * rate
+    if abs(debit - credit) >= BALANCE_TOLERANCE or abs(debit_eq - credit_eq) >= BALANCE_TOLERANCE:
         raise PostingConfigError(f'Jurnal tidak seimbang (debit {debit} ≠ kredit {credit})')

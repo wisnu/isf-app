@@ -13,11 +13,12 @@ from datetime import date, datetime, timezone
 from decimal import Decimal
 from typing import Any
 
-from app.shared.accounting.account_instance import JournalLine, ResolvedLine, resolve_lines
+from app.shared.accounting.account_instance import (
+    BALANCE_TOLERANCE, JournalLine, ResolvedLine, assert_balanced, resolve_lines,
+)
 from app.shared.accounting.period_guard import posting_datetime
 
-# Toleransi legacy `Journal.CheckBalance` (accountingapi.py:2679-2706)
-_BALANCE_TOLERANCE = Decimal('0.05')
+_BALANCE_TOLERANCE = BALANCE_TOLERANCE
 
 
 def journal_state(lines: list[JournalLine]) -> str:
@@ -93,8 +94,10 @@ async def write_journal(
     """Resolve accountinstance, lalu INSERT header journal + seluruh journalitem.
 
     `tx_date` wajib sudah lolos `assert_posting_date_open` (`period` = nilai kembaliannya).
+    Jurnal tidak seimbang ditolak (`PostingConfigError`) sebelum ada INSERT.
     """
     resolved = await resolve_lines(conn, lines, default_branch=branch_code)
+    assert_balanced(resolved)
     jdate = posting_datetime(tx_date)
     await conn.execute(
         """INSERT INTO transaction.journal

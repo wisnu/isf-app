@@ -7,7 +7,8 @@ from decimal import Decimal
 import pytest
 
 from app.shared.accounting import (
-    JournalLine, PostingConfigError, PostingItem, build_lines, gl_for_account, gl_for_cash_account,
+    JournalLine, PostingConfigError, PostingItem, assert_balanced, build_lines, gl_for_account,
+    gl_for_cash_account,
     gl_for_collection, gl_for_distribution, gl_for_receivable, resolve_lines, write_journal,
 )
 from app.shared.accounting.journal_writer import journal_state
@@ -199,3 +200,35 @@ async def test_write_journal_period_and_items():
         ('410101', Decimal(0), Decimal(100), 'P01.001.IDR', 'DonorTransactionItem'),
     ]
     assert all(r[JI_INSTANCE] and r[JI_NILAI_KURS] == 1 and r[JI_KODE_KURS] == 'BOOKING' for r in ji)
+
+
+_PERIOD = {'periode_code': 10, 'fl_accountingperiode': 6, 'fl_accountingyear': '2026'}
+
+
+async def _write(conn, lines):
+    await write_journal(conn, journal_no='J1', journal_type='SD001', tx_date=date(2026, 6, 10),
+                        period=_PERIOD, description='x', userid='RAIS', branch_code='001',
+                        source_app_ref='9', block_id=5, lines=lines)
+
+
+@pytest.mark.asyncio
+async def test_write_journal_rejects_unbalanced_before_any_insert():
+    conn = standard_ledger()
+    with pytest.raises(PostingConfigError, match='Jurnal tidak seimbang'):
+        await _write(conn, [_line('110101', d=100), _line('410101', c=90)])
+    assert conn.executes('INSERT INTO transaction.journal') == []
+    assert conn.journal_items() == []
+
+
+@pytest.mark.asyncio
+async def test_write_journal_accepts_cross_branch_balanced_total():
+    """Lintas cabang tanpa RAK: total seimbang → tetap ditulis (journal_state 'I', paritas legacy)."""
+    conn = standard_ledger()
+    await _write(conn, [_line('110101', br='001', d=100), _line('410101', br='002', c=100)])
+    assert len(conn.journal_items()) == 2
+
+
+def test_assert_balanced_tolerance():
+    assert_balanced([_line('110101', d=Decimal('100.04')), _line('410101', c=100)])
+    with pytest.raises(PostingConfigError):
+        assert_balanced([_line('110101', d=Decimal('100.05')), _line('410101', c=100)])
