@@ -9,7 +9,7 @@ export const meta = {
   user: 'adm',
   description:
     'Mock daftar/detail submission untuk penghimpunan, penyaluran, transaksi_umum, transfer, uang muka, pengembalian, piutang, ' +
-    'amil income/expense; buka drawer tiap entity dan cek label "kode — nama", total, serta tanda mismatch nama. Read-only.',
+    'amil income/expense, hapus/ubah tanggal batch ZIS Rutin; buka drawer tiap entity dan cek label "kode — nama", total, serta tanda mismatch nama. Read-only.',
 }
 
 const L = {
@@ -104,6 +104,18 @@ const CASES = [
     expect: ['001 — Mandiri', 'MANDIRI OPERASIONAL BARU', 'Zakat Profesi'],
   },
   {
+    entity_type: 'hc_zis_delete', entity_label: 'Hapus Batch ZIS Rutin',
+    payload: { batch_id: 620, batch_period_desc: 'PERIODE QA HC', transaction_date: '2026-10-23', _display: { ...display, before: { batch_id: 620, batch_period_desc: 'PERIODE QA HC', transaction_date: '2026-10-23', total_rows: 7229, total_amount: 812345000, upload_date: '2026-11-18', upload_user: 'ADM', branch_code: '001' } } },
+    expect: ['akan dihapus', '#620', 'PERIODE QA HC', '7229', 'Rp 812.345.000', '23-10-2026'],
+    summary: ['#620', 'PERIODE QA HC', '7.229', '812.345.000'],
+  },
+  {
+    entity_type: 'hc_zis_update_date', entity_label: 'Ubah Tanggal ZIS Rutin',
+    payload: { batch_id: 620, batch_period_desc: 'PERIODE QA HC', tanggal_lama: '2026-10-23', tanggal_baru: '2026-10-31', _display: { ...display, before: { batch_id: 620, batch_period_desc: 'PERIODE QA HC', transaction_date: '2026-10-23', total_rows: 7229, total_amount: 812345000, upload_date: '2026-11-18', upload_user: 'ADM', branch_code: '001' } } },
+    expect: ['#620', 'PERIODE QA HC', '23-10-2026', '31-10-2026', 'Rp 812.345.000'],
+    summary: ['23-10-2026 → 31-10-2026', '7.229'],
+  },
+  {
     entity_type: 'entitas_tanpa_renderer', entity_label: 'Entity Generik',
     payload: { request_date: '2026-12-18', total_amount: 1250000, note: 'fallback', lines: [{ line_no: 1, amount: 1000 }], _display: display },
     expect: ['Request Date', '18-12-2026', 'Rp 1.250.000', 'Line No'],
@@ -137,6 +149,12 @@ export async function run({ qa, expect, test }) {
     await expect(total('Transaksi Umum')).not.toContainText('400.000')
     await expect(total('Uang Muka')).toContainText('2.500.000')
     await expect(total('Pengembalian Uang Muka')).toContainText('2.000.000')
+  })
+  await test.step('kolom Ringkasan daftar (batch ZIS Rutin)', async () => {
+    for (const c of CASES.filter((x) => x.summary)) {
+      const row = page.locator('table.data-table tbody tr', { hasText: c.entity_label }).first()
+      for (const t of c.summary) await expect(row).toContainText(t)
+    }
   })
   const dialog = page.getByRole('dialog')
   for (const [i, c] of CASES.entries()) {

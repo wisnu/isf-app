@@ -137,6 +137,15 @@ async function openDetail(batch: Batch) {
   }
 }
 
+// Hapus & ubah tanggal tidak langsung dieksekusi: masuk maker-checker (otorisasi).
+interface SubmitResult { submission_id: number; status: string }
+function submitMessage(res: SubmitResult | null | undefined, action: string): string {
+  if (res?.status === 'AUTHORIZED') return `${action} sudah diotorisasi`
+  return res?.submission_id
+    ? `${action} dikirim ke otorisasi (Submission #${res.submission_id})`
+    : `${action} dikirim ke otorisasi`
+}
+
 // Update tanggal modal
 const showUpdateDate = shallowRef(false)
 const updateDateBatch = ref<Batch | null>(null)
@@ -153,11 +162,11 @@ async function submitUpdateDate() {
   if (!updateDateBatch.value || !newDate.value) return
   updateLoading.value = true
   try {
-    await api.put(
+    const res = await api.put<SubmitResult>(
       `/api/finance/upload/hc-zis/batches/${updateDateBatch.value.id}/date`,
       { tanggal_transaksi: newDate.value },
     )
-    toast.success('Tanggal berhasil diperbarui')
+    toast.success(submitMessage(res, 'Perubahan tanggal'))
     showUpdateDate.value = false
     loadData()
   } catch (e) {
@@ -181,8 +190,8 @@ async function submitDelete() {
   if (!deleteBatch.value) return
   deleteLoading.value = true
   try {
-    await api.delete(`/api/finance/upload/hc-zis/batches/${deleteBatch.value.id}`)
-    toast.success('Data berhasil dihapus')
+    const res = await api.delete<SubmitResult>(`/api/finance/upload/hc-zis/batches/${deleteBatch.value.id}`)
+    toast.success(submitMessage(res, 'Hapus batch'))
     showDelete.value = false
     loadData()
   } catch (e) {

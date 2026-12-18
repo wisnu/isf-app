@@ -14,7 +14,7 @@ const isDelete = computed(() => props.submission.entity_type === 'hc_zis_delete'
 const before = computed<Rec>(() => (getBefore(props.payload) as Rec | null) ?? {})
 const hasBefore = computed(() => Object.keys(before.value).length > 0)
 const d = (v: unknown) => (v ? dmy(String(v).slice(0, 10)) : '—')
-const oldDate = computed(() => d(before.value.transaction_date ?? props.payload.tanggal_lama))
+const oldDate = computed(() => d(before.value.transaction_date ?? props.payload.tanggal_lama ?? props.payload.transaction_date))
 const newDate = computed(() => d(props.payload.tanggal_baru))
 </script>
 
