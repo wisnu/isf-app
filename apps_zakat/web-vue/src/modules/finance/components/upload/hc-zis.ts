@@ -67,11 +67,11 @@ export function hcRowTotal(item: HCZisItem): number {
 const POSTED_FUNDS = HC_FUNDS.filter((f) => f.key !== 'wakaf')
 
 /**
- * Cermin dispatcher `hc_zis/commit.py` (paritas legacy): baris dilewati bila jumlah dana
- * non-wakaf ≤ 0; per dana hanya nominal > 0 yang diposting (koreksi negatif tidak diposting).
+ * Cermin dispatcher `hc_zis/commit.py`: per dana hanya nominal > 0 yang diposting (koreksi
+ * negatif tidak diposting); baris dilewati bila tidak ada satu pun dana non-wakaf > 0.
  */
 export function hcIsPosted(item: HCZisItem): boolean {
-  return POSTED_FUNDS.reduce((s, f) => s + hcAmount(item, f.key), 0) > 0
+  return POSTED_FUNDS.some((f) => hcAmount(item, f.key) > 0)
 }
 
 export function hcPostedAmount(item: HCZisItem): number {
@@ -101,7 +101,8 @@ export function computeHcTotals(items: readonly HCZisItem[]): HCZisTotals {
   for (const item of items) {
     for (const f of HC_FUNDS) {
       const v = hcAmount(item, f.key)
-      if (v !== 0) {
+      // Hanya nominal > 0 (sama dengan backend `compute_totals`): koreksi negatif tidak diposting.
+      if (v > 0) {
         t[`${f.key}_amount`] += v
         t[`${f.key}_count`] += 1
       }

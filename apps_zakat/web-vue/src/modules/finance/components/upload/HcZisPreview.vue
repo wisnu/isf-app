@@ -142,8 +142,8 @@ watch([search, rowFilter, pageSize, () => props.items], () => {
         </li>
         <li v-if="negativeCount > 0">
           {{ fmtCount(negativeCount) }} baris memiliki nominal negatif (koreksi) total Rp {{ fmt(negativeAmount) }} —
-          nominal negatif <strong>tidak diposting</strong> (sama dengan legacy), sehingga total diposting
-          Rp {{ fmt(posted.amount) }} berbeda dari Grand Total file Rp {{ fmt(totals.grand_total) }}.
+          nominal negatif <strong>tidak diposting</strong> dan tidak dihitung di rekap / Grand Total, sehingga
+          Grand Total bisa berbeda dari baris GRAND TOTAL di file.
           Periksa baris tsb. (filter "Bernominal", angka merah) sebelum disetujui.
         </li>
       </ul>

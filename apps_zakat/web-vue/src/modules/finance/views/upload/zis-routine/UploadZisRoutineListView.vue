@@ -15,16 +15,21 @@ import { useToast } from '@/shared/composables/useToast'
 import { useAuthStore } from '@/app/stores/auth.store'
 import type { MenuKey } from '@/shared/constants/menu-keys'
 
+// Bentuk respons api-python `HCZisBatchSummary` / `HCZisBatchDetail`.
+// `submission_status` null = batch legacy (diupload dari aplikasi lama, tanpa submission otorisasi).
+type SubmissionStatus = 'DRAFT' | 'PENDING' | 'PROCESSING' | 'AUTHORIZED' | 'REJECTED'
+
 interface Batch {
-  id: number
+  batch_id: number
   batch_period_desc: string
   tanggal_transaksi: string
   namafile: string
-  total_record: number
+  upload_user_id: string
+  upload_date: string
   grand_total: number
-  status: 'DRAFT' | 'PENDING' | 'PROCESSING' | 'AUTHORIZED' | 'REJECTED'
-  created_at: string
-  created_by: string
+  grand_count: number
+  submission_id: number | null
+  submission_status: SubmissionStatus | null
 }
 
 interface ListResponse {
@@ -33,15 +38,15 @@ interface ListResponse {
 }
 
 interface BatchDetail {
-  id: number
+  batch_id: number
   batch_period_desc: string
   tanggal_transaksi: string
   namafile: string
-  total_record: number
-  grand_total: number
-  status: string
-  created_at: string
-  created_by: string
+  upload_user_id: string
+  upload_date: string
+  submission_id: number | null
+  submission_status: SubmissionStatus | null
+  totals: { grand_total: number; grand_count: number }
   items: Array<{
     data_no: number
     employee_number: string
@@ -76,7 +81,8 @@ const batchPeriodSearch = ref('')
 const idr = new Intl.NumberFormat('id-ID', { minimumFractionDigits: 0 })
 const fmt = (n: number) => idr.format(n)
 
-function statusBadge(status: string) {
+function statusBadge(status: string | null) {
+  if (!status) return { className: 'bg-surface-muted text-secondary', label: 'Legacy' }
   const classes: Record<string, string> = {
     DRAFT: 'bg-surface-muted text-foreground',
     PENDING: 'bg-yellow-100 dark:bg-yellow-500/20 text-yellow-800 dark:text-yellow-300',
@@ -127,7 +133,7 @@ const selectedBatch = ref<BatchDetail | null>(null)
 async function openDetail(batch: Batch) {
   detailLoading.value = true
   try {
-    const detail = await api.get<BatchDetail>(`/api/finance/upload/hc-zis/batches/${batch.id}`)
+    const detail = await api.get<BatchDetail>(`/api/finance/upload/hc-zis/batches/${batch.batch_id}`)
     selectedBatch.value = detail
     showDetail.value = true
   } catch (e) {
@@ -154,7 +160,7 @@ const updateLoading = shallowRef(false)
 
 function openUpdateDate(batch: Batch) {
   updateDateBatch.value = batch
-  newDate.value = batch.tanggal_transaksi
+  newDate.value = batch.tanggal_transaksi.slice(0, 10)
   showUpdateDate.value = true
 }
 
@@ -163,7 +169,7 @@ async function submitUpdateDate() {
   updateLoading.value = true
   try {
     const res = await api.put<SubmitResult>(
-      `/api/finance/upload/hc-zis/batches/${updateDateBatch.value.id}/date`,
+      `/api/finance/upload/hc-zis/batches/${updateDateBatch.value.batch_id}/date`,
       { tanggal_transaksi: newDate.value },
     )
     toast.success(submitMessage(res, 'Perubahan tanggal'))
@@ -190,7 +196,7 @@ async function submitDelete() {
   if (!deleteBatch.value) return
   deleteLoading.value = true
   try {
-    const res = await api.delete<SubmitResult>(`/api/finance/upload/hc-zis/batches/${deleteBatch.value.id}`)
+    const res = await api.delete<SubmitResult>(`/api/finance/upload/hc-zis/batches/${deleteBatch.value.batch_id}`)
     toast.success(submitMessage(res, 'Hapus batch'))
     showDelete.value = false
     loadData()
@@ -290,18 +296,18 @@ async function submitDelete() {
             </tr>
             <tr
               v-for="row in rows"
-              :key="row.id"
+              :key="row.batch_id"
               class="focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary cursor-pointer"
               tabindex="0" @keydown.enter.self="openDetail(row)" @click="openDetail(row)"
             >
               <td class="font-medium">{{ row.batch_period_desc }}</td>
               <td>{{ dmy(row.tanggal_transaksi) }}</td>
               <td class="text-muted-foreground max-w-xs truncate" :title="row.namafile">{{ row.namafile }}</td>
-              <td class="text-right">{{ row.total_record }}</td>
+              <td class="text-right">{{ row.grand_count }}</td>
               <td class="text-right font-medium">Rp {{ fmt(row.grand_total) }}</td>
               <td class="text-center">
-                <span :class="['inline-block px-2 py-0.5 rounded-full text-2xs font-semibold', statusBadge(row.status).className]">
-                  {{ statusBadge(row.status).label }}
+                <span :class="['inline-block px-2 py-0.5 rounded-full text-2xs font-semibold', statusBadge(row.submission_status).className]">
+                  {{ statusBadge(row.submission_status).label }}
                 </span>
               </td>
               <td class="text-right" @click.stop>
@@ -356,18 +362,18 @@ async function submitDelete() {
           <div>
             <div class="text-xs text-muted">Status</div>
             <div class="text-sm font-medium">
-              <span :class="['inline-block px-2 py-0.5 rounded-full text-2xs font-semibold', statusBadge(selectedBatch.status).className]">
-                {{ statusBadge(selectedBatch.status).label }}
+              <span :class="['inline-block px-2 py-0.5 rounded-full text-2xs font-semibold', statusBadge(selectedBatch.submission_status).className]">
+                {{ statusBadge(selectedBatch.submission_status).label }}
               </span>
             </div>
           </div>
           <div>
             <div class="text-xs text-muted">Total Record</div>
-            <div class="text-sm font-medium">{{ selectedBatch.total_record }}</div>
+            <div class="text-sm font-medium">{{ selectedBatch.totals.grand_count }}</div>
           </div>
           <div>
             <div class="text-xs text-muted">Grand Total</div>
-            <div class="text-sm font-medium">Rp {{ fmt(selectedBatch.grand_total) }}</div>
+            <div class="text-sm font-medium">Rp {{ fmt(selectedBatch.totals.grand_total) }}</div>
           </div>
         </div>
 

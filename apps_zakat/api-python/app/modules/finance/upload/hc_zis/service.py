@@ -186,7 +186,7 @@ async def list_batches(
     rows = await pool.fetch(
         f"""SELECT h.batchid,
                    h.batchperioddesc,
-                   CAST(h.transactiondate AS VARCHAR) AS tanggaltransaksi,
+                   to_char(h.transactiondate, 'YYYY-MM-DD') AS tanggaltransaksi,
                    h.namafile,
                    h.uploaduserid,
                    CAST(h.uploaddate AS VARCHAR) AS uploaddate,
@@ -240,7 +240,7 @@ async def get_batch_detail(
     sql, params = add_branch_filter(
         """SELECT h.batchid,
                   h.batchperioddesc,
-                  CAST(h.transactiondate AS VARCHAR) AS tanggaltransaksi,
+                  to_char(h.transactiondate, 'YYYY-MM-DD') AS tanggaltransaksi,
                   h.namafile,
                   h.uploaduserid,
                   CAST(h.uploaddate AS VARCHAR) AS uploaddate,
