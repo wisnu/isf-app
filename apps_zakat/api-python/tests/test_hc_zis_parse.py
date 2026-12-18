@@ -110,3 +110,20 @@ def test_compute_totals_ignores_client_totals():
     t = compute_totals(res.items)
     assert (t.zakat_amount, t.infaq_amount, t.wakaf_amount, t.grand_total) == (10, 5, 7, 22)
     assert (t.zakat_count, t.wakaf_count, t.grand_count) == (1, 1, 2)
+
+
+def test_compute_totals_excludes_negative_corrections():
+    """Koreksi negatif tidak diposting → tidak dihitung di rekap / grand total (issue #1, opsi a)."""
+    from app.modules.finance.upload.hc_zis.parse import compute_totals
+
+    # Nilai sel file dinegasi parser: sel +89000 → nominal -89000 (baris koreksi).
+    res = parse_hc_zis_file('zis.xlsx', _xlsx([
+        _row('1', 'A', [0, -66000, 0, -50000, 0, 0]),
+        _row('2', 'B', [0, 89000, 0, 90000, 0, 0]),
+        _row('3', 'C', [0, -10000, 0, 20000, 0, 0]),
+    ]))
+    t = compute_totals(res.items)
+    assert (t.infaq_amount, t.infaq_count) == (76000, 2)
+    assert (t.anak_yatim_amount, t.anak_yatim_count) == (50000, 1)
+    assert t.grand_total == 126000
+    assert t.grand_count == 3

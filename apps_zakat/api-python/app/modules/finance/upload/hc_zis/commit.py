@@ -377,13 +377,14 @@ async def create_from_payload(payload: dict, user_id: str, branch_code: str) -> 
                 await _heartbeat(conn, batch_period_desc)
             if int(item_data.get('data_no', 0)) in done_datano:
                 continue
-            total_amount = (
-                float(item_data.get('zakat_amount', 0))
-                + float(item_data.get('infaq_amount', 0))
-                + float(item_data.get('anak_asuh_amount', 0))
-                + float(item_data.get('anak_yatim_amount', 0))
-                + float(item_data.get('taqurma_amount', 0))
-            )
+            # Hanya nominal > 0 yang diposting (per dana, lihat _commit_hc_item); baris tanpa
+            # satu pun dana positif (non-wakaf) dilewati. Nominal negatif = koreksi, tidak diposting.
+            posted_amounts = [
+                float(item_data.get(k, 0) or 0)
+                for k in ('zakat_amount', 'infaq_amount', 'anak_asuh_amount',
+                          'anak_yatim_amount', 'taqurma_amount')
+            ]
+            total_amount = sum(a for a in posted_amounts if a > 0)
             if total_amount <= 0:
                 continue
 

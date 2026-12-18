@@ -138,12 +138,16 @@ def _parse_rows(cell: CellGetter, max_row: int) -> HCZisParseResult:
 
 
 def compute_totals(items: list[HCZisItem]) -> HCZisTotals:
-    """Rekap per dana (nominal + jumlah donatur ≠ 0) dihitung dari item."""
+    """Rekap per dana dihitung dari item: hanya nominal > 0.
+
+    Nominal negatif (baris koreksi) tidak diposting dispatcher, jadi juga tidak dihitung di
+    rekap / grand total — total batch = yang benar-benar diposting (keputusan owner 2026-12-18).
+    """
     totals = HCZisTotals()
     for item in items:
         for key in ("zakat", "infaq", "anak_asuh", "anak_yatim", "wakaf", "taqurma"):
             amount = getattr(item, f"{key}_amount")
-            if amount != 0:
+            if amount > 0:
                 setattr(totals, f"{key}_amount", getattr(totals, f"{key}_amount") + amount)
                 setattr(totals, f"{key}_count", getattr(totals, f"{key}_count") + 1)
     totals.grand_total = (
