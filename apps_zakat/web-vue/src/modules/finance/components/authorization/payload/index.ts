@@ -13,6 +13,10 @@ import FundCollectionPayload from '@/modules/finance/components/authorization/pa
 import FundDistributionPayload from '@/modules/finance/components/authorization/payload/FundDistributionPayload.vue'
 import GeneralTransactionPayload from '@/modules/finance/components/authorization/payload/GeneralTransactionPayload.vue'
 import HcZisPayload from '@/modules/finance/components/authorization/payload/HcZisPayload.vue'
+import InterAccountTransferPayload from '@/modules/finance/components/authorization/payload/InterAccountTransferPayload.vue'
+import CashAdvancePayload from '@/modules/finance/components/authorization/payload/CashAdvancePayload.vue'
+import ReceivablePayload from '@/modules/finance/components/authorization/payload/ReceivablePayload.vue'
+import AmilTransactionPayload from '@/modules/finance/components/authorization/payload/AmilTransactionPayload.vue'
 import ZisMultiBankPayload from '@/modules/finance/components/authorization/payload/ZisMultiBankPayload.vue'
 import ZisNonRoutinePayload from '@/modules/finance/components/authorization/payload/ZisNonRoutinePayload.vue'
 
@@ -56,6 +60,13 @@ export const PAYLOAD_RENDERERS: Readonly<Record<string, Component>> = {
   penghimpunan: FundCollectionPayload,
   penyaluran: FundDistributionPayload,
   transaksi_umum: GeneralTransactionPayload,
+  // [AUTHZ-DISPLAY] transaksi operasional
+  transfer_antar_rekening: InterAccountTransferPayload,
+  uang_muka: CashAdvancePayload,
+  uang_muka_pengembalian: CashAdvancePayload,
+  piutang: ReceivablePayload,
+  amil_income: AmilTransactionPayload,
+  amil_expense: AmilTransactionPayload,
 }
 
 /** Entity dengan renderer berisi tabel lebar → drawer dibuka lebar. */
