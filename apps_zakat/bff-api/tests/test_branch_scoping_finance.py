@@ -21,7 +21,8 @@ _ALL = {"user_id": "U2", "roles": ["R1"], "branch_access": "all", "primary_branc
 
 def _ok() -> httpx.Response:
     # entity_type dikenal agar route otorisasi lolos cek menu dinamis setelah fetch detail.
-    return httpx.Response(200, json={"data": {"entity_type": "bank"}, "meta": {}})
+    # Bukan entity master rekening: jalur DRAFT/PUT bank/cash ditutup (_DIRECT_BLOCKED).
+    return httpx.Response(200, json={"data": {"entity_type": "penghimpunan"}, "meta": {}})
 
 
 _GET_MODULES = ("transaction", "inquiry", "monitoring", "budget", "master", "upload")
@@ -154,7 +155,7 @@ S16_CREATE = [
     ("POST", f"{B}/transaction/cash-advance-settlement/", {}),
     ("POST", f"{B}/transaction/inter-account-transfer/", {}),
     ("POST", f"{B}/budget/", {}),
-    ("POST", f"{B}/monitoring/authorization/submission/", {"entity_type": "bank", "payload": {}}),
+    ("POST", f"{B}/monitoring/authorization/submission/", {"entity_type": "penghimpunan", "payload": {}}),
     ("POST", f"{B}/monitoring/authorization/save-and-submit/", {"entity_type": "bank", "payload": {}}),
 ]
 S16_LOOKUP = [
