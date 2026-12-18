@@ -273,26 +273,37 @@ def _parse_date(val: str | None) -> date | None:
         return None
 
 
-async def _lock_bank_account(conn, account_no: str) -> None:
+async def _lock_bank_account(conn, account_no: str, branch_code: str) -> None:
     """Pastikan `account_no` adalah rekening BANK (cashaccounttype='A') dan kunci barisnya.
 
     Payload ditentukan maker: tanpa cek ini, pengajuan edit/hapus "bank" dapat mengubah atau
     menghapus rekening Kas/akun lain yang kebetulan memakai accountno tersebut.
     """
     row = await fetch_one(
-        "SELECT accountno FROM transaction.cashaccount "
-        "WHERE accountno = $1 AND cashaccounttype = 'A' FOR UPDATE",
+        "SELECT ca.accountno, fa.branchcode FROM transaction.cashaccount ca "
+        "JOIN transaction.financialaccount fa ON fa.accountno = ca.accountno "
+        "WHERE ca.accountno = $1 AND ca.cashaccounttype = 'A' FOR UPDATE OF ca, fa",
         account_no,
         conn=conn,
     )
-    if not row:
+    # Rekening cabang lain diperlakukan sama dengan "tidak ada": approver cabang submission
+    # tidak berwenang atas rekening cabang lain (review keamanan 2026-12-18).
+    if not row or str(row.get("branchcode") or "").strip() != str(branch_code or "").strip():
         raise ValueError(f"Rekening bank '{account_no}' tidak ditemukan")
+
+
+def _assert_payload_branch(payload: dict, branch_code: str) -> None:
+    """Cabang di payload (bila ada) wajib sama dengan cabang submission yang divalidasi BFF."""
+    requested = str(payload.get("branch_code") or "").strip()
+    if requested and requested != str(branch_code or "").strip():
+        raise ValueError("Cabang rekening tidak sesuai dengan cabang pengajuan")
 
 
 async def create_from_payload(payload: dict, user_id: str, branch_code: str) -> str:
     # Satu transaksi: financialaccount + cashaccount masuk/berubah/terhapus bersama atau tidak sama sekali.
     async with transaction() as conn:
         action = payload.get("action", "create")
+        _assert_payload_branch(payload, branch_code)
 
         if action == "create":
             seq_row = await fetch_one("SELECT nextval('seq_bankcash') AS seq", conn=conn)
@@ -317,7 +328,7 @@ async def create_from_payload(payload: dict, user_id: str, branch_code: str) -> 
                 """,
                 account_no,
                 payload.get("account_name", ""),
-                payload.get("branch_code", branch_code),
+                branch_code,
                 payload.get("currency_code", "IDR"),
                 _parse_date(payload.get("opening_date")),
                 conn=conn,
@@ -345,7 +356,7 @@ async def create_from_payload(payload: dict, user_id: str, branch_code: str) -> 
 
         elif action == "edit":
             account_no = payload["account_no"]
-            await _lock_bank_account(conn, account_no)
+            await _lock_bank_account(conn, account_no, branch_code)
 
             bank_row = await fetch_one(
                 "SELECT bankshortname FROM transaction.bank WHERE bankcode = $1",
@@ -365,7 +376,7 @@ async def create_from_payload(payload: dict, user_id: str, branch_code: str) -> 
                 WHERE accountno = $5
                 """,
                 payload.get("account_name", ""),
-                payload.get("branch_code", branch_code),
+                branch_code,
                 payload.get("currency_code", "IDR"),
                 _parse_date(payload.get("opening_date")),
                 account_no,
@@ -400,7 +411,7 @@ async def create_from_payload(payload: dict, user_id: str, branch_code: str) -> 
 
         elif action == "delete":
             account_no = payload["account_no"]
-            await _lock_bank_account(conn, account_no)
+            await _lock_bank_account(conn, account_no, branch_code)
             used = await fetch_one(
                 "SELECT 1 AS used FROM transaction.accounttransactionitem WHERE accountno = $1 LIMIT 1",
                 account_no,

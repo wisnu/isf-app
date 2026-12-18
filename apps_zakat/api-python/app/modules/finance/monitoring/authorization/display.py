@@ -543,6 +543,7 @@ def make_resolver(
     extract: Callable[[dict, Wants], None],
     before_fn: BeforeFn | None = None,
     extract_before: Callable[[dict, Wants], None] | None = None,
+    branch_scoped: bool = False,
 ) -> Callable[..., Any]:
     """Resolver label. Dengan `before_fn` → mengembalikan `(labels, before)`.
 
@@ -557,6 +558,10 @@ def make_resolver(
                 before = await before_fn(conn, payload)
             except Exception as exc:  # noqa: BLE001 — snapshot gagal tidak menggagalkan label
                 logger.warning('display before gagal: %s', type(exc).__name__)
+            # Objek cabang lain tidak boleh terbaca lewat snapshot (mis. draft berisi account_no cabang lain).
+            if (branch_scoped and before and before.get('branch_code')
+                    and str(before['branch_code']).strip() != str(branch_code or '').strip()):
+                before = None
             if before and extract_before is not None:
                 extract_before(before, w)
         labels = await _fetch_labels(conn, w)
@@ -578,6 +583,9 @@ _EXTRACTORS: dict[str, Callable[[dict, Wants], None]] = {
 
 
 # entity_type → (extractor payload, fungsi snapshot "sebelum", extractor snapshot)
+# Snapshot rekening (saldo, kode kas, pemegang) hanya untuk objek di cabang submission (review keamanan 2026-12-18).
+BRANCH_SCOPED_BEFORE = frozenset({'bank', 'cash_branch', 'petty_cash'})
+
 _WITH_BEFORE: dict[str, tuple[Callable, BeforeFn | None, Callable | None]] = {
     'budget_owner': (_w_budget_owner, _before_budget_owner, _wb_budget_owner),
     'budget': (_w_budget, None, None),
@@ -599,4 +607,5 @@ def register_defaults(register: Callable[[str, Any], None]) -> None:
     for entity_type, extract in _EXTRACTORS.items():
         register(entity_type, make_resolver(extract))
     for entity_type, (extract, before_fn, extract_before) in _WITH_BEFORE.items():
-        register(entity_type, make_resolver(extract, before_fn, extract_before))
+        scoped = entity_type in BRANCH_SCOPED_BEFORE
+        register(entity_type, make_resolver(extract, before_fn, extract_before, branch_scoped=scoped))

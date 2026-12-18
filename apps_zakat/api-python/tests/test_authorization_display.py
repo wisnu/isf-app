@@ -454,3 +454,27 @@ async def test_attach_display_stores_before(monkeypatch, clean_registry):
     out = await svc._attach_display('x', {}, '001')
     assert out['_display']['before'] == {'budget_code': 'A'}
     assert out['_display']['labels'] == {'budget_owner': {'1': 'X'}}
+
+
+# ── review keamanan 2026-12-18: snapshot rekening cabang lain tidak boleh terbaca ──
+
+@pytest.mark.asyncio
+async def test_branch_scoped_before_drops_snapshot_of_other_branch():
+    from app.modules.finance.monitoring.authorization import display as d
+
+    async def before(conn, p):
+        return {'account_no': 'BC.002.IDR', 'branch_code': '002', 'balance': 999}
+
+    class C:
+        async def fetch(self, *a, **k):
+            return []
+
+    scoped = d.make_resolver(lambda p, w: None, before, None, branch_scoped=True)
+    _, b = await scoped(C(), {'action': 'edit'}, '001')
+    assert b is None
+    _, b_same = await scoped(C(), {'action': 'edit'}, '002')
+    assert b_same and b_same['balance'] == 999
+    unscoped = d.make_resolver(lambda p, w: None, before, None)
+    _, b_unscoped = await unscoped(C(), {'action': 'edit'}, '001')
+    assert b_unscoped is not None
+    assert {'bank', 'cash_branch', 'petty_cash'} <= d.BRANCH_SCOPED_BEFORE

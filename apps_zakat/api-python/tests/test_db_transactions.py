@@ -192,10 +192,12 @@ CASES = [
     ("bank.create", lambda: bank_service.create_from_payload(
         {"action": "create", "bank_code": "BCA", "account_name": "A"}, "U", "001"), []),
     ("bank.edit", lambda: bank_service.create_from_payload(
-        {"action": "edit", "account_no": "BANK0001", "bank_code": "BCA"}, "U", "001"), []),
+        {"action": "edit", "account_no": "BANK0001", "bank_code": "BCA"}, "U", "001"),
+     [("FOR UPDATE OF ca, fa", {"accountno": "BANK0001", "branchcode": "001"})]),
     ("bank.delete", lambda: bank_service.create_from_payload(
         {"action": "delete", "account_no": "BANK0001"}, "U", "001"),
-     [("accounttransactionitem", None)]),  # belum punya transaksi → boleh dihapus
+     [("FOR UPDATE OF ca, fa", {"accountno": "BANK0001", "branchcode": "001"}),
+      ("accounttransactionitem", None)]),  # rekening cabang 001, belum punya transaksi → boleh dihapus
     ("parameter.create", lambda: parameter_service.create_from_payload(
         {"action": "create", "owner_code": "X", "owner_name": "X", "is_detail": "T",
          "parent_owner_id": 9}, "U", "001"), _PARAM_CREATE_RULES),

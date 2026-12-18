@@ -157,6 +157,8 @@ const modalOpen = shallowRef(false)
 const drawerMode = shallowRef<'edit' | 'delete'>('edit')
 const drawerLoading = shallowRef(false)
 const editingAccountNo = shallowRef<string | null>(null)
+// Cabang asli rekening: dikirim apa adanya (server menolak bila berbeda dengan cabang rekening).
+const editingBranch = shallowRef('')
 const submitting = shallowRef(false)
 const formError = shallowRef<string | null>(null)
 
@@ -201,6 +203,7 @@ async function openEdit(accountNo: string) {
     form.bank_account_no = res.bank_account_no ?? ''
     form.bank_code = res.bank_code ?? ''
     form.branch_code = res.branch_code ?? ''
+    editingBranch.value = res.branch_code ?? ''
     form.currency_code = res.currency_code ?? ''
     form.account_interface = res.account_interface ?? ''
     form.opening_date = res.opening_date ?? ''
@@ -254,8 +257,8 @@ async function submitForm() {
       bank_account_no: form.bank_account_no.trim(),
       bank_code: form.bank_code,
       bank_name: lookupBanks.value.find(b => b.value === form.bank_code)?.label ?? form.bank_code,
-      branch_code: form.branch_code,
-      branch_name: lookupBranches.value.find(b => b.value === form.branch_code)?.label ?? form.branch_code,
+      branch_code: editingBranch.value,
+      branch_name: lookupBranches.value.find(b => b.value === editingBranch.value)?.label ?? editingBranch.value,
       currency_code: form.currency_code,
       account_interface: form.account_interface,
       opening_date: form.opening_date || null,
@@ -316,7 +319,7 @@ async function submitDelete() {
     await api.post('/api/finance/monitoring/authorization/save-and-submit/', {
       entity_type: 'bank',
       module: 'keuangan',
-      payload: { action: 'delete', account_no: editingAccountNo.value },
+      payload: { action: 'delete', account_no: editingAccountNo.value, branch_code: editingBranch.value },
     })
     toast.success('Permintaan hapus rekening dikirim untuk otorisasi')
     closeDrawer()
@@ -574,13 +577,12 @@ onUnmounted(() => { if (searchTimer) clearTimeout(searchTimer) })
               </div>
               <div>
                 <label class="mb-1 block text-xs font-medium text-muted">
-                  Cabang BPZIS <span class="text-red-500">*</span>
+                  Cabang BPZIS
                 </label>
-                <SearchSelect
-                  v-model="form.branch_code"
-                  :options="lookupBranches"
-                  placeholder="Pilih cabang..."
-                />
+                <!-- Cabang rekening tidak dapat dipindah lewat edit -->
+                <p class="rounded-md border border-border bg-surface-muted px-3 py-2 text-sm text-foreground">
+                  {{ lookupBranches.find(b => b.value === editingBranch)?.label ?? (editingBranch || '—') }}
+                </p>
               </div>
             </div>
 

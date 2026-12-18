@@ -460,7 +460,11 @@ _GA_SERVER_COMPUTED_ENTITIES = frozenset({'ga_asset_depreciation', 'ga_asset_mut
 # [HR-PAYROLL] hr_payroll_param & hr_salary_slip: payload kanonik disusun BFF/guard server (item & total dihitung ulang).
 _HR_SAVE_AND_SUBMIT_ONLY = frozenset({'hr_employee', 'hr_payroll_param', 'hr_salary_slip'})
 # [PERIODE-AKUNTANSI] summary/before distempel guard server → jalur DRAFT langsung ditutup.
-_DIRECT_BLOCKED = _GA_SERVER_COMPUTED_ENTITIES | _HR_SAVE_AND_SUBMIT_ONLY | _GLOBAL_ONLY_ENTITIES
+# Master rekening: snapshot "sebelum" & validasi cabang hanya lengkap lewat save-and-submit (review keamanan 2026-12-18).
+_MASTER_ACCOUNT_ENTITIES = frozenset({'bank', 'cash_branch', 'petty_cash'})
+_DIRECT_BLOCKED = (
+    _GA_SERVER_COMPUTED_ENTITIES | _HR_SAVE_AND_SUBMIT_ONLY | _GLOBAL_ONLY_ENTITIES | _MASTER_ACCOUNT_ENTITIES
+)
 
 
 @router.post('/submission/')
@@ -763,7 +767,16 @@ def _requested_branch(body: dict) -> str | None:
     if not isinstance(body, dict):
         return None
     payload = body.get('payload')
-    return body.get('branch_code') or (payload.get('branch_code') if isinstance(payload, dict) else None)
+    top = body.get('branch_code')
+    inner = payload.get('branch_code') if isinstance(payload, dict) else None
+    # Keduanya diisi tetapi berbeda → tolak: hanya satu nilai yang divalidasi resolve_branch, sementara
+    # dispatcher bisa memakai yang lain (spoof cabang, review keamanan 2026-12-18).
+    if top and inner and str(top).strip() != str(inner).strip():
+        raise AppHTTPError(
+            status_code=400,
+            content=err('BRANCH_MISMATCH', 'Cabang pengajuan tidak sesuai dengan cabang pada data'),
+        )
+    return top or inner
 
 
 async def _has_body(request: Request) -> bool:
