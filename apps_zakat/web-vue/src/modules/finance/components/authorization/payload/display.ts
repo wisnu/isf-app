@@ -82,3 +82,8 @@ export const show = (v: unknown): string => (v === null || v === undefined || v 
 export const PAYMENT_TYPE: Readonly<Record<string, string>> = { K: 'Kas Kecil', C: 'Kas Cabang', B: 'Bank', A: 'Aset/GL' }
 export const FUND_ENTITY: Readonly<Record<number, string>> = { 1: 'Zakat', 2: 'Infaq', 3: 'Wakaf', 4: 'Amil', 5: 'Non-Halal' }
 export const MUTATION: Readonly<Record<string, string>> = { D: 'Debit', C: 'Kredit' }
+
+export const ASHNAF: Readonly<Record<string, string>> = {
+  F: 'Fakir', M: 'Miskin', U: 'Mualaf', H: 'Riqab', R: 'Riqab', G: 'Gharimin',
+  S: 'Fisabilillah', I: 'Ibnu Sabil', A: 'Amil', L: 'Lainnya',
+}

@@ -9,6 +9,9 @@ import GaAssetPayload from '@/modules/finance/components/authorization/payload/G
 import HrEmployeePayload from '@/modules/finance/components/authorization/payload/HrEmployeePayload.vue'
 import HrPayrollParamPayload from '@/modules/finance/components/authorization/payload/HrPayrollParamPayload.vue'
 import HrSalarySlipPayload from '@/modules/finance/components/authorization/payload/HrSalarySlipPayload.vue'
+import FundCollectionPayload from '@/modules/finance/components/authorization/payload/FundCollectionPayload.vue'
+import FundDistributionPayload from '@/modules/finance/components/authorization/payload/FundDistributionPayload.vue'
+import GeneralTransactionPayload from '@/modules/finance/components/authorization/payload/GeneralTransactionPayload.vue'
 import HcZisPayload from '@/modules/finance/components/authorization/payload/HcZisPayload.vue'
 import ZisMultiBankPayload from '@/modules/finance/components/authorization/payload/ZisMultiBankPayload.vue'
 
@@ -45,7 +48,15 @@ export const PAYLOAD_RENDERERS: Readonly<Record<string, Component>> = {
   // [UPLOAD-ZIS] Upload ZIS Rutin (HC) & Multi Bank — preview sama dengan layar input
   hc_zis_upload: HcZisPayload,
   zis_multi_bank_upload: ZisMultiBankPayload,
+  // [AUTHZ-DISPLAY] transaksi inti
+  penghimpunan: FundCollectionPayload,
+  penyaluran: FundDistributionPayload,
+  transaksi_umum: GeneralTransactionPayload,
 }
 
 /** Entity dengan renderer berisi tabel lebar → drawer dibuka lebar. */
-export const WIDE_PAYLOAD_ENTITIES: ReadonlySet<string> = new Set(['hc_zis_upload', 'zis_multi_bank_upload'])
+export const WIDE_PAYLOAD_ENTITIES: ReadonlySet<string> = new Set([
+  'hc_zis_upload', 'zis_multi_bank_upload',
+  // [AUTHZ-DISPLAY] transaksi inti
+  'penghimpunan', 'penyaluran', 'transaksi_umum',
+])
