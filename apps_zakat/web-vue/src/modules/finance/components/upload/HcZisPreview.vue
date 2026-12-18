@@ -85,7 +85,7 @@ watch([search, rowFilter, pageSize, () => props.items], () => {
 <template>
   <div class="space-y-4">
     <!-- Info batch -->
-    <section class="grid gap-3 rounded-xl border border-border bg-surface p-4 sm:grid-cols-2 lg:grid-cols-4">
+    <section data-testid="upload-preview-info" class="grid gap-3 rounded-xl border border-border bg-surface p-4 sm:grid-cols-2 lg:grid-cols-4">
       <div>
         <div class="text-2xs uppercase tracking-wide text-muted">Periode</div>
         <div class="text-sm font-semibold">{{ batchPeriodDesc || '—' }}</div>
@@ -107,7 +107,7 @@ watch([search, rowFilter, pageSize, () => props.items], () => {
     </section>
 
     <!-- Rekap per dana: Nominal + Jumlah Donatur -->
-    <section class="grid grid-cols-2 gap-3 md:grid-cols-4 2xl:grid-cols-8">
+    <section data-testid="upload-preview-totals" class="grid grid-cols-2 gap-3 md:grid-cols-4 2xl:grid-cols-8">
       <div
         v-for="f in HC_FUNDS"
         :key="f.key"

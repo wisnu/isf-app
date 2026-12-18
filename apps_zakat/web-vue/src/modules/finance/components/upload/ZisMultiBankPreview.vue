@@ -139,7 +139,7 @@ function donorBadge(r: ZmbRow): { label: string; cls: string } {
     />
 
     <!-- Info batch -->
-    <section class="grid gap-3 rounded-xl border border-border bg-surface p-4 sm:grid-cols-2 lg:grid-cols-4">
+    <section data-testid="upload-preview-info" class="grid gap-3 rounded-xl border border-border bg-surface p-4 sm:grid-cols-2 lg:grid-cols-4">
       <div v-if="description" class="sm:col-span-2 lg:col-span-4">
         <div class="text-2xs uppercase tracking-wide text-muted">Keterangan Batch</div>
         <div class="text-sm font-semibold uppercase">{{ description }}</div>
@@ -172,7 +172,7 @@ function donorBadge(r: ZmbRow): { label: string; cls: string } {
     </section>
 
     <!-- Rekap per produk: Nominal + Jumlah Transaksi -->
-    <section class="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-7">
+    <section data-testid="upload-preview-totals" class="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-7">
       <div v-for="p in usedProducts" :key="p.key" class="rounded-lg border border-border bg-surface px-3 py-2">
         <div class="text-2xs font-semibold uppercase tracking-wide text-primary">{{ p.label }}</div>
         <div class="mt-1 whitespace-nowrap text-sm font-semibold tabular-nums">Rp {{ fmt(p.amount) }}</div>
