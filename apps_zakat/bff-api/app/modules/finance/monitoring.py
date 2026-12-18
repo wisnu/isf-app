@@ -17,6 +17,7 @@ _ENTITY_MENU: dict[str, str] = {
     'penghimpunan':        'finance.transactions.fund_collection',
     'penyaluran':          'finance.transactions.fund_distribution',
     'upload_penghimpunan': 'finance.upload.collection',
+    # [COA-KAS] coa: aksi menu dari payload.action (create→tambah, edit→edit, delete→hapus) pada finance.coa
     'coa':                 'finance.coa',
     'kas':                 'finance.cash',
     'bank':                'finance.bank',
@@ -96,6 +97,8 @@ _ENTITY_APPROVER_MENU: dict[str, str] = {
 _GLOBAL_ONLY_ENTITIES = frozenset({
     'accounting_year_create', 'accounting_day_update',
     'accounting_close_day', 'accounting_backdate',  # [TUTUP-BUKU]
+    # [COA-KAS] coa: master global (instance dibuat untuk SEMUA cabang) → hanya kantor pusat / akses seluruh cabang
+    'coa',
 })
 _HEAD_OFFICE_BRANCH = '001'
 GLOBAL_SUBMIT_DENIED_MESSAGE = (
@@ -112,18 +115,27 @@ def _can_submit_global(session) -> bool:
     return str(session.get('primary_branch') or '').strip() == _HEAD_OFFICE_BRANCH
 
 
-def require_global_submit(request: Request) -> None:
+def require_global_submit(request: Request, message: str = GLOBAL_SUBMIT_DENIED_MESSAGE) -> None:
     """Raise 403 BRANCH_DENIED bila session tidak boleh mengajukan entity global."""
     if not _can_submit_global(request.session):
         raise AppHTTPError(
             status_code=403,
-            content=err('BRANCH_DENIED', GLOBAL_SUBMIT_DENIED_MESSAGE),
+            content=err('BRANCH_DENIED', message),
         )
+
+
+# [COA-KAS] pesan khusus per entity global (default: pesan periode akuntansi)
+_GLOBAL_DENIED_MESSAGES: dict[str, str] = {
+    'coa': 'Master COA bersifat global; hanya user kantor pusat (001) atau akses seluruh cabang '
+           'yang dapat mengajukan perubahan.',
+}
 
 
 def _enforce_global_only(request: Request, entity_type: str) -> None:
     if entity_type in _GLOBAL_ONLY_ENTITIES:
-        require_global_submit(request)
+        require_global_submit(
+            request, _GLOBAL_DENIED_MESSAGES.get(entity_type, GLOBAL_SUBMIT_DENIED_MESSAGE),
+        )
 _MENU_MONITORING = 'finance.monitoring.authorization'
 
 

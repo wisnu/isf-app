@@ -266,6 +266,39 @@ async def _before_bank(conn: Any, p: dict) -> dict | None:
     return snap
 
 
+# [COA-KAS] coa — label induk/CPA (+ snapshot "sebelum" akun target untuk edit/hapus)
+def _w_coa(p: dict, w: Wants) -> None:
+    w.add('account', p.get('parent_account_code'))
+    w.add('account', p.get('cpa_account_code'))
+
+
+def _wb_coa(b: dict, w: Wants) -> None:
+    w.add('account', b.get('parent_account_code'))
+    w.add('account', b.get('cpa_account_code'))
+
+
+async def _before_coa(conn: Any, p: dict) -> dict | None:
+    code = str(p.get('account_code') or '').strip()
+    if p.get('action') not in ('edit', 'delete') or not code:
+        return None
+    rows = await conn.fetch(
+        """SELECT account_code, account_name, account_type, is_detail, account_level,
+                  fl_parent_account, fl_cpa_accountcode, is_system
+           FROM transaction.account WHERE account_code = $1""",
+        code,
+    )
+    snap = _snapshot(rows[0] if rows else None, {
+        'account_code': 'account_code', 'account_name': 'account_name',
+        'account_type': 'account_type', 'is_detail': 'is_detail', 'level': 'account_level',
+        'parent_account_code': 'fl_parent_account', 'cpa_account_code': 'fl_cpa_accountcode',
+        'is_system': 'is_system',
+    })
+    if snap is not None:
+        snap['is_detail'] = snap.get('is_detail') == 'T'
+        snap['is_system'] = snap.get('is_system') == 'T'
+    return snap
+
+
 def _w_none(p: dict, w: Wants) -> None:
     """Payload hanya berisi ID/ringkasan; label datang dari snapshot `before`."""
 
@@ -520,6 +553,7 @@ _WITH_BEFORE: dict[str, tuple[Callable, BeforeFn | None, Callable | None]] = {
     'budget_delete': (_w_budget, _before_budget, _wb_budget),
     'budget_import': (_w_budget_import, None, None),
     'bank': (_w_bank, _before_bank, _wb_bank),
+    'coa': (_w_coa, _before_coa, _wb_coa),  # [COA-KAS] coa
     'hc_zis_delete': (_w_none, _before_hc_batch, _wb_batch),
     'hc_zis_update_date': (_w_none, _before_hc_batch, _wb_batch),
     'zis_multi_bank_delete': (_w_none, _before_multi_bank, _wb_batch),

@@ -1,13 +1,13 @@
 from pydantic import BaseModel
 
 
-# Type code → label mapping (existing DB convention: A/L/E/I/X)
+# Type code → label mapping (legacy `fAccount_New.dfr`: A Harta, L Hutang, E Modal, I Pendapatan, X Biaya)
 TYPE_LABELS = {
-    "A": "Aset",
-    "L": "Liabilitas",
-    "E": "Saldo Dana",
+    "A": "Harta",
+    "L": "Hutang",
+    "E": "Modal",
     "I": "Pendapatan",
-    "X": "Penyaluran",
+    "X": "Biaya",
 }
 
 

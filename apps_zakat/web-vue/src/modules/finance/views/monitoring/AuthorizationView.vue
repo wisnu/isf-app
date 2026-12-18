@@ -180,7 +180,7 @@ function summaryFor(row: SubmissionRow & { _parsed?: Record<string, any> }): Sum
     case 'coa':
       items.push(
         p.action ? { label: 'Aksi', value: String(p.action).toUpperCase(), isAction: true } : null,
-        p.account_no ? { label: 'Kode', value: p.account_no } : null,
+        p.account_code ? { label: 'Kode', value: p.account_code } : null,
         p.account_name ? { label: 'Nama', value: p.account_name } : null,
         p.account_type ? { label: 'Tipe', value: p.account_type } : null,
       )
