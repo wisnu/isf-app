@@ -5,6 +5,7 @@ from app.shared.accounting.account_instance import (  # noqa: F401
     PostingItem,
     ResolvedLine,
     account_info,
+    assert_balanced,
     build_item_lines,
     build_lines,
     gl_for_account,
