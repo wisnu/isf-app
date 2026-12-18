@@ -192,10 +192,14 @@ async def list_batches(
                    CAST(h.uploaddate AS VARCHAR) AS uploaddate,
                    COALESCE(h.grandtotal, 0) AS grandtotal,
                    COALESCE(h.totalrecord, 0) AS totalrecord,
-                   h.submissionid,
+                   o.id AS submissionid,
                    o.status AS submission_status
             FROM transaction.humancapitalbatch h
-            LEFT JOIN otorisasi.submission o ON o.id = h.submissionid
+            LEFT JOIN LATERAL (
+                SELECT so.id, so.status FROM otorisasi.submission so
+                WHERE so.entity_type = 'hc_zis_upload' AND so.result_entity_id = h.batchid
+                ORDER BY so.id DESC LIMIT 1
+            ) o ON TRUE
             WHERE {where_clause}
             ORDER BY h.uploaddate DESC, h.batchid DESC
             LIMIT ${len(params) - 1} OFFSET ${len(params)}""",
@@ -242,10 +246,14 @@ async def get_batch_detail(
                   CAST(h.uploaddate AS VARCHAR) AS uploaddate,
                   COALESCE(h.grandtotal, 0) AS grandtotal,
                   COALESCE(h.totalrecord, 0) AS totalrecord,
-                  h.submissionid,
+                  o.id AS submissionid,
                   o.status AS submission_status
            FROM transaction.humancapitalbatch h
-           LEFT JOIN otorisasi.submission o ON o.id = h.submissionid
+           LEFT JOIN LATERAL (
+               SELECT so.id, so.status FROM otorisasi.submission so
+               WHERE so.entity_type = 'hc_zis_upload' AND so.result_entity_id = h.batchid
+               ORDER BY so.id DESC LIMIT 1
+           ) o ON TRUE
            WHERE h.batchid = $1""",
         [batch_id],
         'h.branchcode',
