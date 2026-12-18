@@ -16,7 +16,15 @@
  *       debtor:       { '<debtor_id>': '<nama>' },
  *       budget:       { '<budget_id>': '<kode — nama>' },
  *       branch:       { '<branch_code>': '<nama>' },
+ *       // P2/P3 (anggaran, rekening bank):
+ *       budget_owner:      { '<owner_id>': '<kode — nama>' },  // transaction.budgetowner (id)
+ *       budget_owner_code: { '<owner_code>': '<nama>' },       // baris import anggaran (kode dari Excel)
+ *       budget_period:     { '<period_id>': '<tahun/nama>' },  // transaction.budgetperiod
+ *       bank:              { '<bank_code>': '<nama singkat>' },
  *     },
+ *     // Hanya entity update/delete: snapshot "sebelum" yang dibaca SERVER dari DB (objek datar,
+ *     // key English snake_case; nilai string/angka/bool/null). Tidak ada untuk create.
+ *     before?: { ... },
  *   }
  *
  * Semua key berupa string. Kode yang tidak ter-resolve tidak dimuat → tampilkan kodenya saja.
@@ -29,16 +37,24 @@
 export type DisplayNamespace =
   | 'account' | 'cash_account' | 'product' | 'donor'
   | 'employee' | 'debtor' | 'budget' | 'branch'
+  | 'budget_owner' | 'budget_owner_code' | 'budget_period' | 'bank'
 
 export interface PayloadDisplay {
   v: number
   resolved_at?: string
   labels: Partial<Record<DisplayNamespace, Record<string, string>>>
+  before?: Record<string, unknown>
 }
 
 export function getDisplay(payload: Record<string, unknown> | null | undefined): PayloadDisplay | null {
   const d = payload?._display as PayloadDisplay | undefined
   return d && typeof d === 'object' && d.labels && typeof d.labels === 'object' ? d : null
+}
+
+/** Snapshot "sebelum" (nilai saat ini di DB) yang diisi server untuk update/delete; null bila tidak ada. */
+export function getBefore(payload: Record<string, unknown> | null | undefined): Record<string, unknown> | null {
+  const b = getDisplay(payload)?.before
+  return b && typeof b === 'object' && !Array.isArray(b) ? b : null
 }
 
 /** Nama hasil resolve server untuk `code`, atau null bila tidak ada. */
@@ -81,6 +97,12 @@ export const show = (v: unknown): string => (v === null || v === undefined || v 
 
 export const PAYMENT_TYPE: Readonly<Record<string, string>> = { K: 'Kas Kecil', C: 'Kas Cabang', B: 'Bank', A: 'Aset/GL' }
 export const FUND_ENTITY: Readonly<Record<number, string>> = { 1: 'Zakat', 2: 'Infaq', 3: 'Wakaf', 4: 'Amil', 5: 'Non-Halal' }
+export const ACTION_LABEL: Readonly<Record<string, string>> = { create: 'Tambah', edit: 'Ubah', delete: 'Hapus' }
+export const ACTION_BADGE_CLASS: Readonly<Record<string, string>> = {
+  create: 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300',
+  edit: 'bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300',
+  delete: 'bg-red-100 dark:bg-red-500/20 text-red-700 dark:text-red-300',
+}
 export const MUTATION: Readonly<Record<string, string>> = { D: 'Debit', C: 'Kredit' }
 
 export const ASHNAF: Readonly<Record<string, string>> = {
