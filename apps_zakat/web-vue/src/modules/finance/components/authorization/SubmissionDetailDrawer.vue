@@ -97,9 +97,6 @@ const p = computed<Record<string, any>>(() => {
   return raw as Record<string, any>
 })
 
-const PAYMENT: Record<string, string> = {
-  K: 'Kas Kecil', C: 'Kas Cabang', B: 'Bank', A: 'Aset/GL',
-}
 const ASHNAF: Record<string, string> = {
   F: 'Fakir', M: 'Miskin', A: 'Amil', R: 'Riqab',
   G: 'Gharimin', S: 'Sabilillah', I: 'Ibnu Sabil', L: 'Lainnya',
@@ -130,48 +127,6 @@ const sections = computed<Section[]>(() => {
   const et = props.submission?.entity_type
   if (!et || !p.value) return []
   if (payloadRenderer.value) return []
-
-  if (et === 'penghimpunan') {
-    const secs: Section[] = []
-    if (p.value.donor_name || p.value.donor_no) {
-      secs.push({
-        title: 'Informasi Donatur',
-        fields: [
-          { label: 'Nama Donatur', value: v(p.value.donor_name) },
-          { label: 'No. Donatur',  value: v(p.value.donor_no) },
-        ],
-      })
-    }
-    secs.push({
-      title: 'Detail Transaksi',
-      fields: [
-        { label: 'Tanggal',        value: dmy(p.value.actual_date) },
-        { label: 'Jenis Bayar',    value: PAYMENT[p.value.payment_type] ?? v(p.value.payment_type) },
-        { label: 'Rekening',       value: v(p.value.payment_account_no) },
-        { label: 'No. Referensi',  value: v(p.value.reference_no) },
-        { label: 'Keterangan',     value: v(p.value.description), wide: true },
-        { label: 'Mata Uang',      value: v(p.value.currency_code) },
-        { label: 'Cabang Produk',  value: v(p.value.product_branch_code) },
-      ].filter(f => f.value !== '—'),
-    })
-    return secs
-  }
-
-  if (et === 'penyaluran') {
-    return [{
-      title: 'Detail Transaksi',
-      fields: [
-        { label: 'Tanggal',        value: dmy(p.value.actual_date) },
-        { label: 'Jenis Bayar',    value: PAYMENT[p.value.payment_type] ?? v(p.value.payment_type) },
-        { label: 'Rekening Bayar', value: v(p.value.payment_account_no) },
-        { label: 'Sumber Dana',    value: v(p.value.fund_account_no) },
-        { label: 'No. Referensi',  value: v(p.value.reference_no) },
-        { label: 'Keterangan',     value: v(p.value.description), wide: true },
-        { label: 'Dibayarkan Kpd', value: v(p.value.paid_to) },
-        { label: 'Cabang Produk',  value: v(p.value.product_branch_code) },
-      ].filter(f => f.value !== '—'),
-    }]
-  }
 
   if (et === 'upload_penghimpunan') {
     return [{
