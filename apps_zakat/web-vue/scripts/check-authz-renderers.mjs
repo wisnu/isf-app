@@ -11,7 +11,7 @@ const SERVICE = resolve(here, '../../api-python/app/modules/finance/monitoring/a
 const INDEX = resolve(here, '../src/modules/finance/components/authorization/payload/index.ts')
 
 // Entity tanpa renderer yang disengaja (belum ada dispatcher/UI input); tampilan lama di drawer dipertahankan.
-const ALLOWLIST = new Set(['kas'])
+const ALLOWLIST = new Set([])
 
 const strip = (src, re) => src.replace(re, '')
 const service = strip(readFileSync(SERVICE, 'utf8'), /^\s*#.*$/gm) // abaikan baris komentar

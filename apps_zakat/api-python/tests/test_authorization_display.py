@@ -198,6 +198,8 @@ def test_all_p1_entities_registered():
         'budget_owner', 'budget', 'budget_update', 'budget_delete', 'budget_import', 'bank',
         'hc_zis_delete', 'hc_zis_update_date', 'zis_multi_bank_delete',
         'coa',  # [COA-KAS] coa
+        # [COA-KAS]
+        'cash_branch', 'petty_cash',
     }
 
 

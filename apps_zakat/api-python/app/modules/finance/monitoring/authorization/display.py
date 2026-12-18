@@ -297,6 +297,38 @@ async def _before_coa(conn: Any, p: dict) -> dict | None:
         snap['is_detail'] = snap.get('is_detail') == 'T'
         snap['is_system'] = snap.get('is_system') == 'T'
     return snap
+# [COA-KAS] cash_branch / petty_cash — label cabang & GL Interface; before = snapshot rekening saat ini
+def _w_cash(p: dict, w: Wants) -> None:
+    w.add('branch', p.get('branch_code'))
+    w.add('account', p.get('account_interface'))
+
+
+def _wb_cash(b: dict, w: Wants) -> None:
+    w.add('branch', b.get('branch_code'))
+    w.add('account', b.get('account_interface'))
+
+
+def _before_cash(cash_type: str) -> BeforeFn:
+    async def before(conn: Any, p: dict) -> dict | None:
+        account_no = str(p.get('account_no') or '').strip()
+        if p.get('action') not in ('edit', 'delete') or not account_no:
+            return None
+        rows = await conn.fetch(
+            """SELECT fa.accountno, fa.accountname, fa.branchcode, fa.currencycode, fa.balance,
+                      fa.status, fa.openingdate, ca.accountinterface, ca.cashcode,
+                      ca.username, ca.fundcategory
+               FROM transaction.cashaccount ca
+               JOIN transaction.financialaccount fa ON fa.accountno = ca.accountno
+               WHERE ca.accountno = $1 AND ca.cashaccounttype = $2""",
+            account_no, cash_type,
+        )
+        return _snapshot(rows[0] if rows else None, {
+            'account_no': 'accountno', 'account_name': 'accountname', 'branch_code': 'branchcode',
+            'currency_code': 'currencycode', 'balance': 'balance', 'status': 'status',
+            'opening_date': 'openingdate', 'account_interface': 'accountinterface',
+            'cash_code': 'cashcode', 'holder_username': 'username', 'fund_category': 'fundcategory',
+        })
+    return before
 
 
 def _w_none(p: dict, w: Wants) -> None:
@@ -554,6 +586,9 @@ _WITH_BEFORE: dict[str, tuple[Callable, BeforeFn | None, Callable | None]] = {
     'budget_import': (_w_budget_import, None, None),
     'bank': (_w_bank, _before_bank, _wb_bank),
     'coa': (_w_coa, _before_coa, _wb_coa),  # [COA-KAS] coa
+    # [COA-KAS]
+    'cash_branch': (_w_cash, _before_cash('R'), _wb_cash),
+    'petty_cash': (_w_cash, _before_cash('P'), _wb_cash),
     'hc_zis_delete': (_w_none, _before_hc_batch, _wb_batch),
     'hc_zis_update_date': (_w_none, _before_hc_batch, _wb_batch),
     'zis_multi_bank_delete': (_w_none, _before_multi_bank, _wb_batch),

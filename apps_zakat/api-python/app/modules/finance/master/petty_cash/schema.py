@@ -11,6 +11,8 @@ class PettyCashRow(BaseModel):
     currency_code: str | None
     balance: float | None
     status: str | None
+    holder_username: str | None = None
+    fund_category: str | None = None
 
 
 class Pagination(BaseModel):
@@ -35,23 +37,8 @@ class PettyCashDetail(BaseModel):
     balance: float | None
     status: str | None
     opening_date: str | None  # ISO YYYY-MM-DD
-
-
-class PettyCashCreate(BaseModel):
-    account_name: str
-    cash_code: str | None = None
-    account_interface: str
-    currency_code: str
-    branch_code: str
-    opening_date: str | None = None  # ISO YYYY-MM-DD
-
-
-class PettyCashUpdate(BaseModel):
-    account_name: str
-    cash_code: str | None = None
-    account_interface: str
-    currency_code: str
-    opening_date: str | None = None  # ISO YYYY-MM-DD
+    holder_username: str | None = None
+    fund_category: str | None = None
 
 
 # ── Lookup models ─────────────────────────────────────────────────────────────
@@ -70,3 +57,8 @@ class CurrencyLookupItem(BaseModel):
 class GlAccountLookupItem(BaseModel):
     account_code: str
     account_name: str | None
+
+
+class HolderLookupItem(BaseModel):
+    username: str
+    name: str | None

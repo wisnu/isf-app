@@ -128,8 +128,6 @@ _PATHS = [
     ("POST", f"{B}/budget/parameter/periods?year=2027", None,
      "/api/finance/budget/parameter/periods", {"year": 2027}),
     ("POST", f"{B}/budget/revise", {"items": []}, "/api/finance/budget/revise", {"user_id": "U1"}),
-    ("POST", f"{B}/master/petty-cash/accounts", {"account_name": "x"},
-     "/api/finance/master/petty-cash/accounts", {}),
 ]
 
 

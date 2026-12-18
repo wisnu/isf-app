@@ -65,6 +65,12 @@ export const financeRoutes: RouteRecordRaw[] = [
     meta: { title: 'Tambah Kas', menu_key: 'finance.cash', domain: 'finance' },
   },
   {
+    path: '/finance/cash/:accountNo/edit',
+    name: 'finance-cash-edit',
+    component: () => import('./views/master/cash/CashCreateView.vue'),
+    meta: { title: 'Ubah Kas', menu_key: 'finance.cash', domain: 'finance' },
+  },
+  {
     path: '/finance/bank',
     name: 'finance-bank',
     component: () => import('./views/master/bank/BankListView.vue'),
@@ -87,6 +93,12 @@ export const financeRoutes: RouteRecordRaw[] = [
     name: 'finance-petty-cash-create',
     component: () => import('./views/master/petty-cash/PettyCashCreateView.vue'),
     meta: { title: 'Tambah Rekening Kas Kecil', menu_key: 'finance.petty_cash', domain: 'finance' },
+  },
+  {
+    path: '/finance/petty-cash/:accountNo/edit',
+    name: 'finance-petty-cash-edit',
+    component: () => import('./views/master/petty-cash/PettyCashCreateView.vue'),
+    meta: { title: 'Ubah Rekening Kas Kecil', menu_key: 'finance.petty_cash', domain: 'finance' },
   },
   {
     path: '/finance/master/accounting-period',

@@ -200,7 +200,11 @@ def _register_defaults() -> None:
     # [COA-KAS] coa: create/edit/delete akun (account + hierarchy + instance), approver finance.monitoring.authorization
     from app.modules.finance.master.coa import authorization as coa_authorization
     register_dispatcher('coa', coa_authorization.create_from_payload)
-    # [COA-KAS] kas: dispatcher cash_branch/petty_cash ditambahkan oleh pekerjaan terpisah
+    # [COA-KAS] cash_branch: Kas Besar/Cabang (cashaccounttype 'R'), petty_cash: Kas Kecil ('P'); approver = finance
+    from app.modules.finance.master.cash_branch import service as cash_branch_service
+    from app.modules.finance.master.petty_cash import service as petty_cash_service
+    register_dispatcher('cash_branch', cash_branch_service.create_from_payload)
+    register_dispatcher('petty_cash', petty_cash_service.create_from_payload)
     # [AUTHZ-DISPLAY] display-resolver label (payload._display) untuk modul transaksi P1
     from . import display as authz_display
     authz_display.register_defaults(register_display_resolver)
@@ -240,6 +244,9 @@ _HOLD_GUARD_PROVIDERS: dict[str, str] = {
     'accounting_backdate':    'app.modules.finance.closing.authorization:backdate_submit_guard',
     # [COA-KAS] coa
     'coa':                    'app.modules.finance.master.coa.authorization:submit_guard',
+    # [COA-KAS] cash_branch / petty_cash: satu pengajuan tertunda per rekening + pra-validasi integritas
+    'cash_branch':            'app.modules.finance.master.cash_branch.service:submit_guard',
+    'petty_cash':             'app.modules.finance.master.petty_cash.service:submit_guard',
 }
 HOLD_GUARDED_ENTITIES = frozenset(_HOLD_GUARD_PROVIDERS)
 

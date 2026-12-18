@@ -10,6 +10,7 @@ from fastapi.responses import JSONResponse
 from app.modules.finance.master.coa.router import router as coa_router
 from app.modules.finance.master.bank.router import router as bank_router
 from app.modules.finance.master.petty_cash.router import router as petty_cash_router
+from app.modules.finance.master.cash_branch.router import router as cash_branch_router  # [COA-KAS] cash_branch
 from app.modules.finance.master.parameter.router import router as parameter_router
 from app.modules.finance.master.accounting_period.router import router as accounting_period_router
 from app.modules.finance.closing.router import router as closing_router
@@ -209,6 +210,7 @@ async def ready() -> dict:
 app.include_router(coa_router,        prefix="/api")
 app.include_router(bank_router,       prefix="/api")
 app.include_router(petty_cash_router, prefix="/api")
+app.include_router(cash_branch_router, prefix="/api")  # [COA-KAS] cash_branch
 app.include_router(parameter_router,  prefix="/api")
 app.include_router(accounting_period_router, prefix="/api")
 app.include_router(closing_router, prefix="/api")  # [TUTUP-BUKU]

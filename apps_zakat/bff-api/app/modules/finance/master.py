@@ -204,6 +204,7 @@ async def lookup_products(
     downstream = await get_api_python("/api/finance/master/bank/lookup/products", params=params or None)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
+# [COA-KAS] Read-only. Tulis Kas Kecil: POST /api/finance/monitoring/authorization/save-and-submit/ (entity `petty_cash`).
 petty_cash_router = APIRouter(prefix="/api/finance/master/petty-cash", tags=["petty-cash"])
 
 _MENU = "finance.petty_cash"
@@ -221,7 +222,7 @@ async def accounts(
     if error_response is not None:
         return error_response
 
-    params: dict[str, str | int] = {"page": page, "page_size": page_size}
+    params: dict[str, str | int] = {"page": page, "page_size": page_size, **branch_scope(request)}
     if search:
         params["search"] = search
 
@@ -243,52 +244,6 @@ async def get_account(
         f"/api/finance/master/petty-cash/accounts/{seg(account_no)}", params=branch_scope(request)
     )
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
-
-
-@petty_cash_router.post("/accounts", status_code=201)
-async def create_account(
-    request: Request,
-    _: str = Depends(require_menu(_MENU)),
-):
-    _, error_response = await current_user_id_or_401(request)
-    if error_response is not None:
-        return error_response
-
-    body = await session_json(request, force_branch=True)
-    downstream = await post_api_python("/api/finance/master/petty-cash/accounts", json_body=body)
-    return JSONResponse(status_code=downstream.status_code, content=downstream.json())
-
-
-@petty_cash_router.put("/accounts/{account_no}")
-async def update_account(
-    request: Request,
-    account_no: str,
-    _: str = Depends(require_menu(_MENU)),
-):
-    _, error_response = await current_user_id_or_401(request)
-    if error_response is not None:
-        return error_response
-
-    body = await session_json(request)
-    # Rekening cabang lain → 404 (api-python memfilter via scope_branch).
-    return await forward_scoped(
-        request, "PUT", f"/api/finance/master/petty-cash/accounts/{seg(account_no)}", json=body
-    )
-
-
-@petty_cash_router.delete("/accounts/{account_no}")
-async def delete_account(
-    request: Request,
-    account_no: str,
-    _: str = Depends(require_menu(_MENU)),
-):
-    _, error_response = await current_user_id_or_401(request)
-    if error_response is not None:
-        return error_response
-
-    return await forward_scoped(
-        request, "DELETE", f"/api/finance/master/petty-cash/accounts/{seg(account_no)}"
-    )
 
 
 @petty_cash_router.get("/lookup/branches")
@@ -333,6 +288,105 @@ async def lookup_gl_accounts(
 
     downstream = await get_api_python("/api/finance/master/petty-cash/lookup/gl_accounts", params=params or None)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
+
+@petty_cash_router.get("/lookup/users")
+async def lookup_users(
+    request: Request,
+    _: str = Depends(require_menu(_MENU)),
+    search: str | None = Query(default=None),
+):
+    _, error_response = await current_user_id_or_401(request)
+    if error_response is not None:
+        return error_response
+
+    params: dict[str, str] = {}
+    if search:
+        params["search"] = search
+
+    downstream = await get_api_python("/api/finance/master/petty-cash/lookup/users", params=params or None)
+    return JSONResponse(status_code=downstream.status_code, content=downstream.json())
+
+
+# ── [COA-KAS] Kas Besar / Kas Cabang (read-only; tulis via otorisasi `cash_branch`) ──────────────
+cash_branch_router = APIRouter(prefix="/api/finance/master/cash-branch", tags=["cash-branch"])
+
+_CASH_MENU = "finance.cash"
+
+
+@cash_branch_router.get("/accounts")
+async def cash_branch_accounts(
+    request: Request,
+    _: str = Depends(require_menu(_CASH_MENU)),
+    search: str | None = Query(default=None),
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=25, ge=1, le=500),
+):
+    _, error_response = await current_user_id_or_401(request)
+    if error_response is not None:
+        return error_response
+
+    params: dict[str, str | int] = {"page": page, "page_size": page_size, **branch_scope(request)}
+    if search:
+        params["search"] = search
+    downstream = await get_api_python("/api/finance/master/cash-branch/accounts", params=params)
+    return JSONResponse(status_code=downstream.status_code, content=downstream.json())
+
+
+@cash_branch_router.get("/accounts/{account_no}")
+async def cash_branch_account(
+    request: Request,
+    account_no: str,
+    _: str = Depends(require_menu(_CASH_MENU)),
+):
+    _, error_response = await current_user_id_or_401(request)
+    if error_response is not None:
+        return error_response
+
+    downstream = await get_api_python(
+        f"/api/finance/master/cash-branch/accounts/{seg(account_no)}", params=branch_scope(request)
+    )
+    return JSONResponse(status_code=downstream.status_code, content=downstream.json())
+
+
+@cash_branch_router.get("/lookup/branches")
+async def cash_branch_lookup_branches(
+    request: Request,
+    _: str = Depends(require_menu(_CASH_MENU)),
+):
+    _, error_response = await current_user_id_or_401(request)
+    if error_response is not None:
+        return error_response
+    downstream = await get_api_python("/api/finance/master/cash-branch/lookup/branches")
+    return JSONResponse(status_code=downstream.status_code, content=downstream.json())
+
+
+@cash_branch_router.get("/lookup/currencies")
+async def cash_branch_lookup_currencies(
+    request: Request,
+    _: str = Depends(require_menu(_CASH_MENU)),
+):
+    _, error_response = await current_user_id_or_401(request)
+    if error_response is not None:
+        return error_response
+    downstream = await get_api_python("/api/finance/master/cash-branch/lookup/currencies")
+    return JSONResponse(status_code=downstream.status_code, content=downstream.json())
+
+
+@cash_branch_router.get("/lookup/gl_accounts")
+async def cash_branch_lookup_gl_accounts(
+    request: Request,
+    _: str = Depends(require_menu(_CASH_MENU)),
+    search: str | None = Query(default=None),
+):
+    _, error_response = await current_user_id_or_401(request)
+    if error_response is not None:
+        return error_response
+    params: dict[str, str] = {}
+    if search:
+        params["search"] = search
+    downstream = await get_api_python("/api/finance/master/cash-branch/lookup/gl_accounts", params=params or None)
+    return JSONResponse(status_code=downstream.status_code, content=downstream.json())
+
 
 parameter_router = APIRouter(prefix="/api/finance/master/parameter", tags=["parameter"])
 

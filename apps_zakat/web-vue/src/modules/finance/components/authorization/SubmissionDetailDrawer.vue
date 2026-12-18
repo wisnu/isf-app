@@ -124,16 +124,6 @@ const sections = computed<Section[]>(() => {
     }]
   }
 
-  if (et === 'kas') {
-    return [{
-      title: 'Detail Kas',
-      fields: [
-        { label: 'Nama',  value: v(p.value.account_name ?? p.value.name) },
-        { label: 'Kode',  value: v(p.value.code ?? p.value.account_no) },
-      ].filter(f => f.value !== '—'),
-    }]
-  }
-
   // Entity lain tanpa renderer/section khusus → GenericPayload (lihat template).
   return []
 })

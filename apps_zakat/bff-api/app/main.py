@@ -13,7 +13,7 @@ from app.modules.core.tenants import router as tenants_router
 
 # ── Finance — Master Data ─────────────────────────────────────────────────────
 from app.modules.finance.master import (
-    coa_router, bank_router, petty_cash_router, parameter_router,
+    coa_router, bank_router, petty_cash_router, cash_branch_router, parameter_router,
 )
 
 # ── Finance — Budget ──────────────────────────────────────────────────────────
@@ -225,6 +225,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(coa_router)
     app.include_router(bank_router)
     app.include_router(petty_cash_router)
+    app.include_router(cash_branch_router)  # [COA-KAS]
     app.include_router(parameter_router)
     app.include_router(accounting_period_router)
     app.include_router(closing_router)

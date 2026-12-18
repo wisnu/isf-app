@@ -17,6 +17,7 @@ import InterAccountTransferPayload from '@/modules/finance/components/authorizat
 import CashAdvancePayload from '@/modules/finance/components/authorization/payload/CashAdvancePayload.vue'
 import ReceivablePayload from '@/modules/finance/components/authorization/payload/ReceivablePayload.vue'
 import AmilTransactionPayload from '@/modules/finance/components/authorization/payload/AmilTransactionPayload.vue'
+import CashAccountPayload from '@/modules/finance/components/authorization/payload/CashAccountPayload.vue'
 import BankPayload from '@/modules/finance/components/authorization/payload/BankPayload.vue'
 import CoaPayload from '@/modules/finance/components/authorization/payload/CoaPayload.vue'
 import BudgetImportPayload from '@/modules/finance/components/authorization/payload/BudgetImportPayload.vue'
@@ -87,6 +88,9 @@ export const PAYLOAD_RENDERERS: Readonly<Record<string, Component>> = {
   bank: BankPayload,
   // [COA-KAS] coa
   coa: CoaPayload,
+  // [COA-KAS] cash_branch / petty_cash
+  cash_branch: CashAccountPayload,
+  petty_cash: CashAccountPayload,
 }
 
 /** Entity dengan renderer berisi tabel lebar → drawer dibuka lebar. */
@@ -100,4 +104,6 @@ export const WIDE_PAYLOAD_ENTITIES: ReadonlySet<string> = new Set([
   'budget_import',
   // [AUTHZ-DISPLAY] P3: tabel sebelum → sesudah rekening bank
   'bank',
+  // [COA-KAS] tabel sebelum → sesudah rekening kas
+  'cash_branch', 'petty_cash',
 ])

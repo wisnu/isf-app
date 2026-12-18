@@ -19,7 +19,9 @@ _ENTITY_MENU: dict[str, str] = {
     'upload_penghimpunan': 'finance.upload.collection',
     # [COA-KAS] coa: aksi menu dari payload.action (create→tambah, edit→edit, delete→hapus) pada finance.coa
     'coa':                 'finance.coa',
-    'kas':                 'finance.cash',
+    # [COA-KAS] 'kas' generik dipecah: cash_branch (Kas Besar) + petty_cash (Kas Kecil); aksi dari payload.action
+    'cash_branch':         'finance.cash',
+    'petty_cash':          'finance.petty_cash',
     'bank':                'finance.bank',
     'transaksi_umum':      'finance.transactions.general',
     'budget_owner':        'finance.parameter.budget_owner',

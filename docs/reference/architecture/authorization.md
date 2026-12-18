@@ -273,7 +273,8 @@ Kolom **Submit**: `G` = lewat BFF generik (`_ENTITY_MENU` — menu di kolom), `M
 |---|---|---|---|---|---|---|---|
 | `bank` | G `finance.bank` (`payload.action`) | fin | – | – | – | inline | dispatcher `bank_service.create_from_payload` |
 | `coa` | G `finance.coa` (aksi dari `payload.action`; **global**: hanya kantor pusat 001 / akses seluruh cabang) | fin | – | ✔ `submit_guard` | ✔ (+`before`) | `CoaPayload` | `[COA-KAS]` dispatcher `master/coa/authorization.create_from_payload` (create/edit nama/delete): `account` + `accounthierarchy` (leluhur+self) + `accountinstance` semua cabang×valuta (detail); hapus = guard referensial + hapus instance, tolak `is_system='T'`; lock advisory `coa:tree` + `FOR UPDATE`; tanpa limit ⇒ selalu PENDING |
-| `kas` | G `finance.cash` | fin | – | – | – | inline | ⚠ **tanpa dispatcher** (§12 T1) — dipecah `cash_branch`/`petty_cash` (`[COA-KAS]`, pekerjaan terpisah) |
+| `cash_branch` | G `finance.cash` (aksi dari `payload.action`) | fin | – | ✔ | ✔ | ✔ `CashAccountPayload` | **[COA-KAS]** Kas Besar/Cabang (`cashaccounttype='R'`): 1 per cabang×valuta, edit mengunci cabang & valuta, hapus ditolak bila ada `accounttransactionitem`/saldo ≠ 0; dispatcher `master/cash_branch/service.py` → `master/cash_authz.py` (advisory lock + `FOR UPDATE`); seed `seed-entity-config-cash.sql` |
+| `petty_cash` | G `finance.petty_cash` (aksi dari `payload.action`) | fin | – | ✔ | ✔ | ✔ `CashAccountPayload` | **[COA-KAS]** Kas Kecil (`'P'`): pemegang (`username`) + `fundcategory` Z/I/W/A/N/T; jalur tulis langsung dihapus (hanya save-and-submit); seed sama |
 | `budget_owner` | G `finance.parameter.budget_owner` | fin | – | – | – | — | seed ada di `seed-otorisasi-entity-config-wakaf.sql` + migrasi 008 (cek zakat) |
 | `budget` / `budget_update` / `budget_delete` / `budget_import` | M | fin | – | `budget_update`, `budget_delete` | – | — | ⚠ tak ada baris `entity_config` di DB dev (§12 T3); extractor `_top_level_amount` / rows tapi tanpa kode limit ⇒ selalu PENDING |
 | `accounting_year_create` / `accounting_day_update` | G `finance.parameter.accounting_period.create_year` / `.edit_day` | `finance.approval.accounting_period` (SPVACC, ADM) | – | ✔ | – | ✔ `AccountingPeriodPayload` | global-only (K5), `_DIRECT_BLOCKED` |
@@ -296,7 +297,7 @@ Semua entity di §6.3–6.4 yang `G` dengan hold berada di `_DIRECT_BLOCKED`/`_G
 
 **Rekonsiliasi (dihitung dari kode + DB dev):** 36 entity punya dispatcher; 34 punya baris `entity_config`.
 Dispatcher tanpa config: `budget`, `budget_update`, `budget_delete`, `budget_import`, `transfer_antar_rekening`.
-Config tanpa dispatcher: `coa`, `kas`, `upload_penghimpunan` — kini ditolak fail-closed (lihat §12 T1). Renderer FE: sejak AUTHZ-DISPLAY P1–P3 semua entity ber-dispatcher punya renderer (`scripts/check-authz-renderers.mjs`); daftar berikut historis: Tanpa renderer FE khusus: `bank`/`coa`/`kas` (inline), `budget*`,
+Config tanpa dispatcher: `coa`, `upload_penghimpunan` (`kas` dipecah menjadi `cash_branch` + `petty_cash`, kini ber-dispatcher) — kini ditolak fail-closed (lihat §12 T1). Renderer FE: sejak AUTHZ-DISPLAY P1–P3 semua entity ber-dispatcher punya renderer (`scripts/check-authz-renderers.mjs`); daftar berikut historis: Tanpa renderer FE khusus: `bank`/`coa`/`kas` (inline), `budget*`,
 `budget_owner`, `hc_zis_delete`, `hc_zis_update_date`, `upload_penghimpunan` (inline), `zis_multi_bank_delete` (inline).
 
 ---
