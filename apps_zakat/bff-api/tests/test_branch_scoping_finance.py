@@ -88,9 +88,7 @@ BY_ID = [
     ("DELETE", f"{B}/budget/parameter/items/5", None, "/api/finance/budget/parameter/items/5"),
     ("GET", f"{B}/master/bank/accounts/A1", None, "/api/finance/master/bank/accounts/A1"),
     ("GET", f"{B}/master/petty-cash/accounts/A1", None, "/api/finance/master/petty-cash/accounts/A1"),
-    ("PUT", f"{B}/master/petty-cash/accounts/A1", {"account_name": "x"},
-     "/api/finance/master/petty-cash/accounts/A1"),
-    ("DELETE", f"{B}/master/petty-cash/accounts/A1", None, "/api/finance/master/petty-cash/accounts/A1"),
+    ("GET", f"{B}/master/cash-branch/accounts/A1", None, "/api/finance/master/cash-branch/accounts/A1"),  # [COA-KAS]
     ("GET", f"{B}/monitoring/authorization/submission/5", None, "/submission/5"),
     ("PUT", f"{B}/monitoring/authorization/submission/5", {"payload": {}}, "/submission/5"),
     ("DELETE", f"{B}/monitoring/authorization/submission/5", None, "/submission/5"),

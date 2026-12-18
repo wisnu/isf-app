@@ -197,7 +197,12 @@ def _register_defaults() -> None:
     from app.modules.finance.closing import authorization as closing_authorization
     register_dispatcher('accounting_close_day', closing_authorization.dispatch_close_day)
     register_dispatcher('accounting_backdate', closing_authorization.dispatch_backdate)
-    # coa, kas dispatcher ditambahkan saat modul master tersedia
+    # [COA-KAS] cash_branch: Kas Besar/Cabang (cashaccounttype 'R'), petty_cash: Kas Kecil ('P'); approver = finance
+    from app.modules.finance.master.cash_branch import service as cash_branch_service
+    from app.modules.finance.master.petty_cash import service as petty_cash_service
+    register_dispatcher('cash_branch', cash_branch_service.create_from_payload)
+    register_dispatcher('petty_cash', petty_cash_service.create_from_payload)
+    # coa dispatcher ditambahkan saat modul master tersedia
     # [AUTHZ-DISPLAY] display-resolver label (payload._display) untuk modul transaksi P1
     from . import display as authz_display
     authz_display.register_defaults(register_display_resolver)
@@ -235,6 +240,9 @@ _HOLD_GUARD_PROVIDERS: dict[str, str] = {
     # [TUTUP-BUKU] hold bersama (maks satu pengajuan Tutup Buku/BackDate PENDING/PROCESSING)
     'accounting_close_day':   'app.modules.finance.closing.authorization:close_day_submit_guard',
     'accounting_backdate':    'app.modules.finance.closing.authorization:backdate_submit_guard',
+    # [COA-KAS] cash_branch / petty_cash: satu pengajuan tertunda per rekening + pra-validasi integritas
+    'cash_branch':            'app.modules.finance.master.cash_branch.service:submit_guard',
+    'petty_cash':             'app.modules.finance.master.petty_cash.service:submit_guard',
 }
 HOLD_GUARDED_ENTITIES = frozenset(_HOLD_GUARD_PROVIDERS)
 

@@ -129,7 +129,6 @@ _RECEIVABLE = {
     'debtor_id': 1, 'actual_date': '2026-01-01', 'transaction_type': 'P',
     'channel_type': 'C', 'cash_account_no': 'X', 'amount': '10',
 }
-_PETTY = {'account_name': 'x', 'account_interface': 'x', 'currency_code': 'IDR'}
 
 BY_ID = [
     ('GET', '/api/finance/transaction/amil-income/5', None),
@@ -166,8 +165,7 @@ BY_ID = [
     ('DELETE', '/api/finance/budget/parameter/items/5', None),
     ('GET', '/api/finance/master/bank/accounts/5', None),
     ('GET', '/api/finance/master/petty-cash/accounts/5', None),
-    ('PUT', '/api/finance/master/petty-cash/accounts/5', _PETTY),
-    ('DELETE', '/api/finance/master/petty-cash/accounts/5', None),
+    ('GET', '/api/finance/master/cash-branch/accounts/5', None),  # [COA-KAS]
     ('GET', '/api/finance/monitoring/authorization/submission/5', None),
     ('PUT', '/api/finance/monitoring/authorization/submission/5?user_id=U1', {'payload': {}}),
     ('DELETE', '/api/finance/monitoring/authorization/submission/5?user_id=U1', None),

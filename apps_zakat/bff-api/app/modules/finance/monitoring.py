@@ -18,7 +18,9 @@ _ENTITY_MENU: dict[str, str] = {
     'penyaluran':          'finance.transactions.fund_distribution',
     'upload_penghimpunan': 'finance.upload.collection',
     'coa':                 'finance.coa',
-    'kas':                 'finance.cash',
+    # [COA-KAS] 'kas' generik dipecah: cash_branch (Kas Besar) + petty_cash (Kas Kecil); aksi dari payload.action
+    'cash_branch':         'finance.cash',
+    'petty_cash':          'finance.petty_cash',
     'bank':                'finance.bank',
     'transaksi_umum':      'finance.transactions.general',
     'budget_owner':        'finance.parameter.budget_owner',

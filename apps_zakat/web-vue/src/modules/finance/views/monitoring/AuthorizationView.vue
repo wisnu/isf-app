@@ -61,7 +61,9 @@ const entityTypes = [
   { label: 'Upload ZIS Non Rutin', value: 'zis_non_routine_upload' },
   { label: 'Hapus ZIS Non Rutin', value: 'zis_non_routine_delete' },
   { label: 'COA', value: 'coa' },
-  { label: 'Kas', value: 'kas' },
+  // [COA-KAS] entity `kas` dipecah
+  { label: 'Kas Besar', value: 'cash_branch' },
+  { label: 'Kas Kecil', value: 'petty_cash' },
   { label: 'Bank', value: 'bank' },
   { label: 'Depresiasi Aset Tetap', value: 'ga_asset_depreciation' },
   { label: 'Mutasi / Penghapusan Aset', value: 'ga_asset_mutation' },
@@ -189,6 +191,15 @@ function summaryFor(row: SubmissionRow & { _parsed?: Record<string, any> }): Sum
       items.push(
         p.action ? { label: 'Aksi', value: String(p.action).toUpperCase(), isAction: true } : null,
         (p.account_name ?? p.name ?? p.code) ? { label: 'Nama', value: p.account_name ?? p.name ?? p.code } : null,
+      )
+      break
+    // [COA-KAS]
+    case 'cash_branch':
+    case 'petty_cash':
+      items.push(
+        p.action ? { label: 'Aksi', value: String(p.action).toUpperCase(), isAction: true } : null,
+        p.account_no ? { label: 'No. Rekening', value: p.account_no } : null,
+        p.account_name ? { label: 'Nama', value: p.account_name } : null,
       )
       break
     // [FUND-OTORISASI] Donatur — hanya nama (field PII lain tampil di drawer detail)

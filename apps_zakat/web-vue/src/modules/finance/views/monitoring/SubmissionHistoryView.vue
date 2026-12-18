@@ -42,7 +42,9 @@ const entityTypes = [
   { label: 'Upload ZIS Non Rutin', value: 'zis_non_routine_upload' },
   { label: 'Hapus ZIS Non Rutin', value: 'zis_non_routine_delete' },
   { label: 'COA', value: 'coa' },
-  { label: 'Kas', value: 'kas' },
+  // [COA-KAS] entity `kas` dipecah
+  { label: 'Kas Besar', value: 'cash_branch' },
+  { label: 'Kas Kecil', value: 'petty_cash' },
   { label: 'Bank', value: 'bank' },
   { label: 'Buat Tahun Akuntansi', value: 'accounting_year_create' },
   { label: 'Ubah Hari Akuntansi', value: 'accounting_day_update' },
@@ -127,6 +129,10 @@ function summaryText(row: SubmissionRow): string {
       return p.account_name ?? p.account_no ?? '—'
     case 'kas':
       return p.account_name ?? p.name ?? p.code ?? '—'
+    // [COA-KAS]
+    case 'cash_branch':
+    case 'petty_cash':
+      return p.account_name ?? p.account_no ?? '—'
     case 'upload_penghimpunan':
       return p.filename ?? `${p.total_rows ?? 0} baris`
     case 'zis_multi_bank_upload':

@@ -197,6 +197,8 @@ def test_all_p1_entities_registered():
         # P2 anggaran + P3
         'budget_owner', 'budget', 'budget_update', 'budget_delete', 'budget_import', 'bank',
         'hc_zis_delete', 'hc_zis_update_date', 'zis_multi_bank_delete',
+        # [COA-KAS]
+        'cash_branch', 'petty_cash',
     }
 
 

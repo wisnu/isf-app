@@ -104,6 +104,10 @@ export const show = (v: unknown): string => (v === null || v === undefined || v 
 
 export const PAYMENT_TYPE: Readonly<Record<string, string>> = { K: 'Kas Kecil', C: 'Kas Cabang', B: 'Bank', A: 'Aset/GL' }
 export const FUND_ENTITY: Readonly<Record<number, string>> = { 1: 'Zakat', 2: 'Infaq', 3: 'Wakaf', 4: 'Amil', 5: 'Non-Halal' }
+// [COA-KAS] Jenis Dana default Kas Kecil (`cashaccount.fundcategory`) — label sesuai legacy.
+export const FUND_CATEGORY: Readonly<Record<string, string>> = {
+  Z: 'Zakat', I: 'Infaq Tidak Terikat', W: 'Wakaf', A: 'Amil', N: 'Non Halal', T: 'Infaq Terikat',
+}
 export const ACTION_LABEL: Readonly<Record<string, string>> = { create: 'Tambah', edit: 'Ubah', delete: 'Hapus' }
 export const ACTION_BADGE_CLASS: Readonly<Record<string, string>> = {
   create: 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300',

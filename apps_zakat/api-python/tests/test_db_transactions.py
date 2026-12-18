@@ -38,8 +38,6 @@ from app.modules.distribution.realization_memo.schema import (
     MemoDetailInput,
     UpdateMemoBody,
 )
-from app.modules.finance.master.petty_cash import service as petty_cash_service
-from app.modules.finance.master.petty_cash.schema import PettyCashCreate, PettyCashUpdate
 from app.modules.finance.master.bank import service as bank_service
 from app.modules.finance.master.parameter import service as parameter_service
 from app.modules.appadmin.branch import service as branch_service
@@ -190,13 +188,7 @@ CASES = [
     ("memo.update", lambda: memo_service.update_memo(
         3, "D", UpdateMemoBody(**_MEMO_KW)), [("realmemonumber = $1", None)]),
     ("memo.delete", lambda: memo_service.delete_memo(3, "D"), []),
-    ("petty_cash.create", lambda: petty_cash_service.create_petty_cash(
-        PettyCashCreate(account_name="PC", cash_code="K1", account_interface="1101",
-                        currency_code="IDR", branch_code="001", opening_date="2026-01-01")), []),
-    ("petty_cash.update", lambda: petty_cash_service.update_petty_cash(
-        "PC.001.IDR.0001", PettyCashUpdate(account_name="PC", cash_code="K1",
-                                           account_interface="1101", currency_code="IDR")), []),
-    ("petty_cash.delete", lambda: petty_cash_service.delete_petty_cash("PC.001.IDR.0001"), []),
+    # [COA-KAS] petty_cash tulis langsung dihapus (otorisasi `petty_cash`); atomisitas diuji di tests/finance/test_cash_authz.py
     ("bank.create", lambda: bank_service.create_from_payload(
         {"action": "create", "bank_code": "BCA", "account_name": "A"}, "U", "001"), []),
     ("bank.edit", lambda: bank_service.create_from_payload(

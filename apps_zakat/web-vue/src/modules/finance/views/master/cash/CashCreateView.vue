@@ -1,123 +1,14 @@
 <script setup lang="ts">
-import { ArrowLeft } from 'lucide-vue-next'
-import { useRouter } from 'vue-router'
-import { reactive, shallowRef } from 'vue'
+import { computed } from 'vue'
+import { useRoute } from 'vue-router'
 
-import Alert from '@/shared/components/Alert.vue'
-import Input from '@/shared/components/Input.vue'
-import { api } from '@/shared/api/client'
-import { useToast } from '@/shared/composables/useToast'
+import CashAccountForm from '@/modules/finance/components/cash/CashAccountForm.vue'
 
-// [COA-KAS] Belum ada dispatcher otorisasi → submit ditolak server (422). Aktifkan setelah dispatcher tersedia.
-const CREATE_ENABLED = false
-
-const router = useRouter()
-const toast = useToast()
-
-const form = reactive({ code: '', name: '', holder: '' })
-const submitting = shallowRef(false)
-const formError = shallowRef<string | null>(null)
-
-async function submit() {
-  if (!form.code.trim() || !form.name.trim()) {
-    formError.value = 'Kode dan nama kas wajib diisi'
-    return
-  }
-  formError.value = null
-  submitting.value = true
-  try {
-    await api.post('/api/finance/monitoring/authorization/save-and-submit/', {
-      entity_type: 'kas',
-      module: 'keuangan',
-      payload: {
-        code: form.code.trim(),
-        name: form.name.trim(),
-        holder: form.holder.trim() || null,
-      },
-    })
-    toast.success('Permintaan tambah kas disubmit untuk otorisasi')
-    void router.push({ name: 'finance-cash' })
-  } catch (e: unknown) {
-    const msg = e instanceof Error ? e.message : 'Gagal mengirim submission'
-    formError.value = msg
-    toast.error(msg)
-  } finally {
-    submitting.value = false
-  }
-}
+// Tambah / ubah Kas Besar (Cabang) lewat otorisasi. Route edit membawa param `accountNo`.
+const route = useRoute()
+const accountNo = computed(() => (typeof route.params.accountNo === 'string' ? route.params.accountNo : undefined))
 </script>
 
 <template>
-  <div class="space-y-4">
-    <!-- Tombol kembali (judul halaman ada di breadcrumb header) -->
-    <div class="flex items-center gap-2">
-      <button
-        class="flex items-center gap-1 rounded px-2 py-1 text-xs text-muted hover:bg-surface-muted hover:text-foreground"
-        @click="router.push({ name: 'finance-cash' })"
-      >
-        <ArrowLeft class="h-3.5 w-3.5" />
-        Kembali
-      </button>
-    </div>
-    <p class="text-xs text-subtle">Permintaan akan diproses melalui otorisasi supervisor</p>
-
-    <Alert v-if="!CREATE_ENABLED" variant="default">Penambahan kas belum aktif: pengajuan belum dapat diproses otorisasi (pemroses sedang disiapkan). Gunakan aplikasi lama untuk sementara.</Alert>
-    <Alert v-if="formError" variant="destructive">{{ formError }}</Alert>
-
-    <div class="rounded-lg border border-border bg-surface overflow-hidden max-w-sm">
-      <!-- Card header bar -->
-      <div class="flex items-center justify-between bg-slate-800 px-4 py-2">
-        <h2 class="font-bold text-xs tracking-widest text-white uppercase">Tambah Kas</h2>
-      </div>
-      <!-- Card body -->
-      <div class="p-4 space-y-3">
-        <div>
-          <label class="mb-1 block text-xs font-medium text-muted">
-            Kode Kas <span class="text-red-500">*</span>
-          </label>
-          <Input
-            v-model="form.code"
-            placeholder="mis. 1-1600"
-          />
-        </div>
-        <div>
-          <label class="mb-1 block text-xs font-medium text-muted">
-            Nama Kas <span class="text-red-500">*</span>
-          </label>
-          <Input
-            v-model="form.name"
-            placeholder="Nama kas / brankas"
-          />
-        </div>
-        <div>
-          <label class="mb-1 block text-xs font-medium text-muted">
-            Pemegang Kas
-          </label>
-          <Input
-            v-model="form.holder"
-            placeholder="Nama pemegang (opsional)"
-          />
-        </div>
-
-        <p class="text-2xs text-subtle">Kas aktif setelah disetujui supervisor melalui sistem otorisasi.</p>
-
-        <div class="flex gap-2 pt-1">
-          <button
-            class="flex-1 border-2 border-border-strong text-secondary font-semibold hover:bg-surface-muted px-4 py-2 rounded text-sm disabled:opacity-50 disabled:cursor-not-allowed"
-            :disabled="submitting"
-            @click="router.push({ name: 'finance-cash' })"
-          >
-            Batal
-          </button>
-          <button
-            class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-2 rounded text-sm shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
-            :disabled="submitting || !CREATE_ENABLED"
-            @click="submit"
-          >
-            {{ submitting ? 'Mengirim...' : 'Submit Otorisasi' }}
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
+  <CashAccountForm :key="accountNo ?? 'new'" kind="cash_branch" :account-no="accountNo" list-route="/finance/cash" />
 </template>
