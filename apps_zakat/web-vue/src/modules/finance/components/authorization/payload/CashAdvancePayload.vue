@@ -13,7 +13,7 @@ const isReturn = computed(() => props.submission.entity_type === 'uang_muka_peng
 const employee = computed(() => {
   const id = props.payload.employee_id
   const name = labelOf(props.payload, 'employee', id) ?? props.payload.employee_name
-  return id ? (name ? `${id} — ${name}` : String(id)) : show(name)
+  return name ? String(name) : id ? `#${id}` : '—'
 })
 const employeeMismatch = computed(() => nameMismatch(props.payload, 'employee', props.payload.employee_id, props.payload.employee_name))
 const hasBudget = computed(() => Number(props.payload.budget_id) > 0)

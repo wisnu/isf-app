@@ -76,8 +76,15 @@ export function codeWithLabel(
 ): string {
   if (code === null || code === undefined || code === '') return '—'
   const name = labelOf(payload, ns, code) ?? (clientName ? String(clientName) : null)
+  // Kunci ID internal (bukan kode bisnis) tidak bermakna bagi otorisator → nama saja bila ada.
+  if (ID_KEYED.has(ns)) return name ?? `#${code}`
   return name ? `${code} — ${name}` : String(code)
 }
+
+/** Namespace yang kuncinya ID internal (serial DB), bukan kode bisnis yang dikenal pengguna. */
+const ID_KEYED: ReadonlySet<DisplayNamespace> = new Set<DisplayNamespace>([
+  'product', 'donor', 'employee', 'debtor', 'budget', 'budget_owner', 'budget_period',
+])
 
 /** True bila nama kiriman klien berbeda dari nama hasil resolve server (indikasi data tidak konsisten). */
 export function nameMismatch(

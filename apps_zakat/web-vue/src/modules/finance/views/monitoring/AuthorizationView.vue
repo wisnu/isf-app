@@ -95,9 +95,13 @@ function rowTotal(row: SubmissionRow & { _parsed?: Record<string, any> }): strin
   if (row.entity_type === 'hc_zis_upload' && Array.isArray(p.items)) return fmt(computeHcTotals(p.items).grand_total)
   if (row.entity_type === 'zis_multi_bank_upload' && Array.isArray(p.rows)) return fmt(computeZmbSummary(p.rows).total_amount)
   if (row.entity_type === 'zis_non_routine_upload' && Array.isArray(p.rows)) return fmt(computeZnrSummary(p.rows).total_amount)
-  const items: any[] = p.items ?? []
-  const total = items.reduce((s, i) => s + (i.amount ?? 0), 0)
+  const items: any[] = Array.isArray(p.items) ? p.items : []
+  // Jurnal transaksi umum: nilai transaksi = total sisi debit (debit + kredit akan terhitung ganda).
+  const journal = row.entity_type === 'transaksi_umum'
+  const total = items.reduce((s, i) => s + (!journal || i.mutation_type === 'D' ? Number(i.amount) || 0 : 0), 0)
   if (total > 0) return fmt(total)
+  // Entity bernominal tunggal di header (uang muka, pengembalian, anggaran, …).
+  if (Number(p.amount) > 0) return fmt(Number(p.amount))
   if (typeof p.total_amount === 'number' && p.total_amount > 0) return fmt(p.total_amount)
   if (typeof p.summary?.total_amount === 'number' && p.summary.total_amount > 0) return fmt(p.summary.total_amount)
   if (row.entity_type === 'ga_asset_mutation' && Number(p.init_value) > 0) return fmt(Number(p.init_value))

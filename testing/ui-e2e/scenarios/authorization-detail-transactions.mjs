@@ -86,6 +86,29 @@ const CASES = [
       items: [{ account_code: '100000', account_name: 'Beban ATK', amount: 150000, currency_code: 'IDR', rate: 1, description: 'ATK' }] },
     expect: ['BK.002.IDR', '100000 — Beban ATK', '150.000'],
   },
+  // ── P2/P3 ──
+  {
+    entity_type: 'budget_update', entity_label: 'Ubah Anggaran',
+    payload: { budget_id: 1, owner_id: 20, period_id: 3, budget_code: '0101.1', item_group: 'OPERASIONAL', item_name: 'ATK', amount: 25000000,
+      _display: { ...display, labels: { ...L, budget_owner: { '20': '0101 — PENGHIMPUNAN' }, budget_period: { '3': '2026' } },
+        before: { budget_code: '0101.1', item_group: 'OPERASIONAL', item_name: 'ATK', amount: 20000000, branch_code: '001' } } },
+    expect: ['0101 — PENGHIMPUNAN', '2026', '25.000.000', '20.000.000'],
+  },
+  {
+    entity_type: 'bank', entity_label: 'Rekening Bank',
+    payload: { action: 'edit', account_no: 'BANK0038', account_name: 'MANDIRI OPERASIONAL BARU', bank_account_no: '1300099988811', bank_code: '001',
+      branch_code: '001', currency_code: 'IDR', account_interface: '110129', opening_date: '2020-01-01', is_amil_account: false, product_id: 518,
+      _display: { ...display, labels: { ...L, bank: { '001': 'Mandiri' }, product: { '518': 'Zakat Profesi' }, account: { '110129': 'MANDIRI 1300099988811 BANDUNG' } },
+        before: { account_no: 'BANK0038', account_name: 'MANDIRI OPERASIONAL', bank_account_no: '1300099988811', bank_code: '001', branch_code: '001',
+          currency_code: 'IDR', account_interface: '110129', product_id: 518 } } },
+    expect: ['001 — Mandiri', 'MANDIRI OPERASIONAL BARU', 'Zakat Profesi'],
+  },
+  {
+    entity_type: 'entitas_tanpa_renderer', entity_label: 'Entity Generik',
+    payload: { request_date: '2026-12-18', total_amount: 1250000, note: 'fallback', lines: [{ line_no: 1, amount: 1000 }], _display: display },
+    expect: ['Request Date', '18-12-2026', 'Rp 1.250.000', 'Line No'],
+    generic: true,
+  },
 ]
 
 const rows = CASES.map((c, i) => ({
@@ -108,13 +131,21 @@ export async function run({ qa, expect, test }) {
   await page.route(/\/authorization\/(submission\/\d+\/(approve|reject)|bulk)/, (r) => r.abort())
 
   await gotoApp(page, '/finance/monitoring/authorization')
+  await test.step('kolom Total daftar', async () => {
+    const total = (label) => page.locator('table.data-table tbody tr', { hasText: label }).first()
+    await expect(total('Transaksi Umum')).toContainText('200.000') // sisi debit saja, bukan debit+kredit
+    await expect(total('Transaksi Umum')).not.toContainText('400.000')
+    await expect(total('Uang Muka')).toContainText('2.500.000')
+    await expect(total('Pengembalian Uang Muka')).toContainText('2.000.000')
+  })
   const dialog = page.getByRole('dialog')
   for (const [i, c] of CASES.entries()) {
     await test.step(`drawer ${c.entity_type}`, async () => {
       const row = page.locator('table.data-table tbody tr', { hasText: c.entity_label }).first()
       await row.getByRole('button', { name: 'Lihat Detail' }).click()
       await expect(dialog.getByRole('heading', { name: `Submission #${rows[i].id}` })).toBeVisible()
-      await expect(dialog).not.toContainText('Data Input') // bukan fallback generik
+      if (!c.generic) await expect(dialog).not.toContainText('Data Input') // bukan fallback generik
+      await expect(dialog).not.toContainText('_display')
       await expect(dialog).not.toContainText('Produk #')
       for (const t of c.expect) await expect(dialog).toContainText(t)
       await page.waitForTimeout(400) // tunggu transisi fade drawer selesai

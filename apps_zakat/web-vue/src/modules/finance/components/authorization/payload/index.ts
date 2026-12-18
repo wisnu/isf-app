@@ -95,4 +95,6 @@ export const WIDE_PAYLOAD_ENTITIES: ReadonlySet<string> = new Set([
   'penghimpunan', 'penyaluran', 'transaksi_umum', 'amil_income', 'amil_expense',
   // [AUTHZ-DISPLAY] P2: import anggaran (tabel baris)
   'budget_import',
+  // [AUTHZ-DISPLAY] P3: tabel sebelum → sesudah rekening bank
+  'bank',
 ])
