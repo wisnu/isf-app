@@ -27,3 +27,7 @@ Panduan navigasi untuk developer dan AI agents.
 | `runbooks/` | Panduan operasional (local dev, deployment) |
 | `datadictionary/` | Schema DB per modul (`transaction`, `accounting`, dll) |
 | `history/` | Dokumen lama / arsip keputusan yang sudah digantikan |
+
+## Referensi populer
+
+- [`reference/architecture/authorization.md`](reference/architecture/authorization.md) — Otorisasi (maker-checker): alur end-to-end, matriks kondisional, katalog entity, checklist menambah entity baru
