@@ -24,7 +24,10 @@ INSERT INTO otorisasi.entity_config (entity_type, module, level_required, label,
   ('transaksi_umum', 'keuangan', 1, 'Transaksi Umum', 'finance.monitoring.authorization'),
   ('uang_muka', 'keuangan', 1, 'Penyerahan Uang Muka', 'finance.monitoring.authorization'),
   ('uang_muka_pengembalian', 'keuangan', 1, 'Pengembalian Uang Muka (LPJ)', 'finance.monitoring.authorization'),
-  ('upload_penghimpunan', 'keuangan', 1, 'Upload Penghimpunan', 'finance.monitoring.authorization')
+  ('upload_penghimpunan', 'keuangan', 1, 'Upload Penghimpunan', 'finance.monitoring.authorization'),
+  -- [UPLOAD-ZIS-NON-ROUTINE] 2026-12-18 (seed-otorisasi-zis-non-routine-config.sql)
+  ('zis_non_routine_delete', 'keuangan', 1, 'Hapus Upload ZIS Non Rutin', 'finance.monitoring.authorization'),
+  ('zis_non_routine_upload', 'keuangan', 1, 'Upload ZIS Non Rutin', 'finance.monitoring.authorization')
 ON CONFLICT (entity_type) DO NOTHING;
 
 -- ── dwh.dim_fund_type ── (statis, PSAK 109: fund_entity 1–5 FROZEN)

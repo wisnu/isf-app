@@ -43,6 +43,17 @@ BEGIN
    WHERE authstatus = 'P' AND authorizeduser IS NOT NULL AND authorizeduser <> '';
   IF n > 0 THEN RAISE EXCEPTION 'POSTCHECK: % batch legacy ter-otorisasi masih P (risiko posting ganda)', n; END IF;
 
+  -- Sequence nomor transaksi harus di atas nomor legacy (lihat 01, seq_transactionnumber)
+  SELECT CAST(GREATEST(
+           COALESCE((SELECT max(CAST(right(transactionno, 7) AS bigint)) FROM transaction.transaction
+                      WHERE transactionno ~ '[0-9]{7}$'), 0),
+           COALESCE((SELECT max(CAST(right(journal_no, 7) AS bigint)) FROM transaction.journal
+                      WHERE journal_no ~ '[0-9]{7}$'), 0)) AS bigint) INTO n;
+  IF (SELECT last_value FROM transaction.seq_transactionnumber) <= n THEN
+    RAISE EXCEPTION 'POSTCHECK: seq_transactionnumber (%) <= nomor transaksi/jurnal terpakai (%)',
+      (SELECT last_value FROM transaction.seq_transactionnumber), n;
+  END IF;
+
   -- Semua view dwh harus bisa dieksekusi terhadap data legacy (deteksi kolom/tipe hilang)
   FOR v IN SELECT table_name FROM information_schema.views WHERE table_schema='dwh' ORDER BY 1 LOOP
     EXECUTE format('SELECT 1 FROM dwh.%I LIMIT 0', v);

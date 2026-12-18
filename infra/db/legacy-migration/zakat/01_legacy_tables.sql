@@ -44,3 +44,21 @@ CREATE INDEX IF NOT EXISTS idx_humancapitalpassedreport_donorid       ON transac
 -- Grup limit otorisasi; saat ini semua kode memakai 'O' (satu grup).
 ALTER TABLE transaction.transactiontype ADD COLUMN IF NOT EXISTS jenis_limit VARCHAR(1) DEFAULT NULL;
 UPDATE transaction.transactiontype SET jenis_limit = 'O' WHERE jenis_limit IS NULL;
+
+-- ── transaction.seq_transactionnumber ── (asal: seed/fix-seq-transactionnumber.sql)
+-- isf-app membentuk transactionno/journal_no = `{prefix}{nextval:07d}` dari SATU sequence global,
+-- sedangkan legacy memakai counter per prefix (custom_idgen 'TRANSACTION'), sehingga sequence di
+-- backup legacy jauh di bawah nomor terpakai (dev: 229 vs 116368) → nomor isf-app bisa bentrok.
+-- Hanya MAJU: max(nomor 7 digit terpakai) + 1000. Bila legacy masih jalan paralel, counter legacy
+-- tetap bisa mengejar nomor isf-app — lihat catatan cut-over di README todo.
+SELECT setval(
+  'transaction.seq_transactionnumber',
+  GREATEST(
+    (SELECT last_value FROM transaction.seq_transactionnumber),
+    COALESCE((SELECT max(CAST(right(transactionno, 7) AS bigint)) FROM transaction.transaction
+                WHERE transactionno ~ '[0-9]{7}$'), 0) + 1000,
+    COALESCE((SELECT max(CAST(right(journal_no, 7) AS bigint)) FROM transaction.journal
+                WHERE journal_no ~ '[0-9]{7}$'), 0) + 1000
+  ),
+  true
+);
