@@ -362,7 +362,8 @@ async def create_from_payload(payload: dict, user_id: str, branch_code: str) -> 
                         namafile, branchcode, grandtotal, totalrecord)
                        VALUES ($1, CAST($2 AS DATE), $3, NOW(), $4, $5, $6, $7)
                        RETURNING batchid""",
-                    batch_period_desc, tanggal_transaksi, user_id,
+                    # asyncpg butuh `date` (bukan str ISO) untuk parameter yang di-CAST ke DATE
+                    batch_period_desc, tx_date, user_id,
                     namafile, branch_code,
                     float(totals.get('grand_total', 0)),
                     len(items_data),
