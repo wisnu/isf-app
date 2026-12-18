@@ -94,7 +94,8 @@ async def update_submission(
         return JSONResponse(err('FORBIDDEN', 'Bukan submission Anda'), status_code=403)
     if sub['status'] not in ('DRAFT', 'REJECTED'):
         return JSONResponse(err('INVALID_STATUS', 'Tidak bisa diedit'), status_code=400)
-    if not await repo.update_payload(submission_id, body.payload, user_id):
+    payload = await service.attach_display(sub.get('entity_type') or '', body.payload, sub.get('branch_code'))
+    if not await repo.update_payload(submission_id, payload, user_id):
         return JSONResponse(err('INVALID_STATUS', 'Status submission sudah berubah'), status_code=409)
     return JSONResponse(ok({'id': submission_id, 'status': 'DRAFT'}))
 
