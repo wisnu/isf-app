@@ -32,7 +32,7 @@ Siapkan file mutasi dari bank sesuai rekening yang akan diunggah:
 
 1. Buka menu **Keuangan** → **Upload** → **Upload ZIS Non Rutin**.
 
-    <!-- screenshot: upload-zis-non-rutin-form.png — langkah 1: rekening, file, keterangan -->
+    ![Langkah 1: rekening, file, dan keterangan](../../assets/screenshots/upload-zis-non-rutin-form.png)
 
 2. Pilih **Rekening Bank**. Ketik nomor rekening atau nama bank untuk mencari.
    Kolom **Nama Produk Default** dan **Nama Donatur Default** terisi otomatis dari rekening tersebut.
@@ -54,7 +54,7 @@ Siapkan file mutasi dari bank sesuai rekening yang akan diunggah:
 
 ## Memeriksa Pratinjau
 
-<!-- screenshot: upload-zis-non-rutin-preview.png — ringkasan, kartu Valid/Invalid/Grand Total, tabel -->
+![Pratinjau hasil baca file](../../assets/screenshots/upload-zis-non-rutin-preview.png)
 
 Pratinjau menampilkan:
 
@@ -94,7 +94,7 @@ Pratinjau menampilkan:
 3. Periksa ringkasan pada jendela **Kirim ke Otorisasi?** (keterangan, rekening, jumlah transaksi, grand total),
    lalu klik **Ya, Kirim**.
 
-    <!-- screenshot: upload-zis-non-rutin-konfirmasi.png — jendela Kirim ke Otorisasi? -->
+    ![Jendela Kirim ke Otorisasi?](../../assets/screenshots/upload-zis-non-rutin-konfirmasi.png)
 
 4. Halaman menampilkan **Data ZIS Non Rutin berhasil disimpan** beserta nomor submission:
     - **langsung terotorisasi** bila total masih dalam batas (limit) otorisasi Anda, transaksi langsung tercatat;
