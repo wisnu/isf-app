@@ -273,6 +273,22 @@ def _parse_date(val: str | None) -> date | None:
         return None
 
 
+async def _lock_bank_account(conn, account_no: str) -> None:
+    """Pastikan `account_no` adalah rekening BANK (cashaccounttype='A') dan kunci barisnya.
+
+    Payload ditentukan maker: tanpa cek ini, pengajuan edit/hapus "bank" dapat mengubah atau
+    menghapus rekening Kas/akun lain yang kebetulan memakai accountno tersebut.
+    """
+    row = await fetch_one(
+        "SELECT accountno FROM transaction.cashaccount "
+        "WHERE accountno = $1 AND cashaccounttype = 'A' FOR UPDATE",
+        account_no,
+        conn=conn,
+    )
+    if not row:
+        raise ValueError(f"Rekening bank '{account_no}' tidak ditemukan")
+
+
 async def create_from_payload(payload: dict, user_id: str, branch_code: str) -> str:
     # Satu transaksi: financialaccount + cashaccount masuk/berubah/terhapus bersama atau tidak sama sekali.
     async with transaction() as conn:
@@ -329,6 +345,7 @@ async def create_from_payload(payload: dict, user_id: str, branch_code: str) -> 
 
         elif action == "edit":
             account_no = payload["account_no"]
+            await _lock_bank_account(conn, account_no)
 
             bank_row = await fetch_one(
                 "SELECT bankshortname FROM transaction.bank WHERE bankcode = $1",
@@ -366,7 +383,7 @@ async def create_from_payload(payload: dict, user_id: str, branch_code: str) -> 
                     cashcode         = $6,
                     productid        = $7,
                     isamilaccount    = $8
-                WHERE accountno = $9
+                WHERE accountno = $9 AND cashaccounttype = 'A'
                 """,
                 bank_name,
                 payload.get("bank_account_no", ""),
@@ -383,8 +400,18 @@ async def create_from_payload(payload: dict, user_id: str, branch_code: str) -> 
 
         elif action == "delete":
             account_no = payload["account_no"]
+            await _lock_bank_account(conn, account_no)
+            used = await fetch_one(
+                "SELECT 1 AS used FROM transaction.accounttransactionitem WHERE accountno = $1 LIMIT 1",
+                account_no,
+                conn=conn,
+            )
+            if used:
+                raise ValueError(
+                    f"Rekening bank '{account_no}' sudah memiliki transaksi sehingga tidak dapat dihapus"
+                )
             await execute(
-                "DELETE FROM transaction.cashaccount WHERE accountno = $1",
+                "DELETE FROM transaction.cashaccount WHERE accountno = $1 AND cashaccounttype = 'A'",
                 account_no,
                 conn=conn,
             )
