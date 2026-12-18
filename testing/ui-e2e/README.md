@@ -125,6 +125,26 @@ Catatan: logout membatalkan sesi server user tsb, jadi skenario yang logout/logi
 
 Parameter data (periode dashboard, path laporan/daftar, jumlah sampel link) ada di `qa.config.json` → `data`.
 
+## Fixture: pengacak & generator
+
+File uji ada di `fixtures/` dan **sudah diacak** (tidak ada data donatur asli). Detail lengkapnya ada di `fixtures/README.md`.
+Dua script di `tools/` membutuhkan xlrd, xlwt, dan openpyxl:
+
+| Script | Fungsi |
+|---|---|
+| `tools/scramble_fixtures.py <dir-asli> fixtures/` | Mengacak nama, NIP/Pernr, telp, tgl/tempat lahir, keterangan, dan rekening pengirim. Nominal, jumlah baris, dan layout tetap, jadi hasil parse identik. Seed acak dan tidak disimpan (tidak bisa dibalik). **Wajib** dijalankan sebelum meng-commit fixture baru dari data asli. File asli disimpan di luar repo. |
+| `tools/generate_fixtures.py <hc\|multi-bank\|mandiri\|bsi\|bsm\|all>` | Membuat variasi dari fixture teracak: `--month YYYY-MM` (geser tanggal; untuk HC juga mengganti periode, jadi tidak terdeteksi duplikat), `--date YYYY-MM-DD` (multi-bank), `--period TEKS` (HC), dan `--amount keep\|random\|scale` dengan `--scale F` dan `--seed N`. Nilai turunan dihitung ulang: Total ZIS/GRAND TOTAL, Nominal = Σ produk, saldo berjalan, dan total header. Hasilnya di `fixtures/generated/` (gitignored). |
+
+```bash
+python tools/generate_fixtures.py hc --month 2026-11 --amount random      # → fixtures/generated/zis-hc-2026-11-random.xls
+python tools/generate_fixtures.py all --month 2027-01 --amount random --seed 7
+```
+
+Host tanpa xlwt bisa menjalankannya lewat container api-python:
+`sudo -n docker run --rm -u $(id -u):$(id -g) -e HOME=/tmp -v $PWD:/q -w /q isf-zakat-api-python:dev sh -c "pip install -q --target /tmp/x xlwt && PYTHONPATH=/tmp/x python tools/generate_fixtures.py <jenis> ..."`
+
+Untuk memakai file hasil generator di skenario, arahkan `setInputFiles` ke `fixtures/generated/...`, atau ke env seperti `ZNR_FIXTURE` untuk Non Rutin.
+
 ## Menambah skenario
 
 1. Salin `scenarios/_template.mjs` → `scenarios/<id>.mjs` (berawalan `_` diabaikan).
@@ -149,5 +169,6 @@ Error context (snapshot halaman saat gagal): `report/artifacts/<folder>/error-co
 run.mjs               CLI (pilih skenario, config, jalankan Playwright)
 qa.config.json        config (tanpa secret)       .env.example → .env.local (password, gitignored)
 playwright.config.mjs lib/{config,scenarios,auth,console-guard,fixtures,global-setup,helpers,run-context,runner.spec,summary-reporter}.mjs
-scenarios/            satu file per skenario      fixtures/  file uji (mis. xlsx)
+scenarios/            satu file per skenario      fixtures/  file uji teracak (generated/ = hasil generator, gitignored)
+tools/                scramble_fixtures.py (acak data sensitif) · generate_fixtures.py (variasi tanggal & nominal)
 ```

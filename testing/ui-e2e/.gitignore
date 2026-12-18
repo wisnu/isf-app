@@ -3,3 +3,4 @@ report/
 .auth/
 .env.local
 test-results/
+fixtures/generated/
