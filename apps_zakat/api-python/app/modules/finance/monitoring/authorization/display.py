@@ -7,16 +7,26 @@ submit server me-resolve label dari kode (query batch `= ANY($1)`) dan menyimpan
 Kontrak FE: `web-vue/.../authorization/payload/display.ts`. Semua key & nilai berupa string.
 Kode yang tidak ter-resolve tidak dimuat. Pencarian nama TIDAK dibatasi cabang (nama master global).
 
-Resolver: `fn(conn, payload, branch_code) -> dict[namespace, dict[kode, nama]]`.
+Resolver: `fn(conn, payload, branch_code) -> dict[namespace, dict[kode, nama]]`
+atau tuple `(labels, before)` untuk entity update/delete. `before` = snapshot "sebelum" yang dibaca
+SERVER dari DB (nilai saat ini objek target) → disimpan di `payload['_display']['before']`
+(objek datar, key English snake_case, nilai string/angka/bool/None) agar otorisator melihat apa yang
+diubah/dihapus tanpa mempercayai data kiriman klien.
 """
 from __future__ import annotations
 
 import logging
-from typing import Any, Callable
+from datetime import date, datetime
+from decimal import Decimal
+from typing import Any, Awaitable, Callable
 
 logger = logging.getLogger(__name__)
 
-NAMESPACES = ('account', 'cash_account', 'product', 'donor', 'employee', 'debtor', 'budget', 'branch')
+NAMESPACES = (
+    'account', 'cash_account', 'product', 'donor', 'employee', 'debtor', 'budget', 'branch',
+    # P2/P3: anggaran & rekening bank
+    'budget_owner', 'budget_owner_code', 'budget_period', 'bank',
+)
 
 
 class Wants:
@@ -123,6 +133,179 @@ def _w_amil(p: dict, w: Wants) -> None:
         w.add('cash_account', it.get('cash_account_no'))
         w.add('account', it.get('fund_account_no'))
         w.add('budget', it.get('budget_id'), positive_int=True)
+
+
+# ── P2 anggaran / P3: extractor + snapshot "sebelum" ───────────────────────────
+
+def _jsonable(v: Any) -> Any:
+    if v is None or isinstance(v, (bool, int, float, str)):
+        return v
+    if isinstance(v, Decimal):
+        return str(v)
+    if isinstance(v, datetime):
+        return v.date().isoformat() if v.time() == datetime.min.time() else v.isoformat(timespec='seconds')
+    if isinstance(v, date):
+        return v.isoformat()
+    return str(v)
+
+
+def _snapshot(row: Any, mapping: dict[str, str]) -> dict[str, Any] | None:
+    """Ubah baris DB (kolom nyata) → dict English snake_case JSON-safe; None bila baris kosong."""
+    if not row:
+        return None
+    return {out: _jsonable(row[col]) for out, col in mapping.items()}
+
+
+def _int_id(v: Any) -> int | None:
+    try:
+        n = int(str(v).strip())
+    except (TypeError, ValueError):
+        return None
+    return n if n > 0 else None
+
+
+def _w_budget_owner(p: dict, w: Wants) -> None:
+    w.add('budget_owner', p.get('parent_owner_id'), positive_int=True)
+    w.add('budget_owner', p.get('owner_id'), positive_int=True)
+
+
+def _wb_budget_owner(b: dict, w: Wants) -> None:
+    w.add('budget_owner', b.get('parent_owner_id'), positive_int=True)
+
+
+async def _before_budget_owner(conn: Any, p: dict) -> dict | None:
+    oid = _int_id(p.get('owner_id'))
+    if p.get('action') not in ('edit', 'delete') or oid is None:
+        return None
+    rows = await conn.fetch(
+        """SELECT ownerid, ownercode, ownername, is_detail, level, status, parentownerid
+           FROM transaction.budgetowner WHERE ownerid = $1""",
+        oid,
+    )
+    return _snapshot(rows[0] if rows else None, {
+        'owner_id': 'ownerid', 'owner_code': 'ownercode', 'owner_name': 'ownername',
+        'is_detail': 'is_detail', 'level': 'level', 'status': 'status', 'parent_owner_id': 'parentownerid',
+    })
+
+
+def _w_budget(p: dict, w: Wants) -> None:
+    w.add('budget_owner', p.get('owner_id'), positive_int=True)
+    w.add('budget_period', p.get('period_id'), positive_int=True)
+
+
+def _wb_budget(b: dict, w: Wants) -> None:
+    w.add('budget_owner', b.get('owner_id'), positive_int=True)
+    w.add('budget_period', b.get('period_id'), positive_int=True)
+    w.add('branch', b.get('branch_code'))
+
+
+async def _before_budget(conn: Any, p: dict) -> dict | None:
+    bid = _int_id(p.get('budget_id'))
+    if bid is None:
+        return None
+    rows = await conn.fetch(
+        """SELECT b.budgetid, b.periodid, b.ownerid, b.branchcode, b.budgetcode, b.amount,
+                  bi.budgetitemdescription AS item_name, bp.budgetitemdescription AS item_group
+           FROM transaction.budget b
+           LEFT JOIN transaction.budgetitem bi ON bi.itemid = b.itemid
+           LEFT JOIN transaction.budgetitem bp ON bp.itemid = bi.parentitemid
+           WHERE b.budgetid = $1 AND b.budgettype = 'Y'""",
+        bid,
+    )
+    return _snapshot(rows[0] if rows else None, {
+        'budget_id': 'budgetid', 'budget_code': 'budgetcode', 'item_group': 'item_group',
+        'item_name': 'item_name', 'amount': 'amount', 'owner_id': 'ownerid',
+        'period_id': 'periodid', 'branch_code': 'branchcode',
+    })
+
+
+def _w_budget_import(p: dict, w: Wants) -> None:
+    w.add('budget_period', p.get('period_id'), positive_int=True)
+    rows = p.get('rows')
+    for r in (rows if isinstance(rows, list) else []):
+        if isinstance(r, dict):
+            w.add('budget_owner_code', r.get('owner_code'))
+
+
+def _w_bank(p: dict, w: Wants) -> None:
+    w.add('bank', p.get('bank_code'))
+    w.add('branch', p.get('branch_code'))
+    w.add('product', p.get('product_id'), positive_int=True)
+    w.add('account', p.get('account_interface'))
+
+
+def _wb_bank(b: dict, w: Wants) -> None:
+    w.add('bank', b.get('bank_code'))
+    w.add('branch', b.get('branch_code'))
+    w.add('product', b.get('product_id'), positive_int=True)
+    w.add('account', b.get('account_interface'))
+
+
+async def _before_bank(conn: Any, p: dict) -> dict | None:
+    account_no = str(p.get('account_no') or '').strip()
+    if p.get('action') not in ('edit', 'delete') or not account_no:
+        return None
+    rows = await conn.fetch(
+        """SELECT fa.accountno, fa.accountname, fa.branchcode, fa.currencycode,
+                  fa.openingdate, ca.bankaccountno, ca.bankcode, ca.accountinterface,
+                  ca.cashcode, ca.productid, ca.isamilaccount
+           FROM transaction.cashaccount ca
+           JOIN transaction.financialaccount fa ON fa.accountno = ca.accountno
+           WHERE ca.accountno = $1""",
+        account_no,
+    )
+    snap = _snapshot(rows[0] if rows else None, {
+        'account_no': 'accountno', 'account_name': 'accountname', 'branch_code': 'branchcode',
+        'currency_code': 'currencycode', 'opening_date': 'openingdate',
+        'bank_account_no': 'bankaccountno', 'bank_code': 'bankcode',
+        'account_interface': 'accountinterface', 'cash_code': 'cashcode',
+        'product_id': 'productid', 'is_amil_account': 'isamilaccount',
+    })
+    if snap is not None:
+        snap['is_amil_account'] = snap.get('is_amil_account') == 'T'
+    return snap
+
+
+def _w_none(p: dict, w: Wants) -> None:
+    """Payload hanya berisi ID/ringkasan; label datang dari snapshot `before`."""
+
+
+def _wb_batch(b: dict, w: Wants) -> None:
+    w.add('branch', b.get('branch_code'))
+
+
+async def _before_hc_batch(conn: Any, p: dict) -> dict | None:
+    bid = _int_id(p.get('batch_id'))
+    if bid is None:
+        return None
+    rows = await conn.fetch(
+        """SELECT batchid, batchperioddesc, description, uploaddate, uploaduserid,
+                  transactiondate, branchcode, grandtotal, totalrecord
+           FROM transaction.humancapitalbatch WHERE batchid = $1""",
+        bid,
+    )
+    return _snapshot(rows[0] if rows else None, {
+        'batch_id': 'batchid', 'batch_period_desc': 'batchperioddesc', 'description': 'description',
+        'upload_date': 'uploaddate', 'upload_user': 'uploaduserid', 'transaction_date': 'transactiondate',
+        'branch_code': 'branchcode', 'total_amount': 'grandtotal', 'total_rows': 'totalrecord',
+    })
+
+
+async def _before_multi_bank(conn: Any, p: dict) -> dict | None:
+    bid = _int_id(p.get('batch_id'))
+    if bid is None:
+        return None
+    rows = await conn.fetch(
+        """SELECT batchid, filename, description, uploaddate, uploaduser, branchcode,
+                  totalrecord, totalamount, authstatus
+           FROM transaction.batchupload WHERE batchid = $1""",
+        bid,
+    )
+    return _snapshot(rows[0] if rows else None, {
+        'batch_id': 'batchid', 'filename': 'filename', 'description': 'description',
+        'upload_date': 'uploaddate', 'upload_user': 'uploaduser', 'branch_code': 'branchcode',
+        'total_rows': 'totalrecord', 'total_amount': 'totalamount', 'auth_status': 'authstatus',
+    })
 
 
 # ── Query batch per namespace ──────────────────────────────────────────────────
@@ -242,15 +425,77 @@ async def _fetch_labels(conn: Any, w: Wants) -> dict[str, dict[str, str]]:
         except Exception as exc:  # noqa: BLE001 — satu namespace gagal tidak menghapus label lain
             logger.warning('display label %s gagal: %s', 'branch', type(exc).__name__)
 
+    if want['bank']:
+        try:
+            for r in await conn.fetch(
+                "SELECT bankcode, bankshortname, bankname FROM transaction.bank WHERE bankcode = ANY($1)",
+                sorted(want['bank']),
+            ):
+                put('bank', r['bankcode'], r['bankshortname'] or r['bankname'])
+        except Exception as exc:  # noqa: BLE001 — satu namespace gagal tidak menghapus label lain
+            logger.warning('display label %s gagal: %s', 'bank', type(exc).__name__)
+
+    if want['budget_owner']:
+        try:
+            for r in await conn.fetch(
+                "SELECT ownerid, ownercode, ownername FROM transaction.budgetowner WHERE ownerid = ANY($1)",
+                sorted(int(c) for c in want['budget_owner']),
+            ):
+                code = (r['ownercode'] or '').strip()
+                name = (r['ownername'] or '').strip()
+                put('budget_owner', r['ownerid'], f'{code} — {name}' if code and name else (code or name))
+        except Exception as exc:  # noqa: BLE001 — satu namespace gagal tidak menghapus label lain
+            logger.warning('display label %s gagal: %s', 'budget_owner', type(exc).__name__)
+
+    if want['budget_owner_code']:
+        try:
+            for r in await conn.fetch(
+                "SELECT ownercode, ownername FROM transaction.budgetowner WHERE ownercode = ANY($1)",
+                sorted(want['budget_owner_code']),
+            ):
+                put('budget_owner_code', (r['ownercode'] or '').strip(), r['ownername'])
+        except Exception as exc:  # noqa: BLE001 — satu namespace gagal tidak menghapus label lain
+            logger.warning('display label %s gagal: %s', 'budget_owner_code', type(exc).__name__)
+
+    if want['budget_period']:
+        try:
+            for r in await conn.fetch(
+                """SELECT periodid, COALESCE(NULLIF(TRIM(periodname), ''), CAST(periodvalue AS VARCHAR)) AS label
+                   FROM transaction.budgetperiod WHERE periodid = ANY($1)""",
+                sorted(int(c) for c in want['budget_period']),
+            ):
+                put('budget_period', r['periodid'], r['label'])
+        except Exception as exc:  # noqa: BLE001 — satu namespace gagal tidak menghapus label lain
+            logger.warning('display label %s gagal: %s', 'budget_period', type(exc).__name__)
+
     return out
 
 
-def make_resolver(extract: Callable[[dict, Wants], None]) -> Callable[..., Any]:
-    async def resolver(conn: Any, payload: dict, branch_code: str | None) -> dict[str, dict[str, str]]:
+BeforeFn = Callable[[Any, dict], Awaitable["dict | None"]]
+
+
+def make_resolver(
+    extract: Callable[[dict, Wants], None],
+    before_fn: BeforeFn | None = None,
+    extract_before: Callable[[dict, Wants], None] | None = None,
+) -> Callable[..., Any]:
+    """Resolver label. Dengan `before_fn` → mengembalikan `(labels, before)`.
+
+    Kegagalan baca snapshot tidak menghapus label (before = None)."""
+    async def resolver(conn: Any, payload: dict, branch_code: str | None) -> Any:
         w = Wants()
         extract(payload, w)
         w.add('branch', branch_code)
-        return await _fetch_labels(conn, w)
+        before = None
+        if before_fn is not None:
+            try:
+                before = await before_fn(conn, payload)
+            except Exception as exc:  # noqa: BLE001 — snapshot gagal tidak menggagalkan label
+                logger.warning('display before gagal: %s', type(exc).__name__)
+            if before and extract_before is not None:
+                extract_before(before, w)
+        labels = await _fetch_labels(conn, w)
+        return (labels, before) if before_fn is not None else labels
     return resolver
 
 
@@ -267,6 +512,22 @@ _EXTRACTORS: dict[str, Callable[[dict, Wants], None]] = {
 }
 
 
+# entity_type → (extractor payload, fungsi snapshot "sebelum", extractor snapshot)
+_WITH_BEFORE: dict[str, tuple[Callable, BeforeFn | None, Callable | None]] = {
+    'budget_owner': (_w_budget_owner, _before_budget_owner, _wb_budget_owner),
+    'budget': (_w_budget, None, None),
+    'budget_update': (_w_budget, _before_budget, _wb_budget),
+    'budget_delete': (_w_budget, _before_budget, _wb_budget),
+    'budget_import': (_w_budget_import, None, None),
+    'bank': (_w_bank, _before_bank, _wb_bank),
+    'hc_zis_delete': (_w_none, _before_hc_batch, _wb_batch),
+    'hc_zis_update_date': (_w_none, _before_hc_batch, _wb_batch),
+    'zis_multi_bank_delete': (_w_none, _before_multi_bank, _wb_batch),
+}
+
+
 def register_defaults(register: Callable[[str, Any], None]) -> None:
     for entity_type, extract in _EXTRACTORS.items():
         register(entity_type, make_resolver(extract))
+    for entity_type, (extract, before_fn, extract_before) in _WITH_BEFORE.items():
+        register(entity_type, make_resolver(extract, before_fn, extract_before))

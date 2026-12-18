@@ -17,6 +17,12 @@ import InterAccountTransferPayload from '@/modules/finance/components/authorizat
 import CashAdvancePayload from '@/modules/finance/components/authorization/payload/CashAdvancePayload.vue'
 import ReceivablePayload from '@/modules/finance/components/authorization/payload/ReceivablePayload.vue'
 import AmilTransactionPayload from '@/modules/finance/components/authorization/payload/AmilTransactionPayload.vue'
+import BankPayload from '@/modules/finance/components/authorization/payload/BankPayload.vue'
+import BudgetImportPayload from '@/modules/finance/components/authorization/payload/BudgetImportPayload.vue'
+import BudgetOwnerPayload from '@/modules/finance/components/authorization/payload/BudgetOwnerPayload.vue'
+import BudgetPayload from '@/modules/finance/components/authorization/payload/BudgetPayload.vue'
+import HcZisBatchActionPayload from '@/modules/finance/components/authorization/payload/HcZisBatchActionPayload.vue'
+import ZisMultiBankDeletePayload from '@/modules/finance/components/authorization/payload/ZisMultiBankDeletePayload.vue'
 import ZisMultiBankPayload from '@/modules/finance/components/authorization/payload/ZisMultiBankPayload.vue'
 import ZisNonRoutinePayload from '@/modules/finance/components/authorization/payload/ZisNonRoutinePayload.vue'
 
@@ -67,6 +73,17 @@ export const PAYLOAD_RENDERERS: Readonly<Record<string, Component>> = {
   piutang: ReceivablePayload,
   amil_income: AmilTransactionPayload,
   amil_expense: AmilTransactionPayload,
+  // [AUTHZ-DISPLAY] P2 anggaran
+  budget: BudgetPayload,
+  budget_update: BudgetPayload,
+  budget_delete: BudgetPayload,
+  budget_import: BudgetImportPayload,
+  budget_owner: BudgetOwnerPayload,
+  // [AUTHZ-DISPLAY] P3
+  hc_zis_delete: HcZisBatchActionPayload,
+  hc_zis_update_date: HcZisBatchActionPayload,
+  zis_multi_bank_delete: ZisMultiBankDeletePayload,
+  bank: BankPayload,
 }
 
 /** Entity dengan renderer berisi tabel lebar → drawer dibuka lebar. */
@@ -76,4 +93,6 @@ export const WIDE_PAYLOAD_ENTITIES: ReadonlySet<string> = new Set([
   'zis_non_routine_upload',
   // [AUTHZ-DISPLAY] transaksi inti + amil (tabel lebar)
   'penghimpunan', 'penyaluran', 'transaksi_umum', 'amil_income', 'amil_expense',
+  // [AUTHZ-DISPLAY] P2: import anggaran (tabel baris)
+  'budget_import',
 ])

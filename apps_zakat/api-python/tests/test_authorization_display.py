@@ -12,6 +12,8 @@ from __future__ import annotations
 
 import json
 from contextlib import asynccontextmanager
+from datetime import datetime
+from decimal import Decimal
 from unittest.mock import AsyncMock
 
 import pytest
@@ -188,6 +190,9 @@ def test_all_p1_entities_registered():
     assert set(reg) == {
         'penghimpunan', 'penyaluran', 'transaksi_umum', 'transfer_antar_rekening',
         'uang_muka', 'uang_muka_pengembalian', 'piutang', 'amil_income', 'amil_expense',
+        # P2 anggaran + P3
+        'budget_owner', 'budget', 'budget_update', 'budget_delete', 'budget_import', 'bank',
+        'hc_zis_delete', 'hc_zis_update_date', 'zis_multi_bank_delete',
     }
 
 
@@ -333,3 +338,112 @@ def test_general_create_schema_ignores_display():
         ],
     })
     assert len(m.items) == 2
+
+
+# ── P2 anggaran / P3: namespace baru + snapshot "sebelum" ─────────────────────
+
+def _reg() -> dict:
+    reg: dict = {}
+    disp.register_defaults(lambda et, fn: reg.__setitem__(et, fn))
+    return reg
+
+
+@pytest.mark.asyncio
+async def test_budget_labels_owner_and_period():
+    # urutan: tabel spesifik dulu (FakeConn mencocokkan substring "FROM <tabel>")
+    conn = FakeConn({
+        'transaction.budgetowner': [{'ownerid': 19, 'ownercode': '01', 'ownername': 'PENGHIMPUNAN'}],
+        'transaction.budgetperiod': [{'periodid': 3, 'label': '2024'}],
+    })
+    labels = await _reg()['budget'](conn, {'owner_id': 19, 'period_id': 3}, '001')
+    assert labels['budget_owner'] == {'19': '01 — PENGHIMPUNAN'}
+    assert labels['budget_period'] == {'3': '2024'}
+
+
+@pytest.mark.asyncio
+async def test_budget_import_resolves_owner_codes():
+    conn = FakeConn({'transaction.budgetowner': [{'ownercode': '01', 'ownername': 'PENGHIMPUNAN'}]})
+    labels = await _reg()['budget_import'](
+        conn, {'period_id': 0, 'rows': [{'owner_code': '01'}, {'owner_code': '01'}, 'x']}, None,
+    )
+    assert labels['budget_owner_code'] == {'01': 'PENGHIMPUNAN'}
+    for sql, _ in conn.sql:
+        assert '::' not in sql and 'ANY($1)' in sql
+
+
+@pytest.mark.asyncio
+async def test_budget_delete_returns_before_snapshot_from_db():
+    conn = FakeConn({
+        'transaction.budgetowner': [{'ownerid': 23, 'ownercode': '03', 'ownername': 'KEUANGAN'}],
+        'transaction.budgetperiod': [{'periodid': 1, 'label': '2013'}],
+        'transaction.budget b': [{
+            'budgetid': 7, 'periodid': 1, 'ownerid': 23, 'branchcode': '001', 'budgetcode': '0101.1',
+            'amount': Decimal('20000000'), 'item_name': 'Flyer', 'item_group': 'Media',
+        }],
+    })
+    labels, before = await _reg()['budget_delete'](conn, {'budget_id': 7, 'amount': '1'}, '001')
+    assert before['budget_code'] == '0101.1' and before['amount'] == '20000000'
+    assert before['owner_id'] == 23
+    assert labels['budget_owner'] == {'23': '03 — KEUANGAN'}  # label dari id di snapshot
+    assert labels['budget_period'] == {'1': '2013'}
+
+
+@pytest.mark.asyncio
+async def test_before_failure_keeps_labels():
+    class BoomConn(FakeConn):
+        async def fetch(self, sql, *args):
+            if 'budgetitem' in sql:
+                raise RuntimeError('kolom salah')
+            return await super().fetch(sql, *args)
+    conn = BoomConn({'transaction.budgetowner': [{'ownerid': 23, 'ownercode': '03', 'ownername': 'K'}]})
+    labels, before = await _reg()['budget_update'](conn, {'budget_id': 7, 'owner_id': 23}, None)
+    assert before is None
+    assert labels['budget_owner'] == {'23': '03 — K'}
+
+
+@pytest.mark.asyncio
+async def test_bank_edit_before_and_labels():
+    conn = FakeConn({
+        'transaction.bank': [{'bankcode': '001', 'bankshortname': 'Mandiri', 'bankname': 'Bank Mandiri'}],
+        'transaction.cashaccount': [{
+            'accountno': 'BANK0038', 'accountname': 'YYS MAI', 'branchcode': '001', 'currencycode': 'IDR',
+            'openingdate': datetime(2023, 5, 12, 23, 34, 41), 'bankaccountno': '130', 'bankcode': '001',
+            'accountinterface': '110129', 'cashcode': None, 'productid': None, 'isamilaccount': 'F',
+        }],
+        'transaction.branch': [{'branchcode': '001', 'branchname': 'Pusat'}],
+    })
+    labels, before = await _reg()['bank'](
+        conn, {'action': 'edit', 'account_no': 'BANK0038', 'bank_code': '002'}, '001',
+    )
+    assert before['account_name'] == 'YYS MAI' and before['is_amil_account'] is False
+    assert before['opening_date'] == '2023-05-12T23:34:41'
+    assert labels['bank'] == {'001': 'Mandiri'}
+    assert labels['branch'] == {'001': 'Pusat'}
+
+
+@pytest.mark.asyncio
+async def test_bank_create_has_no_before():
+    labels, before = await _reg()['bank'](FakeConn(), {'action': 'create', 'bank_code': '001'}, '001')
+    assert before is None
+
+
+@pytest.mark.asyncio
+async def test_hc_zis_batch_before():
+    conn = FakeConn({'transaction.humancapitalbatch': [{
+        'batchid': 1, 'batchperioddesc': 'PERIODE JAN 2013', 'description': None,
+        'uploaddate': datetime(2013, 1, 25), 'uploaduserid': 'MIGRASI', 'transactiondate': datetime(2013, 1, 25),
+        'branchcode': '001', 'grandtotal': Decimal('0.0000'), 'totalrecord': 0,
+    }]})
+    _, before = await _reg()['hc_zis_update_date'](conn, {'batch_id': 1}, '001')
+    assert before['upload_date'] == '2013-01-25' and before['total_rows'] == 0
+
+
+@pytest.mark.asyncio
+async def test_attach_display_stores_before(monkeypatch, clean_registry):
+    async def resolver(conn, payload, branch):
+        return {'budget_owner': {'1': 'X'}}, {'budget_code': 'A'}
+    svc.register_display_resolver('x', resolver)
+    _use_conn(monkeypatch, FakeConn())
+    out = await svc._attach_display('x', {}, '001')
+    assert out['_display']['before'] == {'budget_code': 'A'}
+    assert out['_display']['labels'] == {'budget_owner': {'1': 'X'}}

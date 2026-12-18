@@ -133,7 +133,7 @@ def hold(monkeypatch):
         await asyncio.sleep(0)
         return sid
 
-    async def submit_submission(sid):
+    async def submit_submission(sid, payload=None):  # payload: display ikut disimpan (repo asli menerimanya)
         await asyncio.sleep(0)
         db.subs[sid]["status"] = "PENDING"
         return True

@@ -2,11 +2,12 @@
 import { computed, ref, shallowRef, useId, watch } from 'vue'
 import { AlertTriangle, CheckCircle, XCircle, X } from 'lucide-vue-next'
 import { api } from '@/shared/api/client'
-import { dmyt, dmy } from '@/shared/utils/date'
+import { dmyt } from '@/shared/utils/date'
 import { useToast } from '@/shared/composables/useToast'
 import StatusBadge from '@/modules/finance/components/authorization/StatusBadge.vue'
 import Alert from '@/shared/components/Alert.vue'
 import { useAuthStore } from '@/app/stores/auth.store'
+import GenericPayload from '@/modules/finance/components/authorization/payload/GenericPayload.vue'
 import { PAYLOAD_RENDERERS, WIDE_PAYLOAD_ENTITIES } from '@/modules/finance/components/authorization/payload'
 import { canDecideEntity, needsManualCheck } from '@/types/authorization'
 import type { SubmissionItem, SubmissionRow } from '@/types/authorization'
@@ -31,28 +32,6 @@ const manualCheck = computed(() => needsManualCheck(props.submission))
 const rejectNotes = ref('')
 const showRejectForm = ref(false)
 const loading = shallowRef(false)
-
-// ── Lookup resolver (untuk kode → nama saat payload tidak menyertakan nama) ──
-const bankMap = ref<Record<string, string>>({})
-const branchMap = ref<Record<string, string>>({})
-const lookupLoaded = shallowRef(false)
-
-async function loadBankLookups() {
-  if (lookupLoaded.value) return
-  try {
-    const [banks, branches] = await Promise.all([
-      api.get<{ data: { bank_code: string; bank_short_name: string | null; bank_name: string | null }[] }>('/api/finance/master/bank/lookup/banks'),
-      api.get<{ data: { branch_code: string; branch_name: string | null }[] }>('/api/finance/master/bank/lookup/branches'),
-    ])
-    for (const b of banks.data ?? []) bankMap.value[b.bank_code] = b.bank_short_name ?? b.bank_name ?? b.bank_code
-    for (const b of branches.data ?? []) branchMap.value[b.branch_code] = b.branch_name ?? b.branch_code
-    lookupLoaded.value = true
-  } catch { /* silent */ }
-}
-
-watch(() => props.submission, (sub) => {
-  if (sub?.entity_type === 'bank') loadBankLookups()
-}, { immediate: true })
 
 watch(() => props.open, (val) => {
   if (!val) { rejectNotes.value = ''; showRejectForm.value = false }
@@ -123,6 +102,11 @@ const totalAmount = computed(() =>
 type FieldRow = { label: string; value: string; wide?: boolean }
 type Section = { title: string; fields: FieldRow[] }
 
+// Entity yang masih memakai section hardcode (tanpa dispatcher / tanpa jalur submit): bukan generik.
+const LEGACY_SECTION_ENTITIES = new Set(['upload_penghimpunan', 'coa', 'kas'])
+const useGeneric = computed(() =>
+  !!props.submission && !payloadRenderer.value && !LEGACY_SECTION_ENTITIES.has(props.submission.entity_type))
+
 const sections = computed<Section[]>(() => {
   const et = props.submission?.entity_type
   if (!et || !p.value) return []
@@ -136,19 +120,6 @@ const sections = computed<Section[]>(() => {
         { label: 'Total Baris',  value: v(p.value.total_rows ?? p.value.rows?.length) },
         { label: 'Total Jumlah', value: p.value.total_amount != null ? fmtRp(p.value.total_amount) : '—' },
         { label: 'Cabang',       value: v(p.value.branch_code) },
-      ].filter(f => f.value !== '—'),
-    }]
-  }
-
-  if (et === 'zis_multi_bank_delete') {
-    return [{
-      title: 'Detail Hapus Batch Upload ZIS Multi Bank',
-      fields: [
-        { label: 'Batch ID',     value: p.value.batch_id != null ? `#${p.value.batch_id}` : '—' },
-        { label: 'File',         value: v(p.value.filename) },
-        { label: 'Keterangan',   value: v(p.value.description), wide: true },
-        { label: 'Total Baris',  value: v(p.value.total_rows) },
-        { label: 'Total Jumlah', value: p.value.total_amount != null ? fmtRp(p.value.total_amount) : '—' },
       ].filter(f => f.value !== '—'),
     }]
   }
@@ -176,34 +147,8 @@ const sections = computed<Section[]>(() => {
     }]
   }
 
-  if (et === 'bank') {
-    return [{
-      title: 'Detail Rekening Bank',
-      fields: [
-        { label: 'Aksi',          value: v(p.value.action ? String(p.value.action).toUpperCase() : null) },
-        { label: 'Kode Rekening', value: v(p.value.account_no) },
-        { label: 'Nama Rekening', value: v(p.value.account_name) },
-        { label: 'No. Rekening',  value: v(p.value.bank_account_no) },
-        { label: 'Bank',    value: v(p.value.bank_name ?? (p.value.bank_code ? `${p.value.bank_code} — ${bankMap.value[p.value.bank_code] ?? p.value.bank_code}` : null)) },
-        { label: 'Cabang',  value: v(p.value.branch_name ?? (p.value.branch_code ? `${p.value.branch_code} — ${branchMap.value[p.value.branch_code] ?? p.value.branch_code}` : null)) },
-        { label: 'Valuta',        value: v(p.value.currency_code) },
-        { label: 'GL Interface',  value: v(p.value.account_interface) },
-        { label: 'Tgl Buka',      value: p.value.opening_date ? dmy(p.value.opening_date) : '—' },
-        { label: 'Rek. Amil',     value: p.value.is_amil_account === true ? 'Ya' : p.value.is_amil_account === false ? 'Tidak' : '—' },
-      ].filter(f => f.value !== '—'),
-    }]
-  }
-
-  // Fallback: generic key-value
-  return [{
-    title: 'Data Input',
-    fields: Object.entries(p.value)
-      .filter(([k, v]) => k !== 'items' && v !== null && v !== undefined && v !== '')
-      .map(([k, v]) => ({
-        label: k.replace(/_/g, ' '),
-        value: typeof v === 'object' ? JSON.stringify(v) : String(v),
-      })),
-  }]
+  // Entity lain tanpa renderer/section khusus → GenericPayload (lihat template).
+  return []
 })
 
 // Items table columns per entity
@@ -286,6 +231,9 @@ const hasDesc   = computed(() => items.value.some(i => i.description))
 
             <!-- Renderer payload khusus entity (PAYLOAD_RENDERERS) -->
             <component :is="payloadRenderer" v-if="payloadRenderer" :submission="submission" :payload="p" />
+
+            <!-- Fallback generik (entity tanpa renderer khusus) -->
+            <GenericPayload v-if="useGeneric" :payload="p" :exclude="items.length ? ['items'] : []" />
 
             <!-- Sections (entity-specific fields) -->
             <div v-for="sec in sections" :key="sec.title" class="px-6 py-5">

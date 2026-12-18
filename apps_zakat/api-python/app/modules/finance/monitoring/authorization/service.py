@@ -69,10 +69,12 @@ async def _attach_display(entity_type: str, payload: dict, branch_code: str | No
     try:
         from app.shared.db import get_pool
         async with get_pool().acquire() as conn:
-            labels = await resolver(conn, payload, branch_code)
+            resolved = await resolver(conn, payload, branch_code)
     except Exception as exc:  # noqa: BLE001 — label tidak boleh menggagalkan submit
         logger.warning('display resolver gagal entity_type=%s: %s', entity_type, type(exc).__name__)
         return payload
+    # Resolver boleh mengembalikan labels saja, atau (labels, before) — before = snapshot "sebelum" dari DB.
+    labels, before = resolved if isinstance(resolved, tuple) else (resolved, None)
     clean = {
         str(ns): {str(k): str(v) for k, v in m.items()}
         for ns, m in (labels or {}).items() if m
@@ -82,6 +84,8 @@ async def _attach_display(entity_type: str, payload: dict, branch_code: str | No
         'resolved_at': datetime.now(_WIB).isoformat(timespec='seconds'),
         'labels': clean,
     }
+    if isinstance(before, dict) and before:
+        payload['_display']['before'] = before
     return payload
 
 
