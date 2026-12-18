@@ -19,6 +19,7 @@ import type { SubmissionRow } from '@/types/authorization'
 import { computeHcTotals, hcPostedSummary } from '@/modules/finance/components/upload/hc-zis'
 import { computeZmbSummary } from '@/modules/finance/components/upload/zis-multi-bank'
 import { computeZnrSummary } from '@/modules/finance/components/upload/zis-non-routine'
+import { getBefore } from '@/modules/finance/components/authorization/payload/display'
 
 const toast = useToast()
 
@@ -56,6 +57,8 @@ const entityTypes = [
   { label: 'Penyaluran', value: 'penyaluran' },
   { label: 'Upload', value: 'upload_penghimpunan' },
   { label: 'Upload ZIS Rutin', value: 'hc_zis_upload' },
+  { label: 'Hapus ZIS Rutin', value: 'hc_zis_delete' },
+  { label: 'Ubah Tgl ZIS Rutin', value: 'hc_zis_update_date' },
   { label: 'Upload ZIS Multi Bank', value: 'zis_multi_bank_upload' },
   { label: 'Hapus ZIS Multi Bank', value: 'zis_multi_bank_delete' },
   { label: 'Upload ZIS Non Rutin', value: 'zis_non_routine_upload' },
@@ -97,6 +100,11 @@ function rowTotal(row: SubmissionRow & { _parsed?: Record<string, any> }): strin
   if (row.entity_type === 'hc_zis_upload' && Array.isArray(p.items)) return fmt(computeHcTotals(p.items).grand_total)
   if (row.entity_type === 'zis_multi_bank_upload' && Array.isArray(p.rows)) return fmt(computeZmbSummary(p.rows).total_amount)
   if (row.entity_type === 'zis_non_routine_upload' && Array.isArray(p.rows)) return fmt(computeZnrSummary(p.rows).total_amount)
+  // Hapus / ubah tanggal batch HC: total dari snapshot batch server (`_display.before`).
+  if (row.entity_type === 'hc_zis_delete' || row.entity_type === 'hc_zis_update_date') {
+    const t = Number(getBefore(p)?.total_amount)
+    return t > 0 ? fmt(t) : '—'
+  }
   const items: any[] = Array.isArray(p.items) ? p.items : []
   // Jurnal transaksi umum: nilai transaksi = total sisi debit (debit + kredit akan terhitung ganda).
   const journal = row.entity_type === 'transaksi_umum'
@@ -144,6 +152,25 @@ function summaryFor(row: SubmissionRow & { _parsed?: Record<string, any> }): Sum
         p.batch_period_desc ? { label: 'Periode', value: p.batch_period_desc } : null,
         p.tanggal_transaksi ? { label: 'Tgl', value: dmy(p.tanggal_transaksi) } : null,
         its.length ? { label: 'Baris', value: `${its.length.toLocaleString('id-ID')} (${hcPostedSummary(its).count.toLocaleString('id-ID')} diposting)` } : null,
+      )
+      break
+    }
+    case 'hc_zis_delete':
+    case 'hc_zis_update_date': {
+      const isDelete = row.entity_type === 'hc_zis_delete'
+      const before = getBefore(p) ?? {}
+      const oldDate = before.transaction_date ?? p.tanggal_lama ?? p.transaction_date
+      const rows = Number(before.total_rows)
+      items.push(
+        { label: 'Aksi', value: isDelete ? 'HAPUS BATCH' : 'UBAH TANGGAL', isAction: true },
+        p.batch_id != null ? { label: 'Batch', value: `#${p.batch_id}` } : null,
+        p.batch_period_desc ? { label: 'Periode', value: p.batch_period_desc } : null,
+        isDelete
+          ? (oldDate ? { label: 'Tgl', value: dmy(String(oldDate).slice(0, 10)) } : null)
+          : (p.tanggal_baru
+              ? { label: 'Tgl', value: `${oldDate ? dmy(String(oldDate).slice(0, 10)) : '—'} → ${dmy(String(p.tanggal_baru).slice(0, 10))}` }
+              : null),
+        rows > 0 ? { label: 'Baris', value: rows.toLocaleString('id-ID') } : null,
       )
       break
     }
