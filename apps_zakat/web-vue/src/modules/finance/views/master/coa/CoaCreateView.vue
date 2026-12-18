@@ -31,7 +31,7 @@ const submitting = shallowRef(false)
 const loadingLookup = shallowRef(false)
 const formError = shallowRef<string | null>(null)
 
-// Daftar akun untuk lookup induk (non-detail) & CPA (detail bertipe Hutang/Modal) — satu kali muat.
+// Daftar akun untuk lookup induk (non-detail) & CPA (detail bertipe Hutang/Saldo Dana) — satu kali muat.
 const headerAccounts = shallowRef<CoaOption[]>([])
 const cpaAccounts = shallowRef<CoaOption[]>([])
 
@@ -183,7 +183,7 @@ onMounted(() => { void loadLookups() })
             v-model="form.cpa_account_code"
             :options="cpaOptions"
             :loading="loadingLookup"
-            placeholder="Pilih rekening detail Hutang/Modal"
+            placeholder="Pilih rekening detail Hutang/Saldo Dana"
           />
         </div>
 

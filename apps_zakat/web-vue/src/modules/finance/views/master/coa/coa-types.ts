@@ -8,7 +8,7 @@ export interface CoaTypeOption {
 export const COA_TYPE_OPTIONS: readonly CoaTypeOption[] = [
   { code: 'A', label: 'Harta' },
   { code: 'L', label: 'Hutang' },
-  { code: 'E', label: 'Modal' },
+  { code: 'E', label: 'Saldo Dana' },
   { code: 'I', label: 'Pendapatan' },
   { code: 'X', label: 'Biaya' },
 ]

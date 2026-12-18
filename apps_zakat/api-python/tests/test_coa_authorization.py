@@ -163,7 +163,7 @@ def _create(**kw):
 # ── Skema / label ─────────────────────────────────────────────────────────────
 
 def test_type_labels_follow_legacy():
-    assert TYPE_LABELS == {'A': 'Harta', 'L': 'Hutang', 'E': 'Modal', 'I': 'Pendapatan', 'X': 'Biaya'}
+    assert TYPE_LABELS == {'A': 'Harta', 'L': 'Hutang', 'E': 'Saldo Dana', 'I': 'Pendapatan', 'X': 'Biaya'}
 
 
 # ── Kanonisasi ────────────────────────────────────────────────────────────────

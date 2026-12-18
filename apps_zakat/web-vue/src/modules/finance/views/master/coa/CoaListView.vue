@@ -39,7 +39,7 @@ const TYPE_OPTIONS = COA_TYPE_OPTIONS
 const TYPE_BADGE: Record<string, string> = {
   'Harta':      'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300',
   'Hutang':     'bg-rose-100 text-rose-800 dark:bg-rose-900/30 dark:text-rose-300',
-  'Modal':      'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300',
+  'Saldo Dana': 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300',
   'Pendapatan': 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300',
   'Biaya':      'bg-violet-100 text-violet-800 dark:bg-violet-900/30 dark:text-violet-300',
 }

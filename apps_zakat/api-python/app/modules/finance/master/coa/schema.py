@@ -1,11 +1,12 @@
 from pydantic import BaseModel
 
 
-# Type code → label mapping (legacy `fAccount_New.dfr`: A Harta, L Hutang, E Modal, I Pendapatan, X Biaya)
+# Type code → label (legacy `fAccount_New.dfr`: A Harta, L Hutang, E Modal, I Pendapatan, X Biaya;
+# E ditampilkan "Saldo Dana" sesuai istilah laporan dana ZIS — keputusan owner 2026-12-18)
 TYPE_LABELS = {
     "A": "Harta",
     "L": "Hutang",
-    "E": "Modal",
+    "E": "Saldo Dana",
     "I": "Pendapatan",
     "X": "Biaya",
 }

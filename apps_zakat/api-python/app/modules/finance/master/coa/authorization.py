@@ -143,7 +143,7 @@ async def _validate_create(conn: Any, p: dict) -> dict:
         if not cpa:
             raise ValueError(f"Rekening CPA '{cpa_code}' tidak ditemukan")
         if (cpa['account_type'] or '').strip() not in CPA_TARGET_TYPES or (cpa['is_detail'] or '').upper() != 'T':
-            raise ValueError('Rekening CPA harus akun detail bertipe Hutang atau Modal')
+            raise ValueError('Rekening CPA harus akun detail bertipe Hutang atau Saldo Dana')
     return parent
 
 
