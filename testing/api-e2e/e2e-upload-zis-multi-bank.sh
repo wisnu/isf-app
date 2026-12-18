@@ -156,8 +156,9 @@ d = json.load(sys.stdin)['data']
 print(json.dumps({'filename': d['filename'], 'description': 'E2E BAD SUBMIT', 'rows': d['rows']}))
 ")
 http_call POST "$API/submit" "use:$COOKIE_ACC" "$BAD_SUBMIT_PAYLOAD"
-assert_status "400" "Strict block saat ada baris invalid"
-pass "Strict block saat baris invalid berfungsi (HTTP 400)"
+# Revalidasi server (service.py RowValidationError) → 422 VALIDATION_ERROR
+assert_status "422" "Strict block saat ada baris invalid"
+pass "Strict block saat baris invalid berfungsi (HTTP 422)"
 
 SUB_ID=""
 if [ "$VALID_INVALID" = "0" ] && [ "$VALID_COUNT" -ge 1 ]; then
@@ -186,13 +187,13 @@ if [ -n "$SPV_USER" ] && [ -n "$SUB_ID" ]; then
     "{\"username\":\"$SPV_USER\",\"password\":\"$SPV_PASS\"}"
   assert_status "200" "Login $SPV_USER"
 
-  http_call POST "$BASE_URL/api/finance/monitoring/authorization/$SUB_ID/approve" "use:$COOKIE_SPV" "{}"
+  http_call POST "$BASE_URL/api/finance/monitoring/authorization/submission/$SUB_ID/approve" "use:$COOKIE_SPV" "{}"
   assert_status "200" "Approve submission $SUB_ID"
 
   BATCH_ID=""
   for _ in $(seq 1 15); do
     sleep 1
-    http_call GET "$BASE_URL/api/finance/monitoring/authorization/submissions/$SUB_ID" "use:$COOKIE_SPV"
+    http_call GET "$BASE_URL/api/finance/monitoring/authorization/submission/$SUB_ID" "use:$COOKIE_SPV"
     ST=$(echo "$HTTP_BODY" | python3 -c "import sys,json; print(json.load(sys.stdin)['data']['status'])" 2>/dev/null || echo "")
     if [ "$ST" = "AUTHORIZED" ]; then
       BATCH_ID=$(echo "$HTTP_BODY" | python3 -c "import sys,json; print(json.load(sys.stdin)['data'].get('result_entity_id') or '')")
@@ -209,10 +210,11 @@ if [ -n "$SPV_USER" ] && [ -n "$SUB_ID" ]; then
   assert_status "200" "GET /batches/$BATCH_ID"
   pass "Detail batch #$BATCH_ID OK"
 
-  http_call DELETE "$API/batches/$BATCH_ID" "use:$COOKIE_SPV"
+  # Maker mengajukan hapus, checker (SPV) mengotorisasi — pembuat tidak boleh approve sendiri
+  http_call DELETE "$API/batches/$BATCH_ID" "use:$COOKIE_ACC"
   assert_status "200" "DELETE /batches/$BATCH_ID"
   DEL_SUB_ID=$(echo "$HTTP_BODY" | python3 -c "import sys,json; print(json.load(sys.stdin)['data']['submission_id'])")
-  http_call POST "$BASE_URL/api/finance/monitoring/authorization/$DEL_SUB_ID/approve" "use:$COOKIE_SPV" "{}"
+  http_call POST "$BASE_URL/api/finance/monitoring/authorization/submission/$DEL_SUB_ID/approve" "use:$COOKIE_SPV" "{}"
   assert_status "200" "Approve hapus batch #$BATCH_ID"
   pass "Rollback delete diajukan & diotorisasi (submission_id=$DEL_SUB_ID)"
 fi
