@@ -43,54 +43,56 @@ async def _load_bank_params(conn) -> dict[str, str]:
     return params
 
 
-async def _get_or_create_donor(conn, item: dict, branch_code: str) -> int:
-    """Cari donor berdasarkan employeenumber; buat baru jika belum ada.
+async def _get_or_create_donor(conn, item: dict, branch_code: str, inputer: str = '') -> int:
+    """Cari donor karyawan berdasarkan NIP; buat baru jika belum ada. Returns donorid.
 
-    Returns donorid.
+    Paritas legacy `fUploadHCTrans_data.py` (SET_FLAG_NEWDONOR / CREATE_NEWDONOR /
+    CREATE_NEWDONORINDIVIDUAL / SET_DONORID): pencocokan `individualdonor.workidentitynumber
+    = NIP` (tanpa filter status), donor baru `P` + 7 digit dari `fund.custom_idgen`
+    ('DONOR','P'), donorgroup 'R', donortype 'I', status 'A', isinternalemployee 'T'.
     """
-    emp_no = item.get('employeenumber') or ''
+    emp_no = (item.get('employeenumber') or '').strip()
 
-    # Cari existing donor by personalnumber
-    row = await conn.fetchrow(
-        """SELECT d.donorid FROM fund.donor d
-           JOIN fund.individualdonor id ON id.donorid = d.donorid
-           WHERE id.personalnumber = $1
-             AND COALESCE(d.status, 'A') <> 'N'
-           ORDER BY d.donorid LIMIT 1""",
-        emp_no,
-    )
-    if row:
-        return int(row['donorid'])
+    if emp_no:
+        row = await conn.fetchrow(
+            """SELECT di.donorid FROM fund.individualdonor di
+               JOIN fund.donor d ON d.donorid = di.donorid
+               WHERE di.workidentitynumber = $1
+               ORDER BY di.donorid LIMIT 1""",
+            emp_no,
+        )
+        if row:
+            return int(row['donorid'])
 
-    # Buat donor baru
+    from app.modules.fundraising.donors.service import _next_donor_no
+
     donor_id = await conn.fetchval("SELECT nextval('fund.seq_donor')")
-    donor_no = await conn.fetchval(
-        "SELECT LPAD(CAST(nextval('fund.seq_donoridgen') AS VARCHAR), 7, '0')"
-    )
-    donor_no_str = f'P{donor_no}'
-    name = item.get('name') or emp_no or 'KARYAWAN'
+    donor_no = await _next_donor_no(conn, 'P')
+    name = (item.get('name') or emp_no or 'KARYAWAN')[:200]
 
     await conn.execute(
         """INSERT INTO fund.donor
-           (donorid, donorno, donorname, donorgroup, donortype, status, branchcode, created_at)
-           VALUES ($1, $2, $3, 'R', 'I', 'A', $4, NOW())""",
-        donor_id, donor_no_str, name, branch_code,
+           (donorid, donorno, branchcode, status, donorgroup, donorname, donortype,
+            input_user, input_date)
+           VALUES ($1, $2, $3, 'A', 'R', $4, 'I', $5, NOW())""",
+        donor_id, donor_no, (branch_code or '')[:5] or None, name, (inputer or '')[:20] or None,
     )
+    birth = item.get('birthdate')
     await conn.execute(
         """INSERT INTO fund.individualdonor
-           (donorid, personalnumber, isinternalemployee,
-            gender, maritalstatus, birthplace, birthdate,
-            mobilephone, position, organizationalunit)
-           VALUES ($1, $2, 'T', $3, $4, $5,
-                   CAST($6 AS DATE), $7, $8, $9)""",
-        donor_id, emp_no,
-        item.get('gender') or '',
-        item.get('maritalstatus') or '',
-        item.get('birthplace') or '',
-        item.get('birthdate') or None,
-        item.get('mobilephone') or '',
-        item.get('position') or '',
-        item.get('organizationalunit') or '',
+           (donorid, gender, maritalstate, birthdate, birthplace, workidentitynumber,
+            workbusinessarea, workposition, workunit, mobilephone, isinternalemployee)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, 'T')""",
+        donor_id,
+        (item.get('gender') or '')[:1] or None,
+        (item.get('maritalstatus') or '')[:1] or None,
+        datetime.combine(to_posting_date(birth), datetime.min.time()) if birth else None,
+        (item.get('birthplace') or '')[:150] or None,
+        emp_no[:30] or None,
+        (item.get('businessareadescription') or '')[:200] or None,
+        (item.get('position') or '')[:200] or None,
+        (item.get('organizationalunit') or '')[:200] or None,
+        (item.get('mobilephone') or '').replace(' ', '')[:20] or None,
     )
     return int(donor_id)
 
@@ -434,6 +436,7 @@ async def create_from_payload(payload: dict, user_id: str, branch_code: str) -> 
                     'mobilephone': item_data.get('mobile_phone', ''),
                     'position': item_data.get('position', ''),
                     'organizationalunit': item_data.get('organization_unit', ''),
+                    'businessareadescription': item_data.get('business_area_desc', ''),
                     'amountzakat': float(item_data.get('zakat_amount', 0)),
                     'amountinfaq': float(item_data.get('infaq_amount', 0)),
                     'amountanakasuh': float(item_data.get('anak_asuh_amount', 0)),
@@ -442,7 +445,7 @@ async def create_from_payload(payload: dict, user_id: str, branch_code: str) -> 
                     'amountqurban': float(item_data.get('taqurma_amount', 0)),
                 }
 
-                donor_id = await _get_or_create_donor(conn, item_db, branch_code)
+                donor_id = await _get_or_create_donor(conn, item_db, branch_code, user_id)
                 await _commit_hc_item(
                     conn, item_db,
                     donor_id=donor_id,
