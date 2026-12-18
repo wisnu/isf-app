@@ -3,6 +3,7 @@ import asyncio
 import contextlib
 import copy
 import logging
+from datetime import datetime, timedelta, timezone
 from typing import Callable
 from fastapi import HTTPException
 from . import repo
@@ -16,6 +17,49 @@ _DISPATCHERS: dict = {}
 
 def register_dispatcher(entity_type: str, fn) -> None:
     _DISPATCHERS[entity_type] = fn
+
+
+# Registry display-resolver: entity_type → async fn(conn, payload, branch_code) → {namespace: {kode: nama}}
+# Hasil disimpan di payload['_display'] (kontrak v1, lihat display.py). Dispatcher mengabaikan key ini.
+_DISPLAY_RESOLVERS: dict = {}
+_WIB = timezone(timedelta(hours=7))
+
+
+def register_display_resolver(entity_type: str, fn) -> None:
+    _DISPLAY_RESOLVERS[entity_type] = fn
+
+
+async def _attach_display(entity_type: str, payload: dict, branch_code: str | None) -> dict:
+    """Buang `_display` kiriman klien, lalu isi ulang dari resolver server (bila ada).
+
+    Mutasi in-place + dikembalikan. Resolver gagal TIDAK menggagalkan submit: lanjut tanpa `_display`.
+    """
+    if not isinstance(payload, dict):
+        return payload
+    payload.pop('_display', None)
+    resolver = _DISPLAY_RESOLVERS.get(entity_type)
+    if not resolver:
+        return payload
+    try:
+        from app.shared.db import get_pool
+        async with get_pool().acquire() as conn:
+            labels = await resolver(conn, payload, branch_code)
+    except Exception as exc:  # noqa: BLE001 — label tidak boleh menggagalkan submit
+        logger.warning('display resolver gagal entity_type=%s: %s', entity_type, type(exc).__name__)
+        return payload
+    clean = {
+        str(ns): {str(k): str(v) for k, v in m.items()}
+        for ns, m in (labels or {}).items() if m
+    }
+    payload['_display'] = {
+        'v': 1,
+        'resolved_at': datetime.now(_WIB).isoformat(timespec='seconds'),
+        'labels': clean,
+    }
+    return payload
+
+
+attach_display = _attach_display
 
 
 def _register_defaults() -> None:
@@ -99,6 +143,9 @@ def _register_defaults() -> None:
     register_dispatcher('accounting_close_day', closing_authorization.dispatch_close_day)
     register_dispatcher('accounting_backdate', closing_authorization.dispatch_backdate)
     # coa, kas dispatcher ditambahkan saat modul master tersedia
+    # [AUTHZ-DISPLAY] display-resolver label (payload._display) untuk modul transaksi P1
+    from . import display as authz_display
+    authz_display.register_defaults(register_display_resolver)
 
 
 # Entity yang submit-nya dijaga "hold" (satu perubahan tertunda per objek) + pre-validasi payload.
@@ -156,6 +203,7 @@ async def save_draft(
     config = await repo.get_entity_config(entity_type)
     if not config:
         raise HTTPException(400, f"entity_type '{entity_type}' tidak dikenal")
+    payload = await _attach_display(entity_type, payload, branch_code)
     submission_id = await repo.create_submission(
         entity_type, module, branch_code, payload, user_id,
     )
@@ -172,6 +220,7 @@ async def submit_for_auth(submission_id: int, user_id: str) -> dict:
         raise HTTPException(400, f"Status '{sub['status']}' tidak bisa disubmit")
     original_payload = copy.deepcopy(sub.get('payload') or {})
     payload = copy.deepcopy(original_payload)
+    await _attach_display(sub['entity_type'], payload, sub['branch_code'])
     async with _submit_guard(
         sub['entity_type'], payload, sub['branch_code'], submission_id,
     ):
@@ -608,6 +657,7 @@ async def save_and_submit(
         raise HTTPException(400, f"entity_type '{entity_type}' tidak dikenal")
 
     nilai_limit = await get_user_limit_for_entity(user_id, entity_type)
+    await _attach_display(entity_type, payload, branch_code)
     async with _submit_guard(entity_type, payload, branch_code):
         sub_id = await repo.create_submission(entity_type, module, branch_code, payload, user_id)
         return await _decide_and_finalize(sub_id, entity_type, payload, user_id, branch_code, nilai_limit)
@@ -628,6 +678,7 @@ async def update_and_submit(
     entity_type = sub['entity_type']
     branch_code = sub['branch_code']
     nilai_limit = await get_user_limit_for_entity(user_id, entity_type)
+    await _attach_display(entity_type, payload, branch_code)
     async with _submit_guard(entity_type, payload, branch_code, submission_id):
         if not await repo.update_payload_if_status(submission_id, payload, 'REJECTED', sub['submitted_by']):
             raise HTTPException(409, 'Submission sudah diproses')
