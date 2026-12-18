@@ -30,6 +30,19 @@ def register_dispatcher(entity_type: str, fn, *, pass_authorizer: bool = False) 
         _AUTHORIZER_AWARE.discard(entity_type)
 
 
+# Fail-closed: entity tanpa dispatcher tidak boleh masuk antrian maupun disetujui. Dulu approve
+# entity seperti itu langsung AUTHORIZED tanpa efek apa pun ("sukses palsu", mis. coa/kas).
+NO_DISPATCHER_MESSAGE = (
+    "Jenis pengajuan '{entity_type}' belum dapat diproses otorisasi (pemroses belum tersedia). "
+    'Hubungi administrator sistem.'
+)
+
+
+def _require_dispatcher(entity_type: str | None) -> None:
+    if not entity_type or entity_type not in _DISPATCHERS:
+        raise HTTPException(422, NO_DISPATCHER_MESSAGE.format(entity_type=entity_type or '-'))
+
+
 async def _last_approver(submission_id: int) -> str | None:
     """authorizer_id APPROVED terakhir untuk submission (level akhir yang memicu dispatch)."""
     from app.shared.db import fetch_one
@@ -245,6 +258,7 @@ async def save_draft(
     config = await repo.get_entity_config(entity_type)
     if not config:
         raise HTTPException(400, f"entity_type '{entity_type}' tidak dikenal")
+    _require_dispatcher(entity_type)
     payload = await _attach_display(entity_type, payload, branch_code)
     submission_id = await repo.create_submission(
         entity_type, module, branch_code, payload, user_id,
@@ -260,6 +274,7 @@ async def submit_for_auth(submission_id: int, user_id: str) -> dict:
         raise HTTPException(403, 'Bukan submission Anda')
     if sub['status'] not in ('DRAFT', 'REJECTED'):
         raise HTTPException(400, f"Status '{sub['status']}' tidak bisa disubmit")
+    _require_dispatcher(sub['entity_type'])
     original_payload = copy.deepcopy(sub.get('payload') or {})
     payload = copy.deepcopy(original_payload)
     await _attach_display(sub['entity_type'], payload, sub['branch_code'])
@@ -325,6 +340,8 @@ async def start_approve(
             raise HTTPException(
                 403, 'Anda sudah menyetujui level sebelumnya pada submission ini',
             )
+        # Tanpa dispatcher, approve tidak punya efek → tolak (submission tetap PENDING, bisa ditolak).
+        _require_dispatcher(sub['entity_type'])
 
         level = int(sub.get('level_current') or 1)
         level_required = int(sub.get('level_required') or 1)
@@ -696,6 +713,9 @@ async def _decide_and_finalize(
             raise HTTPException(409, 'Submission sudah diproses')
         dispatcher = _DISPATCHERS.get(entity_type)
         result_entity_id = None
+        if not dispatcher:  # pertahanan berlapis; jalur submit sudah _require_dispatcher
+            await repo.revert_processing(sub_id, 'DRAFT', None)
+            _require_dispatcher(entity_type)
         if dispatcher:
             try:
                 extra = {'authorized_by': AUTO_APPROVER} if entity_type in _AUTHORIZER_AWARE else {}
@@ -731,6 +751,7 @@ async def save_and_submit(
     config = await repo.get_entity_config(entity_type)
     if not config:
         raise HTTPException(400, f"entity_type '{entity_type}' tidak dikenal")
+    _require_dispatcher(entity_type)
 
     nilai_limit = await get_user_limit_for_entity(user_id, entity_type)
     await _attach_display(entity_type, payload, branch_code)
@@ -753,6 +774,7 @@ async def update_and_submit(
 
     entity_type = sub['entity_type']
     branch_code = sub['branch_code']
+    _require_dispatcher(entity_type)
     nilai_limit = await get_user_limit_for_entity(user_id, entity_type)
     await _attach_display(entity_type, payload, branch_code)
     async with _submit_guard(entity_type, payload, branch_code, submission_id):

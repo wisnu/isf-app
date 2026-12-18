@@ -85,8 +85,8 @@ sequenceDiagram
     API->>DB: finalize AUTHORIZED (retry 3x, gagal ditandai DISPATCHED_OK)
   else dispatcher melempar exception
     API->>DB: revert_processing ke PENDING + dispatch_error (maks 500)
-  else level terakhir tetapi TIDAK ada dispatcher
-    API->>DB: langsung AUTHORIZED tanpa efek ke tabel target
+  else entity TIDAK punya dispatcher (fail-closed sejak 2026-12-18)
+    API-->>BFF: 422, tidak ada log/transisi — submission tetap PENDING (hanya bisa ditolak)
   end
   FE->>BFF: auto-refresh 5 detik selama ada PROCESSING aktif
 ```
@@ -118,7 +118,6 @@ stateDiagram-v2
   DRAFT --> [*]: delete (pemilik)
   PENDING --> PENDING: approve level < level_required (level_current+1)
   PENDING --> PROCESSING: approve level terakhir + dispatcher ada
-  PENDING --> AUTHORIZED: approve level terakhir, TIDAK ada dispatcher (tanpa efek)
   PENDING --> REJECTED: reject (checker)
   REJECTED --> DRAFT: update_and_submit / PUT submission (payload direvisi)
   DRAFT --> PENDING: update_and_submit selesai (di atas limit)
@@ -297,7 +296,7 @@ Semua entity di §6.3–6.4 yang `G` dengan hold berada di `_DIRECT_BLOCKED`/`_G
 
 **Rekonsiliasi (dihitung dari kode + DB dev):** 36 entity punya dispatcher; 34 punya baris `entity_config`.
 Dispatcher tanpa config: `budget`, `budget_update`, `budget_delete`, `budget_import`, `transfer_antar_rekening`.
-Config tanpa dispatcher: `coa`, `kas`, `upload_penghimpunan`. Tanpa renderer FE khusus: `bank`/`coa`/`kas` (inline), `budget*`,
+Config tanpa dispatcher: `coa`, `kas`, `upload_penghimpunan` — kini ditolak fail-closed (lihat §12 T1). Renderer FE: sejak AUTHZ-DISPLAY P1–P3 semua entity ber-dispatcher punya renderer (`scripts/check-authz-renderers.mjs`); daftar berikut historis: Tanpa renderer FE khusus: `bank`/`coa`/`kas` (inline), `budget*`,
 `budget_owner`, `hc_zis_delete`, `hc_zis_update_date`, `upload_penghimpunan` (inline), `zis_multi_bank_delete` (inline).
 
 ---
@@ -350,7 +349,7 @@ filter, dan renderer. Agar menu Otorisasi bisa dibuka, approver tetap perlu `fin
 
 | # | Langkah | Lokasi | Wajib? | Akibat bila lupa |
 |---|---|---|---|---|
-| 1 | **Dispatcher** `create_from_payload(payload, user_id, branch_code) -> int`: validasi ulang server-side, atomik, idempoten terhadap klaim (jangan percaya field turunan/total dari klien); daftarkan `register_dispatcher('<type>', fn[, pass_authorizer=True])` | `SVC:91-186` (`_register_defaults`) | **Wajib** | **Zakat: approve → `AUTHORIZED` tanpa menulis apa pun** (SVC:346-348, senyap). Wakaf: 400 “belum didukung” (fail-closed). Dalam limit: ikut `AUTHORIZED` tanpa efek |
+| 1 | **Dispatcher** `create_from_payload(payload, user_id, branch_code) -> int`: validasi ulang server-side, atomik, idempoten terhadap klaim (jangan percaya field turunan/total dari klien); daftarkan `register_dispatcher('<type>', fn[, pass_authorizer=True])` | `SVC:91-186` (`_register_defaults`) | **Wajib** | Fail-closed (sejak 2026-12-18): zakat 422 di submit/draft/submit-ulang/approve (`_require_dispatcher`); wakaf 400 “belum didukung” di submit, 422 di approve. Dulu zakat: approve → `AUTHORIZED` tanpa efek |
 | 2 | **Seed `otorisasi.entity_config`** (`entity_type`, `module`, `level_required`, `label`, `menu_key`) — idempoten, apply ke DB bisnis tiap lingkungan | `infra/db/migrations/seed/seed-entity-config-<slug>.sql` | **Wajib** | `save_and_submit`/`save_draft` → **400 “entity_type tidak dikenal”** (SVC:241-243, 727-729); baris tanpa label di daftar |
 | 3 | **BFF `_ENTITY_MENU[<type>] = '<menu maker>'`** | `BFF:16-47` | **Wajib** bila submit lewat route generik, atau bila inputer perlu lihat detail/riwayat sendiri; opsional bila *hanya* route modul | Route generik → 403 `MENU_DENIED`; inputer tanpa `monitoring:view` **tidak melihat** submission-nya di riwayat dan detail 403 (K17, K19) |
 | 4 | **Gate approver** bila approver ≠ approver finance: `_APPROVER_MENU_*` + `_ENTITY_APPROVER_MENU[<type>]` (BFF:56-91) **dan cermin** `ENTITY_APPROVER_MENU` (FE-T:74) | BFF + FE-T | **Wajib** untuk entity non-finance/PII | **Fail-open**: entity tak terdaftar dianggap “finance” ⇒ pemegang `monitoring:edit` (SPVACC/SPVKEU) bisa menyetujui & dispatcher berjalan. Lupa cermin FE ⇒ tombol approve salah muncul/hilang (lihat §12 T5, `hr_employee`) |
@@ -374,7 +373,7 @@ Urutan aman: 1 → 2 → (8) → 6 → 3 → 4 → 5 → 7 → 10/11/12 → 13. 
 |---|---|---|
 | Core | `service.py` + `_register_defaults()` mengimpor modul entity | Core **generik** tanpa impor entity; semua di `registry.py` (`register_defaults()`: `register_dispatcher`, `register_validator`, `register_submit_guard`) — `apps_wakaf/api-python/.../authorization/registry.py` |
 | Entity aktif | 36 dispatcher | `budget_owner` saja |
-| Dispatcher tak ada | Senyap → `AUTHORIZED` | `_require_config_and_dispatcher` ⇒ 400 “belum didukung” (wakaf `service.py:54-58`) — **fail-closed** |
+| Dispatcher tak ada | 422 fail-closed (`_require_dispatcher`, sejak 2026-12-18; dulu senyap → `AUTHORIZED`) | `_require_config_and_dispatcher` ⇒ 400 “belum didukung” (wakaf `service.py:54-58`) — **fail-closed** |
 | `_ENTITY_MENU` | `entity → menu_key` (aksi dari `payload.action` → peta global) | `entity → {payload.action → (menu_key, aksi)}`, plus `_view`; sub-key `finance.parameter.budget_owner.{create,edit,delete}` (wakaf BFF:39-46) |
 | Approver | `monitoring:edit` + gate per entity (`_ENTITY_APPROVER_MENU`, allow/deny) | `monitoring:edit` saja; **tanpa** gate approver per entity (wakaf BFF:337-355) |
 | Limit/bypass | `ENTITY_TRANSACTION_CODE` + extractor | `ENTITY_TRANSACTION_CODE = {}` (wakaf `service.py:315`) ⇒ **selalu PENDING** |
@@ -399,7 +398,7 @@ Urutan aman: 1 → 2 → (8) → 6 → 3 → 4 → 5 → 7 → 10/11/12 → 13. 
 
 | ID | Tingkat | Temuan | Bukti |
 |---|---|---|---|
-| T1 | **Tinggi** | `coa` & `kas`: `entity_config` ada, BFF `_ENTITY_MENU` ada, FE aktif mengirim (`CoaCreateView.vue:35`, `CashCreateView.vue:26`), tetapi **tidak ada dispatcher** (komentar SVC:183 “ditambahkan saat modul master tersedia”). Approve ⇒ `AUTHORIZED` tanpa menulis master — pengguna melihat “berhasil” padahal data tak tercipta. | SVC:346-348 (`authorize_tx` tanpa dispatcher); SVC:91-186 |
+| T1 | **Tinggi** | `coa` & `kas`: `entity_config` ada, BFF `_ENTITY_MENU` ada, FE aktif mengirim (`CoaCreateView.vue:35`, `CashCreateView.vue:26`), tetapi **tidak ada dispatcher** (komentar SVC:183 “ditambahkan saat modul master tersedia”). Approve ⇒ `AUTHORIZED` tanpa menulis master — pengguna melihat “berhasil” padahal data tak tercipta. | SVC:346-348 (`authorize_tx` tanpa dispatcher); SVC:91-186 **Status 2026-12-18:** dimitigasi — core zakat & wakaf fail-closed (submit 422 / approve 422, tidak AUTHORIZED); form Tambah COA/Kas dinonaktifkan; dispatcher menunggu analisis legacy (`docs/todos/2026-12-18-002-coa-kas-dispatcher/`). |
 | T2 | Sedang | `upload_penghimpunan`: config + `_ENTITY_MENU` + kode limit `SDULBA`, FE `UploadCollectionView.vue:99` memakai `POST /submission/` (DRAFT; per `CLAUDE.md` “tidak muncul di Otorisasi”), tanpa dispatcher. Jalur batch sebenarnya = §8. Entity vestigial. | BFF:19,452; SVC:538 |
 | T3 | Sedang | Drift seed ↔ DB: `budget`, `budget_update`, `budget_delete`, `budget_import`, `transfer_antar_rekening` punya dispatcher + seed di repo, tetapi **tidak ada baris** di `otorisasi.entity_config` `mziss_laz_dev` (34 baris). Di DB seperti itu `save_and_submit` ⇒ 400 “tidak dikenal”. Verifikasi di tiap lingkungan (dev/prod). | kueri read-only; `seed-entity-config-budget*.sql`, `seed-otorisasi-entity-config.sql` |
 | T4 | Sedang | Entity yang hanya lewat route modul tak ada di BFF `_ENTITY_MENU` (amil_*, uang_muka*, piutang, transfer, budget*, hc_zis_*, zis_multi_bank_*, zis_non_routine_*): inputer **tanpa** `monitoring:view` tak melihat submission-nya di riwayat (`include_entity_type` hanya dari `_ENTITY_MENU`) dan detailnya 403 (fallback K17). Bergantung konfigurasi role. | BFF:242-247, 487-544, 578-586 |

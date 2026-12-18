@@ -80,6 +80,7 @@ async def submit_for_auth(submission_id: int, user_id: str) -> dict:
         raise HTTPException(403, 'Bukan submission Anda')
     if sub['status'] not in ('DRAFT', 'REJECTED'):
         raise HTTPException(400, f"Status '{sub['status']}' tidak bisa disubmit")
+    await _require_config_and_dispatcher(sub['entity_type'])
     async with _submit_guard(
         sub['entity_type'], sub.get('payload') or {}, sub['branch_code'], submission_id,
     ):
@@ -120,6 +121,9 @@ async def start_approve(
             raise HTTPException(
                 403, 'Anda sudah menyetujui level sebelumnya pada submission ini',
             )
+        # Fail-closed: tanpa dispatcher, approve tidak punya efek → jangan AUTHORIZED (baris PENDING lama).
+        if sub['entity_type'] not in _DISPATCHERS:
+            raise HTTPException(422, f"Jenis pengajuan '{sub['entity_type']}' belum dapat diproses otorisasi")
 
         level = int(sub.get('level_current') or 1)
         level_required = int(sub.get('level_required') or 1)

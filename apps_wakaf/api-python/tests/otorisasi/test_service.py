@@ -530,3 +530,29 @@ def test_update_and_submit_entity_without_dispatcher_400():
         with pytest.raises(HTTPException) as e:
             run(service.update_and_submit(3, {}, 'KEU1'))
     assert e.value.status_code == 400
+
+
+# ── fail-closed: baris PENDING lama tanpa dispatcher tidak boleh AUTHORIZED ──
+
+def test_approve_pending_without_dispatcher_is_rejected_not_authorized():
+    sub = {
+        'id': 9, 'entity_type': 'entity_tanpa_dispatcher', 'status': 'PENDING', 'submitted_by': 'MAKER',
+        'branch_code': '001', 'payload': {}, 'level_current': 1, 'level_required': 1, 'dispatched_at': None,
+    }
+
+    @contextlib.asynccontextmanager
+    async def tx():
+        yield object()
+
+    log, authorize = AsyncMock(), AsyncMock(return_value=True)
+    with patch(f'{SVC}.repo.transaction', tx), \
+         patch(f'{SVC}.repo.lock_submission', AsyncMock(return_value=sub)), \
+         patch(f'{SVC}.repo.has_approved_in_current_round_tx', AsyncMock(return_value=False)), \
+         patch(f'{SVC}.repo.insert_approval_log_tx', log), \
+         patch(f'{SVC}.repo.authorize_tx', authorize), \
+         patch.dict(service._DISPATCHERS, {}, clear=True):
+        with pytest.raises(HTTPException) as exc:
+            run(service.start_approve(9, 'CHECKER'))
+    assert exc.value.status_code == 422
+    log.assert_not_awaited()
+    authorize.assert_not_awaited()

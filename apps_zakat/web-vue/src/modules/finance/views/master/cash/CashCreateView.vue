@@ -8,6 +8,9 @@ import Input from '@/shared/components/Input.vue'
 import { api } from '@/shared/api/client'
 import { useToast } from '@/shared/composables/useToast'
 
+// [COA-KAS] Belum ada dispatcher otorisasi → submit ditolak server (422). Aktifkan setelah dispatcher tersedia.
+const CREATE_ENABLED = false
+
 const router = useRouter()
 const toast = useToast()
 
@@ -58,6 +61,7 @@ async function submit() {
     </div>
     <p class="text-xs text-subtle">Permintaan akan diproses melalui otorisasi supervisor</p>
 
+    <Alert v-if="!CREATE_ENABLED" variant="default">Penambahan kas belum aktif: pengajuan belum dapat diproses otorisasi (pemroses sedang disiapkan). Gunakan aplikasi lama untuk sementara.</Alert>
     <Alert v-if="formError" variant="destructive">{{ formError }}</Alert>
 
     <div class="rounded-lg border border-border bg-surface overflow-hidden max-w-sm">
@@ -107,7 +111,7 @@ async function submit() {
           </button>
           <button
             class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-2 rounded text-sm shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
-            :disabled="submitting"
+            :disabled="submitting || !CREATE_ENABLED"
             @click="submit"
           >
             {{ submitting ? 'Mengirim...' : 'Submit Otorisasi' }}

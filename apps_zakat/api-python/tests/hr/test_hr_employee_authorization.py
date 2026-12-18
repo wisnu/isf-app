@@ -387,6 +387,8 @@ async def test_core_start_approve_rejects_maker_equals_checker_for_hr_employee(m
 @pytest.mark.asyncio
 async def test_core_save_and_submit_persists_guarded_payload(monkeypatch):
     """Payload yang dipersist core = payload kanonik hasil guard (bukan payload mentah klien)."""
+    # Core fail-closed: entity tanpa dispatcher ditolak → daftarkan dispatcher palsu.
+    monkeypatch.setitem(core._DISPATCHERS, "hr_employee", lambda **kw: None)
     FakeDB(db_ok()).install(monkeypatch, auth)
     persisted: dict = {}
 

@@ -691,6 +691,8 @@ async def test_core_start_approve_rejects_maker_equals_checker_for_slip(monkeypa
 
 @pytest.mark.asyncio
 async def test_core_save_and_submit_persists_guarded_slip_payload(monkeypatch):
+    # Core fail-closed: entity tanpa dispatcher ditolak → daftarkan dispatcher palsu.
+    monkeypatch.setitem(core._DISPATCHERS, "hr_salary_slip", lambda **kw: None)
     install_slip(monkeypatch)
     persisted: dict = {}
 

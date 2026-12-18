@@ -205,7 +205,7 @@ onMounted(() => {
           <Download class="w-3.5 h-3.5" :class="{ 'animate-pulse': exporting }" />
           {{ exporting ? 'Mengekspor…' : 'Export Excel' }}
         </Button>
-        <Button size="sm" class="gap-1.5 h-8 text-xs" @click="router.push({ name: 'finance-coa-create' })">
+        <Button size="sm" class="gap-1.5 h-8 text-xs" disabled title="Belum aktif: pemroses otorisasi sedang disiapkan" @click="router.push({ name: 'finance-coa-create' })">
           <Plus class="w-3.5 h-3.5" />
           Tambah Akun
         </Button>

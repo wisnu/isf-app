@@ -82,7 +82,7 @@ const stats = computed(() => ({
   <div class="space-y-6">
     <PageHeader title="Manajemen Kas" subtitle="Daftar brankas/kas fisik beserta saldo, pemegang, dan tanggal mutasi terakhir.">
       <template #actions>
-        <Button size="sm" class="gap-1.5 h-8 text-xs" @click="router.push({ name: 'finance-cash-create' })">
+        <Button size="sm" class="gap-1.5 h-8 text-xs" disabled title="Belum aktif: pemroses otorisasi sedang disiapkan" @click="router.push({ name: 'finance-cash-create' })">
           <Plus class="w-3.5 h-3.5" />
           Tambah Kas
         </Button>

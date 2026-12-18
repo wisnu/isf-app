@@ -116,6 +116,8 @@ async def test_pool_unavailable_does_not_fail(monkeypatch, clean_registry):
 
 @pytest.mark.asyncio
 async def test_save_and_submit_survives_resolver_failure_and_strips_forged(monkeypatch, clean_registry):
+    # Core fail-closed: entity tanpa dispatcher ditolak → daftarkan dispatcher palsu.
+    monkeypatch.setitem(svc._DISPATCHERS, 'x', AsyncMock())
     async def boom(conn, payload, branch):
         raise RuntimeError('x')
 
@@ -135,6 +137,8 @@ async def test_save_and_submit_survives_resolver_failure_and_strips_forged(monke
 
 @pytest.mark.asyncio
 async def test_all_write_paths_attach_display(monkeypatch, clean_registry):
+    # Core fail-closed: entity tanpa dispatcher ditolak → daftarkan dispatcher palsu.
+    monkeypatch.setitem(svc._DISPATCHERS, 'x', AsyncMock())
     async def resolver(conn, payload, branch):
         return {'branch': {'001': 'Pusat'}}
 
