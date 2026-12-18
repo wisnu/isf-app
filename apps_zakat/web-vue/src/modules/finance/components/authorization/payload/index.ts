@@ -18,6 +18,7 @@ import CashAdvancePayload from '@/modules/finance/components/authorization/paylo
 import ReceivablePayload from '@/modules/finance/components/authorization/payload/ReceivablePayload.vue'
 import AmilTransactionPayload from '@/modules/finance/components/authorization/payload/AmilTransactionPayload.vue'
 import BankPayload from '@/modules/finance/components/authorization/payload/BankPayload.vue'
+import CoaPayload from '@/modules/finance/components/authorization/payload/CoaPayload.vue'
 import BudgetImportPayload from '@/modules/finance/components/authorization/payload/BudgetImportPayload.vue'
 import BudgetOwnerPayload from '@/modules/finance/components/authorization/payload/BudgetOwnerPayload.vue'
 import BudgetPayload from '@/modules/finance/components/authorization/payload/BudgetPayload.vue'
@@ -84,6 +85,8 @@ export const PAYLOAD_RENDERERS: Readonly<Record<string, Component>> = {
   hc_zis_update_date: HcZisBatchActionPayload,
   zis_multi_bank_delete: ZisMultiBankDeletePayload,
   bank: BankPayload,
+  // [COA-KAS] coa
+  coa: CoaPayload,
 }
 
 /** Entity dengan renderer berisi tabel lebar → drawer dibuka lebar. */

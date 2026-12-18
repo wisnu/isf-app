@@ -103,7 +103,7 @@ type FieldRow = { label: string; value: string; wide?: boolean }
 type Section = { title: string; fields: FieldRow[] }
 
 // Entity yang masih memakai section hardcode (tanpa dispatcher / tanpa jalur submit): bukan generik.
-const LEGACY_SECTION_ENTITIES = new Set(['upload_penghimpunan', 'coa', 'kas'])
+const LEGACY_SECTION_ENTITIES = new Set(['upload_penghimpunan', 'kas'])
 const useGeneric = computed(() =>
   !!props.submission && !payloadRenderer.value && !LEGACY_SECTION_ENTITIES.has(props.submission.entity_type))
 
@@ -120,19 +120,6 @@ const sections = computed<Section[]>(() => {
         { label: 'Total Baris',  value: v(p.value.total_rows ?? p.value.rows?.length) },
         { label: 'Total Jumlah', value: p.value.total_amount != null ? fmtRp(p.value.total_amount) : '—' },
         { label: 'Cabang',       value: v(p.value.branch_code) },
-      ].filter(f => f.value !== '—'),
-    }]
-  }
-
-  if (et === 'coa') {
-    return [{
-      title: 'Detail Akun',
-      fields: [
-        { label: 'Kode Akun',   value: v(p.value.account_no) },
-        { label: 'Nama Akun',   value: v(p.value.account_name) },
-        { label: 'Tipe',        value: v(p.value.account_type) },
-        { label: 'Parent',      value: v(p.value.parent_no) },
-        { label: 'Level Akhir', value: p.value.is_detail ? 'Ya' : 'Tidak' },
       ].filter(f => f.value !== '—'),
     }]
   }

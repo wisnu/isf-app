@@ -1,12 +1,15 @@
 <script setup lang="ts">
-import { Check, Download, FileText, Folder, Plus, RefreshCw, Search, X } from 'lucide-vue-next'
+import { Check, Download, FileText, Folder, Pencil, Plus, RefreshCw, Search, Trash2, X } from 'lucide-vue-next'
 import { computed, onMounted, reactive, ref, shallowRef, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
+import { useAuthStore } from '@/app/stores/auth.store'
 import StatusBadge from '@/modules/finance/components/authorization/StatusBadge.vue'
+import { COA_NAME_MAX, COA_TYPE_OPTIONS } from '@/modules/finance/views/master/coa/coa-types'
 import Alert from '@/shared/components/Alert.vue'
 import Button from '@/shared/components/Button.vue'
 import Input from '@/shared/components/Input.vue'
+import Modal from '@/shared/components/Modal.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
 import { api, ApiError } from '@/shared/api/client'
@@ -31,20 +34,14 @@ interface CoaList {
   pagination: { page: number; page_size: number; total: number; total_pages: number }
 }
 
-const TYPE_OPTIONS = [
-  { code: 'A', label: 'Aset' },
-  { code: 'L', label: 'Liabilitas' },
-  { code: 'E', label: 'Saldo Dana' },
-  { code: 'I', label: 'Pendapatan' },
-  { code: 'X', label: 'Penyaluran' },
-]
+const TYPE_OPTIONS = COA_TYPE_OPTIONS
 
 const TYPE_BADGE: Record<string, string> = {
-  'Aset':       'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300',
-  'Liabilitas': 'bg-rose-100 text-rose-800 dark:bg-rose-900/30 dark:text-rose-300',
-  'Saldo Dana': 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300',
+  'Harta':      'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300',
+  'Hutang':     'bg-rose-100 text-rose-800 dark:bg-rose-900/30 dark:text-rose-300',
+  'Modal':      'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300',
   'Pendapatan': 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300',
-  'Penyaluran': 'bg-violet-100 text-violet-800 dark:bg-violet-900/30 dark:text-violet-300',
+  'Biaya':      'bg-violet-100 text-violet-800 dark:bg-violet-900/30 dark:text-violet-300',
 }
 
 function typeBadgeClass(label: string) {
@@ -53,20 +50,26 @@ function typeBadgeClass(label: string) {
 
 interface CoaSubmission {
   id: number
-  status: 'DRAFT' | 'PENDING' | 'AUTHORIZED' | 'REJECTED'
+  status: 'DRAFT' | 'PENDING' | 'PROCESSING' | 'AUTHORIZED' | 'REJECTED'
   submitted_by: string | null
   submitted_at: string | null
   payload: {
-    code?: string
-    name?: string
-    type_code?: string
-    parent?: string | null
-    is_detail?: boolean
+    action?: 'create' | 'edit' | 'delete'
+    account_code?: string
+    account_name?: string
+    account_type?: string
   }
 }
 
+const ACTION_LABEL: Record<string, string> = { create: 'Tambah', edit: 'Ubah', delete: 'Hapus' }
+
 const router = useRouter()
 const toast = useToast()
+const auth = useAuthStore()
+
+// Aksi menu `finance.coa` (RBAC per payload.action: create→tambah, edit→edit, delete→hapus)
+const canAction = (action: 'tambah' | 'edit' | 'hapus') =>
+  (auth.menuActions['finance.coa'] ?? []).includes(action)
 
 // ── Submissions (otorisasi) ────────────────────────────────────────────────────
 const submissions = ref<CoaSubmission[]>([])
@@ -182,6 +185,67 @@ async function exportXlsx() {
   }
 }
 
+
+// ── Ubah / Hapus (maker-checker) ─────────────────────────────────────────────
+const editTarget = shallowRef<CoaRow | null>(null)
+const editName = shallowRef('')
+const deleteTarget = shallowRef<CoaRow | null>(null)
+const acting = shallowRef(false)
+const actionError = shallowRef<string | null>(null)
+
+function openEdit(row: CoaRow) {
+  editTarget.value = row
+  editName.value = row.name ?? ''
+  actionError.value = null
+}
+
+function openDelete(row: CoaRow) {
+  deleteTarget.value = row
+  actionError.value = null
+}
+
+async function submitAction(payload: Record<string, unknown>, okMessage: string): Promise<boolean> {
+  acting.value = true
+  actionError.value = null
+  try {
+    await api.post('/api/finance/monitoring/authorization/save-and-submit/', {
+      entity_type: 'coa',
+      module: 'keuangan',
+      payload,
+    })
+    toast.success(okMessage)
+    void loadSubmissions()
+    return true
+  } catch (e: unknown) {
+    actionError.value = e instanceof Error ? e.message : 'Gagal mengirim pengajuan'
+    toast.error(actionError.value)
+    return false
+  } finally {
+    acting.value = false
+  }
+}
+
+async function confirmEdit() {
+  const row = editTarget.value
+  if (!row) return
+  const name = editName.value.trim()
+  if (!name) { actionError.value = 'Nama rekening wajib diisi'; return }
+  if (name === (row.name ?? '').trim()) { actionError.value = 'Tidak ada perubahan nama'; return }
+  if (await submitAction(
+    { action: 'edit', account_code: row.code, account_name: name },
+    'Permintaan ubah rekening dikirim untuk otorisasi',
+  )) editTarget.value = null
+}
+
+async function confirmDelete() {
+  const row = deleteTarget.value
+  if (!row) return
+  if (await submitAction(
+    { action: 'delete', account_code: row.code },
+    'Permintaan hapus rekening dikirim untuk otorisasi',
+  )) deleteTarget.value = null
+}
+
 onMounted(() => {
   void loadAll()
   void loadSubmissions()
@@ -205,9 +269,9 @@ onMounted(() => {
           <Download class="w-3.5 h-3.5" :class="{ 'animate-pulse': exporting }" />
           {{ exporting ? 'Mengekspor…' : 'Export Excel' }}
         </Button>
-        <Button size="sm" class="gap-1.5 h-8 text-xs" disabled title="Belum aktif: pemroses otorisasi sedang disiapkan" @click="router.push({ name: 'finance-coa-create' })">
+        <Button v-if="canAction('tambah')" size="sm" class="gap-1.5 h-8 text-xs" @click="router.push({ name: 'finance-coa-create' })">
           <Plus class="w-3.5 h-3.5" />
-          Tambah Akun
+          Tambah Rekening
         </Button>
       </template>
     </PageHeader>
@@ -227,7 +291,7 @@ onMounted(() => {
     <!-- Pending submissions -->
     <div v-if="submissions.length > 0" class="rounded-lg border border-amber-200 bg-amber-50 dark:bg-amber-900/10 dark:border-amber-800 p-3">
       <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-400">
-        Permintaan Tambah Akun ({{ submissions.length }})
+        Pengajuan Rekening ({{ submissions.length }})
       </p>
       <div class="space-y-1">
         <div
@@ -236,8 +300,9 @@ onMounted(() => {
           class="flex items-center gap-3 rounded bg-surface px-3 py-1.5 text-xs border border-border"
         >
           <span class="font-mono text-muted">#{{ sub.id }}</span>
-          <span class="font-semibold">{{ sub.payload.code }}</span>
-          <span class="text-muted truncate flex-1">{{ sub.payload.name }}</span>
+          <span class="text-2xs font-semibold uppercase text-muted">{{ ACTION_LABEL[sub.payload.action ?? ''] ?? '—' }}</span>
+          <span class="font-semibold">{{ sub.payload.account_code }}</span>
+          <span class="text-muted truncate flex-1">{{ sub.payload.account_name }}</span>
           <StatusBadge :status="sub.status" />
         </div>
       </div>
@@ -335,14 +400,15 @@ onMounted(() => {
               <th class="w-28">Tipe</th>
               <th class="w-24">Parent</th>
               <th class="text-center w-20">Sifat</th>
+              <th v-if="canAction('edit') || canAction('hapus')" class="text-center w-20">Aksi</th>
             </tr>
           </thead>
           <tbody>
             <tr v-if="loading">
-              <td colspan="5" class="py-8 text-center text-muted">Memuat...</td>
+              <td colspan="6" class="py-8 text-center text-muted">Memuat...</td>
             </tr>
             <tr v-else-if="pagedRows.length === 0">
-              <td colspan="5" class="py-8 text-center text-muted italic">
+              <td colspan="6" class="py-8 text-center text-muted italic">
                 Tidak ada akun yang cocok dengan filter.
               </td>
             </tr>
@@ -379,10 +445,70 @@ onMounted(() => {
                   GRUP
                 </span>
               </td>
+              <td v-if="canAction('edit') || canAction('hapus')" class="text-center">
+                <span v-if="r.is_system" class="text-2xs text-muted">Sistem</span>
+                <div v-else class="inline-flex items-center gap-1">
+                  <button
+                    v-if="canAction('edit')"
+                    type="button"
+                    class="rounded p-1 text-muted hover:bg-surface-muted hover:text-foreground"
+                    :aria-label="`Ubah nama rekening ${r.code}`"
+                    @click="openEdit(r)"
+                  ><Pencil class="h-3.5 w-3.5" /></button>
+                  <button
+                    v-if="canAction('hapus')"
+                    type="button"
+                    class="rounded p-1 text-muted hover:bg-red-50 hover:text-red-600"
+                    :aria-label="`Hapus rekening ${r.code}`"
+                    @click="openDelete(r)"
+                  ><Trash2 class="h-3.5 w-3.5" /></button>
+                </div>
+              </td>
             </tr>
           </tbody>
         </table>
       </div>
     </div>
+    <!-- Ubah nama rekening -->
+    <Modal :open="editTarget !== null" title="Ubah Nama Rekening" size="sm" @close="editTarget = null">
+      <div v-if="editTarget" class="space-y-3">
+        <Alert v-if="actionError" variant="destructive" class="py-2 text-xs">{{ actionError }}</Alert>
+        <p class="text-xs text-muted">
+          Hanya nama yang dapat diubah. Kode <span class="font-mono text-foreground">{{ editTarget.code }}</span>,
+          tipe, induk, dan sifat rekening tidak berubah.
+        </p>
+        <div>
+          <label class="mb-1 block text-xs font-medium text-muted">Nama Rekening</label>
+          <Input v-model="editName" :maxlength="COA_NAME_MAX" placeholder="Nama rekening" />
+        </div>
+      </div>
+      <template #footer>
+        <div class="flex justify-end gap-2">
+          <Button variant="outline" size="sm" :disabled="acting" @click="editTarget = null">Batal</Button>
+          <Button size="sm" :disabled="acting" @click="confirmEdit">{{ acting ? 'Mengirim...' : 'Submit Otorisasi' }}</Button>
+        </div>
+      </template>
+    </Modal>
+
+    <!-- Hapus rekening -->
+    <Modal :open="deleteTarget !== null" title="Hapus Rekening" size="sm" @close="deleteTarget = null">
+      <div v-if="deleteTarget" class="space-y-3">
+        <Alert v-if="actionError" variant="destructive" class="py-2 text-xs">{{ actionError }}</Alert>
+        <p class="text-sm">
+          Ajukan penghapusan rekening
+          <span class="font-mono font-semibold">{{ deleteTarget.code }}</span> — {{ deleteTarget.name }}?
+        </p>
+        <p class="text-xs text-muted">
+          Rekening hanya dapat dihapus bila belum dipakai (jurnal, induk/CPA, GL interface, kas/bank) dan
+          saldonya nol. Instance rekening di seluruh cabang ikut dihapus setelah disetujui supervisor.
+        </p>
+      </div>
+      <template #footer>
+        <div class="flex justify-end gap-2">
+          <Button variant="outline" size="sm" :disabled="acting" @click="deleteTarget = null">Batal</Button>
+          <Button size="sm" variant="destructive" :disabled="acting" @click="confirmDelete">{{ acting ? 'Mengirim...' : 'Ajukan Hapus' }}</Button>
+        </div>
+      </template>
+    </Modal>
   </div>
 </template>

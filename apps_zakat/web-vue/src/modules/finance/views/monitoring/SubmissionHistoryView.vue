@@ -124,7 +124,7 @@ function summaryText(row: SubmissionRow): string {
     case 'bank':
       return p.account_name ?? p.bank_account_no ?? '—'
     case 'coa':
-      return p.account_name ?? p.account_no ?? '—'
+      return p.account_name ?? p.account_code ?? '—'
     case 'kas':
       return p.account_name ?? p.name ?? p.code ?? '—'
     case 'upload_penghimpunan':

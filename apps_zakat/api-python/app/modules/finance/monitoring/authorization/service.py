@@ -197,7 +197,10 @@ def _register_defaults() -> None:
     from app.modules.finance.closing import authorization as closing_authorization
     register_dispatcher('accounting_close_day', closing_authorization.dispatch_close_day)
     register_dispatcher('accounting_backdate', closing_authorization.dispatch_backdate)
-    # coa, kas dispatcher ditambahkan saat modul master tersedia
+    # [COA-KAS] coa: create/edit/delete akun (account + hierarchy + instance), approver finance.monitoring.authorization
+    from app.modules.finance.master.coa import authorization as coa_authorization
+    register_dispatcher('coa', coa_authorization.create_from_payload)
+    # [COA-KAS] kas: dispatcher cash_branch/petty_cash ditambahkan oleh pekerjaan terpisah
     # [AUTHZ-DISPLAY] display-resolver label (payload._display) untuk modul transaksi P1
     from . import display as authz_display
     authz_display.register_defaults(register_display_resolver)
@@ -235,6 +238,8 @@ _HOLD_GUARD_PROVIDERS: dict[str, str] = {
     # [TUTUP-BUKU] hold bersama (maks satu pengajuan Tutup Buku/BackDate PENDING/PROCESSING)
     'accounting_close_day':   'app.modules.finance.closing.authorization:close_day_submit_guard',
     'accounting_backdate':    'app.modules.finance.closing.authorization:backdate_submit_guard',
+    # [COA-KAS] coa
+    'coa':                    'app.modules.finance.master.coa.authorization:submit_guard',
 }
 HOLD_GUARDED_ENTITIES = frozenset(_HOLD_GUARD_PROVIDERS)
 
