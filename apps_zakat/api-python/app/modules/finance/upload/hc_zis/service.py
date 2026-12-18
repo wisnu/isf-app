@@ -99,6 +99,10 @@ async def submit_delete(
     batch = await pool.fetchrow(sql, *params)
     if not batch:
         raise ValueError(f'Batch {batch_id} tidak ditemukan')
+    # Batch legacy tidak tertaut ke transaksinya → hapus/ubah tanggal ditolak (lihat commit.py).
+    from .commit import LEGACY_BATCH_MSG, is_new_app_batch
+    if not await is_new_app_batch(pool, batch_id):
+        raise PermissionError(LEGACY_BATCH_MSG)
 
     return await otorisasi_svc.save_and_submit(
         entity_type='hc_zis_delete',
@@ -135,6 +139,10 @@ async def submit_update_date(
     batch = await pool.fetchrow(sql, *params)
     if not batch:
         raise ValueError(f'Batch {batch_id} tidak ditemukan')
+    # Batch legacy tidak tertaut ke transaksinya → hapus/ubah tanggal ditolak (lihat commit.py).
+    from .commit import LEGACY_BATCH_MSG, is_new_app_batch
+    if not await is_new_app_batch(pool, batch_id):
+        raise PermissionError(LEGACY_BATCH_MSG)
 
     return await otorisasi_svc.save_and_submit(
         entity_type='hc_zis_update_date',

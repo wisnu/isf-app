@@ -461,6 +461,45 @@ async def create_from_payload(payload: dict, user_id: str, branch_code: str) -> 
     return batch_id
 
 
+async def batch_transaction_ids(conn, batch_id: int) -> list[int]:
+    """Semua transaksi yang diposting dispatcher `hc_zis_upload` untuk batch ini.
+
+    Satu baris karyawan bisa menghasilkan beberapa transaksi (satu per dana), sedangkan
+    `humancapitalbatchitem.transactionid` hanya menyimpan satu — jadi jangan dipakai sebagai
+    sumber. `transaction.batchid` saja juga ambigu (ID batch HC bertabrakan dengan
+    `batchupload`), maka dikunci dengan `transactioncode='SD002'` + nomor `BPZIS-` yang hanya
+    dibuat dispatcher ini (legacy: `KM-...-BPZIS-...` dengan batchid lain).
+    """
+    rows = await conn.fetch(
+        """SELECT transactionid FROM transaction.transaction
+           WHERE batchid = $1 AND transactioncode = 'SD002' AND transactionno LIKE 'BPZIS-%'
+           ORDER BY transactionid""",
+        batch_id,
+    )
+    return [int(r['transactionid']) for r in rows]
+
+
+async def is_new_app_batch(conn, batch_id: int) -> bool:
+    """True bila batch dibuat dispatcher `hc_zis_upload` aplikasi baru.
+
+    Batch legacy tidak tertaut ke transaksinya (item tanpa transactionid, transaksi legacy
+    memakai batchid lain), jadi hapus / ubah tanggal dari aplikasi baru akan meninggalkan
+    posting legacy apa adanya → ditolak (fail-closed).
+    """
+    return bool(await conn.fetchval(
+        """SELECT 1 FROM otorisasi.submission
+           WHERE entity_type = 'hc_zis_upload' AND status = 'AUTHORIZED' AND result_entity_id = $1
+           LIMIT 1""",
+        batch_id,
+    ))
+
+
+LEGACY_BATCH_MSG = (
+    'Batch ini diupload dari aplikasi lama (legacy); hapus / ubah tanggal hanya untuk batch '
+    'yang diupload dari aplikasi baru'
+)
+
+
 async def delete_from_payload(payload: dict, user_id: str, branch_code: str) -> None:
     """Dispatcher: hc_zis_delete — reverse transactions + delete batch."""
     pool = get_pool()
@@ -469,12 +508,9 @@ async def delete_from_payload(payload: dict, user_id: str, branch_code: str) -> 
         raise ValueError('batch_id missing in payload')
 
     async with pool.acquire() as conn:
-        # Fetch all transaction IDs from batch items
-        items = await conn.fetch(
-            "SELECT batchitemid, transactionid FROM transaction.humancapitalbatchitem WHERE batchid = $1",
-            batch_id,
-        )
-        trx_ids = [int(r['transactionid']) for r in items if r['transactionid']]
+        if not await is_new_app_batch(conn, batch_id):
+            raise ValueError(LEGACY_BATCH_MSG)
+        trx_ids = await batch_transaction_ids(conn, batch_id)
 
         async with conn.transaction():
             # Cek periode atas tanggal jurnal yang akan dihapus (SEBELUM menghapus apa pun)
@@ -543,16 +579,14 @@ async def update_date_from_payload(payload: dict, user_id: str, branch_code: str
     new_date = to_posting_date(str(tanggal_baru))
 
     async with pool.acquire() as conn:
-        # Get all transaction IDs from this batch
-        trx_ids = await conn.fetch(
-            "SELECT transactionid FROM transaction.humancapitalbatchitem WHERE batchid = $1 AND transactionid IS NOT NULL",
-            batch_id,
-        )
+        if not await is_new_app_batch(conn, batch_id):
+            raise ValueError(LEGACY_BATCH_MSG)
+        trx_ids = await batch_transaction_ids(conn, batch_id)
 
         async with conn.transaction():
             # Cek periode tanggal BARU + semua tanggal jurnal LAMA (SEBELUM mengubah apa pun)
             new_period = await assert_posting_date_open(conn, new_date)
-            ids = [int(r['transactionid']) for r in trx_ids]
+            ids = trx_ids
             if ids:
                 date_rows = await conn.fetch(
                     """SELECT DISTINCT CAST(COALESCE(j.journal_date, t.actualdate) AS DATE) AS d
@@ -565,8 +599,7 @@ async def update_date_from_payload(payload: dict, user_id: str, branch_code: str
                     if dr['d'] is not None:
                         await assert_posting_date_open(conn, to_posting_date(dr['d']))
 
-            for row in trx_ids:
-                trx_id = int(row['transactionid'])
+            for trx_id in trx_ids:
                 await conn.execute(
                     "UPDATE transaction.transaction SET actualdate = $2, transactiondate = $2 WHERE transactionid = $1",
                     trx_id, new_date,

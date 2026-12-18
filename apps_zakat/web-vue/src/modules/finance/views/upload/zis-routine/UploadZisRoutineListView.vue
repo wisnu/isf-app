@@ -152,6 +152,12 @@ function submitMessage(res: SubmitResult | null | undefined, action: string): st
     : `${action} dikirim ke otorisasi`
 }
 
+// Hapus / ubah tanggal hanya untuk batch hasil upload aplikasi baru yang sudah diotorisasi:
+// batch legacy tidak tertaut ke transaksinya (server juga menolak).
+function canChangeBatch(batch: Batch): boolean {
+  return auth.hasMenu('finance.upload.zis_routine' as MenuKey) && batch.submission_status === 'AUTHORIZED'
+}
+
 // Update tanggal modal
 const showUpdateDate = shallowRef(false)
 const updateDateBatch = ref<Batch | null>(null)
@@ -176,7 +182,7 @@ async function submitUpdateDate() {
     showUpdateDate.value = false
     loadData()
   } catch (e) {
-    toast.error('Gagal memperbarui tanggal')
+    toast.error(e instanceof ApiError ? e.message : 'Gagal memperbarui tanggal')
   } finally {
     updateLoading.value = false
   }
@@ -201,7 +207,7 @@ async function submitDelete() {
     showDelete.value = false
     loadData()
   } catch (e) {
-    toast.error('Gagal menghapus data')
+    toast.error(e instanceof ApiError ? e.message : 'Gagal menghapus data')
   } finally {
     deleteLoading.value = false
   }
@@ -313,7 +319,7 @@ async function submitDelete() {
               <td class="text-right" @click.stop>
                 <div class="flex items-center justify-end gap-1">
                   <button aria-label="Update Tanggal"
-                    v-if="auth.hasMenu('finance.upload.zis_routine' as MenuKey)"
+                    v-if="canChangeBatch(row)"
                     class="p-1 rounded hover:bg-muted transition-colors"
                     title="Update Tanggal"
                     @click="openUpdateDate(row)"
@@ -321,7 +327,7 @@ async function submitDelete() {
                     <Pencil aria-hidden="true" class="w-3.5 h-3.5 text-muted-foreground" />
                   </button>
                   <button aria-label="Hapus"
-                    v-if="auth.hasMenu('finance.upload.zis_routine' as MenuKey)"
+                    v-if="canChangeBatch(row)"
                     class="p-1 rounded hover:bg-muted transition-colors"
                     title="Hapus"
                     @click="openDelete(row)"
