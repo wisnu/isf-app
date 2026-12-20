@@ -16,31 +16,84 @@ from app.shared.db import get_pool
 
 # Fund entity mapping for HC ZIS (Wakaf=3 is SKIPPED)
 _HC_ZIS_FUNDS: list[dict] = [
-    {'field': 'amountzakat',    'product_key': 'ZakatProfesi',  'fund_entity': 1, 'bank_param': 'BANKZAKAT'},
-    {'field': 'amountinfaq',    'product_key': 'Infaq',          'fund_entity': 2, 'bank_param': 'BANKINFAQ'},
-    {'field': 'amountanakasuh', 'product_key': 'AnakAsuh',       'fund_entity': 2, 'bank_param': 'BANKASUH'},
-    {'field': 'amountanakyatim','product_key': 'AnakYatim',      'fund_entity': 2, 'bank_param': 'BANKYATIM'},
-    {'field': 'amountqurban',   'product_key': 'TitipanQurban',  'fund_entity': 2, 'bank_param': 'BANKQURBAN'},
-    # amountwakaf SKIP — fund_entity 3 disabled
+    {'field': 'amountzakat', 'payload_field': 'zakat_amount', 'label': 'ZakatProfesi',
+     'fund_entity': 1, 'bank_param': 'BANKZAKAT'},
+    {'field': 'amountinfaq', 'payload_field': 'infaq_amount', 'label': 'Infaq',
+     'fund_entity': 2, 'bank_param': 'BANKINFAQ'},
+    {'field': 'amountanakasuh', 'payload_field': 'anak_asuh_amount', 'label': 'AnakAsuh',
+     'fund_entity': 2, 'bank_param': 'BANKASUH'},
+    {'field': 'amountanakyatim', 'payload_field': 'anak_yatim_amount', 'label': 'AnakYatim',
+     'fund_entity': 2, 'bank_param': 'BANKYATIM'},
+    {'field': 'amountqurban', 'payload_field': 'taqurma_amount', 'label': 'Qurban',
+     'fund_entity': 2, 'bank_param': 'BANKQURBAN'},
 ]
 
-from app.modules.finance.upload.collection.schema import PRODUCT_ID_MAP
 
+async def resolve_fund_configs(conn, items: list[dict]) -> dict[str, dict]:
+    """Resolve konfigurasi dana yang dipakai sebelum batch atau submission ditulis."""
+    used_funds = [
+        fund for fund in _HC_ZIS_FUNDS
+        if any(float(item.get(fund['payload_field']) or 0) > 0 for item in items)
+    ]
+    if not used_funds:
+        return {}
 
-async def _load_bank_params(conn) -> dict[str, str]:
-    """Load bank accountno per jenis dana dari parameterglobal."""
-    keys = ['BANKZAKAT', 'BANKINFAQ', 'BANKASUH', 'BANKYATIM', 'BANKQURBAN']
     rows = await conn.fetch(
         """SELECT kode_parameter, nilai_parameter_string
            FROM transaction.parameterglobal
-           WHERE kode_parameter = ANY($1::varchar[])""",
-        keys,
+           WHERE kode_parameter = ANY(CAST($1 AS varchar[]))""",
+        [fund['bank_param'] for fund in used_funds],
     )
-    params = {r['kode_parameter']: r['nilai_parameter_string'] for r in rows}
-    missing = [k for k in keys if not params.get(k)]
-    if missing:
-        raise ValueError(f"Parameter bank belum dikonfigurasi: {missing}")
-    return params
+    params = {row['kode_parameter']: row['nilai_parameter_string'] for row in rows}
+    configs = {}
+    errors = []
+    for fund in used_funds:
+        param = fund['bank_param']
+        bank = (params.get(param) or '').strip()
+        prefix = f"{fund['label']} — {param}"
+        if not bank:
+            errors.append(f'{prefix} belum diisi')
+            continue
+        prefix = f'{prefix}={bank}'
+        try:
+            cash = await conn.fetchrow(
+                """SELECT accountno, cashcode, productid
+                   FROM transaction.cashaccount
+                   WHERE bankaccountno = $1 OR accountno = $1
+                   ORDER BY accountno LIMIT 1""",
+                bank,
+            )
+            if not cash:
+                raise ValueError('tidak terdaftar di cashaccount')
+            product_id = cash['productid']
+            if product_id is None:
+                raise ValueError('cashaccount belum memiliki productid')
+            cash_accountno = cash['accountno']
+            cash_info = await account_info(conn, cash_accountno)
+            bank_branch = cash_info['branch_code']
+            if not bank_branch:
+                raise ValueError(f'rekening kas {cash_accountno} belum memiliki cabang')
+            collection = await _collection_account(conn, product_id, bank_branch)
+            if not collection:
+                raise ValueError(f'tidak memiliki rekening produk {product_id} di cabang {bank_branch}')
+            fund_entity = fund['fund_entity']
+            configs[fund['field']] = {
+                'product_id': product_id,
+                'fund_entity': fund_entity,
+                'cash_accountno': cash_accountno,
+                'cashcode': cash['cashcode'] or 'KM',
+                'cash_info': cash_info,
+                'cash_gl': await gl_for_cash_account(conn, cash_accountno),
+                'collection_accountno': collection,
+                'collection_info': await account_info(conn, collection),
+                'collection_gl': await gl_for_collection(conn, collection, fund_entity),
+            }
+        except ValueError as exc:
+            errors.append(f'{prefix} {exc}')
+
+    if errors:
+        raise ValueError('Konfigurasi Upload ZIS Rutin belum lengkap: ' + '; '.join(errors))
+    return configs
 
 
 async def _get_or_create_donor(conn, item: dict, branch_code: str, inputer: str = '') -> int:
@@ -105,6 +158,7 @@ async def _collection_account(conn, product_id: int, branch_code: str) -> str | 
            WHERE pa.productid = $1
              AND fa.branchcode = $2
              AND fa.financialaccounttype = 'P'
+             AND fa.currencycode = 'IDR'
              AND COALESCE(fa.status, 'A') = 'A'
            ORDER BY pa.accountno LIMIT 1""",
         product_id, branch_code,
@@ -142,7 +196,7 @@ async def _commit_hc_item(
     donor_id: int,
     branch_code: str,
     inputer: str,
-    bank_params: dict[str, str],
+    fund_configs: dict[str, dict],
     year: int,
     batch_id: int,
     tx_date: date,
@@ -163,41 +217,25 @@ async def _commit_hc_item(
         if amount <= 0:
             continue
 
-        product_id = PRODUCT_ID_MAP.get(fund_def['product_key'])
-        if not product_id:
-            continue
-
-        fund_entity = fund_def['fund_entity']
-        bank_accountno = bank_params.get(fund_def['bank_param'])
-        if not bank_accountno:
-            continue
-
-        coll_acct = await _collection_account(conn, product_id, branch_code)
-        if not coll_acct:
-            continue
-
-        # Resolve cash account
-        cash_row = await conn.fetchrow(
-            "SELECT accountno, cashcode FROM transaction.cashaccount WHERE bankaccountno = $1 OR accountno = $1 LIMIT 1",
-            bank_accountno,
-        )
-        if not cash_row:
-            continue
-        cash_accountno = cash_row['accountno']
-        cash_code = cash_row.get('cashcode') or 'KM'
-        cash_gl = await gl_for_cash_account(conn, cash_accountno)
-        cash_info = await account_info(conn, cash_accountno)
-        cash_branch = cash_info['branch_code'] or branch_code
-        coll_gl = await gl_for_collection(conn, coll_acct, fund_entity)
-        coll_info = await account_info(conn, coll_acct)
-        coll_branch = coll_info['branch_code'] or branch_code
+        config = fund_configs.get(fund_def['field'])
+        if config is None:
+            raise ValueError(f"Konfigurasi dana {fund_def['label']} belum tersedia")
+        fund_entity = config['fund_entity']
+        coll_acct = config['collection_accountno']
+        cash_accountno = config['cash_accountno']
+        cash_gl = config['cash_gl']
+        cash_info = config['cash_info']
+        cash_branch = cash_info['branch_code']
+        coll_gl = config['collection_gl']
+        coll_info = config['collection_info']
+        coll_branch = coll_info['branch_code']
 
         # Transaction number + journal
         seq = await conn.fetchval("SELECT nextval('transaction.seq_transactionnumber')")
         transactionno = f'BPZIS-{year}-{int(seq):07d}'
         jseq = await conn.fetchval("SELECT nextval('transaction.seq_transactionnumber')")
         journal_no = f'J{branch_code}-{year}-{int(jseq):07d}'
-        description = f"HC ZIS {item.get('name', '')} {fund_def['product_key']}"
+        description = f"HC ZIS {item.get('name', '')} {fund_def['label']}"
 
         trx_id = await conn.fetchval("SELECT nextval('transaction.seq_transaction')")
         await conn.execute(
@@ -333,7 +371,7 @@ async def create_from_payload(payload: dict, user_id: str, branch_code: str) -> 
     tx_date = to_posting_date(str(tanggal_transaksi))
 
     async with pool.acquire() as conn:
-        bank_params = await _load_bank_params(conn)
+        fund_configs = await resolve_fund_configs(conn, items_data)
 
         # Cek periode lebih dulu agar header batch tidak dibuat untuk tanggal tertutup
         async with conn.transaction():
@@ -452,7 +490,7 @@ async def create_from_payload(payload: dict, user_id: str, branch_code: str) -> 
                     donor_id=donor_id,
                     branch_code=branch_code,
                     inputer=user_id,
-                    bank_params=bank_params,
+                    fund_configs=fund_configs,
                     year=year,
                     batch_id=batch_id,
                     tx_date=tx_date,

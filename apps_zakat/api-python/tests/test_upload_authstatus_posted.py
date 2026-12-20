@@ -69,33 +69,25 @@ async def _async(v):
 async def test_hc_zis_transaction_insert_authstatus_T(monkeypatch):
     conn = FakeConn()
 
-    async def ok(*a, **k):
-        return {'branch_code': '001', 'account_name': 'N'}
-
-    async def gl(*a, **k):
-        return '110101'
-
     async def none(*a, **k):
         return None
-
-    async def coll(*a, **k):
-        return 'COLL-1'
 
     async def lines(*a, **k):
         return []
 
     monkeypatch.setattr(hc, 'assert_posting_date_open', lambda *a, **k: _async({}))
-    monkeypatch.setattr(hc, '_collection_account', coll)
-    monkeypatch.setattr(hc, 'gl_for_cash_account', gl)
-    monkeypatch.setattr(hc, 'gl_for_collection', gl)
-    monkeypatch.setattr(hc, 'account_info', ok)
     monkeypatch.setattr(hc, 'build_lines', lines)
     monkeypatch.setattr(hc, 'write_journal', none)
     monkeypatch.setattr(hc, '_upsert_donor_total_fund', none)
 
     await hc._commit_hc_item(
         conn, {'name': 'BUDI', 'amountzakat': 100000, 'batchitemid': 1},
-        donor_id=5, branch_code='001', inputer='U', bank_params={'BANKZAKAT': 'B1'},
+        donor_id=5, branch_code='001', inputer='U', fund_configs={'amountzakat': {
+            'fund_entity': 1, 'cash_accountno': 'CASH-1', 'cash_gl': '110101',
+            'cash_info': {'branch_code': '001', 'account_name': 'N'},
+            'collection_accountno': 'COLL-1', 'collection_gl': '410101',
+            'collection_info': {'branch_code': '001', 'account_name': 'N'},
+        }},
         year=2026, batch_id=9, tx_date=date(2026, 12, 1),
     )
     sql, _ = _tx_insert(conn)
