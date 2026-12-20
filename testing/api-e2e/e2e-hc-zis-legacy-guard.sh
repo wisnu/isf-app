@@ -7,7 +7,10 @@ set -euo pipefail
 # Usage: TEST_PASS=<password> bash testing/api-e2e/e2e-hc-zis-legacy-guard.sh
 # Optional: LEGACY_BATCH_ID, MAKER_USER, BASE_URL, DEV_ENV_FILE.
 BASE_URL="${BASE_URL:-http://localhost:7000}"
-MAKER_USER="${MAKER_USER:-RAIS}"
+# Batch legacy ber-branchcode NULL (kolom baru dari migrasi 018) -> hanya terlihat oleh user akses
+# semua cabang (tipe_akses_cabang='S'); user cabang tunggal (RAIS) mendapat 404 sebelum guard.
+# ACCALLTEST = user test dev (role ACC+KEU, akses semua cabang), hanya ada di DB dev.
+MAKER_USER="${MAKER_USER:-ACCALLTEST}"
 LEGACY_BATCH_ID="${LEGACY_BATCH_ID:-}"
 DEV_ENV_FILE="${DEV_ENV_FILE:-$(dirname "${BASH_SOURCE[0]}")/../../infra/.env}"
 API="$BASE_URL/api/finance/upload/hc-zis/batches"
