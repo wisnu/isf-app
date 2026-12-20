@@ -60,8 +60,9 @@ trap 'exit 143' TERM
 
 # SELECT only; force read-only for every psql session. Never print DSN/connection errors.
 db() {
-  PGDATABASE="$DB_DSN" PGOPTIONS='-c default_transaction_read_only=on -c statement_timeout=30000' \
-    psql -X -w -qAt -v ON_ERROR_STOP=1 "$@" 2>"$WORK/db-error" || fail "Query DB gagal pada tahap $STAGE (cek koneksi dan skema dev)"
+  # libpq tidak mengurai URI di PGDATABASE; DSN harus lewat -d (dbname = connection string).
+  PGOPTIONS='-c default_transaction_read_only=on -c statement_timeout=30000' \
+    psql -X -w -qAt -v ON_ERROR_STOP=1 -d "$DB_DSN" "$@" 2>"$WORK/db-error" || fail "Query DB gagal pada tahap $STAGE (cek koneksi dan skema dev)"
 }
 
 # Responses may contain personal data. Print only HTTP status and operation on errors.
@@ -221,8 +222,12 @@ STAGE=parse
 PARSE=$(api Parse "$MAKER_COOKIE_JAR" POST "$UPLOAD/parse?tanggal_transaksi=$TX_DATE" -F "file=@$HC_FILE") || fail 'Parse gagal'
 PERIOD=$(jq -er '.data.batch_period_desc | select(length > 0)' <<< "$PARSE") || fail 'Periode parse kosong'
 jq -e '.data.is_duplicate == false and (.data.items | length > 0)' <<< "$PARSE" >/dev/null || fail "Fixture periode $PERIOD duplikat atau kosong"
-ITEM_COUNT=$(jq -r '.data.items | length' <<< "$PARSE")
-pass "Parse periode=$PERIOD items=$ITEM_COUNT"
+PARSE_COUNT=$(jq -r '.data.items | length' <<< "$PARSE")
+# commit.py:381-389 — baris diposting hanya bila ada nominal > 0 (zakat/infaq/anak asuh/anak yatim/
+# taqurma); baris tanpa nominal positif (termasuk koreksi negatif) dilewati.
+ITEM_COUNT=$(jq -r '[.data.items[] | [(.zakat_amount, .infaq_amount, .anak_asuh_amount, .anak_yatim_amount, .taqurma_amount) // 0 | tonumber? // 0 | select(. > 0)] | add // 0 | select(. > 0)] | length' <<< "$PARSE")
+(( ITEM_COUNT > 0 )) || fail 'Fixture tidak punya baris dengan nominal positif'
+pass "Parse periode=$PERIOD baris=$PARSE_COUNT diharapkan_diposting=$ITEM_COUNT"
 STAGE=submit-upload
 PAYLOAD=$(jq -c '.data | {batch_period_desc,tanggal_transaksi,namafile,totals,items}' <<< "$PARSE")
 submit Upload POST "$UPLOAD/submit" -H 'Content-Type: application/json' --data-binary @- <<< "$PAYLOAD"
