@@ -43,6 +43,8 @@ printf '%s' "$DB_DSN" | python3 -c 'import sys, urllib.parse as u; p=u.urlsplit(
   || fail 'DATABASE_URL_ZAKAT harus menunjuk mziss_laz_dev (URI tanpa query parameter)'
 
 WORK=$(mktemp -d)
+MAKER_COOKIE_JAR="$WORK/maker.cookies"
+CHECKER_COOKIE_JAR="$WORK/checker.cookies"
 SUBMISSION_ID= BATCH_ID= PERIOD= STAGE=setup
 cleanup() {
   local rc=$?
@@ -64,28 +66,28 @@ db() {
 
 # Responses may contain personal data. Print only HTTP status and operation on errors.
 api() {
-  local label=$1 token=$2 method=$3 url=$4 http
+  local label=$1 cookie_jar=$2 method=$3 url=$4 http
   shift 4
-  local headers=()
-  if [[ -n $token ]]; then headers=(-H "Authorization: Bearer $token"); fi
   http=$(curl -sS --connect-timeout 10 --max-time 60 -o "$WORK/response" -w '%{http_code}' \
-    -X "$method" "$url" "${headers[@]}" "$@") || fail "$label: request gagal"
+    -b "$cookie_jar" -X "$method" "$url" "$@") || fail "$label: request gagal"
   [[ $http == 2* ]] || fail "$label: HTTP $http"
   jq -e '.data != null' "$WORK/response" >/dev/null || fail "$label: respons tidak memiliki data"
   cat "$WORK/response"
 }
 
 login() {
-  local user=$1
-  TEST_PASS="$TEST_PASS" jq -n --arg username "$user" '{username:$username,password:env.TEST_PASS}' |
-    api "Login $user" '' POST "$BASE_URL/api/auth/login" -H 'Content-Type: application/json' --data-binary @- |
-    jq -er '.data.access_token | select(type == "string" and length > 0)'
+  local user=$1 cookie_jar=$2 http
+  http=$(TEST_PASS="$TEST_PASS" jq -n --arg username "$user" '{username:$username,password:env.TEST_PASS}' |
+    curl -sS --connect-timeout 10 --max-time 60 -o "$WORK/response" -w '%{http_code}' \
+      -c "$cookie_jar" -X POST "$BASE_URL/api/auth/login" -H 'Content-Type: application/json' --data-binary @-) || fail "Login $user: request gagal"
+  [[ $http == 200 ]] || fail "Login $user: HTTP $http"
+  jq -e '.data.user != null' "$WORK/response" >/dev/null || fail "Login $user: respons tidak memiliki user"
 }
 
 submit() {
   local label=$1 method=$2 url=$3 response
   shift 3
-  response=$(api "$label" "$MAKER_TOKEN" "$method" "$url" "$@") || fail "$label gagal"
+  response=$(api "$label" "$MAKER_COOKIE_JAR" "$method" "$url" "$@") || fail "$label gagal"
   SUBMISSION_ID=$(jq -er '.data.submission_id | select(type == "number" and . > 0)' <<< "$response") || fail "$label: submission_id tidak valid"
   [[ $(jq -r '.data.status' <<< "$response") == PENDING ]] || fail "$label: submission $SUBMISSION_ID tidak PENDING"
   pass "$label: submission_id=$SUBMISSION_ID (PENDING)"
@@ -93,12 +95,12 @@ submit() {
 
 approve() {
   local response status error deadline
-  response=$(api "Approve $SUBMISSION_ID" "$CHECKER_TOKEN" POST "$AUTHZ/$SUBMISSION_ID/approve" \
+  response=$(api "Approve $SUBMISSION_ID" "$CHECKER_COOKIE_JAR" POST "$AUTHZ/$SUBMISSION_ID/approve" \
     -H 'Content-Type: application/json' -d '{}') || fail "Approve $SUBMISSION_ID gagal"
   jq -e ' .data.status == "PROCESSING" or .data.status == "AUTHORIZED" ' <<< "$response" >/dev/null || fail "Approve $SUBMISSION_ID: status tidak valid"
   deadline=$((SECONDS + POLL_TIMEOUT))
   while (( SECONDS < deadline )); do
-    response=$(api "Poll $SUBMISSION_ID" "$CHECKER_TOKEN" GET "$AUTHZ/$SUBMISSION_ID") || fail 'Poll gagal'
+    response=$(api "Poll $SUBMISSION_ID" "$CHECKER_COOKIE_JAR" GET "$AUTHZ/$SUBMISSION_ID") || fail 'Poll gagal'
     status=$(jq -er '.data.status' <<< "$response") || fail 'Status submission tidak tersedia'
     error=$(jq -r '.data.dispatch_error // ""' <<< "$response")
     case "$status" in
@@ -209,14 +211,14 @@ PY
 
 section 'Login maker dan checker'
 STAGE=login
-MAKER_TOKEN=$(login "$MAKER_USER") || fail "Login maker $MAKER_USER gagal"
-CHECKER_TOKEN=$(login "$CHECKER_USER") || fail "Login checker $CHECKER_USER gagal"
+login "$MAKER_USER" "$MAKER_COOKIE_JAR" || fail "Login maker $MAKER_USER gagal"
+login "$CHECKER_USER" "$CHECKER_COOKIE_JAR" || fail "Login checker $CHECKER_USER gagal"
 pass "Login $MAKER_USER dan $CHECKER_USER"
 [[ $(db <<< 'SELECT current_database();') == mziss_laz_dev ]] || fail 'DB bukan mziss_laz_dev'
 
 section 'Parse dan submit batch'
 STAGE=parse
-PARSE=$(api Parse "$MAKER_TOKEN" POST "$UPLOAD/parse?tanggal_transaksi=$TX_DATE" -F "file=@$HC_FILE") || fail 'Parse gagal'
+PARSE=$(api Parse "$MAKER_COOKIE_JAR" POST "$UPLOAD/parse?tanggal_transaksi=$TX_DATE" -F "file=@$HC_FILE") || fail 'Parse gagal'
 PERIOD=$(jq -er '.data.batch_period_desc | select(length > 0)' <<< "$PARSE") || fail 'Periode parse kosong'
 jq -e '.data.is_duplicate == false and (.data.items | length > 0)' <<< "$PARSE" >/dev/null || fail "Fixture periode $PERIOD duplikat atau kosong"
 ITEM_COUNT=$(jq -r '.data.items | length' <<< "$PARSE")
@@ -232,7 +234,7 @@ pass "batch_id=$BATCH_ID"
 
 section 'Verifikasi batch, posting jurnal, dan saldo'
 STAGE=verify-upload
-DETAIL=$(api Detail "$MAKER_TOKEN" GET "$UPLOAD/batches/$BATCH_ID") || fail 'Detail batch gagal'
+DETAIL=$(api Detail "$MAKER_COOKIE_JAR" GET "$UPLOAD/batches/$BATCH_ID") || fail 'Detail batch gagal'
 jq -e --argjson id "$BATCH_ID" --argjson count "$ITEM_COUNT" --arg period "$PERIOD" --arg date "$TX_DATE" \
   '.data | .batch_id == $id and .batch_period_desc == $period and .tanggal_transaksi == $date and (.items | length) == $count' <<< "$DETAIL" >/dev/null || fail 'Detail API batch tidak cocok'
 verify_posting "$TX_DATE"
