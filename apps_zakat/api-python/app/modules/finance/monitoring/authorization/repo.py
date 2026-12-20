@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 from typing import Any, AsyncIterator
 from app.shared.db import fetch_all, fetch_one, get_pool
 from app.shared.scope import add_branch_filter
+from .upload_summary import LIST_PAYLOAD_SQL
 
 
 async def create_submission(
@@ -23,7 +24,9 @@ async def create_submission(
         return int(row['id'])
 
 
-async def get_submission(submission_id: int, scope_branch: str | None = None) -> dict | None:
+async def get_submission(
+    submission_id: int, scope_branch: str | None = None, *, submitted_by: str | None = None,
+) -> dict | None:
     """Detail submission; `scope_branch` terisi → submission cabang lain = None."""
     sql, params = add_branch_filter(
         """SELECT s.*, ec.label AS entity_label, ec.level_required, ec.menu_key
@@ -34,6 +37,9 @@ async def get_submission(submission_id: int, scope_branch: str | None = None) ->
         "s.branch_code",
         scope_branch,
     )
+    if submitted_by is not None:
+        params.append(submitted_by)
+        sql += f" AND s.submitted_by = ${len(params)}"
     row = await fetch_one(sql, *params)
     if row is None:
         return None
@@ -177,7 +183,12 @@ async def list_submissions(
     total = int(total_row['n']) if total_row else 0
     offset = (page - 1) * page_size
     rows = await fetch_all(
-        """SELECT s.*, ec.label AS entity_label, ec.level_required
+        f"""SELECT s.id, s.entity_type, s.module, s.branch_code,
+                  {LIST_PAYLOAD_SQL} AS payload,
+                  s.status, s.level_current, s.submitted_by, s.submitted_at,
+                  s.result_entity_id, s.created_at, s.updated_at,
+                  s.dispatch_error, s.dispatch_started_at, s.dispatched_at,
+                  ec.label AS entity_label, ec.level_required
            FROM otorisasi.submission s
            LEFT JOIN otorisasi.entity_config ec ON ec.entity_type = s.entity_type
            WHERE (CAST($1 AS text) IS NULL OR s.module = $1)

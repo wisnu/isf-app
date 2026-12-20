@@ -97,3 +97,29 @@ def test_history_invalid_status_422_forwarded():
         )
     assert r.status_code == 422
     assert r.json()["error"]["code"] == "VALIDATION_ERROR"
+
+
+def test_history_detail_loads_full_payload_for_owner():
+    row = {**_ROW, "submitted_by": "U1", "entity_type": "hc_zis_upload", "payload": {"items": [{"amount": 10}]}}
+    mock = AsyncMock(return_value=httpx.Response(200, json={"data": row, "meta": {}}))
+    with patch("app.modules.finance.monitoring.get_api_python", new=mock):
+        result = _full_client(_MENU, _SINGLE).get("/api/finance/monitoring/authorization/my-submissions/7")
+    assert result.status_code == 200
+    assert result.json()["data"]["payload"] == row["payload"]
+    assert mock.await_args.kwargs["params"] == {"submitted_by": "U1"}
+
+
+def test_history_detail_denies_other_owner():
+    row = {**_ROW, "submitted_by": "OTHER"}
+    mock = AsyncMock(return_value=httpx.Response(200, json={"data": row}))
+    with patch("app.modules.finance.monitoring.get_api_python", new=mock):
+        result = _full_client(_MENU, _SINGLE).get("/api/finance/monitoring/authorization/my-submissions/7")
+    assert result.status_code == 404
+
+
+def test_history_detail_denies_hidden_entity():
+    row = {**_ROW, "submitted_by": "U1", "entity_type": "donor_individual"}
+    mock = AsyncMock(return_value=httpx.Response(200, json={"data": row}))
+    with patch("app.modules.finance.monitoring.get_api_python", new=mock):
+        result = _full_client(_MENU, _SINGLE).get("/api/finance/monitoring/authorization/my-submissions/7")
+    assert result.status_code == 404

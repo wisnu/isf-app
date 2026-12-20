@@ -7,6 +7,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Callable
 from fastapi import HTTPException
 from . import repo
+from .upload_summary import attach_upload_summary
 from app.shared.errors import safe_error
 
 logger = logging.getLogger(__name__)
@@ -75,6 +76,7 @@ async def _attach_display(entity_type: str, payload: dict, branch_code: str | No
     """
     if not isinstance(payload, dict):
         return payload
+    attach_upload_summary(entity_type, payload)
     payload.pop('_display', None)
     resolver = _DISPLAY_RESOLVERS.get(entity_type)
     if not resolver:

@@ -10,6 +10,7 @@ import PageHeader from '@/shared/components/PageHeader.vue'
 import Select from '@/shared/components/Select.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
 import { api } from '@/shared/api/client'
+import { useToast } from '@/shared/composables/useToast'
 import { dmy, dmyt, todayIso, toIsoDate } from '@/shared/utils/date'
 import { needsManualCheck } from '@/types/authorization'
 import type { SubmissionRow } from '@/types/authorization'
@@ -63,6 +64,7 @@ const statusOptions = [
 
 // ── Data ──────────────────────────────────────────────────────────────────────
 
+const toast = useToast()
 const rows = ref<SubmissionRow[]>([])
 const total = shallowRef(0)
 const totalPages = shallowRef(1)
@@ -134,13 +136,13 @@ function summaryText(row: SubmissionRow): string {
     case 'petty_cash':
       return p.account_name ?? p.account_no ?? '—'
     case 'upload_penghimpunan':
-      return p.filename ?? `${p.total_rows ?? 0} baris`
+      return p.filename ?? `${p.total_rows ?? p._list_summary?.total_rows ?? 0} baris`
     case 'zis_multi_bank_upload':
-      return p.description ?? p.filename ?? `${p.total_rows ?? 0} baris`
+      return p.description ?? p.filename ?? `${p.total_rows ?? p._list_summary?.total_rows ?? 0} baris`
     case 'zis_multi_bank_delete':
       return `Hapus Batch #${p.batch_id ?? '—'}${p.filename ? ` (${p.filename})` : ''}`
     case 'zis_non_routine_upload':
-      return p.description ?? p.filename ?? `${p.total_rows ?? 0} baris`
+      return p.description ?? p.filename ?? `${p.total_rows ?? p._list_summary?.total_rows ?? 0} baris`
     case 'zis_non_routine_delete':
       return `Hapus Batch #${p.batch_id ?? '—'}${p.filename ? ` (${p.filename})` : ''}`
     case 'accounting_year_create':
@@ -172,12 +174,22 @@ function actionBadge(row: SubmissionRow): { text: string; cls: string } | null {
 const drawerOpen = ref(false)
 const drawerRow = ref<SubmissionRow | null>(null)
 
-function openDetail(row: SubmissionRow) {
-  drawerRow.value = row
-  drawerOpen.value = true
+let detailRequest = 0
+
+async function openDetail(row: SubmissionRow) {
+  const request = ++detailRequest
+  try {
+    const detail = await api.get<SubmissionRow>(`/api/finance/monitoring/authorization/my-submissions/${row.id}`)
+    if (request !== detailRequest) return
+    drawerRow.value = detail
+    drawerOpen.value = true
+  } catch {
+    if (request === detailRequest) toast.error('Gagal memuat detail')
+  }
 }
 
 function onDrawerClose() {
+  detailRequest++
   drawerOpen.value = false
   drawerRow.value = null
 }

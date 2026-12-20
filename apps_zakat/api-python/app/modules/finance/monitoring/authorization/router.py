@@ -70,8 +70,12 @@ async def create_submission(
 
 
 @router.get('/submission/{submission_id}')
-async def get_submission(submission_id: int, scope_branch: ScopeBranch = None):
-    sub = await repo.get_submission(submission_id, scope_branch=scope_branch)
+async def get_submission(
+    submission_id: int, scope_branch: ScopeBranch = None,
+    submitted_by: str | None = Query(None),
+):
+    owner_filter = {'submitted_by': submitted_by} if submitted_by is not None else {}
+    sub = await repo.get_submission(submission_id, scope_branch=scope_branch, **owner_filter)
     if not sub:
         return _not_found()
     log = await repo.get_approval_log(submission_id)

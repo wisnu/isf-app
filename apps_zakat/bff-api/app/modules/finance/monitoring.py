@@ -562,6 +562,30 @@ async def my_submissions(
     }))
 
 
+@router.get('/my-submissions/{submission_id}')
+async def my_submission_detail(submission_id: int, request: Request):
+    """Detail riwayat sendiri, dengan visibility yang sama seperti my-submissions."""
+    await _require_login(request)
+    monitoring = await has_menu(request, _MENU_MONITORING, 'view')
+    allowed = None if monitoring else await _viewable_entity_types(request)
+    if allowed == []:
+        await require_menu(_MENU_MONITORING, action='view')(request)
+    downstream = await get_api_python(
+        f'/api/finance/monitoring/authorization/submission/{submission_id}',
+        params={'submitted_by': _session(request)['user_id']},
+    )
+    if downstream.status_code != 200:
+        return JSONResponse(status_code=downstream.status_code, content=downstream.json())
+    data = downstream.json()
+    row = data.get('data') or {}
+    entity_type = row.get('entity_type', '')
+    if (row.get('submitted_by') != _session(request)['user_id']
+            or (allowed is not None and entity_type not in allowed)
+            or (monitoring and entity_type in await _hidden_entity_types(request))):
+        return JSONResponse(status_code=404, content=err('NOT_FOUND', 'Submission tidak ditemukan'))
+    return JSONResponse(status_code=200, content=data)
+
+
 @router.get('/submission/{submission_id}')
 async def get_submission(submission_id: int, request: Request):
     """Get submission detail.

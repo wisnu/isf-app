@@ -96,6 +96,11 @@ function parsePayload(payload: unknown): Record<string, any> {
 
 function rowTotal(row: SubmissionRow & { _parsed?: Record<string, any> }): string {
   const p = row._parsed ?? parsePayload(row.payload)
+  // List upload memakai ringkasan server; payload lengkap tetap didukung.
+  if (['hc_zis_upload', 'zis_multi_bank_upload', 'zis_non_routine_upload'].includes(row.entity_type)
+      && typeof p._list_summary?.total_amount === 'number') {
+    return fmt(p._list_summary.total_amount)
+  }
   // Upload ZIS: total dihitung dari baris (sama dengan preview di drawer)
   if (row.entity_type === 'hc_zis_upload' && Array.isArray(p.items)) return fmt(computeHcTotals(p.items).grand_total)
   if (row.entity_type === 'zis_multi_bank_upload' && Array.isArray(p.rows)) return fmt(computeZmbSummary(p.rows).total_amount)
@@ -140,18 +145,20 @@ function summaryFor(row: SubmissionRow & { _parsed?: Record<string, any> }): Sum
     case 'upload_penghimpunan':
       items.push(
         p.filename ? { label: 'File', value: p.filename } : null,
-        (p.total_rows ?? p.rows?.length) != null
-          ? { label: 'Baris', value: String(p.total_rows ?? p.rows?.length) }
+        (p.total_rows ?? p._list_summary?.total_rows ?? p.rows?.length) != null
+          ? { label: 'Baris', value: String(p.total_rows ?? p._list_summary?.total_rows ?? p.rows?.length) }
           : null,
         p.total_amount != null ? { label: 'Total', value: fmt(p.total_amount) } : null,
       )
       break
     case 'hc_zis_upload': {
       const its: any[] = Array.isArray(p.items) ? p.items : []
+      const count = p._list_summary?.total_rows ?? its.length
+      const posted = p._list_summary?.posted_rows ?? hcPostedSummary(its).count
       items.push(
         p.batch_period_desc ? { label: 'Periode', value: p.batch_period_desc } : null,
         p.tanggal_transaksi ? { label: 'Tgl', value: dmy(p.tanggal_transaksi) } : null,
-        its.length ? { label: 'Baris', value: `${its.length.toLocaleString('id-ID')} (${hcPostedSummary(its).count.toLocaleString('id-ID')} diposting)` } : null,
+        count ? { label: 'Baris', value: `${count.toLocaleString('id-ID')} (${posted.toLocaleString('id-ID')} diposting)` } : null,
       )
       break
     }
@@ -178,8 +185,8 @@ function summaryFor(row: SubmissionRow & { _parsed?: Record<string, any> }): Sum
       items.push(
         p.filename ? { label: 'File', value: p.filename } : null,
         p.description ? { label: 'Ket', value: p.description } : null,
-        (p.total_rows ?? p.rows?.length) != null
-          ? { label: 'Baris', value: String(p.total_rows ?? p.rows?.length) }
+        (p.total_rows ?? p._list_summary?.total_rows ?? p.rows?.length) != null
+          ? { label: 'Baris', value: String(p.total_rows ?? p._list_summary?.total_rows ?? p.rows?.length) }
           : null,
       )
       break
@@ -194,8 +201,8 @@ function summaryFor(row: SubmissionRow & { _parsed?: Record<string, any> }): Sum
       items.push(
         p.filename ? { label: 'File', value: p.filename } : null,
         p.description ? { label: 'Ket', value: p.description } : null,
-        (p.total_rows ?? p.rows?.length) != null
-          ? { label: 'Baris', value: String(p.total_rows ?? p.rows?.length) }
+        (p.total_rows ?? p._list_summary?.total_rows ?? p.rows?.length) != null
+          ? { label: 'Baris', value: String(p.total_rows ?? p._list_summary?.total_rows ?? p.rows?.length) }
           : null,
       )
       break
