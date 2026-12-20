@@ -11,21 +11,24 @@ Tool `Workflow` dan `Agent` tidak mendukung worker Codex.
 
 Buat satu worktree per worker yang mengubah kode. Jalankan perintah berikut dari repo utama
 dengan mengganti nilai variabel sesuai tugas. Simpan brief di scratchpad (path absolut).
+`hc` tidak memakai PATH shell user, jadi panggil Codex dengan path absolut
+(`codex` polos gagal dengan `spawn_failed`).
 
 ```bash
 nama=nama-worker
-base_branch=main
+base_branch=dev
 prompt_file=/path/ke/brief.md
+codex_bin=/home/ubuntu/.npm-global/bin/codex
 git worktree add "../isf-app-wt/$nama" -b "fix/$nama" "$base_branch"
 
 # Non-interaktif (exec), laporan akhir otomatis ditulis ke AGENT-REPORT.md
 hc run --bg --name "$nama" --cwd "../isf-app-wt/$nama" -- \
-  codex exec -s workspace-write --add-dir "$(git rev-parse --absolute-git-dir)" \
+  "$codex_bin" exec -s workspace-write --add-dir "$(git rev-parse --absolute-git-dir)" \
     -o AGENT-REPORT.md "$(cat "$prompt_file")"
 
 # Interaktif, user bisa mengarahkan worker langsung melalui hc attach
 hc run --bg --name "$nama" --cwd "../isf-app-wt/$nama" -- \
-  codex -s workspace-write --add-dir "$(git rev-parse --absolute-git-dir)" \
+  "$codex_bin" -s workspace-write --add-dir "$(git rev-parse --absolute-git-dir)" \
     "$(cat "$prompt_file")"
 ```
 
@@ -70,5 +73,5 @@ masih diperlukan sebelum menghapus worktree.
 
 ```bash
 git worktree remove "../isf-app-wt/$nama"
-hc rm <t>
+hc kill <t> && hc rm <t>   # terminal selesai tetap "live"; hc rm gagal tanpa kill
 ```
