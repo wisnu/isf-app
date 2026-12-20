@@ -265,9 +265,10 @@ async def test_repost_journal_gl_mapping_and_columns(monkeypatch):
 async def test_hc_zis_journal_date_from_payload_and_closed_rejected():
     from app.modules.finance.upload.hc_zis import commit as hc_commit
     conn = standard_ledger(active=date(2026, 6, 1), rules=[
+        ('fetch', 'FROM transaction.parameterglobal', [{'kode_parameter': 'BANKZAKAT', 'nilai_parameter_string': '123'}]),
         ('fetchrow', "fa.financialaccounttype = 'P'", {'accountno': 'ZP.001.IDR'}),
         ('fetchrow', 'WHERE bankaccountno = $1 OR accountno = $1',
-         {'accountno': 'BC.001.IDR', 'cashcode': 'BCA'}),
+         {'accountno': 'BC.001.IDR', 'cashcode': 'BCA', 'productid': 518}),
         ('fetchrow', 'FROM fund.donortotalfund', None),
     ])
     conn.accounts['ZP.001.IDR'] = {'branch': '001', 'name': 'Zakat Profesi'}
@@ -275,7 +276,8 @@ async def test_hc_zis_journal_date_from_payload_and_closed_rejected():
                                    'programcategory': None, 'programtype': None}
     conn.glinterface[(518, 'PHP_ZAKAT')] = '410101'
     item = {'batchitemid': 9, 'name': 'Budi', 'amountzakat': 100000}
-    kw = dict(donor_id=1, branch_code='001', inputer='RAIS', bank_params={'BANKZAKAT': '123'},
+    configs = await hc_commit.resolve_fund_configs(conn, [{'zakat_amount': 100000}])
+    kw = dict(donor_id=1, branch_code='001', inputer='RAIS', fund_configs=configs,
               year=2026, batch_id=3)
     await hc_commit._commit_hc_item(conn, item, tx_date=TX_DATE, **kw)
     _assert_items_resolved(conn)

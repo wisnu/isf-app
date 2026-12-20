@@ -69,10 +69,16 @@ async def submit_upload(
     # otorisator & ditulis ke humancapitalbatch.grandtotal oleh dispatcher).
     req = req.model_copy(update={'totals': compute_totals(req.items)})
 
+    from .commit import resolve_fund_configs
+
+    payload = req.model_dump()
+    async with get_pool().acquire() as conn:
+        await resolve_fund_configs(conn, payload['items'])
+
     return await otorisasi_svc.save_and_submit(
         entity_type='hc_zis_upload',
         module='transaksi',
-        payload=req.model_dump(),
+        payload=payload,
         user_id=user_id,
         branch_code=branch_code,
     )
