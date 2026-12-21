@@ -12,7 +12,7 @@ const items = computed<HCZisItem[]>(() => (Array.isArray(props.payload.items) ? 
 </script>
 
 <template>
-  <div class="px-6 py-5">
+  <div class="max-lg:min-w-0 max-lg:break-words max-sm:[&_.grid-cols-2]:grid-cols-1 max-sm:[&_.grid-cols-2>.col-span-2]:col-span-1 max-lg:[&_.grid_.whitespace-nowrap]:whitespace-normal max-lg:[&_.grid>div]:min-w-0 px-4 lg:px-6 py-5">
     <HcZisPreview
       :items="items"
       :batch-period-desc="String(payload.batch_period_desc ?? '')"

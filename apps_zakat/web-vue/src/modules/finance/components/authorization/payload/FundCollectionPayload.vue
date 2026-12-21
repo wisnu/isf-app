@@ -23,7 +23,7 @@ const donorMismatch = computed(() => nameMismatch(props.payload, 'donor', props.
 </script>
 
 <template>
-  <div class="px-6 py-5 space-y-5 text-sm">
+  <div class="max-lg:min-w-0 max-lg:break-words px-4 lg:px-6 py-5 space-y-5 text-sm">
     <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3">
       <div><dt class="text-xs text-muted">Tanggal</dt><dd class="font-semibold tabular-nums">{{ payload.actual_date ? dmy(String(payload.actual_date)) : '—' }}</dd></div>
       <div><dt class="text-xs text-muted">No. Referensi</dt><dd>{{ show(payload.reference_no) }}</dd></div>

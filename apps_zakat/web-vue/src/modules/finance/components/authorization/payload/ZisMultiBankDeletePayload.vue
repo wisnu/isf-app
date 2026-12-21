@@ -17,7 +17,7 @@ const rows = computed(() => before.value.total_rows ?? props.payload.total_rows)
 </script>
 
 <template>
-  <div class="px-6 py-4 space-y-3 text-sm">
+  <div class="max-lg:min-w-0 max-lg:break-words px-4 lg:px-6 py-4 space-y-3 text-sm">
     <p class="text-xs text-red-600 dark:text-red-400">Batch upload berikut akan dihapus (rollback) bila disetujui:</p>
     <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2">
       <div><dt class="text-xs text-muted">ID Batch</dt><dd class="tabular-nums">#{{ show(payload.batch_id) }}</dd></div>
