@@ -99,8 +99,8 @@ const changedCount = computed(() => fields.value.filter(f => f.before !== null).
 </script>
 
 <template>
-  <div>
-    <div class="px-6 py-4 flex flex-wrap items-center gap-2">
+  <div class="max-lg:min-w-0 max-lg:break-words">
+    <div class="px-4 lg:px-6 py-4 flex flex-wrap items-center gap-2">
       <span
         class="inline-block rounded px-2 py-0.5 text-2xs font-bold uppercase tracking-wide"
         :class="isUpdate
@@ -115,8 +115,8 @@ const changedCount = computed(() => fields.value.filter(f => f.before !== null).
       <span v-if="currentError" class="text-xs text-amber-700 dark:text-amber-300">{{ currentError }}</span>
     </div>
 
-    <div class="px-6 py-5 border-t border-border">
-      <dl class="grid grid-cols-2 gap-x-8 gap-y-3">
+    <div class="px-4 lg:px-6 py-5 border-t border-border">
+      <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3">
         <div v-for="f in fields" :key="f.key">
           <dt class="text-xs text-subtle mb-0.5">
             {{ f.label }}
@@ -128,7 +128,7 @@ const changedCount = computed(() => fields.value.filter(f => f.before !== null).
       </dl>
     </div>
 
-    <div v-if="targets.length || targetsChanged" class="px-6 py-5 border-t border-border">
+    <div v-if="targets.length || targetsChanged" class="px-4 lg:px-6 py-5 border-t border-border">
       <p class="text-2xs font-semibold uppercase tracking-wider text-subtle mb-3">
         Target ({{ targets.length }})
         <span v-if="targetsChanged" class="ml-1 rounded bg-amber-100 px-1 text-2xs font-semibold text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">berubah</span>

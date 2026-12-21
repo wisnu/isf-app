@@ -10,14 +10,14 @@ defineProps<{ submission: SubmissionRow; payload: Record<string, any> }>()
 </script>
 
 <template>
-  <div class="px-6 py-4 space-y-4 text-sm">
+  <div class="max-lg:min-w-0 max-lg:break-words px-4 lg:px-6 py-4 space-y-4 text-sm">
     <div class="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] items-center gap-3">
-      <div class="rounded-lg border border-border bg-surface-muted px-3 py-2">
+      <div class="max-lg:min-w-0 rounded-lg border border-border bg-surface-muted px-3 py-2">
         <div class="text-xs text-muted">Rekening asal</div>
         <div class="font-semibold">{{ codeWithLabel(payload, 'cash_account', payload.source_account_no) }}</div>
       </div>
       <ArrowRight class="w-4 h-4 text-muted hidden sm:block" aria-hidden="true" />
-      <div class="rounded-lg border border-border bg-surface-muted px-3 py-2">
+      <div class="max-lg:min-w-0 rounded-lg border border-border bg-surface-muted px-3 py-2">
         <div class="text-xs text-muted">Rekening tujuan</div>
         <div class="font-semibold">{{ codeWithLabel(payload, 'cash_account', payload.dest_account_no) }}</div>
       </div>

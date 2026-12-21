@@ -195,9 +195,9 @@ const commitmentsChanged = computed(() =>
 </script>
 
 <template>
-  <div>
+  <div class="max-lg:min-w-0 max-lg:break-words">
     <!-- Ringkasan aksi -->
-    <div class="px-6 py-4 flex flex-wrap items-center gap-2">
+    <div class="px-4 lg:px-6 py-4 flex flex-wrap items-center gap-2">
       <span
         class="inline-block rounded px-2 py-0.5 text-2xs font-bold uppercase tracking-wide"
         :class="isUpdate
@@ -213,10 +213,10 @@ const commitmentsChanged = computed(() =>
     </div>
 
     <!-- Section field -->
-    <div v-for="g in rowsByGroup" :key="g.title" class="px-6 py-5 border-t border-border">
+    <div v-for="g in rowsByGroup" :key="g.title" class="px-4 lg:px-6 py-5 border-t border-border">
       <p class="text-2xs font-semibold uppercase tracking-wider text-subtle mb-3">{{ g.title }}</p>
-      <dl class="grid grid-cols-2 gap-x-8 gap-y-3">
-        <div v-for="r in g.fields" :key="r.f.key" :class="r.wide ? 'col-span-2' : ''">
+      <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3">
+        <div v-for="r in g.fields" :key="r.f.key" :class="r.wide ? 'sm:col-span-2' : ''">
           <dt class="text-xs text-subtle mb-0.5">
             {{ r.f.label }}
             <span v-if="r.before !== null" class="ml-1 rounded bg-amber-100 px-1 text-2xs font-semibold text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">berubah</span>
@@ -228,7 +228,7 @@ const commitmentsChanged = computed(() =>
     </div>
 
     <!-- Rekening bank -->
-    <div v-if="banks.length || banksChanged" class="px-6 py-5 border-t border-border">
+    <div v-if="banks.length || banksChanged" class="px-4 lg:px-6 py-5 border-t border-border">
       <p class="text-2xs font-semibold uppercase tracking-wider text-subtle mb-3">
         Rekening Bank ({{ banks.length }})
         <span v-if="banksChanged" class="ml-1 rounded bg-amber-100 px-1 text-2xs font-semibold text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">berubah</span>
@@ -255,7 +255,7 @@ const commitmentsChanged = computed(() =>
     </div>
 
     <!-- Komitmen -->
-    <div v-if="commitments.length || commitmentsChanged" class="px-6 py-5 border-t border-border">
+    <div v-if="commitments.length || commitmentsChanged" class="px-4 lg:px-6 py-5 border-t border-border">
       <p class="text-2xs font-semibold uppercase tracking-wider text-subtle mb-3">
         Komitmen ({{ commitments.length }})
         <span v-if="commitmentsChanged" class="ml-1 rounded bg-amber-100 px-1 text-2xs font-semibold text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">berubah</span>

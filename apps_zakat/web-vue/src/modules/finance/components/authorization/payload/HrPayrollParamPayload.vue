@@ -64,14 +64,14 @@ const schemeItems = computed<Record<string, any>[]>(() => (Array.isArray(data.va
 </script>
 
 <template>
-  <div class="space-y-3">
+  <div class="max-lg:min-w-0 max-lg:break-words max-lg:px-4 space-y-3">
     <div class="rounded border border-border bg-surface-muted px-3 py-2 text-xs">
       <span class="font-semibold">{{ ACTION_LABEL[action] ?? action }} · {{ KIND_LABEL[kind] ?? kind }}</span>
       <template v-if="present(targetId)"> · ID <span class="font-mono">{{ targetId }}</span></template>
     </div>
 
     <dl v-if="rows.length" class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5">
-      <div v-for="r in rows" :key="r.label" class="grid grid-cols-[9rem_1fr] gap-2">
+      <div v-for="r in rows" :key="r.label" class="grid grid-cols-1 sm:grid-cols-[9rem_1fr] gap-2">
         <dt class="text-xs text-muted">{{ r.label }}</dt>
         <dd class="text-xs text-foreground break-words">{{ r.value }}</dd>
       </div>
@@ -82,8 +82,8 @@ const schemeItems = computed<Record<string, any>[]>(() => (Array.isArray(data.va
       <p class="px-3 py-1.5 border-b border-border text-2xs font-semibold uppercase tracking-wide text-muted">Komponen ({{ schemeItems.length }})</p>
       <ul class="divide-y divide-border">
         <li v-for="(it, i) in schemeItems" :key="i" class="px-3 py-1 text-xs flex justify-between gap-3">
-          <span>{{ it.item_name }} <span class="text-muted">· {{ directionLabel(it.description) }}</span></span>
-          <span class="tabular-nums font-mono break-all text-right">{{ it.formula ? it.formula : rupiah(it.item_value) }}</span>
+          <span class="max-lg:min-w-0">{{ it.item_name }} <span class="text-muted">· {{ directionLabel(it.description) }}</span></span>
+          <span class="tabular-nums font-mono max-lg:min-w-0 break-all text-right">{{ it.formula ? it.formula : rupiah(it.item_value) }}</span>
         </li>
       </ul>
     </div>

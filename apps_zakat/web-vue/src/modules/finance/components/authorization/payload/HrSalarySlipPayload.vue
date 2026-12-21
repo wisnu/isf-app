@@ -16,7 +16,7 @@ const totals = computed<Record<string, any>>(() => (props.payload.totals ?? {}) 
 </script>
 
 <template>
-  <div class="space-y-3">
+  <div class="max-lg:min-w-0 max-lg:break-words max-lg:px-4 space-y-3">
     <div class="rounded border border-border bg-surface-muted px-3 py-2 text-xs">
       <span class="font-semibold">Slip gaji baru</span>
       · NIP <span class="font-mono">{{ payload.employee_id }}</span>
@@ -30,7 +30,7 @@ const totals = computed<Record<string, any>>(() => (props.payload.totals ?? {}) 
         <ul class="divide-y divide-border">
           <li v-if="!income.length" class="px-3 py-1 text-xs text-muted italic">—</li>
           <li v-for="(it, i) in income" :key="`i-${i}`" class="px-3 py-1 text-xs flex justify-between gap-3">
-            <span>{{ it.item_name }}</span><span class="tabular-nums">{{ rupiah(it.item_value) }}</span>
+            <span class="max-lg:min-w-0">{{ it.item_name }}</span><span class="tabular-nums">{{ rupiah(it.item_value) }}</span>
           </li>
         </ul>
       </div>
@@ -39,7 +39,7 @@ const totals = computed<Record<string, any>>(() => (props.payload.totals ?? {}) 
         <ul class="divide-y divide-border">
           <li v-if="!deduction.length" class="px-3 py-1 text-xs text-muted italic">—</li>
           <li v-for="(it, i) in deduction" :key="`d-${i}`" class="px-3 py-1 text-xs flex justify-between gap-3">
-            <span>{{ it.item_name }}</span><span class="tabular-nums">{{ rupiah(it.item_value) }}</span>
+            <span class="max-lg:min-w-0">{{ it.item_name }}</span><span class="tabular-nums">{{ rupiah(it.item_value) }}</span>
           </li>
         </ul>
       </div>
