@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Building2, RefreshCw } from 'lucide-vue-next'
-import { computed, onMounted } from 'vue'
+import { computed, inject, onMounted } from 'vue'
 
 import { useAuthStore } from '@/app/stores/auth.store'
 import Button from '@/shared/components/Button.vue'
@@ -13,21 +13,13 @@ import CollectionKpiCards from './CollectionKpiCards.vue'
 import CollectionQueueCards from './CollectionQueueCards.vue'
 import CollectionTopDonors from './CollectionTopDonors.vue'
 import CollectionTrendChart from './CollectionTrendChart.vue'
-import { useCollectionDashboard } from './useCollectionDashboard'
+import { collectionDashboardKey, useCollectionDashboard } from './useCollectionDashboard'
 
 const auth = useAuthStore()
-const d = useCollectionDashboard()
+const d = inject(collectionDashboardKey, null) ?? useCollectionDashboard()
 
 const branchOptions = computed(() => (auth.user?.branches ?? []).map((b) => ({ value: b, label: b })))
-const anyLoading = computed(
-  () =>
-    d.kpis.loading.value ||
-    d.trend.loading.value ||
-    d.composition.loading.value ||
-    d.topDonors.loading.value ||
-    d.queue.loading.value ||
-    d.hcStatus.loading.value,
-)
+const anyLoading = d.busy
 
 // Dashboard: auto-load saat mount (pengecualian eksplisit — bukan halaman laporan).
 onMounted(() => {

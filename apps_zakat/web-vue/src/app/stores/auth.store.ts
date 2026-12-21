@@ -1,6 +1,7 @@
 import { computed, shallowRef } from 'vue'
 import { acceptHMRUpdate, defineStore } from 'pinia'
 
+import { useDashboardCacheStore } from '@/app/stores/dashboard-cache.store'
 import { api, ApiError } from '@/shared/api/client'
 import type { MenuKey } from '@/shared/constants/menu-keys'
 
@@ -75,8 +76,7 @@ export const useAuthStore = defineStore('auth', () => {
       activeTenantId.value = me.active_tenant_id
     } catch (e) {
       if (e instanceof ApiError && e.status === 401) {
-        user.value = null
-        activeTenantId.value = null
+        clearSession()
       } else {
         throw e
       }
@@ -95,6 +95,7 @@ export const useAuthStore = defineStore('auth', () => {
 
   /** Hapus state login lokal tanpa memanggil BFF (session server sudah tidak valid). */
   function clearSession() {
+    useDashboardCacheStore().clear()
     user.value = null
     activeTenantId.value = null
   }
@@ -111,6 +112,7 @@ export const useAuthStore = defineStore('auth', () => {
     const result = await api.post<{ active_tenant_id: string }>(
       '/api/tenants/switch', { tenant_id: tenantId },
     )
+    useDashboardCacheStore().clear()
     activeTenantId.value = result.active_tenant_id
   }
 

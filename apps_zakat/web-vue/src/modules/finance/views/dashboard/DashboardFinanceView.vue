@@ -11,6 +11,8 @@ import TrendChart from '@/modules/finance/components/widgets/TrendChartWidget.vu
 import { api } from '@/shared/api/client'
 import CollectionHcStatus from '@/shared/components/collection-dashboard/CollectionHcStatus.vue'
 import type { HcStatusData } from '@/shared/components/collection-dashboard/types'
+import DashboardUpdatedLabel from '@/shared/components/DashboardUpdatedLabel.vue'
+import { useDashboardFreshness } from '@/shared/composables/useDashboardFreshness'
 import { useFetch } from '@/shared/composables/useFetch'
 
 interface KpiCardData {
@@ -69,27 +71,18 @@ const tahun = shallowRef(new Date().getFullYear())
 const { branch, branchQuery } = useDashboardBranch()
 
 // Per-chart fetchers — masing-masing independen.
-const kpisQ = useFetch<KpisBundle>(() =>
-  api.get<KpisBundle>(
-    `/api/finance/dashboard/finance/kpis?month=${bulan.value}&year=${tahun.value}${branchQuery()}`,
-  ),
-)
-const trendQ = useFetch<TrendBundle>(() =>
-  api.get<TrendBundle>(
-    `/api/finance/dashboard/finance/trend?month=${bulan.value}&year=${tahun.value}${branchQuery()}`,
-  ),
-)
-const budgetQ = useFetch<AnggaranBundle>(() =>
-  api.get<AnggaranBundle>(`/api/finance/dashboard/finance/budget?year=${tahun.value}${branchQuery()}`),
-)
-const accountQ = useFetch<RekeningBundle>(() =>
-  api.get<RekeningBundle>(`/api/finance/dashboard/finance/account?${branchQuery().slice(1)}`),
-)
+const kpisUrl = () => `/api/finance/dashboard/finance/kpis?month=${bulan.value}&year=${tahun.value}${branchQuery()}`
+const kpisQ = useFetch<KpisBundle>(() => api.get(kpisUrl()), { cacheKey: kpisUrl })
+const trendUrl = () => `/api/finance/dashboard/finance/trend?month=${bulan.value}&year=${tahun.value}${branchQuery()}`
+const trendQ = useFetch<TrendBundle>(() => api.get(trendUrl()), { cacheKey: trendUrl })
+const budgetUrl = () => `/api/finance/dashboard/finance/budget?year=${tahun.value}${branchQuery()}`
+const budgetQ = useFetch<AnggaranBundle>(() => api.get(budgetUrl()), { cacheKey: budgetUrl })
+const accountUrl = () => `/api/finance/dashboard/finance/account?${branchQuery().slice(1)}`
+const accountQ = useFetch<RekeningBundle>(() => api.get(accountUrl()), { cacheKey: accountUrl })
 
 // Status upload HC (payroll ZIS rutin) — total lembaga, hanya bergantung pada tahun.
-const hcQ = useFetch<HcStatusData>(() =>
-  api.get<HcStatusData>('/api/fundraising/dashboard/hc-status', { year: String(tahun.value) }),
-)
+const hcUrl = () => `/api/fundraising/dashboard/hc-status?year=${tahun.value}`
+const hcQ = useFetch<HcStatusData>(() => api.get(hcUrl()), { cacheKey: hcUrl })
 
 const isPeriodEmpty = computed(
   () =>
@@ -108,10 +101,14 @@ function loadAll() {
   void accountQ.load()
 }
 
-onMounted(() => {
+function reloadDashboard() {
   loadAll()
   void hcQ.load()
-})
+}
+
+const { updatedAt, busy } = useDashboardFreshness([kpisQ, trendQ, budgetQ, accountQ, hcQ], reloadDashboard)
+
+onMounted(reloadDashboard)
 watch([bulan, tahun, branch], loadAll)
 watch(tahun, () => void hcQ.load())
 </script>
@@ -130,6 +127,7 @@ watch(tahun, () => void hcQ.load())
           }}
           <template v-if="kpisQ.data.value?.branch"> · Cabang {{ kpisQ.data.value.branch }}</template>
         </p>
+        <DashboardUpdatedLabel :updated-at="updatedAt" :busy="busy" />
       </div>
       <div class="flex flex-wrap items-center gap-4">
         <DashboardBranchFilter v-model="branch" />
