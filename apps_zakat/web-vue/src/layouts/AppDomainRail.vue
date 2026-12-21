@@ -5,11 +5,13 @@ import { useSidebarStore } from '@/app/stores/sidebar.store'
 import { DOMAIN_MAP, DOMAIN_ORDER } from '@/shared/constants/domains'
 import type { DomainId, NavItem } from '@/shared/constants/domains'
 import { useAuthStore } from '@/app/stores/auth.store'
+import { useBreakpoint } from '@/shared/composables/useBreakpoint'
 
 const route  = useRoute()
 const router = useRouter()
 const sidebar = useSidebarStore()
 const auth   = useAuthStore()
+const { isDesktop } = useBreakpoint()
 
 const activeDomain = computed(() => route.meta.domain)
 
@@ -34,7 +36,7 @@ function handleDomainClick(id: DomainId) {
   const domain = DOMAIN_MAP[id]
   if (domain.locked) return
 
-  if (sidebar.collapsed) sidebar.toggle()
+  if (isDesktop.value && sidebar.collapsed) sidebar.toggle()
 
   if (activeDomain.value !== id) {
     router.push(domain.defaultRoute)

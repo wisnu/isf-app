@@ -11,6 +11,8 @@ import { DOMAIN_MAP } from '@/shared/constants/domains'
 import type { DomainId, NavGroup, NavItem, NavSection } from '@/shared/constants/domains'
 import type { MenuKey } from '@/shared/constants/menu-keys'
 
+const props = defineProps<{ drawer?: boolean }>()
+
 const route  = useRoute()
 const router = useRouter()
 const sidebar = useSidebarStore()
@@ -60,6 +62,12 @@ const activeTab = ref<Tab>('all')
 // ── Favorites (store bersama dengan dashboard modul) ─────────────────────────
 const favStore = useFavoritesStore()
 const favorites = computed(() => favStore.items)
+
+// Di drawer HP: ketuk link menu (termasuk halaman yang sedang aktif) menutup drawer.
+// Klik bintang favorit memanggil stopPropagation sehingga tidak sampai ke sini.
+function onNavClick(e: MouseEvent) {
+  if (props.drawer && (e.target as HTMLElement | null)?.closest('a')) sidebar.closeMobile()
+}
 
 function toggleFavorite(to: string, e: Event) {
   e.stopPropagation()
@@ -166,8 +174,9 @@ const isActiveItem = (to: string) => route.path === to
 <template>
   <aside
     :class="cn(
-      'flex flex-col bg-surface border-r border-border transition-[width] duration-200 overflow-hidden shrink-0',
-      sidebar.collapsed ? 'w-0' : 'w-[278px]',
+      'flex flex-col bg-surface border-r border-border transition-[width] duration-200 overflow-hidden',
+      // Di drawer HP selalu lebar penuh (abaikan `collapsed`, yang hanya untuk desktop)
+      props.drawer ? 'w-[278px] min-w-0 shrink' : sidebar.collapsed ? 'w-0 shrink-0' : 'w-[278px] shrink-0',
     )"
   >
     <!-- Domain header -->
@@ -220,7 +229,7 @@ const isActiveItem = (to: string) => route.path === to
     </div>
 
     <!-- Nav area -->
-    <nav class="flex-1 overflow-y-auto py-1.5 px-2.5 scrollbar-thin scrollbar-thumb-slate-200">
+    <nav class="flex-1 overflow-y-auto py-1.5 px-2.5 scrollbar-thin scrollbar-thumb-slate-200" @click="onNavClick">
 
       <!-- Search results -->
       <template v-if="searchQuery.trim()">
