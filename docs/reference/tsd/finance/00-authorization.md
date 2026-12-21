@@ -820,6 +820,9 @@ DELETE FROM otorisasi.batch_processing WHERE batchid = $1;
 
 > 🧭 Tahap: Referensi
 
+> ⚠ Daftar di bawah adalah snapshot 2026-12-07. Registry terkini (39 entity zakat) beserta **seluruh SQL tiap dispatcher**
+> ada di [katalog dispatcher](../dispatcher/README.md).
+
 **Dispatcher** — `service._register_defaults()` (`service.py:21-93`), dipanggil di `lifespan` (`main.py:122`). Fungsi `create_from_payload` dll. berada di modul berikut:
 
 | `entity_type` | Dispatcher | Dokumen |
