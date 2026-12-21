@@ -17,32 +17,32 @@ orkestrator menyelesaikan konflik saat merge.
 ## Checklist
 
 ### #18 Installable
-- [ ] Tambah `vite-plugin-pwa`, `workbox-window`, `@vite-pwa/assets-generator`; update `package-lock.json`
-- [ ] `vite.config.ts` manifest per portal + workbox (I1–I3)
-- [ ] Ikon dari `pwa-icon-source.svg`; meta iOS + `viewport-fit=cover` di `index.html`
-- [ ] `PwaUpdatePrompt.vue` + cek update 60 menit; tipe `vite-plugin-pwa/vue`
-- [ ] `useOnline.ts` + banner offline
-- [ ] `nginx.conf` cache header
-- [ ] Catat ukuran precache (jumlah file + total KiB) dari output build
+- [x] Tambah `vite-plugin-pwa`, `workbox-window`, `@vite-pwa/assets-generator`; update `package-lock.json`
+- [x] `vite.config.ts` manifest per portal + workbox (I1–I3)
+- [x] Ikon dari `pwa-icon-source.svg`; meta iOS + `viewport-fit=cover` di `index.html`
+- [x] `PwaUpdatePrompt.vue` + cek update 60 menit; tipe `vite-plugin-pwa/vue`
+- [x] `useOnline.ts` + banner offline
+- [x] `nginx.conf` cache header
+- [x] Catat ukuran precache (jumlah file + total KiB) dari output build
 
 ### #32 App shell HP
-- [ ] `useBreakpoint.ts`
-- [ ] `sidebar.store.ts` `mobileOpen`
-- [ ] `App.vue` drawer reka-ui di `< lg`
-- [ ] Sidebar/rail mode drawer; hamburger per breakpoint
-- [ ] `AppBottomNav.vue` berbasis `MENU_KEYS` + `hasMenu`
-- [ ] Padding bawah `<main>` + safe area
+- [x] `useBreakpoint.ts`
+- [x] `sidebar.store.ts` `mobileOpen`
+- [x] `App.vue` drawer reka-ui di `< lg`
+- [x] Sidebar/rail mode drawer; hamburger per breakpoint
+- [x] `AppBottomNav.vue` berbasis `MENU_KEYS` + `hasMenu`
+- [x] Padding bawah `<main>` + safe area
 
 ### Test (orkestrator)
-- [ ] vue-tsc di worktree: `sudo -n docker run --rm -v <wt>/apps_zakat/web-vue:/app -v <nm-volume>:/app/node_modules:ro -w /app isf-zakat-web-vue:dev npx vue-tsc --noEmit`
+- [x] vue-tsc di worktree: `sudo -n docker run --rm -v <wt>/apps_zakat/web-vue:/app -v <nm-volume>:/app/node_modules:ro -w /app isf-zakat-web-vue:dev npx vue-tsc --noEmit`
       (#18 menambah dependency → node_modules worktree perlu `npm ci` di container sekali pakai, bukan volume dev)
-- [ ] `npx vite build` + `npx vite preview` di container sekali pakai → cek manifest, SW, Cache Storage
-- [ ] Playwright `testing/ui-e2e/` skenario `pwa-installable`, `mobile-shell` (viewport 375×812 dan 1280×800)
+- [x] `npx vite build` + `npx vite preview` di container sekali pakai → cek manifest, SW, Cache Storage
+- [x] Playwright `testing/ui-e2e/` skenario `pwa-installable`, `mobile-shell` (viewport 375×812 dan 1280×800)
 - [ ] Review diff + `/nuwis-security` ringan (I1–I4)
 
 ### Integrasi
-- [ ] Merge kedua branch ke `dev` (perhatikan `App.vue`)
-- [ ] **Dependency baru di dev container** (`node_modules` = anonymous volume): perlu
+- [x] Merge kedua branch ke `dev` (perhatikan `App.vue`)
+- [x] **Dependency baru di dev container** (`node_modules` = anonymous volume): perlu
       `sudo -n docker exec isf-zakat-web-vue npm install` atau rebuild image `isf-zakat-web-vue:dev` —
       **minta izin user dulu** (mengubah container dev yang sedang dipakai)
 - [ ] Uji di URL dev eksternal; catatan: dev server Vite tidak memasang SW (`devOptions` off) →
@@ -56,3 +56,11 @@ orkestrator menyelesaikan konflik saat merge.
 ## Larangan untuk worker
 Jangan sentuh `infra/.env`, jangan push/merge, jangan migrasi DB, jangan restart/exec ke container dev,
 jangan ubah backend. Commit format `[PWA] feat(pwa): ...` / `[PWA] feat(mobile-shell): ...`.
+
+## Hasil (2026-12-21)
+- Merge ke `dev`; `npm install` di container dev (vite-plugin-pwa 2.0.0). vue-tsc + build lulus (Node 20).
+- Precache 348 entri (~3,6 MiB). Lockfile diregenerasi npm 10; `@vite-pwa/assets-generator` tidak jadi dependency (PNG di-commit).
+- Playwright di build preview: `mobile-shell`, `pwa-installable`, `login-logout`, `sidebar-navigation` PASS.
+  Di dev URL eksternal: `pwa-installable` SKIP (dev server tanpa SW, sesuai desain), lainnya PASS.
+- Perbaikan saat integrasi: ketuk menu halaman aktif di drawer kini menutup drawer; `aria-describedby` drawer.
+- Belum diverifikasi: prompt "Versi baru tersedia" (butuh dua build berbeda di server nginx), instalasi nyata di Android/iOS.
