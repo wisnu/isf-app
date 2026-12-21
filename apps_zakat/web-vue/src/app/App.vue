@@ -37,7 +37,7 @@ watch(isDesktop, (v) => { if (v) sidebar.closeMobile() })
         <DialogOverlay class="fixed inset-0 z-40 bg-black/40" />
         <DialogContent
           aria-label="Menu navigasi"
-          aria-describedby="undefined"
+          :aria-describedby="undefined"
           class="fixed inset-y-0 left-0 z-50 flex max-w-[calc(100vw-48px)] shadow-xl focus:outline-none"
         >
           <DialogTitle class="sr-only">Menu navigasi</DialogTitle>
