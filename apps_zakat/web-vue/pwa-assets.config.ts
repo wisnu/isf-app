@@ -1,6 +1,8 @@
 import { defineConfig, minimal2023Preset } from '@vite-pwa/assets-generator/config'
 
-// Generate sekali: `npx pwa-assets-generator` — hasil PNG di-commit ke public/.
+// Generate ulang ikon (sekali, tidak dipasang sebagai dependency):
+//   npm i --no-save @vite-pwa/assets-generator@^2 && npx pwa-assets-generator
+// Hasil PNG di-commit ke public/.
 export default defineConfig({
   headLinkOptions: { preset: '2023' },
   preset: {
