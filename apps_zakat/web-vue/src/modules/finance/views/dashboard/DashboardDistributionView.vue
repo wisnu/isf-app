@@ -9,6 +9,8 @@ import PeriodFilter from '@/shared/components/PeriodFilter.vue'
 import DashboardBranchFilter from '@/modules/finance/components/widgets/DashboardBranchFilter.vue'
 import { useDashboardBranch } from '@/modules/finance/composables/useDashboardBranch'
 import { api } from '@/shared/api/client'
+import DashboardUpdatedLabel from '@/shared/components/DashboardUpdatedLabel.vue'
+import { useDashboardFreshness } from '@/shared/composables/useDashboardFreshness'
 import { useFetch } from '@/shared/composables/useFetch'
 
 interface KpiCardData {
@@ -38,21 +40,20 @@ const bulan = shallowRef(new Date().getMonth() + 1)
 const tahun = shallowRef(new Date().getFullYear())
 const { branch, branchQuery } = useDashboardBranch()
 
-const kpisQ = useFetch<{ period: string; branch?: string; kpis: Record<string, KpiCardData> }>(
-  () => api.get(`/api/finance/dashboard/fund-distribution/kpis?month=${bulan.value}&year=${tahun.value}${branchQuery()}`),
-)
-const budgetQ = useFetch<{ budget: AnggaranItem[] }>(
-  () => api.get(`/api/finance/dashboard/fund-distribution/budget?year=${tahun.value}${branchQuery()}`),
-)
-const memoQ = useFetch<{ recent_memo: MemoItem[] }>(
-  () => api.get(`/api/finance/dashboard/fund-distribution/memo?${branchQuery().slice(1)}`),
-)
+const kpisUrl = () => `/api/finance/dashboard/fund-distribution/kpis?month=${bulan.value}&year=${tahun.value}${branchQuery()}`
+const kpisQ = useFetch<{ period: string; branch?: string; kpis: Record<string, KpiCardData> }>(() => api.get(kpisUrl()), { cacheKey: kpisUrl })
+const budgetUrl = () => `/api/finance/dashboard/fund-distribution/budget?year=${tahun.value}${branchQuery()}`
+const budgetQ = useFetch<{ budget: AnggaranItem[] }>(() => api.get(budgetUrl()), { cacheKey: budgetUrl })
+const memoUrl = () => `/api/finance/dashboard/fund-distribution/memo?${branchQuery().slice(1)}`
+const memoQ = useFetch<{ recent_memo: MemoItem[] }>(() => api.get(memoUrl()), { cacheKey: memoUrl })
 
 function loadAll() {
   void kpisQ.load()
   void budgetQ.load()
   void memoQ.load()
 }
+
+const { updatedAt, busy } = useDashboardFreshness([kpisQ, budgetQ, memoQ], loadAll)
 
 onMounted(loadAll)
 watch([bulan, tahun, branch], loadAll)
@@ -68,6 +69,7 @@ watch([bulan, tahun, branch], loadAll)
           Periode {{ kpisQ.data.value.period }}
           <template v-if="kpisQ.data.value.branch"> · Cabang {{ kpisQ.data.value.branch }}</template>
         </p>
+        <DashboardUpdatedLabel :updated-at="updatedAt" :busy="busy" />
       </div>
       <div class="flex flex-wrap items-center gap-4">
         <DashboardBranchFilter v-model="branch" />

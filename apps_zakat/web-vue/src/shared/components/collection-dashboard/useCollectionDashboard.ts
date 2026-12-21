@@ -1,7 +1,8 @@
-import { computed, shallowRef, watch } from 'vue'
+import { computed, shallowRef, watch, type InjectionKey } from 'vue'
 
 import { useAuthStore } from '@/app/stores/auth.store'
 import { ApiError, api } from '@/shared/api/client'
+import { useDashboardFreshness } from '@/shared/composables/useDashboardFreshness'
 import { useFetch } from '@/shared/composables/useFetch'
 import { useToast } from '@/shared/composables/useToast'
 
@@ -41,19 +42,32 @@ export function useCollectionDashboard() {
     }
   }
 
-  const kpis = useFetch(() => api.get<KpisData>(`${BASE}/kpis`, periodParams()))
-  const trend = useFetch(() => api.get<TrendData>(`${BASE}/trend`, periodParams()))
-  const composition = useFetch(() => api.get<CompositionData>(`${BASE}/composition`, periodParams()))
+  function periodUrl(widget: string) {
+    const params = periodParams()
+    const query = new URLSearchParams({ month: String(month.value), year: String(year.value) })
+    if (params.branch) query.set('branch', params.branch)
+    return `${BASE}/${widget}?${query}`
+  }
+
+  const kpisUrl = () => periodUrl('kpis')
+  const trendUrl = () => periodUrl('trend')
+  const compositionUrl = () => periodUrl('composition')
+  const kpis = useFetch(() => api.get<KpisData>(kpisUrl()), { cacheKey: kpisUrl })
+  const trend = useFetch(() => api.get<TrendData>(trendUrl()), { cacheKey: trendUrl })
+  const composition = useFetch(() => api.get<CompositionData>(compositionUrl()), { cacheKey: compositionUrl })
   const topDonors = useFetch(() =>
     api.get<TopDonorsData>(`${BASE}/top-donors`, { ...periodParams(), limit: 10 }),
   )
   // Antrean = backlog saat ini: tanpa month/year; flag sumber ditentukan BFF.
-  const queue = useFetch(() =>
-    api.get<QueueData>(`${BASE}/queue`, { branch: periodParams().branch }),
-  )
+  const queueUrl = () => {
+    const selectedBranch = periodParams().branch
+    return selectedBranch ? `${BASE}/queue?branch=${encodeURIComponent(selectedBranch)}` : `${BASE}/queue`
+  }
+  const queue = useFetch(() => api.get<QueueData>(queueUrl()), { cacheKey: queueUrl })
 
   // Status upload HC = total lembaga per bulan: hanya mengikuti filter tahun (bukan bulan/cabang).
-  const hcStatus = useFetch(() => api.get<HcStatusData>(`${BASE}/hc-status`, { year: String(year.value) }))
+  const hcUrl = () => `${BASE}/hc-status?year=${year.value}`
+  const hcStatus = useFetch(() => api.get<HcStatusData>(hcUrl()), { cacheKey: hcUrl })
 
   /** top-donors 403 MENU_DENIED (D7) → widget disembunyikan, bukan error. */
   const topDonorsDenied = shallowRef(false)
@@ -63,6 +77,7 @@ export function useCollectionDashboard() {
     const id = ++topDonorsSeq
     topDonorsDenied.value = false
     topDonors.data.value = null
+    topDonors.updatedAt.value = null
     topDonors.loading.value = true
     topDonors.error.value = null
     try {
@@ -72,6 +87,7 @@ export function useCollectionDashboard() {
       })
       if (id !== topDonorsSeq) return
       topDonors.data.value = result
+      topDonors.updatedAt.value = new Date()
     } catch (e) {
       if (id !== topDonorsSeq) return
       if (e instanceof ApiError && e.status === 403 && e.code === 'MENU_DENIED') {
@@ -94,8 +110,6 @@ export function useCollectionDashboard() {
   /** `withHc=false` saat hanya bulan/cabang berubah (HC hanya bergantung pada tahun). */
   async function loadAll(withHc = true) {
     const active = withHc ? [...loaders, { key: 'status upload HC', f: hcStatus }] : loaders
-    // Reset agar data periode lama tidak tampil basi saat loading.
-    for (const { f } of active) f.data.value = null
     await Promise.all([...active.map(({ f }) => f.load()), loadTopDonors()])
     const failed = active.filter(({ f }) => f.error.value).map(({ key }) => key)
     if (topDonors.error.value) failed.push('top donatur')
@@ -104,16 +118,18 @@ export function useCollectionDashboard() {
     }
   }
 
-  async function reloadOne(f: { load: () => Promise<void>; data: { value: unknown } }) {
-    f.data.value = null
+  async function reloadOne(f: { load: () => Promise<void> }) {
     await f.load()
   }
+
+  const freshness = useDashboardFreshness([kpis, trend, composition, queue, hcStatus, topDonors], loadAll)
 
   watch([month, year, branch], (now, prev) => {
     void loadAll(now[1] !== prev[1])
   })
 
   return {
+    ...freshness,
     month,
     year,
     branch,
@@ -130,3 +146,5 @@ export function useCollectionDashboard() {
     loadTopDonors,
   }
 }
+
+export const collectionDashboardKey: InjectionKey<ReturnType<typeof useCollectionDashboard>> = Symbol('collection-dashboard')
