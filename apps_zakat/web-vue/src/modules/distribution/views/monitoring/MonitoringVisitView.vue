@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Eye, Pencil, Plus, Search, Trash2 } from 'lucide-vue-next'
-import { onMounted, ref, shallowRef } from 'vue'
+import { onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 
 import Button from '@/shared/components/Button.vue'
 import DateField from '@/shared/components/DateField.vue'
@@ -8,7 +8,7 @@ import Input from '@/shared/components/Input.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
 import { api, ApiError } from '@/shared/api/client'
 import { useToast } from '@/shared/composables/useToast'
-import { dmy, toIsoDate } from '@/shared/utils/date'
+import { defaultPeriod, dmy } from '@/shared/utils/date'
 import { useAuthStore } from '@/app/stores/auth.store'
 
 import MonitoringVisitDeleteDialog from '../../components/monitoring/MonitoringVisitDeleteDialog.vue'
@@ -28,15 +28,18 @@ const auth = useAuthStore()
 const rows = ref<MonitoringVisitRow[]>([])
 const loading = shallowRef(false)
 const errorMsg = shallowRef<string | null>(null)
-const hasLoaded = shallowRef(false)
 const page = shallowRef(1)
 const pageSize = shallowRef(25)
 const totalPages = shallowRef(1)
 const totalRec = shallowRef(0)
 
 // Filters
-const beginDate = ref('')
-const endDate = ref('')
+const initialPeriod = defaultPeriod()
+const beginDate = ref(initialPeriod.date_from)
+const endDate = ref(initialPeriod.date_to)
+let appliedBeginDate = beginDate.value
+let appliedEndDate = endDate.value
+let requestId = 0
 
 // Modal state
 const showForm = shallowRef(false)
@@ -44,15 +47,33 @@ const formMode = shallowRef<FormMode>('create')
 const showDelete = shallowRef(false)
 const selected = ref<MonitoringVisitDetail | null>(null)
 
-onMounted(() => {
-  beginDate.value = toIsoDate(new Date())
-  endDate.value = toIsoDate(new Date())
-})
+onMounted(loadData)
+onBeforeUnmount(() => { requestId++ })
 
 async function loadData() {
-  if (!hasLoaded.value) return
-  loading.value = true
+  const currentRequest = ++requestId
   errorMsg.value = null
+  if (!beginDate.value || !endDate.value) {
+    errorMsg.value = 'Tanggal awal dan tanggal akhir wajib diisi.'
+  } else if (beginDate.value > endDate.value) {
+    errorMsg.value = 'Tanggal awal tidak boleh melebihi tanggal akhir.'
+  }
+  if (errorMsg.value) {
+    rows.value = []
+    totalRec.value = 0
+    totalPages.value = 1
+    page.value = 1
+    loading.value = false
+    toast.warning(errorMsg.value)
+    return
+  }
+  if (beginDate.value !== appliedBeginDate || endDate.value !== appliedEndDate) {
+    page.value = 1
+    appliedBeginDate = beginDate.value
+    appliedEndDate = endDate.value
+  }
+  loading.value = true
+  rows.value = []
   try {
     const params = new URLSearchParams({
       page: String(page.value),
@@ -64,19 +85,25 @@ async function loadData() {
       rows: MonitoringVisitRow[]
       pagination: { page: number; page_size: number; total: number; total_pages: number }
     }>(`${API_PREFIX}?${params}`)
+    if (currentRequest !== requestId) return
     rows.value = res.rows
     totalRec.value = res.pagination.total
-    totalPages.value = res.pagination.total_pages
+    totalPages.value = res.pagination.total_pages || 1
+    toast.success('Data berhasil dimuat.')
   } catch (e) {
+    if (currentRequest !== requestId) return
     errorMsg.value = e instanceof ApiError ? e.message : 'Gagal memuat data'
+    totalRec.value = 0
+    totalPages.value = 1
+    page.value = 1
+    toast.error(errorMsg.value)
   } finally {
-    loading.value = false
+    if (currentRequest === requestId) loading.value = false
   }
 }
 
 async function tampilkan() {
   page.value = 1
-  hasLoaded.value = true
   await loadData()
 }
 
@@ -137,132 +164,123 @@ async function openDelete(row: MonitoringVisitRow) {
     </div>
 
     <!-- Filter Card -->
-    <div class="rounded-xl border border-border bg-surface p-4">
-      <div class="flex flex-col gap-4 sm:flex-row sm:items-end">
-        <div class="flex flex-col gap-1">
-          <label class="text-sm font-medium text-foreground">Tanggal Awal</label>
-          <DateField v-model="beginDate" />
-        </div>
-        <div class="flex flex-col gap-1">
-          <label class="text-sm font-medium text-foreground">Tanggal Akhir</label>
-          <DateField v-model="endDate" />
-        </div>
-        <Button :loading="loading" @click="tampilkan">Tampilkan Data</Button>
-      </div>
-    </div>
-
-    <!-- Empty State (before data is loaded) -->
-    <div v-if="!hasLoaded" class="flex flex-col items-center justify-center h-48 rounded-xl border border-dashed border-border bg-muted/50">
-      <p class="text-muted-foreground text-sm">Pilih periode lalu klik "Tampilkan Data" untuk melihat monitoring kunjungan</p>
-    </div>
-
-    <!-- Table Card (after data is loaded) -->
-    <template v-else>
-      <div class="rounded-xl border border-border bg-surface overflow-hidden">
-
-        <!-- Toolbar -->
-        <div class="px-4 py-2.5 border-b border-border flex items-center justify-between gap-3">
-          <div class="relative flex-1 max-w-xs">
-            <Search class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
-            <Input
-              :model-value="''"
-              placeholder="Cari..."
-              disabled
-              class="h-8 pl-8 pr-3 text-xs"
-            />
+    <div class="rounded-xl border border-border bg-surface overflow-hidden">
+      <div class="p-4 border-b border-border">
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-end">
+          <div class="flex flex-col gap-1">
+            <label class="text-sm font-medium text-foreground">Tanggal Awal</label>
+            <DateField v-model="beginDate" />
           </div>
-          <Button
-            v-if="auth.user?.roles?.includes('DIST')"
-            size="sm"
-            @click="openAdd"
-          >
-            <Plus class="w-3.5 h-3.5 mr-1" /> Tambah
-          </Button>
+          <div class="flex flex-col gap-1">
+            <label class="text-sm font-medium text-foreground">Tanggal Akhir</label>
+            <DateField v-model="endDate" />
+          </div>
+          <Button :loading="loading" @click="tampilkan">Tampilkan Data</Button>
         </div>
+      </div>
 
-        <!-- Pagination (above table) -->
-        <div class="px-4 py-2 border-b border-border flex items-center justify-between">
-          <span class="text-xs text-muted tabular-nums">
-            <template v-if="loading">Memuat...</template>
-            <template v-else-if="totalRec > 0">
-              {{ (page - 1) * pageSize + 1 }}–{{ Math.min(page * pageSize, totalRec) }} dari {{ totalRec }} data
-            </template>
-            <template v-else>Tidak ada data</template>
-          </span>
-          <TablePagination
-            :page="page"
-            :total-pages="totalPages"
-            :total="totalRec"
-            :page-size="pageSize"
-            @prev="page > 1 && (page--, loadData())"
-            @next="page < totalPages && (page++, loadData())"
-            @update:page-size="(s) => { pageSize = s; page = 1; loadData() }"
+      <!-- Toolbar -->
+      <div class="px-4 py-2.5 border-b border-border flex items-center justify-between gap-3">
+        <div class="relative flex-1 max-w-xs">
+          <Search class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
+          <Input
+            :model-value="''"
+            placeholder="Cari..."
+            disabled
+            class="h-8 pl-8 pr-3 text-xs"
           />
         </div>
-
-        <!-- Table -->
-        <div class="overflow-x-auto">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Tanggal</th>
-                <th>Mustahiq</th>
-                <th>Program</th>
-                <th>Detail Program</th>
-                <th>Lokasi</th>
-                <th class="text-right w-32 col-actions">Aksi</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-if="loading">
-                <td colspan="6" class="py-8 text-center text-muted-foreground">Memuat...</td>
-              </tr>
-              <tr v-else-if="!rows.length">
-                <td colspan="6" class="py-8 text-center text-muted-foreground italic">
-                  Tidak ada data yang ditemukan.
-                </td>
-              </tr>
-              <tr
-                v-for="row in rows"
-                :key="row.visit_id"
-              >
-                <td>{{ dmy(row.visit_date) }}</td>
-                <td>{{ row.mustahiq_name }}</td>
-                <td>{{ row.program_name || '–' }}</td>
-                <td>{{ row.mustahiq_product_name || '–' }}</td>
-                <td>{{ row.visit_location }}</td>
-                <td class="text-right">
-                  <div class="flex items-center justify-end gap-1">
-                    <button aria-label="Lihat"
-                      class="p-1 rounded hover:bg-muted transition-colors"
-                      title="Lihat"
-                      @click="openView(row)"
-                    >
-                      <Eye aria-hidden="true" class="w-3.5 h-3.5 text-muted-foreground" />
-                    </button>
-                    <button aria-label="Ubah"
-                      v-if="auth.user?.roles?.includes('DIST')"
-                      class="p-1 rounded hover:bg-muted transition-colors"
-                      title="Ubah"
-                      @click="openEdit(row)"
-                    >
-                      <Pencil aria-hidden="true" class="w-3.5 h-3.5 text-muted-foreground" />
-                    </button>
-                    <button aria-label="Hapus"
-                      class="p-1 rounded hover:bg-muted transition-colors"
-                      title="Hapus"
-                      @click="openDelete(row)"
-                    >
-                      <Trash2 aria-hidden="true" class="w-3.5 h-3.5 text-red-500" />
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <Button
+          v-if="auth.user?.roles?.includes('DIST')"
+          size="sm"
+          @click="openAdd"
+        >
+          <Plus class="w-3.5 h-3.5 mr-1" /> Tambah
+        </Button>
       </div>
-    </template>
+
+      <!-- Pagination (above table) -->
+      <div class="px-4 py-2 border-b border-border flex items-center justify-between">
+        <span class="text-xs text-muted tabular-nums">
+          <template v-if="loading">Memuat...</template>
+          <template v-else-if="totalRec > 0">
+            {{ (page - 1) * pageSize + 1 }}–{{ Math.min(page * pageSize, totalRec) }} dari {{ totalRec }} data
+          </template>
+          <template v-else>Tidak ada data</template>
+        </span>
+        <TablePagination
+          :page="page"
+          :total-pages="totalPages"
+          :loading="loading"
+          :page-size="pageSize"
+          @prev="page > 1 && (page--, loadData())"
+          @next="page < totalPages && (page++, loadData())"
+          @update:page-size="(s) => { pageSize = s; page = 1; loadData() }"
+        />
+      </div>
+
+      <!-- Table -->
+      <div class="overflow-x-auto">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Tanggal</th>
+              <th>Mustahiq</th>
+              <th>Program</th>
+              <th>Detail Program</th>
+              <th>Lokasi</th>
+              <th class="text-right w-32 col-actions">Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-if="loading">
+              <td colspan="6" class="py-8 text-center text-muted-foreground">Memuat...</td>
+            </tr>
+            <tr v-else-if="!rows.length">
+              <td colspan="6" class="py-8 text-center text-muted-foreground italic">
+                Tidak ada data yang ditemukan.
+              </td>
+            </tr>
+            <tr
+              v-for="row in rows"
+              :key="row.visit_id"
+            >
+              <td>{{ dmy(row.visit_date) }}</td>
+              <td>{{ row.mustahiq_name }}</td>
+              <td>{{ row.program_name || '–' }}</td>
+              <td>{{ row.mustahiq_product_name || '–' }}</td>
+              <td>{{ row.visit_location }}</td>
+              <td class="text-right">
+                <div class="flex items-center justify-end gap-1">
+                  <button aria-label="Lihat"
+                    class="p-1 rounded hover:bg-muted transition-colors"
+                    title="Lihat"
+                    @click="openView(row)"
+                  >
+                    <Eye aria-hidden="true" class="w-3.5 h-3.5 text-muted-foreground" />
+                  </button>
+                  <button aria-label="Ubah"
+                    v-if="auth.user?.roles?.includes('DIST')"
+                    class="p-1 rounded hover:bg-muted transition-colors"
+                    title="Ubah"
+                    @click="openEdit(row)"
+                  >
+                    <Pencil aria-hidden="true" class="w-3.5 h-3.5 text-muted-foreground" />
+                  </button>
+                  <button aria-label="Hapus"
+                    class="p-1 rounded hover:bg-muted transition-colors"
+                    title="Hapus"
+                    @click="openDelete(row)"
+                  >
+                    <Trash2 aria-hidden="true" class="w-3.5 h-3.5 text-red-500" />
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
   </div>
 
   <MonitoringVisitFormDialog
