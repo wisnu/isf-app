@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import { RefreshCw, ShieldCheck } from 'lucide-vue-next'
+import { RefreshCw } from 'lucide-vue-next'
 import { computed, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue'
+
+import { useRoute, useRouter } from 'vue-router'
 
 import Button from '@/shared/components/Button.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
@@ -12,6 +14,7 @@ import PageHeader from '@/shared/components/PageHeader.vue'
 import Select from '@/shared/components/Select.vue'
 import { api } from '@/shared/api/client'
 import { dmy, dmyt, todayIso, toIsoDate } from '@/shared/utils/date'
+import { useBreakpoint } from '@/shared/composables/useBreakpoint'
 import { useToast } from '@/shared/composables/useToast'
 import { useAuthStore } from '@/app/stores/auth.store'
 import { canDecideEntity, isActivelyProcessing, needsManualCheck } from '@/types/authorization'
@@ -22,6 +25,15 @@ import { computeZnrSummary } from '@/modules/finance/components/upload/zis-non-r
 import { getBefore } from '@/modules/finance/components/authorization/payload/display'
 
 const toast = useToast()
+const { isDesktop } = useBreakpoint()
+const route = useRoute()
+const router = useRouter()
+const detailId = computed(() => {
+  const id = route.query.id
+  return typeof id === 'string' && /^\d+$/.test(id) && Number.isSafeInteger(Number(id)) && Number(id) > 0
+    ? Number(id) : null
+})
+let detailRequest = 0
 
 interface ListResponse {
   rows: SubmissionRow[]
@@ -426,21 +438,48 @@ watch(hasProcessing, (val) => {
 }, { immediate: true })
 
 onUnmounted(() => {
+  ++detailRequest
   if (refreshTimer) {
     clearInterval(refreshTimer)
     refreshTimer = null
   }
 })
 
-async function openDetail(row: SubmissionRow) {
+async function openDetail(id: number) {
+  if (detailId.value !== id) {
+    await router.replace({ query: { ...route.query, id: String(id) } })
+    return
+  }
+  const request = ++detailRequest
+  drawerOpen.value = false
   try {
-    const res = await api.get<SubmissionRow>(`/api/finance/monitoring/authorization/submission/${row.id}`)
+    const res = await api.get<SubmissionRow>(`/api/finance/monitoring/authorization/submission/${id}`)
+    if (request !== detailRequest || detailId.value !== id) return
     drawerSubmission.value = res
     drawerOpen.value = true
   } catch {
-    toast.error('Gagal memuat detail')
+    if (request !== detailRequest || detailId.value !== id) return
+    toast.error('Submission tidak ditemukan atau Anda tidak berwenang')
+    await closeDetail()
   }
 }
+
+async function closeDetail() {
+  ++detailRequest
+  drawerOpen.value = false
+  const query = { ...route.query }
+  delete query.id
+  await router.replace({ query })
+}
+
+watch(() => route.query.id, () => {
+  if (detailId.value !== null) {
+    void openDetail(detailId.value)
+  } else {
+    ++detailRequest
+    drawerOpen.value = false
+  }
+}, { immediate: true })
 
 async function bulkApprove() {
   const ids = selectedRows.value.map(r => r.id)
@@ -478,8 +517,8 @@ async function bulkReject() {
   }
 }
 
-function onApproved() { drawerOpen.value = false; load() }
-function onRejected() { drawerOpen.value = false; load() }
+function onApproved() { void closeDetail(); load() }
+function onRejected() { void closeDetail(); load() }
 </script>
 
 <template>
@@ -494,19 +533,19 @@ function onRejected() { drawerOpen.value = false; load() }
     </PageHeader>
 
     <!-- Toolbar: filter + bulk actions -->
-    <div class="flex flex-wrap items-end gap-3 rounded-t border bg-surface px-4 py-3">
+    <div class="grid grid-cols-2 items-end gap-3 rounded-t border bg-surface px-4 py-3 lg:flex lg:flex-wrap">
       <!-- Tanggal dari -->
-      <div>
+      <div class="max-lg:min-w-0">
         <label class="mb-1 block text-xs font-medium text-muted">Dari Tanggal</label>
-        <DateField v-model="filterDateFrom" />
+        <DateField v-model="filterDateFrom" class="max-lg:w-full max-lg:[&>input:first-child]:w-full max-lg:[&>input:first-child]:min-w-0" />
       </div>
       <!-- Tanggal sampai -->
-      <div>
+      <div class="max-lg:min-w-0">
         <label class="mb-1 block text-xs font-medium text-muted">Sampai Tanggal</label>
-        <DateField v-model="filterDateTo" />
+        <DateField v-model="filterDateTo" class="max-lg:w-full max-lg:[&>input:first-child]:w-full max-lg:[&>input:first-child]:min-w-0" />
       </div>
       <!-- Entity type filter dropdown -->
-      <div>
+      <div class="max-lg:col-span-2 max-lg:min-w-0">
         <label class="mb-1 block text-xs font-medium text-muted">Jenis Input</label>
         <Select
           size="sm"
@@ -521,15 +560,15 @@ function onRejected() { drawerOpen.value = false; load() }
 
       <!-- Bulk actions (contextual — only when rows selected) -->
       <template v-if="selectedRows.length">
-        <div class="ml-auto flex flex-wrap items-center gap-2">
-          <span class="text-xs font-medium text-muted">{{ selectedRows.length }} dipilih</span>
+        <div class="flex flex-wrap items-center gap-2 lg:ml-auto max-lg:fixed max-lg:inset-x-0 max-lg:bottom-[calc(3.5rem+env(safe-area-inset-bottom))] max-lg:z-40 max-lg:grid max-lg:grid-cols-2 max-lg:border-t max-lg:bg-surface max-lg:px-3 max-lg:py-2">
+          <span class="text-xs font-medium text-muted max-lg:col-span-2">{{ selectedRows.length }} dipilih</span>
           <button
-            class="rounded border border-green-600 px-3 py-1 text-xs font-medium text-green-700 dark:text-green-300 hover:bg-green-50 dark:hover:bg-green-500/15 transition disabled:opacity-50"
+            class="max-lg:min-h-[44px] rounded border border-green-600 px-3 py-1 text-xs font-medium text-green-700 dark:text-green-300 hover:bg-green-50 dark:hover:bg-green-500/15 transition disabled:opacity-50"
             :disabled="bulkLoading"
             @click="bulkApprove"
           >Otorisasi ({{ selectedRows.length }})</button>
           <button
-            class="rounded border border-red-400 px-3 py-1 text-xs font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/15 transition"
+            class="max-lg:min-h-[44px] rounded border border-red-400 px-3 py-1 text-xs font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/15 transition"
             @click="showBulkRejectInput = !showBulkRejectInput"
           >Tolak ({{ selectedRows.length }})</button>
           <template v-if="showBulkRejectInput">
@@ -537,10 +576,10 @@ function onRejected() { drawerOpen.value = false; load() }
               size="sm"
               v-model="bulkRejectNotes"
               placeholder="Alasan penolakan"
-              class="w-auto"
+              class="w-auto max-lg:w-full max-lg:min-w-0 max-lg:min-h-[44px]"
             />
             <button
-              class="rounded border border-red-600 bg-red-600 px-3 py-1 text-xs font-medium text-white hover:bg-red-700 transition disabled:opacity-50"
+              class="max-lg:min-h-[44px] rounded border border-red-600 bg-red-600 px-3 py-1 text-xs font-medium text-white hover:bg-red-700 transition disabled:opacity-50"
               :disabled="!bulkRejectNotes.trim() || bulkLoading"
               @click="bulkReject"
             >Konfirmasi</button>
@@ -550,7 +589,7 @@ function onRejected() { drawerOpen.value = false; load() }
     </div>
 
     <!-- Pagination TOP -->
-    <div class="flex items-center justify-between border-x bg-surface px-4 py-2">
+    <div class="flex items-center justify-between border-x bg-surface px-4 py-2 max-lg:flex-wrap max-lg:gap-2 max-lg:px-2">
       <span class="text-xs text-muted">
         {{ hasLoaded ? showCount : 'Memuat...' }}
       </span>
@@ -567,7 +606,7 @@ function onRejected() { drawerOpen.value = false; load() }
     </div>
 
     <!-- Table -->
-    <div class="overflow-x-auto rounded-b border">
+    <div v-if="isDesktop" class="overflow-x-auto rounded-b border">
       <table class="data-table">
         <thead>
           <tr>
@@ -665,7 +704,7 @@ function onRejected() { drawerOpen.value = false; load() }
             <td>
               <button
                 class="text-xs font-medium text-primary hover:underline"
-                @click="openDetail(row)"
+                @click="openDetail(row.id)"
               >Lihat Detail</button>
             </td>
           </tr>
@@ -673,11 +712,72 @@ function onRejected() { drawerOpen.value = false; load() }
       </table>
     </div>
 
+    <!-- Mobile cards -->
+    <div v-else class="space-y-2 rounded-b border bg-surface p-2"
+      :class="{ 'pb-28': selectedRows.length && !showBulkRejectInput, 'pb-44': selectedRows.length && showBulkRejectInput }">
+      <label class="flex min-h-[44px] items-center gap-2 px-3 text-sm font-medium">
+        <input type="checkbox" :checked="allSelected" :indeterminate="someSelected"
+          :disabled="!selectableRows.length" class="size-5 rounded border-border-strong disabled:opacity-40"
+          @change="toggleAll" />
+        Pilih semua
+      </label>
+      <p v-if="loading && !rows.length" class="py-8 text-center text-subtle">Memuat...</p>
+      <p v-else-if="hasLoaded && !rows.length" class="py-8 text-center text-subtle">
+        Tidak ada submission menunggu atau diproses.
+      </p>
+      <ul aria-label="Daftar submission" class="space-y-2">
+        <li v-for="row in parsedRows" :key="row.id" class="relative rounded-lg border bg-surface">
+          <label class="absolute left-1 top-1 z-10 flex size-11 items-center justify-center">
+            <input type="checkbox" :aria-label="`Pilih submission #${row.id}`"
+              :title="isSelectable(row) ? undefined : row.status === 'PENDING' ? 'Anda tidak berwenang mengotorisasi jenis submission ini' : needsManualCheck(row) ? 'Perlu cek manual — tidak bisa diotorisasi ulang' : 'Sedang diproses'"
+              :checked="selectedIds.has(row.id)" :disabled="!isSelectable(row)"
+              class="size-5 rounded border-border-strong disabled:cursor-not-allowed disabled:opacity-40"
+              @change="toggleRow(row.id)" />
+          </label>
+          <button type="button" :aria-label="`Lihat Detail submission #${row.id}`"
+            class="block w-full min-w-0 space-y-2 rounded-lg p-3 text-left focus-visible:outline-2 focus-visible:outline-primary"
+            @click="openDetail(row.id)">
+            <span class="flex min-h-7 items-center justify-between gap-2 pl-9">
+              <span class="min-w-0 break-words text-sm font-semibold">{{ row.entity_label }}</span>
+              <StatusBadge class="shrink-0" :status="row.status" :manual-check="needsManualCheck(row)" />
+            </span>
+            <span class="flex flex-wrap items-center gap-2 text-xs text-secondary">
+              <span v-if="row._parsed.action"
+                  :class="[
+                    'inline-block rounded px-1.5 py-px text-2xs font-bold uppercase tracking-wide',
+                    row._parsed.action === 'create' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300' :
+                    row._parsed.action === 'delete' ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300' :
+                    (row._parsed.action === 'edit' || row._parsed.action === 'update') ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300' :
+                                                      'bg-surface-muted text-secondary'
+                  ]"
+                >{{ String(row._parsed.action).toUpperCase() }}</span>
+              <span class="break-all">{{ row.branch_code }} · {{ row.submitted_by }}</span>
+            </span>
+            <span class="block space-y-0.5">
+              <span v-for="item in summaryFor(row).filter(i => !i.isAction).slice(0, 3)" :key="item.label"
+                class="flex min-w-0 gap-1 text-xs">
+                <span class="shrink-0 text-subtle">{{ item.label }}:</span>
+                <span class="truncate text-foreground">{{ item.value }}</span>
+              </span>
+            </span>
+            <span class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span class="text-muted">{{ row.submitted_at ? dmyt(row.submitted_at) : '—' }}</span>
+              <span class="flex flex-wrap items-center gap-2">
+                <span class="font-bold break-all">{{ rowTotal(row) }}</span>
+                <span class="text-muted">Level {{ row.level_current }}/{{ row.level_required }}</span>
+              </span>
+            </span>
+            <span class="block text-right text-xs font-medium text-primary">Lihat Detail</span>
+          </button>
+        </li>
+      </ul>
+    </div>
+
     <!-- Detail Drawer -->
     <SubmissionDetailDrawer
       :open="drawerOpen"
       :submission="drawerSubmission"
-      @close="drawerOpen = false"
+      @close="closeDetail"
       @approved="onApproved"
       @rejected="onRejected"
     />
