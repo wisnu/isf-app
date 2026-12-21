@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { CalendarDays, Pencil, Plus, Search, Trash2, X } from 'lucide-vue-next'
-import { onMounted, reactive, ref, shallowRef, watch } from 'vue'
+import { onBeforeUnmount, onMounted, reactive, ref, shallowRef, watch } from 'vue'
 
 import Button from '@/shared/components/Button.vue'
 import DateField from '@/shared/components/DateField.vue'
@@ -12,7 +12,7 @@ import Input from '@/shared/components/Input.vue'
 import { api, ApiError } from '@/shared/api/client'
 import { useToast } from '@/shared/composables/useToast'
 import { useAuthStore } from '@/app/stores/auth.store'
-import { dmy } from '@/shared/utils/date'
+import { defaultPeriod, dmy } from '@/shared/utils/date'
 import { formatIdr } from '@/shared/utils/format'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -59,8 +59,9 @@ const totalRec    = shallowRef(0)
 const pageSize    = shallowRef(25)
 
 // filter
-const filterDateFrom  = ref('')
-const filterDateTo    = ref('')
+const initialPeriod = defaultPeriod()
+const filterDateFrom  = ref(initialPeriod.date_from)
+const filterDateTo    = ref(initialPeriod.date_to)
 const filterProductId = ref('')
 const filterSearch    = ref('')
 
@@ -91,8 +92,15 @@ async function loadMustahiqLookup(search?: string) {
 
 // ── List ──────────────────────────────────────────────────────────────────────
 
+let requestId = 0
+let searchTimer: ReturnType<typeof setTimeout> | null = null
+
 async function loadData() {
+  if (searchTimer) clearTimeout(searchTimer)
+  searchTimer = null
+  const currentRequest = ++requestId
   loading.value = true
+  rows.value = []
   errorMsg.value = null
   try {
     const params = new URLSearchParams({ page: String(page.value), page_size: String(pageSize.value) })
@@ -104,35 +112,58 @@ async function loadData() {
     const res = await api.get<{ rows: ProgramRow[]; pagination: Pagination }>(
       `/api/distribution/non-regular-program?${params}`
     )
+    if (currentRequest !== requestId) return
     rows.value       = res.rows
     totalPages.value = res.pagination.total_pages || 1
     totalRec.value   = res.pagination.total
   } catch (e) {
+    if (currentRequest !== requestId) return
     errorMsg.value = e instanceof ApiError ? e.message : 'Gagal memuat data'
-    rows.value = []
+    totalRec.value = 0
+    totalPages.value = 1
+    page.value = 1
+    toast.error(errorMsg.value)
   } finally {
-    loading.value = false
+    if (currentRequest === requestId) loading.value = false
   }
 }
 
-let searchTimer: ReturnType<typeof setTimeout> | null = null
-watch(filterSearch, () => {
+watch([filterDateFrom, filterDateTo, filterProductId, filterSearch], ([dateFrom, dateTo, productId], [previousFrom, previousTo, previousProductId]) => {
+  page.value = 1
   if (searchTimer) clearTimeout(searchTimer)
-  searchTimer = setTimeout(() => { page.value = 1; loadData() }, 300)
+  if (dateFrom !== previousFrom || dateTo !== previousTo || productId !== previousProductId) {
+    loadData()
+    return
+  }
+  // Invalidate the active request immediately, including during the search debounce.
+  requestId++
+  loading.value = true
+  errorMsg.value = null
+  rows.value = []
+  searchTimer = setTimeout(loadData, 300)
 })
-watch([filterDateFrom, filterDateTo, filterProductId], () => { page.value = 1; loadData() })
+
+onBeforeUnmount(() => {
+  requestId++
+  if (searchTimer) clearTimeout(searchTimer)
+})
 
 function prevPage() { if (page.value > 1) { page.value--; loadData() } }
 function nextPage() { if (page.value < totalPages.value) { page.value++; loadData() } }
 function changePageSize(s: number) { pageSize.value = s; page.value = 1; loadData() }
 
 function clearFilters() {
-  filterDateFrom.value  = ''
-  filterDateTo.value    = ''
+  const period = defaultPeriod()
+  if (filterDateFrom.value === period.date_from && filterDateTo.value === period.date_to
+    && !filterProductId.value && !filterSearch.value) {
+    page.value = 1
+    loadData()
+    return
+  }
+  filterDateFrom.value  = period.date_from
+  filterDateTo.value    = period.date_to
   filterProductId.value = ''
   filterSearch.value    = ''
-  page.value = 1
-  loadData()
 }
 
 // ── Modal state ───────────────────────────────────────────────────────────────
@@ -296,9 +327,8 @@ async function confirmDelete() {
   }
 }
 
-onMounted(async () => {
-  await Promise.all([loadProductLookup(), loadMustahiqLookup()])
-  loadData()
+onMounted(() => {
+  void Promise.all([loadData(), loadProductLookup(), loadMustahiqLookup()])
 })
 </script>
 
@@ -358,7 +388,6 @@ onMounted(async () => {
 
         <!-- Clear -->
         <button
-          v-if="filterSearch || filterProductId || filterDateFrom || filterDateTo"
           class="h-8 px-2 text-xs text-muted-foreground hover:text-foreground border border-border rounded bg-background"
           @click="clearFilters"
         >
@@ -376,7 +405,7 @@ onMounted(async () => {
           <template v-else>Tidak ada data</template>
         </span>
         <TablePagination
-          :page="page" :total-pages="totalPages" :total="totalRec" :page-size="pageSize"
+          :page="page" :total-pages="totalPages" :loading="loading" :page-size="pageSize"
           @prev="prevPage" @next="nextPage" @update:page-size="changePageSize"
         />
       </div>
@@ -399,7 +428,7 @@ onMounted(async () => {
               <td colspan="6" class="py-8 text-center text-muted-foreground">Memuat...</td>
             </tr>
             <tr v-else-if="rows.length === 0">
-              <td colspan="6" class="py-8 text-center text-muted-foreground italic">Belum ada data program non rutin.</td>
+              <td colspan="6" class="py-8 text-center text-muted-foreground italic">Tidak ada program pada periode ini — ubah filter tanggal</td>
             </tr>
             <tr v-for="row in rows" :key="row.program_id">
               <td class="tabular-nums">{{ row.date_start ? dmy(row.date_start) : '—' }}</td>

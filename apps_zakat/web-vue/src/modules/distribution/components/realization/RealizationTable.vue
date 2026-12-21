@@ -8,7 +8,8 @@ import type { RealizationRow } from './types'
 
 defineProps<{
   rows: RealizationRow[]
-  hasLoaded: boolean
+  loading: boolean
+  errorMsg: string | null
 }>()
 
 defineEmits<{
@@ -53,18 +54,23 @@ function getLpjBadgeText(status: string | null) {
         </tr>
       </thead>
       <tbody>
-        <tr v-if="!hasLoaded">
+        <tr v-if="loading">
           <td colspan="7" class="py-8 text-center text-subtle">
-            Pilih filter lalu klik Tampilkan untuk melihat data.
+            Memuat data...
+          </td>
+        </tr>
+        <tr v-else-if="errorMsg">
+          <td colspan="7" class="py-8 text-center text-red-700 dark:text-red-300">
+            {{ errorMsg }}
           </td>
         </tr>
         <tr v-else-if="rows.length === 0">
           <td colspan="7" class="py-8 text-center text-subtle">
-            Tidak ada realisasi dalam periode ini.
+            Tidak ada data pada periode ini
           </td>
         </tr>
         <tr
-          v-for="row in rows"
+          v-for="row in (loading || errorMsg ? [] : rows)"
           :key="row.realization_id"
         >
           <td>{{ dmy(row.realization_date) }}</td>
