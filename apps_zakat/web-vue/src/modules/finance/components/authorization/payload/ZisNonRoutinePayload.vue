@@ -29,7 +29,7 @@ const productLabel = computed(() => codeWithLabel(props.payload, 'product', prop
 </script>
 
 <template>
-  <div v-if="!isDelete" class="px-6 py-5">
+  <div v-if="!isDelete" class="max-lg:min-w-0 max-lg:break-words max-sm:[&_.grid-cols-2]:grid-cols-1 max-sm:[&_.grid-cols-2>.col-span-2]:col-span-1 max-lg:[&_.grid_.whitespace-nowrap]:whitespace-normal max-lg:[&_.grid>div]:min-w-0 px-4 lg:px-6 py-5">
     <ZisNonRoutinePreview
       :rows="previewRows"
       :filename="String(payload.filename ?? '')"
@@ -38,7 +38,7 @@ const productLabel = computed(() => codeWithLabel(props.payload, 'product', prop
       :product-label="payload.product_id != null ? productLabel : undefined"
     />
   </div>
-  <div v-else class="px-6 py-4 space-y-3 text-sm">
+  <div v-else class="max-lg:break-words px-4 lg:px-6 py-4 space-y-3 text-sm">
     <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2">
       <div>
         <dt class="text-xs text-muted">Aksi</dt>

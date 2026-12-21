@@ -57,8 +57,8 @@ const total = computed(() => rows.value.reduce((s, r) => s + r.next, 0))
 </script>
 
 <template>
-  <div>
-    <div class="px-6 py-4 flex flex-wrap items-center gap-2">
+  <div class="max-lg:min-w-0 max-lg:break-words">
+    <div class="px-4 lg:px-6 py-4 flex flex-wrap items-center gap-2">
       <span class="inline-block rounded px-2 py-0.5 text-2xs font-bold uppercase tracking-wide bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">
         Ubah Target
       </span>
@@ -67,7 +67,7 @@ const total = computed(() => rows.value.reduce((s, r) => s + r.next, 0))
       <span v-if="currentError" class="text-xs text-amber-700 dark:text-amber-300">{{ currentError }}</span>
     </div>
 
-    <div class="px-6 pb-5">
+    <div class="px-4 lg:px-6 pb-5">
       <div class="overflow-x-auto rounded-lg border border-border">
         <table class="data-table">
           <thead>

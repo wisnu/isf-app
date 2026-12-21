@@ -43,7 +43,7 @@ const diffRows = computed(() => {
 </script>
 
 <template>
-  <div class="px-6 py-4 space-y-3 text-sm">
+  <div class="max-lg:min-w-0 max-lg:break-words px-4 lg:px-6 py-4 space-y-3 text-sm">
     <div class="flex items-center gap-2">
       <span class="text-xs text-subtle">Aksi</span>
       <span

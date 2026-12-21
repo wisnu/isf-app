@@ -15,7 +15,7 @@ const unknownOwners = computed(() => [...new Set(rows.value.map((r) => String(r.
 </script>
 
 <template>
-  <div class="px-6 py-4 space-y-3 text-sm">
+  <div class="max-lg:min-w-0 max-lg:break-words px-4 lg:px-6 py-4 space-y-3 text-sm">
     <dl class="grid grid-cols-1 sm:grid-cols-3 gap-x-6 gap-y-2">
       <div><dt class="text-xs text-muted">Tahun Anggaran</dt><dd class="font-semibold">{{ codeWithLabel(payload, 'budget_period', payload.period_id, payload.period_value) }}</dd></div>
       <div><dt class="text-xs text-muted">Jumlah baris</dt><dd class="tabular-nums">{{ rows.length }}</dd></div>

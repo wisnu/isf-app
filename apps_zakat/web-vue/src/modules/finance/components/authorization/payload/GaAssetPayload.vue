@@ -108,10 +108,10 @@ onMounted(loadCurrentAsset)
 </script>
 
 <template>
-  <div>
+  <div class="max-lg:min-w-0 max-lg:break-words">
     <!-- 1. Proses Depresiasi Aset -->
     <template v-if="isDepreciation">
-      <div class="px-6 py-4 space-y-3">
+      <div class="px-4 lg:px-6 py-4 space-y-3">
         <div class="flex flex-wrap items-center gap-2">
           <span class="inline-block rounded px-2 py-0.5 text-2xs font-bold uppercase tracking-wide bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300">
             Depresiasi Tahun {{ payload.year }}
@@ -119,7 +119,7 @@ onMounted(loadCurrentAsset)
           <span class="text-xs text-muted">Cabang {{ payload.branch_code || submission.branch_code }}</span>
         </div>
 
-        <div class="grid grid-cols-3 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div class="rounded-lg border border-border bg-surface-muted p-3">
             <p class="text-2xs text-muted uppercase">Total Aset</p>
             <p class="text-sm font-bold text-foreground tabular-nums">{{ deprSummary.total_assets ?? 0 }}</p>
@@ -135,7 +135,7 @@ onMounted(loadCurrentAsset)
         </div>
       </div>
 
-      <div v-if="deprRows.length" class="px-6 py-4 border-t border-border">
+      <div v-if="deprRows.length" class="px-4 lg:px-6 py-4 border-t border-border">
         <p class="text-2xs font-semibold uppercase tracking-wider text-subtle mb-2">
           Rincian Jadwal Depresiasi ({{ deprRows.length }} baris)
         </p>
@@ -166,7 +166,7 @@ onMounted(loadCurrentAsset)
 
     <!-- 2. Mutasi / Penghapusan Aset -->
     <template v-else>
-      <div class="px-6 py-4 flex flex-wrap items-center gap-2">
+      <div class="px-4 lg:px-6 py-4 flex flex-wrap items-center gap-2">
         <span
           class="inline-block rounded px-2 py-0.5 text-2xs font-bold uppercase tracking-wide"
           :class="payload.status === '2'
@@ -180,8 +180,8 @@ onMounted(loadCurrentAsset)
         <span v-if="currentError" class="text-xs text-amber-700 dark:text-amber-300">{{ currentError }}</span>
       </div>
 
-      <div class="px-6 py-4 border-t border-border">
-        <dl class="grid grid-cols-2 gap-x-8 gap-y-3">
+      <div class="px-4 lg:px-6 py-4 border-t border-border">
+        <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3">
           <div v-for="r in mutationRows" :key="r.f.key">
             <dt class="text-xs text-subtle mb-0.5">
               {{ r.f.label }}

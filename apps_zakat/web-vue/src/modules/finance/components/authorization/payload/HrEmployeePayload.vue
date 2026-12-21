@@ -111,7 +111,7 @@ const childCounts = computed(() =>
 </script>
 
 <template>
-  <div class="space-y-3">
+  <div class="max-lg:min-w-0 max-lg:break-words max-lg:px-4 space-y-3">
     <div class="rounded border border-border bg-surface-muted px-3 py-2 text-xs">
       <span class="font-semibold">{{ isEdit ? 'Ubah data karyawan' : 'Karyawan baru' }}</span>
       · NIP <span class="font-mono">{{ employeeId }}</span>
@@ -120,7 +120,7 @@ const childCounts = computed(() =>
     <p v-if="currentError" class="text-xs text-muted italic">{{ currentError }}</p>
 
     <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5">
-      <div v-for="r in rows" :key="r.key" class="grid grid-cols-[9rem_1fr] gap-2">
+      <div v-for="r in rows" :key="r.key" class="grid grid-cols-1 sm:grid-cols-[9rem_1fr] gap-2">
         <dt class="text-xs text-muted">{{ r.label }}</dt>
         <dd class="text-xs text-foreground break-words">
           {{ r.value }}

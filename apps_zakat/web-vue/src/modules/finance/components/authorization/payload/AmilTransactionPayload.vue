@@ -34,7 +34,7 @@ const budget = (it: Record<string, any>) => {
 </script>
 
 <template>
-  <div class="px-6 py-4 space-y-4 text-sm">
+  <div class="max-lg:min-w-0 max-lg:break-words px-4 lg:px-6 py-4 space-y-4 text-sm">
     <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2">
       <div><dt class="text-xs text-muted">Tanggal</dt><dd class="tabular-nums">{{ payload.actual_date ? dmy(String(payload.actual_date)) : '—' }}</dd></div>
       <div><dt class="text-xs text-muted">Jenis bayar</dt><dd>{{ PAYMENT_TYPE[String(payload.payment_type)] ?? show(payload.payment_type) }}</dd></div>
@@ -63,7 +63,7 @@ const budget = (it: Record<string, any>) => {
             <tr v-for="(it, i) in items" :key="i" class="align-top">
               <td class="px-3 py-1 text-xs">
                 {{ accountLabel(it) }}
-                <div v-if="accountMismatch(it)" class="inline-flex items-center gap-1 text-2xs text-amber-700 dark:text-amber-300">
+                <div v-if="accountMismatch(it)" class="inline-flex max-lg:min-w-0 items-center gap-1 text-2xs text-amber-700 dark:text-amber-300">
                   <AlertTriangle class="w-3 h-3" aria-hidden="true" />nama input: {{ it.account_name }}
                 </div>
               </td>

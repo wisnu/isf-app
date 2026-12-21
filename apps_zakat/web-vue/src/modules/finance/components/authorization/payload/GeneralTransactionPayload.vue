@@ -44,7 +44,7 @@ const balanced = computed(() => lines.value.length > 0 && Math.abs(totalDebit.va
 </script>
 
 <template>
-  <div class="px-6 py-5 space-y-5 text-sm">
+  <div class="max-lg:min-w-0 max-lg:break-words px-4 lg:px-6 py-5 space-y-5 text-sm">
     <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3">
       <div><dt class="text-xs text-muted">Tanggal</dt><dd class="font-semibold tabular-nums">{{ payload.actual_date ? dmy(String(payload.actual_date)) : '—' }}</dd></div>
       <div><dt class="text-xs text-muted">No. Referensi</dt><dd>{{ show(payload.reference_no) }}</dd></div>
@@ -76,7 +76,7 @@ const balanced = computed(() => lines.value.length > 0 && Math.abs(totalDebit.va
               </td>
               <td>
                 <p class="font-medium text-foreground">{{ l.text }}</p>
-                <p v-if="l.mismatch" class="inline-flex items-center gap-1 text-2xs text-amber-600 dark:text-amber-400">
+                <p v-if="l.mismatch" class="inline-flex max-lg:min-w-0 items-center gap-1 text-2xs text-amber-600 dark:text-amber-400">
                   <AlertTriangle class="w-3 h-3" aria-hidden="true" />nama input: {{ l.clientName }}
                 </p>
                 <p v-if="l.type === 'D' && l.item.fund_account_no" class="text-subtle">Sumber: {{ codeWithLabel(payload, 'account', l.item.fund_account_no, l.item.fund_account_name) }}</p>

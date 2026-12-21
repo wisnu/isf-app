@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, shallowRef, useId, watch } from 'vue'
+import { computed, nextTick, ref, shallowRef, useId, watch } from 'vue'
 import { AlertTriangle, CheckCircle, XCircle, X } from 'lucide-vue-next'
 import { api } from '@/shared/api/client'
 import { dmyt } from '@/shared/utils/date'
@@ -31,10 +31,18 @@ const canDecide = computed(() => canDecideEntity(props.submission?.entity_type, 
 const manualCheck = computed(() => needsManualCheck(props.submission))
 const rejectNotes = ref('')
 const showRejectForm = ref(false)
+const rejectTextarea = ref<HTMLTextAreaElement | null>(null)
 const loading = shallowRef(false)
 
 watch(() => props.open, (val) => {
   if (!val) { rejectNotes.value = ''; showRejectForm.value = false }
+})
+
+watch(showRejectForm, async (show) => {
+  if (show) {
+    await nextTick()
+    rejectTextarea.value?.focus()
+  }
 })
 
 async function approve() {
@@ -137,19 +145,19 @@ const hasDesc   = computed(() => items.value.some(i => i.description))
 <template>
   <Teleport to="body">
     <Transition name="drawer">
-      <div v-if="open && submission" class="fixed inset-0 z-50 flex items-center justify-center p-4">
+      <div v-if="open && submission" class="fixed inset-0 z-50 flex items-center justify-center lg:p-4">
         <!-- Backdrop -->
         <div class="absolute inset-0 bg-black/40" @click="emit('close')" />
 
         <!-- Panel -->
-        <div role="dialog" aria-modal="true" :aria-labelledby="dialogTitleId1" :class="['relative flex flex-col w-full max-h-[90vh] rounded-xl bg-surface shadow-2xl', wide ? 'max-w-7xl' : 'max-w-2xl']">
+        <div role="dialog" aria-modal="true" :aria-labelledby="dialogTitleId1" :class="['relative flex flex-col w-full max-lg:h-dvh lg:max-h-[90vh] lg:rounded-xl bg-surface shadow-2xl', wide ? 'lg:max-w-7xl' : 'lg:max-w-2xl']">
 
           <!-- ── Header (sticky) ──────────────────────────────────────── -->
-          <div class="shrink-0 border-b bg-surface px-6 py-4">
+          <div class="shrink-0 border-b bg-surface px-4 lg:px-6 py-4">
             <div class="flex items-start justify-between gap-3">
               <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-2 mb-1">
-                  <span class="rounded-full bg-surface-muted px-2.5 py-0.5 text-xs font-medium text-secondary">
+                  <span class="max-lg:min-w-0 max-lg:break-words rounded-full bg-surface-muted px-2.5 py-0.5 text-xs font-medium text-secondary">
                     {{ submission.entity_label }}
                   </span>
                   <StatusBadge :status="submission.status" :manual-check="manualCheck" />
@@ -157,13 +165,13 @@ const hasDesc   = computed(() => items.value.some(i => i.description))
                 <h2 :id="dialogTitleId1" class="text-lg font-bold text-foreground">Submission #{{ submission.id }}</h2>
               </div>
               <button aria-label="Tutup" @click="emit('close')"
-                      class="shrink-0 rounded-md p-1.5 text-subtle hover:bg-surface-muted hover:text-secondary transition">
+                      class="shrink-0 max-lg:flex max-lg:min-h-11 max-lg:min-w-11 max-lg:items-center max-lg:justify-center rounded-md p-1.5 text-subtle hover:bg-surface-muted hover:text-secondary transition">
                 <X aria-hidden="true" class="w-5 h-5" />
               </button>
             </div>
 
             <!-- Meta: 4 kolom -->
-            <div class="mt-3 grid grid-cols-4 gap-3 rounded-lg bg-surface-muted px-4 py-3 text-xs">
+            <div class="mt-3 grid grid-cols-2 lg:grid-cols-4 max-lg:break-words gap-3 rounded-lg bg-surface-muted px-4 py-3 text-xs">
               <div>
                 <p class="text-subtle mb-0.5">Inputer</p>
                 <p class="font-semibold text-foreground">{{ submission.submitted_by }}</p>
@@ -182,10 +190,10 @@ const hasDesc   = computed(() => items.value.some(i => i.description))
           </div>
 
           <!-- ── Scrollable body ──────────────────────────────────────── -->
-          <div class="flex-1 overflow-y-auto divide-y divide-border">
+          <div class="flex-1 max-lg:min-h-0 max-lg:overflow-x-hidden max-lg:break-words overflow-y-auto divide-y divide-border">
 
             <!-- Dispatch: perlu cek manual (PROCESSING + PERLU_CEK_MANUAL) / error dispatcher -->
-            <div v-if="manualCheck || submission.dispatch_error" class="px-6 py-4">
+            <div v-if="manualCheck || submission.dispatch_error" class="px-4 lg:px-6 py-4">
               <Alert :variant="manualCheck ? 'destructive' : 'default'">
                 <AlertTriangle class="mt-0.5 w-4 h-4 shrink-0" />
                 <div class="min-w-0 space-y-1">
@@ -213,13 +221,13 @@ const hasDesc   = computed(() => items.value.some(i => i.description))
             <GenericPayload v-if="useGeneric" :payload="p" :exclude="items.length ? ['items'] : []" />
 
             <!-- Sections (entity-specific fields) -->
-            <div v-for="sec in sections" :key="sec.title" class="px-6 py-5">
+            <div v-for="sec in sections" :key="sec.title" class="px-4 lg:px-6 py-5">
               <p class="text-2xs font-semibold uppercase tracking-wider text-subtle mb-3">
                 {{ sec.title }}
               </p>
-              <dl class="grid grid-cols-2 gap-x-8 gap-y-3">
+              <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3">
                 <div v-for="f in sec.fields" :key="f.label"
-                     :class="f.wide ? 'col-span-2' : ''">
+                     :class="f.wide ? 'sm:col-span-2' : ''">
                   <dt class="text-xs text-subtle capitalize mb-0.5">{{ f.label }}</dt>
                   <dd class="text-sm font-medium text-foreground break-words">{{ f.value }}</dd>
                 </div>
@@ -227,7 +235,7 @@ const hasDesc   = computed(() => items.value.some(i => i.description))
             </div>
 
             <!-- Items (penghimpunan / penyaluran) -->
-            <div v-if="items.length" class="px-6 py-5">
+            <div v-if="items.length" class="px-4 lg:px-6 py-5">
               <div class="flex items-center justify-between mb-3">
                 <p class="text-2xs font-semibold uppercase tracking-wider text-subtle">
                   Item Transaksi ({{ items.length }})
@@ -269,7 +277,7 @@ const hasDesc   = computed(() => items.value.some(i => i.description))
                       <td class="text-right font-semibold text-foreground whitespace-nowrap">
                         {{ fmtRp(item.amount) }}
                       </td>
-                      <td v-if="hasDesc" class="text-muted max-w-[140px] truncate">
+                      <td v-if="hasDesc" class="text-muted max-w-[140px] max-lg:break-words lg:truncate">
                         {{ item.description || '—' }}
                       </td>
                     </tr>
@@ -288,7 +296,7 @@ const hasDesc   = computed(() => items.value.some(i => i.description))
             </div>
 
             <!-- Approval Log -->
-            <div v-if="submission.approval_log?.length" class="px-6 py-5">
+            <div v-if="submission.approval_log?.length" class="px-4 lg:px-6 py-5">
               <p class="text-2xs font-semibold uppercase tracking-wider text-subtle mb-3">
                 Riwayat Otorisasi
               </p>
@@ -320,30 +328,30 @@ const hasDesc   = computed(() => items.value.some(i => i.description))
           </div>
 
           <!-- ── Actions (sticky bottom) ─────────────────────────────── -->
-          <div v-if="submission.status === 'PENDING' && !props.readonly && !canDecide" class="shrink-0 border-t bg-surface px-6 py-3">
+          <div v-if="submission.status === 'PENDING' && !props.readonly && !canDecide" class="shrink-0 border-t bg-surface px-4 lg:px-6 py-3 max-lg:pb-[calc(1rem+env(safe-area-inset-bottom))]">
             <p class="text-xs text-subtle">Anda tidak berwenang mengotorisasi jenis submission ini (hanya melihat).</p>
           </div>
-          <div v-else-if="submission.status === 'PENDING' && !props.readonly" class="shrink-0 border-t bg-surface px-6 py-4">
+          <div v-else-if="submission.status === 'PENDING' && !props.readonly" class="shrink-0 border-t bg-surface px-4 lg:px-6 py-4 max-lg:pb-[calc(1rem+env(safe-area-inset-bottom))]">
             <div v-if="!showRejectForm" class="flex gap-3">
               <button @click="approve" :disabled="loading"
-                      class="flex-1 rounded-lg bg-green-600 py-2.5 text-sm font-semibold text-white hover:bg-green-700 disabled:opacity-50 transition">
+                      class="flex-1 rounded-lg bg-green-600 max-lg:min-h-11 py-2.5 text-sm font-semibold text-white hover:bg-green-700 disabled:opacity-50 transition">
                 Otorisasi
               </button>
               <button @click="showRejectForm = true"
-                      class="flex-1 rounded-lg border border-red-400 py-2.5 text-sm font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/15 transition">
+                      class="flex-1 rounded-lg border border-red-400 max-lg:min-h-11 py-2.5 text-sm font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/15 transition">
                 Tolak
               </button>
             </div>
             <div v-else class="space-y-2">
-              <textarea v-model="rejectNotes" rows="3" placeholder="Alasan penolakan (wajib)"
+              <textarea ref="rejectTextarea" v-model="rejectNotes" rows="3" placeholder="Alasan penolakan (wajib)"
                         class="w-full rounded-md border border-border-strong bg-surface px-3 py-2 text-sm text-foreground placeholder:text-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary resize-none" />
               <div class="flex gap-2">
                 <button @click="reject" :disabled="loading || !rejectNotes.trim()"
-                        class="flex-1 rounded-lg bg-red-600 py-2.5 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50 transition">
+                        class="flex-1 rounded-lg bg-red-600 max-lg:min-h-11 py-2.5 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50 transition">
                   Konfirmasi Tolak
                 </button>
                 <button @click="showRejectForm = false"
-                        class="rounded-lg border px-5 py-2.5 text-sm text-secondary hover:bg-surface-muted transition">
+                        class="rounded-lg border px-5 max-lg:min-h-11 py-2.5 text-sm text-secondary hover:bg-surface-muted transition">
                   Batal
                 </button>
               </div>
