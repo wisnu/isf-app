@@ -1,6 +1,6 @@
 # PWA untuk Approval (Otorisasi) & Dashboard — Analisis Kelayakan
 
-**Status:** GELOMBANG 1 (#18 installable + #32 app shell HP) di `dev` portal Zakat; prod & Wakaf belum. Berikutnya #19 / #33
+**Status:** GELOMBANG 1 (#18 installable + #32 app shell HP) dan GELOMBANG 2 (#19 Otorisasi di HP, [specs](specs-19-otorisasi-hp.md)) di `dev` portal Zakat; prod & Wakaf belum. Berikutnya #33
 **Issue:** induk #17 · fase #18 · #19 · #20 · #21 · app shell HP #32 · dashboard #33
 **Tanggal:** 2026-12-21
 **Portal:** Zakat dan Wakaf (`apps_{portal}/web-vue`)
