@@ -6,6 +6,9 @@ Status setiap fitur tercatat di `README.md` masing-masing folder.
 
 | Folder | Fitur | Status |
 |--------|-------|--------|
+| [2026-12-21-002-pwa-approval](2026-12-21-002-pwa-approval/) | PWA untuk approval Otorisasi & dashboard dari HP: installable, shell HP, approval mobile, dashboard, Web Push, login mulus (#17–#21, #32, #33) | ANALISIS — belum diputuskan |
+| [2026-12-21-001-distribution-list-consistency](2026-12-21-001-distribution-list-consistency/) | Program/Penyaluran: list kosong, filter tanggal 2 bulan, konsistensi layout (#7–#16) | SELESAI di dev (pushed); prod belum; issue #7–#16 ditutup |
+| [2026-12-20-001-auth-hardening](2026-12-20-001-auth-hardening/) | Hardening autentikasi FastAPI, server-side session dan MFA (Zakat/Wakaf) | AKTIF — ADR-0006 diterima; rencana implementasi siap |
 | [2026-12-06-001-personalia-legacy-gap](2026-12-06-001-personalia-legacy-gap/) | Gap migrasi legacy `personalia` (`generalaffair` + `hr`) — induk grup 002–010 | FASE B GEL. 1 (Grup 1, 2, 9) di `dev` (SQL belum apply); Gel. 2 (Grup 3, 4) siap — [CHECKPOINT](2026-12-06-001-personalia-legacy-gap/CHECKPOINT.md) |
 | [2026-12-04-013-fund-legacy-gap](2026-12-04-013-fund-legacy-gap/) | Gap migrasi legacy `fund` (Penghimpunan) — induk grup 007–012 | SEMUA GRUP di dev + DB dev; prod belum |
 | [2026-12-04-005-dashboard-consolidation](2026-12-04-005-dashboard-consolidation/) | Dashboard per cabang + menu Dashboard Konsolidasi (zakat) | SELESAI di dev; prod belum; mirror wakaf berjalan |
@@ -34,3 +37,9 @@ Status setiap fitur tercatat di `README.md` masing-masing folder.
 | [2026-06-08-003-limit-transaksi](2026-06-08-003-limit-transaksi/) | Limit Transaksi (auto-approve) | 2026-06-08 |
 | [2026-06-08-002-otorisasi](2026-06-08-002-otorisasi/) | Otorisasi Terpusat (maker-checker) | 2026-06-08 |
 | [2026-06-08-001-penghimpunan-dana](2026-06-08-001-penghimpunan-dana/) | Penghimpunan Dana (Fund Collection) | 2026-06-08 |
+
+## Ditunda
+
+| Folder | Fitur | Status |
+|--------|-------|--------|
+| [2026-12-19-001-auth-security-better-auth](2026-12-19-001-auth-security-better-auth/) | Evaluasi Better Auth | DITUNDA — opsi hardening FastAPI dipilih; rekomendasi audit dibawa ke rencana aktif |
