@@ -14,13 +14,6 @@ router = APIRouter(prefix='/api/distribution/non-regular-program', tags=['non-re
 _MENU = 'distribution.program.non-regular'
 
 
-def _resolve_branch(request: Request) -> str | None:
-    access = request.session.get('branch_access', 'single')
-    if access == 'all':
-        return None
-    return request.session.get('primary_branch') or ''
-
-
 # ── Lookups ───────────────────────────────────────────────────────────────────
 
 @router.get('/lookup/products')
@@ -67,7 +60,7 @@ async def list_non_regular_programs(
     _, err_resp = await current_user_id_or_401(request)
     if err_resp:
         return err_resp
-    branch = _resolve_branch(request)
+    branch = branch_scope(request).get('scope_branch')
     params: dict = {'page': page, 'page_size': page_size}
     if date_from:
         params['date_from'] = date_from

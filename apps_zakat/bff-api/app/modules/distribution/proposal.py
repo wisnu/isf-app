@@ -14,14 +14,6 @@ router = APIRouter(prefix='/api/distribution/proposal', tags=['proposal'])
 _MENU = 'distribution.proposal.list'
 
 
-def _resolve_branch(request: Request) -> str | None:
-    """Return primary_branch if single-access, empty string if all-access."""
-    access = request.session.get('branch_access', 'single')
-    if access == 'all':
-        return None
-    return request.session.get('primary_branch') or ''
-
-
 # ── Lookups ───────────────────────────────────────────────────────────────────
 
 @router.get('/lookup/product-groups')
@@ -86,7 +78,7 @@ async def list_proposals(
     _, err_resp = await current_user_id_or_401(request)
     if err_resp:
         return err_resp
-    branch = _resolve_branch(request)
+    branch = branch_scope(request).get('scope_branch')
     params: dict = {'page': page, 'page_size': page_size}
     if date_from:
         params['date_from'] = date_from
