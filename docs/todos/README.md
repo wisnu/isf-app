@@ -6,7 +6,7 @@ Status setiap fitur tercatat di `README.md` masing-masing folder.
 
 | Folder | Fitur | Status |
 |--------|-------|--------|
-| [2026-12-21-002-pwa-approval](2026-12-21-002-pwa-approval/) | PWA untuk approval Otorisasi & dashboard dari HP: installable, shell HP, approval mobile, dashboard, Web Push, login mulus (#17–#21, #32, #33) | #18, #32, #19 di dev Zakat; prod & Wakaf belum; berikutnya #33 |
+| [2026-12-21-002-pwa-approval](2026-12-21-002-pwa-approval/) | PWA untuk approval Otorisasi & dashboard dari HP: installable, shell HP, approval mobile, dashboard, Web Push, login mulus (#17–#21, #32, #33) | #18, #32, #19, #33 di dev Zakat; prod & Wakaf belum; berikutnya #20/#21 |
 | [2026-12-21-001-distribution-list-consistency](2026-12-21-001-distribution-list-consistency/) | Program/Penyaluran: list kosong, filter tanggal 2 bulan, konsistensi layout (#7–#16) | SELESAI di dev (pushed); prod belum; issue #7–#16 ditutup |
 | [2026-12-20-001-auth-hardening](2026-12-20-001-auth-hardening/) | Hardening autentikasi FastAPI, server-side session dan MFA (Zakat/Wakaf) | AKTIF — ADR-0006 diterima; rencana implementasi siap |
 | [2026-12-06-001-personalia-legacy-gap](2026-12-06-001-personalia-legacy-gap/) | Gap migrasi legacy `personalia` (`generalaffair` + `hr`) — induk grup 002–010 | FASE B GEL. 1 (Grup 1, 2, 9) di `dev` (SQL belum apply); Gel. 2 (Grup 3, 4) siap — [CHECKPOINT](2026-12-06-001-personalia-legacy-gap/CHECKPOINT.md) |
