@@ -8,6 +8,7 @@ dan **Back End** (Bagian B). Format mengikuti [`../TSD_sample.md`](../TSD_sample
 |---|---|---|---|---|
 | Finance / Keuangan | `finance` | [finance/](finance/README.md) | 15 (00 mesin otorisasi … 14 histori) | Hampir semua transaksi |
 | **Dispatcher otorisasi** (lintas modul) | `dispatcher` | [dispatcher/](dispatcher/README.md) | 4 + index | Katalog SQL tiap dispatcher `entity_type` (2026-12-21) |
+| **Laporan & Dashboard** (report-api, read-only) | `report` | [report/](report/README.md) | 6 + index | Katalog SQL tiap laporan/widget + view DWH, zakat & wakaf (2026-12-21) |
 | Program / Penyaluran | `distribution` | [program/](program/README.md) | 9 | Tidak |
 | Enterprise / Pengaturan Akses | `appadmin` | [enterprise/](enterprise/README.md) | 3 | Tidak |
 | Fund / Penghimpunan | `fundraising` | [fund/](fund/README.md) | 7 | Donatur, Account Manager, Target |
