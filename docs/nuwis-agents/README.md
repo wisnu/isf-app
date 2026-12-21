@@ -1,98 +1,76 @@
 # nuwis-* Agent & Skill System
-## isf-app ZISWAF — Multi-Platform AI Automation Kit
 
-Sistem `nuwis-*` menyediakan agent/skill specs untuk build fitur isf-app secara
-otonom. Tersedia untuk empat platform AI CLI:
+NUWIS menyediakan domain skills, role agent dan workflow untuk isf-app ZISWAF
+(Portal Zakat dan Wakaf).
 
-```
+## Sumber kanonik
+
+`docs/nuwis-agents/claude/` merupakan satu-satunya sumber konten NUWIS.
+Edit spesifikasi di sana, lalu jalankan sinkronisasi. Codex dan Antigravity
+membaca entry point yang sama di `.agents/skills/`, yang merujuk langsung
+file kanonik. Claude Code memakai salinan dari sumber tersebut di `.claude/`.
+
+```text
 docs/nuwis-agents/
-├── claude/          ← Claude Code (Anthropic) — full multi-agent support
-├── agy/             ← Antigravity (AGY) — 30 skills (.agents/skills/) + GEMINI.md
-├── codex/           ← OpenAI Codex CLI — single-context, AGENTS.md
-└── gemini/          ← Gemini CLI — activate_skill pattern, GEMINI.md
+├── claude/       # sumber kanonik: 10 skills, 13 agents, 7 commands
+├── sync.py       # installer dan pemeriksaan sinkronisasi bersama
+├── agy/          # adapter GEMINI.md dan referensi konversi AGY
+└── gemini/       # adapter Gemini CLI
+AGENTS.md         # petunjuk proyek untuk Codex
+CLAUDE.md         # konvensi proyek bersama dan panduan Claude Code
+.agents/skills/   # entry point Codex + AGY (hasil sync)
+.claude/          # salinan NUWIS untuk Claude Code (hasil sync)
 ```
 
----
+Empat skill pendukung (`vue-primevue-zakat-ui`, `ui-ux-pro-max`,
+`senior-architect`, `run-isf-app`) mempunyai resource sendiri di
+`.claude/skills/`. Skill bersama merujuk resource tersebut tanpa menduplikasi
+konten vendor atau proyek.
 
-## Platform Comparison
+## Sinkronisasi
 
-| Fitur | Claude Code | Antigravity (AGY) | Codex CLI | Gemini CLI |
-|---|---|---|---|---|
-| Multi-agent / parallel | ✅ Agent + Workflow tools | ✅ `invoke_subagent` + `run_workflow` | ❌ Sequential only | ⚠️ Limited |
-| Skill on-demand | ✅ `Skill` tool | ✅ `.agents/skills/*/SKILL.md` | ❌ Embed ke AGENTS.md | ✅ `activate_skill` |
-| Model routing per-agent | ✅ frontmatter `model:` | ✅ `Model=inherit/pro/flash` | ❌ Satu model/sesi | ❌ Satu model/sesi |
-| Slash commands | ✅ `.claude/commands/` | ⚠️ Skill pipeline `nuwis-cmd-*` | ❌ Prompt template | ⚠️ Berbeda format |
-| Entry point | `CLAUDE.md` | `GEMINI.md` | `AGENTS.md` | `GEMINI.md` |
-| Install dir | `.claude/` | `.agents/skills/` | project root | `.gemini/` |
+Dari root repository:
 
----
-
-## Install
-
-### Claude Code
 ```bash
-bash docs/nuwis-agents/claude/install.sh
-# Opsional: --update (overwrite), --dry-run
+python3 docs/nuwis-agents/sync.py              # perbarui Claude dan Codex/AGY
+python3 docs/nuwis-agents/sync.py --check      # exit 1 jika ada file berbeda/hilang
+python3 docs/nuwis-agents/sync.py --dry-run    # preview perubahan
+python3 docs/nuwis-agents/sync.py --target shared
+python3 docs/nuwis-agents/sync.py --target claude
 ```
-Files di-copy ke `.claude/agents/`, `.claude/skills/`, `.claude/commands/`.
-Restart Claude Code session setelah install.
 
-### Antigravity (AGY)
+Mulai sesi AI baru setelah instalasi agar katalog skill terbaru tersedia.
+Konten kanonik yang dirujuk wrapper langsung terbaca ketika skill digunakan.
+
+Untuk AGY yang memerlukan `GEMINI.md`:
 ```bash
-bash docs/nuwis-agents/agy/install.sh --regen --update
+bash docs/nuwis-agents/agy/install.sh --update
 ```
-Sinkron dari `claude/`, lalu install 30 skills ke `.agents/skills/` + `GEMINI.md`.
 
-### Codex CLI
+Untuk Gemini CLI:
 ```bash
-bash docs/nuwis-agents/codex/install.sh
-# Opsional: --refs-only (AGENTS.md lebih kecil, pakai @file refs)
-```
-Generates `AGENTS.md` di project root — dibaca otomatis oleh Codex setiap sesi.
-
-### Gemini CLI
-```bash
-bash docs/nuwis-agents/gemini/install.sh
-# Opsional: --update
-```
-Copy `GEMINI.md` ke project root + skills ke `.gemini/skills/`.
-
----
-
-## Cara Pakai
-
-### Claude Code — Slash Commands
-```
-/nuwis-analyze KasHarian        ← analisis legacy
-/nuwis-migrate PenerimaanAmil   ← full pipeline migrasi
-/nuwis-build MuzakkiPage        ← fitur baru
-/nuwis-verify                   ← E2E + parity check
-/nuwis-doc                      ← generate docs
+bash docs/nuwis-agents/gemini/install.sh --update
 ```
 
-### Antigravity (AGY)
-```bash
-bash docs/nuwis-agents/agy/install.sh --regen --update
-```
-Sinkron dari `claude/`, lalu install 30 skills ke `.agents/skills/` + `GEMINI.md`.
+Installer Claude lama tetap tersedia di `claude/install.sh`.
 
-### Codex CLI — Natural language
-```bash
-codex "Build fitur Muzakki CRUD untuk portal zakat, ikuti workflow nuwis-architect"
-codex "Migrasi modul KasHarian dari docs/legacy-apps/"
-```
+## Cara pakai
 
-### Gemini CLI — activate_skill pattern
-```
-activate_skill("nuwis-vue-isf")
-Buat halaman MuzakkiPage untuk portal zakat
-```
+| Workflow | Claude Code | Codex / AGY |
+|---|---|---|
+| Analisis | `/nuwis-analyze KasHarian` | `nuwis-analyze KasHarian` |
+| Migrasi | `/nuwis-migrate PenerimaanAmil` | `nuwis-migrate PenerimaanAmil` |
+| Build | `/nuwis-build MuzakkiPage` | `nuwis-build MuzakkiPage` |
+| Verifikasi | `/nuwis-verify` | `nuwis-verify` |
+| Dokumentasi | `/nuwis-doc` | `nuwis-doc` |
 
----
+Codex juga menerima permintaan natural language dan skill `$nuwis-cmd-*`.
+Role/command Claude dibaca dari sumber yang sama, dengan eksekusi dan
+pemilihan model mengikuti platform aktif. Lihat [model routing](claude/MODEL-ROUTING.md)
+dan [AGENTS.md](../../AGENTS.md).
 
-## Folder Detail
+## Folder detail
 
-- [`claude/`](claude/README.md) — Full nuwis-* system untuk Claude Code: agents, skills, commands, model routing
-- [`agy/`](agy/README.md) — Adapter Antigravity (AGY): generator `convert.py`, 30 skills, `GEMINI.md.template`
-- [`codex/`](codex/COMPAT.md) — AGENTS.md template + install script + analisis kompatibilitas
-- [`gemini/`](gemini/README.md) — GEMINI.md template + adapted skills + install script
+- [Claude](claude/README.md) — spesifikasi kanonik dan runbook.
+- [AGY](agy/README.md) — adapter Antigravity.
+- [Gemini](gemini/README.md) — adapter Gemini CLI.
