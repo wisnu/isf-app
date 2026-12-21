@@ -150,3 +150,13 @@ def test_all_access_explicit_branch_forwarded(calls, url, query):
     c = _client(ALL)
     assert c.get(url, params={**query, "branch": "002"}).status_code == 200
     assert calls[-1]["params"]["branch"] == "002"
+
+
+@pytest.mark.parametrize("primary", [None, "", "   "])
+@pytest.mark.parametrize("url,query", URLS)
+def test_single_branch_without_primary_denied(calls, url, query, primary):
+    c = _client({**SINGLE, "primary_branch": primary})
+    r = c.get(url, params=query)
+    assert r.status_code == 403, r.text
+    assert r.json()["error"]["code"] == "BRANCH_DENIED"
+    assert calls == []
