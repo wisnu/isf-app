@@ -5,10 +5,21 @@ import { useRoute, useRouter } from 'vue-router'
 
 import { useAuthStore } from '@/app/stores/auth.store'
 import { useSidebarStore } from '@/app/stores/sidebar.store'
+import { useBreakpoint } from '@/shared/composables/useBreakpoint'
 import { dmyShort } from '@/shared/utils/date'
 
 const auth = useAuthStore()
 const sidebar = useSidebarStore()
+const { isDesktop } = useBreakpoint()
+
+// Hamburger: desktop toggle collapse, HP buka drawer
+const menuExpanded = computed(() => (isDesktop.value ? !sidebar.collapsed : sidebar.mobileOpen))
+const menuLabel = computed(() => (isDesktop.value ? (sidebar.collapsed ? 'Buka sidebar' : 'Tutup sidebar') : 'Buka menu navigasi'))
+
+function onMenuClick() {
+  if (isDesktop.value) sidebar.toggle()
+  else sidebar.openMobile()
+}
 const route = useRoute()
 const router = useRouter()
 
@@ -126,15 +137,16 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick, tru
     class="flex items-center shrink-0 h-14 border-b border-border bg-background/95 backdrop-blur-md px-4 gap-3"
   >
     <!-- LEFT: hamburger + breadcrumb (static, not flex-1) -->
-    <div class="flex items-center gap-3 shrink-0">
+    <div class="flex items-center gap-3 min-w-0">
       <!-- Sidebar toggle -->
-      <button :aria-label="sidebar.collapsed ? 'Buka sidebar' : 'Tutup sidebar'"
+      <button :aria-label="menuLabel"
+        :aria-expanded="menuExpanded"
         v-if="auth.user"
         type="button"
         class="w-8 h-8 grid place-items-center rounded-[9px] border border-border bg-surface text-muted
                hover:bg-surface-muted hover:border-border-strong transition-all shrink-0"
-        :title="sidebar.collapsed ? 'Buka sidebar' : 'Tutup sidebar'"
-        @click="sidebar.toggle"
+        :title="menuLabel"
+        @click="onMenuClick"
       >
         <Menu aria-hidden="true" class="w-4 h-4" />
       </button>

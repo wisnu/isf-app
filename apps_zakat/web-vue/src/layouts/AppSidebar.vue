@@ -11,6 +11,8 @@ import { DOMAIN_MAP } from '@/shared/constants/domains'
 import type { DomainId, NavGroup, NavItem, NavSection } from '@/shared/constants/domains'
 import type { MenuKey } from '@/shared/constants/menu-keys'
 
+const props = defineProps<{ drawer?: boolean }>()
+
 const route  = useRoute()
 const router = useRouter()
 const sidebar = useSidebarStore()
@@ -166,8 +168,9 @@ const isActiveItem = (to: string) => route.path === to
 <template>
   <aside
     :class="cn(
-      'flex flex-col bg-surface border-r border-border transition-[width] duration-200 overflow-hidden shrink-0',
-      sidebar.collapsed ? 'w-0' : 'w-[278px]',
+      'flex flex-col bg-surface border-r border-border transition-[width] duration-200 overflow-hidden',
+      // Di drawer HP selalu lebar penuh (abaikan `collapsed`, yang hanya untuk desktop)
+      props.drawer ? 'w-[278px] min-w-0 shrink' : sidebar.collapsed ? 'w-0 shrink-0' : 'w-[278px] shrink-0',
     )"
   >
     <!-- Domain header -->
