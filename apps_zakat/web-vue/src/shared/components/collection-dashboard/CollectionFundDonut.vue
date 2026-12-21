@@ -60,12 +60,12 @@ const SWATCH = [
 </script>
 
 <template>
-  <Card class="h-full">
+  <Card class="h-full max-lg:min-w-0">
     <CardHeader>
       <CardTitle>Komposisi per Dana</CardTitle>
       <CardDescription>Realisasi periode terpilih</CardDescription>
     </CardHeader>
-    <CardContent>
+    <CardContent class="max-lg:px-3">
       <div v-if="loading" class="h-72 flex items-center justify-center">
         <div class="flex items-center gap-2 text-muted text-sm">
           <Loader2 class="w-4 h-4 animate-spin" aria-hidden="true" />
@@ -93,15 +93,15 @@ const SWATCH = [
         </div>
       </div>
       <div v-else class="space-y-3">
-        <div v-if="hasPositive" class="h-44">
+        <div v-if="hasPositive" class="h-44 max-lg:relative max-lg:w-full">
           <Doughnut :data="chartData" :options="options" />
         </div>
         <ul class="space-y-1.5">
           <li v-for="(it, idx) in items" :key="it.fund_entity" class="flex items-center gap-2 text-xs">
             <span class="w-2.5 h-2.5 rounded-sm shrink-0" :class="SWATCH[idx % SWATCH.length]" aria-hidden="true" />
-            <span class="flex-1 truncate">{{ it.label }}</span>
+            <span class="flex-1 lg:truncate max-lg:min-w-0 max-lg:wrap-anywhere">{{ it.label }}</span>
             <span class="tabular-nums text-muted">{{ it.share_pct.toFixed(1) }}%</span>
-            <span class="tabular-nums font-medium">{{ formatIdr(it.amount) }}</span>
+            <span class="tabular-nums font-medium max-lg:max-w-[48%] max-lg:wrap-anywhere max-lg:text-right">{{ formatIdr(it.amount) }}</span>
           </li>
         </ul>
       </div>

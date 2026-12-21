@@ -39,7 +39,7 @@ function displayPct(pct: number): string {
 </script>
 
 <template>
-  <Card>
+  <Card class="max-lg:min-w-0">
     <CardHeader class="pb-2">
       <CardTitle>Realisasi Anggaran</CardTitle>
     </CardHeader>
@@ -63,8 +63,8 @@ function displayPct(pct: number): string {
       <div v-else class="space-y-3">
         <div v-for="item in items" :key="item.owner_id">
           <div class="flex justify-between text-sm mb-1">
-            <span class="text-foreground truncate">{{ item.owner_name }}</span>
-            <span class="text-muted tabular-nums ml-2">{{ displayPct(item.pct) }}%</span>
+            <span class="text-foreground truncate max-lg:min-w-0">{{ item.owner_name }}</span>
+            <span class="text-muted tabular-nums ml-2 max-lg:shrink-0">{{ displayPct(item.pct) }}%</span>
           </div>
           <div class="w-full h-2 rounded-full bg-border overflow-hidden">
             <div

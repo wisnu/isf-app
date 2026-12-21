@@ -40,7 +40,7 @@ onMounted(() => void countQ.load())
 </script>
 
 <template>
-  <RouterLink :to="kpi.to" class="group block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-2xl">
+  <RouterLink :to="kpi.to" class="group block max-lg:min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-2xl">
     <Card
       class="h-full p-5 flex flex-col gap-3 transition-colors group-hover:border-blue-300 dark:group-hover:border-blue-500/40"
       :class="highlight ? 'border-amber-300 dark:border-amber-500/40' : ''"
@@ -65,7 +65,7 @@ onMounted(() => void countQ.load())
         <AlertTriangle class="w-4 h-4 mt-0.5 shrink-0" aria-hidden="true" />
         <span class="truncate" :title="countQ.error.value">Gagal memuat</span>
       </div>
-      <div v-else class="text-3xl font-bold tabular-nums">{{ formatted }}</div>
+      <div v-else class="text-3xl font-bold tabular-nums max-lg:wrap-anywhere">{{ formatted }}</div>
 
       <div class="mt-auto flex items-center justify-between text-xs text-muted">
         <span>{{ kpi.hint ?? 'Total data' }}</span>

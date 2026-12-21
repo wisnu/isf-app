@@ -71,9 +71,9 @@ watch([bulan, tahun, branch], loadAll)
         </p>
         <DashboardUpdatedLabel :updated-at="updatedAt" :busy="busy" />
       </div>
-      <div class="flex flex-wrap items-center gap-4">
-        <DashboardBranchFilter v-model="branch" />
-        <PeriodFilter v-model:bulan="bulan" v-model:tahun="tahun" />
+      <div class="flex flex-wrap items-center gap-4 max-lg:w-full max-lg:min-w-0 max-lg:gap-2">
+        <DashboardBranchFilter v-model="branch" class="max-lg:order-2 max-lg:w-full" />
+        <PeriodFilter v-model:bulan="bulan" v-model:tahun="tahun" class="max-lg:order-1 max-lg:w-full max-lg:[&>select]:min-w-0 max-lg:[&>select]:flex-1 max-lg:[&>select]:px-2" />
       </div>
     </div>
 

@@ -6,6 +6,7 @@ import CardContent from '@/shared/components/CardContent.vue'
 import CardDescription from '@/shared/components/CardDescription.vue'
 import CardHeader from '@/shared/components/CardHeader.vue'
 import CardTitle from '@/shared/components/CardTitle.vue'
+import { useBreakpoint } from '@/shared/composables/useBreakpoint'
 import { formatIdr, formatNumber } from '@/shared/utils/format'
 
 import type { DonorTrend, TopDonorsData } from './types'
@@ -18,6 +19,8 @@ defineProps<{
 
 defineEmits<{ retry: [] }>()
 
+const { isDesktop } = useBreakpoint()
+
 const TREND_LABEL: Record<DonorTrend, string> = { new: 'Baru', up: 'Naik', down: 'Turun', same: 'Tetap' }
 const TREND_CLASS: Record<DonorTrend, string> = {
   new: 'bg-blue-100 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300',
@@ -29,13 +32,44 @@ const TREND_ICON: Record<DonorTrend, string> = { new: '', up: '▲ ', down: '▼
 </script>
 
 <template>
-  <Card>
+  <Card class="max-lg:min-w-0" aria-label="Top 10 Donatur">
     <CardHeader class="pb-2">
       <CardTitle>Top 10 Donatur</CardTitle>
       <CardDescription>Periode terpilih · pembanding bulan sebelumnya</CardDescription>
     </CardHeader>
     <CardContent class="p-5 pt-0">
-      <div class="overflow-x-auto">
+      <div v-if="!isDesktop">
+        <p v-if="loading" class="py-8 text-center text-muted text-xs">
+          <Loader2 class="inline w-4 h-4 animate-spin mr-1" aria-hidden="true" />Memuat...
+        </p>
+        <div v-else-if="error" class="py-8 text-center text-xs">
+          <span class="inline-flex items-center gap-1 text-destructive">
+            <AlertTriangle class="w-4 h-4" aria-hidden="true" />Gagal memuat top donatur
+          </span>
+          <span class="block text-muted mt-0.5">{{ error }}</span>
+          <button type="button" class="mt-1 text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded" @click="$emit('retry')">
+            Coba lagi
+          </button>
+        </div>
+        <p v-else-if="!data || !data.items.length" class="py-8 text-center text-muted text-xs italic">
+          <Users class="inline w-4 h-4 mr-1" aria-hidden="true" />Belum ada penghimpunan pada periode ini
+        </p>
+        <ul v-else aria-label="Daftar Top 10 Donatur" class="divide-y divide-border">
+          <li v-for="d in data.items" :key="d.donor_id" class="py-3 first:pt-0 last:pb-0 space-y-1">
+            <div class="flex items-start gap-2">
+              <span class="text-xs tabular-nums text-muted shrink-0">#{{ d.rank }}</span>
+              <span class="min-w-0 wrap-anywhere text-sm font-medium">{{ d.donor_name }}</span>
+            </div>
+            <div class="font-semibold tabular-nums wrap-anywhere">{{ formatIdr(d.amount) }}</div>
+            <div class="flex flex-wrap items-center gap-2 text-xs text-muted">
+              <span>{{ formatNumber(d.transaction_count) }} transaksi</span>
+              <span>{{ d.donor_type === 'I' ? 'Individu' : 'Korporat' }}</span>
+              <span class="inline-flex items-center px-1.5 py-px text-2xs font-semibold rounded" :class="TREND_CLASS[d.trend]" :title="`Bulan lalu: ${formatIdr(d.prev_amount)}`">{{ TREND_ICON[d.trend] }}{{ TREND_LABEL[d.trend] }}</span>
+            </div>
+          </li>
+        </ul>
+      </div>
+      <div v-else class="overflow-x-auto max-lg:max-w-full">
         <table class="w-full text-sm">
           <thead class="text-2xs text-muted uppercase tracking-widest border-b border-border">
             <tr>
