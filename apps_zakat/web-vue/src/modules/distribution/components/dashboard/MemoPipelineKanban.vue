@@ -96,7 +96,7 @@ onMounted(() => void load())
 </script>
 
 <template>
-  <section class="space-y-3" aria-label="Posisi penyaluran per memo">
+  <section class="space-y-3 max-lg:min-w-0" aria-label="Posisi penyaluran per memo">
     <div class="flex flex-wrap items-end justify-between gap-3">
       <div>
         <h2 class="text-sm font-semibold text-foreground">Posisi Penyaluran per Memo</h2>
@@ -132,11 +132,11 @@ onMounted(() => void load())
     </Alert>
 
     <!-- Skeleton -->
-    <div v-if="loading" class="flex gap-3 overflow-x-auto lg:grid lg:grid-cols-4 lg:overflow-visible" aria-busy="true">
+    <div v-if="loading" class="flex gap-3 overflow-x-auto max-lg:w-full max-lg:max-w-full lg:grid lg:grid-cols-4 lg:overflow-visible" aria-busy="true">
       <div
         v-for="n in 4"
         :key="n"
-        class="min-w-[260px] lg:min-w-0 flex-1 rounded-xl border border-border bg-surface-muted p-3 space-y-2 animate-pulse"
+        class="min-w-[260px] lg:min-w-0 flex-1 max-lg:shrink-0 rounded-xl border border-border bg-surface-muted p-3 space-y-2 animate-pulse"
       >
         <div class="h-4 w-2/3 rounded bg-border"></div>
         <div class="h-3 w-1/2 rounded bg-border"></div>
@@ -147,12 +147,12 @@ onMounted(() => void load())
     <!-- Kolom kanban -->
     <div
       v-else-if="columns.length"
-      class="flex gap-3 overflow-x-auto pb-1 lg:grid lg:grid-cols-4 lg:overflow-visible"
+      class="flex gap-3 overflow-x-auto max-lg:w-full max-lg:max-w-full pb-1 lg:grid lg:grid-cols-4 lg:overflow-visible"
     >
       <div
         v-for="col in columns"
         :key="col.stage"
-        class="min-w-[260px] lg:min-w-0 flex-1 rounded-xl border border-border bg-surface-muted flex flex-col"
+        class="min-w-[260px] lg:min-w-0 flex-1 max-lg:shrink-0 rounded-xl border border-border bg-surface-muted flex flex-col"
       >
         <header class="px-3 py-2.5 border-b border-border">
           <div class="flex items-center justify-between gap-2">
@@ -197,7 +197,7 @@ onMounted(() => void load())
             >
               <div class="h-full rounded-full bg-emerald-500" :class="widthClass(card)"></div>
             </div>
-            <div class="flex items-center justify-between text-2xs text-muted tabular-nums">
+            <div class="flex items-center justify-between text-2xs text-muted tabular-nums max-lg:flex-wrap max-lg:gap-1">
               <span>{{ formatIdr(card.realized_amount) }}</span>
               <span>{{ formatIdr(card.memo_amount) }}</span>
             </div>

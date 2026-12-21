@@ -31,6 +31,20 @@ export default defineConfig(({ mode }) => {
           theme_color: '#1B4F72',
           background_color: '#FFFFFF',
           lang: 'id',
+          shortcuts: [
+            {
+              name: 'Dashboard',
+              description: 'Buka ringkasan dashboard',
+              url: '/',
+              icons: [{ src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' }],
+            },
+            {
+              name: 'Otorisasi',
+              description: 'Buka halaman otorisasi transaksi',
+              url: '/finance/monitoring/authorization',
+              icons: [{ src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' }],
+            },
+          ],
           icons: [
             { src: 'pwa-64x64.png', sizes: '64x64', type: 'image/png' },
             { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },

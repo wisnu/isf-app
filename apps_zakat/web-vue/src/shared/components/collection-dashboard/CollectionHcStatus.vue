@@ -129,7 +129,7 @@ function deltaClass(n: number): string {
 </script>
 
 <template>
-  <Card>
+  <Card class="max-lg:min-w-0">
     <CardHeader class="pb-2">
       <div class="flex flex-wrap items-start justify-between gap-2">
         <div>
@@ -192,7 +192,7 @@ function deltaClass(n: number): string {
         </div>
 
         <!-- Grid 12 bulan -->
-        <ul class="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6" aria-label="Status upload HC per bulan">
+        <ul class="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-6" aria-label="Status upload HC per bulan">
           <li v-for="m in data.months" :key="m.period">
             <div
               :aria-label="tileLabel(m)"
@@ -216,7 +216,7 @@ function deltaClass(n: number): string {
                 <span class="text-2xs text-muted tabular-nums">{{ formatNumber(m.new_employee_count ?? 0) }} donatur baru</span>
                 <span
                   v-if="m.total_amount !== null"
-                  class="mt-0.5 text-xs font-semibold text-foreground tabular-nums"
+                  class="mt-0.5 text-xs font-semibold text-foreground tabular-nums max-lg:wrap-anywhere"
                 >
                   {{ formatIdr(m.total_amount) }}
                 </span>

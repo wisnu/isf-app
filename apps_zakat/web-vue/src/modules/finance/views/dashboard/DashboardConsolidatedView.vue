@@ -10,6 +10,8 @@ import KpiCard from '@/modules/finance/components/widgets/KpiCardWidget.vue'
 import TrendChart from '@/modules/finance/components/widgets/TrendChartWidget.vue'
 import PeriodFilter from '@/shared/components/PeriodFilter.vue'
 import { api } from '@/shared/api/client'
+import DashboardUpdatedLabel from '@/shared/components/DashboardUpdatedLabel.vue'
+import { useDashboardFreshness } from '@/shared/composables/useDashboardFreshness'
 import { useFetch } from '@/shared/composables/useFetch'
 
 // Dashboard Konsolidasi — agregat SELURUH cabang (menu dashboard.consolidated).
@@ -46,21 +48,16 @@ const tahun = shallowRef(new Date().getFullYear())
 
 const BASE = '/api/finance/dashboard/consolidated'
 
-const kpisQ = useFetch<{ period: string; kpis: Record<string, KpiCardData> }>(
-  () => api.get(`${BASE}/kpis?month=${bulan.value}&year=${tahun.value}`),
-)
-const trendQ = useFetch<{ trend: TrendPoint[] }>(
-  () => api.get(`${BASE}/trend?month=${bulan.value}&year=${tahun.value}`),
-)
-const asnafQ = useFetch<{ asnaf: AsnafItem[] }>(
-  () => api.get(`${BASE}/asnaf?month=${bulan.value}&year=${tahun.value}`),
-)
-const budgetQ = useFetch<{ budget: BudgetItem[] }>(
-  () => api.get(`${BASE}/budget?year=${tahun.value}`),
-)
-const byBranchQ = useFetch<{ period: string; branches: BranchSummaryItem[] }>(
-  () => api.get(`${BASE}/by-branch?month=${bulan.value}&year=${tahun.value}`),
-)
+const kpisUrl = () => `${BASE}/kpis?month=${bulan.value}&year=${tahun.value}`
+const kpisQ = useFetch<{ period: string; kpis: Record<string, KpiCardData> }>(() => api.get(kpisUrl()), { cacheKey: kpisUrl })
+const trendUrl = () => `${BASE}/trend?month=${bulan.value}&year=${tahun.value}`
+const trendQ = useFetch<{ trend: TrendPoint[] }>(() => api.get(trendUrl()), { cacheKey: trendUrl })
+const asnafUrl = () => `${BASE}/asnaf?month=${bulan.value}&year=${tahun.value}`
+const asnafQ = useFetch<{ asnaf: AsnafItem[] }>(() => api.get(asnafUrl()), { cacheKey: asnafUrl })
+const budgetUrl = () => `${BASE}/budget?year=${tahun.value}`
+const budgetQ = useFetch<{ budget: BudgetItem[] }>(() => api.get(budgetUrl()), { cacheKey: budgetUrl })
+const byBranchUrl = () => `${BASE}/by-branch?month=${bulan.value}&year=${tahun.value}`
+const byBranchQ = useFetch<{ period: string; branches: BranchSummaryItem[] }>(() => api.get(byBranchUrl()), { cacheKey: byBranchUrl })
 
 const periodLabel = computed(
   () => kpisQ.data.value?.period ?? `${tahun.value}-${String(bulan.value).padStart(2, '0')}`,
@@ -83,6 +80,8 @@ function loadAll() {
   void byBranchQ.load()
 }
 
+const { updatedAt, busy } = useDashboardFreshness([kpisQ, trendQ, asnafQ, budgetQ, byBranchQ], loadAll)
+
 onMounted(loadAll)
 watch([bulan, tahun], loadAll)
 </script>
@@ -97,8 +96,9 @@ watch([bulan, tahun], loadAll)
           <Building2 class="h-4 w-4" />
           Seluruh cabang · Periode {{ periodLabel }}
         </p>
+        <DashboardUpdatedLabel :updated-at="updatedAt" :busy="busy" />
       </div>
-      <PeriodFilter v-model:bulan="bulan" v-model:tahun="tahun" />
+      <PeriodFilter v-model:bulan="bulan" v-model:tahun="tahun" class="max-lg:w-full max-lg:[&>select]:min-w-0 max-lg:[&>select]:flex-1 max-lg:[&>select]:px-2" />
     </div>
 
     <div
