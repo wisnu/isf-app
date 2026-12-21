@@ -33,6 +33,21 @@ export function todayIso(): string {
   return toIsoDate(new Date())
 }
 
+export interface DatePeriod {
+  date_from: string
+  date_to: string
+}
+
+// Periode default filter list: `months` bulan kalender ke belakang s.d. hari ini (lokal, ISO).
+// Hari di-clamp ke akhir bulan target: 31-08 → 30-06 (months=2), 30-04-2028 → 29-02-2028.
+// `now` hanya untuk pengujian.
+export function defaultPeriod({ months = 2, now = new Date() }: { months?: number; now?: Date } = {}): DatePeriod {
+  const start = new Date(now.getFullYear(), now.getMonth() - months, 1)
+  const lastDay = new Date(start.getFullYear(), start.getMonth() + 1, 0).getDate()
+  start.setDate(Math.min(now.getDate(), lastDay))
+  return { date_from: toIsoDate(start), date_to: toIsoDate(now) }
+}
+
 const MONTH_SHORT_ID = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des']
 
 // Tampilan ringkas 'DD Mmm YYYY' (mis. '04 Des 2026') — hanya untuk label informatif
