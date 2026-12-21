@@ -70,9 +70,9 @@ defineEmits<{
           </td>
           <td class="text-center">
             <div class="flex items-center justify-center gap-1">
-              <button v-if="canEdit" aria-label="Edit"
+              <button v-if="canEdit" aria-label="Ubah"
                 class="rounded border border-border-strong p-1 hover:bg-surface-muted transition"
-                title="Edit"
+                title="Ubah"
                 @click="$emit('edit', row)"
               >
                 <Pencil aria-hidden="true" class="w-3 h-3 text-secondary" />

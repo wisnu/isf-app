@@ -253,9 +253,9 @@ async function openDelete(row: MonitoringVisitRow) {
               <td>{{ row.visit_location }}</td>
               <td class="text-right">
                 <div class="flex items-center justify-end gap-1">
-                  <button v-if="canDetail" aria-label="Lihat"
+                  <button v-if="canDetail" aria-label="Detail"
                     class="p-1 rounded hover:bg-muted transition-colors"
-                    title="Lihat"
+                    title="Detail"
                     @click="openView(row)"
                   >
                     <Eye aria-hidden="true" class="w-3.5 h-3.5 text-muted-foreground" />

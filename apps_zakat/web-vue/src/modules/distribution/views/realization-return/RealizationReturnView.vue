@@ -218,9 +218,9 @@ function onDeleted() {
           <Column class="w-[130px] text-center" header="Aksi">
             <template #body="{ data }">
               <div class="flex justify-center gap-1">
-                <button v-if="canDetail" aria-label="Tampilkan"
+                <button v-if="canDetail" aria-label="Detail"
                   class="rounded p-1 text-muted hover:bg-surface-muted hover:text-foreground"
-                  title="Tampilkan"
+                  title="Detail"
                   @click="openView(data)"
                 >
                   <Eye aria-hidden="true" :size="15" />
