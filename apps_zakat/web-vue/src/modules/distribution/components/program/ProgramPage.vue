@@ -7,7 +7,7 @@ import PageHeader from '@/shared/components/PageHeader.vue'
 import SearchSelect from '@/shared/components/SearchSelect.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
 import Input from '@/shared/components/Input.vue'
-import { useAuthStore } from '@/app/stores/auth.store'
+import { usePermission } from '@/shared/composables/usePermission'
 import { useProgramList } from '../../composables/useProgramList'
 import { useProgramForm } from '../../composables/useProgramForm'
 import ProgramTable from './ProgramTable.vue'
@@ -17,7 +17,7 @@ import ProgramDeleteModal from './ProgramDeleteModal.vue'
 import type { ProgramMode } from './types'
 
 const props = defineProps<{ apiPrefix: string; menuKey: string; title: string; mode: ProgramMode }>()
-const auth = useAuthStore()
+const { canAdd, canEdit, canDelete, canDetail } = usePermission(props.menuKey)
 const {
   rows, loading, errorMsg, page, totalPages, totalRec, pageSize,
   filterDateFrom, filterDateTo, filterProductId, filterSearch,
@@ -39,7 +39,7 @@ onMounted(() => {
     <PageHeader :title="title" :subtitle="`Data program penyaluran ${mode === 'R' ? 'rutin' : 'non rutin'} per mustahiq`">
       <template #actions>
         <Button
-          v-if="auth.hasMenu(menuKey)"
+          v-if="canAdd"
           size="sm"
           class="gap-1.5 h-8 text-xs"
           @click="openCreate"
@@ -114,6 +114,7 @@ onMounted(() => {
 
 
       <ProgramTable :rows="rows" :loading="loading" :mode="mode"
+        :can-edit="canEdit" :can-delete="canDelete" :can-detail="canDetail"
         @detail="openDetail" @edit="openEdit" @delete="openDelete" />
     </div>
     <ProgramFormModal v-if="modalOpen && (modalMode === 'create' || modalMode === 'edit')"

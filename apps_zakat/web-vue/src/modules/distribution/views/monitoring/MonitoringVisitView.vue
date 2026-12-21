@@ -9,7 +9,7 @@ import TablePagination from '@/shared/components/TablePagination.vue'
 import { api, ApiError } from '@/shared/api/client'
 import { useToast } from '@/shared/composables/useToast'
 import { defaultPeriod, dmy } from '@/shared/utils/date'
-import { useAuthStore } from '@/app/stores/auth.store'
+import { usePermission } from '@/shared/composables/usePermission'
 
 import MonitoringVisitDeleteDialog from '../../components/monitoring/MonitoringVisitDeleteDialog.vue'
 import MonitoringVisitFormDialog from '../../components/monitoring/MonitoringVisitFormDialog.vue'
@@ -23,7 +23,7 @@ import {
 const PAGE_TITLE = 'Monitoring Program Penyaluran'
 
 const toast = useToast()
-const auth = useAuthStore()
+const { canAdd, canEdit, canDelete, canDetail } = usePermission('distribution.monitoring.list')
 
 const rows = ref<MonitoringVisitRow[]>([])
 const loading = shallowRef(false)
@@ -190,7 +190,7 @@ async function openDelete(row: MonitoringVisitRow) {
           />
         </div>
         <Button
-          v-if="auth.user?.roles?.includes('DIST')"
+          v-if="canAdd"
           size="sm"
           @click="openAdd"
         >
@@ -251,7 +251,7 @@ async function openDelete(row: MonitoringVisitRow) {
               <td>{{ row.visit_location }}</td>
               <td class="text-right">
                 <div class="flex items-center justify-end gap-1">
-                  <button aria-label="Lihat"
+                  <button v-if="canDetail" aria-label="Lihat"
                     class="p-1 rounded hover:bg-muted transition-colors"
                     title="Lihat"
                     @click="openView(row)"
@@ -259,14 +259,14 @@ async function openDelete(row: MonitoringVisitRow) {
                     <Eye aria-hidden="true" class="w-3.5 h-3.5 text-muted-foreground" />
                   </button>
                   <button aria-label="Ubah"
-                    v-if="auth.user?.roles?.includes('DIST')"
+                    v-if="canEdit"
                     class="p-1 rounded hover:bg-muted transition-colors"
                     title="Ubah"
                     @click="openEdit(row)"
                   >
                     <Pencil aria-hidden="true" class="w-3.5 h-3.5 text-muted-foreground" />
                   </button>
-                  <button aria-label="Hapus"
+                  <button v-if="canDelete" aria-label="Hapus"
                     class="p-1 rounded hover:bg-muted transition-colors"
                     title="Hapus"
                     @click="openDelete(row)"

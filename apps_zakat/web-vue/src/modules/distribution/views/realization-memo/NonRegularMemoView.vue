@@ -4,6 +4,7 @@ import MemoPage from '@/modules/distribution/components/realization-memo/MemoPag
 
 <template>
   <MemoPage
+    menu-key="distribution.program.memo-non-regular"
     api-prefix="/api/distribution/realization-memo/non-regular"
     page-title="Memo Penyaluran Non Rutin"
     picker-heading="Tambah Program Non Rutin"

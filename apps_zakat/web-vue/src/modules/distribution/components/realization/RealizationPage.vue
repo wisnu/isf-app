@@ -6,6 +6,7 @@ import Button from '@/shared/components/Button.vue'
 import DateField from '@/shared/components/DateField.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
+import { usePermission } from '@/shared/composables/usePermission'
 
 import RealizationDeleteModal from './RealizationDeleteModal.vue'
 import RealizationFormModal from './RealizationFormModal.vue'
@@ -14,10 +15,13 @@ import { useRealizationList } from './useRealizationList'
 
 const props = defineProps<{
   apiPrefix: string
+  menuKey: string
   pageTitle: string
   /** 'R' (rutin) | 'N' (non rutin) — kode tipe realisasi; backend menentukan tipe dari path. */
   realizationType: 'R' | 'N'
 }>()
+
+const { canAdd, canEdit, canDelete, canDetail } = usePermission(props.menuKey)
 
 const {
   rows, loading, errorMsg, page, pageSize, totalPages, totalRec,
@@ -34,7 +38,7 @@ onMounted(() => load())
   <div class="space-y-4">
     <PageHeader :title="pageTitle" subtitle="Kelola realisasi program penyaluran.">
       <template #actions>
-        <Button size="sm" @click="formModal?.openCreate()">
+        <Button v-if="canAdd" size="sm" @click="formModal?.openCreate()">
           <Plus aria-hidden="true" class="w-3.5 h-3.5" />
           Tambah
         </Button>
@@ -86,6 +90,9 @@ onMounted(() => load())
         :rows="rows"
         :loading="loading"
         :error-msg="errorMsg"
+        :can-edit="canEdit"
+        :can-delete="canDelete"
+        :can-detail="canDetail"
         @view="formModal?.openView($event)"
         @edit="formModal?.openEdit($event)"
         @delete="deleteModal?.open($event)"
