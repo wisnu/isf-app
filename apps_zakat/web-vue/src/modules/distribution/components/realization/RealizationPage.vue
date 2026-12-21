@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { MenuKey } from '@/shared/constants/menu-keys'
 import { Plus, Search } from 'lucide-vue-next'
 import { onMounted, useTemplateRef } from 'vue'
 
@@ -15,7 +16,7 @@ import { useRealizationList } from './useRealizationList'
 
 const props = defineProps<{
   apiPrefix: string
-  menuKey: string
+  menuKey: MenuKey
   pageTitle: string
   /** 'R' (rutin) | 'N' (non rutin) — kode tipe realisasi; backend menentukan tipe dari path. */
   realizationType: 'R' | 'N'

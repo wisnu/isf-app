@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { MenuKey } from '@/shared/constants/menu-keys'
 import { Eye, Pencil, Plus, Search, Trash2 } from 'lucide-vue-next'
 import { onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 
@@ -23,7 +24,8 @@ import {
 const PAGE_TITLE = 'Monitoring Program Penyaluran'
 
 const toast = useToast()
-const { canAdd, canEdit, canDelete, canDetail } = usePermission('distribution.monitoring.list')
+const MENU_KEY: MenuKey = 'distribution.monitoring.list'
+const { canAdd, canEdit, canDelete, canDetail } = usePermission(MENU_KEY)
 
 const rows = ref<MonitoringVisitRow[]>([])
 const loading = shallowRef(false)

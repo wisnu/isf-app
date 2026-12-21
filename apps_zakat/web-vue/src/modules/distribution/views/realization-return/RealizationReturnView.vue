@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { MenuKey } from '@/shared/constants/menu-keys'
 import { Eye, Pencil, Plus, Search, Trash2 } from 'lucide-vue-next'
 import { onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 import DataTable from 'primevue/datatable'
@@ -23,7 +24,8 @@ import type {
 } from '../../components/realization-return/types'
 
 const toast = useToast()
-const { canAdd, canEdit, canDelete, canDetail } = usePermission('distribution.realization-return.list')
+const MENU_KEY: MenuKey = 'distribution.realization-return.list'
+const { canAdd, canEdit, canDelete, canDetail } = usePermission(MENU_KEY)
 
 const rows = ref<RealizationReturnRow[]>([])
 const loading = shallowRef(false)

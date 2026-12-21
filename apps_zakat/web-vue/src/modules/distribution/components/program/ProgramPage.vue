@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { MenuKey } from '@/shared/constants/menu-keys'
 import { CalendarDays, Plus, Search, X } from 'lucide-vue-next'
 import { onMounted } from 'vue'
 import Button from '@/shared/components/Button.vue'
@@ -16,7 +17,7 @@ import ProgramDetailModal from './ProgramDetailModal.vue'
 import ProgramDeleteModal from './ProgramDeleteModal.vue'
 import type { ProgramMode } from './types'
 
-const props = defineProps<{ apiPrefix: string; menuKey: string; title: string; mode: ProgramMode }>()
+const props = defineProps<{ apiPrefix: string; menuKey: MenuKey; title: string; mode: ProgramMode }>()
 const { canAdd, canEdit, canDelete, canDetail } = usePermission(props.menuKey)
 const {
   rows, loading, errorMsg, page, totalPages, totalRec, pageSize,

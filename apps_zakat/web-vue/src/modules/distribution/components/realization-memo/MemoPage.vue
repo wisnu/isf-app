@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { MenuKey } from '@/shared/constants/menu-keys'
 import { Plus, Search } from 'lucide-vue-next'
 import { onMounted, useTemplateRef } from 'vue'
 
@@ -16,7 +17,7 @@ import { useMemoList } from './useMemoList'
 
 const props = defineProps<{
   apiPrefix: string
-  menuKey: string
+  menuKey: MenuKey
   /** Mis. "Memo Penyaluran Rutin" — dipakai untuk judul halaman & judul modal. */
   pageTitle: string
   /** Judul kotak pemilih program di form. */
