@@ -1,6 +1,6 @@
 # Program/Penyaluran — list kosong, filter tanggal & konsistensi layout
 
-**Status:** SELESAI di `dev` (portal Zakat); prod belum. Tunggu cek data monitoring (#14).
+**Status:** SELESAI di `dev` (portal Zakat, pushed); prod belum. Issue #7–#16 ditutup 2026-12-21.
 **Issue:** induk [#7](https://github.com/wisnu/isf-app/issues/7) · per menu #8–#15 · layout #16
 **Tanggal:** 2026-12-21
 
@@ -16,7 +16,7 @@ penyebabnya di frontend.
 | #9 | Program Non Rutin | — (tampil) | default periode |
 | #10/#11 | Memo Rutin/Non Rutin | pagination listen `@goto` (tidak pernah di-emit) | `@prev`/`@next`/`@update:page-size` |
 | #12/#13 | Realisasi Rutin/Non Rutin | **tidak auto-load** ("Klik Tampilkan") + pagination `@goto` | auto-load + pagination |
-| #14 | Monitoring | tunggu "Tampilkan" + default hari ini; **data dev hanya 1 record** | auto-load + default periode |
+| #14 | Monitoring | tunggu "Tampilkan" + default hari ini; **data monitoring memang belum ada** (dikonfirmasi user) | auto-load + default periode |
 | #15 | Pengembalian Realisasi | tunggu "Tampilkan" + default hari ini; pagination `@update:page` | auto-load + default periode + pagination |
 
 ## Keputusan user
@@ -50,7 +50,7 @@ sudo -n docker exec isf-zakat-web-vue npx vue-tsc --noEmit
 
 ## Sisa
 
-- [ ] #14 — cek apakah migrasi data monitoring (`program.visit` tipe P) dari legacy belum dijalankan (user).
+- [x] #14 — data monitoring memang belum ada (dikonfirmasi user 2026-12-21); list kosong adalah kondisi benar.
 - [ ] Halaman lain (Finance/Fundraising/HR/GA) yang mengirim tanggal kosong apa adanya bisa mendapat 422 setelah perubahan `DateField`; catat bila ditemukan.
 - [ ] `usePagedList` generik lintas modul — ditunda.
 - [ ] Mirror ke portal Wakaf bila modul distribution sudah ada di sana.
