@@ -63,6 +63,12 @@ const activeTab = ref<Tab>('all')
 const favStore = useFavoritesStore()
 const favorites = computed(() => favStore.items)
 
+// Di drawer HP: ketuk link menu (termasuk halaman yang sedang aktif) menutup drawer.
+// Klik bintang favorit memanggil stopPropagation sehingga tidak sampai ke sini.
+function onNavClick(e: MouseEvent) {
+  if (props.drawer && (e.target as HTMLElement | null)?.closest('a')) sidebar.closeMobile()
+}
+
 function toggleFavorite(to: string, e: Event) {
   e.stopPropagation()
   e.preventDefault()
@@ -223,7 +229,7 @@ const isActiveItem = (to: string) => route.path === to
     </div>
 
     <!-- Nav area -->
-    <nav class="flex-1 overflow-y-auto py-1.5 px-2.5 scrollbar-thin scrollbar-thumb-slate-200">
+    <nav class="flex-1 overflow-y-auto py-1.5 px-2.5 scrollbar-thin scrollbar-thumb-slate-200" @click="onNavClick">
 
       <!-- Search results -->
       <template v-if="searchQuery.trim()">
