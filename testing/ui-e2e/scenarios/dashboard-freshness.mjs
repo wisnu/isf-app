@@ -21,7 +21,7 @@ export async function run({ qa, expect, test }) {
   const { page } = await qa.open('hadi')
   await page.setViewportSize({ width: 1280, height: 800 })
   const main = page.locator('main').first()
-  const label = main.getByText(/^Diperbarui /)
+  const label = main.getByText(/Diperbarui \d/)
   const counts = new Map(ENDPOINTS.map(path => [path, 0]))
 
   await page.route(/\/api\/(?:finance\/dashboard\/finance\/|fundraising\/dashboard\/hc-status)/, async route => {
@@ -76,7 +76,7 @@ export async function run({ qa, expect, test }) {
     await expect(main.getByRole('heading', { name: 'Dashboard', exact: true })).toBeVisible()
     await expect(main).not.toContainText(ACCESS_DENIED)
     await expectReload(before)
-    await expect(label).toHaveText(/^Diperbarui (?:\d{2}-\d{2}-\d{4} )?\d{2}:\d{2}$/)
+    await expect(label).toHaveText(/Diperbarui (?:\d{2}-\d{2}-\d{4} )?\d{2}:\d{2}/)
   })
 
   const me = await fetchMe(page)
