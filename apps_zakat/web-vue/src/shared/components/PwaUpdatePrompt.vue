@@ -1,16 +1,23 @@
 <script setup lang="ts">
+import { onScopeDispose } from 'vue'
 import { useRegisterSW } from 'virtual:pwa-register/vue'
 
 import Button from '@/shared/components/Button.vue'
 
 const UPDATE_CHECK_MS = 60 * 60 * 1000
 
+let updateTimer: ReturnType<typeof setInterval> | undefined
+
 const { needRefresh, updateServiceWorker } = useRegisterSW({
   onRegisteredSW(_swUrl, registration) {
     if (!registration) return
     // Tab yang lama terbuka tetap mendeteksi versi baru.
-    setInterval(() => { void registration.update() }, UPDATE_CHECK_MS)
+    updateTimer = setInterval(() => { void registration.update() }, UPDATE_CHECK_MS)
   },
+})
+
+onScopeDispose(() => {
+  if (updateTimer !== undefined) clearInterval(updateTimer)
 })
 
 function reload() {

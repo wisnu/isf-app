@@ -38,7 +38,7 @@ orkestrator menyelesaikan konflik saat merge.
       (#18 menambah dependency → node_modules worktree perlu `npm ci` di container sekali pakai, bukan volume dev)
 - [x] `npx vite build` + `npx vite preview` di container sekali pakai → cek manifest, SW, Cache Storage
 - [x] Playwright `testing/ui-e2e/` skenario `pwa-installable`, `mobile-shell` (viewport 375×812 dan 1280×800)
-- [x] Review diff + `/nuwis-security` ringan (I1–I4) — PASS 2026-12-21: 0 HIGH/MEDIUM; catatan LOW: interval PwaUpdatePrompt tanpa cleanup, CSP belum ada (isu lama)
+- [x] Review diff + `/nuwis-security` ringan (I1–I4) — PASS 2026-12-21: 0 HIGH/MEDIUM; catatan LOW: interval PwaUpdatePrompt tanpa cleanup (sudah dirapikan), CSP belum ada (isu lama)
 
 ### Integrasi
 - [x] Merge kedua branch ke `dev` (perhatikan `App.vue`)
