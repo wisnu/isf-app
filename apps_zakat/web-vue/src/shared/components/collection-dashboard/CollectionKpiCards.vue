@@ -85,7 +85,7 @@ const txSubtitle = computed(() => {
           >
             <div class="h-full rounded-full bg-primary" :class="progressClass" />
           </div>
-          <div class="text-xs text-muted tabular-nums">
+          <div class="text-xs text-muted tabular-nums max-lg:wrap-anywhere">
             {{ formatIdr(target.ytd_realized) }} dari {{ formatIdr(target.year_target ?? 0) }}
           </div>
         </CardContent>

@@ -19,7 +19,7 @@ const isAllAccess = computed(() => auth.user?.branch_access === 'all')
 <template>
   <div class="flex items-center gap-2">
     <span class="text-sm text-muted">Cabang:</span>
-    <div v-if="isAllAccess" class="w-56">
+    <div v-if="isAllAccess" class="w-56 max-lg:min-w-0 max-lg:flex-1">
       <BranchSelect
         v-model="model"
         endpoint="/api/finance/dashboard/branches"

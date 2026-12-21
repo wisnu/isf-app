@@ -41,7 +41,7 @@ const positive = computed(() => (props.deltaPct ?? 0) >= 0)
 </script>
 
 <template>
-  <Card :class="highlight ? 'border-amber-300 dark:border-amber-500/40' : ''">
+  <Card class="max-lg:min-w-0" :class="highlight ? 'border-amber-300 dark:border-amber-500/40' : ''">
     <CardContent class="p-5 flex flex-col gap-2 min-h-[7rem]">
       <div class="flex items-start justify-between gap-3">
         <div class="text-xs uppercase tracking-wide text-muted">{{ label }}</div>
@@ -75,11 +75,11 @@ const positive = computed(() => (props.deltaPct ?? 0) >= 0)
       </template>
       <template v-else>
         <div
-          class="font-bold tabular-nums leading-tight whitespace-nowrap"
+          class="font-bold tabular-nums leading-tight max-lg:break-all lg:whitespace-nowrap"
           :class="format === 'count' ? 'text-2xl 2xl:text-3xl' : 'text-xl 2xl:text-3xl'"
           :title="formatted"
         >{{ formatted }}</div>
-        <div v-if="hasDelta" class="flex items-center gap-1 text-xs">
+        <div v-if="hasDelta" class="flex items-center gap-1 text-xs max-lg:flex-wrap">
           <TrendingUp v-if="positive" class="w-3.5 h-3.5 text-positive" />
           <TrendingDown v-else class="w-3.5 h-3.5 text-destructive" />
           <span

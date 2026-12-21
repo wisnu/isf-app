@@ -20,13 +20,13 @@ defineProps<{ items: Transaction[] }>()
 </script>
 
 <template>
-  <Card class="h-full">
+  <Card class="h-full max-lg:min-w-0">
     <CardHeader>
       <CardTitle>Transaksi Terbaru</CardTitle>
       <CardDescription>10 transaksi terakhir</CardDescription>
     </CardHeader>
     <CardContent class="p-0">
-      <div class="overflow-x-auto">
+      <div class="overflow-x-auto max-lg:max-w-full">
         <table class="data-table">
           <thead>
             <tr>

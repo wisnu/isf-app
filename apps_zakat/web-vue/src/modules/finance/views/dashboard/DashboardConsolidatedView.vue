@@ -98,7 +98,7 @@ watch([bulan, tahun], loadAll)
           Seluruh cabang · Periode {{ periodLabel }}
         </p>
       </div>
-      <PeriodFilter v-model:bulan="bulan" v-model:tahun="tahun" />
+      <PeriodFilter v-model:bulan="bulan" v-model:tahun="tahun" class="max-lg:w-full max-lg:[&>select]:min-w-0 max-lg:[&>select]:flex-1 max-lg:[&>select]:px-2" />
     </div>
 
     <div

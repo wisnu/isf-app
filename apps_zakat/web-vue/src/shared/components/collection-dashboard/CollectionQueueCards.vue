@@ -107,7 +107,7 @@ function open(c: QueueCard) {
           :key="c.key"
           :type="canOpen(c) ? 'button' : undefined"
           :aria-label="canOpen(c) ? `Buka ${c.label}` : undefined"
-          class="text-left rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          class="max-lg:min-w-0 text-left rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           :class="canOpen(c) ? 'cursor-pointer' : ''"
           @click="open(c)"
         >
