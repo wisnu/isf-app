@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { MenuKey } from '@/shared/constants/menu-keys'
 import { Plus, Search } from 'lucide-vue-next'
 import { onMounted, useTemplateRef } from 'vue'
 
@@ -7,6 +8,7 @@ import DateField from '@/shared/components/DateField.vue'
 import Input from '@/shared/components/Input.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
+import { usePermission } from '@/shared/composables/usePermission'
 
 import MemoDeleteModal from './MemoDeleteModal.vue'
 import MemoFormModal from './MemoFormModal.vue'
@@ -15,6 +17,7 @@ import { useMemoList } from './useMemoList'
 
 const props = defineProps<{
   apiPrefix: string
+  menuKey: MenuKey
   /** Mis. "Memo Penyaluran Rutin" — dipakai untuk judul halaman & judul modal. */
   pageTitle: string
   /** Judul kotak pemilih program di form. */
@@ -24,6 +27,8 @@ const props = defineProps<{
   /** Kalimat peringatan di modal hapus. */
   deleteWarning: string
 }>()
+
+const { canAdd, canEdit, canDelete } = usePermission(props.menuKey)
 
 const {
   rows, loading, errorMsg, page, pageSize, totalPages, totalRec,
@@ -40,7 +45,7 @@ onMounted(() => load())
   <div class="space-y-4">
     <PageHeader :title="pageTitle" subtitle="Kelola memo penyaluran program.">
       <template #actions>
-        <Button size="sm" @click="formModal?.openCreate()">
+        <Button v-if="canAdd" size="sm" @click="formModal?.openCreate()">
           <Plus aria-hidden="true" class="w-3.5 h-3.5" />
           Tambah Memo
         </Button>
@@ -86,11 +91,11 @@ onMounted(() => load())
         <span class="text-xs text-muted">
           <template v-if="loading">Memuat...</template>
           <template v-else-if="errorMsg">Gagal memuat data</template>
-          <template v-else-if="totalRec === 0">Tidak ada data</template>
+          <template v-else-if="totalRec === 0">0 data</template>
           <template v-else>{{ from }}–{{ to }} dari {{ totalRec }} data</template>
         </span>
         <TablePagination
-          :page="page" :total-pages="totalPages" :total="totalRec" :page-size="pageSize"
+          :page="page" :total-pages="totalPages" :page-size="pageSize"
           :loading="loading"
           @prev="goto(page - 1)" @next="goto(page + 1)" @update:page-size="changePageSize"
         />
@@ -100,6 +105,8 @@ onMounted(() => load())
         :rows="rows"
         :loading="loading"
         :error-msg="errorMsg"
+        :can-edit="canEdit"
+        :can-delete="canDelete"
         @edit="formModal?.openEdit($event)"
         @delete="deleteModal?.open($event)"
       />
