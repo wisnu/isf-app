@@ -10,6 +10,8 @@ defineProps<{
   rows: MemoRow[]
   loading: boolean
   errorMsg: string | null
+  canEdit: boolean
+  canDelete: boolean
 }>()
 
 defineEmits<{
@@ -45,7 +47,7 @@ defineEmits<{
         </tr>
         <tr v-else-if="rows.length === 0">
           <td colspan="7" class="py-8 text-center text-subtle">
-            Tidak ada data pada periode ini
+            Tidak ada data pada periode ini — ubah filter tanggal
           </td>
         </tr>
         <tr
@@ -68,14 +70,14 @@ defineEmits<{
           </td>
           <td class="text-center">
             <div class="flex items-center justify-center gap-1">
-              <button aria-label="Edit"
+              <button v-if="canEdit" aria-label="Edit"
                 class="rounded border border-border-strong p-1 hover:bg-surface-muted transition"
                 title="Edit"
                 @click="$emit('edit', row)"
               >
                 <Pencil aria-hidden="true" class="w-3 h-3 text-secondary" />
               </button>
-              <button aria-label="Hapus"
+              <button v-if="canDelete" aria-label="Hapus"
                 class="rounded border border-red-300 dark:border-red-500/30 p-1 hover:bg-red-50 dark:hover:bg-red-500/15 transition"
                 title="Hapus"
                 @click="$emit('delete', row)"

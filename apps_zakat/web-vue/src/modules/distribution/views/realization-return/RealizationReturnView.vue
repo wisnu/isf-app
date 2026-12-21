@@ -10,6 +10,7 @@ import PageHeader from '@/shared/components/PageHeader.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
 import { api, ApiError } from '@/shared/api/client'
 import { useToast } from '@/shared/composables/useToast'
+import { usePermission } from '@/shared/composables/usePermission'
 import { defaultPeriod, dmy } from '@/shared/utils/date'
 
 import RealizationReturnDeleteModal from '../../components/realization-return/RealizationReturnDeleteModal.vue'
@@ -22,6 +23,7 @@ import type {
 } from '../../components/realization-return/types'
 
 const toast = useToast()
+const { canAdd, canEdit, canDelete, canDetail } = usePermission('distribution.realization-return.list')
 
 const rows = ref<RealizationReturnRow[]>([])
 const loading = shallowRef(false)
@@ -146,7 +148,7 @@ function onDeleted() {
   <div class="space-y-4">
     <PageHeader title="Pengembalian Realisasi Program" subtitle="Kelola pengembalian dana dari realisasi program penyaluran.">
       <template #actions>
-        <Button :icon="Plus" size="sm" @click="openCreate">Tambah</Button>
+        <Button v-if="canAdd" :icon="Plus" size="sm" @click="openCreate">Tambah</Button>
       </template>
     </PageHeader>
 
@@ -175,7 +177,7 @@ function onDeleted() {
           <template v-else-if="totalRec > 0">
             {{ (page - 1) * pageSize + 1 }}–{{ Math.min(page * pageSize, totalRec) }} dari {{ totalRec }} data
           </template>
-          <template v-else>Tidak ada data</template>
+          <template v-else>0 data</template>
         </span>
         <TablePagination
           :page="page"
@@ -193,7 +195,7 @@ function onDeleted() {
         <div v-if="errorMsg" class="p-4 text-sm text-red-600 dark:text-red-400">{{ errorMsg }}</div>
         <div v-else-if="loading" class="p-8 text-center text-sm text-subtle">Memuat...</div>
         <div v-else-if="rows.length === 0" class="p-8 text-center text-sm text-subtle">
-          Tidak ada data
+          Tidak ada data pada periode ini — ubah filter tanggal
         </div>
         <DataTable v-else :value="rows" striped-rows class="text-sm">
           <Column class="w-[130px]" field="return_date" header="Tgl Pengembalian">
@@ -214,21 +216,21 @@ function onDeleted() {
           <Column class="w-[130px] text-center" header="Aksi">
             <template #body="{ data }">
               <div class="flex justify-center gap-1">
-                <button aria-label="Tampilkan"
+                <button v-if="canDetail" aria-label="Tampilkan"
                   class="rounded p-1 text-muted hover:bg-surface-muted hover:text-foreground"
                   title="Tampilkan"
                   @click="openView(data)"
                 >
                   <Eye aria-hidden="true" :size="15" />
                 </button>
-                <button aria-label="Ubah"
+                <button v-if="canEdit" aria-label="Ubah"
                   class="rounded p-1 text-blue-500 hover:bg-blue-50 hover:text-blue-700 dark:hover:text-blue-300 dark:hover:bg-blue-900"
                   title="Ubah"
                   @click="openEdit(data)"
                 >
                   <Pencil aria-hidden="true" :size="15" />
                 </button>
-                <button aria-label="Hapus"
+                <button v-if="canDelete" aria-label="Hapus"
                   class="rounded p-1 text-red-500 hover:bg-red-50 hover:text-red-700 dark:hover:text-red-300 dark:hover:bg-red-900"
                   title="Hapus"
                   @click="openDelete(data)"
