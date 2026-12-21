@@ -175,7 +175,7 @@ function onDeleted() {
           <template v-else-if="totalRec > 0">
             {{ (page - 1) * pageSize + 1 }}–{{ Math.min(page * pageSize, totalRec) }} dari {{ totalRec }} data
           </template>
-          <template v-else>Tidak ada data</template>
+          <template v-else>0 data</template>
         </span>
         <TablePagination
           :page="page"
@@ -193,7 +193,7 @@ function onDeleted() {
         <div v-if="errorMsg" class="p-4 text-sm text-red-600 dark:text-red-400">{{ errorMsg }}</div>
         <div v-else-if="loading" class="p-8 text-center text-sm text-subtle">Memuat...</div>
         <div v-else-if="rows.length === 0" class="p-8 text-center text-sm text-subtle">
-          Tidak ada data
+          Tidak ada data pada periode ini — ubah filter tanggal
         </div>
         <DataTable v-else :value="rows" striped-rows class="text-sm">
           <Column class="w-[130px]" field="return_date" header="Tgl Pengembalian">

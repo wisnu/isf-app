@@ -86,11 +86,11 @@ onMounted(() => load())
         <span class="text-xs text-muted">
           <template v-if="loading">Memuat...</template>
           <template v-else-if="errorMsg">Gagal memuat data</template>
-          <template v-else-if="totalRec === 0">Tidak ada data</template>
+          <template v-else-if="totalRec === 0">0 data</template>
           <template v-else>{{ from }}–{{ to }} dari {{ totalRec }} data</template>
         </span>
         <TablePagination
-          :page="page" :total-pages="totalPages" :total="totalRec" :page-size="pageSize"
+          :page="page" :total-pages="totalPages" :page-size="pageSize"
           :loading="loading"
           @prev="goto(page - 1)" @next="goto(page + 1)" @update:page-size="changePageSize"
         />

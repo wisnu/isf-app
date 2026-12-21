@@ -404,9 +404,9 @@ onMounted(() => {
         <span class="text-xs text-muted tabular-nums">
           <template v-if="loading">Memuat...</template>
           <template v-else-if="totalRec > 0">
-            {{ (page - 1) * pageSize + 1 }}–{{ Math.min(page * pageSize, totalRec) }} dari {{ totalRec }} program
+            {{ (page - 1) * pageSize + 1 }}–{{ Math.min(page * pageSize, totalRec) }} dari {{ totalRec }} data
           </template>
-          <template v-else>Tidak ada data</template>
+          <template v-else>0 data</template>
         </span>
         <TablePagination
           :page="page" :total-pages="totalPages" :loading="loading" :page-size="pageSize"

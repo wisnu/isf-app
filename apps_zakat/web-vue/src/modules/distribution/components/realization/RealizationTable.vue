@@ -66,7 +66,7 @@ function getLpjBadgeText(status: string | null) {
         </tr>
         <tr v-else-if="rows.length === 0">
           <td colspan="7" class="py-8 text-center text-subtle">
-            Tidak ada data pada periode ini
+            Tidak ada data pada periode ini — ubah filter tanggal
           </td>
         </tr>
         <tr

@@ -205,7 +205,7 @@ async function openDelete(row: MonitoringVisitRow) {
           <template v-else-if="totalRec > 0">
             {{ (page - 1) * pageSize + 1 }}–{{ Math.min(page * pageSize, totalRec) }} dari {{ totalRec }} data
           </template>
-          <template v-else>Tidak ada data</template>
+          <template v-else>0 data</template>
         </span>
         <TablePagination
           :page="page"
@@ -237,7 +237,7 @@ async function openDelete(row: MonitoringVisitRow) {
             </tr>
             <tr v-else-if="!rows.length">
               <td colspan="6" class="py-8 text-center text-muted-foreground italic">
-                Tidak ada data yang ditemukan.
+                Tidak ada data pada periode ini — ubah filter tanggal
               </td>
             </tr>
             <tr
