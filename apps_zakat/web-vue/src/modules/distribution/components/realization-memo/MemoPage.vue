@@ -26,14 +26,14 @@ const props = defineProps<{
 }>()
 
 const {
-  rows, loading, errorMsg, hasLoaded, page, pageSize, totalPages, totalRec,
-  filterSearch, filterDateFrom, filterDateTo, from, to, load, goto, search,
+  rows, loading, errorMsg, page, pageSize, totalPages, totalRec,
+  filterSearch, filterDateFrom, filterDateTo, from, to, load, goto, search, changePageSize,
 } = useMemoList(props.apiPrefix)
 
 const formModal = useTemplateRef('formModal')
 const deleteModal = useTemplateRef('deleteModal')
 
-onMounted(load)
+onMounted(() => load())
 </script>
 
 <template>
@@ -84,20 +84,22 @@ onMounted(load)
       <!-- Count + Pagination -->
       <div class="flex items-center justify-between border-x bg-surface px-4 py-2">
         <span class="text-xs text-muted">
-          <template v-if="!hasLoaded">Klik Tampilkan untuk memuat data</template>
+          <template v-if="loading">Memuat...</template>
+          <template v-else-if="errorMsg">Gagal memuat data</template>
           <template v-else-if="totalRec === 0">Tidak ada data</template>
-          <template v-else>Showing {{ from }}–{{ to }} of <strong>{{ totalRec }}</strong> records</template>
+          <template v-else>{{ from }}–{{ to }} dari {{ totalRec }} data</template>
         </span>
         <TablePagination
-          v-if="hasLoaded && totalPages > 1"
           :page="page" :total-pages="totalPages" :total="totalRec" :page-size="pageSize"
-          @goto="goto"
+          :loading="loading"
+          @prev="goto(page - 1)" @next="goto(page + 1)" @update:page-size="changePageSize"
         />
       </div>
 
       <MemoTable
         :rows="rows"
-        :has-loaded="hasLoaded"
+        :loading="loading"
+        :error-msg="errorMsg"
         @edit="formModal?.openEdit($event)"
         @delete="deleteModal?.open($event)"
       />
