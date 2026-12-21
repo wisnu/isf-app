@@ -45,9 +45,9 @@ orkestrator menyelesaikan konflik saat merge.
 - [x] **Dependency baru di dev container** (`node_modules` = anonymous volume): perlu
       `sudo -n docker exec isf-zakat-web-vue npm install` atau rebuild image `isf-zakat-web-vue:dev` —
       **minta izin user dulu** (mengubah container dev yang sedang dipakai)
-- [ ] Uji di URL dev eksternal; catatan: dev server Vite tidak memasang SW (`devOptions` off) →
+- [x] Uji di URL dev eksternal; catatan: dev server Vite tidak memasang SW (`devOptions` off) →
       uji install hanya lewat build/preview atau setelah deploy image nginx
-- [ ] Update README folder + komentar di #18/#32
+- [x] Update README folder + komentar di #18/#32
 
 ### Setelah stabil
 - [ ] Mirror ke `apps_wakaf/web-vue` (wakaf tidak punya `nginx.conf` — cek Dockerfile wakaf)
