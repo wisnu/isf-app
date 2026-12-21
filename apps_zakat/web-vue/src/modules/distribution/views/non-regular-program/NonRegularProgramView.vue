@@ -116,7 +116,6 @@ async function loadData() {
     rows.value       = res.rows
     totalPages.value = res.pagination.total_pages || 1
     totalRec.value   = res.pagination.total
-    toast.success('Data berhasil dimuat.')
   } catch (e) {
     if (currentRequest !== requestId) return
     errorMsg.value = e instanceof ApiError ? e.message : 'Gagal memuat data'

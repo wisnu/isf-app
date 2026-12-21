@@ -55,7 +55,6 @@ export function useMemoList(apiPrefix: string) {
       totalPages.value = Math.max(1, res.pagination.total_pages)
       totalRec.value = res.pagination.total
       pageSize.value = res.pagination.page_size
-      toast.success('Data berhasil dimuat.')
     } catch (e) {
       if (requestId !== latestRequest) return
       errorMsg.value = e instanceof ApiError ? e.message : 'Gagal memuat data'
