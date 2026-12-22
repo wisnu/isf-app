@@ -33,4 +33,5 @@ Specs: `specs-21-passkey-sesi-perangkat.md`. Worker Codex via `hc` (2 worktree p
 - [x] Uji manual user di HP (dev URL) — berhasil 2026-12-22 → #21 ditutup
 
 ## Checklist deploy prod (butuh persetujuan user)
-- [ ] Migrasi auth DB prod; env `WEBAUTHN_ORIGINS=https://<domain prod>`; rebuild bff-api; umumkan login ulang sekali
+- [x] Migrasi auth DB prod; env `WEBAUTHN_ORIGINS=https://<domain prod>`; rebuild bff-api; umumkan login ulang sekali
+- Deploy prod Zakat 2026-12-22 (main `3777560e`, #39): smoke test PASS, uji user di prod berhasil.
