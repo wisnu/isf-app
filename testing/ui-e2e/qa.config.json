@@ -18,7 +18,7 @@
   "launchArgs": [],
   "ignoreConsole": ["favicon"],
   "blockedHosts": ["isf-app-zakat.ekyqmp.easypanel.host"],
-  "users": { "hadi": "HADI", "rais": "RAIS", "adm": "ADM", "accall": "ACCALLTEST" },
+  "users": { "hadi": "HADI", "rais": "RAIS", "adm": "ADM", "admall": "ADMALLTEST" },
   "data": {
     "dashboardCollection": { "month": 10, "year": 2026, "emptyMonth": 11 },
     "sidebarSampleLinks": 2,

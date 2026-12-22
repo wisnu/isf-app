@@ -2,7 +2,7 @@ import { menuScenarios } from '../lib/page-checks.mjs'
 
 export const menus = [
   { group: 'Dashboard', menu: 'Overview', path: '/', key: 'dashboard.overview', type: 'dashboard', heading: /Dashboard/i },
-  { group: 'Dashboard', menu: 'Konsolidasi', path: '/dashboard/consolidated', key: 'dashboard.consolidated', type: 'dashboard', heading: /^Dashboard$/, user: 'accall' }, // khusus branch_access=all (ADM cabang tunggal); judul halaman "Dashboard"
+  { group: 'Dashboard', menu: 'Konsolidasi', path: '/dashboard/consolidated', key: 'dashboard.consolidated', type: 'dashboard', heading: /Dashboard Konsolidasi/i, user: 'admall' }, // butuh dashboard.consolidated + branch_access=all (ADM cabang tunggal)
   { group: 'Dashboard', menu: 'Keuangan', path: '/dashboard/finance', key: 'dashboard.finance', type: 'dashboard', heading: /Dashboard Keuangan/i },
   { group: 'Dashboard', menu: 'Penyaluran', path: '/dashboard/distribution', key: 'dashboard.distribution', type: 'dashboard', heading: /Dashboard Penyaluran/i },
   { group: 'Dashboard', menu: 'Penghimpunan', path: '/dashboard/collection', key: 'dashboard.collection', type: 'dashboard', heading: /Dashboard Penghimpunan/i },

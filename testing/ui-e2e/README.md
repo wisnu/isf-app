@@ -39,7 +39,7 @@ $env:QA_PASS_HADI='xxxx'; $env:QA_PASS_RAIS='xxxx'; $env:QA_PASS_ADM='xxxx'   # 
 set QA_PASS_HADI=xxxx                                                  :: cmd
 ```
 
-Profil tanpa password → skenarionya **SKIP** dengan pesan jelas (bukan crash). Profil: `hadi` (DIST/SPVDIST, semua cabang), `rais` (ACC/KEU, cabang tunggal 001), `adm` (semua role; dipakai skenario yang butuh menu `dashboard.collection`, yang tidak dimiliki HADI; cabang tunggal), `accall` (ACCALLTEST: ACC/KEU semua cabang, hanya DB dev; dipakai Dashboard Konsolidasi).
+Profil tanpa password → skenarionya **SKIP** dengan pesan jelas (bukan crash). Profil: `hadi` (DIST/SPVDIST, semua cabang), `rais` (ACC/KEU, cabang tunggal 001), `adm` (semua role; dipakai skenario yang butuh menu `dashboard.collection`, yang tidak dimiliki HADI; cabang tunggal), `admall` (ADMALLTEST: salinan ADM dengan akses semua cabang, hanya DB dev; dipakai Dashboard Konsolidasi).
 
 ## Perintah
 
