@@ -65,6 +65,7 @@ def save_challenge(request, key, challenge, origin, rp_id, user_id=None):
 async def consume_challenge(request, key, user_id=None):
     challenge = request.session.pop(key, None)
     if challenge is None:
+        origin_and_rp(request)
         raise ValueError("Missing challenge")
     request.state.consumed_challenge = key
     if not await request.state.session_store.consume(request.state.session_id, key, challenge):
@@ -114,7 +115,6 @@ async def login_options(request: Request):
 
 @router.post("/passkey/login/verify")
 async def login_verify(payload: CredentialPayload, request: Request):
-    origin_and_rp(request)
     key = rate_key(request, "verify")
     await check_rate(request, key)
     try:
@@ -196,7 +196,7 @@ async def register_options(
     if len(credentials) >= LIMIT:
         raise AppHTTPError(422, err("PASSKEY_LIMIT", "Maksimal 10 passkey"))
     options = webauthn.generate_registration_options(
-        rp_id=rp_id, rp_name=request.app.state.settings.webauthn_rp_name,
+        rp_id=rp_id, rp_name=request.app.state.settings.webauthn_rp_name or "ISF Zakat",
         user_id=row["user_handle"], user_name=user["username"],
         exclude_credentials=[PublicKeyCredentialDescriptor(id=c["credential_id"])
                              for c in credentials if c["rp_id"] == rp_id],
@@ -211,7 +211,6 @@ async def register_options(
 
 @router.post("/passkey/register/verify")
 async def register_verify(payload: RegistrationPayload, request: Request, user_id: str = Depends(require_user)):
-    origin_and_rp(request)
     try:
         challenge, origin, rp_id = await consume_challenge(request, "passkey_register", user_id)
         verified = webauthn.verify_registration_response(

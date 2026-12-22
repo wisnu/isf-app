@@ -48,6 +48,8 @@ def test_registration_and_login(client, settings, monkeypatch):
     assert client.get("/api/auth/sessions").json()["data"][0]["auth_method"] == "passkey"
     assert client.post("/api/auth/passkey/login/verify", json={"credential": assertion}, headers=HEADERS).status_code == 401
     assert client.post("/api/auth/passkey/login/options", headers=HEADERS).status_code == 200
+    monkeypatch.setattr(passkey.webauthn, "verify_authentication_response",
+                        lambda **kwargs: SimpleNamespace(new_sign_count=1))
     assert client.post("/api/auth/passkey/login/verify", json={"credential": assertion}, headers=HEADERS).status_code == 401
 
 
