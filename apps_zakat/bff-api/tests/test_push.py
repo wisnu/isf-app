@@ -17,7 +17,7 @@ from app.modules.finance import monitoring
 from app.services import push_notifier as notifier
 from app.services.identity_client import IdentityUserNotFound
 from app.shared.config import Settings
-from conftest import CSRF_HEADERS
+from tests.conftest import CSRF_HEADERS
 
 MENU = "finance.monitoring.authorization"
 SUB = {"endpoint": "https://example.invalid/push", "keys": {"p256dh": "example", "auth": "example"}}
