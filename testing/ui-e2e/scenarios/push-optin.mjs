@@ -51,11 +51,11 @@ export async function run({ qa, expect, test }) {
     await expect(heading).toHaveCount(0)
   })
 
-  await test.step('Desktop: tampilan profil lama', async () => {
+  await test.step('Desktop: kartu opt-in juga tersedia', async () => {
     config = { enabled: true, eligible: true, public_key: 'mock-public-key' }
     await page.setViewportSize({ width: 1280, height: 800 })
     await page.goto('/profile/password')
     await expect(page.getByRole('heading', { name: 'Ubah Password' })).toBeVisible()
-    await expect(heading).toHaveCount(0)
+    await expect(heading).toBeVisible()
   })
 }

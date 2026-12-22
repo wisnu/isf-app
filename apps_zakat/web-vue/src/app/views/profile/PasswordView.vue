@@ -11,9 +11,6 @@ import CardHeader from '@/shared/components/CardHeader.vue'
 import CardTitle from '@/shared/components/CardTitle.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
 import PushNotificationsCard from '@/shared/components/PushNotificationsCard.vue'
-import { useBreakpoint } from '@/shared/composables/useBreakpoint'
-
-const { isDesktop } = useBreakpoint()
 </script>
 
 <template>
@@ -39,6 +36,6 @@ const { isDesktop } = useBreakpoint()
         </Alert>
       </CardContent>
     </Card>
-    <PushNotificationsCard v-if="!isDesktop" />
+    <PushNotificationsCard />
   </div>
 </template>
