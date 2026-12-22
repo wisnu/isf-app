@@ -9,6 +9,7 @@ from fastapi.responses import JSONResponse, RedirectResponse
 from app.modules.core import login_rate_limit
 from app.services.auth import establish_session
 from app.services.auth_providers.google import make_pkce
+from app.services.server_session import anonymous_session_allowed
 from app.services.identity_client import IdentityTimeout, IdentityUnavailable, IdentityUserNotFound
 from app.shared.response import err
 
@@ -85,6 +86,11 @@ async def google_start(request: Request, redirect: str = "/"):
             content=err("GOOGLE_NOT_CONFIGURED", "Google SSO is not configured"),
         )
 
+    if not await anonymous_session_allowed(request):
+        return JSONResponse(
+            status_code=429,
+            content=err("TOO_MANY_ATTEMPTS", "Terlalu banyak permintaan. Coba lagi sebentar."),
+        )
     state = secrets.token_urlsafe(32)
     verifier, challenge = make_pkce()
 
@@ -250,6 +256,7 @@ async def google_callback(
         profile=profile,
         session_version=user_row.get("session_version") or 0,
         active_tenant_id=default["id"],
+        auth_method="google",
     )
 
     await audit.log(

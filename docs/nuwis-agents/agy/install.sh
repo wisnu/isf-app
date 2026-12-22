@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # install.sh — Install nuwis-* untuk Antigravity (AGY)
-# - skills/ agents/ commands/  → .agents/skills/<name>/SKILL.md
+# - Canonical Claude specs → shared .agents/skills/<name>/SKILL.md (Codex + AGY)
 # - GEMINI.md.template         → GEMINI.md (project root, dibaca AGY sebagai rule)
 #
 # Usage: bash docs/nuwis-agents/agy/install.sh [--update] [--dry-run] [--regen] [--no-rules]
-#   --update   : overwrite file yang sudah ada
+#   --update   : overwrite GEMINI.md yang sudah ada (shared skills selalu disinkronkan)
 #   --dry-run  : preview tanpa menulis
 #   --regen    : jalankan convert.py dulu (sinkron dari ../claude/)
 #   --no-rules : jangan pasang GEMINI.md
@@ -30,7 +30,7 @@ echo "  Target : $TARGET"
 [ $DRY_RUN -eq 1 ] && echo "  Mode   : DRY RUN"
 echo ""
 
-if [ $REGEN -eq 1 ]; then
+if [ $REGEN -eq 1 ] && [ $DRY_RUN -eq 0 ]; then
   python3 "$SCRIPT_DIR/convert.py"
   echo ""
 fi
@@ -47,14 +47,12 @@ install_one() {
   fi
 }
 
-for group in skills agents commands; do
-  echo "── $group ─────────────────────────────────────"
-  for dir in "$SCRIPT_DIR/$group"/*/; do
-    [ -f "$dir/SKILL.md" ] || continue
-    name="$(basename "$dir")"
-    install_one "$dir/SKILL.md" "$TARGET/$name/SKILL.md" ".agents/skills/$name"
-  done
-done
+echo "── shared skills ───────────────────────────────────"
+if [ $DRY_RUN -eq 1 ]; then
+  python3 "$SCRIPT_DIR/../sync.py" --target shared --dry-run
+else
+  python3 "$SCRIPT_DIR/../sync.py" --target shared
+fi
 
 if [ $RULES -eq 1 ]; then
   echo "── rules ──────────────────────────────────────"

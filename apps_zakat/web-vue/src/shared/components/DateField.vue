@@ -1,14 +1,15 @@
 <script setup lang="ts">
 import { CalendarDays } from 'lucide-vue-next'
-import { shallowRef, useTemplateRef, watch } from 'vue'
+import { onBeforeUnmount, shallowRef, useTemplateRef, watch } from 'vue'
 import { toIsoDate } from '@/shared/utils/date'
 
 // Input tanggal DD-MM-YYYY (tampilan) ↔ YYYY-MM-DD ISO (v-model).
 //
 // Keyboard typing:
-//   - Ketik angka saja: "04062026" → auto-format ke "04-06-2026" saat blur/Enter
-//   - Ketik dengan dash: "04-06-2026" → dash disisipkan otomatis di posisi ke-2 dan ke-4
-//   - Karakter ke-10 yang valid langsung emit tanpa perlu blur
+//   - Ketik/paste DDMMYYYY, DD-MM-YYYY, DD/MM/YYYY, atau DD.MM.YYYY → DD-MM-YYYY
+//   - Delapan digit yang valid langsung emit ISO tanpa perlu blur
+//   - Input kosong saat blur/Enter → emit '' jika model sebelumnya terisi
+//   - Validasi tanggal wajib dilakukan oleh halaman pemakai
 //   - Enter key meng-commit input (sama seperti blur)
 //   - Input invalid saat blur → tampil ring merah 800ms, lalu revert ke nilai valid terakhir
 //
@@ -56,15 +57,24 @@ function displayToIso(s: string): string | null {
 const text = shallowRef(isoToDisplay(props.modelValue))
 const hasError = shallowRef(false)
 const picker = useTemplateRef<HTMLInputElement>('picker')
+let revertTimer: ReturnType<typeof setTimeout> | undefined
+
+function cancelRevert() {
+  clearTimeout(revertTimer)
+  revertTimer = undefined
+}
+
+onBeforeUnmount(cancelRevert)
 
 // Sinkronisasi saat v-model berubah dari luar — hindari overwrite saat user sedang mengetik
 watch(
   () => props.modelValue,
   (v) => {
+    cancelRevert()
+    hasError.value = false
     const display = isoToDisplay(v)
     if (display !== text.value) {
       text.value = display
-      hasError.value = false
     }
   },
 )
@@ -73,34 +83,41 @@ watch(
 
 function onInput(e: Event) {
   const inp = e.target as HTMLInputElement
-  const isDeleting = ((e as InputEvent).inputType ?? '').startsWith('delete')
-  let val = inp.value
+  cancelRevert()
+  const raw = inp.value
+  const caret = inp.selectionStart ?? raw.length
+  const digits = raw.replace(/\D/g, '').slice(0, 8)
+  const digitsBeforeCaret = raw.slice(0, caret).replace(/\D/g, '').length
+  let formatted = [digits.slice(0, 2), digits.slice(2, 4), digits.slice(4)]
+    .filter(Boolean).join('-')
 
-  // Buang karakter selain digit dan dash (handle paste "04/06/2026" atau "04.06.2026")
-  const cleaned = val.replace(/[^\d-]/g, '')
-  if (cleaned !== val) {
-    val = cleaned
-    inp.value = val
+  // Pertahankan separator manual di akhir segmen selama tanggal belum lengkap.
+  if ((digits.length === 2 || digits.length === 4) && /[-/.]$/.test(raw)) {
+    formatted += '-'
   }
 
-  // Auto-insert dash setelah digit ke-2 dan ke-4 — hanya saat mengetik maju
-  if (!isDeleting) {
-    const digits = val.replace(/-/g, '')
-    if (digits.length === 2 && val === digits) {
-      val = digits + '-'
-      inp.value = val
-    } else if (digits.length === 4 && val.replace(/-/g, '') === digits) {
-      val = `${digits.slice(0, 2)}-${digits.slice(2)}-`
-      inp.value = val
+  if (formatted !== raw) {
+    // Posisi caret mengikuti jumlah digit di sebelah kirinya.
+    let position = 0
+    let count = 0
+    while (position < formatted.length && count < digitsBeforeCaret) {
+      if (formatted[position] !== '-') count++
+      position++
     }
+    // Delete maju pada separator harus bisa melewati separator yang disisipkan kembali.
+    if (formatted[position] === '-' &&
+        (/[-/.]/.test(raw[caret - 1] ?? '') || (e as InputEvent).inputType === 'deleteContentForward')) {
+      position++
+    }
+    inp.value = formatted
+    inp.setSelectionRange(position, position)
   }
 
-  text.value = val
+  text.value = formatted
   hasError.value = false
 
-  // Emit segera saat karakter ke-10 sudah valid
-  if (val.length === 10) {
-    const iso = displayToIso(val)
+  if (digits.length === 8) {
+    const iso = displayToIso(formatted)
     if (iso) {
       emit('update:modelValue', iso)
     } else {
@@ -110,7 +127,8 @@ function onInput(e: Event) {
 }
 
 function commit() {
-  let iso = displayToIso(text.value)
+  cancelRevert()
+  const iso = displayToIso(text.value)
   if (iso) {
     text.value = isoToDisplay(iso)
     hasError.value = false
@@ -118,28 +136,17 @@ function commit() {
     return
   }
 
-  // Fallback: 8 digit tanpa dash → format otomatis DD-MM-YYYY
-  const digits = text.value.replace(/\D/g, '')
-  if (digits.length === 8) {
-    const formatted = `${digits.slice(0, 2)}-${digits.slice(2, 4)}-${digits.slice(4)}`
-    iso = displayToIso(formatted)
-    if (iso) {
-      text.value = formatted
-      hasError.value = false
-      emit('update:modelValue', iso)
-      return
-    }
-  }
-
-  // Input kosong — biarkan, tidak perlu error
   if (!text.value.trim()) {
     text.value = ''
+    hasError.value = false
+    if (props.modelValue) emit('update:modelValue', '')
     return
   }
 
   // Input ada tapi tidak valid — tunjukkan ring merah lalu revert
   hasError.value = true
-  setTimeout(() => {
+  revertTimer = setTimeout(() => {
+    revertTimer = undefined
     text.value = isoToDisplay(props.modelValue)
     hasError.value = false
   }, 800)
@@ -148,8 +155,8 @@ function commit() {
 function onKeydown(e: KeyboardEvent) {
   if (e.key === 'Enter') {
     e.preventDefault()
-    commit()
-    ;(e.target as HTMLElement).blur()
+    const input = e.target as HTMLInputElement
+    input.blur()
   }
 }
 
@@ -165,7 +172,8 @@ function openPicker() {
 
 function onPick(e: Event) {
   const v = (e.target as HTMLInputElement).value
-  if (!v) return
+  if (!v || !displayToIso(isoToDisplay(v))) return
+  cancelRevert()
   // Update text langsung agar tampilan segera sinkron (tidak menunggu watch)
   text.value = isoToDisplay(v)
   hasError.value = false

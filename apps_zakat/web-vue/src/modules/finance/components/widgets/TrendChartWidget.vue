@@ -9,6 +9,7 @@ import CardContent from '@/shared/components/CardContent.vue'
 import CardDescription from '@/shared/components/CardDescription.vue'
 import CardHeader from '@/shared/components/CardHeader.vue'
 import CardTitle from '@/shared/components/CardTitle.vue'
+import { useBreakpoint } from '@/shared/composables/useBreakpoint'
 import { useChartTheme } from '@/shared/composables/useChartTheme'
 
 const props = withDefaults(
@@ -30,6 +31,7 @@ const hasAnyValue = computed(
 )
 
 const chartTheme = useChartTheme()
+const { isDesktop } = useBreakpoint()
 
 function formatIdr(n: number): string {
   return new Intl.NumberFormat('id-ID', {
@@ -91,7 +93,7 @@ const options = computed(() => ({
   scales: {
     x: {
       grid: { color: chartTheme.value.grid },
-      ticks: { color: chartTheme.value.text },
+      ticks: { color: chartTheme.value.text, ...(!isDesktop.value && { maxTicksLimit: 4, maxRotation: 0 }) },
     },
     y: {
       grid: { color: chartTheme.value.grid },
@@ -105,12 +107,12 @@ const options = computed(() => ({
 </script>
 
 <template>
-  <Card class="h-full">
+  <Card class="h-full max-lg:min-w-0">
     <CardHeader>
       <CardTitle>Tren 6 Bulan</CardTitle>
       <CardDescription>Penerimaan vs Penyaluran</CardDescription>
     </CardHeader>
-    <CardContent>
+    <CardContent class="max-lg:px-3">
       <div class="h-64 flex items-center justify-center" v-if="loading">
         <div class="flex items-center gap-2 text-muted text-sm">
           <Loader2 class="w-4 h-4 animate-spin" />
@@ -133,7 +135,7 @@ const options = computed(() => ({
           </p>
         </div>
       </div>
-      <div v-else class="h-64">
+      <div v-else class="max-lg:relative max-lg:w-full h-64">
         <Line :data="chartData" :options="options" />
       </div>
     </CardContent>

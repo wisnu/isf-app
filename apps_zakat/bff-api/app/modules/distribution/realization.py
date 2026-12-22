@@ -22,13 +22,6 @@ _MENU_REGULAR = 'distribution.realization.regular.list'
 _MENU_NON_REGULAR = 'distribution.realization.non-regular.list'
 
 
-def _resolve_branch(request: Request) -> str | None:
-    access = request.session.get('branch_access', 'single')
-    if access == 'all':
-        return None
-    return request.session.get('primary_branch') or ''
-
-
 def _make_routes(router: APIRouter, api_prefix: str, menu_key: str) -> None:
 
     @router.get('/lookup/memos')
@@ -40,6 +33,8 @@ def _make_routes(router: APIRouter, api_prefix: str, menu_key: str) -> None:
         _, err_resp = await current_user_id_or_401(request)
         if err_resp:
             return err_resp
+        # Validate branch context before the legacy unscoped lookup.
+        branch_scope(request)
         params: dict = {}
         if search:
             params['search'] = search
@@ -70,7 +65,7 @@ def _make_routes(router: APIRouter, api_prefix: str, menu_key: str) -> None:
         _, err_resp = await current_user_id_or_401(request)
         if err_resp:
             return err_resp
-        branch = _resolve_branch(request)
+        branch = branch_scope(request).get('scope_branch')
         params: dict = {'page': page, 'page_size': page_size}
         if date_from:
             params['date_from'] = date_from

@@ -538,7 +538,7 @@ podman-compose -f docker-compose.wakaf.yml up -d   # → http://localhost:5174
 
 ## Subagent Skills (untuk Workflow)
 
-> **Lingkungan herdr** (`HC_TERMINAL_ID` terisi): sub-agent untuk pekerjaan paralel/panjang dijalankan
+> **Default: lingkungan herdr** (user selalu bekerja di herdr; cek `HC_TERMINAL_ID`): sub-agent untuk pekerjaan paralel/panjang dijalankan
 > sebagai terminal `hc` (`hc run --bg --name <nama> --cwd <worktree> -- claude --agent <nuwis-agent> ...`)
 > di git worktree terpisah, bukan Agent in-process, agar terlihat & bisa di-attach user.
 > Detail: `.claude/rules/herdr-subagents.md`.

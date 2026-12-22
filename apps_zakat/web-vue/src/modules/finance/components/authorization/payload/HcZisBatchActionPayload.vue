@@ -19,7 +19,7 @@ const newDate = computed(() => d(props.payload.tanggal_baru))
 </script>
 
 <template>
-  <div class="px-6 py-4 space-y-3 text-sm">
+  <div class="max-lg:min-w-0 max-lg:break-words px-4 lg:px-6 py-4 space-y-3 text-sm">
     <p v-if="isDelete" class="text-xs text-red-600 dark:text-red-400">Batch berikut akan dihapus bila disetujui:</p>
     <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2">
       <div><dt class="text-xs text-muted">ID Batch</dt><dd class="tabular-nums">#{{ show(payload.batch_id) }}</dd></div>

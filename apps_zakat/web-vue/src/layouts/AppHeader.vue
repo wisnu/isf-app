@@ -1,14 +1,27 @@
 <script setup lang="ts">
-import { ChevronRight, KeyRound, LogOut, Menu } from 'lucide-vue-next'
+import { Bell, ChevronRight, KeyRound, LogOut, Menu, ShieldCheck } from 'lucide-vue-next'
 import { computed, onBeforeUnmount, onMounted, shallowRef } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { useAuthStore } from '@/app/stores/auth.store'
 import { useSidebarStore } from '@/app/stores/sidebar.store'
+import { usePushPromptStore } from '@/app/stores/push-prompt.store'
+import { useBreakpoint } from '@/shared/composables/useBreakpoint'
 import { dmyShort } from '@/shared/utils/date'
 
 const auth = useAuthStore()
 const sidebar = useSidebarStore()
+const pushPrompt = usePushPromptStore()
+const { isDesktop } = useBreakpoint()
+
+// Hamburger: desktop toggle collapse, HP buka drawer
+const menuExpanded = computed(() => (isDesktop.value ? !sidebar.collapsed : sidebar.mobileOpen))
+const menuLabel = computed(() => (isDesktop.value ? (sidebar.collapsed ? 'Buka sidebar' : 'Tutup sidebar') : 'Buka menu navigasi'))
+
+function onMenuClick() {
+  if (isDesktop.value) sidebar.toggle()
+  else sidebar.openMobile()
+}
 const route = useRoute()
 const router = useRouter()
 
@@ -104,6 +117,16 @@ function goChangePassword() {
   router.push({ name: 'profile-password' })
 }
 
+function goSecurity() {
+  closeDropdown()
+  router.push({ name: 'profile-security' })
+}
+
+function openPushSettings() {
+  closeDropdown()
+  pushPrompt.show('settings')
+}
+
 async function doLogout() {
   closeDropdown()
   await auth.logout()
@@ -126,15 +149,16 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick, tru
     class="flex items-center shrink-0 h-14 border-b border-border bg-background/95 backdrop-blur-md px-4 gap-3"
   >
     <!-- LEFT: hamburger + breadcrumb (static, not flex-1) -->
-    <div class="flex items-center gap-3 shrink-0">
+    <div class="flex items-center gap-3 min-w-0">
       <!-- Sidebar toggle -->
-      <button :aria-label="sidebar.collapsed ? 'Buka sidebar' : 'Tutup sidebar'"
+      <button :aria-label="menuLabel"
+        :aria-expanded="menuExpanded"
         v-if="auth.user"
         type="button"
         class="w-8 h-8 grid place-items-center rounded-[9px] border border-border bg-surface text-muted
                hover:bg-surface-muted hover:border-border-strong transition-all shrink-0"
-        :title="sidebar.collapsed ? 'Buka sidebar' : 'Tutup sidebar'"
-        @click="sidebar.toggle"
+        :title="menuLabel"
+        @click="onMenuClick"
       >
         <Menu aria-hidden="true" class="w-4 h-4" />
       </button>
@@ -166,6 +190,9 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick, tru
           type="button"
           class="flex items-center gap-2 px-2 py-1.5 rounded-[10px] border border-border bg-surface hover:bg-surface-muted transition-all"
           :title="displayName"
+          :aria-label="`Menu akun ${displayName}`"
+          aria-haspopup="menu"
+          :aria-expanded="dropdownOpen"
           @click="toggleDropdown"
         >
           <div class="w-7 h-7 rounded-full bg-blue-600 grid place-items-center shrink-0">
@@ -191,6 +218,25 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick, tru
           >
             <KeyRound class="w-3.5 h-3.5 shrink-0 text-subtle" />
             <span>Ubah Password</span>
+          </button>
+          <button
+            type="button"
+            class="flex items-center gap-2.5 w-full text-left px-4 py-2.5 text-xs text-foreground hover:bg-surface-muted transition-colors"
+            role="menuitem"
+            @click="goSecurity"
+          >
+            <ShieldCheck class="w-3.5 h-3.5 shrink-0 text-subtle" />
+            <span>Keamanan &amp; Perangkat</span>
+          </button>
+          <button
+            v-if="pushPrompt.eligible"
+            type="button"
+            class="flex items-center gap-2.5 w-full text-left px-4 py-2.5 text-xs text-foreground hover:bg-surface-muted transition-colors"
+            role="menuitem"
+            @click="openPushSettings"
+          >
+            <Bell class="w-3.5 h-3.5 shrink-0 text-subtle" />
+            <span>Notifikasi Otorisasi</span>
           </button>
           <div class="my-1 border-t border-border" aria-hidden="true" />
           <button

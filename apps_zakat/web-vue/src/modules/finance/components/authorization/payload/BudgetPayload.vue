@@ -39,7 +39,7 @@ const payloadSnapshotDiffers = computed(
 </script>
 
 <template>
-  <div class="px-6 py-4 space-y-3 text-sm">
+  <div class="max-lg:min-w-0 max-lg:break-words px-4 lg:px-6 py-4 space-y-3 text-sm">
     <p v-if="kind === 'budget_delete'" class="text-xs text-red-600 dark:text-red-400">
       Anggaran berikut akan dihapus bila disetujui:
     </p>
@@ -57,7 +57,7 @@ const payloadSnapshotDiffers = computed(
       </template>
     </dl>
 
-    <p v-if="payloadSnapshotDiffers" class="inline-flex items-center gap-1 text-2xs text-amber-700 dark:text-amber-300">
+    <p v-if="payloadSnapshotDiffers" class="inline-flex max-lg:min-w-0 items-center gap-1 text-2xs text-amber-700 dark:text-amber-300">
       <AlertTriangle class="w-3 h-3" aria-hidden="true" />Data pada pengajuan berbeda dari data saat ini di sistem; yang ditampilkan adalah data sistem.
     </p>
 

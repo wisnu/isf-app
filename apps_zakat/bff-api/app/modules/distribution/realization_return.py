@@ -17,13 +17,6 @@ router = APIRouter(
 _MENU_KEY = 'distribution.realization-return.list'
 
 
-def _resolve_branch(request: Request) -> str | None:
-    access = request.session.get('branch_access', 'single')
-    if access == 'all':
-        return None
-    return request.session.get('primary_branch') or ''
-
-
 @router.get('/lookup/cost-items')
 async def lookup_cost_items(
     request: Request,
@@ -48,6 +41,8 @@ async def lookup_realizations(
     _, err_resp = await current_user_id_or_401(request)
     if err_resp:
         return err_resp
+    # Validate branch context before the legacy unscoped lookup.
+    branch_scope(request)
     params: dict = {'page': page, 'page_size': page_size}
     if search:
         params['search'] = search
@@ -83,7 +78,7 @@ async def list_realization_returns(
     _, err_resp = await current_user_id_or_401(request)
     if err_resp:
         return err_resp
-    branch = _resolve_branch(request)
+    branch = branch_scope(request).get('scope_branch')
     params: dict = {'page': page, 'page_size': page_size}
     if begin_date:
         params['begin_date'] = begin_date

@@ -1,11 +1,13 @@
 <script setup lang="ts">
+import type { MenuKey } from '@/shared/constants/menu-keys'
 import { Plus, Search } from 'lucide-vue-next'
-import { useTemplateRef } from 'vue'
+import { onMounted, useTemplateRef } from 'vue'
 
 import Button from '@/shared/components/Button.vue'
 import DateField from '@/shared/components/DateField.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
+import { usePermission } from '@/shared/composables/usePermission'
 
 import RealizationDeleteModal from './RealizationDeleteModal.vue'
 import RealizationFormModal from './RealizationFormModal.vue'
@@ -14,30 +16,30 @@ import { useRealizationList } from './useRealizationList'
 
 const props = defineProps<{
   apiPrefix: string
+  menuKey: MenuKey
   pageTitle: string
   /** 'R' (rutin) | 'N' (non rutin) — kode tipe realisasi; backend menentukan tipe dari path. */
   realizationType: 'R' | 'N'
 }>()
 
+const { canAdd, canEdit, canDelete, canDetail } = usePermission(props.menuKey)
+
 const {
-  rows, loading, errorMsg, hasLoaded, page, pageSize, totalPages, totalRec,
-  filterDateFrom, filterDateTo, from, to, load, goto, search,
+  rows, loading, errorMsg, page, pageSize, totalPages, totalRec,
+  filterDateFrom, filterDateTo, from, to, load, goto, search, changePageSize,
 } = useRealizationList(props.apiPrefix)
 
 const formModal = useTemplateRef('formModal')
 const deleteModal = useTemplateRef('deleteModal')
 
-function onSaved() {
-  page.value = 1
-  load()
-}
+onMounted(() => load())
 </script>
 
 <template>
   <div class="space-y-4">
     <PageHeader :title="pageTitle" subtitle="Kelola realisasi program penyaluran.">
       <template #actions>
-        <Button size="sm" @click="formModal?.openCreate()">
+        <Button v-if="canAdd" size="sm" @click="formModal?.openCreate()">
           <Plus aria-hidden="true" class="w-3.5 h-3.5" />
           Tambah
         </Button>
@@ -73,27 +75,32 @@ function onSaved() {
       <!-- Count + Pagination -->
       <div class="flex items-center justify-between border-x bg-surface px-4 py-2">
         <span class="text-xs text-muted">
-          <template v-if="!hasLoaded">Klik Tampilkan untuk memuat data</template>
-          <template v-else-if="totalRec === 0">Tidak ada data</template>
-          <template v-else>Showing {{ from }}–{{ to }} of <strong>{{ totalRec }}</strong> records</template>
+          <template v-if="loading">Memuat...</template>
+          <template v-else-if="errorMsg">Gagal memuat data</template>
+          <template v-else-if="totalRec === 0">0 data</template>
+          <template v-else>{{ from }}–{{ to }} dari {{ totalRec }} data</template>
         </span>
         <TablePagination
-          v-if="hasLoaded && totalPages > 1"
-          :page="page" :total-pages="totalPages" :total="totalRec" :page-size="pageSize"
-          @goto="goto"
+          :page="page" :total-pages="totalPages" :page-size="pageSize"
+          :loading="loading"
+          @prev="goto(page - 1)" @next="goto(page + 1)" @update:page-size="changePageSize"
         />
       </div>
 
       <RealizationTable
         :rows="rows"
-        :has-loaded="hasLoaded"
+        :loading="loading"
+        :error-msg="errorMsg"
+        :can-edit="canEdit"
+        :can-delete="canDelete"
+        :can-detail="canDetail"
         @view="formModal?.openView($event)"
         @edit="formModal?.openEdit($event)"
         @delete="deleteModal?.open($event)"
       />
     </div>
 
-    <RealizationFormModal ref="formModal" :api-prefix="apiPrefix" :page-title="pageTitle" @saved="onSaved" />
+    <RealizationFormModal ref="formModal" :api-prefix="apiPrefix" :page-title="pageTitle" @saved="search" />
     <RealizationDeleteModal ref="deleteModal" :api-prefix="apiPrefix" :page-title="pageTitle" @deleted="load" />
   </div>
 </template>

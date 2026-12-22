@@ -9,6 +9,7 @@ import CardContent from '@/shared/components/CardContent.vue'
 import CardDescription from '@/shared/components/CardDescription.vue'
 import CardHeader from '@/shared/components/CardHeader.vue'
 import CardTitle from '@/shared/components/CardTitle.vue'
+import { useBreakpoint } from '@/shared/composables/useBreakpoint'
 import { useChartTheme } from '@/shared/composables/useChartTheme'
 import { formatIdr, formatIdrShort } from '@/shared/utils/format'
 
@@ -31,6 +32,7 @@ function monthLabel(ym: string): string {
 }
 
 const chartTheme = useChartTheme()
+const { isDesktop } = useBreakpoint()
 
 const points = computed(() => props.data?.points ?? [])
 const hasAnyValue = computed(() => points.value.some((p) => p.realized !== 0))
@@ -85,7 +87,7 @@ const options = computed(() => ({
     },
   },
   scales: {
-    x: { grid: { color: chartTheme.value.grid }, ticks: { color: chartTheme.value.text } },
+    x: { grid: { color: chartTheme.value.grid }, ticks: { color: chartTheme.value.text, ...(!isDesktop.value && { maxTicksLimit: 4, maxRotation: 0 }) } },
     y: {
       grid: { color: chartTheme.value.grid },
       ticks: { color: chartTheme.value.text, callback: (v: string | number) => formatIdrShort(Number(v)) },
@@ -95,12 +97,12 @@ const options = computed(() => ({
 </script>
 
 <template>
-  <Card class="h-full">
+  <Card class="h-full max-lg:min-w-0">
     <CardHeader>
       <CardTitle>Tren 12 Bulan</CardTitle>
       <CardDescription>Realisasi penghimpunan{{ hasTarget ? ' vs target rata-rata bulanan' : '' }}</CardDescription>
     </CardHeader>
-    <CardContent>
+    <CardContent class="max-lg:px-3">
       <div v-if="loading" class="h-72 flex items-center justify-center">
         <div class="flex items-center gap-2 text-muted text-sm">
           <Loader2 class="w-4 h-4 animate-spin" aria-hidden="true" />
@@ -128,7 +130,7 @@ const options = computed(() => ({
           <p class="text-xs text-muted">Tidak ada realisasi dalam 12 bulan yang berakhir pada periode terpilih.</p>
         </div>
       </div>
-      <div v-else class="h-72">
+      <div v-else class="max-lg:relative max-lg:w-full h-72">
         <Chart type="bar" :data="chartData" :options="options" />
       </div>
       <p v-if="data && !data.target_available && !loading && !error" class="mt-2 text-xs text-muted">

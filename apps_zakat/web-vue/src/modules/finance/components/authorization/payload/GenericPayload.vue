@@ -64,7 +64,7 @@ function columns(rows: Rec[]): string[] {
 </script>
 
 <template>
-  <div :class="nested ? 'space-y-2' : 'px-6 py-5 space-y-4'">
+  <div class="max-lg:min-w-0 max-lg:break-words" :class="nested ? 'space-y-2' : 'px-4 lg:px-6 py-5 space-y-4'">
     <p v-if="!nested" class="text-2xs font-semibold uppercase tracking-wider text-subtle">Data Input</p>
 
     <dl v-if="scalars.length" class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3">

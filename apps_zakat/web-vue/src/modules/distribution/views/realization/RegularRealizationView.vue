@@ -4,6 +4,7 @@ import RealizationPage from '@/modules/distribution/components/realization/Reali
 
 <template>
   <RealizationPage
+    menu-key="distribution.realization.regular.list"
     api-prefix="/api/distribution/realization/regular"
     page-title="Realisasi Program Rutin"
     realization-type="R"

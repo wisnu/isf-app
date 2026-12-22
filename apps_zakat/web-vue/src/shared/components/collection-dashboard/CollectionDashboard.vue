@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Building2, RefreshCw } from 'lucide-vue-next'
-import { computed, onMounted } from 'vue'
+import { computed, inject, onMounted } from 'vue'
 
 import { useAuthStore } from '@/app/stores/auth.store'
 import Button from '@/shared/components/Button.vue'
@@ -13,21 +13,13 @@ import CollectionKpiCards from './CollectionKpiCards.vue'
 import CollectionQueueCards from './CollectionQueueCards.vue'
 import CollectionTopDonors from './CollectionTopDonors.vue'
 import CollectionTrendChart from './CollectionTrendChart.vue'
-import { useCollectionDashboard } from './useCollectionDashboard'
+import { collectionDashboardKey, useCollectionDashboard } from './useCollectionDashboard'
 
 const auth = useAuthStore()
-const d = useCollectionDashboard()
+const d = inject(collectionDashboardKey, null) ?? useCollectionDashboard()
 
 const branchOptions = computed(() => (auth.user?.branches ?? []).map((b) => ({ value: b, label: b })))
-const anyLoading = computed(
-  () =>
-    d.kpis.loading.value ||
-    d.trend.loading.value ||
-    d.composition.loading.value ||
-    d.topDonors.loading.value ||
-    d.queue.loading.value ||
-    d.hcStatus.loading.value,
-)
+const anyLoading = d.busy
 
 // Dashboard: auto-load saat mount (pengecualian eksplisit — bukan halaman laporan).
 onMounted(() => {
@@ -38,12 +30,12 @@ onMounted(() => {
 <template>
   <div class="space-y-6">
     <!-- Filter -->
-    <div class="flex flex-wrap items-center justify-between gap-4">
-      <div class="flex flex-wrap items-center gap-4">
-        <PeriodFilter v-model:bulan="d.month.value" v-model:tahun="d.year.value" />
-        <div v-if="d.isAllBranch.value" class="flex items-center gap-2">
+    <div class="flex flex-wrap items-center justify-between gap-4 max-lg:grid max-lg:grid-cols-[minmax(0,1fr)_auto] max-lg:gap-2">
+      <div class="flex flex-wrap items-center gap-4 max-lg:contents">
+        <PeriodFilter v-model:bulan="d.month.value" v-model:tahun="d.year.value" class="max-lg:col-span-2 max-lg:[&>select]:min-w-0 max-lg:[&>select]:flex-1 max-lg:[&>select]:px-2" />
+        <div v-if="d.isAllBranch.value" class="flex items-center gap-2 max-lg:min-w-0">
           <span class="text-sm text-muted">Cabang:</span>
-          <div class="w-48">
+          <div class="w-48 max-lg:min-w-0 max-lg:flex-1">
             <SearchSelect
               v-model="d.branch.value"
               :options="branchOptions"
@@ -60,9 +52,9 @@ onMounted(() => {
           {{ auth.user?.primary_branch ?? '–' }}
         </span>
       </div>
-      <Button variant="outline" size="sm" :disabled="anyLoading" aria-label="Muat ulang dashboard" @click="d.loadAll()">
-        <RefreshCw class="w-3.5 h-3.5 mr-1" :class="anyLoading ? 'animate-spin' : ''" aria-hidden="true" />
-        Refresh
+      <Button variant="outline" size="sm" class="max-lg:px-2" :disabled="anyLoading" aria-label="Muat ulang dashboard" @click="d.loadAll()">
+        <RefreshCw class="w-3.5 h-3.5 lg:mr-1" :class="anyLoading ? 'animate-spin' : ''" aria-hidden="true" />
+        <span class="max-lg:sr-only">Refresh</span>
       </Button>
     </div>
 
@@ -88,7 +80,7 @@ onMounted(() => {
     />
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-      <div class="lg:col-span-2">
+      <div class="lg:col-span-2 max-lg:min-w-0">
         <CollectionTrendChart
           :data="d.trend.data.value"
           :loading="d.trend.loading.value"

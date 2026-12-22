@@ -13,6 +13,14 @@
 | File acuan BFF | `bff-api/app/modules/finance/master.py` (route master), `monitoring.py:16-41,89-160,622-637` (save-and-submit generik), `app/services/session_ctx.py` |
 | File acuan api-python | `api-python/app/modules/finance/master/{coa,bank,petty_cash,parameter}/{router,schema,service}.py`, `monitoring/authorization/service.py:21-93,192-251,540-600` |
 
+> ⚠ **Usang sebagian (dicek 2026-12-21).** Sejak COA-KAS, `coa`, `cash_branch` (Kas Besar/Cabang) dan `petty_cash` (Kas Kecil)
+> **sudah punya dispatcher + hold guard**. Kas Kecil tidak lagi menulis langsung, dan entity generik `kas` sudah dipecah. Ringkasan butir 1, 2, 4
+> dan [Cell B5.8](#cell-b5-8) di bawah tidak berlaku lagi. SQL dispatcher yang berlaku ada di
+> [`../dispatcher/03-finance-master-budget-period.md`](../dispatcher/03-finance-master-budget-period.md)
+> ([coa](../dispatcher/03-finance-master-budget-period.md#coa), [cash_branch](../dispatcher/03-finance-master-budget-period.md#cash_branch),
+> [petty_cash](../dispatcher/03-finance-master-budget-period.md#petty_cash), [bank](../dispatcher/03-finance-master-budget-period.md#bank),
+> [budget_owner](../dispatcher/03-finance-master-budget-period.md#budget_owner)).
+
 **Ringkasan.**
 1. **COA** hanya *dibaca* (`transaction.account`, list + export XLSX). Tombol "Tambah COA" mengirim submission `coa`, namun **tidak ada dispatcher** → setelah approve status `AUTHORIZED` tanpa satu baris pun ditulis ke DB (lihat [Cell B5.8](#cell-b5-8)).
 2. **Kas** (`finance.cash`): layar list memakai **data dummy** di FE; "Tambah Kas" mengirim submission `kas` yang juga **tanpa dispatcher** (sama seperti COA).
@@ -834,6 +842,8 @@ Cek B3.h memakai kolom nyata `transaction.budget.ownerid` (komentar keputusan 20
 
 <a id="cell-b5-8"></a>
 ### Cell B5.8 · COA & Kas — approve tanpa dispatcher
+
+> ⚠ **Tidak berlaku lagi**: lihat [katalog dispatcher](../dispatcher/03-finance-master-budget-period.md#coa).
 
 > 🧭 Tahap: DISPATCH · Dari: [00 approve](00-authorization.md#cell-b5) · Lanjut: [B6](#cell-b6)
 

@@ -1,15 +1,20 @@
 from __future__ import annotations
 
-from contextlib import asynccontextmanager
+import asyncio
+from contextlib import asynccontextmanager, suppress
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from starlette.middleware.sessions import SessionMiddleware
+from app.services.server_session import ServerSessionMiddleware, PostgresSessionStore, cleanup_sessions
 
 # ── Core (auth, session) ──────────────────────────────────────────────────────
 from app.modules.core.auth import router as auth_router
 from app.modules.core.auth_google import router as google_router
 from app.modules.core.tenants import router as tenants_router
+from app.modules.core.push import router as push_router
+from app.modules.core.sessions import router as sessions_router
+from app.modules.core.passkey import router as passkey_router
+from app.services.push_notifier import run_poller
 
 # ── Finance — Master Data ─────────────────────────────────────────────────────
 from app.modules.finance.master import (
@@ -180,13 +185,26 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             timeout=cfg.identity_timeout,
             internal_token=cfg.internal_api_token,
         )
+        app.state.session_store = PostgresSessionStore(pool)
+        cleanup = asyncio.create_task(cleanup_sessions(app.state.session_store, cfg.session_idle_timeout_seconds))
+        poller = None
+        if cfg.push_enabled:
+            poller = asyncio.create_task(run_poller(app.state.identity_client, db, cfg))
         try:
             yield
         finally:
+            if poller is not None:
+                poller.cancel()
+                with suppress(asyncio.CancelledError):
+                    await poller
+            cleanup.cancel()
+            with suppress(asyncio.CancelledError):
+                await cleanup
             await auth_pool.close_pool()
 
     app = FastAPI(title="isf-app bff-api", version="0.2.0", lifespan=lifespan, **docs_kwargs(getattr(cfg, "app_env", "development")))
 
+    app.state.settings = cfg
     register_exception_handlers(app)
     # S8: 422 VALIDATION_ERROR + 500 generik (middleware request_id dipasang di bawah).
     install_error_handling(app, request_id_middleware=False)
@@ -195,11 +213,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.add_middleware(CSRFMiddleware)
     app.add_middleware(RequestIDMiddleware)
     app.add_middleware(
-        SessionMiddleware,
-        secret_key=cfg.session_secret,
-        session_cookie="isf_session",
-        same_site="lax",
-        https_only=is_prod,
+        ServerSessionMiddleware,
+        secure=is_prod,
+        require_store=is_prod,
+        idle=cfg.session_idle_timeout_seconds,
         max_age=cfg.session_max_age_seconds,
     )
     app.add_middleware(
@@ -220,6 +237,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(auth_router,    prefix="/api")
     app.include_router(google_router,  prefix="/api")
     app.include_router(tenants_router, prefix="/api")
+    app.include_router(push_router)
+    app.include_router(sessions_router)
+    app.include_router(passkey_router)
 
     # Finance — routers already carry full /api/finance/... prefix
     app.include_router(coa_router)

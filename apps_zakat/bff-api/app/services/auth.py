@@ -260,6 +260,7 @@ def establish_session(
     profile: dict,
     session_version: int,
     active_tenant_id: str | None,
+    auth_method: str = "password",
 ) -> dict:
     """Mulai session baru setelah login sukses (password / Google).
 
@@ -267,6 +268,8 @@ def establish_session(
     login, dan field profil. Return field profil (roles/branches/...)."""
     fields = profile_session_fields(profile)
     now = _now()
+    request.state.rotate_session = True
+    request.state.auth_method = auth_method
     request.session.clear()
     request.session.update(fields)
     request.session["user_id"] = user_id
@@ -326,8 +329,11 @@ async def current_user_id_or_401(request: Request) -> tuple[str | None, JSONResp
     """
     user_id = request.session.get("user_id")
     if not user_id:
+        # Cookie sesi ada tapi barisnya sudah dicabut/kedaluwarsa → pesan "sesi berakhir".
+        stale = getattr(request.state, "session_token_stale", False)
         return None, JSONResponse(
-            status_code=401, content=err("UNAUTHORIZED", "Not authenticated")
+            status_code=401,
+            content=err("UNAUTHORIZED", SESSION_EXPIRED_MSG if stale else "Not authenticated"),
         )
     now = _now()
     max_age = _setting(request, "session_max_age_seconds", DEFAULT_SESSION_MAX_AGE)

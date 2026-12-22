@@ -110,6 +110,62 @@ CREATE TABLE isf_auth.role_menu_permission (
     updated_at  TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
     CONSTRAINT uq_role_menu_action UNIQUE (role_id, menu_key, action)
 );
+-- Web Push subscriptions (auth DB, Zakat/Wakaf).
+CREATE TABLE IF NOT EXISTS isf_auth.push_subscription (
+    id BIGSERIAL PRIMARY KEY,
+    user_id VARCHAR(20) NOT NULL REFERENCES isf_auth.users(id) ON DELETE CASCADE,
+    endpoint TEXT NOT NULL UNIQUE,
+    p256dh TEXT NOT NULL,
+    auth TEXT NOT NULL,
+    user_agent VARCHAR(300),
+    last_seen_max_id BIGINT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    last_used_at TIMESTAMPTZ
+);
+CREATE INDEX IF NOT EXISTS ix_push_subscription_user ON isf_auth.push_subscription(user_id);
+
+-- Shared test-send throttle across BFF instances, including users with no subscriptions.
+CREATE TABLE IF NOT EXISTS isf_auth.push_test_rate (
+    user_id VARCHAR(20) PRIMARY KEY REFERENCES isf_auth.users(id) ON DELETE CASCADE,
+    last_test_at TIMESTAMPTZ NOT NULL
+);
+
+
+CREATE TABLE IF NOT EXISTS isf_auth.user_session (
+    id BIGSERIAL PRIMARY KEY,
+    token_hash BYTEA NOT NULL UNIQUE,
+    user_id VARCHAR(20) REFERENCES isf_auth.users(id) ON DELETE CASCADE,
+    data JSONB NOT NULL DEFAULT '{}',
+    auth_method VARCHAR(20),
+    user_agent VARCHAR(300),
+    ip VARCHAR(64),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    last_seen_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    expires_at TIMESTAMPTZ NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ix_user_session_user ON isf_auth.user_session(user_id);
+CREATE INDEX IF NOT EXISTS ix_user_session_expiry ON isf_auth.user_session(expires_at);
+
+CREATE TABLE IF NOT EXISTS isf_auth.webauthn_user (
+    user_id VARCHAR(20) PRIMARY KEY REFERENCES isf_auth.users(id) ON DELETE CASCADE,
+    user_handle BYTEA NOT NULL UNIQUE
+);
+CREATE TABLE IF NOT EXISTS isf_auth.webauthn_credential (
+    id BIGSERIAL PRIMARY KEY,
+    user_id VARCHAR(20) NOT NULL REFERENCES isf_auth.users(id) ON DELETE CASCADE,
+    credential_id BYTEA NOT NULL UNIQUE,
+    public_key BYTEA NOT NULL,
+    sign_count BIGINT NOT NULL DEFAULT 0,
+    transports TEXT[],
+    rp_id VARCHAR(255) NOT NULL,
+    name VARCHAR(100) NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    last_used_at TIMESTAMPTZ
+);
+CREATE INDEX IF NOT EXISTS ix_webauthn_credential_user ON isf_auth.webauthn_credential(user_id);
+ALTER TABLE isf_auth.push_subscription ADD COLUMN IF NOT EXISTS session_id BIGINT;
+CREATE INDEX IF NOT EXISTS ix_push_subscription_session ON isf_auth.push_subscription(session_id);
+
 """
 
 

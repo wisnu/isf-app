@@ -115,6 +115,7 @@ Remove-Item Env:QA_BASE_URL            # kembalikan ke default
 | `dashboard-penghimpunan` | dashboard, smoke | adm | KPI, canvas grafik, filter bulan/tahun mengubah data (periode data dev: Okt 2026) |
 | `report-no-autoload` | report | adm | tidak ada request data saat mount; data muncul setelah "Tampilkan"; Export nonaktif sebelum data |
 | `pagination-top` | crud, ui-rule | adm | paginator & "Showing X–Y of Z records" di atas tabel |
+| `distribution-list-period` | distribution, list, smoke | hadi | 8 daftar Program/Penyaluran auto-load periode 2 bulan, pagination bila tersedia, dan validasi input tanggal Pengembalian tanpa request |
 | `upload-hc-zis` | upload, needs-fixture | adm | Upload ZIS Rutin: baca `fixtures/zis-hc.xls` → info batch, rekap per dana, tabel + filter/cari; tombol simpan sesuai status duplikat (tidak disubmit); tanpa fixture → SKIP |
 | `upload-zis-multi-bank` | upload, needs-fixture | adm | Upload ZIS Multi Bank: baca `fixtures/zis-multi-bank.xls` → info batch, rekap produk, tabel; simpan aktif hanya setelah Keterangan diisi (tidak disubmit); tanpa fixture → SKIP |
 | `authorization-hc-zis` | upload, authorization, **write**, needs-fixture | adm | Submit `fixtures/zis-hc-qa.xls` (periode `PERIODE QA E2E OTORISASI`) → buka drawer di Otorisasi → info batch + rekap dana + tabel **sama persis** dengan halaman input → **tolak** (tidak pernah di-approve, tidak ada posting). Bisa diulang |

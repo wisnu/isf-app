@@ -20,6 +20,7 @@
 | No | Dokumen | Fungsi | `entity_type` otorisasi | Kode transaksi | Tabel utama yang ditulis |
 |---|---|---|---|---|---|
 | 00 | [00-authorization.md](00-authorization.md) | Mesin maker-checker (save-and-submit, approve/reject, dispatcher, sweeper) + layar Otorisasi & Riwayat | semua | – | `otorisasi.submission`, `otorisasi.approval_log`, `otorisasi.batch_processing` |
+| D | [../dispatcher/](../dispatcher/README.md) | **Katalog SQL dispatcher**: semua SQL tiap dispatcher `entity_type` (39 zakat + 1 wakaf) | semua | – | lihat katalog |
 | 01 | [01-fund-collection.md](01-fund-collection.md) | Penghimpunan Dana | `penghimpunan` | SD001 | `transaction.transaction`, `transactionitem`, `accounttransactionitem`, `journal*`, `transactionbatch`, `transhistoryofchanges` |
 | 02 | [02-fund-distribution.md](02-fund-distribution.md) | Penyaluran Dana | `penyaluran` | DD001 | idem 01 |
 | 03 | [03-general-transaction.md](03-general-transaction.md) | Transaksi Umum | `transaksi_umum` | GT | idem 01 |

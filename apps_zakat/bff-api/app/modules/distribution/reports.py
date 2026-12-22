@@ -20,7 +20,7 @@ _REAL_BY_MUSTAHIQ_MENU  = "distribution.report.realization-by-mustahiq"
 
 def _resolve_branch(request: Request, branch: str | None) -> tuple[str | None, JSONResponse | None]:
     access = request.session.get("branch_access", "single")
-    primary = request.session.get("primary_branch")
+    primary = (request.session.get("primary_branch") or "").strip()
     bp = (branch or "").strip()
     is_all_req = bp == "" or bp.upper() == "ALL"
 

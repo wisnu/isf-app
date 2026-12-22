@@ -13,6 +13,10 @@
 | File acuan BFF | `bff-api/app/modules/finance/upload.py:129-262` (`hc_zis_router`, prefix `/api/finance`, path `/upload/hc-zis/*`) |
 | File acuan api-python | `api-python/app/modules/finance/upload/hc_zis/{router,service,schema,parse,commit}.py`; dispatcher didaftarkan di `monitoring/authorization/service.py:31-35`; seed `infra/db/migrations/seed/seed-otorisasi-hc-zis-config.sql` |
 
+> ⚠ **Usang sebagian (dicek 2026-12-21).** Dispatcher HC ZIS sudah berubah: resume per `datano`, tanggal dari payload, cek periode,
+> `write_journal`, `batch_transaction_ids` untuk semua dana, penolakan batch legacy, dan duplikat periode yang ditegakkan. SQL yang berlaku ada di
+> [`../dispatcher/02-finance-upload.md`](../dispatcher/02-finance-upload.md#hc_zis_upload).
+
 Fase **① sebelum approve**: `POST /parse` (read-only, hanya cek duplikat `batchperioddesc`) lalu `POST /submit` → `save_and_submit` → `otorisasi.submission` (PENDING). Tabel batch/transaksi **belum disentuh**.
 Fase **② sesudah approve** ([00-authorization.md](00-authorization.md#cell-b5)): dispatcher `create_from_payload` memasukkan `humancapitalbatch` (transaksi DB sendiri), lalu **per baris** (satu transaksi DB per baris) `humancapitalbatchitem`, donor, dan per jenis dana (zakat, infaq, anak asuh, anak yatim, qurban; **wakaf dilewati**) satu `transaction` `SD002` + `journalblock` + `journal` + item kredit produk + item debit kas + saldo + `donortotalfund` + `journalitem`.
 Hapus batch (`delete_from_payload`) dan ubah tanggal (`update_date_from_payload`) menjalankan SQL langsung berdasarkan `humancapitalbatchitem.transactionid`.

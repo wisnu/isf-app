@@ -44,14 +44,14 @@ const editRows = computed(() => {
 </script>
 
 <template>
-  <div class="px-6 py-4 space-y-3 text-sm">
+  <div class="max-lg:min-w-0 max-lg:break-words px-4 lg:px-6 py-4 space-y-3 text-sm">
     <div class="flex flex-wrap items-center gap-3">
       <span class="text-xs text-subtle">Aksi</span>
       <span
         class="inline-block rounded px-1.5 py-px text-2xs font-semibold uppercase tracking-wide"
         :class="ACTION_BADGE_CLASS[action] ?? 'bg-surface-muted text-muted'"
       >{{ ACTION_LABEL[action] ?? show(action) }}</span>
-      <span v-if="payload.account_code" class="text-xs text-muted">Kode rekening <span class="font-mono text-foreground">{{ payload.account_code }}</span></span>
+      <span v-if="payload.account_code" class="max-lg:min-w-0 text-xs text-muted">Kode rekening <span class="font-mono text-foreground">{{ payload.account_code }}</span></span>
     </div>
 
     <template v-if="action === 'create'">

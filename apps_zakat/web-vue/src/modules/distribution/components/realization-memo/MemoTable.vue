@@ -8,7 +8,10 @@ import type { MemoRow } from './types'
 
 defineProps<{
   rows: MemoRow[]
-  hasLoaded: boolean
+  loading: boolean
+  errorMsg: string | null
+  canEdit: boolean
+  canDelete: boolean
 }>()
 
 defineEmits<{
@@ -32,18 +35,23 @@ defineEmits<{
         </tr>
       </thead>
       <tbody>
-        <tr v-if="!hasLoaded">
+        <tr v-if="loading">
           <td colspan="7" class="py-8 text-center text-subtle">
-            Pilih filter lalu klik Tampilkan untuk melihat data.
+            Memuat data...
+          </td>
+        </tr>
+        <tr v-else-if="errorMsg">
+          <td colspan="7" class="py-8 text-center text-red-700 dark:text-red-300">
+            {{ errorMsg }}
           </td>
         </tr>
         <tr v-else-if="rows.length === 0">
           <td colspan="7" class="py-8 text-center text-subtle">
-            Tidak ada memo dalam periode ini.
+            Tidak ada data pada periode ini — ubah filter tanggal
           </td>
         </tr>
         <tr
-          v-for="row in rows"
+          v-for="row in (loading || errorMsg ? [] : rows)"
           :key="row.memo_id"
         >
           <td class="font-mono">{{ row.memo_number ?? '-' }}</td>
@@ -62,14 +70,14 @@ defineEmits<{
           </td>
           <td class="text-center">
             <div class="flex items-center justify-center gap-1">
-              <button aria-label="Edit"
+              <button v-if="canEdit" aria-label="Ubah"
                 class="rounded border border-border-strong p-1 hover:bg-surface-muted transition"
-                title="Edit"
+                title="Ubah"
                 @click="$emit('edit', row)"
               >
                 <Pencil aria-hidden="true" class="w-3 h-3 text-secondary" />
               </button>
-              <button aria-label="Hapus"
+              <button v-if="canDelete" aria-label="Hapus"
                 class="rounded border border-red-300 dark:border-red-500/30 p-1 hover:bg-red-50 dark:hover:bg-red-500/15 transition"
                 title="Hapus"
                 @click="$emit('delete', row)"

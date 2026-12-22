@@ -1,4 +1,12 @@
 #!/usr/bin/env bash
+# E2E lifecycle upload, ubah tanggal, dan hapus HC-ZIS (portal Zakat).
+# TEST_PASS: wajib diisi dengan password user maker dan checker.
+# HC_FILE: wajib menunjuk file fixture XLS yang dapat dibaca.
+# POLL_TIMEOUT: batas polling per approval (detik); default max(180, ceil(ITEM_COUNT/4)).
+# KEEP_BATCH: 1 untuk mempertahankan batch setelah verifikasi upload (default 0).
+# Smoke cepat: testing/ui-e2e/fixtures/zis-hc-qa.xls
+# Uji beban (~2500 item, ±15 menit total):
+#   testing/ui-e2e/fixtures/generated/zis-hc-2026-11-random.xls
 set +x
 # shellcheck source=testing/api-e2e/_internal-token.sh
 source "$(dirname "${BASH_SOURCE[0]}")/_internal-token.sh"
@@ -13,7 +21,7 @@ MAKER_USER="${MAKER_USER:-RAIS}"
 CHECKER_USER="${CHECKER_USER:-SPVACCTEST}"
 TX_DATE="${TX_DATE:-$(date +%F)}"
 NEW_DATE="${NEW_DATE:-$(date -d "$TX_DATE +1 day" +%F)}"
-POLL_TIMEOUT="${POLL_TIMEOUT:-180}"
+POLL_TIMEOUT="${POLL_TIMEOUT:-}"
 KEEP_BATCH="${KEEP_BATCH:-0}"
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 UPLOAD="$BASE_URL/api/finance/upload/hc-zis"
@@ -22,7 +30,7 @@ AUTHZ="$BASE_URL/api/finance/monitoring/authorization/submission"
 [[ -n ${TEST_PASS:-} ]] || fail 'TEST_PASS wajib diisi'
 [[ -n ${HC_FILE:-} && -r $HC_FILE && -f $HC_FILE ]] || fail 'HC_FILE wajib menunjuk file fixture yang dapat dibaca'
 [[ ${MAKER_USER^^} != "${CHECKER_USER^^}" ]] || fail 'Maker dan checker wajib berbeda'
-[[ $POLL_TIMEOUT =~ ^[1-9][0-9]*$ ]] || fail 'POLL_TIMEOUT harus bilangan positif'
+[[ -z $POLL_TIMEOUT || $POLL_TIMEOUT =~ ^[1-9][0-9]*$ ]] || fail 'POLL_TIMEOUT harus bilangan positif'
 for date_value in "$TX_DATE" "$NEW_DATE"; do
   [[ $date_value =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] && date -d "$date_value" +%F >/dev/null || fail 'Tanggal wajib valid (YYYY-MM-DD)'
 done
@@ -58,11 +66,18 @@ trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-# SELECT only; force read-only for every psql session. Never print DSN/connection errors.
+# Force read-only for every psql session. Only report sanitized errors.
 db() {
+  local db_error=
   # libpq tidak mengurai URI di PGDATABASE; DSN harus lewat -d (dbname = connection string).
   PGOPTIONS='-c default_transaction_read_only=on -c statement_timeout=30000' \
-    psql -X -w -qAt -v ON_ERROR_STOP=1 -d "$DB_DSN" "$@" 2>"$WORK/db-error" || fail "Query DB gagal pada tahap $STAGE (cek koneksi dan skema dev)"
+    psql -X -w -qAt -v ON_ERROR_STOP=1 -d "$DB_DSN" "$@" 2>"$WORK/db-error" || {
+    IFS= read -r db_error < "$WORK/db-error" || true
+    if [[ -n $db_error && $db_error != *://* && ${db_error,,} != *password* && $db_error != *@* ]]; then
+      printf '  DB error: %s\n' "$db_error" >&2
+    fi
+    fail "Query DB gagal pada tahap $STAGE (cek koneksi dan skema dev)"
+  }
 }
 
 # Responses may contain personal data. Print only HTTP status and operation on errors.
@@ -116,7 +131,7 @@ approve() {
     esac
     sleep 2
   done
-  fail "Timeout ${POLL_TIMEOUT}s untuk submission $SUBMISSION_ID (status=${status:-unknown})"
+  fail "Timeout ${POLL_TIMEOUT}s untuk submission $SUBMISSION_ID (status=${status:-unknown}); dispatcher mungkin masih berjalan. Jika batch sudah AUTHORIZED, hapus melalui maker/checker."
 }
 
 # commit.py:243,267 — both credit collection and debit cash update financialaccount.balance.
@@ -228,6 +243,13 @@ PARSE_COUNT=$(jq -r '.data.items | length' <<< "$PARSE")
 ITEM_COUNT=$(jq -r '[.data.items[] | [(.zakat_amount, .infaq_amount, .anak_asuh_amount, .anak_yatim_amount, .taqurma_amount) // 0 | tonumber? // 0 | select(. > 0)] | add // 0 | select(. > 0)] | length' <<< "$PARSE")
 (( ITEM_COUNT > 0 )) || fail 'Fixture tidak punya baris dengan nominal positif'
 pass "Parse periode=$PERIOD baris=$PARSE_COUNT diharapkan_diposting=$ITEM_COUNT"
+if [[ -z $POLL_TIMEOUT ]]; then
+  POLL_TIMEOUT=$(( (ITEM_COUNT + 3) / 4 ))
+  if (( POLL_TIMEOUT < 180 )); then
+    POLL_TIMEOUT=180
+  fi
+fi
+pass "POLL_TIMEOUT efektif=${POLL_TIMEOUT}s per approval"
 STAGE=submit-upload
 PAYLOAD=$(jq -c '.data | {batch_period_desc,tanggal_transaksi,namafile,totals,items}' <<< "$PARSE")
 submit Upload POST "$UPLOAD/submit" -H 'Content-Type: application/json' --data-binary @- <<< "$PAYLOAD"
@@ -264,8 +286,13 @@ STAGE=delete
 submit Hapus DELETE "$UPLOAD/batches/$BATCH_ID"
 approve
 # commit.py:553-568 — check all deleted tables, including child rows by saved IDs.
-REMAINING=$(db -v batch="$BATCH_ID" -v saved="$(cat "$WORK/identities")" <<'SQL'
-WITH saved AS (SELECT :'saved'::jsonb AS data),
+# Stream the saved JSON as an escaped SQL literal to avoid the per-argument size limit.
+REMAINING=$({
+  printf 'SET standard_conforming_strings = on;\n'
+  jq -Rrs --arg quote "'" \
+    '"WITH saved AS (SELECT " + $quote + gsub($quote; $quote + $quote) + $quote + "::jsonb AS data),"' \
+    "$WORK/identities" || exit 1
+  cat <<'SQL'
  tx AS (SELECT jsonb_array_elements_text(data->'tx')::bigint AS id FROM saved),
  ji AS (SELECT jsonb_array_elements_text(data->'journals') AS no FROM saved),
  ti AS (SELECT jsonb_array_elements_text(data->'items')::bigint AS id FROM saved)
@@ -273,14 +300,22 @@ SELECT jsonb_build_object(
  'batch', (SELECT count(*) FROM transaction.humancapitalbatch WHERE batchid=:batch),
  'batch_items', (SELECT count(*) FROM transaction.humancapitalbatchitem WHERE batchid=:batch),
  'passed_report', (SELECT count(*) FROM transaction.humancapitalpassedreport WHERE batchid=:batch),
- 'transactions', (SELECT count(*) FROM transaction.transaction WHERE transactionid IN (SELECT id FROM tx) OR (batchid=:batch AND transactioncode='SD002' AND transactionno LIKE 'BPZIS-%')),
- 'transaction_items', (SELECT count(*) FROM transaction.transactionitem WHERE transactionid IN (SELECT id FROM tx) OR transactionitemid IN (SELECT id FROM ti)),
+ 'transactions', (SELECT count(*) FROM (
+   SELECT transactionid FROM transaction.transaction WHERE transactionid IN (SELECT id FROM tx)
+   UNION
+   SELECT transactionid FROM transaction.transaction WHERE batchid=:batch AND transactioncode='SD002' AND transactionno LIKE 'BPZIS-%'
+ ) remaining_tx),
+ 'transaction_items', (SELECT count(*) FROM (
+   SELECT transactionitemid FROM transaction.transactionitem WHERE transactionid IN (SELECT id FROM tx)
+   UNION
+   SELECT transactionitemid FROM transaction.transactionitem WHERE transactionitemid IN (SELECT id FROM ti)
+ ) remaining_ti),
  'account_items', (SELECT count(*) FROM transaction.accounttransactionitem WHERE transactionitemid IN (SELECT id FROM ti)),
  'journal', (SELECT count(*) FROM transaction.journal WHERE journal_no IN (SELECT no FROM ji)),
  'journal_items', (SELECT count(*) FROM transaction.journalitem WHERE fl_journal IN (SELECT no FROM ji)),
  'journal_blocks', (SELECT count(*) FROM transaction.journalblock WHERE journal_no IN (SELECT no FROM ji)));
 SQL
-) || fail 'Query verifikasi penghapusan gagal'
+} | db -v batch="$BATCH_ID") || fail 'Query verifikasi penghapusan gagal'
 printf '  Sisa data: %s\n' "$REMAINING"
 jq -e 'all(.[]; . == 0)' <<< "$REMAINING" >/dev/null || fail 'Data batch/transaksi/jurnal masih tersisa'
 check_balances delete

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import logging
+
 import bcrypt
 
 from typing import Annotated
@@ -8,9 +10,12 @@ from fastapi import APIRouter, Depends, Path, Query, Request
 from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
 
+from app.services.server_session import purge_user_sessions
 from app.services.auth import bump_menu_cache_version, invalidate_profile_cache, require_menu
 from app.shared.response import err, ok
 from app.shared.urlpath import seg
+
+logger = logging.getLogger(__name__)
 
 # Defense-in-depth (L-e): kode cabang hanya karakter aman, selain itu 422.
 BranchCodePath = Annotated[str, Path(pattern=r"^[A-Za-z0-9_-]{1,10}$")]
@@ -373,21 +378,28 @@ async def _guard_target(
     return None, roles
 
 
-async def _revoke_sessions(request: Request, target_user_id: str) -> int | None:
-    """Naikkan session_version user target → semua session aktifnya 401 (S2d)."""
+async def _revoke_sessions(request: Request, target_user_id: str, *, passkeys: bool = False) -> int | None:
+    """Naikkan session_version user target → semua session aktifnya 401 (S2d), lalu hapus
+    baris sesi + push terikat sesi. `passkeys=True` (force-logout, ubah status, reset password)
+    juga mencabut semua passkey: pemulihan akun terkompromi tidak boleh menyisakan login biometrik."""
     db = request.app.state.auth_db
     version = await db.bump_session_version(target_user_id)
     invalidate_profile_cache(target_user_id)
     invalidate_profile_cache(target_user_id.upper())
+    if version is not None:
+        try:
+            await purge_user_sessions(target_user_id, passkeys=passkeys)
+        except Exception as exc:  # noqa: BLE001 — sv sudah naik: sesi tetap mati
+            logger.warning("revoke: purge sesi gagal type=%s", type(exc).__name__)
     return version
 
 
 async def _proxy_and_revoke(
-    request: Request, target_user_id: str, path: str, body: dict, method: str
+    request: Request, target_user_id: str, path: str, body: dict, method: str, *, passkeys: bool = False
 ) -> JSONResponse:
     downstream = await post_api_python(path, json_body=body, method=method)
     if downstream.status_code < 400:
-        await _revoke_sessions(request, target_user_id)
+        await _revoke_sessions(request, target_user_id, passkeys=passkeys)
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
@@ -535,7 +547,8 @@ async def update_user_status(
         return denied
     body = {**payload.model_dump(), "updated_by": user_id}
     return await _proxy_and_revoke(
-        request, target_user_id, f"/api/appadmin/users/{seg(target_user_id.upper())}/status", body, "PATCH"
+        request, target_user_id, f"/api/appadmin/users/{seg(target_user_id.upper())}/status", body, "PATCH",
+        passkeys=True,
     )
 
 
@@ -557,7 +570,8 @@ async def reset_user_password(
     password_hash = bcrypt.hashpw(payload.new_password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
     body = {"password_hash": password_hash}
     resp = await _proxy_and_revoke(
-        request, target_user_id, f"/api/appadmin/users/{seg(target_user_id.upper())}/password", body, "PUT"
+        request, target_user_id, f"/api/appadmin/users/{seg(target_user_id.upper())}/password", body, "PUT",
+        passkeys=True,
     )
     if resp.status_code < 400:
         await _audit_admin(
@@ -576,7 +590,7 @@ async def force_logout_user(
     if denied is not None:
         return denied
     """Cabut semua session aktif user target (naikkan session_version)."""
-    version = await _revoke_sessions(request, target_user_id)
+    version = await _revoke_sessions(request, target_user_id, passkeys=True)
     if version is None:
         return JSONResponse(
             status_code=404, content=err("NOT_FOUND", "User tidak ditemukan")
