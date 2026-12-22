@@ -24,13 +24,13 @@ const isManual = computed(() => props.manualCheck && props.status === 'PROCESSIN
 <template>
   <span
     v-if="isManual"
-    class="inline-flex items-center gap-1 px-1.5 py-px rounded text-2xs font-semibold bg-red-100 dark:bg-red-500/20 text-red-700 dark:text-red-300"
+    class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium lg:px-1.5 lg:py-px lg:text-2xs lg:font-semibold bg-red-100 dark:bg-red-500/20 text-red-700 dark:text-red-300"
     title="Dispatcher dimulai tetapi tidak tercatat selesai — perlu pemeriksaan manual"
   >
     <AlertTriangle class="w-3 h-3" />
     Perlu cek manual
   </span>
-  <span v-else :class="['inline-flex items-center gap-1 px-1.5 py-px rounded text-2xs font-semibold', config[status].class]">
+  <span v-else :class="['inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium lg:px-1.5 lg:py-px lg:text-2xs lg:font-semibold', config[status].class]">
     <span
       v-if="status === 'PROCESSING'"
       class="inline-block w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"
