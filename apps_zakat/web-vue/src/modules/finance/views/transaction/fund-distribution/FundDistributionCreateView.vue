@@ -356,7 +356,7 @@ onUnmounted(() => {
     <div class="flex w-full flex-col gap-3 xl:flex-row xl:items-start">
 
       <!-- ── LEFT PANEL: sticky header + payment ────────────────────────── -->
-      <div class="flex w-full shrink-0 flex-col gap-3 xl:w-[420px] xl:sticky xl:top-[64px]">
+      <div class="max-xl:contents flex w-full shrink-0 flex-col gap-3 xl:w-[420px] xl:sticky xl:top-[64px]">
 
         <!-- Informasi Transaksi -->
         <section class="rounded-lg border border-border bg-surface overflow-hidden">
@@ -482,7 +482,7 @@ onUnmounted(() => {
         </section>
 
         <!-- Limit info -->
-        <div v-if="!isEditMode && items.length > 0" class="rounded-lg border border-border px-4 py-3 text-sm space-y-1">
+        <div v-if="!isEditMode && items.length > 0" class="max-xl:order-last rounded-lg border border-border px-4 py-3 text-sm space-y-1">
           <div class="flex justify-between font-medium">
             <span class="text-muted">Total transaksi</span>
             <span>{{ fmtRp(totalAmount) }}</span>
@@ -507,7 +507,7 @@ onUnmounted(() => {
         </div>
 
         <!-- Action buttons (kiri bawah) -->
-        <div class="flex gap-2">
+        <div class="max-xl:order-last max-xl:sticky max-xl:bottom-0 max-xl:z-10 max-xl:-mx-1 max-xl:border-t max-xl:border-border max-xl:bg-background max-xl:px-1 max-xl:py-2 flex gap-2">
           <button
             class="flex-1 border-2 border-border-strong text-secondary font-semibold hover:bg-surface-muted px-4 py-2 rounded text-sm"
             :disabled="loading"
@@ -551,7 +551,7 @@ onUnmounted(() => {
           <!-- Items table -->
           <div v-if="items.length > 0" class="divide-y divide-border">
             <!-- Table header -->
-            <div class="grid grid-cols-[2fr_1fr_1fr_2fr_1.5fr_auto] gap-3 border-b border-border bg-surface-muted px-4 py-2 text-xs font-semibold uppercase tracking-wide text-muted">
+            <div class="max-sm:hidden grid grid-cols-[2fr_1fr_1fr_2fr_1.5fr_auto] gap-3 border-b border-border bg-surface-muted px-4 py-2 text-xs font-semibold uppercase tracking-wide text-muted">
               <span>Produk <span class="text-red-500">*</span></span>
               <span>Ashnaf</span>
               <span>Jumlah (Rp) <span class="text-red-500">*</span></span>
@@ -564,10 +564,11 @@ onUnmounted(() => {
             <div
               v-for="item in items"
               :key="item._id"
-              class="grid grid-cols-[2fr_1fr_1fr_2fr_1.5fr_auto] gap-3 px-4 py-3 items-start hover:bg-indigo-50/40 dark:hover:bg-surface-muted/30"
+              class="grid grid-cols-[2fr_1fr_1fr_2fr_1.5fr_auto] max-sm:grid-cols-[minmax(0,1fr)_auto] gap-3 max-sm:gap-y-2 px-4 py-3 items-start hover:bg-indigo-50/40 dark:hover:bg-surface-muted/30"
             >
               <!-- Produk -->
               <div>
+                <span class="mb-1 block text-2xs font-semibold uppercase tracking-wide text-muted sm:hidden">Produk *</span>
                 <SearchSelect
                   :options="productOptions.map((p) => ({ value: p.product_id, label: `[${p.fund_category}] ${p.product_name}` }))"
                   :model-value="item.product_id ?? ''"
@@ -577,7 +578,8 @@ onUnmounted(() => {
               </div>
 
               <!-- Ashnaf (hanya untuk Zakat) -->
-              <div>
+              <div class="max-sm:col-span-2" :class="{ 'max-sm:hidden': item.fund_entity !== 1 }">
+                <span class="mb-1 block text-2xs font-semibold uppercase tracking-wide text-muted sm:hidden">Ashnaf</span>
                 <Select
                   v-if="item.fund_entity === 1"
                   v-model="item.ashnaf"
@@ -589,7 +591,8 @@ onUnmounted(() => {
               </div>
 
               <!-- Jumlah -->
-              <div>
+              <div class="max-sm:col-span-2">
+                <span class="mb-1 block text-2xs font-semibold uppercase tracking-wide text-muted sm:hidden">Jumlah (Rp) *</span>
                 <AmountInput
                   :model-value="item.amount"
                   @update:model-value="item.amount = $event"
@@ -597,7 +600,8 @@ onUnmounted(() => {
               </div>
 
               <!-- Keterangan -->
-              <div>
+              <div class="max-sm:col-span-2">
+                <span class="mb-1 block text-2xs font-semibold uppercase tracking-wide text-muted sm:hidden">Keterangan</span>
                 <Input
                   v-model="item.description"
                   placeholder="Opsional"
@@ -605,7 +609,8 @@ onUnmounted(() => {
               </div>
 
               <!-- Kode Anggaran -->
-              <div>
+              <div class="max-sm:col-span-2">
+                <span class="mb-1 block text-2xs font-semibold uppercase tracking-wide text-muted sm:hidden">Kode Anggaran</span>
                 <input
                   v-model="item.dist_item_account"
                   placeholder="Opsional"
@@ -614,7 +619,7 @@ onUnmounted(() => {
               </div>
 
               <!-- Hapus -->
-              <div class="flex h-9 items-center">
+              <div class="flex h-9 items-center max-sm:col-start-2 max-sm:row-start-1 max-sm:self-end pointer-coarse:h-11">
                 <button aria-label="Hapus"
                   class="rounded p-1.5 text-red-500 hover:bg-red-50 dark:hover:bg-red-500/15 hover:text-red-700 dark:hover:text-red-300"
                   title="Hapus"

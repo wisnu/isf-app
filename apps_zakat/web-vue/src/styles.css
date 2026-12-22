@@ -133,6 +133,19 @@ body {
  *   sel tidak wrap (1 baris); teks panjang (keterangan/alamat) pakai td.cell-text
  *   .data-table-compact  → baris rapat (laporan / tabel detail di drawer)
  */
+/*
+ * Form di layar sentuh (#44): kontrol ≥ 44px dan font 16px (mencegah zoom otomatis iOS saat fokus).
+ * Hanya pointer kasar + < lg, jadi desktop/laptop tidak berubah. Ikon di Select/SearchSelect/DateField
+ * diposisikan relatif tinggi input, jadi tetap di tengah.
+ */
+@media (pointer: coarse) and (width < 64rem) {
+  :is(main, [role='dialog'])
+    :is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='date'], [type='hidden']), select, textarea) {
+    min-height: 2.75rem;
+    font-size: 1rem;
+  }
+}
+
 @layer components {
   .data-table {
     width: 100%;
@@ -287,6 +300,18 @@ body {
     .data-table[data-stack] > tbody > tr:has(> td[colspan]:only-child) {
       border: 0;
       padding: 0;
+    }
+    /* Sel berisi input (tabel rincian di form): label di atas, input selebar kartu. */
+    .data-table[data-stack] > tbody > tr > td:has(input:not([type='checkbox'], [type='radio']), select, textarea) {
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: stretch;
+      row-gap: 0.25rem;
+      padding: 0.375rem 0;
+    }
+    /* Kolom terakhir tanpa judul (tombol hapus baris di form): rata kanan. */
+    .data-table[data-stack] > tbody > tr > td[data-label='']:last-child:not(:only-child) {
+      display: flex;
+      justify-content: flex-end;
     }
     /* Kolom Aksi: baris tombol di bawah kartu, target sentuh lebih besar. */
     .data-table[data-stack] > tbody > tr > td[data-actions] {
