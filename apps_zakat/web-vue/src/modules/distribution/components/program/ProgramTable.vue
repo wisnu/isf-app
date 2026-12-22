@@ -10,7 +10,7 @@ defineEmits<{ edit: [row: ProgramRow]; delete: [row: ProgramRow]; detail: [row: 
 
 <template>
   <div class="overflow-x-auto">
-    <table class="data-table">
+    <table v-stack-mobile class="data-table">
       <thead>
         <tr>
           <th class="w-24">{{ mode === 'R' ? 'Tgl Mulai' : 'Tgl Program' }}</th>

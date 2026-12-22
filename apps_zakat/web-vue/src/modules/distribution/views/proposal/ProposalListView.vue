@@ -423,7 +423,7 @@ onMounted(() => {
 
       <!-- Tabel (TIDAK pakai DataTable PrimeVue dengan paginator) -->
       <div class="overflow-x-auto">
-        <table class="data-table">
+        <table v-stack-mobile class="data-table">
           <thead>
             <tr>
               <th>No Proposal</th>

@@ -308,7 +308,7 @@ onMounted(loadOverview)
           <template v-else>{{ years.length }} tahun akuntansi</template>
         </div>
         <div class="overflow-x-auto max-h-[32rem]">
-          <table class="data-table">
+          <table v-stack-mobile class="data-table">
             <thead>
               <tr>
                 <th>Tahun</th>
@@ -358,7 +358,7 @@ onMounted(loadOverview)
             <template v-else>Pilih tahun</template>
           </div>
           <div class="overflow-x-auto">
-            <table class="data-table">
+            <table v-stack-mobile class="data-table">
               <thead>
                 <tr>
                   <th class="w-12 text-right">#</th>

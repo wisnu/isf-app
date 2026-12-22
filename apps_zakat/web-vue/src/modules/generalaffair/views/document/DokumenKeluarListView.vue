@@ -206,7 +206,7 @@ function openDeleteConfirm(row: DokumenKeluarRow) {
 
       <!-- Table -->
       <div class="overflow-x-auto">
-        <table class="data-table">
+        <table v-stack-mobile class="data-table">
           <thead>
             <tr>
               <th>Nomor</th>

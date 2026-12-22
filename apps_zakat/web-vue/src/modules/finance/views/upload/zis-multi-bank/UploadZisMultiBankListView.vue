@@ -202,7 +202,7 @@ async function confirmDelete() {
 
       <!-- Tabel Daftar Batch -->
       <div class="overflow-x-auto">
-        <table class="data-table">
+        <table v-stack-mobile class="data-table">
           <thead>
             <tr>
               <th>ID</th>

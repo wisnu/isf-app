@@ -210,6 +210,105 @@ body {
   .data-table:has(> thead > tr > th.col-actions:last-child) > tbody > tr:hover > td:last-child:not([colspan]) {
     background: color-mix(in srgb, var(--color-surface-muted) 70%, var(--color-surface));
   }
+  /*
+   * v-stack-mobile (#43): di bawah lg setiap baris jadi kartu, sel = "LABEL  nilai".
+   * Atribut diberi oleh shared/directives/stackMobile.ts. Desktop tidak terpengaruh.
+   */
+  @media (width < 64rem) {
+    .data-table[data-stack] {
+      display: block;
+      min-width: 0 !important;
+      width: 100% !important;
+    }
+    .data-table[data-stack] > thead {
+      display: none;
+    }
+    .data-table[data-stack] > tbody,
+    .data-table[data-stack] > tfoot {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      padding: 0.5rem;
+    }
+    .data-table[data-stack] > tbody > tr,
+    .data-table[data-stack] > tfoot > tr {
+      display: block;
+      padding: 0.5rem 0.75rem;
+      border: 1px solid var(--color-border);
+      border-radius: 0.5rem;
+      background: var(--color-surface);
+    }
+    .data-table[data-stack] > tbody > tr > td,
+    .data-table[data-stack] > tfoot > tr > td {
+      display: grid;
+      grid-template-columns: minmax(6rem, 38%) minmax(0, 1fr);
+      align-items: baseline;
+      justify-items: start;
+      column-gap: 0.75rem;
+      height: auto;
+      min-width: 0 !important;
+      max-width: none !important;
+      padding: 0.25rem 0;
+      border: 0;
+      background: transparent !important;
+      position: static !important;
+      box-shadow: none !important;
+      white-space: normal !important;
+      overflow-wrap: anywhere;
+      text-align: left !important;
+    }
+    .data-table[data-stack] > tbody > tr > td::before,
+    .data-table[data-stack] > tfoot > tr > td::before {
+      content: attr(data-label);
+      font-family: var(--font-sans);
+      text-align: left;
+      color: var(--color-muted);
+      font-size: var(--text-2xs);
+      line-height: var(--text-xs--line-height);
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    /* Tanpa label (checkbox, sel colspan/empty state): satu kolom penuh. */
+    .data-table[data-stack] > tbody > tr > td:not([data-label]),
+    .data-table[data-stack] > tbody > tr > td[data-label=""],
+    .data-table[data-stack] > tfoot > tr > td:not([data-label]) {
+      display: block;
+    }
+    .data-table[data-stack] > tbody > tr > td:not([data-label])::before,
+    .data-table[data-stack] > tbody > tr > td[data-label=""]::before,
+    .data-table[data-stack] > tfoot > tr > td:not([data-label])::before {
+      content: none;
+    }
+    .data-table[data-stack] > tbody > tr > td[colspan] {
+      text-align: center !important;
+    }
+    /* Baris kosong/memuat: tanpa bingkai kartu. */
+    .data-table[data-stack] > tbody > tr:has(> td[colspan]:only-child) {
+      border: 0;
+      padding: 0;
+    }
+    /* Kolom Aksi: baris tombol di bawah kartu, target sentuh lebih besar. */
+    .data-table[data-stack] > tbody > tr > td[data-actions] {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 0.25rem;
+      margin-top: 0.25rem;
+      padding-top: 0.5rem;
+      border-top: 1px solid var(--color-border);
+    }
+    .data-table[data-stack] > tbody > tr > td[data-actions]::before {
+      content: none;
+    }
+    .data-table[data-stack] > tbody > tr > td[data-actions] > * {
+      min-height: 2.25rem;
+    }
+    .data-table[data-stack] > tbody > tr > td[data-actions] :where(div, span):has(> button, > a) {
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+  }
   .data-table.data-table-compact > thead > tr > th {
     padding: 0.375rem 0.5rem;
   }

@@ -271,7 +271,7 @@ const columns: { key: SortKey; label: string; align: 'left' | 'right' }[] = [
       </div>
 
       <div class="overflow-x-auto">
-        <table class="data-table" :class="loading ? 'opacity-60' : ''">
+        <table v-stack-mobile class="data-table" :class="loading ? 'opacity-60' : ''">
           <thead>
             <tr>
               <th class="text-center w-10">No</th>

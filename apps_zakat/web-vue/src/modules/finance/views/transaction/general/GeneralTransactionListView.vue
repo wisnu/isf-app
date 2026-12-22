@@ -364,7 +364,7 @@ onMounted(load)
         <div v-if="detailItems.length">
           <div class="mb-1.5 text-2xs font-semibold uppercase tracking-wide text-muted">Baris Jurnal</div>
           <div class="overflow-x-auto rounded border border-border">
-            <table class="data-table">
+            <table v-stack-mobile class="data-table">
               <thead>
                 <tr>
                   <th>Kode / Referensi</th>

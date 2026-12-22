@@ -28,7 +28,7 @@ const canMapEmployee = computed(() => canForceLogout.value && (auth.user?.roles 
 
 <template>
   <div class="overflow-x-auto">
-    <table class="data-table">
+    <table v-stack-mobile class="data-table">
       <thead>
         <tr>
           <th>ID User</th>

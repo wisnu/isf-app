@@ -5,7 +5,7 @@ defineProps<{ sticky?: boolean }>()
 
 <template>
   <div class="overflow-x-auto" v-bind="$attrs">
-    <table class="data-table">
+    <table v-stack-mobile class="data-table">
       <thead>
         <slot name="head" />
       </thead>

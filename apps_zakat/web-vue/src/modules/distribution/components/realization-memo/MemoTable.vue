@@ -22,7 +22,7 @@ defineEmits<{
 
 <template>
   <div class="overflow-x-auto rounded-b border border-surface-200">
-    <table class="data-table">
+    <table v-stack-mobile class="data-table">
       <thead>
         <tr>
           <th>Nomor Memo</th>

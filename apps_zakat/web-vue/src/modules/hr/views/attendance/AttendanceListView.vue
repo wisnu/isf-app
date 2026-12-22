@@ -364,7 +364,7 @@ onMounted(() => {
 
       <!-- Tabel Detail -->
       <div v-if="tab === 'detail'" class="overflow-x-auto">
-        <table class="data-table">
+        <table v-stack-mobile class="data-table">
           <thead>
             <tr>
               <th>Tanggal</th>
@@ -433,7 +433,7 @@ onMounted(() => {
 
       <!-- Tabel Rekap per karyawan (ringkasan periode yang sama) -->
       <div v-else class="overflow-x-auto">
-        <table class="data-table">
+        <table v-stack-mobile class="data-table">
           <thead>
             <tr>
               <th>NIP</th>

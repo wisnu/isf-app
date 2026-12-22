@@ -10,12 +10,14 @@ import { useAuthStore } from '@/app/stores/auth.store'
 import { useNotificationsStore } from '@/app/stores/notification.store'
 import { useSidebarStore } from '@/app/stores/sidebar.store'
 import { useThemeStore } from '@/app/stores/theme.store'
+import { vStackMobile } from '@/shared/directives/stackMobile'
 import '@/styles.css'
 
 const app = createApp(App)
 app.use(createPinia())
 app.use(router)
 app.use(PrimeVue, { unstyled: true })
+app.directive('stack-mobile', vStackMobile)
 
 useThemeStore().init()
 useSidebarStore().init()

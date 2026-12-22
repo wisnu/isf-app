@@ -473,6 +473,10 @@ space-y-0                          ← tidak ada gap antar bagian (border menyam
        Boleh: text-right/center, w-*/min-w-*, pl-* (indent), font-mono, warna teks/badge.
        Sel tidak wrap (1 baris); teks bebas panjang (keterangan/alamat) → <td class="cell-text">.
        Kolom Aksi terakhir → th.col-actions (sticky kanan). Laporan/drawer → `data-table data-table-compact`.
+    📱 Halaman DAFTAR (list/CRUD/inquiry) → `<table v-stack-mobile class="data-table">`: di bawah lg tiap baris
+       jadi kartu berlabel (label dari teks <th>; kolom th.col-actions jadi baris tombol). Thead harus 1 baris.
+       JANGAN untuk laporan keuangan (perlu banding per kolom) atau tabel berisi input — tetap geser horizontal.
+       Cek: `node testing/ui-e2e/tools/mobile-audit.mjs --only <prefix>` → 0 route bermasalah.
 ```
 
 ### State wajib

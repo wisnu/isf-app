@@ -279,7 +279,7 @@ async function submitDelete() {
 
       <!-- Table -->
       <div class="overflow-x-auto">
-        <table class="data-table">
+        <table v-stack-mobile class="data-table">
           <thead>
             <tr>
               <th>Periode</th>
@@ -387,7 +387,7 @@ async function submitDelete() {
         <div class="space-y-2">
           <h3 class="text-sm font-semibold">Detail Item</h3>
           <div class="overflow-x-auto rounded border border-border">
-            <table class="data-table">
+            <table v-stack-mobile class="data-table">
               <thead>
                 <tr>
                   <th>No</th>

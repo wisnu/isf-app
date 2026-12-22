@@ -252,7 +252,7 @@ onMounted(load)
 
     <!-- Table -->
     <div class="overflow-x-auto rounded-b border">
-      <table class="data-table">
+      <table v-stack-mobile class="data-table">
         <thead>
           <tr>
             <th>No. Transaksi / Draft</th>

@@ -233,7 +233,7 @@ onMounted(loadData)
 
       <!-- Table -->
       <div v-else class="overflow-x-auto">
-        <table class="data-table">
+        <table v-stack-mobile class="data-table">
           <thead>
             <tr>
               <th>No. BSZ</th>

@@ -287,7 +287,7 @@ onMounted(() => { void loadData() })
       </div>
 
       <div class="overflow-x-auto">
-        <table class="data-table">
+        <table v-stack-mobile class="data-table">
           <thead>
             <tr>
               <th>No. Transaksi</th>
@@ -353,7 +353,7 @@ onMounted(() => { void loadData() })
         </dl>
 
         <div class="overflow-x-auto rounded-lg border border-border">
-          <table class="data-table">
+          <table v-stack-mobile class="data-table">
             <thead>
               <tr>
                 <th>Kode</th>

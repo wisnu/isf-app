@@ -252,7 +252,7 @@ onMounted(load)
         <div v-if="detailRow.items && detailRow.items.length">
           <div class="mb-1.5 text-2xs font-semibold uppercase tracking-wide text-muted">Detail Pengeluaran</div>
           <div class="overflow-x-auto rounded border border-border">
-            <table class="data-table">
+            <table v-stack-mobile class="data-table">
               <thead>
                 <tr>
                   <th>Akun Beban</th>
