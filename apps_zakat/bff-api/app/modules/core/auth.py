@@ -204,23 +204,22 @@ async def logout(request: Request):
     audit = request.app.state.audit
     revoked = False
     if user_id:
-        # L-b: logout harus membatalkan session di SERVER, bukan hanya menghapus
-        # cookie — cookie yang sudah dicuri tetap valid sampai timeout bila tidak.
-        # Naikkan session_version (mekanisme yang sama dengan force-logout/ganti
-        # password). Konsekuensi: logout mengakhiri SEMUA session user itu di semua
-        # perangkat/browser.
-        try:
-            revoked = (
-                await request.app.state.auth_db.bump_session_version(user_id)
-            ) is not None
-            invalidate_profile_cache(user_id)
-        except Exception:  # noqa: BLE001 — cookie tetap dibersihkan walau DB gagal
-            logger.exception("logout: gagal menaikkan session_version")
-        # Web Push per perangkat: hanya subscription perangkat ini yang dihapus
-        # (endpoint dikirim FE); perangkat lain user tetap menerima notifikasi.
+        # L-b + #21: logout membatalkan sesi PERANGKAT INI di server (baris user_session
+        # dihapus → cookie curian tidak berlaku lagi). Perangkat lain tetap login;
+        # "keluarkan semua perangkat" tersedia di /api/auth/sessions/revoke-others.
         session_id = getattr(request.state, "session_id", None)
-        if session_id is not None:
+        try:
+            if session_id is None:
+                raise RuntimeError("no server session id")
             await request.state.session_store.revoke(user_id, session_id)
+            revoked = True
+        except Exception as exc:  # noqa: BLE001 — fail-safe: cabut semua sesi user
+            logger.warning("logout: revoke sesi gagal type=%s, fallback bump session_version", type(exc).__name__)
+            try:
+                revoked = (await request.app.state.auth_db.bump_session_version(user_id)) is not None
+                invalidate_profile_cache(user_id)
+            except Exception:  # noqa: BLE001 — cookie tetap dibersihkan walau DB gagal
+                logger.exception("logout: gagal menaikkan session_version")
         push_endpoint = await _logout_push_endpoint(request)
         try:
             if push_endpoint:
