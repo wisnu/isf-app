@@ -83,7 +83,8 @@ async def list_pengembalian(
             JOIN transaction.financialaccount fa ON fa.accountno = ati.accountno
             JOIN transaction.accountreceivable ar ON ar.accountno = ati.accountno
             WHERE {where}
-            ORDER BY t.actualdate DESC, t.transactionid DESC
+            -- SELECT DISTINCT: ORDER BY wajib memakai kolom di select list (#46).
+            ORDER BY actual_date DESC, transactionid DESC
             LIMIT ${idx} OFFSET ${idx + 1}""",
         *params_page,
     )

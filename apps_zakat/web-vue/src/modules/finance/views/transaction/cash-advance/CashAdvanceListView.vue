@@ -109,7 +109,7 @@ async function load() {
     })
     if (selectedEmployee.value) params.set('employee_id', String(selectedEmployee.value.employee_id))
 
-    const res = await api.get<ListResponse>(`/api/transaction/cash-advance?${params}`)
+    const res = await api.get<ListResponse>(`/api/finance/transaction/cash-advance/?${params}`)
     rows.value = res.rows ?? []
     totalRec.value = res.pagination.total
     totalPages.value = res.pagination.total_pages

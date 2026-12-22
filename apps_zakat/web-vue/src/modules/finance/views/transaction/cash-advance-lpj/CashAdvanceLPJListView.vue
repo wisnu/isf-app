@@ -98,7 +98,7 @@ async function load() {
       limit: String(pageSize.value),
     })
     if (selectedEmployee.value) params.set('employee_id', String(selectedEmployee.value.employee_id))
-    const res = await api.get<ListResponse>(`/api/transaction/cash-advance-settlement?${params}`)
+    const res = await api.get<ListResponse>(`/api/finance/transaction/cash-advance-settlement/?${params}`)
     rows.value = res.rows ?? []
     totalRec.value = res.pagination.total
     totalPages.value = res.pagination.total_pages
