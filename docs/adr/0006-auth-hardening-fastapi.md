@@ -31,3 +31,12 @@ Better Auth mendukung session, MFA, user management, organization dan dynamic RB
 - Memerlukan migration schema tambahan dalam database auth existing untuk session dan faktor MFA serta rollout yang mencabut cookie legacy. Credential bcrypt dan data RBAC tidak perlu dipindahkan ke skema library eksternal.
 - Sesi server-side menambah load PostgreSQL. Benchmark, mekanisme cleanup dan pengujian revocation lintas worker menjadi bagian dari penerimaan.
 - Rollout dilakukan terpisah untuk Zakat dan Wakaf, dengan regression test kontrak bisnis dan audit keamanan sebelum production.
+
+## Addendum 2026-12-22 — Sesi per perangkat dan passkey lebih dulu (issue #21)
+
+Atas keputusan user, sesi server-side per perangkat (token opaque `isf_sid`, hash SHA-256 di
+`isf_auth.user_session`) dan login passkey/WebAuthn (py_webauthn, discoverable credential, UV wajib)
+diimplementasikan untuk Portal Zakat **sebelum** MFA TOTP. Timeout 8 jam / 30 menit tidak berubah. Logout dan
+"Keluarkan perangkat" mencabut sesi perangkat tertentu; ganti/reset password dan force-logout tetap mencabut semua
+sesi, dan pemulihan akun oleh admin juga mencabut semua passkey. MFA TOTP, remediasi P0 lainnya, dan mirror Wakaf
+tetap di roadmap ini. Detail: `docs/todos/2026-12-21-002-pwa-approval/specs-21-passkey-sesi-perangkat.md`.
