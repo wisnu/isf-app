@@ -146,6 +146,44 @@ Host tanpa xlwt bisa menjalankannya lewat container api-python:
 
 Untuk memakai file hasil generator di skenario, arahkan `setInputFiles` ke `fixtures/generated/...`, atau ke env seperti `ZNR_FIXTURE` untuk Non Rutin.
 
+## Menguji semua menu modul
+
+Satu skenario read-only untuk setiap menu Keuangan (62 menu sidebar + 14 halaman tambah). Gunakan CLI yang sama di Linux dan Windows.
+
+bash / zsh:
+
+```bash
+node run.mjs --tag finance
+node run.mjs --tag finance-report
+node run.mjs -s finance-coa,finance-report-trial-balance
+node run.mjs -s finance-coa --headed --slowmo 300
+node tools/check-menu-coverage.mjs finance
+```
+
+PowerShell:
+
+```powershell
+node run.mjs --tag finance
+node run.mjs --tag finance-report
+node run.mjs -s 'finance-coa,finance-report-trial-balance'
+node run.mjs -s finance-coa --headed --slowmo 300
+node tools/check-menu-coverage.mjs finance
+```
+
+Untuk memilih secara interaktif, jalankan `node run.mjs`, lalu ketik `t:finance-report` atau nomor skenario. Tag grup mengikuti ID grup (`finance-dashboard`, `finance-master`, `finance-budget`, `finance-transaction`, `finance-inquiry`, `finance-upload`, `finance-report`, `finance-monitoring`). Tag tipe seperti `list` berlaku lintas modul.
+
+Data menu ada di `scenarios/finance-menus.mjs`. Tambahkan satu baris `{ group, menu, path, key, type }` per menu dan baris untuk route `/create` jika ada. ID diturunkan dari path, misalnya `/finance/reports/trial-balance` → `finance-report-trial-balance`. Override opsional `user` (default `adm`), `heading` (regex), `skip` (alasan), `allow` (regex pengecualian guard), dan `extra(page, { expect, test })` untuk cek tambahan atau mengisi filter laporan sebelum Tampilkan. Beri alasan pada pengecualian agar dapat ditinjau.
+
+| Tipe | Pemeriksaan |
+|---|---|
+| `dashboard` | Kartu KPI atau grafik tampil dan widget bebas error. |
+| `list` | Daftar atau kondisi kosong tampil, serta teks Showing dan kontrol paginator berada di atas tabel berisi data. |
+| `form` | Heading dan field formulir tampil tanpa submit. |
+| `report` | Prompt awal dan Export nonaktif, request data hanya setelah Tampilkan. |
+| `upload` | Input file dan kontrol upload tampil, proses/simpan belum dapat dijalankan. |
+
+Untuk modul lain, buat `scenarios/<modul>-menus.mjs` dengan `export const menus = [...]`, pemetaan label grup ke slug, dan `export const scenarios = menuScenarios('<modul>', groups, menus)` (impor dari `../lib/page-checks.mjs`). Helper menambahkan tag dan annotation `module`, `group`, `menu`, `path`, `menu_key` untuk laporan HTML. Cek cakupan dengan `node tools/check-menu-coverage.mjs <modul>` dan pastikan hasil `--list` benar sebelum run.
+
 ## Menambah skenario
 
 1. Salin `scenarios/_template.mjs` → `scenarios/<id>.mjs` (berawalan `_` diabaikan).
