@@ -48,7 +48,7 @@ const totalSaldo = computed(() =>
 </script>
 
 <template>
-  <Card>
+  <Card class="max-lg:min-w-0">
     <CardHeader>
       <CardTitle>Saldo Kas/Bank</CardTitle>
     </CardHeader>
@@ -65,7 +65,7 @@ const totalSaldo = computed(() =>
       <div v-else-if="items.length === 0" class="text-sm text-muted text-center py-8 italic">
         Tidak ada account aktif.
       </div>
-      <div v-else class="overflow-x-auto">
+      <div v-else class="overflow-x-auto max-lg:max-w-full">
         <table class="w-full text-sm">
           <tbody class="divide-y divide-border">
             <tr v-for="item in items" :key="item.account_no">

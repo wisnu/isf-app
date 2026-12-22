@@ -1,7 +1,9 @@
 import { computed, shallowRef } from 'vue'
 import { acceptHMRUpdate, defineStore } from 'pinia'
 
+import { useDashboardCacheStore } from '@/app/stores/dashboard-cache.store'
 import { api, ApiError } from '@/shared/api/client'
+import { localPushEndpoint, unsubscribeLocalPush } from '@/shared/composables/usePushNotifications'
 import type { MenuKey } from '@/shared/constants/menu-keys'
 
 export interface Tenant { id: string; name: string }
@@ -75,8 +77,7 @@ export const useAuthStore = defineStore('auth', () => {
       activeTenantId.value = me.active_tenant_id
     } catch (e) {
       if (e instanceof ApiError && e.status === 401) {
-        user.value = null
-        activeTenantId.value = null
+        clearSession()
       } else {
         throw e
       }
@@ -89,20 +90,29 @@ export const useAuthStore = defineStore('auth', () => {
     const result = await api.post<{ user: User; active_tenant_id: string }>(
       '/api/auth/login', { username, password },
     )
+    establishLogin(result)
+  }
+
+  function establishLogin(result: { user: User; active_tenant_id: string | null }) {
+    useDashboardCacheStore().clear()
     user.value = result.user
     activeTenantId.value = result.active_tenant_id
   }
 
   /** Hapus state login lokal tanpa memanggil BFF (session server sudah tidak valid). */
   function clearSession() {
+    useDashboardCacheStore().clear()
     user.value = null
     activeTenantId.value = null
   }
 
   async function logout() {
     try {
-      await api.post('/api/auth/logout')
+      // Web Push per perangkat: BFF hanya menghapus subscription perangkat ini.
+      const pushEndpoint = await localPushEndpoint()
+      await api.post('/api/auth/logout', pushEndpoint ? { push_endpoint: pushEndpoint } : undefined)
     } finally {
+      await unsubscribeLocalPush()
       clearSession()
     }
   }
@@ -111,11 +121,13 @@ export const useAuthStore = defineStore('auth', () => {
     const result = await api.post<{ active_tenant_id: string }>(
       '/api/tenants/switch', { tenant_id: tenantId },
     )
+    useDashboardCacheStore().clear()
     activeTenantId.value = result.active_tenant_id
   }
 
   async function refreshProfile() {
     await api.post('/api/auth/refresh-profile')
+    useDashboardCacheStore().clear()
     const me = await api.get<{ user: User; active_tenant_id: string | null }>('/api/auth/me')
     user.value = me.user
     activeTenantId.value = me.active_tenant_id
@@ -135,6 +147,7 @@ export const useAuthStore = defineStore('auth', () => {
     loadProviders,
     bootstrap,
     login,
+    establishLogin,
     logout,
     clearSession,
     switchTenant,

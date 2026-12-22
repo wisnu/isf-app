@@ -74,7 +74,7 @@ const totals = computed(() =>
 </script>
 
 <template>
-  <Card>
+  <Card class="max-lg:min-w-0">
     <CardHeader>
       <CardTitle>Ringkasan per Cabang</CardTitle>
     </CardHeader>
@@ -91,7 +91,7 @@ const totals = computed(() =>
       <div v-else-if="items.length === 0" class="py-8 text-center text-sm italic text-muted">
         Tidak ada data cabang.
       </div>
-      <div v-else class="max-h-[28rem] overflow-auto">
+      <div v-else class="max-h-[28rem] overflow-auto max-lg:max-w-full">
         <table class="data-table">
           <thead>
             <tr>

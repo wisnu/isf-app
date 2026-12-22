@@ -51,7 +51,7 @@ function formatIdr(v: number): string {
         <h1 class="text-xl font-bold tracking-tight">Dashboard Penghimpunan ZIS</h1>
         <p class="text-sm text-muted">Periode {{ tahun }}-{{ String(bulan).padStart(2, '0') }} · Data simulasi</p>
       </div>
-      <PeriodFilter v-model:bulan="bulan" v-model:tahun="tahun" />
+      <PeriodFilter v-model:bulan="bulan" v-model:tahun="tahun" class="max-lg:order-1 max-lg:w-full max-lg:[&>select]:min-w-0 max-lg:[&>select]:flex-1 max-lg:[&>select]:px-2" />
     </div>
 
     <!-- Row 1: 4 KPI cards -->
@@ -99,8 +99,17 @@ function formatIdr(v: number): string {
       <CardHeader class="pb-2">
         <CardTitle>Top Donatur Bulan Ini</CardTitle>
       </CardHeader>
-      <CardContent class="p-5 pt-0">
-        <div class="overflow-x-auto">
+      <CardContent class="p-5 pt-0 max-lg:px-3">
+        <ul class="divide-y divide-border lg:hidden">
+          <li v-for="d in topDonatur" :key="d.nama" class="py-2 space-y-1">
+            <div class="flex flex-wrap items-baseline justify-between gap-1">
+              <span class="font-medium text-sm text-foreground">{{ d.nama }}</span>
+              <span class="font-semibold text-sm tabular-nums">{{ formatIdr(d.nominal) }}</span>
+            </div>
+            <p class="text-xs text-muted">{{ d.jenis }} · {{ d.produk }}</p>
+          </li>
+        </ul>
+        <div class="hidden overflow-x-auto lg:block">
           <table class="w-full text-sm">
             <tbody class="divide-y divide-border">
               <tr v-for="d in topDonatur" :key="d.nama">

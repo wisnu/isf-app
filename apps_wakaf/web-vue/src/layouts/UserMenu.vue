@@ -1,14 +1,18 @@
 <script setup lang="ts">
-import { KeyRound, LogOut, Moon, Sun } from 'lucide-vue-next'
+import { Bell, KeyRound, LogOut, Moon, ShieldCheck, Sun } from 'lucide-vue-next'
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 
 import UserAvatar from '@/layouts/UserAvatar.vue'
 import DropdownMenu from '@/shared/components/DropdownMenu.vue'
+import DropdownMenuItem from '@/shared/components/DropdownMenuItem.vue'
 import { cn } from '@/shared/utils/utils'
 import { useAuthStore } from '@/app/stores/auth.store'
 import { useThemeStore } from '@/app/stores/theme.store'
 
+import { usePushPromptStore } from '@/app/stores/push-prompt.store'
+
+const pushPrompt = usePushPromptStore()
 const auth = useAuthStore()
 const theme = useThemeStore()
 const router = useRouter()
@@ -86,6 +90,14 @@ function goChangePassword() {
         <span>Ganti Password</span>
       </button>
 
+      <DropdownMenuItem @select="router.push({ name: 'profile-security' })">
+        <ShieldCheck class="w-4 h-4" />
+        <span>Keamanan &amp; Perangkat</span>
+      </DropdownMenuItem>
+      <DropdownMenuItem @select="pushPrompt.show('settings')">
+        <Bell class="w-4 h-4" />
+        <span>Notifikasi Otorisasi</span>
+      </DropdownMenuItem>
       <button
         type="button"
         class="w-full flex items-center gap-2 px-4 py-2 text-sm text-foreground hover:bg-background"

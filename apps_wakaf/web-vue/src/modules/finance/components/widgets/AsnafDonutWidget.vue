@@ -78,12 +78,12 @@ const options = computed(() => ({
 </script>
 
 <template>
-  <Card class="h-full">
+  <Card class="h-full max-lg:min-w-0">
     <CardHeader>
       <CardTitle>Distribusi Asnaf</CardTitle>
       <CardDescription>Penyaluran per kategori asnaf</CardDescription>
     </CardHeader>
-    <CardContent>
+    <CardContent class="max-lg:px-3">
       <div class="h-72 flex items-center justify-center" v-if="loading">
         <div class="flex items-center gap-2 text-muted text-sm">
           <Loader2 class="w-4 h-4 animate-spin" />
@@ -107,7 +107,7 @@ const options = computed(() => ({
           Tidak ada penyaluran tercatat pada periode yang dipilih. Coba pilih bulan atau tahun lain.
         </p>
       </div>
-      <div v-else class="h-72">
+      <div v-else class="h-72 max-lg:relative max-lg:w-full">
         <Doughnut :data="chartData" :options="options" />
       </div>
     </CardContent>
