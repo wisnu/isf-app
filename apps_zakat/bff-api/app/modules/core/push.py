@@ -102,8 +102,9 @@ async def subscribe(payload: Subscription, request: Request, user_id: str = Depe
     try:
         result = await db.execute(
             """INSERT INTO isf_auth.push_subscription (user_id, endpoint, p256dh, auth, user_agent, session_id)
-               SELECT $1, $2, $3, $4, $5, $6 FROM isf_auth.user_session
-               WHERE id=$6 AND user_id=$1 AND expires_at>NOW() FOR KEY SHARE
+               SELECT CAST($1 AS VARCHAR), CAST($2 AS TEXT), CAST($3 AS TEXT), CAST($4 AS TEXT),
+                      CAST($5 AS TEXT), CAST($6 AS BIGINT) FROM isf_auth.user_session
+               WHERE id=CAST($6 AS BIGINT) AND user_id=CAST($1 AS VARCHAR) AND expires_at>NOW() FOR KEY SHARE
                ON CONFLICT (endpoint) DO UPDATE SET
                  last_seen_max_id = CASE WHEN push_subscription.user_id = EXCLUDED.user_id
                                          THEN push_subscription.last_seen_max_id ELSE NULL END,
