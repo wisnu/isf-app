@@ -239,7 +239,7 @@ def test_cookie_has_max_age():
 
     app.add_api_route("/__set", _set, methods=["GET"])
     r = TestClient(app).get("/__set")  # tanpa lifespan → tanpa DB
-    assert "Max-Age=28800" in r.headers["set-cookie"]
+    assert "Max-Age=600" in r.headers["set-cookie"]  # anonymous session
 
 
 def test_session_max_age_from_env(monkeypatch):
@@ -285,7 +285,7 @@ def _audit_rows(dsn: str, event: str) -> list[dict]:
 def test_login_sets_cookie_max_age(client):
     r = _login(client)
     assert r.status_code == 200
-    assert "Max-Age=28800" in r.headers["set-cookie"]
+    assert "Max-Age=600" in r.headers["set-cookie"]  # anonymous session
 
 
 def test_login_rate_limit_then_success_after_window(client, clock, settings):
@@ -355,7 +355,7 @@ def _as(client, cookie: str):
     """Pakai satu TestClient (satu event loop → satu pool asyncpg) untuk beberapa
     'browser' dengan menukar cookie session."""
     client.cookies.clear()
-    client.cookies.set("isf_session", cookie)
+    client.cookies.set("isf_sid", cookie)
     return client
 
 
@@ -363,7 +363,7 @@ def _login_cookie(client, username="ADMIN", password="admin123") -> str:
     client.cookies.clear()
     r = client.post("/api/auth/login", json={"username": username, "password": password})
     assert r.status_code == 200, r.text
-    return client.cookies.get("isf_session")
+    return client.cookies.get("isf_sid")
 
 
 def test_change_password_revokes_other_sessions(client):
