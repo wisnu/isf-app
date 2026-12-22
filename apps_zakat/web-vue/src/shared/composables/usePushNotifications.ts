@@ -120,6 +120,12 @@ export async function checkPushOnLogin(username: string): Promise<void> {
   }
 }
 
+/** Detail singkat error browser (nama + pesan DOMException) agar penyebab kegagalan bisa ditelusuri. */
+function errorDetail(error: unknown): string {
+  if (error instanceof Error) return ` (${error.name}: ${error.message})`.slice(0, 200)
+  return '.'
+}
+
 function isIOS(): boolean {
   return /iPad|iPhone|iPod/.test(navigator.userAgent)
     || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
@@ -137,8 +143,10 @@ export function usePushNotifications() {
   const loading = ref(true)
   let publicKey: string | null = null
 
+  /** Tunggu service worker aktif (mis. tepat setelah login / pembaruan versi), maksimal 10 detik. */
   async function registration(): Promise<ServiceWorkerRegistration> {
-    const worker = await navigator.serviceWorker.getRegistration()
+    const timeout = new Promise<null>((resolve) => setTimeout(() => resolve(null), 10_000))
+    const worker = await Promise.race([navigator.serviceWorker.ready, timeout])
     if (!worker?.active) throw new Error('Aplikasi belum siap. Muat ulang halaman dan coba lagi.')
     return worker
   }
@@ -199,7 +207,7 @@ export function usePushNotifications() {
       // Jangan meninggalkan subscription lokal yang belum berhasil terdaftar.
       await subscription?.unsubscribe().catch(() => {})
       subscribed.value = false
-      toast.error(error instanceof ApiError ? error.message : 'Gagal mengaktifkan notifikasi otorisasi.')
+      toast.error(error instanceof ApiError ? error.message : `Gagal mengaktifkan notifikasi otorisasi${errorDetail(error)}`)
     } finally {
       loading.value = false
     }
