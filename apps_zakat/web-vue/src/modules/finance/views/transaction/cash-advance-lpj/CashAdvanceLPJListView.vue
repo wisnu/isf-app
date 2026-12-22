@@ -98,7 +98,7 @@ async function load() {
       limit: String(pageSize.value),
     })
     if (selectedEmployee.value) params.set('employee_id', String(selectedEmployee.value.employee_id))
-    const res = await api.get<ListResponse>(`/api/transaction/cash-advance-settlement?${params}`)
+    const res = await api.get<ListResponse>(`/api/finance/transaction/cash-advance-settlement/?${params}`)
     rows.value = res.rows ?? []
     totalRec.value = res.pagination.total
     totalPages.value = res.pagination.total_pages
@@ -164,7 +164,7 @@ onMounted(load)
     </div>
 
     <!-- Paginator TOP -->
-    <div class="flex items-center justify-between border-x bg-surface px-4 py-2">
+    <div class="flex items-center justify-between border-x bg-surface px-4 py-2 flex-wrap gap-x-3 gap-y-2">
       <span class="text-xs text-muted">
         {{ hasLoaded ? showCount : 'Pilih tanggal dan klik Tampilkan' }}
       </span>

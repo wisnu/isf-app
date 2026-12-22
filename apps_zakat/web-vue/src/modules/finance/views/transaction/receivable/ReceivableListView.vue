@@ -264,7 +264,7 @@ onMounted(load)
       </div>
 
       <!-- Paginator TOP -->
-      <div class="px-4 py-2 border-b border-border flex items-center justify-between gap-3">
+      <div class="px-4 py-2 border-b border-border flex flex-wrap items-center justify-between gap-3 gap-y-2">
         <span class="text-xs text-muted tabular-nums">
           <template v-if="loading">Memuat...</template>
           <template v-else>{{ showCount }}</template>
@@ -286,7 +286,7 @@ onMounted(load)
 
       <!-- DataTable -->
       <div class="overflow-x-auto">
-        <table class="data-table">
+        <table v-stack-mobile class="data-table">
           <thead>
             <tr>
               <th>No. Transaksi / Draft</th>

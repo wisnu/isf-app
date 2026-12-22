@@ -288,7 +288,7 @@ onMounted(loadYears)
 
     <!-- Tab 2: Riwayat Proses -->
     <div v-else class="rounded-xl border border-border bg-surface overflow-hidden">
-      <div class="px-4 py-2 border-b border-border flex items-center justify-between gap-2">
+      <div class="px-4 py-2 border-b border-border flex flex-wrap items-center justify-between gap-2 gap-y-2">
         <span class="text-xs text-muted tabular-nums">
           <template v-if="logsLoading">Memuat...</template>
           <template v-else-if="logsTotal > 0">

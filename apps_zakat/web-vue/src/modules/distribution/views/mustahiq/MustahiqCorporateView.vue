@@ -171,7 +171,7 @@ onMounted(loadData)
         </div>
       </div>
 
-      <div class="px-4 py-2 border-b border-border flex items-center justify-between">
+      <div class="px-4 py-2 border-b border-border flex items-center justify-between flex-wrap gap-x-3 gap-y-2">
         <span class="text-xs text-muted tabular-nums">
           <template v-if="loading">Memuat...</template>
           <template v-else-if="totalRec > 0">{{ (page - 1) * pageSize + 1 }}–{{ Math.min(page * pageSize, totalRec) }} dari {{ totalRec }} mustahiq lembaga</template>
@@ -182,7 +182,7 @@ onMounted(loadData)
       </div>
 
       <div class="overflow-x-auto">
-        <table class="data-table">
+        <table v-stack-mobile class="data-table">
           <thead>
             <tr>
               <th class="w-24">ID</th>

@@ -10,6 +10,7 @@ import PageHeader from '@/shared/components/PageHeader.vue'
 import Select from '@/shared/components/Select.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
 import { api } from '@/shared/api/client'
+import { useBreakpoint } from '@/shared/composables/useBreakpoint'
 import { useToast } from '@/shared/composables/useToast'
 import { dmy, dmyt, todayIso, toIsoDate } from '@/shared/utils/date'
 import { needsManualCheck } from '@/types/authorization'
@@ -65,6 +66,8 @@ const statusOptions = [
 // ── Data ──────────────────────────────────────────────────────────────────────
 
 const toast = useToast()
+// HP: tabel diganti kartu (#43), mengikuti pola halaman Otorisasi.
+const { isDesktop } = useBreakpoint()
 const rows = ref<SubmissionRow[]>([])
 const total = shallowRef(0)
 const totalPages = shallowRef(1)
@@ -154,7 +157,7 @@ function summaryText(row: SubmissionRow): string {
     case 'accounting_backdate':
       return `BackDate ke ${p.process_date ? dmy(String(p.process_date)) : '—'}`
     default:
-      return '—'
+      return p.description ?? p.filename ?? p.period_name ?? '—'
   }
 }
 
@@ -209,7 +212,7 @@ onMounted(load)
     </PageHeader>
 
     <!-- Filter bar -->
-    <div class="flex flex-wrap items-end gap-3 rounded-t border bg-surface px-4 py-3">
+    <div class="flex flex-wrap items-end gap-3 rounded-t border bg-surface px-4 py-3 max-sm:grid max-sm:grid-cols-2">
       <div>
         <label class="mb-1 block text-xs font-medium text-muted">Dari Tanggal</label>
         <DateField v-model="filterDateFrom" />
@@ -242,7 +245,7 @@ onMounted(load)
       </div>
       <button
         type="button"
-        class="h-9 rounded-lg bg-primary px-4 text-sm font-medium text-white hover:bg-primary/90 transition-colors disabled:opacity-50"
+        class="h-9 rounded-lg bg-primary px-4 max-sm:col-span-2 max-sm:h-11 text-sm font-medium text-white hover:bg-primary/90 transition-colors disabled:opacity-50"
         :disabled="loading"
         @click="applyFilter"
       >
@@ -251,11 +254,11 @@ onMounted(load)
     </div>
 
     <!-- Count bar -->
-    <div class="flex items-center justify-between border-x bg-surface px-4 py-2">
+    <div class="flex items-center justify-between border-x bg-surface px-4 py-2 flex-wrap gap-x-3 gap-y-2">
       <span class="text-xs text-muted">
         <template v-if="loading">Memuat...</template>
         <template v-else-if="hasLoaded && total > 0">
-          {{ (page - 1) * 25 + 1 }}–{{ Math.min(page * 25, total) }} dari {{ total }} submission
+          {{ (page - 1) * pageSize + 1 }}–{{ Math.min(page * pageSize, total) }} dari {{ total }} submission
         </template>
         <template v-else-if="hasLoaded">Tidak ada submission ditemukan</template>
         <template v-else>Pilih filter lalu klik Tampilkan</template>
@@ -274,8 +277,8 @@ onMounted(load)
       />
     </div>
 
-    <!-- Table -->
-    <div class="overflow-x-auto rounded-b border">
+    <!-- Table (desktop) -->
+    <div v-if="isDesktop" class="overflow-x-auto rounded-b border">
       <table class="data-table">
         <thead>
           <tr>
@@ -341,6 +344,39 @@ onMounted(load)
           </tr>
         </tbody>
       </table>
+    </div>
+
+    <!-- Kartu (HP) -->
+    <div v-else class="space-y-2 rounded-b border bg-surface p-2">
+      <p v-if="loading && !rows.length" class="py-8 text-center text-subtle">Memuat...</p>
+      <p v-else-if="hasLoaded && !rows.length" class="py-8 text-center text-subtle">
+        Tidak ada submission pada periode ini.
+      </p>
+      <p v-else-if="!hasLoaded" class="py-8 text-center text-subtle italic">Pilih filter lalu klik Tampilkan</p>
+      <ul aria-label="Daftar submission" class="space-y-2">
+        <li v-for="row in rows" :key="row.id" class="rounded-lg border bg-surface">
+          <button type="button" :aria-label="`Lihat Detail submission #${row.id}`"
+            class="block w-full min-w-0 space-y-2 rounded-lg p-3 text-left focus-visible:outline-2 focus-visible:outline-primary"
+            @click="openDetail(row)">
+            <span class="flex min-h-7 items-center justify-between gap-2">
+              <span class="min-w-0 break-words text-sm font-semibold">{{ row.entity_label ?? row.entity_type }}</span>
+              <StatusBadge class="shrink-0" :status="row.status" :manual-check="needsManualCheck(row)" />
+            </span>
+            <span class="flex flex-wrap items-center gap-2 text-xs text-secondary">
+              <span v-if="actionBadge(row)"
+                :class="['inline-block rounded px-1.5 py-px text-2xs font-bold uppercase tracking-wide', actionBadge(row)!.cls]"
+              >{{ actionBadge(row)!.text }}</span>
+              <span class="font-mono text-subtle">#{{ row.id }}</span>
+            </span>
+            <span class="block truncate text-xs text-foreground">{{ summaryText(row) }}</span>
+            <span class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span class="text-muted">{{ row.submitted_at ? dmyt(row.submitted_at) : '—' }}</span>
+              <span class="text-muted">Level {{ row.level_current }}/{{ row.level_required }}</span>
+            </span>
+            <span class="block text-right text-xs font-medium text-primary">Lihat Detail</span>
+          </button>
+        </li>
+      </ul>
     </div>
 
     <!-- Detail drawer (reuse komponen otorisasi, tanpa tombol approve/reject) -->

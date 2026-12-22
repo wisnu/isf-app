@@ -148,7 +148,7 @@ function onStatusSaved() { statusAction.value = null; loadData() }
       </div>
 
       <!-- Pagination (SELALU di atas tabel) -->
-      <div class="px-4 py-2 border-b border-border flex items-center justify-between">
+      <div class="px-4 py-2 border-b border-border flex items-center justify-between flex-wrap gap-x-3 gap-y-2">
         <span class="text-xs text-muted tabular-nums">
           <template v-if="loading">Memuat...</template>
           <template v-else-if="totalRec > 0">
@@ -169,7 +169,7 @@ function onStatusSaved() { statusAction.value = null; loadData() }
 
       <!-- Tabel -->
       <div class="overflow-x-auto">
-        <table class="data-table">
+        <table v-stack-mobile class="data-table">
           <thead>
             <tr>
               <th>Kode Cabang</th>

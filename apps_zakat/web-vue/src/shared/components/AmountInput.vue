@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 
+import { cn } from '@/shared/utils/utils'
+
 const props = defineProps<{
   modelValue: number | null
   placeholder?: string
@@ -45,7 +47,7 @@ function onInput(e: Event) {
     :placeholder="placeholder ?? '0'"
     :disabled="disabled"
     inputmode="numeric"
-    :class="props.class ?? 'h-9 w-full rounded border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary dark:bg-surface-muted'"
+    :class="cn('h-9 w-full rounded border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary dark:bg-surface-muted', props.class)"
     @input="onInput"
   />
 </template>

@@ -225,7 +225,7 @@ onMounted(() => loadAccounts())
       </div>
 
       <!-- Paginator TOP -->
-      <div class="flex items-center justify-between rounded-t-xl border border-b-0 border-border bg-surface px-4 py-2">
+      <div class="flex items-center justify-between rounded-t-xl border border-b-0 border-border bg-surface px-4 py-2 flex-wrap gap-x-3 gap-y-2">
         <span class="text-xs text-muted">{{ showCount }}</span>
         <TablePagination
           :page="page"

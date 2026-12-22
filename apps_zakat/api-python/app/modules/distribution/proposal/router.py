@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import date
+
 from fastapi import APIRouter, HTTPException, Query
 from fastapi.responses import JSONResponse
 
@@ -73,8 +75,9 @@ async def get_total_by_mustahiq_endpoint(
 
 @router.get('')
 async def list_proposals_endpoint(
-    date_from: str | None = Query(default=None, max_length=10),
-    date_to: str | None = Query(default=None, max_length=10),
+    # Tipe date: asyncpg butuh datetime.date (str → DataError/500); format salah → 422 (#45).
+    date_from: date | None = Query(default=None),
+    date_to: date | None = Query(default=None),
     branch_code: str | None = Query(default=None, max_length=10),
     status: str | None = Query(default=None, max_length=1),
     mustahiq_id: int | None = Query(default=None, gt=0),

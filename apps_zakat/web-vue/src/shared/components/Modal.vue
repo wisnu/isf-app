@@ -27,6 +27,8 @@ const SIZE_CLASS: Record<NonNullable<typeof props.size>, string> = {
 
 const visible = computed(() => open.value !== false)
 const widthClass = computed(() => props.maxWidth || (props.size ? SIZE_CLASS[props.size] : 'max-w-2xl'))
+// HP (< sm): modal lebar (≥ max-w-2xl, biasanya form/detail) menjadi layar penuh; dialog kecil tetap di tengah (#42).
+const fullOnMobile = computed(() => /max-w-(2xl|[3-7]xl|full|screen)/.test(widthClass.value))
 
 function close() {
   emit('close')
@@ -37,15 +39,22 @@ const titleId = useId()
 </script>
 
 <template>
-  <div v-if="visible" class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+  <div
+    v-if="visible"
+    :class="['fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4', fullOnMobile && 'max-sm:p-0']"
+  >
     <div
       role="dialog"
       aria-modal="true"
       :aria-labelledby="titleId"
-      :class="['flex max-h-[90vh] w-full flex-col overflow-hidden rounded-xl border border-border bg-surface shadow-xl', widthClass]"
+      :class="[
+        'flex max-h-[90vh] w-full flex-col overflow-hidden rounded-xl border border-border bg-surface shadow-xl',
+        widthClass,
+        fullOnMobile && 'max-sm:h-dvh max-sm:max-h-dvh max-sm:rounded-none max-sm:border-0',
+      ]"
     >
       <!-- Header -->
-      <div class="flex shrink-0 items-center justify-between border-b border-border px-6 py-4">
+      <div class="flex shrink-0 items-center justify-between border-b border-border px-6 py-4 max-sm:px-4">
         <div :id="titleId" class="flex-1">
           <slot name="header">
             <h2 v-if="title" class="text-base font-semibold text-foreground">{{ title }}</h2>
@@ -61,12 +70,12 @@ const titleId = useId()
       </div>
 
       <!-- Body -->
-      <div class="min-h-0 flex-1 overflow-y-auto px-6 py-5">
+      <div class="min-h-0 flex-1 overflow-y-auto px-6 py-5 max-sm:px-4">
         <slot />
       </div>
 
       <!-- Footer -->
-      <div v-if="$slots.footer" class="shrink-0 border-t border-border bg-surface-muted px-6 py-3">
+      <div v-if="$slots.footer" class="shrink-0 border-t border-border bg-surface-muted px-6 py-3 max-sm:px-4">
         <slot name="footer" />
       </div>
     </div>

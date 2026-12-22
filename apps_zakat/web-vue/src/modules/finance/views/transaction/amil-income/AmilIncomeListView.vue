@@ -150,7 +150,7 @@ onMounted(load)
       </div>
 
       <!-- Count + pagination -->
-      <div class="flex items-center justify-between border-x border-border bg-surface px-3 py-1.5">
+      <div class="flex items-center justify-between border-x border-border bg-surface px-3 py-1.5 flex-wrap gap-x-3 gap-y-2">
         <span class="text-xs text-muted">
           {{ showCount }}
         </span>
@@ -250,7 +250,7 @@ onMounted(load)
         <div v-if="detailRow.items && detailRow.items.length">
           <div class="mb-1.5 text-2xs font-semibold uppercase tracking-wide text-muted">Detail Penerimaan</div>
           <div class="overflow-x-auto rounded border border-border">
-            <table class="data-table">
+            <table v-stack-mobile class="data-table">
               <thead>
                 <tr>
                   <th>Akun Pendapatan</th>

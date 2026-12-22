@@ -182,7 +182,7 @@ onMounted(() => { void loadData() })
         </div>
       </div>
 
-      <div class="px-4 py-2 border-b border-border flex items-center justify-between gap-2">
+      <div class="px-4 py-2 border-b border-border flex flex-wrap items-center justify-between gap-2 gap-y-2">
         <span class="text-xs text-muted tabular-nums">
           <template v-if="loading">Memuat...</template>
           <template v-else-if="totalRec > 0">
@@ -203,7 +203,7 @@ onMounted(() => { void loadData() })
       </div>
 
       <div class="overflow-x-auto">
-        <table class="data-table">
+        <table v-stack-mobile class="data-table">
           <thead>
             <tr>
               <th class="w-40">Kode</th>

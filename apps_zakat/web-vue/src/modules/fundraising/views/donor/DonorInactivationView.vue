@@ -145,7 +145,7 @@ async function process() {
           <label class="text-xs font-medium text-muted">Batas Tanggal Donasi Terakhir</label>
           <DateField v-model="cutoff" :max="today" />
         </div>
-        <div class="flex gap-2 sm:col-span-3">
+        <div class="flex flex-wrap gap-2 sm:col-span-3">
           <Button :disabled="loading" @click="show">{{ loading ? 'Memuat...' : 'Tampilkan' }}</Button>
           <Button variant="outline" :disabled="total === 0 || exporting" @click="exportXlsx">
             <Download class="w-4 h-4" /> Ekspor Excel
@@ -172,7 +172,7 @@ async function process() {
     </div>
 
     <div v-if="result" class="rounded-xl border border-border bg-surface overflow-hidden">
-      <div class="px-4 py-2 border-b border-border flex items-center justify-between">
+      <div class="px-4 py-2 border-b border-border flex items-center justify-between flex-wrap gap-x-3 gap-y-2">
         <span class="text-xs text-muted tabular-nums">
           <template v-if="total > 0">Showing {{ from }}–{{ to }} of {{ total }} records</template>
           <template v-else>Tidak ada donatur yang memenuhi kriteria</template>

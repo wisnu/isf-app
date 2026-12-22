@@ -161,14 +161,14 @@ function openDeleteConfirm(row: DokumenMasukRow) {
 
       <!-- Toolbar -->
       <div class="px-4 py-2.5 border-b border-border flex items-center justify-between gap-3 flex-wrap">
-        <div class="relative flex-1 min-w-xs max-w-xs">
+        <div class="relative flex-1 min-w-0 max-w-xs max-sm:max-w-none max-sm:basis-full">
           <Search class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
           <Input size="sm" class="w-full pl-8"
             v-model="searchInput"
             placeholder="Cari..."
           />
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
           <DateField v-model="dateFrom" placeholder="Dari" />
           <DateField v-model="dateTo" placeholder="Sampai" />
           <SearchSelect
@@ -188,7 +188,7 @@ function openDeleteConfirm(row: DokumenMasukRow) {
       </div>
 
       <!-- Pagination (SELALU di atas tabel) -->
-      <div class="px-4 py-2 border-b border-border flex items-center justify-between">
+      <div class="px-4 py-2 border-b border-border flex items-center justify-between flex-wrap gap-x-3 gap-y-2">
         <span class="text-xs text-muted tabular-nums">
           <template v-if="loading">Memuat...</template>
           <template v-else-if="totalRec > 0">
@@ -209,7 +209,7 @@ function openDeleteConfirm(row: DokumenMasukRow) {
 
       <!-- Table -->
       <div class="overflow-x-auto">
-        <table class="data-table">
+        <table v-stack-mobile class="data-table">
           <thead>
             <tr>
               <th>Nomor</th>

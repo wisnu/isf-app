@@ -26,25 +26,26 @@ Kontrak antar-worker: endpoint `/api/push/*` + payload push di specs K2/K4.
   per user. L1 (SSRF blind) tertutup allowlist. L2 (upsert pindah pemilik endpoint) diterima — endpoint = capability rahasia.
 
 ## Checklist deploy prod (butuh persetujuan user)
-- [ ] Generate pasangan VAPID **baru** untuk prod (jangan pakai kunci dev); set `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`,
+- [x] Generate pasangan VAPID **baru** untuk prod (jangan pakai kunci dev); set `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`,
       `VAPID_SUBJECT=mailto:<email operasional nyata>` di env service bff-api EasyPanel
-- [ ] Terapkan `infra/db/migrations/isf_auth/add-push-subscription.sql` ke auth DB prod
-- [ ] Rebuild bff-api (dependensi baru `pywebpush`) + build web-vue
-- [ ] Pastikan egress HTTPS ke layanan push (fcm.googleapis.com, *.push.apple.com, *.push.services.mozilla.com,
+- [x] Terapkan `infra/db/migrations/isf_auth/add-push-subscription.sql` ke auth DB prod
+- [x] Rebuild bff-api (dependensi baru `pywebpush`) + build web-vue
+- [x] Pastikan egress HTTPS ke layanan push (fcm.googleapis.com, *.push.apple.com, *.push.services.mozilla.com,
       *.notify.windows.com)
-- [ ] Setelah deploy: user perlu klik "Muat ulang" pada kartu "Versi baru tersedia" agar service worker baru aktif
-- [ ] Merge ke `dev`, tutup #20
+- [x] Setelah deploy: user perlu klik "Muat ulang" pada kartu "Versi baru tersedia" agar service worker baru aktif
+- [x] Merge ke `dev`, tutup #20
 
 ## Checklist worker
 
-- [ ] J migrasi idempoten
-- [ ] K1 config + dependency
-- [ ] K2 endpoint `/api/push/*`
-- [ ] K3 logout menghapus subscription
-- [ ] K4 poller (advisory lock, fungsi visibilitas bersama, 404/410)
-- [ ] K5 pytest + api-e2e
-- [ ] L1 handler SW + nginx no-cache
-- [ ] L2 composable
-- [ ] L3 kartu opt-in profil
-- [ ] L4 unsubscribe lokal saat logout
-- [ ] L5 UI E2E opt-in
+- [x] J migrasi idempoten
+- [x] K1 config + dependency
+- [x] K2 endpoint `/api/push/*`
+- [x] K3 logout menghapus subscription
+- [x] K4 poller (advisory lock, fungsi visibilitas bersama, 404/410)
+- [x] K5 pytest + api-e2e
+- [x] L1 handler SW + nginx no-cache
+- [x] L2 composable
+- [x] L3 kartu opt-in profil
+- [x] L4 unsubscribe lokal saat logout
+- [x] L5 UI E2E opt-in
+- Deploy prod Zakat 2026-12-22 (main `3777560e`, #39): smoke test PASS, uji user di prod berhasil.

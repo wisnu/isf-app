@@ -130,7 +130,7 @@ async function submitForm() {
     <div class="flex flex-col gap-3 lg:flex-row lg:items-start">
 
       <!-- LEFT: sticky header + summary -->
-      <div class="w-full space-y-3 lg:w-[340px] lg:flex-shrink-0 lg:sticky lg:top-[64px]">
+      <div class="w-full max-lg:contents space-y-3 lg:w-[340px] lg:flex-shrink-0 lg:sticky lg:top-[64px]">
 
         <!-- Header form card -->
         <div class="rounded-lg border border-border bg-surface overflow-hidden">
@@ -167,7 +167,7 @@ async function submitForm() {
         </div>
 
         <!-- Summary card + save -->
-        <div class="rounded-lg border border-border bg-surface overflow-hidden">
+        <div class="rounded-lg border border-border bg-surface overflow-hidden max-lg:order-last">
           <!-- Card header bar -->
           <div class="flex items-center justify-between bg-slate-700 px-4 py-2">
             <h2 class="font-bold text-xs tracking-widest text-white uppercase">Ringkasan</h2>
@@ -261,7 +261,7 @@ async function submitForm() {
 
         <!-- Items table -->
         <div class="overflow-x-auto">
-          <table class="data-table">
+          <table v-stack-mobile class="data-table">
             <thead>
               <tr>
                 <th>Jenis</th>

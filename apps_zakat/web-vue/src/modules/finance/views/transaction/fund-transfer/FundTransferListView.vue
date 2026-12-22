@@ -145,7 +145,7 @@ function authClass(status: string) {
       </div>
 
       <!-- Pagination (selalu di atas tabel) -->
-      <div class="px-4 py-2 border-b border-border flex items-center justify-between">
+      <div class="px-4 py-2 border-b border-border flex items-center justify-between flex-wrap gap-x-3 gap-y-2">
         <span class="text-xs text-muted-foreground tabular-nums">{{ showCount }}</span>
         <TablePagination
           v-if="hasLoaded && totalPages > 1"

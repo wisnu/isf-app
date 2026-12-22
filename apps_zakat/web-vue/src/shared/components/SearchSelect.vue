@@ -156,13 +156,13 @@ onUnmounted(() => {
     <button aria-label="Hapus pilihan"
       v-if="modelValue"
       type="button"
-      class="absolute right-7 top-0 h-9 w-6 grid place-items-center text-muted hover:text-foreground"
+      class="absolute right-7 inset-y-0 w-6 grid place-items-center text-muted hover:text-foreground"
       title="Hapus pilihan"
       @mousedown.prevent="clearSel"
     >
       <X aria-hidden="true" class="w-3.5 h-3.5" />
     </button>
-    <ChevronDown class="absolute right-2 top-2.5 w-4 h-4 text-muted pointer-events-none" />
+    <ChevronDown class="absolute right-2 top-1/2 -translate-y-1/2 w-4 h-4 text-muted pointer-events-none" />
 
     <!-- Dropdown di-teleport ke body agar tidak terpotong overflow modal -->
     <Teleport to="body">
@@ -174,7 +174,7 @@ onUnmounted(() => {
         <li
           v-for="(o, i) in items"
           :key="o.value || '__all__'"
-          class="px-3 py-1.5 cursor-pointer"
+          class="px-3 py-1.5 pointer-coarse:py-3 cursor-pointer"
           :class="[
             i === activeIdx ? 'bg-primary/10 text-primary' : 'hover:bg-background',
             o.value === modelValue && i !== activeIdx ? 'font-medium' : '',
