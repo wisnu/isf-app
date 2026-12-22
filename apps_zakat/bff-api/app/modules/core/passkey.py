@@ -22,6 +22,7 @@ from app.modules.core.auth import admit_login
 from app.modules.core.push import require_user
 from app.modules.core.sessions import device_label
 from app.services.auth import AppHTTPError
+from app.services.server_session import anonymous_session_allowed
 from app.shared import db
 from app.shared.response import err, ok
 
@@ -106,6 +107,8 @@ async def login_options(request: Request):
     # Opsi tidak dihitung sebagai kegagalan (banyak staf bisa berbagi satu IP kantor/NAT);
     # IP yang sudah terkena batas verifikasi gagal juga ditolak di sini.
     await check_rate(request, rate_key(request, "verify"))
+    if not await anonymous_session_allowed(request):
+        raise AppHTTPError(429, err(login_rate_limit.RATE_LIMIT_CODE, "Terlalu banyak permintaan. Coba lagi sebentar."))
     options = webauthn.generate_authentication_options(
         rp_id=rp_id, allow_credentials=[], user_verification=UserVerificationRequirement.REQUIRED,
     )
@@ -242,7 +245,10 @@ async def register_verify(payload: RegistrationPayload, request: Request, user_i
             )
     except asyncpg.UniqueViolationError:
         raise AppHTTPError(409, err("PASSKEY_EXISTS", "Passkey sudah terdaftar")) from None
-    await request.app.state.audit.log("passkey_registered", user_id=user_id, payload={"id": item["id"]})
+    await request.app.state.audit.log(
+        "passkey_registered", user_id=user_id, payload={"id": item["id"]},
+        ip=login_rate_limit.client_ip(request), ua=(request.headers.get("user-agent") or "")[:300],
+    )
     return ok(public_credential(item))
 
 

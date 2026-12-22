@@ -19,6 +19,7 @@ from app.services.auth_db import normalize_username
 from app.services.identity_client import IdentityTimeout, IdentityUnavailable, IdentityUserNotFound
 from app.shared.response import err, ok
 from app.services.push_notifier import delete_device_subscription
+from app.services.server_session import purge_user_sessions
 
 logger = logging.getLogger(__name__)
 
@@ -331,6 +332,10 @@ async def change_password(payload: ChangePasswordPayload, request: Request):
     # Semua session lain milik user ini (perangkat/browser lain) jadi tidak berlaku.
     await db.bump_session_version(user_id)
     invalidate_profile_cache(user_id)
+    try:
+        await purge_user_sessions(user_id)
+    except Exception as exc:  # noqa: BLE001 — sv sudah naik: sesi lain tetap mati
+        logger.warning("change_password: purge sesi gagal type=%s", type(exc).__name__)
     await audit.log(
         "password_changed",
         user_id=user_id,

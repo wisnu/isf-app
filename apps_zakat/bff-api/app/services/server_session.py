@@ -101,6 +101,13 @@ class PostgresSessionStore:
             )
             return ids
 
+    async def count_recent_anonymous(self, ip, seconds):
+        return await self.pool.fetchval(
+            """SELECT COUNT(*) FROM isf_auth.user_session
+               WHERE user_id IS NULL AND ip=$1 AND created_at>NOW()-$2::interval""",
+            ip, timedelta(seconds=seconds),
+        )
+
     async def cleanup(self, idle):
         await self.pool.execute(
             "DELETE FROM isf_auth.user_session WHERE expires_at<=NOW() OR last_seen_at<=NOW()-$1::interval",
@@ -165,15 +172,60 @@ class MemorySessionStore:
             await self.delete(item)
         return ids
 
+    async def count_recent_anonymous(self, ip, seconds):
+        since = now()-timedelta(seconds=seconds)
+        return sum(1 for r in self.rows.values()
+                   if r["user_id"] is None and r["ip"] == ip and r["created_at"] > since)
+
     async def cleanup(self, idle):
         for row in list(self.rows.values()):
             if not self.active(row, idle):
                 await self.delete(row["id"])
 
 
+ANON_SESSIONS_PER_IP_PER_MINUTE = 30
+
+
+async def anonymous_session_allowed(request) -> bool:
+    """Batasi pembuatan sesi anonim (challenge passkey / state OAuth) per IP: cegah DoS tabel sesi."""
+    if getattr(request.state, "session_id", None) is not None:
+        return True  # memakai baris sesi yang sudah ada
+    store = getattr(request.state, "session_store", None)
+    if store is None:
+        return True
+    ip = request.client.host[:64] if request.client else None
+    return await store.count_recent_anonymous(ip, 60) < ANON_SESSIONS_PER_IP_PER_MINUTE
+
+
+async def purge_user_sessions(user_ref: str, *, passkeys: bool = False) -> None:
+    """Hapus semua baris sesi user (+ push terikat sesi) dan, bila diminta, semua passkey-nya.
+
+    Dipakai setelah bump session_version (ganti/reset password, force-logout, nonaktif)
+    agar tidak tersisa baris mati/push perangkat lama, dan untuk pemulihan akun terkompromi."""
+    from app.services.auth_db import normalize_username
+    from app.shared import db
+
+    async with db.get_pool().acquire() as conn, conn.transaction():
+        user_id = await conn.fetchval(
+            "SELECT id FROM isf_auth.users WHERE id=$1 OR username=$2", user_ref, normalize_username(user_ref),
+        )
+        if user_id is None:
+            return
+        ids = [r["id"] for r in await conn.fetch(
+            "DELETE FROM isf_auth.user_session WHERE user_id=$1 RETURNING id", user_id,
+        )]
+        if ids:
+            await conn.execute(
+                "DELETE FROM isf_auth.push_subscription WHERE user_id=$1 AND session_id=ANY($2::bigint[])",
+                user_id, ids,
+            )
+        if passkeys:
+            await conn.execute("DELETE FROM isf_auth.webauthn_credential WHERE user_id=$1", user_id)
+
+
 async def cleanup_sessions(store, idle):
     while True:
-        await asyncio.sleep(3600)
+        await asyncio.sleep(300)
         try:
             await store.cleanup(idle)
         except Exception as exc:
@@ -181,8 +233,9 @@ async def cleanup_sessions(store, idle):
 
 
 class ServerSessionMiddleware:
-    def __init__(self, app, *, max_age, idle, secure):
+    def __init__(self, app, *, max_age, idle, secure, require_store=False):
         self.app = app
+        self.require_store = require_store
         self.max_age = max_age
         self.idle = idle
         self.secure = secure
@@ -203,12 +256,22 @@ class ServerSessionMiddleware:
         if scope["type"] != "http":
             return await self.app(scope, receive, send)
         request = HTTPConnection(scope)
-        store = getattr(request.app.state, "session_store", None) or self.fallback
+        store = getattr(request.app.state, "session_store", None)
+        if store is None:
+            if self.require_store:
+                # Production tanpa store Postgres: fail-closed (sesi kosong, tidak disimpan),
+                # bukan diam-diam memakai store memori per proses (revoke tidak lintas worker).
+                scope["session"] = {}
+                request.state.session_id = None
+                request.state.session_store = None
+                return await self.app(scope, receive, send)
+            store = self.fallback
         token = request.cookies.get("isf_sid")
         row = await store.load(token_hash(token), self.idle) if token else None
         original = copy.deepcopy(row["data"]) if row else {}
         scope["session"] = copy.deepcopy(original)
         request.state.session_id = row["id"] if row else None
+        request.state.session_token_stale = bool(token) and row is None  # dicabut / kedaluwarsa
         request.state.session_store = store
 
         async def send_response(message):

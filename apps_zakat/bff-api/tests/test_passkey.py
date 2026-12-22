@@ -126,3 +126,68 @@ def test_passkey_admission_requires_active_profile_and_membership(client, settin
 
     client.portal.call(remove_membership)
     attempt()
+
+
+def test_anonymous_session_creation_limited_per_ip(client, settings, monkeypatch):
+    """M1 review #21: endpoint publik tidak boleh membuat baris sesi anonim tanpa batas."""
+    from app.services import server_session
+
+    settings.webauthn_origins = ORIGIN
+    monkeypatch.setattr(server_session, "ANON_SESSIONS_PER_IP_PER_MINUTE", 3)
+    for _ in range(3):
+        client.cookies.clear()
+        assert client.post("/api/auth/passkey/login/options", headers=HEADERS).status_code == 200
+    client.cookies.clear()
+    assert client.post("/api/auth/passkey/login/options", headers=HEADERS).status_code == 429
+    # Sesi anonim yang sudah ada boleh dipakai ulang (tidak membuat baris baru).
+    client.cookies.clear()
+    monkeypatch.setattr(server_session, "ANON_SESSIONS_PER_IP_PER_MINUTE", 10)
+    assert client.post("/api/auth/passkey/login/options", headers=HEADERS).status_code == 200
+    monkeypatch.setattr(server_session, "ANON_SESSIONS_PER_IP_PER_MINUTE", 0)
+    assert client.post("/api/auth/passkey/login/options", headers=HEADERS).status_code == 200
+
+
+def test_force_logout_revokes_passkeys_and_session_rows(client, settings, monkeypatch):
+    """M2/L2 review #21: pemulihan akun (force-logout) mencabut passkey + baris sesi + push."""
+    from app.modules.appadmin import admin as admin_mod
+    from app.services import auth as auth_mod
+    from app.shared import db
+    from tests.test_session_security import _as
+
+    target = _login_cookie(client)
+    admin = _login_cookie(client, "FINANCE.A", "finance123")
+
+    async def _menus(roles, db_):
+        return [{"menu_key": "appadmin.users.edit", "actions": ["edit"]}]
+
+    async def _target_roles(target_user_id):
+        return set()
+
+    monkeypatch.setattr(auth_mod, "get_menus_for_roles", _menus)
+    monkeypatch.setattr(admin_mod, "_fetch_target_roles", _target_roles)
+
+    async def seed():
+        user = await client.app.state.auth_db.get_user_by_username("ADMIN")
+        await db.execute(
+            """INSERT INTO isf_auth.webauthn_credential (user_id,credential_id,public_key,rp_id,name)
+               VALUES ($1,'cred-x'::bytea,'key'::bytea,'localhost','key')""", user["id"],
+        )
+        await db.execute(
+            """INSERT INTO isf_auth.push_subscription(user_id,endpoint,p256dh,auth,session_id)
+               SELECT user_id, 'https://fcm.googleapis.com/fcm/send/x' || id, 'k', 'a', id
+               FROM isf_auth.user_session WHERE user_id=$1""", user["id"],
+        )
+        return user["id"]
+
+    user_id = client.portal.call(seed)
+    assert _as(client, admin).post("/api/appadmin/users/admin/force-logout").status_code == 200
+
+    async def counts():
+        return [await db.fetch_one(q, user_id) for q in (
+            "SELECT COUNT(*) AS n FROM isf_auth.webauthn_credential WHERE user_id=$1",
+            "SELECT COUNT(*) AS n FROM isf_auth.user_session WHERE user_id=$1",
+            "SELECT COUNT(*) AS n FROM isf_auth.push_subscription WHERE user_id=$1",
+        )]
+
+    assert [r["n"] for r in client.portal.call(counts)] == [0, 0, 0]
+    assert _as(client, target).get("/api/auth/me").status_code == 401

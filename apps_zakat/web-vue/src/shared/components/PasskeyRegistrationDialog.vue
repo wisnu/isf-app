@@ -48,10 +48,12 @@ async function register() {
   } catch (error) {
     if (!isPasskeyCancelled(error)) {
       // Sesi dapat melewati batas 10 menit di antara list dan register/options.
-      if (!passwordRequired.value && error instanceof ApiError && error.status === 403) {
+      if (!passwordRequired.value && error instanceof ApiError && error.code === 'REAUTH_REQUIRED') {
         passwordRequired.value = true
+        toast.warning('Masukkan password untuk menambahkan passkey.')
+      } else {
+        toast.error(error instanceof ApiError ? error.message : 'Gagal menambahkan passkey.')
       }
-      toast.error(error instanceof ApiError ? error.message : 'Gagal menambahkan passkey.')
     }
   } finally {
     password.value = ''

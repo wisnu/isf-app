@@ -215,6 +215,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.add_middleware(
         ServerSessionMiddleware,
         secure=is_prod,
+        require_store=is_prod,
         idle=cfg.session_idle_timeout_seconds,
         max_age=cfg.session_max_age_seconds,
     )
