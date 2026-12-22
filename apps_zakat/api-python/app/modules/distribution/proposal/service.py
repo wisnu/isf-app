@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import date, datetime
 
 from app.modules.distribution.proposal.schema import (
     CreateProposalBody,
@@ -74,8 +74,8 @@ async def _generate_proposal_no(conn, product_group_id: int, received_date: str)
 # ── List ──────────────────────────────────────────────────────────────────────
 
 async def list_proposals(
-    date_from: str | None = None,
-    date_to: str | None = None,
+    date_from: date | None = None,
+    date_to: date | None = None,
     branch_code: str | None = None,
     status: str | None = None,
     mustahiq_id: int | None = None,
