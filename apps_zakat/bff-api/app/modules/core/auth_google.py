@@ -250,6 +250,7 @@ async def google_callback(
         profile=profile,
         session_version=user_row.get("session_version") or 0,
         active_tenant_id=default["id"],
+        auth_method="google",
     )
 
     await audit.log(

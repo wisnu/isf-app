@@ -260,6 +260,7 @@ def establish_session(
     profile: dict,
     session_version: int,
     active_tenant_id: str | None,
+    auth_method: str = "password",
 ) -> dict:
     """Mulai session baru setelah login sukses (password / Google).
 
@@ -267,6 +268,8 @@ def establish_session(
     login, dan field profil. Return field profil (roles/branches/...)."""
     fields = profile_session_fields(profile)
     now = _now()
+    request.state.rotate_session = True
+    request.state.auth_method = auth_method
     request.session.clear()
     request.session.update(fields)
     request.session["user_id"] = user_id

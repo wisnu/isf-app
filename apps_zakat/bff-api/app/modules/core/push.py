@@ -100,20 +100,23 @@ async def subscribe(payload: Subscription, request: Request, user_id: str = Depe
             f"Maksimal {cfg.push_max_devices_per_user} perangkat. Nonaktifkan notifikasi di perangkat lain dulu.",
         ))
     try:
-        await db.execute(
-            """INSERT INTO isf_auth.push_subscription (user_id, endpoint, p256dh, auth, user_agent)
-               VALUES ($1, $2, $3, $4, $5)
+        result = await db.execute(
+            """INSERT INTO isf_auth.push_subscription (user_id, endpoint, p256dh, auth, user_agent, session_id)
+               SELECT $1, $2, $3, $4, $5, $6 FROM isf_auth.user_session
+               WHERE id=$6 AND user_id=$1 AND expires_at>NOW() FOR KEY SHARE
                ON CONFLICT (endpoint) DO UPDATE SET
                  last_seen_max_id = CASE WHEN push_subscription.user_id = EXCLUDED.user_id
                                          THEN push_subscription.last_seen_max_id ELSE NULL END,
                  user_id = EXCLUDED.user_id, p256dh = EXCLUDED.p256dh,
-                 auth = EXCLUDED.auth, user_agent = EXCLUDED.user_agent""",
+                 auth = EXCLUDED.auth, user_agent = EXCLUDED.user_agent, session_id = EXCLUDED.session_id""",
             user_id, payload.endpoint, payload.keys.p256dh, payload.keys.auth,
-            request.headers.get("user-agent", "")[:300],
+            request.headers.get("user-agent", "")[:300], request.state.session_id,
         )
     except Exception as exc:
         logger.warning("Push subscription write failed type=%s", type(exc).__name__)
         raise AppHTTPError(503, err("PUSH_UNAVAILABLE", "Notifikasi push tidak tersedia")) from None
+    if result == "INSERT 0 0":
+        raise AppHTTPError(401, err("UNAUTHORIZED", "Sesi tidak valid"))
     return ok({"subscribed": True})
 
 

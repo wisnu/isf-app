@@ -60,7 +60,6 @@ def list_providers(request: Request):
 @router.post("/login")
 async def login(payload: LoginPayload, request: Request):
     password_provider = request.app.state.password_provider
-    db = request.app.state.auth_db
     audit = request.app.state.audit
     username = normalize_username(payload.username)
 
@@ -91,12 +90,19 @@ async def login(payload: LoginPayload, request: Request):
         )
     await login_rate_limit.clear_failures(request, username)
 
-    memberships = await db.get_user_tenants(result.user_id)
+    return await admit_login(request, result.user_id, username, "password")
+
+
+async def admit_login(request: Request, user_id: str, username: str, auth_method: str):
+    """Shared admission and public response for password and passkey."""
+    db = request.app.state.auth_db
+    audit = request.app.state.audit
+    memberships = await db.get_user_tenants(user_id)
     if not memberships:
         await audit.log(
             "login_blocked_no_tenant",
-            user_id=result.user_id,
-            payload={"provider": "password"},
+            user_id=user_id,
+            payload={"provider": auth_method},
         )
         return JSONResponse(
             status_code=403,
@@ -113,7 +119,7 @@ async def login(payload: LoginPayload, request: Request):
     except IdentityUserNotFound:
         await audit.log(
             "profile_fetch_failed",
-            user_id=result.user_id,
+            user_id=user_id,
             payload={"reason": "unknown_user"},
         )
         return JSONResponse(
@@ -123,7 +129,7 @@ async def login(payload: LoginPayload, request: Request):
     except IdentityTimeout:
         await audit.log(
             "profile_fetch_failed",
-            user_id=result.user_id,
+            user_id=user_id,
             payload={"reason": "timeout"},
         )
         return JSONResponse(
@@ -133,7 +139,7 @@ async def login(payload: LoginPayload, request: Request):
     except IdentityUnavailable:
         await audit.log(
             "profile_fetch_failed",
-            user_id=result.user_id,
+            user_id=user_id,
             payload={"reason": "unreachable"},
         )
         return JSONResponse(
@@ -141,20 +147,23 @@ async def login(payload: LoginPayload, request: Request):
             content=err("IDENTITY_UNAVAILABLE", "Identity service tidak tersedia"),
         )
 
-    user_row = await db.get_user_by_id(result.user_id) or {}
+    user_row = await db.get_user_by_id(user_id)
+    if not user_row or profile.get("status", "active") != "active":
+        return JSONResponse(status_code=403, content=err("UNKNOWN_IDENTITY", "User tidak aktif"))
     # establish_session membuang state session lama (anti session-fixation,
     # tidak mewarisi branch_access/roles dari user sebelumnya di browser yang sama).
     fields = establish_session(
         request,
-        user_id=result.user_id,
+        user_id=user_id,
         identity_key=username,
         profile=profile,
         session_version=user_row.get("session_version") or 0,
         active_tenant_id=default["id"],
+        auth_method=auth_method,
     )
 
     user_public = await build_user_public(
-        db, result.user_id,
+        db, user_id,
         roles=fields["roles"],
         branches=fields["branches"],
         primary_branch=fields["primary_branch"],
@@ -163,12 +172,12 @@ async def login(payload: LoginPayload, request: Request):
     )
     await audit.log(
         "login_success",
-        user_id=result.user_id,
+        user_id=user_id,
         tenant_id=default["id"],
         ip=_client_ip(request),
         ua=_user_agent(request),
         payload={
-            "provider": "password",
+            "provider": auth_method,
             "role_count": len(profile["roles"]),
             "menu_count": len(profile["menus"]),
             "branch_count": len(profile["branches"]),
@@ -209,6 +218,9 @@ async def logout(request: Request):
             logger.exception("logout: gagal menaikkan session_version")
         # Web Push per perangkat: hanya subscription perangkat ini yang dihapus
         # (endpoint dikirim FE); perangkat lain user tetap menerima notifikasi.
+        session_id = getattr(request.state, "session_id", None)
+        if session_id is not None:
+            await request.state.session_store.revoke(user_id, session_id)
         push_endpoint = await _logout_push_endpoint(request)
         try:
             if push_endpoint:
