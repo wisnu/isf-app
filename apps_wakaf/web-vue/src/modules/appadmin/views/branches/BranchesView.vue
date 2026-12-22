@@ -327,7 +327,7 @@ async function confirmStatusToggle() {
       </div>
 
       <!-- Pagination bar (selalu di atas tabel) -->
-      <div class="flex items-center justify-between border-b border-border bg-surface px-4 py-2">
+      <div class="flex flex-wrap gap-y-2 items-center justify-between border-b border-border bg-surface px-4 py-2">
         <span class="text-xs text-muted tabular-nums">
           <template v-if="loading">Memuat...</template>
           <template v-else-if="totalRec > 0">
@@ -350,7 +350,7 @@ async function confirmStatusToggle() {
 
       <!-- Table -->
       <div class="overflow-x-auto">
-        <table class="data-table">
+        <table v-stack-mobile class="data-table">
           <thead>
             <tr>
               <th>Kode Cabang</th>

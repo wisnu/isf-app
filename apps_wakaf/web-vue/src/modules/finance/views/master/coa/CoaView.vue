@@ -357,13 +357,13 @@ async function exportXlsx() {
 
         <!-- Table -->
         <div v-if="data" class="overflow-x-auto">
-          <table class="data-table">
+          <table v-stack-mobile class="data-table">
             <thead>
               <tr>
                 <th class="w-24">Kode</th>
                 <th>Nama Akun</th>
                 <th class="w-24">Tipe</th>
-                <th class="w-20 max-md:hidden">Parent</th>
+                <th class="w-20 ">Parent</th>
                 <th class="text-center w-24">
                   <Tooltip side="bottom" content-class="max-w-xs">
                     <template #trigger>
@@ -407,7 +407,7 @@ async function exportXlsx() {
                     {{ row.type_label }}
                   </span>
                 </td>
-                <td :class="['px-3 font-mono text-xs text-muted/60 max-md:hidden tabular-nums', compactMode ? 'py-0.5' : 'py-1']">{{ row.parent ?? '—' }}</td>
+                <td :class="['px-3 font-mono text-xs text-muted/60  tabular-nums', compactMode ? 'py-0.5' : 'py-1']">{{ row.parent ?? '—' }}</td>
                 <td :class="['px-3 text-center', compactMode ? 'py-0.5' : 'py-1']">
                   <span v-if="row.is_detail" class="inline-flex items-center gap-0.5 text-2xs font-medium px-1.5 py-px rounded bg-positive/10 text-positive border border-positive/20">
                     <Check class="w-2 h-2" /> DETAIL
