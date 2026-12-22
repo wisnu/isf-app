@@ -14,7 +14,9 @@ const headers = { 'X-Requested-With': 'XMLHttpRequest' }
 export async function run({ qa, expect, test }) {
   test.skip(qa.cfg.browser !== 'chromium', 'Virtual authenticator CDP membutuhkan Chromium')
   const { page: cleanupPage } = await qa.open('hadi')
-  const { page } = await qa.anonymous()
+  const { page, guard } = await qa.anonymous()
+  // Sebelum login & setelah sesi dicabut, /api/auth/me memang membalas 401.
+  guard.allow(/status of 401 .*\/api\/auth\/me/)
   const credentials = qa.creds('hadi')
   const name = `QA passkey ${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
   const cdp = await page.context().newCDPSession(page)

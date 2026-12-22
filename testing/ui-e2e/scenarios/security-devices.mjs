@@ -13,8 +13,11 @@ const headers = { 'X-Requested-With': 'XMLHttpRequest' }
 export async function run({ qa, expect, test }) {
   await qa.open('hadi') // Pastikan kredensial profil tersedia.
   const credentials = qa.creds('hadi')
-  const { page } = await qa.anonymous()
-  const { page: other } = await qa.anonymous()
+  const { page, guard } = await qa.anonymous()
+  // Sebelum login & setelah sesi dicabut, /api/auth/me memang membalas 401.
+  guard.allow(/status of 401 .*\/api\/auth\/me/)
+  const { page: other, guard: otherGuard } = await qa.anonymous()
+  otherGuard.allow(/status of 401/)  // sesi perangkat kedua sengaja dicabut
 
   // Skenario ini fokus pada sesi. Tawaran opsional ditunda di dua browser uji.
   for (const browserPage of [page, other]) {
