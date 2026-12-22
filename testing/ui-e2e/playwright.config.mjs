@@ -20,6 +20,7 @@ export default defineConfig({
   expect: { timeout: cfg.timeouts.expect },
   reporter: [
     [path.join(ROOT, 'lib', 'summary-reporter.mjs')],
+    [path.join(ROOT, 'lib', 'dashboard-reporter.mjs'), { outputDir: cfg.outputDirAbs, baseUrl: cfg.baseUrl, browser: cfg.browser, headed: cfg.headed }],
     ['html', { outputFolder: path.join(cfg.outputDirAbs, 'html'), open: 'never' }],
   ],
   use: {
