@@ -239,7 +239,7 @@ def test_cookie_has_max_age():
 
     app.add_api_route("/__set", _set, methods=["GET"])
     r = TestClient(app).get("/__set")  # tanpa lifespan → tanpa DB
-    assert "Max-Age=600" in r.headers["set-cookie"]  # anonymous session
+    assert "Max-Age=600" in r.headers["set-cookie"]  # sesi anonim (belum login) = 10 menit
 
 
 def test_session_max_age_from_env(monkeypatch):
@@ -285,7 +285,7 @@ def _audit_rows(dsn: str, event: str) -> list[dict]:
 def test_login_sets_cookie_max_age(client):
     r = _login(client)
     assert r.status_code == 200
-    assert "Max-Age=600" in r.headers["set-cookie"]  # anonymous session
+    assert f"Max-Age={8 * 3600}" in r.headers["set-cookie"]  # absolut 8 jam sejak login
 
 
 def test_login_rate_limit_then_success_after_window(client, clock, settings):
