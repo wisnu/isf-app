@@ -18,13 +18,13 @@ defineProps<{
 
       <!-- Panel header: judul + count + controls -->
       <div class="px-4 py-2.5 border-b border-border flex flex-wrap items-center justify-between gap-2 rounded-t-2xl">
-        <div class="flex items-center gap-3">
+        <div class="flex flex-wrap items-center gap-3">
           <h2 class="font-semibold text-xs">{{ title }}</h2>
           <p v-if="total !== undefined" class="text-xs text-muted">
             {{ rowCount ?? 0 }} dari {{ total }} data
           </p>
         </div>
-        <div class="flex items-center gap-1.5">
+        <div class="flex flex-wrap items-center gap-1.5">
           <slot name="controls" />
         </div>
       </div>

@@ -303,14 +303,14 @@ loadAll()
     </Modal>
 
     <!-- Header -->
-    <div class="flex items-start justify-between">
+    <div class="flex flex-wrap items-start justify-between gap-2">
       <div>
         <h1 class="text-xl font-bold tracking-tight text-foreground">Manajemen Akses & Role</h1>
         <p class="text-sm text-muted mt-0.5">
           Atur matriks izin List, CRUD, dan fungsi khusus untuk setiap peran.
         </p>
       </div>
-      <div class="flex items-center gap-2 shrink-0">
+      <div class="flex flex-wrap items-center gap-2">
         <Button variant="outline" size="sm" :disabled="exporting" @click="exportExcel">
           <Download class="w-3.5 h-3.5 mr-1.5" />Export Excel
         </Button>
@@ -335,8 +335,8 @@ loadAll()
     </Alert>
 
     <!-- Filters -->
-    <div class="flex items-end gap-4">
-      <div class="flex-1 max-w-sm">
+    <div class="flex flex-wrap items-end gap-4">
+      <div class="flex-1 min-w-[140px] max-w-sm">
         <label class="block text-xs font-medium text-secondary dark:text-muted mb-1">
           Domain / Modul Aplikasi
         </label>
@@ -349,7 +349,7 @@ loadAll()
           <option v-for="d in domains" :key="d.id" :value="d.id">{{ d.label }}</option>
         </select>
       </div>
-      <div class="flex-1 max-w-sm">
+      <div class="flex-1 min-w-[140px] max-w-sm">
         <label class="block text-xs font-medium text-secondary dark:text-muted mb-1">
           Filter Role (Tampilan Kolom)
         </label>

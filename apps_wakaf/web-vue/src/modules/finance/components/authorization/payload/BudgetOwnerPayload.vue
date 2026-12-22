@@ -75,7 +75,7 @@ const diffRows = computed<DiffRow[]>(() => {
 
     <!-- Tambah -->
     <dl v-if="action === 'create'" class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3">
-      <div v-for="f in createFields" :key="f.label">
+      <div v-for="f in createFields" :key="f.label" class="min-w-0">
         <dt class="text-xs text-subtle mb-0.5">{{ f.label }}</dt>
         <dd class="text-sm font-medium text-foreground break-words">{{ f.value }}</dd>
       </div>
@@ -85,9 +85,9 @@ const diffRows = computed<DiffRow[]>(() => {
     <template v-else-if="action === 'edit'">
       <div>
         <p class="text-xs text-subtle mb-0.5">Kode Pemilik</p>
-        <p class="text-sm font-medium text-foreground font-mono">{{ v(before.owner_code) }}</p>
+        <p class="text-sm font-medium text-foreground font-mono break-words">{{ v(before.owner_code) }}</p>
       </div>
-      <div class="overflow-x-auto rounded-lg border border-border">
+      <div class="min-w-0 max-w-full overflow-x-auto rounded-lg border border-border">
         <table class="data-table">
           <thead>
             <tr>
@@ -113,7 +113,7 @@ const diffRows = computed<DiffRow[]>(() => {
     <template v-else-if="action === 'delete'">
       <p class="text-xs text-red-600 dark:text-red-400">Data berikut akan dihapus bila disetujui:</p>
       <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3">
-        <div v-for="f in deleteFields" :key="f.label">
+        <div v-for="f in deleteFields" :key="f.label" class="min-w-0">
           <dt class="text-xs text-subtle mb-0.5">{{ f.label }}</dt>
           <dd class="text-sm font-medium text-foreground break-words">{{ f.value }}</dd>
         </div>

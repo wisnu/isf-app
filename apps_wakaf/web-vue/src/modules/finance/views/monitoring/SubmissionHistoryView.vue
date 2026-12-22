@@ -13,6 +13,7 @@ import PageHeader from '@/shared/components/PageHeader.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
 import { useAuthStore } from '@/app/stores/auth.store'
 import { api, ApiError } from '@/shared/api/client'
+import { useBreakpoint } from '@/shared/composables/useBreakpoint'
 import { useToast } from '@/shared/composables/useToast'
 import { dmyt, todayIso, toIsoDate } from '@/shared/utils/date'
 import {
@@ -30,6 +31,7 @@ interface ListResponse {
 const BASE = '/api/finance/monitoring/authorization'
 
 const toast = useToast()
+const { isDesktop } = useBreakpoint()
 const auth = useAuthStore()
 
 // ── Filter ────────────────────────────────────────────────────────────────────
@@ -195,16 +197,16 @@ async function confirmDeleteSubmission() {
 
     <div class="rounded-xl border border-border bg-surface overflow-hidden">
       <!-- Toolbar -->
-      <div class="px-4 py-2.5 border-b border-border flex flex-wrap items-end gap-3">
-        <div class="flex flex-col gap-1">
+      <div class="px-4 py-2.5 border-b border-border flex flex-wrap items-end gap-3 max-lg:grid max-lg:grid-cols-2 max-[360px]:grid-cols-1">
+        <div class="flex min-w-0 flex-col gap-1">
           <label class="text-xs font-medium text-muted">Dari Tanggal</label>
           <DateField v-model="filterDateFrom" />
         </div>
-        <div class="flex flex-col gap-1">
+        <div class="flex min-w-0 flex-col gap-1">
           <label class="text-xs font-medium text-muted">Sampai Tanggal</label>
           <DateField v-model="filterDateTo" />
         </div>
-        <div class="flex flex-col gap-1">
+        <div class="flex min-w-0 flex-col gap-1">
           <label class="text-xs font-medium text-muted">Jenis Input</label>
           <select
             v-model="filterEntityType"
@@ -213,7 +215,7 @@ async function confirmDeleteSubmission() {
             <option v-for="et in ENTITY_TYPE_OPTIONS" :key="String(et.value)" :value="et.value">{{ et.label }}</option>
           </select>
         </div>
-        <div class="flex flex-col gap-1">
+        <div class="flex min-w-0 flex-col gap-1">
           <label class="text-xs font-medium text-muted">Status</label>
           <select
             v-model="filterStatus"
@@ -222,11 +224,11 @@ async function confirmDeleteSubmission() {
             <option v-for="s in statusOptions" :key="String(s.value)" :value="s.value">{{ s.label }}</option>
           </select>
         </div>
-        <Button size="sm" :disabled="loading" @click="applyFilter">Tampilkan</Button>
+        <Button size="sm" class="max-lg:col-span-full max-lg:min-h-11" :disabled="loading" @click="applyFilter">Tampilkan</Button>
       </div>
 
       <!-- Pagination (di ATAS tabel) -->
-      <div class="px-4 py-2 border-b border-border flex items-center justify-between">
+      <div class="px-4 py-2 border-b border-border flex flex-wrap gap-y-2 items-center justify-between">
         <span class="text-xs text-muted tabular-nums">
           <template v-if="loading">Memuat...</template>
           <template v-else-if="total > 0">
@@ -247,7 +249,7 @@ async function confirmDeleteSubmission() {
         />
       </div>
 
-      <div class="overflow-x-auto">
+      <div v-if="isDesktop" class="overflow-x-auto">
         <table class="data-table">
           <thead>
             <tr>
@@ -309,6 +311,39 @@ async function confirmDeleteSubmission() {
             </tr>
           </tbody>
         </table>
+      </div>
+      <div v-else class="space-y-2 p-2">
+        <p v-if="loading && !rows.length" class="py-8 text-center text-muted">Memuat...</p>
+        <p v-else-if="!rows.length" class="py-8 text-center text-muted">Tidak ada submission pada periode ini.</p>
+        <ul aria-label="Daftar submission" class="space-y-2">
+          <li v-for="row in rows" :key="row.id" class="relative rounded-lg border border-border bg-surface">
+            <button type="button" :aria-label="`Lihat Detail submission #${row.id}`"
+              class="block w-full min-w-0 space-y-2 rounded-lg p-3 text-left focus-visible:outline-2 focus-visible:outline-primary"
+              @click="openDetail(row)">
+              <span class="flex min-h-7 items-center justify-between gap-2">
+                <span class="min-w-0 break-words text-sm font-semibold">{{ row.entity_label ?? row.entity_type }}</span>
+                <StatusBadge class="shrink-0" :status="row.status" :manual-check="needsManualCheck(row)" />
+              </span>
+              <span class="flex flex-wrap items-center gap-2 text-xs text-secondary">
+                <span v-if="actionOf(row)" class="rounded px-1.5 py-px text-2xs font-bold uppercase tracking-wide"
+                  :class="ACTION_BADGE_CLASS[actionOf(row)] ?? 'bg-surface-muted text-secondary'">{{ ACTION_LABEL[actionOf(row)] ?? actionOf(row) }}</span>
+                <span class="break-all">#{{ row.id }}</span>
+              </span>
+              <span class="block truncate text-xs">{{ summaryText(row) }}</span>
+              <span class="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
+                <span>{{ row.submitted_at ? dmyt(row.submitted_at) : '—' }}</span>
+                <span>Level {{ row.level_current }}/{{ row.level_required }}</span>
+              </span>
+              <span class="block text-right text-xs font-medium text-primary">Lihat Detail</span>
+            </button>
+            <div v-if="canRevise(row)" class="flex flex-wrap justify-end gap-2 border-t border-border px-3">
+              <button type="button" class="min-h-11 text-xs font-medium text-amber-700 dark:text-amber-300" @click="openRevise(row)">
+                {{ actionOf(row) === 'delete' ? 'Kirim Ulang' : 'Ubah & Kirim Ulang' }}
+              </button>
+              <button type="button" class="min-h-11 text-xs font-medium text-red-600 dark:text-red-400" @click="deleteTarget = row">Hapus</button>
+            </div>
+          </li>
+        </ul>
       </div>
     </div>
 
