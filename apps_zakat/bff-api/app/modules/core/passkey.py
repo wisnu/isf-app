@@ -20,6 +20,7 @@ from webauthn.helpers.structs import (
 from app.modules.core import login_rate_limit
 from app.modules.core.auth import admit_login
 from app.modules.core.push import require_user
+from app.modules.core.sessions import device_label
 from app.services.auth import AppHTTPError
 from app.shared import db
 from app.shared.response import err, ok
@@ -102,10 +103,9 @@ async def config(request: Request):
 @router.post("/passkey/login/options")
 async def login_options(request: Request):
     origin, rp_id = origin_and_rp(request)
-    key = rate_key(request, "options")
-    await check_rate(request, key)
-    # Options are limited even when no assertion follows.
-    await login_rate_limit.record_failure(request, key)
+    # Opsi tidak dihitung sebagai kegagalan (banyak staf bisa berbagi satu IP kantor/NAT);
+    # IP yang sudah terkena batas verifikasi gagal juga ditolak di sini.
+    await check_rate(request, rate_key(request, "verify"))
     options = webauthn.generate_authentication_options(
         rp_id=rp_id, allow_credentials=[], user_verification=UserVerificationRequirement.REQUIRED,
     )
@@ -164,7 +164,6 @@ async def login_verify(payload: CredentialPayload, request: Request):
     if not isinstance(result, dict):
         await failed_login(request, key, "admission_failed")
     await login_rate_limit.clear_failures(request, key)
-    await login_rate_limit.clear_failures(request, rate_key(request, "options"))
     return result
 
 
@@ -221,7 +220,7 @@ async def register_verify(payload: RegistrationPayload, request: Request, user_i
         raise
     except Exception:
         raise AppHTTPError(400, err("INVALID_CREDENTIAL", "Registrasi passkey gagal")) from None
-    name = (payload.name or request.headers.get("user-agent") or "Passkey")[:100]
+    name = ((payload.name or "").strip() or device_label(request.headers.get("user-agent")))[:100]
     transports = payload.credential.get("response", {}).get("transports")
     if not isinstance(transports, list) or not all(
         isinstance(t, str) and t in {"usb", "nfc", "ble", "internal", "hybrid", "smart-card"}

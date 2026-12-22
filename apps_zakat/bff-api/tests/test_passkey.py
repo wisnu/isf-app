@@ -62,10 +62,14 @@ def test_stale_registration_requires_password(client, settings, monkeypatch):
     assert client.post("/api/auth/passkey/register/options", json={"password": "admin123"}, headers=HEADERS).status_code == 200
 
 
-def test_options_rate_limit(client, settings):
+def test_options_not_counted_but_blocked_after_verify_failures(client, settings):
     settings.webauthn_origins = ORIGIN
-    for _ in range(settings.login_rate_limit_max):
+    for _ in range(settings.login_rate_limit_max + 3):  # IP kantor bersama: opsi tidak membuat terkunci
         assert client.post("/api/auth/passkey/login/options", headers=HEADERS).status_code == 200
+    for _ in range(settings.login_rate_limit_max):
+        client.post("/api/auth/passkey/login/options", headers=HEADERS)
+        bad = client.post("/api/auth/passkey/login/verify", json={"credential": {}}, headers=HEADERS)
+        assert bad.status_code == 401
     assert client.post("/api/auth/passkey/login/options", headers=HEADERS).status_code == 429
 
 
