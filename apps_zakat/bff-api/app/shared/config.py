@@ -55,6 +55,13 @@ class Settings(BaseSettings):
     vapid_private_key: str = Field(default="", repr=False)
     vapid_subject: str = ""
     push_poll_seconds: int = 60
+    # Host layanan push resmi yang boleh dituju (allowlist, koma; `*.` = subdomain). Env PUSH_ALLOWED_HOSTS.
+    push_allowed_hosts: str = (
+        "fcm.googleapis.com,*.push.apple.com,updates.push.services.mozilla.com,"
+        "*.push.services.mozilla.com,*.notify.windows.com"
+    )
+    # Batas perangkat (subscription) per user — env PUSH_MAX_DEVICES_PER_USER
+    push_max_devices_per_user: int = 10
 
     @property
     def push_enabled(self) -> bool:

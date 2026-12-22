@@ -20,7 +20,19 @@ Kontrak antar-worker: endpoint `/api/push/*` + payload push di specs K2/K4.
 - [ ] Rebuild image dev bff-api (dependency `pywebpush`) + restart `isf-zakat-bff-api`, `npm`-tidak berubah
 - [ ] pytest BFF (docker run worktree), `vue-tsc` + `vite build`, UI E2E `push-optin` + regresi
 - [ ] Uji manual end-to-end di dev: aktifkan notifikasi di Chrome, buat submission PENDING (user inputer), terima push, klik → Otorisasi
-- [ ] `/nuwis-security` (P1–P7)
+- [x] `/nuwis-security` (P1–P7) — 2026-12-22: PASS P1–P7, 0 HIGH. M1 (DoS poller: subscription tak terbatas +
+  kirim serial) **diperbaiki**: allowlist host push resmi + port 443 + tolak IP literal (`PUSH_ALLOWED_HOSTS`, juga di
+  `PushSession`), maks 10 perangkat/user (`PUSH_MAX_DEVICES_PER_USER`, 422 `PUSH_DEVICE_LIMIT`), kirim paralel terbatas (5)
+  per user. L1 (SSRF blind) tertutup allowlist. L2 (upsert pindah pemilik endpoint) diterima — endpoint = capability rahasia.
+
+## Checklist deploy prod (butuh persetujuan user)
+- [ ] Generate pasangan VAPID **baru** untuk prod (jangan pakai kunci dev); set `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`,
+      `VAPID_SUBJECT=mailto:<email operasional nyata>` di env service bff-api EasyPanel
+- [ ] Terapkan `infra/db/migrations/isf_auth/add-push-subscription.sql` ke auth DB prod
+- [ ] Rebuild bff-api (dependensi baru `pywebpush`) + build web-vue
+- [ ] Pastikan egress HTTPS ke layanan push (fcm.googleapis.com, *.push.apple.com, *.push.services.mozilla.com,
+      *.notify.windows.com)
+- [ ] Setelah deploy: user perlu klik "Muat ulang" pada kartu "Versi baru tersedia" agar service worker baru aktif
 - [ ] Merge ke `dev`, tutup #20
 
 ## Checklist worker

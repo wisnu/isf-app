@@ -127,3 +127,11 @@ Notifikasi ke inputer (status disetujui/ditolak), ringkasan dashboard, WhatsApp/
 - Inputer tidak menerima push untuk submission sendiri; user di luar cabang/menu tidak menerima
 - pytest BFF lulus, `e2e-push-approval.sh` lulus, UI E2E `push-optin` lulus, `vue-tsc` + `vite build` lulus
 - `/nuwis-security` lulus (P1–P7)
+
+
+## M. Pengerasan setelah security review (2026-12-22)
+- Endpoint subscription hanya diterima bila `https://` ke host di allowlist `PUSH_ALLOWED_HOSTS` (default FCM, Apple,
+  Mozilla, Windows; `*.` = subdomain), port 443, bukan IP literal; dicek saat subscribe (422) **dan** saat kirim (`PushSession`).
+- Maksimal `PUSH_MAX_DEVICES_PER_USER` (default 10) subscription per user; endpoint baru di atas batas → 422 `PUSH_DEVICE_LIMIT`.
+- Poller mengunci semua subscription user (FOR UPDATE) lalu mengirim paralel maksimal 5, hasil (watermark / hapus 404-410)
+  dicatat berurutan.

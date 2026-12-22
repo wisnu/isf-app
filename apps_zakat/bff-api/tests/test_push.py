@@ -1,5 +1,6 @@
 """Web Push unit tests with in-memory auth and mocked delivery/downstream."""
 
+import asyncio
 from contextlib import asynccontextmanager
 import json
 import time
@@ -20,7 +21,7 @@ from app.shared.config import Settings
 from tests.conftest import CSRF_HEADERS
 
 MENU = "finance.monitoring.authorization"
-SUB = {"endpoint": "https://example.invalid/push", "keys": {"p256dh": "example", "auth": "example"}}
+SUB = {"endpoint": "https://fcm.googleapis.com/fcm/send/qa-device", "keys": {"p256dh": "example", "auth": "example"}}
 
 
 def enabled_settings():
@@ -46,6 +47,7 @@ def push_client(monkeypatch, mock_identity):
     app.state.audit = Mock(log=AsyncMock())
     execute = AsyncMock()
     monkeypatch.setattr(push.db, "execute", execute)
+    monkeypatch.setattr(push.db, "fetch_one", AsyncMock(return_value={"n": 0}))
 
     @app.post("/test-login")
     async def login(request: Request):
@@ -209,8 +211,7 @@ async def test_poll_user_updates_watermark(monkeypatch):
 
     sub = {"id": 7, "last_seen_max_id": 4}
     conn = Mock(
-        fetch=AsyncMock(return_value=[{"id": 7}]),
-        fetchrow=AsyncMock(side_effect=[sub, {**sub, "last_seen_max_id": 8}]),
+        fetch=AsyncMock(side_effect=[[sub], [{**sub, "last_seen_max_id": 8}]]),
         execute=AsyncMock(),
         transaction=transaction,
     )
@@ -223,14 +224,77 @@ async def test_poll_user_updates_watermark(monkeypatch):
         {"menu_key": MENU, "actions": ["edit"]},
     ]))
     pending = AsyncMock(return_value={3, 8})
-    send = AsyncMock(return_value=True)
+    send = AsyncMock(return_value="ok")
     monkeypatch.setattr(notifier, "pending_ids", pending)
-    monkeypatch.setattr(notifier, "send_push", send)
+    monkeypatch.setattr(notifier, "deliver", send)
     await notifier.poll_user(conn, "usr_approver", identity, auth_db, enabled_settings())
     await notifier.poll_user(conn, "usr_approver", identity, auth_db, enabled_settings())
     send.assert_awaited_once()
-    assert send.await_args.args[2]["url"].endswith("?id=8")
+    assert send.await_args.args[1]["url"].endswith("?id=8")
     assert pending.await_args.args[1]["branch"] == "002"
     assert pending.await_args.args[1]["exclude_entity_type"] == list(monitoring._ENTITY_APPROVER_MENU)
     assert conn.execute.await_count == 1
     assert conn.execute.await_args.args[1:] == (8, 7)
+
+
+@pytest.mark.parametrize("url, ok", [
+    ("https://fcm.googleapis.com/fcm/send/x", True),
+    ("https://web.push.apple.com/abc", True),
+    ("https://updates.push.services.mozilla.com/wpush/v2/x", True),
+    ("https://wns2-par02p.notify.windows.com/w/?token=x", True),
+    ("https://fcm.googleapis.com:443/fcm/send/x", True),
+    ("https://fcm.googleapis.com:8443/fcm/send/x", False),
+    ("http://fcm.googleapis.com/fcm/send/x", False),
+    ("https://evil.example/fcm.googleapis.com", False),
+    ("https://fcm.googleapis.com.evil.example/x", False),
+    ("https://evilpush.apple.com/x", False),
+    ("https://push.apple.com/x", False),
+    ("https://127.0.0.1/x", False),
+    ("https://[::1]/x", False),
+    ("https://user@fcm.googleapis.com/x", True),
+])
+def test_endpoint_allowlist(url, ok):
+    assert notifier.is_allowed_push_endpoint(url, enabled_settings().push_allowed_hosts) is ok
+
+
+def test_subscription_rejects_unknown_host_and_device_limit(push_client, monkeypatch):
+    client, app, execute = push_client
+    execute.reset_mock()
+    bad = {**SUB, "endpoint": "https://evil.example/push"}
+    assert client.post("/api/push/subscription", json=bad).status_code == 422
+    monkeypatch.setattr(push.db, "fetch_one", AsyncMock(return_value={"n": app.state.settings.push_max_devices_per_user}))
+    res = client.post("/api/push/subscription", json=SUB)
+    assert res.status_code == 422 and res.json()["error"]["code"] == "PUSH_DEVICE_LIMIT"
+    execute.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_poll_user_parallel_and_gone(monkeypatch):
+    @asynccontextmanager
+    async def transaction():
+        yield
+
+    subs = [{"id": i, "last_seen_max_id": None} for i in (1, 2, 3)]
+    conn = Mock(fetch=AsyncMock(return_value=subs), execute=AsyncMock(), transaction=transaction)
+    identity = Mock(fetch_profile=AsyncMock(return_value={
+        "status": "active", "roles": [{"role_id": "R"}], "branch_access": "all", "primary_branch": "001",
+    }))
+    auth_db = Mock(get_user_by_id=AsyncMock(return_value={"username": "APPROVER"}))
+    monkeypatch.setattr(notifier, "get_menus_for_roles", AsyncMock(return_value=[{"menu_key": MENU, "actions": ["edit"]}]))
+    monkeypatch.setattr(notifier, "pending_ids", AsyncMock(return_value={5}))
+    started = []
+    gate = asyncio.Event()
+
+    async def slow_deliver(sub, payload, cfg):
+        started.append(sub["id"])
+        if len(started) == 3:
+            gate.set()
+        await asyncio.wait_for(gate.wait(), 1)  # serial delivery would time out here
+        return {1: "ok", 2: "gone", 3: "failed"}[sub["id"]]
+
+    monkeypatch.setattr(notifier, "deliver", slow_deliver)
+    await notifier.poll_user(conn, "usr_approver", identity, auth_db, enabled_settings())
+    calls = [c.args for c in conn.execute.await_args_list]
+    assert calls[0][1:] == (5, 1) and "last_seen_max_id" in calls[0][0]
+    assert calls[1] == ("DELETE FROM isf_auth.push_subscription WHERE id = $1", 2)
+    assert len(calls) == 2

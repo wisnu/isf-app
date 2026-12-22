@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field, field_validator
 
 from app.modules.finance.monitoring import _visibility
 from app.services.auth import AppHTTPError, current_user_id_or_401, get_menus_for_roles
-from app.services.push_notifier import send_push
+from app.services.push_notifier import is_allowed_push_endpoint, send_push
 from app.shared import db
 from app.shared.response import err, ok
 
@@ -82,6 +82,23 @@ async def subscribe(payload: Subscription, request: Request, user_id: str = Depe
     require_enabled(request)
     if not await eligible(request):
         raise AppHTTPError(403, err("MENU_DENIED", "Menu otorisasi tidak diizinkan"))
+    cfg = request.app.state.settings
+    if not is_allowed_push_endpoint(payload.endpoint, cfg.push_allowed_hosts):
+        raise AppHTTPError(422, err("VALIDATION_ERROR", "Layanan push browser tidak didukung"))
+    try:
+        others = await db.fetch_one(
+            """SELECT COUNT(*) AS n FROM isf_auth.push_subscription
+               WHERE user_id = $1 AND endpoint <> $2""",
+            user_id, payload.endpoint,
+        )
+    except Exception as exc:
+        logger.warning("Push subscription count failed type=%s", type(exc).__name__)
+        raise AppHTTPError(503, err("PUSH_UNAVAILABLE", "Notifikasi push tidak tersedia")) from None
+    if others and int(others["n"]) >= cfg.push_max_devices_per_user:
+        raise AppHTTPError(422, err(
+            "PUSH_DEVICE_LIMIT",
+            f"Maksimal {cfg.push_max_devices_per_user} perangkat. Nonaktifkan notifikasi di perangkat lain dulu.",
+        ))
     try:
         await db.execute(
             """INSERT INTO isf_auth.push_subscription (user_id, endpoint, p256dh, auth, user_agent)

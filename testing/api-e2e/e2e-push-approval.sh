@@ -10,7 +10,7 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 cookie="$tmp/cookie"
 body="$tmp/body"
-endpoint="https://example.invalid/push/e2e-$(date +%s)-$$"
+endpoint="https://fcm.googleapis.com/fcm/send/e2e-$(date +%s)-$$"
 
 check() {
     local expected=$1 actual

@@ -35,15 +35,47 @@ async def delete_device_subscription(user_id: str, endpoint: str) -> None:
     )
 
 
+def _host_allowed(hostname: str, allowed_hosts: str) -> bool:
+    host = hostname.lower().rstrip(".")
+    for raw in allowed_hosts.split(","):
+        pattern = raw.strip().lower()
+        if not pattern:
+            continue
+        if pattern.startswith("*."):
+            if host.endswith(pattern[1:]) and host != pattern[2:]:
+                return True
+        elif host == pattern:
+            return True
+    return False
+
+
+def is_allowed_push_endpoint(url: str, allowed_hosts: str) -> bool:
+    """Hanya https://<host layanan push resmi>[:443]/... — bukan IP literal, bukan host lain (SSRF/tarpit)."""
+    try:
+        target = urlsplit(url)
+        port = target.port
+    except ValueError:
+        return False
+    if target.scheme != "https" or not target.hostname or port not in (None, 443):
+        return False
+    try:
+        ipaddress.ip_address(target.hostname)
+        return False
+    except ValueError:
+        pass
+    return _host_allowed(target.hostname, allowed_hosts)
+
+
 class PushSession(requests.Session):
-    """Reject redirects and non-public push destinations."""
-    def __init__(self):
+    """Reject redirects, non-allowlisted hosts and non-public push destinations."""
+    def __init__(self, allowed_hosts: str):
         super().__init__()
         self.trust_env = False
+        self.allowed_hosts = allowed_hosts
 
     def send(self, request, **kwargs):
         target = urlsplit(request.url)
-        if target.scheme != "https" or not target.hostname:
+        if not is_allowed_push_endpoint(request.url, self.allowed_hosts):
             raise ValueError("Invalid push destination")
         addresses = socket.getaddrinfo(target.hostname, target.port or 443, type=socket.SOCK_STREAM)
         if not addresses or any(not ipaddress.ip_address(addr[4][0]).is_global for addr in addresses):
@@ -53,7 +85,7 @@ class PushSession(requests.Session):
 
 
 def _deliver(subscription, payload, cfg):
-    with PushSession() as session:
+    with PushSession(cfg.push_allowed_hosts) as session:
         return webpush(
             subscription_info={
                 "endpoint": subscription["endpoint"],
@@ -69,16 +101,26 @@ def _deliver(subscription, payload, cfg):
         )
 
 
-async def send_push(conn, subscription, payload: dict, cfg) -> bool:
+_MAX_PARALLEL_DELIVERIES = 5
+
+
+async def deliver(subscription, payload: dict, cfg) -> str:
+    """Kirim satu push tanpa menyentuh DB: 'ok' | 'gone' (endpoint 404/410) | 'failed'."""
     try:
         await asyncio.to_thread(_deliver, subscription, payload, cfg)
     except Exception as exc:
         if isinstance(exc, WebPushException) and exc.response is not None and exc.response.status_code in (404, 410):
-            await conn.execute("DELETE FROM isf_auth.push_subscription WHERE id = $1", subscription["id"])
-        else:
-            logger.warning("Push failed subscription_id=%s type=%s", subscription["id"], type(exc).__name__)
-        return False
-    return True
+            return "gone"
+        logger.warning("Push failed subscription_id=%s type=%s", subscription["id"], type(exc).__name__)
+        return "failed"
+    return "ok"
+
+
+async def send_push(conn, subscription, payload: dict, cfg) -> bool:
+    outcome = await deliver(subscription, payload, cfg)
+    if outcome == "gone":
+        await conn.execute("DELETE FROM isf_auth.push_subscription WHERE id = $1", subscription["id"])
+    return outcome == "ok"
 
 
 async def pending_ids(user_id: str, scope: dict, identity_key: str | None = None) -> set[int]:
@@ -141,22 +183,31 @@ async def poll_user(conn, user_id: str, identity, auth_db, cfg) -> None:
     ids = await pending_ids(user_id, scope, identity_key)
     if not ids:
         return
-    # Lock each current row while delivering so owner changes/deletion serialize with delivery.
-    subscriptions = await conn.fetch("SELECT id FROM isf_auth.push_subscription WHERE user_id = $1", user_id)
-    for row in subscriptions:
-        async with conn.transaction():
-            sub = await conn.fetchrow(
-                "SELECT * FROM isf_auth.push_subscription WHERE id = $1 AND user_id = $2 FOR UPDATE",
-                row["id"], user_id,
-            )
-            if not sub:
-                continue
-            payload = pending_payload(ids, sub["last_seen_max_id"])
-            if payload and await send_push(conn, sub, payload, cfg):
+    # Kunci semua baris user selama pengiriman (pergantian pemilik/hapus menunggu), kirim paralel terbatas
+    # agar satu perangkat lambat tidak menahan perangkat lain; hasil dicatat berurutan pada koneksi yang sama.
+    async with conn.transaction():
+        subscriptions = await conn.fetch(
+            "SELECT * FROM isf_auth.push_subscription WHERE user_id = $1 ORDER BY id FOR UPDATE", user_id,
+        )
+        jobs = [(sub, payload) for sub in subscriptions
+                if (payload := pending_payload(ids, sub["last_seen_max_id"]))]
+        if not jobs:
+            return
+        limit = asyncio.Semaphore(_MAX_PARALLEL_DELIVERIES)
+
+        async def bounded(sub, payload):
+            async with limit:
+                return await deliver(sub, payload, cfg)
+
+        outcomes = await asyncio.gather(*(bounded(sub, payload) for sub, payload in jobs))
+        for (sub, _), outcome in zip(jobs, outcomes):
+            if outcome == "ok":
                 await conn.execute(
                     "UPDATE isf_auth.push_subscription SET last_seen_max_id = $1, last_used_at = NOW() WHERE id = $2",
                     max(ids), sub["id"],
                 )
+            elif outcome == "gone":
+                await conn.execute("DELETE FROM isf_auth.push_subscription WHERE id = $1", sub["id"])
 
 
 async def poll_tick(identity, auth_db, cfg) -> None:
