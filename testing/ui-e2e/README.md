@@ -39,7 +39,7 @@ $env:QA_PASS_HADI='xxxx'; $env:QA_PASS_RAIS='xxxx'; $env:QA_PASS_ADM='xxxx'   # 
 set QA_PASS_HADI=xxxx                                                  :: cmd
 ```
 
-Profil tanpa password → skenarionya **SKIP** dengan pesan jelas (bukan crash). Profil: `hadi` (DIST/SPVDIST, semua cabang), `rais` (ACC/KEU, cabang tunggal 001), `adm` (semua role; dipakai skenario yang butuh menu `dashboard.collection`, yang tidak dimiliki HADI).
+Profil tanpa password → skenarionya **SKIP** dengan pesan jelas (bukan crash). Profil: `hadi` (DIST/SPVDIST, semua cabang), `rais` (ACC/KEU, cabang tunggal 001), `adm` (semua role; dipakai skenario yang butuh menu `dashboard.collection`, yang tidak dimiliki HADI; cabang tunggal), `accall` (ACCALLTEST: ACC/KEU semua cabang, hanya DB dev; dipakai Dashboard Konsolidasi).
 
 ## Perintah
 
@@ -175,7 +175,7 @@ node tools/check-menu-coverage.mjs finance
 
 Untuk memilih secara interaktif, jalankan `node run.mjs`, lalu ketik `t:finance-report` atau nomor skenario. Tag grup mengikuti ID grup (`finance-dashboard`, `finance-master`, `finance-budget`, `finance-transaction`, `finance-inquiry`, `finance-upload`, `finance-report`, `finance-monitoring`). Tag tipe seperti `list` berlaku lintas modul.
 
-Data menu ada di `scenarios/finance-menus.mjs`. Tambahkan satu baris `{ group, menu, path, key, type }` per menu dan baris untuk route `/create` jika ada. ID diturunkan dari path, misalnya `/finance/reports/trial-balance` → `finance-report-trial-balance`. Override opsional `user` (default `adm`), `heading` (regex), `skip` (alasan), `allow` (regex pengecualian guard), dan `extra(page, { expect, test })` untuk cek tambahan atau mengisi filter laporan sebelum Tampilkan. Beri alasan pada pengecualian agar dapat ditinjau.
+Data menu ada di `scenarios/finance-menus.mjs`. Tambahkan satu baris `{ group, menu, path, key, type }` per menu dan baris untuk route `/create` jika ada. ID diturunkan dari path, misalnya `/finance/reports/trial-balance` → `finance-report-trial-balance`. Override opsional `user` (default `adm`), `heading` (regex), `skip` (alasan), `allow` (regex pengecualian guard), `pagination: false` (daftar pendek tanpa paginator, hanya tipe `list`), dan `extra(page, { expect, test })` untuk cek tambahan atau mengisi filter laporan sebelum Tampilkan. Beri alasan pada pengecualian agar dapat ditinjau.
 
 | Tipe | Pemeriksaan |
 |---|---|

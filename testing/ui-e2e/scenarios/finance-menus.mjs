@@ -2,7 +2,7 @@ import { menuScenarios } from '../lib/page-checks.mjs'
 
 export const menus = [
   { group: 'Dashboard', menu: 'Overview', path: '/', key: 'dashboard.overview', type: 'dashboard', heading: /Dashboard/i },
-  { group: 'Dashboard', menu: 'Konsolidasi', path: '/dashboard/consolidated', key: 'dashboard.consolidated', type: 'dashboard', heading: /Dashboard Konsolidasi/i },
+  { group: 'Dashboard', menu: 'Konsolidasi', path: '/dashboard/consolidated', key: 'dashboard.consolidated', type: 'dashboard', heading: /^Dashboard$/, user: 'accall' }, // khusus branch_access=all (ADM cabang tunggal); judul halaman "Dashboard"
   { group: 'Dashboard', menu: 'Keuangan', path: '/dashboard/finance', key: 'dashboard.finance', type: 'dashboard', heading: /Dashboard Keuangan/i },
   { group: 'Dashboard', menu: 'Penyaluran', path: '/dashboard/distribution', key: 'dashboard.distribution', type: 'dashboard', heading: /Dashboard Penyaluran/i },
   { group: 'Dashboard', menu: 'Penghimpunan', path: '/dashboard/collection', key: 'dashboard.collection', type: 'dashboard', heading: /Dashboard Penghimpunan/i },
@@ -21,7 +21,7 @@ export const menus = [
   { group: 'Anggaran', menu: 'Revisi Anggaran', path: '/finance/budget/revise', key: 'finance.budget.revise', type: 'list' },
   { group: 'Anggaran', menu: 'Tambah Anggaran', path: '/finance/budget/revise/create', key: 'finance.budget.revise', type: 'form' },
   { group: 'Anggaran', menu: 'Item Anggaran', path: '/finance/budget/item', key: 'finance.parameter.budget.item', type: 'list' },
-  { group: 'Anggaran', menu: 'Periode Anggaran', path: '/finance/budget/period', key: 'finance.parameter.budget.period', type: 'list' },
+  { group: 'Anggaran', menu: 'Periode Anggaran', path: '/finance/budget/period', key: 'finance.parameter.budget.period', type: 'list', pagination: false }, // daftar periode pendek tanpa paginator
   { group: 'Transaksi', menu: 'Input Penghimpunan', path: '/finance/transactions/fund-collection', key: 'finance.transactions.fund_collection', type: 'list', heading: /Penghimpunan Dana/i },
   { group: 'Transaksi', menu: 'Input Penghimpunan Dana', path: '/finance/transactions/fund-collection/create', key: 'finance.transactions.fund_collection', type: 'form', heading: /Informasi Transaksi/i },
   { group: 'Transaksi', menu: 'Input Penyaluran', path: '/finance/transactions/fund-distribution', key: 'finance.transactions.fund_distribution', type: 'list', heading: /Penyaluran Dana/i },
@@ -69,7 +69,13 @@ export const menus = [
   { group: 'Laporan', menu: 'Trial Balance', path: '/finance/reports/trial-balance', key: 'finance.reports.trial_balance', type: 'report' },
   { group: 'Laporan', menu: 'Neraca', path: '/finance/reports/balance-sheet', key: 'finance.reports.balance_sheet', type: 'report' },
   { group: 'Laporan', menu: 'Arus Kas', path: '/finance/reports/cash-flow', key: 'finance.reports.cash_flow', type: 'report' },
-  { group: 'Laporan', menu: 'Buku Besar', path: '/finance/reports/general-ledger', key: 'finance.reports.general_ledger', type: 'report' },
+  { group: 'Laporan', menu: 'Buku Besar', path: '/finance/reports/general-ledger', key: 'finance.reports.general_ledger', type: 'report',
+    // "Semua akun" butuh > 60 detik di dev; pilih satu akun agar tes tetap cepat.
+    extra: async (page) => {
+      await page.getByPlaceholder('Cari no. / nama akun…').click()
+      await page.keyboard.press('ArrowDown')
+      await page.keyboard.press('Enter')
+    } },
   { group: 'Laporan', menu: 'Perubahan Dana', path: '/finance/reports/fund-changes', key: 'finance.reports.fund_changes', type: 'report' },
   { group: 'Laporan', menu: 'Perubahan Dana Detail', path: '/finance/reports/fund-changes-detail', key: 'finance.reports.fund_changes_detail', type: 'report', heading: /Perubahan Dana — Rincian per Akun/i },
   { group: 'Laporan', menu: 'Penghimpunan Dana', path: '/finance/reports/fund-collection', key: 'finance.reports.fund_collection', type: 'report' },

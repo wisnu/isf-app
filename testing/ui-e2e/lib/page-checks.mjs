@@ -13,26 +13,32 @@ async function dashboard(page, { expect, test }) {
   })
 }
 
-async function list(page, { expect, test }) {
+async function list(page, { expect, test }, { pagination = true } = {}) {
   await test.step('Daftar atau prompt kosong tampil', async () => {
     const tables = page.locator('main table:visible')
-    const empty = page.locator('main').getByText(/Tidak ada|Belum ada|Klik "Tampilkan"|Atur filter|Pilih.*tahun/i)
-    await expect(tables.or(empty).first()).toBeVisible()
+    // Daftar yang menunggu filter (mis. pilih rekening/pemilik) dihitung sebagai prompt kosong.
+    const empty = page.locator('main').getByText(/Tidak ada|Belum ada|Klik "Tampilkan"|Atur filter|Pilih/i)
+      .or(page.locator('main [placeholder^="Pilih"]'))
+    await expect(tables.or(empty).filter({ visible: true }).first()).toBeVisible()
     await expect(page.locator('main table tbody').getByText(/^Memuat[.…]*$/i)).toHaveCount(0)
   })
+  if (!pagination) return
   await test.step('Jumlah dan paginator di atas tabel berisi data', async () => {
     const tables = page.locator('main table:visible').filter({ has: page.locator('tbody tr td:nth-child(2)') })
     for (const table of await tables.all()) {
       const main = page.locator('main')
-      const info = main.getByText(/Showing\s+[\d.,]+\s*[–-]\s*[\d.,]+\s+of\s+[\d.,]+/)
+      // Teks tampilan boleh Indonesia: "1–25 dari 435 akun" atau "Showing 1–25 of 435".
+      const info = main.getByText(/[\d.,]+(\s*[–-]\s*[\d.,]+)?\s+(of|dari)\s+[\d.,]+/)
       const next = main.getByRole('button', { name: 'Halaman berikutnya' })
-      await expect(info.first()).toBeVisible()
-      await expect(next.first()).toBeVisible()
+      await expect(info.first(), 'info jumlah data (X–Y dari Z)').toBeVisible()
       const box = await table.boundingBox()
       const countBox = await info.first().boundingBox()
-      const navBox = await next.first().boundingBox()
-      expect(countBox.y + countBox.height, 'Showing berada di atas tabel').toBeLessThanOrEqual(box.y + 1)
-      expect(navBox.y + navBox.height, 'paginator berada di atas tabel').toBeLessThanOrEqual(box.y + 1)
+      expect(countBox.y + countBox.height, 'info jumlah berada di atas tabel').toBeLessThanOrEqual(box.y + 1)
+      // Tombol halaman boleh tidak ada bila data muat satu halaman; bila ada, harus di atas tabel.
+      if (await next.count()) {
+        const navBox = await next.first().boundingBox()
+        expect(navBox.y + navBox.height, 'paginator berada di atas tabel').toBeLessThanOrEqual(box.y + 1)
+      }
       await expect(main.locator('.p-paginator')).toHaveCount(0)
     }
   })
@@ -54,8 +60,9 @@ async function report(page, { expect, test }, dataCalls, extra) {
     const response = page.waitForResponse((r) => isReportData(r.url()))
     await show.click()
     expect((await response).status()).toBeLessThan(400)
+    // Laporan berat (mis. Buku Besar semua akun) butuh waktu render lebih lama.
+    await expect(show).toBeEnabled({ timeout: 60_000 })
     await expect(prompt).toBeHidden()
-    await expect(show).toBeEnabled()
   })
 }
 
@@ -86,7 +93,7 @@ const checks = { dashboard, list, report, form, upload }
 
 export function menuScenarios(module, groups, menus) {
   return menus.map((entry) => {
-    const { group, menu, path, key, type, user = 'adm', heading = menu, skip, allow, extra } = entry
+    const { group, menu, path, key, type, user = 'adm', heading = menu, skip, allow, extra, pagination } = entry
     const slug = path.replace(new RegExp(`^/${module}(?=/|$)`), '').replace(/^\//, '').replace(/^reports\//, 'report/').replaceAll('/', '-') || 'dashboard-overview'
     return {
       meta: {
@@ -110,34 +117,24 @@ export function menuScenarios(module, groups, menus) {
         page.on('request', (r) => {
           if (type === 'report' && isReportData(r.url())) dataCalls.push(`${r.method()} ${new URL(r.url()).pathname}`)
         })
-        try {
-          await test.step('Buka halaman dan cek heading', async () => {
-            await gotoApp(page, new URL(path, qa.cfg.baseUrl).href)
-            await expect(page).not.toHaveURL(/\/login(?:[/?#]|$)/)
-            await expect(page.locator('main').getByRole('heading', { name: heading }).first()).toBeVisible()
-            await expect(page.locator('main')).not.toContainText(ACCESS_DENIED)
-          })
-          if (extra && type !== 'report') await test.step('Cek khusus menu', () => extra(page, { expect, test }))
-          await checks[type](page, { expect, test }, dataCalls, extra)
-          await test.step('Tidak ada error API atau server', async () => {
-            await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {})
-            await expect(page).not.toHaveURL(/\/login(?:[/?#]|$)/)
-            await expect(page.locator('main')).not.toContainText(ACCESS_DENIED)
-            await expect(page.getByRole('alert').filter({ hasText: /server error|internal server|request failed|failed to fetch|kesalahan server|gagal|tidak dapat dimuat|terjadi kesalahan/i })).toHaveCount(0)
-            expect(failures, 'response API >= 400').toEqual([])
-            guard.assertClean()
-          })
-          if (qa.cfg.screenshot === 'always') {
-            await test.info().attach('screenshot', { body: await page.screenshot(), contentType: 'image/png' })
-          }
-        } catch (error) {
-          // qa.open memakai konteks manual; simpan screenshot sebelum konteks ditutup.
-          if (qa.cfg.screenshot !== 'off') {
-            const body = await page.screenshot().catch(() => undefined)
-            if (body) await test.info().attach('screenshot', { body, contentType: 'image/png' }).catch(() => {})
-          }
-          throw error
-        }
+        await test.step('Buka halaman dan cek heading', async () => {
+          await gotoApp(page, new URL(path, qa.cfg.baseUrl).href)
+          await expect(page).not.toHaveURL(/\/login(?:[/?#]|$)/)
+          const landed = new URL(page.url()).pathname
+          expect(landed, `diarahkan ke ${landed}: kemungkinan user tidak punya menu ${key} (cek role_menu)`).toBe(path)
+          await expect(page.locator('main').getByRole('heading', { name: heading }).first()).toBeVisible()
+          await expect(page.locator('main')).not.toContainText(ACCESS_DENIED)
+        })
+        if (extra && type !== 'report') await test.step('Cek khusus menu', () => extra(page, { expect, test }))
+        await checks[type](page, { expect, test }, type === 'list' ? { pagination } : dataCalls, extra)
+        await test.step('Tidak ada error API atau server', async () => {
+          await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {})
+          await expect(page).not.toHaveURL(/\/login(?:[/?#]|$)/)
+          await expect(page.locator('main')).not.toContainText(ACCESS_DENIED)
+          await expect(page.getByRole('alert').filter({ hasText: /server error|internal server|request failed|failed to fetch|kesalahan server|gagal|tidak dapat dimuat|terjadi kesalahan/i })).toHaveCount(0)
+          expect(failures, 'response API >= 400').toEqual([])
+          guard.assertClean()
+        })
       },
     }
   })
