@@ -1,3 +1,4 @@
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -48,6 +49,18 @@ class Settings(BaseSettings):
     # Seed akun demo (ADMIN/FINANCE.*, password lemah) saat tabel users kosong.
     # Hanya berlaku bila BUKAN production DAN flag ini true — env SEED_DEV_USERS.
     seed_dev_users: bool = False
+
+    # Web Push
+    vapid_public_key: str = ""
+    vapid_private_key: str = Field(default="", repr=False)
+    vapid_subject: str = ""
+    push_poll_seconds: int = 60
+
+    @property
+    def push_enabled(self) -> bool:
+        return all(value.strip() for value in (
+            self.vapid_public_key, self.vapid_private_key, self.vapid_subject,
+        ))
 
     # Frontend
     frontend_base_url: str = "http://localhost:5173"
