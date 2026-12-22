@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Eye, EyeOff, Globe, Info } from 'lucide-vue-next'
+import { Eye, EyeOff, Fingerprint, Globe, Info } from 'lucide-vue-next'
 import { computed, onMounted, shallowRef } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
@@ -16,6 +16,8 @@ import AppLogo from '@/layouts/AppLogo.vue'
 import { ApiError } from '@/shared/api/client'
 import { portalLabel } from '@/shared/utils/portal'
 import { safeRedirect } from '@/shared/utils/safe-redirect'
+import { isPasskeyCancelled, usePasskey } from '@/shared/composables/usePasskey'
+import { useToast } from '@/shared/composables/useToast'
 import { useAuthStore } from '@/app/stores/auth.store'
 
 const username = shallowRef('')
@@ -27,6 +29,9 @@ const demoOpen = shallowRef(false)
 
 const auth = useAuthStore()
 const router = useRouter()
+const toast = useToast()
+const passkey = usePasskey()
+const canUsePasskey = computed(() => passkey.supported.value && passkey.config.value.enabled)
 const route = useRoute()
 
 const isDev = import.meta.env.DEV
@@ -61,21 +66,27 @@ const ssoError = computed(() => {
 
 onMounted(() => {
   auth.loadProviders()
+  void passkey.loadConfig().catch(() => {})
 })
 
-async function submit() {
+async function submit(withPasskey = false) {
+  if (submitting.value) return
   errorMsg.value = null
   submitting.value = true
   try {
-    await auth.login(username.value, password.value)
+    if (withPasskey) auth.establishLogin(await passkey.loginWithPasskey())
+    else await auth.login(username.value, password.value)
+    if (withPasskey) toast.success('Berhasil masuk dengan passkey.')
     const target = safeRedirect(route.query.redirect)
     router.replace(target)
   } catch (e) {
+    if (withPasskey && isPasskeyCancelled(e)) return
     if (e instanceof ApiError && (e.status === 429 || e.code === 'TOO_MANY_ATTEMPTS')) {
       errorMsg.value = TOO_MANY_ATTEMPTS_MSG
     } else {
       errorMsg.value = e instanceof ApiError ? e.message : 'Login gagal'
     }
+    if (withPasskey && errorMsg.value) toast.error(errorMsg.value)
   } finally {
     submitting.value = false
   }
@@ -106,7 +117,7 @@ function loginWithGoogle() {
           {{ ssoError }}
         </Alert>
 
-        <form class="space-y-4" @submit.prevent="submit">
+        <form class="space-y-4" @submit.prevent="submit()">
           <div class="space-y-1.5">
             <Label for="username">Username</Label>
             <Input
@@ -157,11 +168,17 @@ function loginWithGoogle() {
             </div>
           </div>
 
+          <Button v-if="canUsePasskey" type="button" variant="outline" class="w-full"
+            :disabled="submitting" @click="submit(true)">
+            <Fingerprint class="w-4 h-4" />
+            Masuk dengan passkey
+          </Button>
+
           <Button
             type="button"
             variant="outline"
             class="w-full"
-            :disabled="!auth.providers.google"
+            :disabled="submitting || !auth.providers.google"
             :title="auth.providers.google ? '' : 'Google SSO belum dikonfigurasi'"
             @click="loginWithGoogle"
           >

@@ -24,15 +24,18 @@ def test_stolen_cookie_is_invalid_after_logout(client):
     assert client.get("/api/auth/me").status_code == 401
 
 
-def test_logout_ends_other_device_sessions(client):
+def test_logout_only_ends_this_device_session(client):
+    """#21: sesi server-side per perangkat — logout B tidak mengeluarkan A."""
     device_a = _login(client)
     client.cookies.clear()
-    _login(client)  # perangkat B
+    device_b = _login(client)  # perangkat B
     assert client.get("/api/auth/me").status_code == 200
     client.post("/api/auth/logout")  # logout dari B
 
-    _use(client, device_a)
+    _use(client, device_b)
     assert client.get("/api/auth/me").status_code == 401
+    _use(client, device_a)
+    assert client.get("/api/auth/me").status_code == 200
 
 
 def test_logout_without_session_is_ok(client):

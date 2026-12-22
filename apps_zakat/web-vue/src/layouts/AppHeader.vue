@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Bell, ChevronRight, KeyRound, LogOut, Menu } from 'lucide-vue-next'
+import { Bell, ChevronRight, KeyRound, LogOut, Menu, ShieldCheck } from 'lucide-vue-next'
 import { computed, onBeforeUnmount, onMounted, shallowRef } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
@@ -117,6 +117,11 @@ function goChangePassword() {
   router.push({ name: 'profile-password' })
 }
 
+function goSecurity() {
+  closeDropdown()
+  router.push({ name: 'profile-security' })
+}
+
 function openPushSettings() {
   closeDropdown()
   pushPrompt.show('settings')
@@ -213,6 +218,15 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick, tru
           >
             <KeyRound class="w-3.5 h-3.5 shrink-0 text-subtle" />
             <span>Ubah Password</span>
+          </button>
+          <button
+            type="button"
+            class="flex items-center gap-2.5 w-full text-left px-4 py-2.5 text-xs text-foreground hover:bg-surface-muted transition-colors"
+            role="menuitem"
+            @click="goSecurity"
+          >
+            <ShieldCheck class="w-3.5 h-3.5 shrink-0 text-subtle" />
+            <span>Keamanan &amp; Perangkat</span>
           </button>
           <button
             v-if="pushPrompt.eligible"

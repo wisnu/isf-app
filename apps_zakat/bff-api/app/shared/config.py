@@ -39,6 +39,9 @@ class Settings(BaseSettings):
     auth_providers: str = "password,google"
     isf_auth_database_url: str = ""
 
+    webauthn_origins: str = ""
+    webauthn_rp_name: str = "ISF Zakat"
+
     # Google OAuth (empty = provider disabled)
     google_oauth_client_id: str = ""
     google_oauth_client_secret: str = ""

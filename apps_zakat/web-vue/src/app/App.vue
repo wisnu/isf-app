@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { DialogContent, DialogOverlay, DialogPortal, DialogRoot, DialogTitle } from 'reka-ui'
 
@@ -13,6 +13,8 @@ import { useOnline } from '@/shared/composables/useOnline'
 import { useAuthStore } from '@/app/stores/auth.store'
 import { useSidebarStore } from '@/app/stores/sidebar.store'
 import { useBreakpoint } from '@/shared/composables/useBreakpoint'
+import PasskeyRegistrationDialog from '@/shared/components/PasskeyRegistrationDialog.vue'
+import { shouldOfferPasskey, usePasskey } from '@/shared/composables/usePasskey'
 import PushNotificationsDialog from '@/shared/components/PushNotificationsDialog.vue'
 import { checkPushOnLogin } from '@/shared/composables/usePushNotifications'
 import { usePushPromptStore } from '@/app/stores/push-prompt.store'
@@ -27,13 +29,38 @@ const showShell = computed(() => Boolean(auth.user) && Boolean(auth.activeTenant
 // Drawer HP tertutup otomatis saat route berubah atau layar melebar ke desktop.
 watch(() => route.fullPath, () => sidebar.closeMobile())
 watch(isDesktop, (v) => { if (v) sidebar.closeMobile() })
-// Web Push per perangkat (#20): setelah login aktif lagi otomatis bila pernah opt-in di
-// perangkat ini, atau tawarkan dialog "Aktifkan notifikasi otorisasi?".
+// Tawarkan passkey terlebih dahulu, lalu notifikasi otorisasi.
 const pushPrompt = usePushPromptStore()
-watch(() => auth.user?.username, (username) => {
+const passkey = usePasskey()
+const passkeyOffer = ref(false)
+
+watch(() => auth.user?.username, async (username, _, onCleanup) => {
+  let cancelled = false
+  onCleanup(() => { cancelled = true })
+  passkeyOffer.value = false
   pushPrompt.reset()
-  if (username) void checkPushOnLogin(username)
+  if (!username) return
+
+  try {
+    if (shouldOfferPasskey(username)) {
+      await passkey.loadConfig()
+      if (cancelled) return
+      if (passkey.supported.value && passkey.config.value.enabled && showShell.value) {
+        passkeyOffer.value = true
+        return
+      }
+    }
+  } catch {
+    // Tawaran opsional; kegagalan konfigurasi tidak menghalangi login.
+  }
+  if (!cancelled) await checkPushOnLogin(username, () => !cancelled)
 }, { immediate: true })
+
+function finishPasskeyOffer() {
+  passkeyOffer.value = false
+  const username = auth.user?.username
+  if (username) void checkPushOnLogin(username, () => auth.user?.username === username)
+}
 </script>
 
 <template>
@@ -86,5 +113,6 @@ watch(() => auth.user?.username, (username) => {
   </div>
   <Toast />
   <PwaUpdatePrompt />
-  <PushNotificationsDialog v-if="showShell" />
+  <PasskeyRegistrationDialog v-if="showShell && passkeyOffer" offer @close="finishPasskeyOffer" />
+  <PushNotificationsDialog v-if="showShell && !passkeyOffer" />
 </template>
