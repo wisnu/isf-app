@@ -2,10 +2,10 @@ function resolveBaseUrl(): string {
   const explicit = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.trim()
   if (explicit) return explicit
   if (typeof window !== 'undefined') {
-    const port = (import.meta.env.VITE_BFF_PORT as string | undefined) ?? '7000'
+    const port = (import.meta.env.VITE_BFF_PORT as string | undefined) ?? '7001'
     return `${window.location.protocol}//${window.location.hostname}:${port}`
   }
-  return 'http://localhost:7000'
+  return 'http://localhost:7001'
 }
 
 export const BASE_URL = resolveBaseUrl()
@@ -98,6 +98,6 @@ export const api = {
   post: <T>(path: string, body?: unknown) => request<T>('POST', path, body),
   put: <T>(path: string, body?: unknown) => request<T>('PUT', path, body),
   patch: <T>(path: string, body?: unknown) => request<T>('PATCH', path, body),
-  delete: <T>(path: string) => request<T>('DELETE', path),
+  delete: <T>(path: string, body?: unknown) => request<T>('DELETE', path, body),
   downloadBlob,
 }

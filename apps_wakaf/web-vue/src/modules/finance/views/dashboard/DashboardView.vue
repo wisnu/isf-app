@@ -10,6 +10,8 @@ import PeriodFilter from '@/shared/components/PeriodFilter.vue'
 import DashboardBranchFilter from '@/modules/finance/components/widgets/DashboardBranchFilter.vue'
 import { useDashboardBranch } from '@/modules/finance/composables/useDashboardBranch'
 import { api } from '@/shared/api/client'
+import DashboardUpdatedLabel from '@/shared/components/DashboardUpdatedLabel.vue'
+import { useDashboardFreshness } from '@/shared/composables/useDashboardFreshness'
 import { useFetch } from '@/shared/composables/useFetch'
 import { useAuthStore } from '@/app/stores/auth.store'
 
@@ -46,18 +48,14 @@ const { branch, branchQuery } = useDashboardBranch()
 
 // Per-chart fetchers — masing-masing independen. Kegagalan/lambatnya satu
 // widget tidak menggagalkan widget lain.
-const kpisQ = useFetch<{ period: string; branch?: string; kpis: Record<string, KpiCardData> }>(
-  () => api.get(`/api/finance/dashboard/finance/kpis?month=${bulan.value}&year=${tahun.value}${branchQuery()}`),
-)
-const trendQ = useFetch<{ trend: TrendPoint[] }>(
-  () => api.get(`/api/finance/dashboard/finance/trend?month=${bulan.value}&year=${tahun.value}${branchQuery()}`),
-)
-const asnafQ = useFetch<{ asnaf: AsnafItem[] }>(
-  () => api.get(`/api/finance/dashboard/finance/asnaf?month=${bulan.value}&year=${tahun.value}${branchQuery()}`),
-)
-const budgetQ = useFetch<{ budget: AnggaranItem[] }>(
-  () => api.get(`/api/finance/dashboard/finance/budget?year=${tahun.value}${branchQuery()}`),
-)
+const kpisUrl = () => `/api/finance/dashboard/finance/kpis?month=${bulan.value}&year=${tahun.value}${branchQuery()}`
+const kpisQ = useFetch<{ period: string; branch?: string; kpis: Record<string, KpiCardData> }>(() => api.get(kpisUrl()), { cacheKey: kpisUrl })
+const trendUrl = () => `/api/finance/dashboard/finance/trend?month=${bulan.value}&year=${tahun.value}${branchQuery()}`
+const trendQ = useFetch<{ trend: TrendPoint[] }>(() => api.get(trendUrl()), { cacheKey: trendUrl })
+const asnafUrl = () => `/api/finance/dashboard/finance/asnaf?month=${bulan.value}&year=${tahun.value}${branchQuery()}`
+const asnafQ = useFetch<{ asnaf: AsnafItem[] }>(() => api.get(asnafUrl()), { cacheKey: asnafUrl })
+const budgetUrl = () => `/api/finance/dashboard/finance/budget?year=${tahun.value}${branchQuery()}`
+const budgetQ = useFetch<{ budget: AnggaranItem[] }>(() => api.get(budgetUrl()), { cacheKey: budgetUrl })
 
 const isPeriodEmpty = computed(
   () =>
@@ -69,11 +67,14 @@ const isPeriodEmpty = computed(
 )
 
 function loadAll() {
+  if (!auth.hasMenu('dashboard.overview')) return
   void kpisQ.load()
   void trendQ.load()
   void asnafQ.load()
   void budgetQ.load()
 }
+
+const { updatedAt, busy } = useDashboardFreshness([kpisQ, trendQ, asnafQ, budgetQ], loadAll)
 
 onMounted(loadAll)
 watch([bulan, tahun, branch], loadAll)
@@ -100,10 +101,11 @@ watch([bulan, tahun, branch], loadAll)
           }}
           <template v-if="kpisQ.data.value?.branch"> · Cabang {{ kpisQ.data.value.branch }}</template>
         </p>
+        <DashboardUpdatedLabel :updated-at="updatedAt" :busy="busy" />
       </div>
-      <div class="flex flex-wrap items-center gap-4">
-        <DashboardBranchFilter v-model="branch" />
-        <PeriodFilter v-model:bulan="bulan" v-model:tahun="tahun" />
+      <div class="flex flex-wrap items-center gap-4 max-lg:w-full max-lg:min-w-0 max-lg:gap-2">
+        <DashboardBranchFilter v-model="branch" class="max-lg:order-2 max-lg:w-full" />
+        <PeriodFilter v-model:bulan="bulan" v-model:tahun="tahun" class="max-lg:order-1 max-lg:w-full max-lg:[&>select]:min-w-0 max-lg:[&>select]:flex-1 max-lg:[&>select]:px-2" />
       </div>
     </div>
 

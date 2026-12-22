@@ -13,6 +13,9 @@ import { cn } from '@/shared/utils/utils'
 import { useAuthStore } from '@/app/stores/auth.store'
 import { useSidebarStore } from '@/app/stores/sidebar.store'
 
+import { useBreakpoint } from '@/shared/composables/useBreakpoint'
+
+const { isDesktop } = useBreakpoint()
 const auth = useAuthStore()
 const sidebar = useSidebarStore()
 const route = useRoute()
@@ -40,19 +43,20 @@ async function onSwitch(tenantId: string) {
         type="button"
         :class="
           cn(
-            'hidden lg:inline-flex h-8 w-8 items-center justify-center rounded-md',
+            'inline-flex h-11 w-11 lg:h-8 lg:w-8 shrink-0 items-center justify-center rounded-md',
             'hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40',
           )
         "
-        :title="sidebar.collapsed ? 'Buka sidebar' : 'Tutup sidebar'"
-        @click="sidebar.toggle"
+        :aria-label="isDesktop ? (sidebar.collapsed ? 'Buka sidebar' : 'Tutup sidebar') : 'Buka menu'"
+        :aria-expanded="isDesktop ? !sidebar.collapsed : sidebar.mobileOpen"
+        @click="isDesktop ? sidebar.toggle() : sidebar.openMobile()"
       >
         <Menu class="w-4 h-4" />
       </button>
 
       <div class="lg:hidden flex items-center gap-1.5">
         <AppLogo class="w-5 h-5" />
-        <span class="font-semibold text-sm">isf-app</span>
+        <span class="font-semibold text-sm hidden sm:inline">ISF Wakaf</span>
       </div>
 
       <span class="text-sm font-medium opacity-95 truncate max-sm:hidden">

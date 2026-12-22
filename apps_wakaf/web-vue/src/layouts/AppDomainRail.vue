@@ -6,6 +6,9 @@ import { DOMAIN_MAP, DOMAIN_ORDER } from '@/shared/constants/domains'
 import type { DomainId, NavItem } from '@/shared/constants/domains'
 import { useAuthStore } from '@/app/stores/auth.store'
 
+import { useBreakpoint } from '@/shared/composables/useBreakpoint'
+
+const { isDesktop } = useBreakpoint()
 const route  = useRoute()
 const router = useRouter()
 const sidebar = useSidebarStore()
@@ -17,16 +20,18 @@ function isNavItem(item: unknown): item is NavItem {
   return typeof item === 'object' && item !== null && 'to' in item
 }
 
+function accessibleItems(id: DomainId): NavItem[] {
+  return DOMAIN_MAP[id].groups
+    .flatMap(g => g.items.filter(isNavItem))
+    .filter(item => (!item.menu_key || auth.hasMenu(item.menu_key))
+      && (item.branch_access !== 'all' || auth.user?.branch_access === 'all'))
+}
+
 const visibleDomains = computed(() => {
   return DOMAIN_ORDER.filter(id => {
     const domain = DOMAIN_MAP[id]
     if (domain.locked) return true
-    const keys = domain.groups
-      .flatMap(g => (g.items ?? []).filter(isNavItem))
-      .map(item => item.menu_key)
-      .filter(Boolean) as string[]
-    if (keys.length === 0) return true
-    return keys.some(k => auth.hasMenu(k))
+    return accessibleItems(id).length > 0
   })
 })
 
@@ -34,10 +39,12 @@ function handleDomainClick(id: DomainId) {
   const domain = DOMAIN_MAP[id]
   if (domain.locked) return
 
-  if (sidebar.collapsed) sidebar.toggle()
+  if (isDesktop.value && sidebar.collapsed) sidebar.toggle()
 
   if (activeDomain.value !== id) {
-    router.push(domain.defaultRoute)
+    const items = accessibleItems(id)
+    const target = items.find(item => item.to === domain.defaultRoute) ?? items[0]
+    if (target) router.push(target.to)
   }
 }
 </script>
@@ -72,6 +79,7 @@ function handleDomainClick(id: DomainId) {
               : 'bg-transparent opacity-45 hover:bg-white/8 hover:opacity-85',
           ]"
           :title="DOMAIN_MAP[id].locked ? `${DOMAIN_MAP[id].label} — ${DOMAIN_MAP[id].lockedBadge}` : ''"
+          :aria-label="DOMAIN_MAP[id].label"
           @click="handleDomainClick(id)"
         >
           <component :is="DOMAIN_MAP[id].icon" class="w-5 h-5 text-white" :stroke-width="1.8" />
