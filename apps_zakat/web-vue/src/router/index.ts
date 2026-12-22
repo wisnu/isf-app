@@ -31,6 +31,13 @@ const router = createRouter({
       meta: { title: 'Ganti Password' },
     },
 
+    {
+      path: '/profile/security',
+      name: 'profile-security',
+      component: () => import('@/app/views/profile/SecurityView.vue'),
+      meta: { title: 'Keamanan & Perangkat' },
+    },
+
     // ── Domain module routes ──────────────────────────────────────────────
     ...financeRoutes,
     ...appadminRoutes,

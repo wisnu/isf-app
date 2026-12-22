@@ -92,10 +92,11 @@ function recentlyDismissed(username: string): boolean {
  * `granted` → daftarkan ulang diam-diam; bila belum aktif → tawarkan dialog
  * (kecuali izin diblokir, iOS belum di-install, atau baru saja dijawab "Nanti").
  */
-export async function checkPushOnLogin(username: string): Promise<void> {
+export async function checkPushOnLogin(username: string, isCurrent = () => true): Promise<void> {
   const prompt = usePushPromptStore()
   try {
     const config = await api.get<PushConfig>('/api/push/config')
+    if (!isCurrent()) return
     prompt.eligible = config.eligible
     if (!config.enabled || !config.eligible || !config.public_key) return
     if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return
@@ -104,13 +105,14 @@ export async function checkPushOnLogin(username: string): Promise<void> {
 
     if (Notification.permission === 'granted' && hasOptIn(username)) {
       const worker = await navigator.serviceWorker.ready
+      if (!isCurrent()) return
       const subscription = (await worker.pushManager.getSubscription())
         ?? await worker.pushManager.subscribe({
           userVisibleOnly: true,
           applicationServerKey: applicationServerKey(config.public_key),
         })
       const { endpoint, keys } = subscription.toJSON()
-      if (!endpoint || !keys?.p256dh || !keys.auth) return
+      if (!isCurrent() || !endpoint || !keys?.p256dh || !keys.auth) return
       await api.post('/api/push/subscription', { endpoint, keys: { p256dh: keys.p256dh, auth: keys.auth } })
       return
     }

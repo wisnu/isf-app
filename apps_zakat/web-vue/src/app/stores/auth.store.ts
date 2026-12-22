@@ -90,6 +90,10 @@ export const useAuthStore = defineStore('auth', () => {
     const result = await api.post<{ user: User; active_tenant_id: string }>(
       '/api/auth/login', { username, password },
     )
+    establishLogin(result)
+  }
+
+  function establishLogin(result: { user: User; active_tenant_id: string | null }) {
     user.value = result.user
     activeTenantId.value = result.active_tenant_id
   }
@@ -141,6 +145,7 @@ export const useAuthStore = defineStore('auth', () => {
     loadProviders,
     bootstrap,
     login,
+    establishLogin,
     logout,
     clearSession,
     switchTenant,
