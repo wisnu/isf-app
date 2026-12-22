@@ -150,7 +150,7 @@ function dashboard() {
   const duration = (ms) => (ms / 1000).toFixed(1) + ' s'
   const pass = (rows) => rows.filter((r) => r.status === 'PASS').length
   const unique = (rows, key) => [...new Set(rows.map((r) => r[key]))].sort()
-  $('run').textContent = [new Date(data.startTime).toLocaleString(), data.baseUrl,
+  $('run').textContent = [new Date(data.startTime).toLocaleString('id-ID'), data.baseUrl,
     data.browser + ' (' + data.mode + ')', duration(data.duration), 'Run: ' + data.status].join(' · ')
   $('errors').innerHTML = data.errors.map((e) => '<pre class="FAIL">' + esc(e) + '</pre>').join('')
   const rows = data.rows
@@ -193,7 +193,7 @@ function dashboard() {
       ' · Tag: ' + esc(row.tags.join(', ')) + (row.menu_key ? ' · menu_key: ' + esc(row.menu_key) : '') +
       '</p><p><strong>Langkah</strong></p>' + (steps || '<p class="muted">Tidak ada test.step.</p>') +
       (row.skip ? '<p class="SKIP">' + esc(row.skip) + '</p>' : '') +
-      row.errors.map((e) => '<pre class="FAIL">' + esc(e) + '</pre>').join('') +
+      row.errors.filter((e) => !row.steps.some((s) => s.error && s.error === e)).map((e) => '<pre class="FAIL">' + esc(e) + '</pre>').join('') +
       '<div class="attachments">' + attachments + '</div>'
   }
 
