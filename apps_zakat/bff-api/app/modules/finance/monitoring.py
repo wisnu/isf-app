@@ -5,7 +5,7 @@ from app.services.proxy import internal_client  # S7: header X-Internal-Token
 from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import JSONResponse
 
-from app.services.auth import AppHTTPError, has_menu, require_menu
+from app.services.auth import AppHTTPError, get_menus_for_roles, has_menu, menus_allow, require_menu
 from app.services.proxy import get_api_python
 from app.services.session_ctx import branch_scope, resolve_branch
 from app.shared.config import settings
@@ -261,28 +261,51 @@ async def _viewable_entity_types(request: Request) -> list[str]:
     ]
 
 
-async def _hidden_entity_types(request: Request) -> list[str]:
-    """Entity_type bergate yang TIDAK boleh dilihat user ini (payload memuat PII donor):
-    butuh `view` di menu approver ATAU di menu entity-nya sendiri."""
-    hidden: list[str] = []
+async def _request_menus(request: Request) -> list[dict]:
+    if not request.session.get('user_id'):
+        return []
+    return await get_menus_for_roles(request.session.get('roles') or [], request.app.state.auth_db)
+
+
+def _hidden_entity_types(menus: list[dict]) -> list[str]:
+    """Entity bergate membutuhkan view approver atau izin maker yang sesuai."""
+    hidden = []
     for entity_type, approver_menu in _ENTITY_APPROVER_MENU.items():
-        if await has_menu(request, approver_menu, 'view'):
+        if menus_allow(menus, approver_menu, 'view'):
             continue
         own = _ENTITY_MENU.get(entity_type)
-        if own and await _has_entity_menu(request, entity_type, own, 'view'):
+        actions = ('tambah', 'edit') if entity_type in _ENTITY_VIEW_NEEDS_WRITE else ('view',)
+        if own and any(menus_allow(menus, own, action) for action in actions):
             continue
         hidden.append(entity_type)
     return hidden
 
 
-async def _visibility(request: Request) -> tuple[list[str] | None, list[str] | None]:
-    """(exclude, include) untuk daftar otorisasi.
-    Approver finance (monitoring:edit): lihat semua entity finance, bergate disaring (exclude).
-    Selain itu: HANYA entity bergate yang boleh ia lihat (include; kosong = tidak ada)."""
-    hidden = await _hidden_entity_types(request)
-    if await has_menu(request, _MENU_MONITORING, 'edit'):
+def _visibility(menus: list[dict]) -> tuple[list[str] | None, list[str] | None]:
+    """(exclude, include) untuk daftar otorisasi."""
+    hidden = _hidden_entity_types(menus)
+    if menus_allow(menus, _MENU_MONITORING, 'edit'):
         return (hidden or None), None
     return None, [et for et in _ENTITY_APPROVER_MENU if et not in hidden]
+
+
+def pending_scope(menus: list[dict], profile: dict) -> dict | None:
+    """Filter bersama daftar pending dan poller; None berarti tidak ada entity terlihat."""
+    exclude, include = _visibility(menus)
+    if include == []:
+        return None
+    params = {}
+    access = profile.get('branch_access', 'single')
+    branch = profile.get('primary_branch') if access != 'all' else None
+    if branch:
+        params['branch'] = branch
+    if access:
+        params['branch_access'] = access
+    if exclude:
+        params['exclude_entity_type'] = exclude
+    if include is not None:
+        params['include_entity_type'] = include
+    return params
 
 
 def _with_denied(params: dict, scope: dict) -> dict:
@@ -331,7 +354,6 @@ async def list_pending(
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=25, ge=1, le=200),
 ):
-    s = _session(request)
     # PROCESSING ikut tampil (badge "Diproses" / "Perlu cek manual"); approve tetap hanya PENDING.
     params: dict = {'status': _PENDING_LIST_STATUSES, 'page': page, 'page_size': page_size}
     if module:
@@ -342,20 +364,13 @@ async def list_pending(
         params['date_from'] = date_from
     if date_to:
         params['date_to'] = date_to
-    if s['branch']:
-        params['branch'] = s['branch']
-    if s['branch_access']:
-        params['branch_access'] = s['branch_access']
-    exclude, include = await _visibility(request)
-    if exclude:
-        params['exclude_entity_type'] = exclude
-    if include is not None:
-        if not include:  # bukan approver finance & tak punya hak lihat entity bergate apa pun
-            return JSONResponse(ok({
-                'rows': [],
-                'pagination': {'page': page, 'limit': page_size, 'total': 0, 'total_pages': 0},
-            }))
-        params['include_entity_type'] = include
+    scope = pending_scope(await _request_menus(request), request.session)
+    if scope is None:
+        return JSONResponse(ok({
+            'rows': [],
+            'pagination': {'page': page, 'limit': page_size, 'total': 0, 'total_pages': 0},
+        }))
+    params.update(scope)
     downstream = await get_api_python('/api/finance/monitoring/authorization/submissions/', params=params)
     if downstream.status_code != 200:
         return JSONResponse(status_code=downstream.status_code, content=downstream.json())
@@ -526,7 +541,7 @@ async def my_submissions(
     else:
         await _require_login(request)
         if await has_menu(request, _MENU_MONITORING, 'view'):
-            exclude_entities = await _hidden_entity_types(request) or None
+            exclude_entities = _hidden_entity_types(await _request_menus(request)) or None
         else:
             allowed = await _viewable_entity_types(request)
             if allowed:
@@ -581,7 +596,7 @@ async def my_submission_detail(submission_id: int, request: Request):
     entity_type = row.get('entity_type', '')
     if (row.get('submitted_by') != _session(request)['user_id']
             or (allowed is not None and entity_type not in allowed)
-            or (monitoring and entity_type in await _hidden_entity_types(request))):
+            or (monitoring and entity_type in _hidden_entity_types(await _request_menus(request)))):
         return JSONResponse(status_code=404, content=err('NOT_FOUND', 'Submission tidak ditemukan'))
     return JSONResponse(status_code=200, content=data)
 
@@ -604,7 +619,7 @@ async def get_submission(submission_id: int, request: Request):
     entity_type = (downstream.json().get('data') or {}).get('entity_type', '')
 
     # Entity bergate (donor: memuat PII) — hanya approver/pemegang menu entity-nya.
-    if entity_type in await _hidden_entity_types(request):
+    if entity_type in _hidden_entity_types(await _request_menus(request)):
         return JSONResponse(
             status_code=403,
             content=err('MENU_DENIED', 'Submission ini tidak boleh dilihat oleh role Anda'),
