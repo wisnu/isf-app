@@ -109,6 +109,14 @@ services:
       FRONTEND_BASE_URL: http://${HOST_IP:-localhost}:5174
       # Dev tanpa reverse proxy → hanya percayai X-Forwarded-For dari localhost
       FORWARDED_ALLOW_IPS: ${FORWARDED_ALLOW_IPS:-127.0.0.1}
+      # PWA (#40): kunci & origin KHUSUS Wakaf — override nilai Zakat yang ikut terbaca dari env_file .env
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY_WAKAF:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY_WAKAF:-}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-}
+      PUSH_POLL_SECONDS: ${PUSH_POLL_SECONDS:-60}
+      PUSH_MAX_DEVICES_PER_USER: ${PUSH_MAX_DEVICES_PER_USER:-10}
+      WEBAUTHN_ORIGINS: ${WEBAUTHN_ORIGINS_WAKAF:-http://localhost:5174}
+      WEBAUTHN_RP_NAME: ${WEBAUTHN_RP_NAME_WAKAF:-ISF Wakaf}
     ports:
       - "7001:7000"
     volumes:
