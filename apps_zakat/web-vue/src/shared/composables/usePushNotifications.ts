@@ -2,6 +2,8 @@ import { onMounted, ref } from 'vue'
 
 import { api, ApiError } from '@/shared/api/client'
 import { useToast } from '@/shared/composables/useToast'
+import { useAuthStore } from '@/app/stores/auth.store'
+import { usePushPromptStore } from '@/app/stores/push-prompt.store'
 
 interface PushConfig {
   enabled: boolean
@@ -15,24 +17,119 @@ function applicationServerKey(publicKey: string): Uint8Array {
   return Uint8Array.from(atob(padded), (char) => char.charCodeAt(0))
 }
 
+/**
+ * Opt-in per perangkat + per user (hanya penanda, tanpa data lain). Dipakai untuk
+ * mengaktifkan ulang otomatis setelah login di perangkat yang sama.
+ */
+const OPT_IN_PREFIX = 'isf.push.optin:'
+
+function setOptIn(username: string | undefined, value: boolean): void {
+  if (!username) return
+  try {
+    if (value) localStorage.setItem(OPT_IN_PREFIX + username, '1')
+    else localStorage.removeItem(OPT_IN_PREFIX + username)
+  } catch {
+    // localStorage tidak tersedia (mode privat) — aktivasi ulang manual.
+  }
+}
+
+function hasOptIn(username: string): boolean {
+  try {
+    return localStorage.getItem(OPT_IN_PREFIX + username) === '1'
+  } catch {
+    return false
+  }
+}
+
+async function localSubscription(): Promise<PushSubscription | null> {
+  if (!('serviceWorker' in navigator)) return null
+  const registration = await navigator.serviceWorker.getRegistration()
+  return (await registration?.pushManager?.getSubscription()) ?? null
+}
+
+/** Endpoint push perangkat ini (dikirim saat logout agar BFF menghapus subscription perangkat ini saja). */
+export async function localPushEndpoint(): Promise<string | null> {
+  try {
+    return (await localSubscription())?.endpoint ?? null
+  } catch {
+    return null
+  }
+}
+
 /** Logout must proceed even when the browser cannot remove its subscription. */
 export async function unsubscribeLocalPush(): Promise<void> {
   try {
-    if (!('serviceWorker' in navigator)) return
-    const registration = await navigator.serviceWorker.getRegistration()
-    const subscription = await registration?.pushManager?.getSubscription()
-    await subscription?.unsubscribe()
+    await (await localSubscription())?.unsubscribe()
   } catch {
-    // BFF logout also removes all subscriptions belonging to the user.
+    // Subscription server perangkat ini sudah dihapus lewat body logout.
   }
+}
+
+const DISMISS_PREFIX = 'isf.push.dismissed:'
+const DISMISS_MS = 7 * 24 * 60 * 60 * 1000
+
+/** "Nanti" pada tawaran setelah login: jangan tawarkan lagi di perangkat ini selama 7 hari. */
+export function dismissPushPrompt(username: string | undefined): void {
+  if (!username) return
+  try {
+    localStorage.setItem(DISMISS_PREFIX + username, String(Date.now()))
+  } catch {
+    // abaikan
+  }
+}
+
+function recentlyDismissed(username: string): boolean {
+  try {
+    const at = Number(localStorage.getItem(DISMISS_PREFIX + username))
+    return at > 0 && Date.now() - at < DISMISS_MS
+  } catch {
+    return false
+  }
+}
+
+/**
+ * Setelah login: isi `eligible`; bila perangkat ini sudah pernah opt-in dan izin
+ * `granted` → daftarkan ulang diam-diam; bila belum aktif → tawarkan dialog
+ * (kecuali izin diblokir, iOS belum di-install, atau baru saja dijawab "Nanti").
+ */
+export async function checkPushOnLogin(username: string): Promise<void> {
+  const prompt = usePushPromptStore()
+  try {
+    const config = await api.get<PushConfig>('/api/push/config')
+    prompt.eligible = config.eligible
+    if (!config.enabled || !config.eligible || !config.public_key) return
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return
+    if (isIOS() && !window.matchMedia('(display-mode: standalone)').matches) return
+    if (Notification.permission === 'denied') return
+
+    if (Notification.permission === 'granted' && hasOptIn(username)) {
+      const worker = await navigator.serviceWorker.ready
+      const subscription = (await worker.pushManager.getSubscription())
+        ?? await worker.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: applicationServerKey(config.public_key),
+        })
+      const { endpoint, keys } = subscription.toJSON()
+      if (!endpoint || !keys?.p256dh || !keys.auth) return
+      await api.post('/api/push/subscription', { endpoint, keys: { p256dh: keys.p256dh, auth: keys.auth } })
+      return
+    }
+    if (!recentlyDismissed(username)) prompt.show('prompt')
+  } catch {
+    // Best effort — user masih bisa membuka "Notifikasi Otorisasi" dari menu avatar.
+  }
+}
+
+function isIOS(): boolean {
+  return /iPad|iPhone|iPod/.test(navigator.userAgent)
+    || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
 }
 
 export function usePushNotifications() {
   const toast = useToast()
+  const auth = useAuthStore()
   const supported = ref('serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window)
-  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent)
-    || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
-  const needsInstall = ref(isIOS && !window.matchMedia('(display-mode: standalone)').matches)
+  const needsInstall = ref(isIOS() && !window.matchMedia('(display-mode: standalone)').matches)
   const permission = ref<NotificationPermission>(supported.value ? Notification.permission : 'default')
   const enabled = ref(false)
   const eligible = ref(false)
@@ -55,7 +152,16 @@ export function usePushNotifications() {
       publicKey = config.public_key
       if (eligible.value && enabled.value && supported.value && !needsInstall.value) {
         const worker = await navigator.serviceWorker.getRegistration()
-        subscribed.value = Boolean(await worker?.pushManager.getSubscription())
+        const existing = await worker?.pushManager.getSubscription()
+        if (existing) {
+          // Sinkronkan ke server (mis. subscription lokal tersisa setelah logout di perangkat lain).
+          const { endpoint, keys } = existing.toJSON()
+          if (endpoint && keys?.p256dh && keys.auth) {
+            await api.post('/api/push/subscription', { endpoint, keys: { p256dh: keys.p256dh, auth: keys.auth } })
+            setOptIn(auth.user?.username, true)
+          }
+        }
+        subscribed.value = Boolean(existing)
       }
     } catch {
       toast.error('Gagal memuat pengaturan notifikasi otorisasi.')
@@ -87,6 +193,7 @@ export function usePushNotifications() {
         keys: { p256dh: keys.p256dh, auth: keys.auth },
       })
       subscribed.value = true
+      setOptIn(auth.user?.username, true)
       toast.success('Notifikasi otorisasi aktif.')
     } catch (error) {
       // Jangan meninggalkan subscription lokal yang belum berhasil terdaftar.
@@ -109,6 +216,7 @@ export function usePushNotifications() {
         if (!await subscription.unsubscribe()) throw new Error('Gagal menonaktifkan subscription lokal.')
       }
       subscribed.value = false
+      setOptIn(auth.user?.username, false)
       toast.success('Notifikasi otorisasi nonaktif.')
     } catch (error) {
       toast.error(error instanceof ApiError ? error.message : 'Gagal menonaktifkan notifikasi otorisasi.')

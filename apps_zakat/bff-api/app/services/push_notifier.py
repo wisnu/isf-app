@@ -27,6 +27,14 @@ async def delete_user_subscriptions(user_id: str) -> None:
     await db.execute("DELETE FROM isf_auth.push_subscription WHERE user_id = $1", user_id)
 
 
+async def delete_device_subscription(user_id: str, endpoint: str) -> None:
+    """Logout per perangkat: hanya subscription perangkat yang logout (milik user itu)."""
+    await db.execute(
+        "DELETE FROM isf_auth.push_subscription WHERE user_id = $1 AND endpoint = $2",
+        user_id, endpoint,
+    )
+
+
 class PushSession(requests.Session):
     """Reject redirects and non-public push destinations."""
     def __init__(self):

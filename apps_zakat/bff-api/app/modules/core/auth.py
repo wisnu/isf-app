@@ -18,7 +18,7 @@ from app.services.auth import (
 from app.services.auth_db import normalize_username
 from app.services.identity_client import IdentityTimeout, IdentityUnavailable, IdentityUserNotFound
 from app.shared.response import err, ok
-from app.services.push_notifier import delete_user_subscriptions
+from app.services.push_notifier import delete_device_subscription
 
 logger = logging.getLogger(__name__)
 
@@ -177,6 +177,18 @@ async def login(payload: LoginPayload, request: Request):
     return ok({"user": user_public, "active_tenant_id": default["id"]})
 
 
+async def _logout_push_endpoint(request: Request) -> str | None:
+    """`push_endpoint` opsional di body logout; body kosong/tidak valid diabaikan."""
+    try:
+        body = await request.json()
+    except Exception:  # noqa: BLE001 — body kosong / bukan JSON
+        return None
+    value = body.get("push_endpoint") if isinstance(body, dict) else None
+    if isinstance(value, str) and value.startswith("https://") and len(value) <= 1000:
+        return value
+    return None
+
+
 @router.post("/logout")
 async def logout(request: Request):
     user_id = request.session.get("user_id")
@@ -195,8 +207,12 @@ async def logout(request: Request):
             invalidate_profile_cache(user_id)
         except Exception:  # noqa: BLE001 — cookie tetap dibersihkan walau DB gagal
             logger.exception("logout: gagal menaikkan session_version")
+        # Web Push per perangkat: hanya subscription perangkat ini yang dihapus
+        # (endpoint dikirim FE); perangkat lain user tetap menerima notifikasi.
+        push_endpoint = await _logout_push_endpoint(request)
         try:
-            await delete_user_subscriptions(user_id)
+            if push_endpoint:
+                await delete_device_subscription(user_id, push_endpoint)
         except Exception as exc:
             logger.warning("logout: push subscription cleanup failed type=%s", type(exc).__name__)
     request.session.clear()

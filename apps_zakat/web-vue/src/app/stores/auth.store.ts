@@ -3,7 +3,7 @@ import { acceptHMRUpdate, defineStore } from 'pinia'
 
 import { useDashboardCacheStore } from '@/app/stores/dashboard-cache.store'
 import { api, ApiError } from '@/shared/api/client'
-import { unsubscribeLocalPush } from '@/shared/composables/usePushNotifications'
+import { localPushEndpoint, unsubscribeLocalPush } from '@/shared/composables/usePushNotifications'
 import type { MenuKey } from '@/shared/constants/menu-keys'
 
 export interface Tenant { id: string; name: string }
@@ -103,9 +103,11 @@ export const useAuthStore = defineStore('auth', () => {
 
   async function logout() {
     try {
-      await unsubscribeLocalPush()
-      await api.post('/api/auth/logout')
+      // Web Push per perangkat: BFF hanya menghapus subscription perangkat ini.
+      const pushEndpoint = await localPushEndpoint()
+      await api.post('/api/auth/logout', pushEndpoint ? { push_endpoint: pushEndpoint } : undefined)
     } finally {
+      await unsubscribeLocalPush()
       clearSession()
     }
   }

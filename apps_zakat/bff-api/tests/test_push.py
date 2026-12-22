@@ -87,10 +87,20 @@ def test_subscription_owner_and_validation(push_client):
 def test_csrf_auth_logout(push_client):
     client, _, execute = push_client
     assert client.post("/api/push/subscription", json=SUB, headers={"X-Requested-With": ""}).status_code == 403
-    assert client.post("/api/auth/logout").status_code == 200
-    assert execute.await_args.args == ("DELETE FROM isf_auth.push_subscription WHERE user_id = $1", "usr_approver")
+    execute.reset_mock()
+    assert client.post("/api/auth/logout", json={"push_endpoint": SUB["endpoint"]}).status_code == 200
+    query, owner, endpoint = execute.await_args.args
+    assert "WHERE user_id = $1 AND endpoint = $2" in query
+    assert (owner, endpoint) == ("usr_approver", SUB["endpoint"])
     assert client.get("/api/push/config").status_code == 401
     assert client.post("/api/push/subscription", json=SUB).status_code == 401
+
+
+def test_logout_without_endpoint_keeps_other_devices(push_client):
+    client, _, execute = push_client
+    execute.reset_mock()
+    assert client.post("/api/auth/logout").status_code == 200
+    assert not any("push_subscription" in str(call.args[0]) for call in execute.await_args_list)
 
 
 def test_ineligible(push_client):

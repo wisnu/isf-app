@@ -23,8 +23,9 @@
   (menu `finance.monitoring.authorization` aksi `edit` + `_hidden_entity_types` / `_ENTITY_APPROVER_MENU` + cabang
   `branch_access`/`primary_branch`). Refactor ke fungsi murni bersama — **bukan** salinan logika.
 - P5 Submission milik sendiri (`submitted_by == user_id`) tidak dihitung.
-- P6 Endpoint push 404/410 → subscription dihapus. Logout → semua subscription user dihapus (logout BFF memang mengakhiri
-  semua sesi user). User tidak ditemukan / nonaktif di identity → subscription dihapus.
+- P6 Endpoint push 404/410 → subscription dihapus. **Logout per perangkat** (keputusan user 2026-12-22): logout menghapus
+  subscription **perangkat itu saja** (FE mengirim `push_endpoint` di body logout); perangkat lain user tetap menerima.
+  User tidak ditemukan / nonaktif di identity atau hak approve dicabut → subscription dihapus / tidak dikirimi.
 - P7 Log tanpa endpoint lengkap (cukup host + id subscription) dan tanpa keys.
 
 ## J. Auth DB — `infra/db/migrations/isf_auth/add-push-subscription.sql`
@@ -65,8 +66,9 @@ Idempoten; berlaku untuk `isf_auth_zakat[_dev]` dan `isf_auth_wakaf`. Cek tipe `
 POST `/subscription` saat `!enabled` → 503 `PUSH_DISABLED`; saat `!eligible` → 403 `MENU_DENIED`. Validasi pydantic:
 endpoint `https://`, panjang ≤ 1000; keys base64url ≤ 200. Error envelope standar BFF.
 
-### K3. Logout
-`POST /api/auth/logout` menghapus semua `push_subscription` user (best effort, tidak menggagalkan logout).
+### K3. Logout (per perangkat)
+`POST /api/auth/logout` menerima body opsional `{ push_endpoint }` dan menghapus `push_subscription` dengan endpoint itu
+milik user session (best effort, tidak menggagalkan logout). Tanpa body → subscription tidak disentuh.
 
 ### K4. Poller (`app/services/push_notifier.py`, dijalankan dari `lifespan` sebagai `asyncio.create_task`, dibatalkan saat shutdown)
 Tiap `push_poll_seconds`:
@@ -103,11 +105,14 @@ Tiap `push_poll_seconds`:
   `enabled`/`eligible` dari `GET /api/push/config`, `subscribe()` (minta izin hanya dari klik user → `pushManager.subscribe({ userVisibleOnly: true, applicationServerKey })` → POST),
   `unsubscribe()` (DELETE lalu `subscription.unsubscribe()`), `sendTest()`. Semua via `shared/api/client.ts`.
   Async feedback (loading + toast sukses/gagal) di UI.
-- L3 UI opt-in: kartu "Notifikasi Otorisasi" di halaman profil (`app/views/profile/PasswordView.vue` atau view profil yang ada —
-  tanpa route/menu baru), tampil hanya bila `eligible`. Status: tidak didukung / iOS belum di-install ("Pasang aplikasi ke
+- L3 UI opt-in (revisi 2026-12-22, permintaan user): **dialog setelah login** "Aktifkan notifikasi otorisasi?" (Aktifkan / Nanti;
+  Nanti/tutup = tidak ditawarkan lagi 7 hari per user per perangkat) + item **"Notifikasi Otorisasi"** di dropdown avatar header
+  (pengaturan: status, Aktifkan/Nonaktifkan, Kirim tes). Komponen `PushNotificationsDialog` + `PushNotificationsPanel`, state
+  `push-prompt.store.ts`. Bila perangkat pernah opt-in (penanda `localStorage` per username, tanpa data lain) dan izin `granted`
+  → aktif ulang otomatis setelah login tanpa dialog. Tampil hanya bila `eligible`. Status: tidak didukung / iOS belum di-install ("Pasang aplikasi ke
   Layar Utama dulu" bila iOS dan bukan `display-mode: standalone`) / izin diblokir (petunjuk buka pengaturan browser) /
   aktif (tombol Nonaktifkan + Kirim tes) / nonaktif (tombol Aktifkan).
-- L4 Logout (`UserMenu`/auth store): bila ada subscription di perangkat, `subscription.unsubscribe()` lokal (best effort) sebelum logout.
+- L4 Logout (auth store): kirim `push_endpoint` perangkat ini di body logout, lalu `subscription.unsubscribe()` lokal (best effort).
 - L5 UI E2E `testing/ui-e2e/scenarios/push-optin.mjs` (read-only, mock `/api/push/**` dengan `page.route`, user `hadi` atau `adm`):
   kartu tampil untuk eligible, tersembunyi untuk `eligible:false`; `enabled:false` → pesan nonaktif. (Pengiriman push nyata diuji manual.)
 

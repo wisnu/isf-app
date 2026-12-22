@@ -13,6 +13,9 @@ import { useOnline } from '@/shared/composables/useOnline'
 import { useAuthStore } from '@/app/stores/auth.store'
 import { useSidebarStore } from '@/app/stores/sidebar.store'
 import { useBreakpoint } from '@/shared/composables/useBreakpoint'
+import PushNotificationsDialog from '@/shared/components/PushNotificationsDialog.vue'
+import { checkPushOnLogin } from '@/shared/composables/usePushNotifications'
+import { usePushPromptStore } from '@/app/stores/push-prompt.store'
 
 const auth = useAuthStore()
 const sidebar = useSidebarStore()
@@ -24,6 +27,13 @@ const showShell = computed(() => Boolean(auth.user) && Boolean(auth.activeTenant
 // Drawer HP tertutup otomatis saat route berubah atau layar melebar ke desktop.
 watch(() => route.fullPath, () => sidebar.closeMobile())
 watch(isDesktop, (v) => { if (v) sidebar.closeMobile() })
+// Web Push per perangkat (#20): setelah login aktif lagi otomatis bila pernah opt-in di
+// perangkat ini, atau tawarkan dialog "Aktifkan notifikasi otorisasi?".
+const pushPrompt = usePushPromptStore()
+watch(() => auth.user?.username, (username) => {
+  pushPrompt.reset()
+  if (username) void checkPushOnLogin(username)
+}, { immediate: true })
 </script>
 
 <template>
@@ -76,4 +86,5 @@ watch(isDesktop, (v) => { if (v) sidebar.closeMobile() })
   </div>
   <Toast />
   <PwaUpdatePrompt />
+  <PushNotificationsDialog v-if="showShell" />
 </template>

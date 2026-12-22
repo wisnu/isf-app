@@ -10,7 +10,6 @@ import CardContent from '@/shared/components/CardContent.vue'
 import CardHeader from '@/shared/components/CardHeader.vue'
 import CardTitle from '@/shared/components/CardTitle.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
-import PushNotificationsCard from '@/shared/components/PushNotificationsCard.vue'
 </script>
 
 <template>
@@ -36,6 +35,5 @@ import PushNotificationsCard from '@/shared/components/PushNotificationsCard.vue
         </Alert>
       </CardContent>
     </Card>
-    <PushNotificationsCard />
   </div>
 </template>

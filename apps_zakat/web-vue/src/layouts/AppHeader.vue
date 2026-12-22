@@ -1,15 +1,17 @@
 <script setup lang="ts">
-import { ChevronRight, KeyRound, LogOut, Menu } from 'lucide-vue-next'
+import { Bell, ChevronRight, KeyRound, LogOut, Menu } from 'lucide-vue-next'
 import { computed, onBeforeUnmount, onMounted, shallowRef } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { useAuthStore } from '@/app/stores/auth.store'
 import { useSidebarStore } from '@/app/stores/sidebar.store'
+import { usePushPromptStore } from '@/app/stores/push-prompt.store'
 import { useBreakpoint } from '@/shared/composables/useBreakpoint'
 import { dmyShort } from '@/shared/utils/date'
 
 const auth = useAuthStore()
 const sidebar = useSidebarStore()
+const pushPrompt = usePushPromptStore()
 const { isDesktop } = useBreakpoint()
 
 // Hamburger: desktop toggle collapse, HP buka drawer
@@ -115,6 +117,11 @@ function goChangePassword() {
   router.push({ name: 'profile-password' })
 }
 
+function openPushSettings() {
+  closeDropdown()
+  pushPrompt.show('settings')
+}
+
 async function doLogout() {
   closeDropdown()
   await auth.logout()
@@ -178,6 +185,9 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick, tru
           type="button"
           class="flex items-center gap-2 px-2 py-1.5 rounded-[10px] border border-border bg-surface hover:bg-surface-muted transition-all"
           :title="displayName"
+          :aria-label="`Menu akun ${displayName}`"
+          aria-haspopup="menu"
+          :aria-expanded="dropdownOpen"
           @click="toggleDropdown"
         >
           <div class="w-7 h-7 rounded-full bg-blue-600 grid place-items-center shrink-0">
@@ -203,6 +213,16 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick, tru
           >
             <KeyRound class="w-3.5 h-3.5 shrink-0 text-subtle" />
             <span>Ubah Password</span>
+          </button>
+          <button
+            v-if="pushPrompt.eligible"
+            type="button"
+            class="flex items-center gap-2.5 w-full text-left px-4 py-2.5 text-xs text-foreground hover:bg-surface-muted transition-colors"
+            role="menuitem"
+            @click="openPushSettings"
+          >
+            <Bell class="w-3.5 h-3.5 shrink-0 text-subtle" />
+            <span>Notifikasi Otorisasi</span>
           </button>
           <div class="my-1 border-t border-border" aria-hidden="true" />
           <button
