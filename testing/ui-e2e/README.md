@@ -72,6 +72,7 @@ Opsi konfigurasi (prioritas **CLI > env `QA_*` > `qa.config.json`**):
 | `--user PROFIL=USERNAME` | `QA_USER_<PROFIL>` | ganti username profil (password tetap `QA_PASS_<PROFIL>`) |
 | `--allow-write` | `QA_ALLOW_WRITE` | izinkan skenario ber-tag `write` |
 | `--dry-run` | – | cetak config efektif + launch options, tanpa menjalankan browser |
+| `--open-dashboard` | – | buka dashboard setelah run, atau dashboard terakhir bila tanpa seleksi |
 | `--show-report` | – | buka laporan HTML terakhir |
 
 ### Contoh
@@ -103,7 +104,9 @@ Remove-Item Env:QA_BASE_URL            # kembalikan ke default
 ## Laporan
 
 - Terminal: PASS/FAIL/SKIP per skenario + durasi + ringkasan; **exit code ≠ 0** bila ada FAIL (2 = salah argumen/config).
-- HTML: `report/html/index.html` (`node run.mjs --show-report`); artefak (screenshot/video/trace) di `report/artifacts/`.
+- Dashboard: `report/dashboard/index.html` (buka langsung lewat file:// di Windows/Linux, tanpa server). Ringkasan PASS/FAIL/SKIP dan persentase PASS dari total, matriks modul/grup, filter dan pencarian skenario. Klik baris untuk langkah, error, alasan skip, screenshot, video dan trace. Skenario lama masuk modul `lainnya`. Artefak disalin ke `report/dashboard/assets/`; salin seluruh folder dashboard bila ingin memindahkannya.
+- Buka dashboard setelah run: `node run.mjs --tag smoke --open-dashboard`. Buka dashboard terakhir: `npm run qa:dashboard`. Untuk output khusus gunakan `--output-dir` yang sama. Trace dapat dibuka dengan `npx playwright show-trace report/dashboard/assets/<file>.zip` (sesuaikan lokasi output).
+- HTML Playwright: `report/html/index.html` (`node run.mjs --show-report`); artefak (screenshot/video/trace) di `report/artifacts/`.
 - Setiap skenario otomatis gagal bila ada **console error**, `pageerror`, atau **response HTTP 5xx** (`lib/console-guard.mjs`). Pola yang diabaikan: `ignoreConsole` di config atau `guard.allow(/regex/)` di skenario.
 
 ## Skenario awal
@@ -169,7 +172,7 @@ Error context (snapshot halaman saat gagal): `report/artifacts/<folder>/error-co
 ```
 run.mjs               CLI (pilih skenario, config, jalankan Playwright)
 qa.config.json        config (tanpa secret)       .env.example → .env.local (password, gitignored)
-playwright.config.mjs lib/{config,scenarios,auth,console-guard,fixtures,global-setup,helpers,run-context,runner.spec,summary-reporter}.mjs
+playwright.config.mjs lib/{config,scenarios,auth,console-guard,fixtures,global-setup,helpers,run-context,runner.spec,summary-reporter,dashboard-reporter}.mjs
 scenarios/            satu file per skenario      fixtures/  file uji teracak (generated/ = hasil generator, gitignored)
 tools/                scramble_fixtures.py (acak data sensitif) · generate_fixtures.py (variasi tanggal & nominal)
 ```
