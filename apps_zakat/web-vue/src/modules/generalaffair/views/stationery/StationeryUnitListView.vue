@@ -155,8 +155,8 @@ onMounted(() => { void loadData() })
 
     <div class="rounded-xl border border-border bg-surface overflow-hidden">
       <div class="px-4 py-2.5 border-b border-border flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <div class="relative w-56">
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="relative w-56 max-sm:w-full">
             <Search aria-hidden="true" class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted" />
             <Input v-model="searchInput" class="w-full pl-8" placeholder="Cari kode / nama satuan..." aria-label="Cari satuan" />
           </div>
@@ -168,7 +168,7 @@ onMounted(() => { void loadData() })
         </div>
       </div>
 
-      <div class="px-4 py-2 border-b border-border flex items-center justify-between gap-2">
+      <div class="px-4 py-2 border-b border-border flex flex-wrap items-center justify-between gap-2 gap-y-2">
         <span class="text-xs text-muted tabular-nums">
           <template v-if="loading">Memuat...</template>
           <template v-else-if="totalRec > 0">

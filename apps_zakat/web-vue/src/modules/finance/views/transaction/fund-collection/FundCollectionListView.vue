@@ -233,7 +233,7 @@ onMounted(load)
     </div>
 
     <!-- Paginator TOP -->
-    <div class="flex items-center justify-between border-x bg-surface px-4 py-2">
+    <div class="flex items-center justify-between border-x bg-surface px-4 py-2 flex-wrap gap-x-3 gap-y-2">
       <span class="text-xs text-muted">
         {{ hasLoaded ? showCount : 'Pilih tanggal dan klik Tampilkan' }}
         <span v-if="subRows.length" class="ml-2 text-yellow-600 dark:text-yellow-400">(+ {{ subRows.length }} draft/pending)</span>

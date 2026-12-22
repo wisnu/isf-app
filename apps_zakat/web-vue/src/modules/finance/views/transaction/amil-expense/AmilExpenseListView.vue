@@ -150,7 +150,7 @@ onMounted(load)
       </div>
 
       <!-- Count + pagination -->
-      <div class="flex items-center justify-between border-x border-border bg-surface px-3 py-1.5">
+      <div class="flex items-center justify-between border-x border-border bg-surface px-3 py-1.5 flex-wrap gap-x-3 gap-y-2">
         <span class="text-xs text-muted">
           {{ showCount }}
         </span>

@@ -173,7 +173,7 @@ function onDeleted() {
       </div>
 
       <!-- ── Pagination ── -->
-      <div class="border-b border-border px-4 py-2 flex items-center justify-between">
+      <div class="border-b border-border px-4 py-2 flex items-center justify-between flex-wrap gap-x-3 gap-y-2">
         <span class="text-xs text-muted tabular-nums">
           <template v-if="loading">Memuat...</template>
           <template v-else-if="totalRec > 0">

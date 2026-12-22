@@ -27,7 +27,7 @@ function cell(row: Record<string, unknown>, col: ReportColumn): string {
 <template>
   <div>
     <!-- Pagination di atas tabel -->
-    <div class="flex items-center justify-between rounded-t-xl border border-border bg-surface px-4 py-2">
+    <div class="flex items-center justify-between rounded-t-xl border border-border bg-surface px-4 py-2 flex-wrap gap-x-3 gap-y-2">
       <span class="text-xs text-muted tabular-nums">
         Menampilkan {{ report.rangeFrom.value }}–{{ report.rangeTo.value }} dari
         {{ report.total.value.toLocaleString('id-ID') }} data

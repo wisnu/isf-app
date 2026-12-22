@@ -213,7 +213,7 @@ onMounted(async () => {
       </div>
 
       <div class="rounded-xl border border-border bg-surface overflow-hidden">
-        <div class="px-4 py-2 border-b border-border flex items-center justify-between print:hidden">
+        <div class="px-4 py-2 border-b border-border flex items-center justify-between print:hidden flex-wrap gap-x-3 gap-y-2">
           <span class="text-xs text-muted tabular-nums">
             <template v-if="total > 0">Showing {{ from }}–{{ to }} of {{ total }} records</template>
             <template v-else>Tidak ada data</template>

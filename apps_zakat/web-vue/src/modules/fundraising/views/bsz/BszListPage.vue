@@ -157,7 +157,7 @@ onMounted(loadData)
     <!-- Filter Bar -->
     <div class="flex flex-wrap gap-3 items-end rounded-lg border border-border bg-surface p-4 shadow-sm">
       <!-- Donor search -->
-      <div class="flex-1 min-w-[240px]">
+      <div class="flex-1 min-w-0 basis-60">
         <label class="mb-1 block text-xs font-medium text-muted">Cari Donatur</label>
         <div class="relative">
           <div v-if="filters.donor_id" class="flex items-center gap-2 rounded border border-border bg-surface-muted px-3 py-1.5 text-sm">
@@ -190,7 +190,7 @@ onMounted(loadData)
       </div>
 
       <!-- Date range -->
-      <div class="flex items-end gap-2">
+      <div class="flex flex-wrap items-end gap-2">
         <div>
           <label class="mb-1 block text-xs font-medium text-muted">Dari</label>
           <DateField v-model="filters.begin_date" @update:modelValue="() => { page = 1; loadData() }" />

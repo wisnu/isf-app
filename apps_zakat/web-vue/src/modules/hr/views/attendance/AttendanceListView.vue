@@ -342,7 +342,7 @@ onMounted(() => {
       </div>
 
       <!-- Info jumlah data (detail) -->
-      <div v-if="tab === 'detail'" class="px-4 py-2 border-b border-border flex items-center justify-between gap-2">
+      <div v-if="tab === 'detail'" class="px-4 py-2 border-b border-border flex flex-wrap items-center justify-between gap-2 gap-y-2">
         <span class="text-xs text-muted tabular-nums">
           <template v-if="loading">Memuat...</template>
           <template v-else-if="total > 0">

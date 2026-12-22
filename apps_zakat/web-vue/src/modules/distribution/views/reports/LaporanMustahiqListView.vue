@@ -187,7 +187,7 @@ onMounted(() => {
     <!-- Data Section -->
     <template v-else>
       <!-- Pagination Info and Controls (ABOVE table) -->
-      <div v-if="hasData || loading" class="px-4 py-2 border-b border-border flex items-center justify-between">
+      <div v-if="hasData || loading" class="px-4 py-2 border-b border-border flex items-center justify-between flex-wrap gap-x-3 gap-y-2">
         <span class="text-xs text-muted tabular-nums">
           <template v-if="loading">Memuat...</template>
           <template v-else-if="total > 0">

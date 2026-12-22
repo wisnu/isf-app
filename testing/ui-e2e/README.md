@@ -173,3 +173,15 @@ playwright.config.mjs lib/{config,scenarios,auth,console-guard,fixtures,global-s
 scenarios/            satu file per skenario      fixtures/  file uji teracak (generated/ = hasil generator, gitignored)
 tools/                scramble_fixtures.py (acak data sensitif) · generate_fixtures.py (variasi tanggal & nominal)
 ```
+
+## Audit responsif HP (#42)
+
+`tools/mobile-audit.mjs` membuka **semua route statis** (dibaca dari router aplikasi) di 375px dan 1440px, lalu mencatat
+overflow horizontal halaman, konten yang terpotong container, dan area geser non-tabel. Screenshot + `summary.md` ditulis ke
+`report/mobile-audit` (gitignored).
+
+```bash
+QA_BASE_URL=http://localhost:4180 node tools/mobile-audit.mjs [--profile adm] [--only /finance] [--no-desktop] [--out report/mobile-audit]
+```
+
+Target: 0 route bermasalah (pengecualian yang disengaja: kanban `/distribution` geser horizontal).

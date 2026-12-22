@@ -234,7 +234,7 @@ onMounted(load)
       </div>
 
       <!-- Count + pagination -->
-      <div class="flex items-center justify-between border-x border-border bg-surface px-3 py-1.5">
+      <div class="flex items-center justify-between border-x border-border bg-surface px-3 py-1.5 flex-wrap gap-x-3 gap-y-2">
         <span class="text-xs text-muted">
           {{ hasLoaded ? showCount : 'Pilih tanggal dan klik Tampilkan' }}
           <span v-if="subRows.length && statusFilter !== 'posted'" class="ml-2 text-amber-600 dark:text-amber-400">

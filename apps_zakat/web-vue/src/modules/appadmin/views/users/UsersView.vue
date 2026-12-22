@@ -165,7 +165,7 @@ onMounted(async () => {
       </div>
 
       <!-- Pagination bar -->
-      <div class="flex items-center justify-between border-b border-border bg-surface px-4 py-2">
+      <div class="flex items-center justify-between border-b border-border bg-surface px-4 py-2 flex-wrap gap-x-3 gap-y-2">
         <span class="text-xs text-muted tabular-nums">
           <template v-if="loading">Memuat...</template>
           <template v-else-if="totalRec > 0">
