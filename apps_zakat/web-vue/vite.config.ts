@@ -55,6 +55,7 @@ export default defineConfig(({ mode }) => {
         // Invariant I1–I3: hanya precache aset statis. TANPA runtimeCaching,
         // /api tidak pernah dilayani SW, tanpa background sync.
         workbox: {
+          importScripts: ['push-sw.js'],
           globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
           navigateFallback: 'index.html',
           navigateFallbackDenylist: [/^\/api\//],

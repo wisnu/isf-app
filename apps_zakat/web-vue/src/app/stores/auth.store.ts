@@ -3,6 +3,7 @@ import { acceptHMRUpdate, defineStore } from 'pinia'
 
 import { useDashboardCacheStore } from '@/app/stores/dashboard-cache.store'
 import { api, ApiError } from '@/shared/api/client'
+import { unsubscribeLocalPush } from '@/shared/composables/usePushNotifications'
 import type { MenuKey } from '@/shared/constants/menu-keys'
 
 export interface Tenant { id: string; name: string }
@@ -102,6 +103,7 @@ export const useAuthStore = defineStore('auth', () => {
 
   async function logout() {
     try {
+      await unsubscribeLocalPush()
       await api.post('/api/auth/logout')
     } finally {
       clearSession()
