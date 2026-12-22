@@ -47,11 +47,12 @@ function goChangePassword() {
         type="button"
         :class="
           cn(
-            'h-8 px-1 inline-flex items-center gap-2 rounded-md',
+            'h-11 lg:h-8 px-1 inline-flex items-center gap-2 rounded-md',
             'hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40',
           )
         "
         :title="displayName"
+        :aria-label="`Menu akun ${displayName}`"
       >
         <UserAvatar :name="displayName" size="sm" />
       </button>
@@ -94,7 +95,7 @@ function goChangePassword() {
         <ShieldCheck class="w-4 h-4" />
         <span>Keamanan &amp; Perangkat</span>
       </DropdownMenuItem>
-      <DropdownMenuItem @select="pushPrompt.show('settings')">
+      <DropdownMenuItem v-if="pushPrompt.eligible" @select="pushPrompt.show('settings')">
         <Bell class="w-4 h-4" />
         <span>Notifikasi Otorisasi</span>
       </DropdownMenuItem>
@@ -110,14 +111,10 @@ function goChangePassword() {
 
       <div class="border-t border-border my-1" />
 
-      <button
-        type="button"
-        class="w-full flex items-center gap-2 px-4 py-2 text-sm text-destructive hover:bg-destructive/10"
-        @click="logout()"
-      >
+      <DropdownMenuItem class="mx-1 text-destructive data-[highlighted]:bg-destructive/10 data-[highlighted]:text-destructive" @select="logout()">
         <LogOut class="w-4 h-4" />
-        <span>Logout</span>
-      </button>
+        <span>Keluar</span>
+      </DropdownMenuItem>
     </div>
   </DropdownMenu>
 </template>

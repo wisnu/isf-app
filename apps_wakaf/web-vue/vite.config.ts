@@ -14,7 +14,7 @@ export default defineConfig(() => {
         injectRegister: false,
         manifest: {
           id: '/',
-          name: 'ISF Wakaf',
+          name: 'Portal Wakaf · isf-app',
           short_name: 'ISF Wakaf',
           start_url: '/',
           scope: '/',
@@ -58,6 +58,6 @@ export default defineConfig(() => {
     resolve: {
       alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
     },
-    server: { host: true, port: 5174, allowedHosts: true },
+    server: { host: true, port: 5173, allowedHosts: true },  // port container; host memetakan 5174:5173
   }
 })

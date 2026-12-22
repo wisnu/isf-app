@@ -47,7 +47,7 @@ async function onSwitch(tenantId: string) {
             'hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40',
           )
         "
-        :aria-label="isDesktop ? (sidebar.collapsed ? 'Buka sidebar' : 'Tutup sidebar') : 'Buka menu'"
+        :aria-label="isDesktop ? (sidebar.collapsed ? 'Buka sidebar' : 'Tutup sidebar') : 'Buka menu navigasi'"
         :aria-expanded="isDesktop ? !sidebar.collapsed : sidebar.mobileOpen"
         @click="isDesktop ? sidebar.toggle() : sidebar.openMobile()"
       >
