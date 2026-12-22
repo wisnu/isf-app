@@ -30,7 +30,7 @@ Specs: `specs-21-passkey-sesi-perangkat.md`. Worker Codex via `hc` (2 worktree p
   (batas 30 sesi anonim/IP/menit + cleanup 5 menit; force-logout/ubah status/reset password admin mencabut passkey);
   L1 fail-closed tanpa store di prod, L2 hapus baris sesi+push setelah bump sv, L4 REAUTH_REQUIRED di UI — diperbaiki.
   Diterima: L3 hapus passkey tanpa step-up, L5 identity down dihitung gagal, L6 prefix `__Host-`.
-- [ ] Uji manual user di HP (dev URL) → tutup #21
+- [x] Uji manual user di HP (dev URL) — berhasil 2026-12-22 → #21 ditutup
 
 ## Checklist deploy prod (butuh persetujuan user)
 - [ ] Migrasi auth DB prod; env `WEBAUTHN_ORIGINS=https://<domain prod>`; rebuild bff-api; umumkan login ulang sekali
