@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-from contextlib import asynccontextmanager
+import asyncio
+from contextlib import asynccontextmanager, suppress
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -10,6 +11,8 @@ from starlette.middleware.sessions import SessionMiddleware
 from app.modules.core.auth import router as auth_router
 from app.modules.core.auth_google import router as google_router
 from app.modules.core.tenants import router as tenants_router
+from app.modules.core.push import router as push_router
+from app.services.push_notifier import run_poller
 
 # ── Finance — Master Data ─────────────────────────────────────────────────────
 from app.modules.finance.master import (
@@ -180,9 +183,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             timeout=cfg.identity_timeout,
             internal_token=cfg.internal_api_token,
         )
+        poller = None
+        if cfg.push_enabled:
+            poller = asyncio.create_task(run_poller(app.state.identity_client, db, cfg))
         try:
             yield
         finally:
+            if poller is not None:
+                poller.cancel()
+                with suppress(asyncio.CancelledError):
+                    await poller
             await auth_pool.close_pool()
 
     app = FastAPI(title="isf-app bff-api", version="0.2.0", lifespan=lifespan, **docs_kwargs(getattr(cfg, "app_env", "development")))
@@ -220,6 +230,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(auth_router,    prefix="/api")
     app.include_router(google_router,  prefix="/api")
     app.include_router(tenants_router, prefix="/api")
+    app.include_router(push_router)
 
     # Finance — routers already carry full /api/finance/... prefix
     app.include_router(coa_router)

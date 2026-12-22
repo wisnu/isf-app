@@ -18,6 +18,7 @@ from app.services.auth import (
 from app.services.auth_db import normalize_username
 from app.services.identity_client import IdentityTimeout, IdentityUnavailable, IdentityUserNotFound
 from app.shared.response import err, ok
+from app.services.push_notifier import delete_user_subscriptions
 
 logger = logging.getLogger(__name__)
 
@@ -194,6 +195,10 @@ async def logout(request: Request):
             invalidate_profile_cache(user_id)
         except Exception:  # noqa: BLE001 — cookie tetap dibersihkan walau DB gagal
             logger.exception("logout: gagal menaikkan session_version")
+        try:
+            await delete_user_subscriptions(user_id)
+        except Exception as exc:
+            logger.warning("logout: push subscription cleanup failed type=%s", type(exc).__name__)
     request.session.clear()
     if user_id:
         await audit.log(
