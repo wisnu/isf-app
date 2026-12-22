@@ -1,3 +1,4 @@
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -38,6 +39,9 @@ class Settings(BaseSettings):
     auth_providers: str = "password,google"
     isf_auth_database_url: str = ""
 
+    webauthn_origins: str = ""
+    webauthn_rp_name: str = "ISF Wakaf"
+
     # Google OAuth (empty = provider disabled)
     google_oauth_client_id: str = ""
     google_oauth_client_secret: str = ""
@@ -48,6 +52,25 @@ class Settings(BaseSettings):
     # Seed akun demo (ADMIN/FINANCE.*, password lemah) saat tabel users kosong.
     # Hanya berlaku bila BUKAN production DAN flag ini true — env SEED_DEV_USERS.
     seed_dev_users: bool = False
+
+    # Web Push
+    vapid_public_key: str = ""
+    vapid_private_key: str = Field(default="", repr=False)
+    vapid_subject: str = ""
+    push_poll_seconds: int = 60
+    # Host layanan push resmi yang boleh dituju (allowlist, koma; `*.` = subdomain). Env PUSH_ALLOWED_HOSTS.
+    push_allowed_hosts: str = (
+        "fcm.googleapis.com,*.push.apple.com,updates.push.services.mozilla.com,"
+        "*.push.services.mozilla.com,*.notify.windows.com"
+    )
+    # Batas perangkat (subscription) per user — env PUSH_MAX_DEVICES_PER_USER
+    push_max_devices_per_user: int = 10
+
+    @property
+    def push_enabled(self) -> bool:
+        return all(value.strip() for value in (
+            self.vapid_public_key, self.vapid_private_key, self.vapid_subject,
+        ))
 
     # Frontend
     frontend_base_url: str = "http://localhost:5173"

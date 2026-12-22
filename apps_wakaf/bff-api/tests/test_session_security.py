@@ -10,7 +10,9 @@ from types import SimpleNamespace
 import pytest
 from fastapi import FastAPI, Request
 from fastapi.testclient import TestClient
-from starlette.middleware.sessions import SessionMiddleware
+from datetime import datetime, timezone
+from app.services import server_session
+from app.services.server_session import ServerSessionMiddleware
 
 from app.modules.appadmin.admin import router as admin_router
 from app.modules.core.auth import router as auth_router
@@ -37,6 +39,7 @@ class _Clock:
 def clock(monkeypatch):
     c = _Clock()
     monkeypatch.setattr(auth_mod, "_now", c)
+    monkeypatch.setattr(server_session, "now", lambda: datetime.fromtimestamp(c(), timezone.utc))
     return c
 
 
@@ -146,7 +149,7 @@ class _FakeGoogle:
 def _setup():
     app = FastAPI()
     app.add_middleware(
-        SessionMiddleware, secret_key="t", session_cookie="isf_session", max_age=8 * 3600
+        ServerSessionMiddleware, secure=False, idle=30 * 60, max_age=8 * 3600
     )
     register_exception_handlers(app)
     st = app.state
@@ -212,7 +215,7 @@ def test_cookie_max_age_from_create_app():
         return {}
 
     app.add_api_route("/__set", _set, methods=["GET"])
-    assert "Max-Age=28800" in TestClient(app).get("/__set").headers["set-cookie"]
+    assert "Max-Age=600" in TestClient(app).get("/__set").headers["set-cookie"]
 
 
 def test_idle_timeout(clock):
@@ -268,7 +271,7 @@ def test_session_version_bump_401(clock):
 def test_change_password_bumps_session_version(clock, monkeypatch):
     c, st = _setup()
     _login(c)
-    other = c.cookies.get("isf_session")
+    other = c.cookies.get("isf_sid")
 
     async def _set_password(uid, h):
         return None
@@ -280,7 +283,8 @@ def test_change_password_bumps_session_version(clock, monkeypatch):
     )
     assert r.status_code == 200
     assert st.auth_db.users["U1"]["session_version"] == 1
-    c.cookies.set("isf_session", other)
+    c.cookies.clear()
+    c.cookies.set("isf_sid", other)
     assert c.get("/r").status_code == 401
 
 
@@ -406,3 +410,27 @@ def test_google_masks_email_and_rate_limits(clock):
 def test_mask_email():
     assert mask_email("wisnu@ihsansolusi.co.id") == "w***@ihsansolusi.co.id"
     assert mask_email(None) is None
+
+
+def _as(client, cookie):
+    client.cookies.clear()
+    client.cookies.set("isf_sid", cookie)
+    return client
+
+
+def _login_cookie(client, username="ADMIN", password="admin123"):
+    client.cookies.clear()
+    response = client.post("/api/auth/login", json={"username": username, "password": password})
+    assert response.status_code == 200, response.text
+    return client.cookies.get("isf_sid")
+
+
+def test_google_start_limits_new_anonymous_sessions(clock, monkeypatch):
+    monkeypatch.setattr(server_session, "ANON_SESSIONS_PER_IP_PER_MINUTE", 2)
+    client, _ = _setup()
+    for _ in range(2):
+        client.cookies.clear()
+        assert client.get("/api/auth/google/start").status_code == 302
+    assert client.get("/api/auth/google/start").status_code == 302
+    client.cookies.clear()
+    assert client.get("/api/auth/google/start").status_code == 429
