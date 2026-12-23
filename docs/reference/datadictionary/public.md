@@ -1,16 +1,16 @@
 # Data Dictionary — Schema `public`
 
-Format mengikuti `docs/panduan_format_data_dictionary_corebanking.md`. Field heuristik (`Domain`, `Table Type`, `PII`, `Masking`, `Seed`, `Description`, `Catatan`) ditandai `needs_review` bila tidak dapat ditebak otomatis — silakan tune manual.
+Di-generate oleh `build_datadict.py` dari DB `mziss_laz_dev` pada 2026-12-23. Field heuristik (`Domain`, `Table Type`, `PII`, `Masking`, `Seed`) wajib diverifikasi manual; `Description` / `Catatan` diambil dari `COMMENT ON` bila ada, selain itu `needs_review`. Perubahan manual di file ini akan tertimpa saat regenerasi: simpan deskripsi sebagai `COMMENT ON` di DB.
 
 ## Sequences: `public`
 
-| Nama | Schema | Owned By | Used By | Start | Last Value | Increment | Cache | Cycle | Baseline | Catatan |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `seq_menu` | `public` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_menuhierarchy` | `public` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_mustahiqadditionalinfo` | `public` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_rolemenulist` | `public` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_usermenulist` | `public` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
+| Nama | Schema | Owned By | Used By | Start | Last Value | Increment | Cache | Cycle | Catatan |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `seq_menu` | `public` |  | needs_review | 1 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_menuhierarchy` | `public` |  | needs_review | 1 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_mustahiqadditionalinfo` | `public` |  | needs_review | 1 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_rolemenulist` | `public` |  | needs_review | 1 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_usermenulist` | `public` |  | needs_review | 1 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
 
 ## Composite Types
 
@@ -18,20 +18,20 @@ Format mengikuti `docs/panduan_format_data_dictionary_corebanking.md`. Field heu
 
 ```sql
 created_by integer,
-	created_stamp timestamp(0) without time zone,
-	created_db_user character varying(20),
-	created_ip inet,
-	updated_by integer,
-	updated_stamp timestamp(6) without time zone,
-	updated_db_user character varying(20),
-	updated_ip inet
+created_stamp timestamp(0) without time zone,
+created_db_user character varying(20),
+created_ip inet,
+updated_by integer,
+updated_stamp timestamp(6) without time zone,
+updated_db_user character varying(20),
+updated_ip inet
 ```
 
 ## Views
 
-| Nama | Schema | Catatan |
-| --- | --- | --- |
-| `branchlocation` | `public` | needs_review (definisi view lihat DDL sumber) |
+| Nama | Schema | Jenis | Kolom | Catatan |
+| --- | --- | --- | ---: | --- |
+| `branchlocation` | `public` | view | 7 | needs_review (definisi lihat DDL) |
 
 ## Tables
 
@@ -63,14 +63,13 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `fl_account` | `character varying(20)` | NO | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 2 | `fl_detail_account` | `character varying(20)` | NO | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 1 | `fl_account` | `character varying(20)` | NO | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 2 | `fl_detail_account` | `character varying(20)` | NO | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 
 ### Table `public.accountgroup` <a id="table-public-accountgroup"></a>
 
@@ -82,14 +81,13 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `accountgroup_code` | `character varying(5)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 2 | `accountgroup_name` | `character varying(30)` | YES | NULL::character varying |  | YES | partial | synthetic_only | YES | needs_review |
+| 1 | `accountgroup_code` | `character varying(5)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 2 | `accountgroup_name` | `character varying(30)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 3 | `id` | `integer` | NO |  |  | NO | none | reference_allowed | YES | needs_review |
 
 ### Table `public.accountinterface` <a id="table-public-accountinterface"></a>
@@ -102,18 +100,17 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `interface_code` | `character varying(10)` | NO | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 2 | `account_code` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `description` | `character varying(50)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `interface_type` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 5 | `is_active` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 6 | `currency_code` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 1 | `interface_code` | `character varying(10)` | NO | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 2 | `account_code` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 3 | `description` | `character varying(50)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 4 | `interface_type` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 5 | `is_active` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 6 | `currency_code` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 
 ### Table `public.accountinterfacemember` <a id="table-public-accountinterfacemember"></a>
 
@@ -125,15 +122,14 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `member_id` | `integer` | NO |  |  | NO | none | reference_allowed | YES | needs_review |
-| 2 | `interface_code` | `character varying(10)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `account_code` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 2 | `interface_code` | `character varying(10)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 3 | `account_code` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 
 ### Table `public.accountmanager` <a id="table-public-accountmanager"></a>
 
@@ -145,17 +141,16 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `amcode` | `character varying(10)` | NO | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 2 | `rcno` | `character varying(4)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `employeeid` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `employeename` | `character varying(50)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 5 | `project_no` | `character varying(10)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 1 | `amcode` | `character varying(10)` | NO | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 2 | `rcno` | `character varying(4)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 3 | `employeeid` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 4 | `employeename` | `character varying(50)` | YES | `NULL::character varying` |  | YES | partial | synthetic_only | YES | needs_review |
+| 5 | `project_no` | `character varying(10)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 
 ### Table `public.accsubsystem` <a id="table-public-accsubsystem"></a>
 
@@ -167,24 +162,23 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `subsystemcode` | `character varying(20)` | NO | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 2 | `titlesubsystem` | `character varying(50)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `description` | `character varying(50)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `servername` | `character varying(30)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 5 | `username` | `character varying(20)` | YES | NULL::character varying |  | YES | partial | synthetic_only | YES | needs_review |
-| 6 | `password` | `character varying(30)` | YES | NULL::character varying |  | YES | full | synthetic_only | YES | needs_review |
-| 7 | `createjournalscriptid` | `character varying(100)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 8 | `sessionname` | `character varying(30)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 9 | `isactive` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 10 | `usecurrentlogin` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 11 | `authjournalscriptid` | `character varying(80)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 12 | `applicationid` | `character varying(80)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 1 | `subsystemcode` | `character varying(20)` | NO | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 2 | `titlesubsystem` | `character varying(50)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 3 | `description` | `character varying(50)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 4 | `servername` | `character varying(30)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 5 | `username` | `character varying(20)` | YES | `NULL::character varying` |  | YES | partial | synthetic_only | YES | needs_review |
+| 6 | `password` | `character varying(30)` | YES | `NULL::character varying` |  | YES | full | synthetic_only | YES | needs_review |
+| 7 | `createjournalscriptid` | `character varying(100)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 8 | `sessionname` | `character varying(30)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 9 | `isactive` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 10 | `usecurrentlogin` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 11 | `authjournalscriptid` | `character varying(80)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 12 | `applicationid` | `character varying(80)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 13 | `oldstylescripting` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 ### Table `public.appsubsystem` <a id="table-public-appsubsystem"></a>
@@ -197,27 +191,26 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `subsystem_code` | `character varying(5)` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `subsystem_name` | `character varying(30)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
+| 2 | `subsystem_name` | `character varying(30)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 3 | `is_local` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `session_name` | `character varying(20)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
+| 4 | `session_name` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 5 | `remote_host` | `character varying(23)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 6 | `remote_port` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 7 | `is_ssl` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 8 | `ssl_profile_name` | `character varying(30)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
+| 8 | `ssl_profile_name` | `character varying(30)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 9 | `remote_appid` | `character varying(50)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (subsystem_code)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `appsubsystem_pkey` | PRIMARY KEY | `PRIMARY KEY (subsystem_code)` |
 
 ### Table `public.blobregistration` <a id="table-public-blobregistration"></a>
 
@@ -229,14 +222,13 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `id` | `integer` | NO |  |  | NO | none | reference_allowed | YES | needs_review |
-| 2 | `actualfilename` | `character varying(128)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 2 | `actualfilename` | `character varying(128)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 
 ### Table `public.branchlocation_old` <a id="table-public-branchlocation-old"></a>
 
@@ -245,22 +237,21 @@ Daftar table:
 | Schema | `public` |
 | Table | `branchlocation_old` |
 | Domain | `Unknown` |
-| Table Type | `unknown` |
+| Table Type | `temporary` |
 | Classification | `internal` |
-| Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Source of Truth | NO |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `branch_code` | `character varying(5)` | NO | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 2 | `branchname` | `character varying(50)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `branchstatus` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `user_id` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 5 | `last_update` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
-| 6 | `masterbranch_code` | `character varying(5)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 7 | `dataid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 1 | `branch_code` | `character varying(5)` | NO | `NULL::character varying` |  | NO | none | reference_allowed | NO | needs_review |
+| 2 | `branchname` | `character varying(50)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | NO | needs_review |
+| 3 | `branchstatus` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | NO | needs_review |
+| 4 | `user_id` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | NO | needs_review |
+| 5 | `last_update` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | NO | needs_review |
+| 6 | `masterbranch_code` | `character varying(5)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | NO | needs_review |
+| 7 | `dataid` | `integer` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 
 ### Table `public.cpalpamapping` <a id="table-public-cpalpamapping"></a>
 
@@ -272,14 +263,13 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `fl_lpa_accountcode` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 2 | `fl_cpa_accountcode` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 1 | `fl_lpa_accountcode` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 2 | `fl_cpa_accountcode` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 3 | `cpalpamapping_id` | `integer` | NO |  |  | NO | none | reference_allowed | YES | needs_review |
 
 ### Table `public.currency_pkpu` <a id="table-public-currency-pkpu"></a>
@@ -292,21 +282,20 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `currency_code` | `character varying(20)` | NO | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 2 | `description` | `character varying(64)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 1 | `currency_code` | `character varying(20)` | NO | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 2 | `description` | `character varying(64)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 3 | `currentvalue` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `isdefault` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 5 | `isstandard` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 6 | `centralbank_currency_code` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 7 | `short_name` | `character varying(10)` | YES | NULL::character varying |  | YES | partial | synthetic_only | YES | needs_review |
-| 8 | `full_name` | `character varying(50)` | YES | NULL::character varying |  | YES | partial | synthetic_only | YES | needs_review |
-| 9 | `country_owner` | `character varying(30)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 4 | `isdefault` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 5 | `isstandard` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 6 | `centralbank_currency_code` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 7 | `short_name` | `character varying(10)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 8 | `full_name` | `character varying(50)` | YES | `NULL::character varying` |  | YES | partial | synthetic_only | YES | needs_review |
+| 9 | `country_owner` | `character varying(30)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 10 | `kurs_buku` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 11 | `kurs_beli_banknote` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 12 | `kurs_jual_banknote` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
@@ -315,13 +304,13 @@ Daftar table:
 | 15 | `kurs_tengah_bi` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 16 | `kurs_beli_kantor_pusat` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 17 | `kurs_jual_kantor_pusat` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 18 | `tanggal_limit` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
-| 19 | `user_input` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 20 | `tanggal_input` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
-| 21 | `terminal_input` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
-| 22 | `user_otorisasi` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 23 | `tanggal_otorisasi` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
-| 24 | `terminal_otorisasi` | `character varying(15)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 18 | `tanggal_limit` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
+| 19 | `user_input` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 20 | `tanggal_input` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
+| 21 | `terminal_input` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
+| 22 | `user_otorisasi` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 23 | `tanggal_otorisasi` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
+| 24 | `terminal_otorisasi` | `character varying(15)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 25 | `kurs_neraca` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 26 | `deviasi_maksimal` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 27 | `kurs_reval` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
@@ -339,16 +328,15 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `idname` | `character varying(30)` | NO | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 2 | `idcode` | `character varying(50)` | NO | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 1 | `idname` | `character varying(30)` | NO | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 2 | `idcode` | `character varying(50)` | NO | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 3 | `last_id` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `locked` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 4 | `locked` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 
 ### Table `public.daemons` <a id="table-public-daemons"></a>
 
@@ -360,8 +348,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -379,8 +366,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -407,9 +393,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (mustahiqinfoid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `mustahiqadditionalinfo_pkey` | PRIMARY KEY | `PRIMARY KEY (mustahiqinfoid)` |
 
 ### Table `public.tmp_migrasikodepos` <a id="table-public-tmp-migrasikodepos"></a>
 
@@ -418,24 +404,23 @@ Daftar table:
 | Schema | `public` |
 | Table | `tmp_migrasikodepos` |
 | Domain | `Unknown` |
-| Table Type | `unknown` |
+| Table Type | `temporary` |
 | Classification | `internal` |
-| Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Source of Truth | NO |
+| Estimasi Baris | 76.613 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `baris` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 2 | `kode_pos` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `desa` | `character varying(100)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `is_valid` | `character varying(2)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 5 | `is_auth` | `character varying(2)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 6 | `kecamatan` | `character varying(100)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 7 | `kode_kecamatan` | `character varying(7)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 8 | `kota` | `character varying(100)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 9 | `kode_kota` | `character varying(7)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 10 | `propinsi` | `character varying(100)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 11 | `kode_propinsi` | `character varying(7)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 12 | `keterangan` | `character varying(100)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 1 | `baris` | `integer` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 2 | `kode_pos` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 3 | `desa` | `character varying(100)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 4 | `is_valid` | `character varying(2)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 5 | `is_auth` | `character varying(2)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 6 | `kecamatan` | `character varying(100)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 7 | `kode_kecamatan` | `character varying(7)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 8 | `kota` | `character varying(100)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 9 | `kode_kota` | `character varying(7)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 10 | `propinsi` | `character varying(100)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 11 | `kode_propinsi` | `character varying(7)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 12 | `keterangan` | `character varying(100)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |

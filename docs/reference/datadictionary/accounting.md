@@ -1,32 +1,32 @@
 # Data Dictionary — Schema `accounting`
 
-Format mengikuti `docs/panduan_format_data_dictionary_corebanking.md`. Field heuristik (`Domain`, `Table Type`, `PII`, `Masking`, `Seed`, `Description`, `Catatan`) ditandai `needs_review` bila tidak dapat ditebak otomatis — silakan tune manual.
+Di-generate oleh `build_datadict.py` dari DB `mziss_laz_dev` pada 2026-12-23. Field heuristik (`Domain`, `Table Type`, `PII`, `Masking`, `Seed`) wajib diverifikasi manual; `Description` / `Catatan` diambil dari `COMMENT ON` bila ada, selain itu `needs_review`. Perubahan manual di file ini akan tertimpa saat regenerasi: simpan deskripsi sebagai `COMMENT ON` di DB.
 
 ## Sequences: `accounting`
 
-| Nama | Schema | Owned By | Used By | Start | Last Value | Increment | Cache | Cycle | Baseline | Catatan |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `seq_accounthierarchy` | `accounting` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_accountinstance` | `accounting` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_cashflowgroup` | `accounting` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_cashflowmember` | `accounting` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_custom_idgen` | `accounting` |  | needs_review | 45 | 45 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_dailybalance` | `accounting` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_fact_daily_balance` | `accounting` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_journalblock` | `accounting` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_journalcreation` | `accounting` |  | needs_review | 37 | 37 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_test` | `accounting` |  | needs_review | 103 | 103 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
+| Nama | Schema | Owned By | Used By | Start | Last Value | Increment | Cache | Cycle | Catatan |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `seq_accounthierarchy` | `accounting` |  | needs_review | 1 | 23720 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_accountinstance` | `accounting` |  | needs_review | 1 | 251879 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_cashflowgroup` | `accounting` |  | needs_review | 1 | 28 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_cashflowmember` | `accounting` |  | needs_review | 1 | 129 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_custom_idgen` | `accounting` |  | needs_review | 45 | 1127 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_dailybalance` | `accounting` |  | needs_review | 1 | 35736 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_fact_daily_balance` | `accounting` |  | needs_review | 1 | 6678450 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_journalblock` | `accounting` |  | needs_review | 1 | 155424 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_journalcreation` | `accounting` |  | needs_review | 37 | 1408 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_test` | `accounting` |  | needs_review | 103 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
 
 ## Views
 
-| Nama | Schema | Catatan |
-| --- | --- | --- |
-| `account_off_bs` | `accounting` | needs_review (definisi view lihat DDL sumber) |
-| `accountinstance_neraca` | `accounting` | needs_review (definisi view lihat DDL sumber) |
-| `branchlocation` | `accounting` | needs_review (definisi view lihat DDL sumber) |
-| `journalitem_neraca` | `accounting` | needs_review (definisi view lihat DDL sumber) |
-| `journalitem_saldodana` | `accounting` | needs_review (definisi view lihat DDL sumber) |
-| `userapp` | `accounting` | needs_review (definisi view lihat DDL sumber) |
+| Nama | Schema | Jenis | Kolom | Catatan |
+| --- | --- | --- | ---: | --- |
+| `account_off_bs` | `accounting` | view | 17 | needs_review (definisi lihat DDL) |
+| `accountinstance_neraca` | `accounting` | view | 9 | needs_review (definisi lihat DDL) |
+| `branchlocation` | `accounting` | view | 7 | needs_review (definisi lihat DDL) |
+| `journalitem_neraca` | `accounting` | view | 9 | needs_review (definisi lihat DDL) |
+| `journalitem_saldodana` | `accounting` | view | 9 | needs_review (definisi lihat DDL) |
+| `userapp` | `accounting` | view | 8 | needs_review (definisi lihat DDL) |
 
 ## Tables
 
@@ -108,35 +108,34 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `restricted` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 376 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `account_code` | `character varying(20)` | NO | NULL::character varying | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `account_name` | `character varying(100)` | YES | NULL::character varying |  | YES | partial | synthetic_only | YES | needs_review |
+| 1 | `account_code` | `character varying(20)` | NO | `NULL::character varying` | PK | NO | none | reference_allowed | YES | needs_review |
+| 2 | `account_name` | `character varying(100)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 3 | `account_level` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `is_detail` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 5 | `account_type` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 6 | `is_system` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 7 | `userid_last_modified` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 8 | `time_last_modified` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
-| 9 | `fl_parent_account` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 10 | `userid_create` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 11 | `time_create` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
+| 4 | `is_detail` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 5 | `account_type` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 6 | `is_system` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 7 | `userid_last_modified` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 8 | `time_last_modified` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
+| 9 | `fl_parent_account` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 10 | `userid_create` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 11 | `time_create` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
 | 12 | `balance` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 13 | `fl_cpa_accountcode` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 14 | `fl_lpa_accountcode` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 15 | `isactivaoffbalancesheet` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 16 | `isrpvrakreportshow` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 17 | `isrpvaccount` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 13 | `fl_cpa_accountcode` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 14 | `fl_lpa_accountcode` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 15 | `isactivaoffbalancesheet` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 16 | `isrpvrakreportshow` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 17 | `isrpvaccount` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (account_code)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `account_pkey` | PRIMARY KEY | `PRIMARY KEY (account_code)` |
 
 ### Table `accounting.accountdetail` <a id="table-accounting-accountdetail"></a>
 
@@ -148,20 +147,19 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `restricted` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `fl_account` | `character varying(20)` | NO | NULL::character varying | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `fl_detail_account` | `character varying(20)` | NO | NULL::character varying | PK | NO | none | reference_allowed | YES | needs_review |
+| 1 | `fl_account` | `character varying(20)` | NO | `NULL::character varying` | PK | NO | none | reference_allowed | YES | needs_review |
+| 2 | `fl_detail_account` | `character varying(20)` | NO | `NULL::character varying` | PK | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (fl_account, fl_detail_account)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `accountdetail_pkey` | PRIMARY KEY | `PRIMARY KEY (fl_account, fl_detail_account)` |
 
 ### Table `accounting.accountgroup` <a id="table-accounting-accountgroup"></a>
 
@@ -173,21 +171,20 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `restricted` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `accountgroup_code` | `character varying(5)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 2 | `accountgroup_name` | `character varying(30)` | YES | NULL::character varying |  | YES | partial | synthetic_only | YES | needs_review |
+| 1 | `accountgroup_code` | `character varying(5)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 2 | `accountgroup_name` | `character varying(30)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 3 | `id` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (id)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `accountgroup_pkey` | PRIMARY KEY | `PRIMARY KEY (id)` |
 
 ### Table `accounting.accounthierarchy` <a id="table-accounting-accounthierarchy"></a>
 
@@ -199,21 +196,20 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `restricted` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 1.702 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `accounthierarchy_id` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `fl_parentaccountcode` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `fl_childaccountcode` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 2 | `fl_parentaccountcode` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 3 | `fl_childaccountcode` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (accounthierarchy_id)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `accounthierarchy_pkey` | PRIMARY KEY | `PRIMARY KEY (accounthierarchy_id)` |
 
 ### Table `accounting.accountingday` <a id="table-accounting-accountingday"></a>
 
@@ -225,26 +221,25 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `restricted` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 1.461 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `description` | `character varying(100)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 2 | `periode_status` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `islastperiod` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 1 | `description` | `character varying(100)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 2 | `periode_status` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 3 | `islastperiod` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 4 | `periode_code` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 | 5 | `fl_accountingperiode` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
-| 6 | `fl_accountingyear` | `character varying(4)` | NO | NULL::character varying | PK | NO | none | reference_allowed | YES | needs_review |
-| 7 | `datevalue` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
-| 8 | `isworkday` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 6 | `fl_accountingyear` | `character varying(4)` | NO | `NULL::character varying` | PK | NO | none | reference_allowed | YES | needs_review |
+| 7 | `datevalue` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
+| 8 | `isworkday` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (periode_code, fl_accountingperiode, fl_accountingyear)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `accountingday_pkey` | PRIMARY KEY | `PRIMARY KEY (periode_code, fl_accountingperiode, fl_accountingyear)` |
 
 ### Table `accounting.accountingperiode` <a id="table-accounting-accountingperiode"></a>
 
@@ -256,27 +251,26 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `restricted` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 48 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `fl_accountingyear` | `character varying(4)` | NO | NULL::character varying | PK | NO | none | reference_allowed | YES | needs_review |
+| 1 | `fl_accountingyear` | `character varying(4)` | NO | `NULL::character varying` | PK | NO | none | reference_allowed | YES | needs_review |
 | 2 | `periode_code` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
-| 3 | `description` | `character varying(100)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `periode_status` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 5 | `is_lastyearperiode` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 3 | `description` | `character varying(100)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 4 | `periode_status` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 5 | `is_lastyearperiode` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 6 | `pcode_accday_end` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 7 | `pcode_accday_start` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 8 | `fl_accountingperiode_start` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 9 | `fl_accountingyear_start` | `character varying(4)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 9 | `fl_accountingyear_start` | `character varying(4)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (fl_accountingyear, periode_code)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `accountingperiode_pkey` | PRIMARY KEY | `PRIMARY KEY (fl_accountingyear, periode_code)` |
 
 ### Table `accounting.accountingyear` <a id="table-accounting-accountingyear"></a>
 
@@ -288,25 +282,24 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `restricted` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 4 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `periode_code` | `character varying(4)` | NO | NULL::character varying | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `description` | `character varying(100)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `periode_status` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 1 | `periode_code` | `character varying(4)` | NO | `NULL::character varying` | PK | NO | none | reference_allowed | YES | needs_review |
+| 2 | `description` | `character varying(100)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 3 | `periode_status` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 4 | `fl_current_periode` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 5 | `pcode_accper_end` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 6 | `pcode_accper_start` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 7 | `fl_accountingyear_start` | `character varying(4)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 7 | `fl_accountingyear_start` | `character varying(4)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (periode_code)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `accountingyear_pkey` | PRIMARY KEY | `PRIMARY KEY (periode_code)` |
 
 ### Table `accounting.accountinstance` <a id="table-accounting-accountinstance"></a>
 
@@ -318,8 +311,7 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `restricted` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 2.976 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -335,10 +327,10 @@ Daftar table:
 | 9 | `trial_balance_ekuiv` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 10 | `balance_harilalu` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 11 | `balance_harilalu_ekuiv` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 12 | `isbolehinput` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 13 | `branch_code` | `character varying(5)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 14 | `account_code` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 15 | `currency_code` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 12 | `isbolehinput` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 13 | `branch_code` | `character varying(5)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 14 | `account_code` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 15 | `currency_code` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 16 | `dailybalance_id` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 17 | `periodebalance_id` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 18 | `dailyprojectbalance_id` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
@@ -346,9 +338,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (accountinstance_id)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `accountinstance_pkey` | PRIMARY KEY | `PRIMARY KEY (accountinstance_id)` |
 
 ### Table `accounting.accountinterface` <a id="table-accounting-accountinterface"></a>
 
@@ -360,24 +352,23 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `restricted` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `interface_code` | `character varying(10)` | NO | NULL::character varying | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `account_code` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `description` | `character varying(50)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `interface_type` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 5 | `is_active` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 6 | `currency_code` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 1 | `interface_code` | `character varying(10)` | NO | `NULL::character varying` | PK | NO | none | reference_allowed | YES | needs_review |
+| 2 | `account_code` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 3 | `description` | `character varying(50)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 4 | `interface_type` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 5 | `is_active` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 6 | `currency_code` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (interface_code)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `accountinterface_pkey` | PRIMARY KEY | `PRIMARY KEY (interface_code)` |
 
 ### Table `accounting.accountinterfacemember` <a id="table-accounting-accountinterfacemember"></a>
 
@@ -389,21 +380,20 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `restricted` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `member_id` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `interface_code` | `character varying(10)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `account_code` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 2 | `interface_code` | `character varying(10)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 3 | `account_code` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (member_id)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `accountinterfacemember_pkey` | PRIMARY KEY | `PRIMARY KEY (member_id)` |
 
 ### Table `accounting.accountmanager` <a id="table-accounting-accountmanager"></a>
 
@@ -415,23 +405,22 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `restricted` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `amcode` | `character varying(10)` | NO | NULL::character varying | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `rcno` | `character varying(4)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `employeeid` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `employeename` | `character varying(50)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 5 | `project_no` | `character varying(10)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 1 | `amcode` | `character varying(10)` | NO | `NULL::character varying` | PK | NO | none | reference_allowed | YES | needs_review |
+| 2 | `rcno` | `character varying(4)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 3 | `employeeid` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 4 | `employeename` | `character varying(50)` | YES | `NULL::character varying` |  | YES | partial | synthetic_only | YES | needs_review |
+| 5 | `project_no` | `character varying(10)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (amcode)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `accountmanager_pkey` | PRIMARY KEY | `PRIMARY KEY (amcode)` |
 
 ### Table `accounting.accsubsystem` <a id="table-accounting-accsubsystem"></a>
 
@@ -443,31 +432,30 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `restricted` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 1 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `subsystemcode` | `character varying(20)` | NO | NULL::character varying | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `titlesubsystem` | `character varying(50)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `description` | `character varying(50)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `servername` | `character varying(30)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 5 | `username` | `character varying(20)` | YES | NULL::character varying |  | YES | partial | synthetic_only | YES | needs_review |
-| 6 | `password` | `character varying(30)` | YES | NULL::character varying |  | YES | full | synthetic_only | YES | needs_review |
-| 7 | `createjournalscriptid` | `character varying(100)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 8 | `sessionname` | `character varying(30)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 9 | `isactive` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 10 | `usecurrentlogin` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 11 | `authjournalscriptid` | `character varying(80)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 12 | `applicationid` | `character varying(80)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 1 | `subsystemcode` | `character varying(20)` | NO | `NULL::character varying` | PK | NO | none | reference_allowed | YES | needs_review |
+| 2 | `titlesubsystem` | `character varying(50)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 3 | `description` | `character varying(50)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 4 | `servername` | `character varying(30)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 5 | `username` | `character varying(20)` | YES | `NULL::character varying` |  | YES | partial | synthetic_only | YES | needs_review |
+| 6 | `password` | `character varying(30)` | YES | `NULL::character varying` |  | YES | full | synthetic_only | YES | needs_review |
+| 7 | `createjournalscriptid` | `character varying(100)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 8 | `sessionname` | `character varying(30)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 9 | `isactive` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 10 | `usecurrentlogin` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 11 | `authjournalscriptid` | `character varying(80)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 12 | `applicationid` | `character varying(80)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 13 | `oldstylescripting` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (subsystemcode)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `accsubsystem_pkey` | PRIMARY KEY | `PRIMARY KEY (subsystemcode)` |
 
 ### Table `accounting.blobregistration` <a id="table-accounting-blobregistration"></a>
 
@@ -479,20 +467,19 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `restricted` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `id` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `actualfilename` | `character varying(128)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 2 | `actualfilename` | `character varying(128)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (id)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `blobregistration_pkey` | PRIMARY KEY | `PRIMARY KEY (id)` |
 
 ### Table `accounting.branchlocation_old` <a id="table-accounting-branchlocation-old"></a>
 
@@ -501,28 +488,27 @@ Daftar table:
 | Schema | `accounting` |
 | Table | `branchlocation_old` |
 | Domain | `Accounting` |
-| Table Type | `transaction` |
+| Table Type | `temporary` |
 | Classification | `restricted` |
-| Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Source of Truth | NO |
+| Estimasi Baris | 17 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `branch_code` | `character varying(5)` | NO | NULL::character varying | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `branchname` | `character varying(50)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `branchstatus` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `user_id` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 5 | `last_update` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
-| 6 | `masterbranch_code` | `character varying(5)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 7 | `dataid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 1 | `branch_code` | `character varying(5)` | NO | `NULL::character varying` | PK | NO | none | reference_allowed | NO | needs_review |
+| 2 | `branchname` | `character varying(50)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | NO | needs_review |
+| 3 | `branchstatus` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | NO | needs_review |
+| 4 | `user_id` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | NO | needs_review |
+| 5 | `last_update` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | NO | needs_review |
+| 6 | `masterbranch_code` | `character varying(5)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | NO | needs_review |
+| 7 | `dataid` | `integer` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (branch_code)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `branchlocation_pkey` | PRIMARY KEY | `PRIMARY KEY (branch_code)` |
 
 ### Table `accounting.cashflowgroup` <a id="table-accounting-cashflowgroup"></a>
 
@@ -534,8 +520,7 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `restricted` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 24 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -552,9 +537,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (cfgroupid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `cashflowgroup_key` | PRIMARY KEY | `PRIMARY KEY (cfgroupid)` |
 
 ### Table `accounting.cashflowmember` <a id="table-accounting-cashflowmember"></a>
 
@@ -566,8 +551,7 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `restricted` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 121 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -584,9 +568,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (cfmemberid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `cashflowmember_key` | PRIMARY KEY | `PRIMARY KEY (cfmemberid)` |
 
 ### Table `accounting.cpalpamapping` <a id="table-accounting-cpalpamapping"></a>
 
@@ -598,21 +582,20 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `restricted` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `fl_lpa_accountcode` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 2 | `fl_cpa_accountcode` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 1 | `fl_lpa_accountcode` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 2 | `fl_cpa_accountcode` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 3 | `cpalpamapping_id` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (cpalpamapping_id)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `cpalpamapping_pkey` | PRIMARY KEY | `PRIMARY KEY (cpalpamapping_id)` |
 
 ### Table `accounting.currency` <a id="table-accounting-currency"></a>
 
@@ -624,21 +607,20 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `restricted` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 16 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `currency_code` | `character varying(20)` | NO | NULL::character varying | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `description` | `character varying(64)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 1 | `currency_code` | `character varying(20)` | NO | `NULL::character varying` | PK | NO | none | reference_allowed | YES | needs_review |
+| 2 | `description` | `character varying(64)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 3 | `currentvalue` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `isdefault` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 5 | `isstandard` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 6 | `centralbank_currency_code` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 7 | `short_name` | `character varying(10)` | YES | NULL::character varying |  | YES | partial | synthetic_only | YES | needs_review |
-| 8 | `full_name` | `character varying(50)` | YES | NULL::character varying |  | YES | partial | synthetic_only | YES | needs_review |
-| 9 | `country_owner` | `character varying(30)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 4 | `isdefault` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 5 | `isstandard` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 6 | `centralbank_currency_code` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 7 | `short_name` | `character varying(10)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 8 | `full_name` | `character varying(50)` | YES | `NULL::character varying` |  | YES | partial | synthetic_only | YES | needs_review |
+| 9 | `country_owner` | `character varying(30)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 10 | `kurs_buku` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 11 | `kurs_beli_banknote` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 12 | `kurs_jual_banknote` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
@@ -647,13 +629,13 @@ Daftar table:
 | 15 | `kurs_tengah_bi` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 16 | `kurs_beli_kantor_pusat` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 17 | `kurs_jual_kantor_pusat` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 18 | `tanggal_limit` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
-| 19 | `user_input` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 20 | `tanggal_input` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
-| 21 | `terminal_input` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
-| 22 | `user_otorisasi` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 23 | `tanggal_otorisasi` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
-| 24 | `terminal_otorisasi` | `character varying(15)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 18 | `tanggal_limit` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
+| 19 | `user_input` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 20 | `tanggal_input` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
+| 21 | `terminal_input` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
+| 22 | `user_otorisasi` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 23 | `tanggal_otorisasi` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
+| 24 | `terminal_otorisasi` | `character varying(15)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 25 | `kurs_neraca` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 26 | `deviasi_maksimal` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 27 | `kurs_reval` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
@@ -663,9 +645,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (currency_code)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `currency_pkey` | PRIMARY KEY | `PRIMARY KEY (currency_code)` |
 
 ### Table `accounting.currency_pkpu` <a id="table-accounting-currency-pkpu"></a>
 
@@ -677,21 +659,20 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `restricted` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 15 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `currency_code` | `character varying(20)` | NO | NULL::character varying | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `description` | `character varying(64)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 1 | `currency_code` | `character varying(20)` | NO | `NULL::character varying` | PK | NO | none | reference_allowed | YES | needs_review |
+| 2 | `description` | `character varying(64)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 3 | `currentvalue` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `isdefault` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 5 | `isstandard` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 6 | `centralbank_currency_code` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 7 | `short_name` | `character varying(10)` | YES | NULL::character varying |  | YES | partial | synthetic_only | YES | needs_review |
-| 8 | `full_name` | `character varying(50)` | YES | NULL::character varying |  | YES | partial | synthetic_only | YES | needs_review |
-| 9 | `country_owner` | `character varying(30)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 4 | `isdefault` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 5 | `isstandard` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 6 | `centralbank_currency_code` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 7 | `short_name` | `character varying(10)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 8 | `full_name` | `character varying(50)` | YES | `NULL::character varying` |  | YES | partial | synthetic_only | YES | needs_review |
+| 9 | `country_owner` | `character varying(30)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 10 | `kurs_buku` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 11 | `kurs_beli_banknote` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 12 | `kurs_jual_banknote` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
@@ -700,13 +681,13 @@ Daftar table:
 | 15 | `kurs_tengah_bi` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 16 | `kurs_beli_kantor_pusat` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 17 | `kurs_jual_kantor_pusat` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 18 | `tanggal_limit` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
-| 19 | `user_input` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 20 | `tanggal_input` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
-| 21 | `terminal_input` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
-| 22 | `user_otorisasi` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 23 | `tanggal_otorisasi` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
-| 24 | `terminal_otorisasi` | `character varying(15)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 18 | `tanggal_limit` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
+| 19 | `user_input` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 20 | `tanggal_input` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
+| 21 | `terminal_input` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
+| 22 | `user_otorisasi` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 23 | `tanggal_otorisasi` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
+| 24 | `terminal_otorisasi` | `character varying(15)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 25 | `kurs_neraca` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 26 | `deviasi_maksimal` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 27 | `kurs_reval` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
@@ -716,9 +697,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (currency_code)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `currencyp_pkey` | PRIMARY KEY | `PRIMARY KEY (currency_code)` |
 
 ### Table `accounting.custom_idgen` <a id="table-accounting-custom-idgen"></a>
 
@@ -730,22 +711,21 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `restricted` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 35 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `idname` | `character varying(30)` | NO | NULL::character varying | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `idcode` | `character varying(50)` | NO | NULL::character varying | PK | NO | none | reference_allowed | YES | needs_review |
+| 1 | `idname` | `character varying(30)` | NO | `NULL::character varying` | PK | NO | none | reference_allowed | YES | needs_review |
+| 2 | `idcode` | `character varying(50)` | NO | `NULL::character varying` | PK | NO | none | reference_allowed | YES | needs_review |
 | 3 | `last_id` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `locked` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 4 | `locked` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (idname, idcode)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `custom_idgen_pkey` | PRIMARY KEY | `PRIMARY KEY (idname, idcode)` |
 
 ### Table `accounting.dailybalance` <a id="table-accounting-dailybalance"></a>
 
@@ -757,8 +737,7 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `restricted` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -774,21 +753,21 @@ Daftar table:
 | 9 | `trial_balance_ekuiv` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 10 | `balancecumulative` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 11 | `balancecumulative_ekuiv` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 12 | `datevalue` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
+| 12 | `datevalue` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
 | 13 | `debit` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 14 | `credit` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 15 | `debit_ekuiv` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 16 | `credit_ekuiv` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 17 | `periode_code` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 18 | `fl_accountingperiode` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 19 | `fl_accountingyear` | `character varying(4)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 19 | `fl_accountingyear` | `character varying(4)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 20 | `accountinstance_id` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (dailybalance_id)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `dailybalance_pkey` | PRIMARY KEY | `PRIMARY KEY (dailybalance_id)` |
 
 ### Table `accounting.dailyprojectbalance` <a id="table-accounting-dailyprojectbalance"></a>
 
@@ -800,8 +779,7 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `restricted` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -819,20 +797,20 @@ Daftar table:
 | 11 | `trial_balance_ekuiv` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 12 | `balancecumulative` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 13 | `balancecumulative_ekuiv` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 14 | `datevalue` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
+| 14 | `datevalue` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
 | 15 | `debit_ekuiv` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 16 | `credit_ekuiv` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 17 | `project_no` | `character varying(10)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 17 | `project_no` | `character varying(10)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 18 | `periode_code` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 19 | `fl_accountingperiode` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 20 | `fl_accountingyear` | `character varying(4)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 20 | `fl_accountingyear` | `character varying(4)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 21 | `accountinstance_id` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (dailyprojectbalance_id)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `dailyprojectbalance_pkey` | PRIMARY KEY | `PRIMARY KEY (dailyprojectbalance_id)` |
 
 ### Table `accounting.enum_int` <a id="table-accounting-enum-int"></a>
 
@@ -844,21 +822,20 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `restricted` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `enum_name` | `character varying(32)` | NO | NULL::character varying | PK | YES | partial | synthetic_only | YES | needs_review |
+| 1 | `enum_name` | `character varying(32)` | NO | `NULL::character varying` | PK | NO | none | reference_allowed | YES | needs_review |
 | 2 | `enum_value` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
-| 3 | `enum_description` | `character varying(50)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 3 | `enum_description` | `character varying(50)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (enum_name, enum_value)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `enum_int_pkey` | PRIMARY KEY | `PRIMARY KEY (enum_name, enum_value)` |
 
 ### Table `accounting.enum_varchar` <a id="table-accounting-enum-varchar"></a>
 
@@ -870,21 +847,20 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `restricted` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 64 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `enum_name` | `character varying(32)` | NO | NULL::character varying | PK | YES | partial | synthetic_only | YES | needs_review |
-| 2 | `enum_value` | `character varying(2)` | NO | NULL::character varying | PK | NO | none | reference_allowed | YES | needs_review |
-| 3 | `enum_description` | `character varying(50)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 1 | `enum_name` | `character varying(32)` | NO | `NULL::character varying` | PK | NO | none | reference_allowed | YES | needs_review |
+| 2 | `enum_value` | `character varying(2)` | NO | `NULL::character varying` | PK | NO | none | reference_allowed | YES | needs_review |
+| 3 | `enum_description` | `character varying(50)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (enum_name, enum_value)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `enum_varchar_pkey` | PRIMARY KEY | `PRIMARY KEY (enum_name, enum_value)` |
 
 ### Table `accounting.fact_daily_balance` <a id="table-accounting-fact-daily-balance"></a>
 
@@ -896,8 +872,7 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `restricted` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -914,9 +889,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (fact_id)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `fact_daily_balance_pkey` | PRIMARY KEY | `PRIMARY KEY (fact_id)` |
 
 ### Table `accounting.hi_permil` <a id="table-accounting-hi-permil"></a>
 
@@ -928,26 +903,25 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `restricted` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `p_year` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 2 | `p_month` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `currency_code` | `character varying(3)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 3 | `currency_code` | `character varying(3)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 4 | `day_number` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 5 | `amount` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 6 | `process_date` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
+| 6 | `process_date` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
 | 7 | `id_hipermil` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 | 8 | `ekuiv_rate` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (id_hipermil)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `hi_permil_pkey` | PRIMARY KEY | `PRIMARY KEY (id_hipermil)` |
 
 ### Table `accounting.hipermildistribution` <a id="table-accounting-hipermildistribution"></a>
 
@@ -959,22 +933,21 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `restricted` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `distribution_id` | `character varying(2)` | NO | NULL::character varying | PK | NO | none | reference_allowed | YES | needs_review |
+| 1 | `distribution_id` | `character varying(2)` | NO | `NULL::character varying` | PK | NO | none | reference_allowed | YES | needs_review |
 | 2 | `hipermil_ratio` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 3 | `ekuiv_rate_ratio` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 4 | `id_hipermil` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (distribution_id, id_hipermil)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `hipermildistribution_pkey` | PRIMARY KEY | `PRIMARY KEY (distribution_id, id_hipermil)` |
 
 ### Table `accounting.id_gen` <a id="table-accounting-id-gen"></a>
 
@@ -986,21 +959,20 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `restricted` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 5 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `id_code` | `character varying(50)` | NO | NULL::character varying | PK | NO | none | reference_allowed | YES | needs_review |
+| 1 | `id_code` | `character varying(50)` | NO | `NULL::character varying` | PK | NO | none | reference_allowed | YES | needs_review |
 | 2 | `last_id` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `locked` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 3 | `locked` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (id_code)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `id_gen_pkey` | PRIMARY KEY | `PRIMARY KEY (id_code)` |
 
 ### Table `accounting.intrnewtransaction` <a id="table-accounting-intrnewtransaction"></a>
 
@@ -1012,23 +984,22 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `restricted` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `subsysteminteraction_id` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `dialogid` | `character varying(80)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `processingscriptid` | `character varying(80)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 2 | `dialogid` | `character varying(80)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 3 | `processingscriptid` | `character varying(80)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 4 | `numbertag` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 5 | `servermethodid` | `character varying(80)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 5 | `servermethodid` | `character varying(80)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (subsysteminteraction_id)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `intrnewtransaction_pkey` | PRIMARY KEY | `PRIMARY KEY (subsysteminteraction_id)` |
 
 ### Table `accounting.intrpicktransaction` <a id="table-accounting-intrpicktransaction"></a>
 
@@ -1040,21 +1011,20 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `restricted` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `subsysteminteraction_id` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `dialogid` | `character varying(80)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 2 | `dialogid` | `character varying(80)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 3 | `numbertag` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (subsysteminteraction_id)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `intrpicktransaction_pkey` | PRIMARY KEY | `PRIMARY KEY (subsysteminteraction_id)` |
 
 ### Table `accounting.jenisrak` <a id="table-accounting-jenisrak"></a>
 
@@ -1066,22 +1036,21 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `restricted` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 2 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `koderak` | `character varying(30)` | NO | NULL::character varying | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `deskripsi` | `character varying(50)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `accountcode_rakpusat` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `jenisrak` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 1 | `koderak` | `character varying(30)` | NO | `NULL::character varying` | PK | NO | none | reference_allowed | YES | needs_review |
+| 2 | `deskripsi` | `character varying(50)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 3 | `accountcode_rakpusat` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 4 | `jenisrak` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (koderak)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `jenisrak_pkey` | PRIMARY KEY | `PRIMARY KEY (koderak)` |
 
 ### Table `accounting.journal` <a id="table-accounting-journal"></a>
 
@@ -1093,46 +1062,45 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `restricted` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 6 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `journal_no` | `character varying(30)` | NO | NULL::character varying | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `journal_date_posting` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `description` | `character varying(200)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `userid_create` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 5 | `userid_last_modified` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 6 | `journal_date_last_modified` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
-| 7 | `userid_posting` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 8 | `is_posted` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 9 | `journal_type` | `character varying(10)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 10 | `journal_date` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
+| 1 | `journal_no` | `character varying(30)` | NO | `NULL::character varying` | PK | NO | none | reference_allowed | YES | needs_review |
+| 2 | `journal_date_posting` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
+| 3 | `description` | `character varying(200)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 4 | `userid_create` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 5 | `userid_last_modified` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 6 | `journal_date_last_modified` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
+| 7 | `userid_posting` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 8 | `is_posted` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 9 | `journal_type` | `character varying(10)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 10 | `journal_date` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
 | 11 | `lastitemno` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 12 | `status` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 13 | `docoprstatus` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 14 | `is_partlychecked` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 15 | `branch_code` | `character varying(5)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 16 | `transaction_date` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
-| 17 | `journal_state` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 18 | `serial_no` | `character varying(23)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 19 | `event_date` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
-| 20 | `lock_userid` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 21 | `fl_origin_journal` | `character varying(30)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 12 | `status` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 13 | `docoprstatus` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 14 | `is_partlychecked` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 15 | `branch_code` | `character varying(5)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 16 | `transaction_date` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
+| 17 | `journal_state` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 18 | `serial_no` | `character varying(23)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 19 | `event_date` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
+| 20 | `lock_userid` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 21 | `fl_origin_journal` | `character varying(30)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 22 | `id_journalcreation` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 23 | `source_app` | `character varying(30)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 24 | `source_app_class` | `character varying(30)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 25 | `source_app_ref` | `character varying(30)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 23 | `source_app` | `character varying(30)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 24 | `source_app_class` | `character varying(30)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 25 | `source_app_ref` | `character varying(30)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 26 | `periode_code` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 27 | `fl_accountingperiode` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 28 | `fl_accountingyear` | `character varying(4)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 28 | `fl_accountingyear` | `character varying(4)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (journal_no)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `journal_pkey` | PRIMARY KEY | `PRIMARY KEY (journal_no)` |
 
 ### Table `accounting.journalblock` <a id="table-accounting-journalblock"></a>
 
@@ -1144,27 +1112,26 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `restricted` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 10 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `system_id` | `character varying(10)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 2 | `class_id` | `character varying(32)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 1 | `system_id` | `character varying(10)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 2 | `class_id` | `character varying(32)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 3 | `key_id` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 4 | `id_journalblock` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
-| 5 | `dataid` | `character varying(50)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 5 | `dataid` | `character varying(50)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 6 | `id_journalcreation` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 7 | `journal_no` | `character varying(30)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 8 | `subsystemcode` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 9 | `transaction_tag` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 7 | `journal_no` | `character varying(30)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 8 | `subsystemcode` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 9 | `transaction_tag` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (id_journalblock)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `journalblock_pkey` | PRIMARY KEY | `PRIMARY KEY (id_journalblock)` |
 
 ### Table `accounting.journalcode` <a id="table-accounting-journalcode"></a>
 
@@ -1176,26 +1143,25 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `restricted` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 2 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `description` | `character varying(100)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 2 | `user_input` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `terminal_input` | `character varying(15)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `user_ubah` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 5 | `terminal_ubah` | `character varying(15)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 6 | `tanggal_input` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
-| 7 | `tanggal_ubah` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
-| 8 | `journalcode_id` | `character varying(10)` | NO | NULL::character varying | PK | NO | none | reference_allowed | YES | needs_review |
+| 1 | `description` | `character varying(100)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 2 | `user_input` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 3 | `terminal_input` | `character varying(15)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 4 | `user_ubah` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 5 | `terminal_ubah` | `character varying(15)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 6 | `tanggal_input` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
+| 7 | `tanggal_ubah` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
+| 8 | `journalcode_id` | `character varying(10)` | NO | `NULL::character varying` | PK | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (journalcode_id)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `journalcode_pkey` | PRIMARY KEY | `PRIMARY KEY (journalcode_id)` |
 
 ### Table `accounting.journaldeletion` <a id="table-accounting-journaldeletion"></a>
 
@@ -1207,22 +1173,21 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `restricted` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `journal_no` | `character varying(30)` | NO | NULL::character varying | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `user_id` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `user_terminal` | `character varying(23)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `process_time` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
+| 1 | `journal_no` | `character varying(30)` | NO | `NULL::character varying` | PK | NO | none | reference_allowed | YES | needs_review |
+| 2 | `user_id` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 3 | `user_terminal` | `character varying(23)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 4 | `process_time` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (journal_no)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `journaldeletion_pkey` | PRIMARY KEY | `PRIMARY KEY (journal_no)` |
 
 ### Table `accounting.journalitem` <a id="table-accounting-journalitem"></a>
 
@@ -1234,54 +1199,53 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `restricted` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 33 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `fl_journal` | `character varying(30)` | NO | NULL::character varying | PK | NO | none | reference_allowed | YES | needs_review |
+| 1 | `fl_journal` | `character varying(30)` | NO | `NULL::character varying` | PK | NO | none | reference_allowed | YES | needs_review |
 | 2 | `journalitem_no` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
-| 3 | `fl_account` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 3 | `fl_account` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 4 | `amount_debit` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 5 | `amount_credit` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 6 | `description` | `character varying(200)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 7 | `branch_code` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 8 | `valuta_code` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 9 | `rc_code` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 10 | `generic_code` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 11 | `fl_posting_account` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 12 | `fl_project_no` | `character varying(10)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 13 | `docoprstatus` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 14 | `userid_create` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 15 | `userid_last_modified` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 16 | `journalitemstatus` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 17 | `userid_posting` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 18 | `userid_check` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 19 | `dateposting` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
-| 20 | `datelastmod` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
-| 21 | `datecreate` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
-| 22 | `event_date` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
-| 23 | `journalitemtype` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 24 | `kode_kurs` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 6 | `description` | `character varying(200)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 7 | `branch_code` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 8 | `valuta_code` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 9 | `rc_code` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 10 | `generic_code` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 11 | `fl_posting_account` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 12 | `fl_project_no` | `character varying(10)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 13 | `docoprstatus` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 14 | `userid_create` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 15 | `userid_last_modified` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 16 | `journalitemstatus` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 17 | `userid_posting` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 18 | `userid_check` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 19 | `dateposting` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
+| 20 | `datelastmod` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
+| 21 | `datecreate` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
+| 22 | `event_date` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
+| 23 | `journalitemtype` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 24 | `kode_kurs` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 25 | `nilai_kurs` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 26 | `rpv_main` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 27 | `subsystemcode` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 28 | `subaccountcode` | `character varying(30)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 27 | `subsystemcode` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 28 | `subaccountcode` | `character varying(30)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 29 | `id_journalcreation` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 30 | `subaccountname` | `character varying(100)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 30 | `subaccountname` | `character varying(100)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 31 | `accountinstance_id` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 32 | `id_journalblock` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 33 | `transaksirak_id` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 34 | `source_class_id` | `character varying(32)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 34 | `source_class_id` | `character varying(32)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 35 | `source_key_id` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 36 | `additionaldescription` | `character varying(200)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (fl_journal, journalitem_no)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `journalitem_pkey` | PRIMARY KEY | `PRIMARY KEY (fl_journal, journalitem_no)` |
 
 ### Table `accounting.kurshistory` <a id="table-accounting-kurshistory"></a>
 
@@ -1293,8 +1257,7 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `restricted` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1309,20 +1272,20 @@ Daftar table:
 | 8 | `kurs_buku` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 9 | `kurs_neraca` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 10 | `kurs_tengah_bi` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 11 | `history_date` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
-| 12 | `user_ubah` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 13 | `user_otorisasi` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 14 | `terminal_pengubah` | `character varying(15)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 15 | `terminal_otorisasi` | `character varying(15)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 11 | `history_date` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
+| 12 | `user_ubah` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 13 | `user_otorisasi` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 14 | `terminal_pengubah` | `character varying(15)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 15 | `terminal_otorisasi` | `character varying(15)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 16 | `kurs_reval` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 17 | `kurs_remittance` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 18 | `currency_code` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 18 | `currency_code` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (kurshistory_id)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `kurshistory_pkey` | PRIMARY KEY | `PRIMARY KEY (kurshistory_id)` |
 
 ### Table `accounting.mapaccount` <a id="table-accounting-mapaccount"></a>
 
@@ -1334,8 +1297,7 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `restricted` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 142 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1353,23 +1315,22 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `restricted` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 5 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `kode_kurs` | `character varying(20)` | NO | NULL::character varying | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `nama_kurs` | `character varying(30)` | YES | NULL::character varying |  | YES | partial | synthetic_only | YES | needs_review |
-| 3 | `deskripsi` | `character varying(50)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `nama_field_currency` | `character varying(30)` | YES | NULL::character varying |  | YES | partial | synthetic_only | YES | needs_review |
-| 5 | `rpv_name` | `character varying(20)` | YES | NULL::character varying |  | YES | partial | synthetic_only | YES | needs_review |
+| 1 | `kode_kurs` | `character varying(20)` | NO | `NULL::character varying` | PK | NO | none | reference_allowed | YES | needs_review |
+| 2 | `nama_kurs` | `character varying(30)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 3 | `deskripsi` | `character varying(50)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 4 | `nama_field_currency` | `character varying(30)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 5 | `rpv_name` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (kode_kurs)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `masterkurs_pkey` | PRIMARY KEY | `PRIMARY KEY (kode_kurs)` |
 
 ### Table `accounting.parameter` <a id="table-accounting-parameter"></a>
 
@@ -1381,23 +1342,22 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `restricted` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 16 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `parametercode` | `character varying(20)` | NO | NULL::character varying | PK | NO | none | reference_allowed | YES | needs_review |
+| 1 | `parametercode` | `character varying(20)` | NO | `NULL::character varying` | PK | NO | none | reference_allowed | YES | needs_review |
 | 2 | `parametervalue` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `description` | `character varying(100)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `parameterstringvalue` | `character varying(100)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 3 | `description` | `character varying(100)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 4 | `parameterstringvalue` | `character varying(100)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 5 | `parameterdatevalue` | `timestamp(6) without time zone` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (parametercode)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `parameter_pkey` | PRIMARY KEY | `PRIMARY KEY (parametercode)` |
 
 ### Table `accounting.parameterglobaltes` <a id="table-accounting-parameterglobaltes"></a>
 
@@ -1409,8 +1369,7 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `restricted` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 78 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1435,8 +1394,7 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `restricted` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1457,14 +1415,14 @@ Daftar table:
 | 14 | `debit_ekuiv` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 15 | `credit_ekuiv` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 16 | `accountinstance_id` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 17 | `fl_accountingyear` | `character varying(4)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 17 | `fl_accountingyear` | `character varying(4)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 18 | `periode_code` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (periodebalance_id)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `periodebalance_pkey` | PRIMARY KEY | `PRIMARY KEY (periodebalance_id)` |
 
 ### Table `accounting.periodeprojectbalance` <a id="table-accounting-periodeprojectbalance"></a>
 
@@ -1476,8 +1434,7 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `restricted` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1497,16 +1454,16 @@ Daftar table:
 | 13 | `balancecumulative_ekuiv` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 14 | `debit_ekuiv` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 15 | `credit_ekuiv` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 16 | `project_no` | `character varying(10)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 17 | `fl_accountingyear` | `character varying(4)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 16 | `project_no` | `character varying(10)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 17 | `fl_accountingyear` | `character varying(4)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 18 | `periode_code` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 19 | `accountinstance_id` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (periodeprojectbalance_id)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `periodeprojectbalance_pkey` | PRIMARY KEY | `PRIMARY KEY (periodeprojectbalance_id)` |
 
 ### Table `accounting.project` <a id="table-accounting-project"></a>
 
@@ -1518,26 +1475,25 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `restricted` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 22 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `project_no` | `character varying(10)` | NO | NULL::character varying | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `name` | `character varying(30)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `description` | `character varying(255)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `manager` | `character varying(30)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 5 | `start_date` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
-| 6 | `end_date` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
+| 1 | `project_no` | `character varying(10)` | NO | `NULL::character varying` | PK | NO | none | reference_allowed | YES | needs_review |
+| 2 | `name` | `character varying(30)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 3 | `description` | `character varying(255)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 4 | `manager` | `character varying(30)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 5 | `start_date` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
+| 6 | `end_date` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
 | 7 | `dailyprojectbalance_id` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 8 | `periodeprojectbalance_id` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (project_no)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `project_pkey` | PRIMARY KEY | `PRIMARY KEY (project_no)` |
 
 ### Table `accounting.rakcabang` <a id="table-accounting-rakcabang"></a>
 
@@ -1549,22 +1505,21 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `restricted` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `rakcabang_id` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `branch_code` | `character varying(5)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `koderak` | `character varying(30)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 2 | `branch_code` | `character varying(5)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 3 | `koderak` | `character varying(30)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 4 | `accountinstance_id` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (rakcabang_id)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `rakcabang_pkey` | PRIMARY KEY | `PRIMARY KEY (rakcabang_id)` |
 
 ### Table `accounting.rakpusat` <a id="table-accounting-rakpusat"></a>
 
@@ -1576,21 +1531,20 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `restricted` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `rakpusat_id` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `koderak` | `character varying(30)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 2 | `koderak` | `character varying(30)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 3 | `accountinstance_id` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (rakpusat_id)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `rakpusat_pkey` | PRIMARY KEY | `PRIMARY KEY (rakpusat_id)` |
 
 ### Table `accounting.registerkurs` <a id="table-accounting-registerkurs"></a>
 
@@ -1602,16 +1556,15 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `restricted` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `registerkurs_id` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `user_ubah` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `terminal_ubah` | `character varying(15)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `tanggal_ubah` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
+| 2 | `user_ubah` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 3 | `terminal_ubah` | `character varying(15)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 4 | `tanggal_ubah` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
 | 5 | `kurs_beli_banknote` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 6 | `kurs_jual_banknote` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 7 | `kurs_tengah_bi` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
@@ -1621,16 +1574,16 @@ Daftar table:
 | 11 | `kurs_beli_kantorpusat` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 12 | `kurs_jual_kantorpusat` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 13 | `kurs_neraca` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 14 | `kode_register` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 14 | `kode_register` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 15 | `kurs_reval` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 16 | `kurs_remittance` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 17 | `currency_code` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 17 | `currency_code` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (registerkurs_id)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `registerkurs_pkey` | PRIMARY KEY | `PRIMARY KEY (registerkurs_id)` |
 
 ### Table `accounting.revaluationhistory` <a id="table-accounting-revaluationhistory"></a>
 
@@ -1642,24 +1595,23 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `restricted` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `history_id` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `revaluation_date` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `currency_code` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 2 | `revaluation_date` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
+| 3 | `currency_code` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 4 | `average_exchangerate` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 5 | `revaluation_exchangerate` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 6 | `branch_code` | `character varying(5)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 6 | `branch_code` | `character varying(5)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (history_id)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `revaluationhistory_pkey` | PRIMARY KEY | `PRIMARY KEY (history_id)` |
 
 ### Table `accounting.rpvaccount` <a id="table-accounting-rpvaccount"></a>
 
@@ -1671,22 +1623,21 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `restricted` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 2 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `rpv_name` | `character varying(20)` | NO | NULL::character varying | PK | YES | partial | synthetic_only | YES | needs_review |
-| 2 | `rpv_accountcode` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `profit_accountcode` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `loss_accountcode` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 1 | `rpv_name` | `character varying(20)` | NO | `NULL::character varying` | PK | NO | none | reference_allowed | YES | needs_review |
+| 2 | `rpv_accountcode` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 3 | `profit_accountcode` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 4 | `loss_accountcode` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (rpv_name)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `rpvaccount_pkey` | PRIMARY KEY | `PRIMARY KEY (rpv_name)` |
 
 ### Table `accounting.rpvaccountdetail` <a id="table-accounting-rpvaccountdetail"></a>
 
@@ -1698,24 +1649,23 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `restricted` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 240 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `accountinstance_valas` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 2 | `accountinstance_primer` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `rpvaccountdetail_accountcode` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `currency_code` | `character varying(20)` | NO | NULL::character varying | PK | NO | none | reference_allowed | YES | needs_review |
-| 5 | `rpv_name` | `character varying(20)` | NO | NULL::character varying | PK | YES | partial | synthetic_only | YES | needs_review |
-| 6 | `branch_code` | `character varying(5)` | NO | NULL::character varying | PK | NO | none | reference_allowed | YES | needs_review |
+| 3 | `rpvaccountdetail_accountcode` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 4 | `currency_code` | `character varying(20)` | NO | `NULL::character varying` | PK | NO | none | reference_allowed | YES | needs_review |
+| 5 | `rpv_name` | `character varying(20)` | NO | `NULL::character varying` | PK | NO | none | reference_allowed | YES | needs_review |
+| 6 | `branch_code` | `character varying(5)` | NO | `NULL::character varying` | PK | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (currency_code, rpv_name, branch_code)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `rpvaccountdetail_pkey` | PRIMARY KEY | `PRIMARY KEY (currency_code, rpv_name, branch_code)` |
 
 ### Table `accounting.sim_logrun` <a id="table-accounting-sim-logrun"></a>
 
@@ -1727,24 +1677,23 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `restricted` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `logrun_id` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 | 2 | `sim_userid` | `character varying` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `sim_type` | `character varying(10)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `completion_time` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
+| 3 | `sim_type` | `character varying(10)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 4 | `completion_time` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
 | 5 | `status` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 6 | `description` | `character varying(255)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 6 | `description` | `character varying(255)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (logrun_id)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `sim_logrun_pkey` | PRIMARY KEY | `PRIMARY KEY (logrun_id)` |
 
 ### Table `accounting.snapshot_accountinstance` <a id="table-accounting-snapshot-accountinstance"></a>
 
@@ -1756,8 +1705,7 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `restricted` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 2.976 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1794,25 +1742,24 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `restricted` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 1 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `subsysteminteraction_id` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `titleinteraction` | `character varying(50)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 2 | `titleinteraction` | `character varying(50)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 3 | `parentssi_id` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `interactiontype` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 5 | `isactive` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 6 | `intrmodel` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 7 | `subsystemcode` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 4 | `interactiontype` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 5 | `isactive` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 6 | `intrmodel` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 7 | `subsystemcode` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (subsysteminteraction_id)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `subsysteminteraction_pkey` | PRIMARY KEY | `PRIMARY KEY (subsysteminteraction_id)` |
 
 ### Table `accounting.tempcandidatejournal` <a id="table-accounting-tempcandidatejournal"></a>
 
@@ -1821,32 +1768,31 @@ Daftar table:
 | Schema | `accounting` |
 | Table | `tempcandidatejournal` |
 | Domain | `Accounting` |
-| Table Type | `transaction` |
+| Table Type | `temporary` |
 | Classification | `restricted` |
-| Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Source of Truth | NO |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `tempcandidatejournal_id` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `account_code` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `branch_code` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `currency_code` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 5 | `description` | `character varying(100)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 6 | `group_id` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 7 | `kode_kurs` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 8 | `kode_mutasi` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 9 | `nilai_kurs` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 10 | `nilai_mutasi` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 11 | `project_no` | `character varying(10)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 1 | `tempcandidatejournal_id` | `integer` | NO |  | PK | NO | none | reference_allowed | NO | needs_review |
+| 2 | `account_code` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | NO | needs_review |
+| 3 | `branch_code` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | NO | needs_review |
+| 4 | `currency_code` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | NO | needs_review |
+| 5 | `description` | `character varying(100)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | NO | needs_review |
+| 6 | `group_id` | `integer` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 7 | `kode_kurs` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | NO | needs_review |
+| 8 | `kode_mutasi` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | NO | needs_review |
+| 9 | `nilai_kurs` | `double precision` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 10 | `nilai_mutasi` | `double precision` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 11 | `project_no` | `character varying(10)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | NO | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (tempcandidatejournal_id)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `tempcandidatejournal_pkey` | PRIMARY KEY | `PRIMARY KEY (tempcandidatejournal_id)` |
 
 ### Table `accounting.temptable` <a id="table-accounting-temptable"></a>
 
@@ -1855,22 +1801,21 @@ Daftar table:
 | Schema | `accounting` |
 | Table | `temptable` |
 | Domain | `Accounting` |
-| Table Type | `transaction` |
+| Table Type | `temporary` |
 | Classification | `restricted` |
-| Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Source of Truth | NO |
+| Estimasi Baris | 616 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `accountcode` | `character varying(20)` | NO |  |  | NO | none | reference_allowed | YES | needs_review |
-| 2 | `accountname` | `character varying(100)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `accounttype` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `isdetail` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 5 | `accountparent` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 6 | `cpaaccountcode` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 7 | `is_processed` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 1 | `accountcode` | `character varying(20)` | NO |  |  | NO | none | reference_allowed | NO | needs_review |
+| 2 | `accountname` | `character varying(100)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 3 | `accounttype` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 4 | `isdetail` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 5 | `accountparent` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 6 | `cpaaccountcode` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 7 | `is_processed` | `integer` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 
 ### Table `accounting.temptable_RAK` <a id="table-accounting-temptable-rak"></a>
 
@@ -1879,22 +1824,21 @@ Daftar table:
 | Schema | `accounting` |
 | Table | `temptable_RAK` |
 | Domain | `Accounting` |
-| Table Type | `transaction` |
+| Table Type | `temporary` |
 | Classification | `restricted` |
-| Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Source of Truth | NO |
+| Estimasi Baris | 72 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `accountcode` | `character varying(20)` | NO |  |  | NO | none | reference_allowed | YES | needs_review |
-| 2 | `accountname` | `character varying(100)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `accounttype` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `isdetail` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 5 | `accountparent` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 6 | `cpaaccountcode` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 7 | `is_processed` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 1 | `accountcode` | `character varying(20)` | NO |  |  | NO | none | reference_allowed | NO | needs_review |
+| 2 | `accountname` | `character varying(100)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 3 | `accounttype` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 4 | `isdetail` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 5 | `accountparent` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 6 | `cpaaccountcode` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 7 | `is_processed` | `integer` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 
 ### Table `accounting.temptable_ori` <a id="table-accounting-temptable-ori"></a>
 
@@ -1903,28 +1847,27 @@ Daftar table:
 | Schema | `accounting` |
 | Table | `temptable_ori` |
 | Domain | `Accounting` |
-| Table Type | `transaction` |
+| Table Type | `temporary` |
 | Classification | `restricted` |
-| Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Source of Truth | NO |
+| Estimasi Baris | 213 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `accountcode` | `character varying(20)` | NO | NULL::character varying | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `accountname` | `character varying(100)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `accounttype` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `isdetail` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 5 | `accountparent` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 6 | `cpaaccountcode` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 7 | `is_processed` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 1 | `accountcode` | `character varying(20)` | NO | `NULL::character varying` | PK | NO | none | reference_allowed | NO | needs_review |
+| 2 | `accountname` | `character varying(100)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | NO | needs_review |
+| 3 | `accounttype` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | NO | needs_review |
+| 4 | `isdetail` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | NO | needs_review |
+| 5 | `accountparent` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | NO | needs_review |
+| 6 | `cpaaccountcode` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | NO | needs_review |
+| 7 | `is_processed` | `integer` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (accountcode)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `temptable_pkey` | PRIMARY KEY | `PRIMARY KEY (accountcode)` |
 
 ### Table `accounting.temptable_rpv` <a id="table-accounting-temptable-rpv"></a>
 
@@ -1933,22 +1876,21 @@ Daftar table:
 | Schema | `accounting` |
 | Table | `temptable_rpv` |
 | Domain | `Accounting` |
-| Table Type | `transaction` |
+| Table Type | `temporary` |
 | Classification | `restricted` |
-| Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Source of Truth | NO |
+| Estimasi Baris | 24 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `accountcode` | `character varying(20)` | NO |  |  | NO | none | reference_allowed | YES | needs_review |
-| 2 | `accountname` | `character varying(100)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `accounttype` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `isdetail` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 5 | `accountparent` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 6 | `cpaaccountcode` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 7 | `is_processed` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 1 | `accountcode` | `character varying(20)` | NO |  |  | NO | none | reference_allowed | NO | needs_review |
+| 2 | `accountname` | `character varying(100)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 3 | `accounttype` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 4 | `isdetail` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 5 | `accountparent` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 6 | `cpaaccountcode` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 7 | `is_processed` | `integer` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 
 ### Table `accounting.temptabledata` <a id="table-accounting-temptabledata"></a>
 
@@ -1957,22 +1899,21 @@ Daftar table:
 | Schema | `accounting` |
 | Table | `temptabledata` |
 | Domain | `Accounting` |
-| Table Type | `transaction` |
+| Table Type | `temporary` |
 | Classification | `restricted` |
-| Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Source of Truth | NO |
+| Estimasi Baris | 12 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `accountcode` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 2 | `accountname` | `character varying(100)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `accounttype` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `isdetail` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 5 | `accountparent` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 6 | `cpaaccountcode` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 7 | `is_processed` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 1 | `accountcode` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 2 | `accountname` | `character varying(100)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 3 | `accounttype` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 4 | `isdetail` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 5 | `accountparent` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 6 | `cpaaccountcode` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 7 | `is_processed` | `integer` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 
 ### Table `accounting.temptablenew` <a id="table-accounting-temptablenew"></a>
 
@@ -1981,28 +1922,27 @@ Daftar table:
 | Schema | `accounting` |
 | Table | `temptablenew` |
 | Domain | `Accounting` |
-| Table Type | `transaction` |
+| Table Type | `temporary` |
 | Classification | `restricted` |
-| Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Source of Truth | NO |
+| Estimasi Baris | 697 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `accountcode` | `character varying(20)` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `accountname` | `character varying(100)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `accounttype` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `isdetail` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 5 | `accountparent` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 6 | `cpaaccountcode` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 7 | `is_processed` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 1 | `accountcode` | `character varying(20)` | NO |  | PK | NO | none | reference_allowed | NO | needs_review |
+| 2 | `accountname` | `character varying(100)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 3 | `accounttype` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 4 | `isdetail` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 5 | `accountparent` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 6 | `cpaaccountcode` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 7 | `is_processed` | `integer` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (accountcode)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `pk_temptablenew` | PRIMARY KEY | `PRIMARY KEY (accountcode)` |
 
 ### Table `accounting.transaksirak` <a id="table-accounting-transaksirak"></a>
 
@@ -2014,30 +1954,29 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `restricted` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `debit` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 2 | `credit` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `cabangasal` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `cabangtujuan` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 5 | `jenistransaksirak` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 3 | `cabangasal` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 4 | `cabangtujuan` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 5 | `jenistransaksirak` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 6 | `transaksirak_id` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
-| 7 | `keterangan` | `character varying(50)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 8 | `statusterprosespusat` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 7 | `keterangan` | `character varying(50)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 8 | `statusterprosespusat` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 9 | `transaksirakterkait_id` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 10 | `currency_code` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 11 | `journal_no` | `character varying(30)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 12 | `koderak` | `character varying(30)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 10 | `currency_code` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 11 | `journal_no` | `character varying(30)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 12 | `koderak` | `character varying(30)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (transaksirak_id)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `transaksirak_pkey` | PRIMARY KEY | `PRIMARY KEY (transaksirak_id)` |
 
 ### Table `accounting.userapp_old` <a id="table-accounting-userapp-old"></a>
 
@@ -2046,30 +1985,29 @@ Daftar table:
 | Schema | `accounting` |
 | Table | `userapp_old` |
 | Domain | `Accounting` |
-| Table Type | `transaction` |
+| Table Type | `temporary` |
 | Classification | `restricted` |
-| Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Source of Truth | NO |
+| Estimasi Baris | 367 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `user_id` | `character varying(20)` | NO | NULL::character varying | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `username` | `character varying(30)` | YES | NULL::character varying |  | YES | partial | synthetic_only | YES | needs_review |
-| 3 | `description` | `character varying(50)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `nolimitlocation` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 5 | `login_count` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 6 | `mod_user_id` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 7 | `last_update` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
-| 8 | `branch_code` | `character varying(5)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 9 | `user_id1` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 1 | `user_id` | `character varying(20)` | NO | `NULL::character varying` | PK | NO | none | reference_allowed | NO | needs_review |
+| 2 | `username` | `character varying(30)` | YES | `NULL::character varying` |  | YES | partial | synthetic_only | NO | needs_review |
+| 3 | `description` | `character varying(50)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | NO | needs_review |
+| 4 | `nolimitlocation` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | NO | needs_review |
+| 5 | `login_count` | `integer` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 6 | `mod_user_id` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | NO | needs_review |
+| 7 | `last_update` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | NO | needs_review |
+| 8 | `branch_code` | `character varying(5)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | NO | needs_review |
+| 9 | `user_id1` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | NO | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (user_id)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `userapp_pkey` | PRIMARY KEY | `PRIMARY KEY (user_id)` |
 
 ### Table `accounting.usergroup` <a id="table-accounting-usergroup"></a>
 
@@ -2081,23 +2019,22 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `restricted` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 3 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `group_id` | `character varying(8)` | NO | NULL::character varying | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `groupname` | `character varying(30)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `description` | `character varying(50)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `user_id` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 5 | `last_update` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
+| 1 | `group_id` | `character varying(8)` | NO | `NULL::character varying` | PK | NO | none | reference_allowed | YES | needs_review |
+| 2 | `groupname` | `character varying(30)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 3 | `description` | `character varying(50)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 4 | `user_id` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 5 | `last_update` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (group_id)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `usergroup_pkey` | PRIMARY KEY | `PRIMARY KEY (group_id)` |
 
 ### Table `accounting.usergroupapp` <a id="table-accounting-usergroupapp"></a>
 
@@ -2109,20 +2046,19 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `restricted` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `user_id` | `character varying(20)` | NO | NULL::character varying | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `group_id` | `character varying(8)` | NO | NULL::character varying | PK | NO | none | reference_allowed | YES | needs_review |
+| 1 | `user_id` | `character varying(20)` | NO | `NULL::character varying` | PK | NO | none | reference_allowed | YES | needs_review |
+| 2 | `group_id` | `character varying(8)` | NO | `NULL::character varying` | PK | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (user_id, group_id)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `usergroupapp_pkey` | PRIMARY KEY | `PRIMARY KEY (user_id, group_id)` |
 
 ### Table `accounting.vendor` <a id="table-accounting-vendor"></a>
 
@@ -2134,20 +2070,19 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `restricted` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `name` | `character varying(40)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 2 | `address` | `character varying(60)` | YES | NULL::character varying |  | YES | partial | synthetic_only | YES | needs_review |
-| 3 | `post_code` | `character varying(5)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `tlp_no` | `character varying(14)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 1 | `name` | `character varying(40)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 2 | `address` | `character varying(60)` | YES | `NULL::character varying` |  | YES | partial | synthetic_only | YES | needs_review |
+| 3 | `post_code` | `character varying(5)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 4 | `tlp_no` | `character varying(14)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 5 | `vendor_no` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (vendor_no)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `vendor_pkey` | PRIMARY KEY | `PRIMARY KEY (vendor_no)` |

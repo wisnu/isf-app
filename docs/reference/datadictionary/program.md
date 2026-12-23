@@ -1,88 +1,88 @@
 # Data Dictionary — Schema `program`
 
-Format mengikuti `docs/panduan_format_data_dictionary_corebanking.md`. Field heuristik (`Domain`, `Table Type`, `PII`, `Masking`, `Seed`, `Description`, `Catatan`) ditandai `needs_review` bila tidak dapat ditebak otomatis — silakan tune manual.
+Di-generate oleh `build_datadict.py` dari DB `mziss_laz_dev` pada 2026-12-23. Field heuristik (`Domain`, `Table Type`, `PII`, `Masking`, `Seed`) wajib diverifikasi manual; `Description` / `Catatan` diambil dari `COMMENT ON` bila ada, selain itu `needs_review`. Perubahan manual di file ini akan tertimpa saat regenerasi: simpan deskripsi sebagai `COMMENT ON` di DB.
 
 ## Sequences: `program`
 
-| Nama | Schema | Owned By | Used By | Start | Last Value | Increment | Cache | Cycle | Baseline | Catatan |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `seq_activityappraisal` | `program` |  | needs_review | 24 | 24 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_activityappraisalitem` | `program` |  | needs_review | 56 | 56 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_activityappraisalitemtemplate` | `program` |  | needs_review | 45 | 45 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_agenda` | `program` |  | needs_review | 3 | 3 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_agendaitem` | `program` |  | needs_review | 6 | 6 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_agendaitemtemplate` | `program` |  | needs_review | 14 | 14 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_agendatemplate` | `program` |  | needs_review | 4 | 4 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_appraisal` | `program` |  | needs_review | 36 | 36 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_appraisalitem` | `program` |  | needs_review | 377 | 377 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_appraisalitemtemplate` | `program` |  | needs_review | 100 | 100 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_aqhpropose` | `program` |  | needs_review | 26 | 26 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_bankaccountlist` | `program` |  | needs_review | 103 | 103 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_companion` | `program` |  | needs_review | 2 | 2 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_companionvisit` | `program` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_companionvisititem` | `program` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_companionvisititemtemplate` | `program` |  | needs_review | 10 | 10 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_costitem` | `program` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_customer` | `program` |  | needs_review | 379 | 379 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_detailklaimtransaksiproject` | `program` |  | needs_review | 5 | 5 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_donor` | `program` |  | needs_review | 65 | 65 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_event` | `program` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_eventplan` | `program` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_itemuploadedstatement` | `program` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_klaimtransaksiproject` | `program` |  | needs_review | 3 | 3 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_linkedprograms` | `program` |  | needs_review | 2 | 2 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_marketingqurban` | `program` |  | needs_review | 27 | 27 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_masterjenisdonasiqurban` | `program` |  | needs_review | 6 | 6 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_mpzzisallocation` | `program` |  | needs_review | 5 | 5 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_mustahiq` | `program` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_mustahiqadditionalinfo` | `program` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_mustahiqgroup` | `program` |  | needs_review | 246 | 246 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_mustahiqproduct` | `program` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_mustahiqproductgroup` | `program` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_orphandebtlist` | `program` |  | needs_review | 2 | 2 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_orphansiblings` | `program` |  | needs_review | 2 | 2 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_orphantertiarylist` | `program` |  | needs_review | 3 | 3 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_partner` | `program` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_picdistribusi` | `program` |  | needs_review | 2 | 2 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_product` | `program` |  | needs_review | 40 | 40 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_productdetail` | `program` |  | needs_review | 10 | 10 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_productgroup` | `program` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_proposal` | `program` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_realization` | `program` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_realizationbudget` | `program` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_realizationcost` | `program` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_realizationdetail` | `program` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_realizationmemo` | `program` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_realizationmemodetail` | `program` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_realizationpartner` | `program` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_realizationphoto` | `program` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_realizationreturn` | `program` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_realizationreturndetail` | `program` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_reconcileprocess` | `program` |  | needs_review | 43 | 43 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_region` | `program` |  | needs_review | 2 | 2 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_rekeningpenghimpunanqurban` | `program` |  | needs_review | 3 | 3 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_requestdistribusi` | `program` |  | needs_review | 2 | 2 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_statusreceivablereport` | `program` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_statusrecrepdetail` | `program` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_transaction` | `program` |  | needs_review | 19 | 19 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_transactionitem` | `program` |  | needs_review | 26 | 26 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_uploadedstatement` | `program` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_visit` | `program` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_visititem` | `program` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_visitperson` | `program` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_worksector` | `program` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
+| Nama | Schema | Owned By | Used By | Start | Last Value | Increment | Cache | Cycle | Catatan |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `seq_activityappraisal` | `program` |  | needs_review | 24 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_activityappraisalitem` | `program` |  | needs_review | 56 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_activityappraisalitemtemplate` | `program` |  | needs_review | 45 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_agenda` | `program` |  | needs_review | 3 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_agendaitem` | `program` |  | needs_review | 6 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_agendaitemtemplate` | `program` |  | needs_review | 14 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_agendatemplate` | `program` |  | needs_review | 4 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_appraisal` | `program` |  | needs_review | 36 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_appraisalitem` | `program` |  | needs_review | 377 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_appraisalitemtemplate` | `program` |  | needs_review | 100 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_aqhpropose` | `program` |  | needs_review | 26 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_bankaccountlist` | `program` |  | needs_review | 103 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_companion` | `program` |  | needs_review | 2 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_companionvisit` | `program` |  | needs_review | 1 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_companionvisititem` | `program` |  | needs_review | 1 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_companionvisititemtemplate` | `program` |  | needs_review | 10 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_costitem` | `program` |  | needs_review | 1 | 81 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_customer` | `program` |  | needs_review | 379 | 13016 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_detailklaimtransaksiproject` | `program` |  | needs_review | 5 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_donor` | `program` |  | needs_review | 65 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_event` | `program` |  | needs_review | 1 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_eventplan` | `program` |  | needs_review | 1 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_itemuploadedstatement` | `program` |  | needs_review | 1 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_klaimtransaksiproject` | `program` |  | needs_review | 3 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_linkedprograms` | `program` |  | needs_review | 2 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_marketingqurban` | `program` |  | needs_review | 27 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_masterjenisdonasiqurban` | `program` |  | needs_review | 6 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_mpzzisallocation` | `program` |  | needs_review | 5 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_mustahiq` | `program` |  | needs_review | 1 | 9696 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_mustahiqadditionalinfo` | `program` |  | needs_review | 1 | 15796 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_mustahiqgroup` | `program` |  | needs_review | 246 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_mustahiqproduct` | `program` |  | needs_review | 1 | 20033 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_mustahiqproductgroup` | `program` |  | needs_review | 1 | 94 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_orphandebtlist` | `program` |  | needs_review | 2 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_orphansiblings` | `program` |  | needs_review | 2 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_orphantertiarylist` | `program` |  | needs_review | 3 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_partner` | `program` |  | needs_review | 1 | 25 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_picdistribusi` | `program` |  | needs_review | 2 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_product` | `program` |  | needs_review | 40 | 134 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_productdetail` | `program` |  | needs_review | 10 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_productgroup` | `program` |  | needs_review | 1 | 13 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_proposal` | `program` |  | needs_review | 1 | 14715 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_realization` | `program` |  | needs_review | 1 | 12513 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_realizationbudget` | `program` |  | needs_review | 1 | 22441 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_realizationcost` | `program` |  | needs_review | 1 | 1816 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_realizationdetail` | `program` |  | needs_review | 1 | 57663 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_realizationmemo` | `program` |  | needs_review | 1 | 6904 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_realizationmemodetail` | `program` |  | needs_review | 1 | 29994 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_realizationpartner` | `program` |  | needs_review | 1 | 15 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_realizationphoto` | `program` |  | needs_review | 1 | 109 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_realizationreturn` | `program` |  | needs_review | 1 | 995 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_realizationreturndetail` | `program` |  | needs_review | 1 | 3057 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_reconcileprocess` | `program` |  | needs_review | 43 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_region` | `program` |  | needs_review | 2 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_rekeningpenghimpunanqurban` | `program` |  | needs_review | 3 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_requestdistribusi` | `program` |  | needs_review | 2 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_statusreceivablereport` | `program` |  | needs_review | 1 | 75 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_statusrecrepdetail` | `program` |  | needs_review | 1 | 134 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_transaction` | `program` |  | needs_review | 19 | 15398 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_transactionitem` | `program` |  | needs_review | 26 | 31800 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_uploadedstatement` | `program` |  | needs_review | 1 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_visit` | `program` |  | needs_review | 1 | 18 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_visititem` | `program` |  | needs_review | 1 | 148 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_visitperson` | `program` |  | needs_review | 1 | 129 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_worksector` | `program` |  | needs_review | 1 | 20 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
 
 ## Views
 
-| Nama | Schema | Catatan |
-| --- | --- | --- |
-| `dcamountpartition` | `program` | needs_review (definisi view lihat DDL sumber) |
-| `mnrtransaction` | `program` | needs_review (definisi view lihat DDL sumber) |
-| `v_mustahiq` | `program` | needs_review (definisi view lihat DDL sumber) |
-| `v_mustahiqdata` | `program` | needs_review (definisi view lihat DDL sumber) |
-| `v_reconcilequrban` | `program` | needs_review (definisi view lihat DDL sumber) |
-| `v_reconciletransaction` | `program` | needs_review (definisi view lihat DDL sumber) |
-| `vemployee` | `program` | needs_review (definisi view lihat DDL sumber) |
+| Nama | Schema | Jenis | Kolom | Catatan |
+| --- | --- | --- | ---: | --- |
+| `dcamountpartition` | `program` | view | 3 | needs_review (definisi lihat DDL) |
+| `mnrtransaction` | `program` | view | 7 | needs_review (definisi lihat DDL) |
+| `v_mustahiq` | `program` | view | 5 | needs_review (definisi lihat DDL) |
+| `v_mustahiqdata` | `program` | view | 11 | needs_review (definisi lihat DDL) |
+| `v_reconcilequrban` | `program` | view | 8 | needs_review (definisi lihat DDL) |
+| `v_reconciletransaction` | `program` | view | 8 | needs_review (definisi lihat DDL) |
+| `vemployee` | `program` | view | 2 | needs_review (definisi lihat DDL) |
 
 ## Tables
 
@@ -279,22 +279,21 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `account_code` | `character varying(20)` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `account_name` | `character varying(100)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
+| 2 | `account_name` | `character varying(100)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 3 | `account_level` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 4 | `is_detail` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (account_code)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `account_pkey` | PRIMARY KEY | `PRIMARY KEY (account_code)` |
 
 ### Table `program.accounttransactionitem` <a id="table-program-accounttransactionitem"></a>
 
@@ -306,8 +305,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -320,9 +318,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (transactionitemid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `accounttransactionitem_pkey` | PRIMARY KEY | `PRIMARY KEY (transactionitemid)` |
 
 ### Table `program.activityappraisal` <a id="table-program-activityappraisal"></a>
 
@@ -334,8 +332,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -354,9 +351,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (activityappraisalid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `activityappraisal_pkey` | PRIMARY KEY | `PRIMARY KEY (activityappraisalid)` |
 
 ### Table `program.activityappraisalitem` <a id="table-program-activityappraisalitem"></a>
 
@@ -368,8 +365,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -384,9 +380,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (itemid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `activityappraisalitem_pkey` | PRIMARY KEY | `PRIMARY KEY (itemid)` |
 
 ### Table `program.activityappraisalitemtemplate` <a id="table-program-activityappraisalitemtemplate"></a>
 
@@ -398,8 +394,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 29 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -421,9 +416,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (itemtemplateid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `activityappraisalitemtemplate_pkey` | PRIMARY KEY | `PRIMARY KEY (itemtemplateid)` |
 
 ### Table `program.agenda` <a id="table-program-agenda"></a>
 
@@ -435,8 +430,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -449,9 +443,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (agendaid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `agenda_pkey` | PRIMARY KEY | `PRIMARY KEY (agendaid)` |
 
 ### Table `program.agendaitem` <a id="table-program-agendaitem"></a>
 
@@ -463,8 +457,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -476,9 +469,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (agendaitemid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `agendaitem_pkey` | PRIMARY KEY | `PRIMARY KEY (agendaitemid)` |
 
 ### Table `program.agendaitemtemplate` <a id="table-program-agendaitemtemplate"></a>
 
@@ -490,8 +483,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -504,9 +496,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (agendaitemtemplateid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `agendaitemtemplate_pkey` | PRIMARY KEY | `PRIMARY KEY (agendaitemtemplateid)` |
 
 ### Table `program.agendatemplate` <a id="table-program-agendatemplate"></a>
 
@@ -518,8 +510,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -532,9 +523,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (agendatemplateid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `agendatemplate_pkey` | PRIMARY KEY | `PRIMARY KEY (agendatemplateid)` |
 
 ### Table `program.appraisal` <a id="table-program-appraisal"></a>
 
@@ -546,8 +537,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 2 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -555,22 +545,22 @@ Daftar table:
 | 1 | `annualperiod` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 2 | `appraisaldate` | `timestamp(6) without time zone` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 3 | `appraisalid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
-| 4 | `appraisaltemplateid` | `integer` | YES |  |  | YES | full | synthetic_only | YES | needs_review |
+| 4 | `appraisaltemplateid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 5 | `appraisalyear` | `character varying(4)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 6 | `approvalstatus` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 7 | `monthperiod` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 8 | `weekperiod` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 9 | `appraisalsubject` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 10 | `subjectkeycount` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 11 | `customerid` | `integer` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
+| 11 | `customerid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 12 | `subjectkey1` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 13 | `subjectkey2` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (appraisalid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `appraisal_pkey` | PRIMARY KEY | `PRIMARY KEY (appraisalid)` |
 
 ### Table `program.appraisalitem` <a id="table-program-appraisalitem"></a>
 
@@ -582,8 +572,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 35 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -598,9 +587,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (itemid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `appraisalitem_pkey` | PRIMARY KEY | `PRIMARY KEY (itemid)` |
 
 ### Table `program.appraisalitemgroup` <a id="table-program-appraisalitemgroup"></a>
 
@@ -612,8 +601,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 2 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -623,9 +611,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (groupname)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `appraisalitemgroup_pkey` | PRIMARY KEY | `PRIMARY KEY (groupname)` |
 
 ### Table `program.appraisalitemtemplate` <a id="table-program-appraisalitemtemplate"></a>
 
@@ -637,13 +625,12 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 135 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `appraisaltemplateid` | `integer` | YES |  |  | YES | full | synthetic_only | YES | needs_review |
+| 1 | `appraisaltemplateid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 2 | `boolvaluestandard` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 3 | `description` | `character varying(200)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 4 | `floatvaluestandard` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
@@ -660,9 +647,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (itemtemplateid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `appraisalitemtemplate_pkey` | PRIMARY KEY | `PRIMARY KEY (itemtemplateid)` |
 
 ### Table `program.appraisaltemplate` <a id="table-program-appraisaltemplate"></a>
 
@@ -674,22 +661,21 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 16 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `appraisalname` | `character varying(50)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 2 | `appraisaltemplateid` | `integer` | NO |  | PK | YES | full | synthetic_only | YES | needs_review |
+| 2 | `appraisaltemplateid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 | 3 | `description` | `character varying(200)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 4 | `formula` | `character varying(285)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (appraisaltemplateid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `appraisaltemplate_pkey` | PRIMARY KEY | `PRIMARY KEY (appraisaltemplateid)` |
 
 ### Table `program.aqhpropose` <a id="table-program-aqhpropose"></a>
 
@@ -701,8 +687,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 25 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -721,9 +706,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (aqhproposeid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `aqhpropose_pkey` | PRIMARY KEY | `PRIMARY KEY (aqhproposeid)` |
 
 ### Table `program.assetcategory` <a id="table-program-assetcategory"></a>
 
@@ -735,8 +720,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -756,9 +740,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (assetcategoryid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `assetcategory_pkey` | PRIMARY KEY | `PRIMARY KEY (assetcategoryid)` |
 
 ### Table `program.balancepartition` <a id="table-program-balancepartition"></a>
 
@@ -770,8 +754,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 6 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -784,9 +767,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (balancepartitionid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `balancepartition_pkey` | PRIMARY KEY | `PRIMARY KEY (balancepartitionid)` |
 
 ### Table `program.bank` <a id="table-program-bank"></a>
 
@@ -798,8 +781,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 1 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -810,9 +792,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (bankcode)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `bank_pkey` | PRIMARY KEY | `PRIMARY KEY (bankcode)` |
 
 ### Table `program.bankaccountlist` <a id="table-program-bankaccountlist"></a>
 
@@ -824,8 +806,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 1 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -839,9 +820,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (bankaccountid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `bankaccountlist_pkey` | PRIMARY KEY | `PRIMARY KEY (bankaccountid)` |
 
 ### Table `program.blobregistration` <a id="table-program-blobregistration"></a>
 
@@ -853,8 +834,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -865,9 +845,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (id)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `blobregistration_pkey` | PRIMARY KEY | `PRIMARY KEY (id)` |
 
 ### Table `program.branch` <a id="table-program-branch"></a>
 
@@ -879,8 +859,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 58 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -893,9 +872,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (branchcode)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `branch_pkey` | PRIMARY KEY | `PRIMARY KEY (branchcode)` |
 
 ### Table `program.branchbankpic` <a id="table-program-branchbankpic"></a>
 
@@ -907,8 +886,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 53 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -926,9 +904,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (branchcode)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `branchbankpic_pkey` | PRIMARY KEY | `PRIMARY KEY (branchcode)` |
 
 ### Table `program.branchlocation` <a id="table-program-branchlocation"></a>
 
@@ -940,8 +918,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -955,9 +932,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (branch_code)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `branchlocation_pkey` | PRIMARY KEY | `PRIMARY KEY (branch_code)` |
 
 ### Table `program.cashadvancereturninfo` <a id="table-program-cashadvancereturninfo"></a>
 
@@ -969,8 +946,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -981,9 +957,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (sourcetransactionid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `cashadvancereturninfo_pkey` | PRIMARY KEY | `PRIMARY KEY (sourcetransactionid)` |
 
 ### Table `program.claimitem` <a id="table-program-claimitem"></a>
 
@@ -995,8 +971,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1009,9 +984,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (claimitemid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `claimitem_pkey` | PRIMARY KEY | `PRIMARY KEY (claimitemid)` |
 
 ### Table `program.claimtransactiondetailqurban` <a id="table-program-claimtransactiondetailqurban"></a>
 
@@ -1023,24 +998,23 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `claimtransactiondetailqurbanid` | `integer CONSTRAINT claimtransactiondetailqurba_claimtransactiondetailqurb_not_null` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
+| 1 | `claimtransactiondetailqurbanid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 | 2 | `claimtransactionqurbanid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 3 | `nominalklaim` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 4 | `productid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 5 | `donorid` | `integer` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
+| 5 | `donorid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 6 | `transactionitemid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (claimtransactiondetailqurbanid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `claimtransactiondetailqurban_pkey` | PRIMARY KEY | `PRIMARY KEY (claimtransactiondetailqurbanid)` |
 
 ### Table `program.claimtransactionqurban` <a id="table-program-claimtransactionqurban"></a>
 
@@ -1052,8 +1026,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1063,9 +1036,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (claimtransactionqurbanid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `claimtransactionqurban_pkey` | PRIMARY KEY | `PRIMARY KEY (claimtransactionqurbanid)` |
 
 ### Table `program.companion` <a id="table-program-companion"></a>
 
@@ -1077,22 +1050,21 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 1 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `customerid` | `integer` | NO |  |  | YES | partial | synthetic_only | YES | needs_review |
+| 1 | `customerid` | `integer` | NO |  |  | NO | none | reference_allowed | YES | needs_review |
 | 2 | `companionid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 | 3 | `parentid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 4 | `companionextnumber` | `character varying(60)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (companionid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `companion_pkey` | PRIMARY KEY | `PRIMARY KEY (companionid)` |
 
 ### Table `program.companioncontract` <a id="table-program-companioncontract"></a>
 
@@ -1104,8 +1076,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1127,9 +1098,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (contractno)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `companioncontract_pkey` | PRIMARY KEY | `PRIMARY KEY (contractno)` |
 
 ### Table `program.companionliabilityaccount` <a id="table-program-companionliabilityaccount"></a>
 
@@ -1141,8 +1112,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1153,9 +1123,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (accountno)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `companionliabilityaccount_pkey` | PRIMARY KEY | `PRIMARY KEY (accountno)` |
 
 ### Table `program.companionpersonalkum3` <a id="table-program-companionpersonalkum3"></a>
 
@@ -1167,22 +1137,21 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `customerid` | `integer` | NO |  | PK | YES | partial | synthetic_only | YES | needs_review |
+| 1 | `customerid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 | 2 | `workinghour` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 3 | `workplace` | `character varying(50)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 4 | `workposition` | `character varying(50)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (customerid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `companionpersonalkum3_pkey` | PRIMARY KEY | `PRIMARY KEY (customerid)` |
 
 ### Table `program.companionproduct` <a id="table-program-companionproduct"></a>
 
@@ -1194,8 +1163,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 1 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1206,9 +1174,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (productid, companionid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `companionproduct_pkey` | PRIMARY KEY | `PRIMARY KEY (productid, companionid)` |
 
 ### Table `program.companionvisit` <a id="table-program-companionvisit"></a>
 
@@ -1220,8 +1188,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1238,9 +1205,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (companionvisitid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `companionvisit_pkey` | PRIMARY KEY | `PRIMARY KEY (companionvisitid)` |
 
 ### Table `program.companionvisititem` <a id="table-program-companionvisititem"></a>
 
@@ -1252,8 +1219,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1268,9 +1234,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (itemid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `companionvisititem_pkey` | PRIMARY KEY | `PRIMARY KEY (itemid)` |
 
 ### Table `program.companionvisititemtemplate` <a id="table-program-companionvisititemtemplate"></a>
 
@@ -1282,8 +1248,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 9 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1303,9 +1268,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (itemtemplateid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `companionvisititemtemplate_pkey` | PRIMARY KEY | `PRIMARY KEY (itemtemplateid)` |
 
 ### Table `program.corporatedonor` <a id="table-program-corporatedonor"></a>
 
@@ -1317,8 +1282,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1330,19 +1294,19 @@ Daftar table:
 | 5 | `ownertype` | `character varying(30)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 6 | `establisheddate` | `timestamp(6) without time zone` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 7 | `establishedplace` | `character varying(50)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 8 | `contactperson` | `character varying(50)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 8 | `contactperson` | `character varying(50)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 9 | `patronagecompany` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 10 | `cpname` | `character varying(150)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 10 | `cpname` | `character varying(150)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 11 | `cpemail` | `character varying(200)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 12 | `cpphonenumber` | `character varying(30)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 13 | `cpmobilenumber` | `character varying(30)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
-| 14 | `donorid` | `integer` | NO |  | PK | YES | partial | synthetic_only | YES | needs_review |
+| 14 | `donorid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (donorid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `corporatedonor_pkey` | PRIMARY KEY | `PRIMARY KEY (donorid)` |
 
 ### Table `program.costitem` <a id="table-program-costitem"></a>
 
@@ -1354,8 +1318,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 81 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1366,9 +1329,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (costitemid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `costitem_pkey` | PRIMARY KEY | `PRIMARY KEY (costitemid)` |
 
 ### Table `program.currency` <a id="table-program-currency"></a>
 
@@ -1380,22 +1343,21 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 1 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `currency_code` | `character varying(20)` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `short_name` | `character varying(10)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
+| 2 | `short_name` | `character varying(10)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 3 | `full_name` | `character varying(50)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 4 | `kurs_tengah_bi` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (currency_code)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `currency_pkey` | PRIMARY KEY | `PRIMARY KEY (currency_code)` |
 
 ### Table `program.custom_idgen` <a id="table-program-custom-idgen"></a>
 
@@ -1407,8 +1369,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 748 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1420,9 +1381,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (idname, idcode)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `custom_idgen_pkey` | PRIMARY KEY | `PRIMARY KEY (idname, idcode)` |
 
 ### Table `program.customer` <a id="table-program-customer"></a>
 
@@ -1434,13 +1395,12 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 9.562 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `customerid` | `integer` | NO |  | PK | YES | partial | synthetic_only | YES | needs_review |
+| 1 | `customerid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 | 2 | `customername` | `character varying(50)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 3 | `addresscity` | `character varying(50)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 4 | `addresskecamatan` | `character varying(50)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
@@ -1450,20 +1410,20 @@ Daftar table:
 | 8 | `addressstreet` | `character varying(200)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 9 | `addresssubdistrict` | `character varying(50)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 10 | `branchcode` | `character varying(5)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 11 | `customerno` | `character varying(30)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
-| 12 | `customerstatus` | `character varying(1)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
+| 11 | `customerno` | `character varying(30)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 12 | `customerstatus` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 13 | `phonenumber` | `character varying(60)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 14 | `idpropinsi` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 15 | `idnegara` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 16 | `customertype` | `character varying(2)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
+| 16 | `customertype` | `character varying(2)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 17 | `fax` | `character varying(60)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 18 | `email` | `character varying(60)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (customerid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `customer_pkey` | PRIMARY KEY | `PRIMARY KEY (customerid)` |
 
 ### Table `program.customercorporate` <a id="table-program-customercorporate"></a>
 
@@ -1475,14 +1435,13 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 4.446 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `customerid` | `integer` | NO |  | PK | YES | partial | synthetic_only | YES | needs_review |
-| 2 | `cpname` | `character varying(150)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 1 | `customerid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
+| 2 | `cpname` | `character varying(150)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 3 | `cpphonenumber` | `character varying(60)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 4 | `cpmobilenumber` | `character varying(60)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 5 | `corporationnumber` | `character varying(60)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
@@ -1491,9 +1450,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (customerid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `customercorporate_pkey` | PRIMARY KEY | `PRIMARY KEY (customerid)` |
 
 ### Table `program.customerorphan` <a id="table-program-customerorphan"></a>
 
@@ -1505,8 +1464,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 1 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1515,11 +1473,11 @@ Daftar table:
 | 2 | `arthobby` | `character varying(200)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 3 | `bloodtype` | `character varying(2)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 4 | `currentdisease` | `character varying(200)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 5 | `customerid` | `integer` | NO |  | PK | YES | partial | synthetic_only | YES | needs_review |
+| 5 | `customerid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 | 6 | `dreamof` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 7 | `fathereducation` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 8 | `fatherincome` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 9 | `fathername` | `character varying(200)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 9 | `fathername` | `character varying(200)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 10 | `fatheroccupation` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 11 | `guardianaddress` | `character varying(200)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 12 | `guardiancity` | `character varying(100)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
@@ -1534,10 +1492,10 @@ Daftar table:
 | 21 | `weight` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 22 | `medicalreport` | `character varying(200)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 23 | `motheraddress` | `character varying(200)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
-| 24 | `mothereducation` | `integer` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
-| 25 | `motherincome` | `integer` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
+| 24 | `mothereducation` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 25 | `motherincome` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 26 | `mothername` | `character varying(200)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
-| 27 | `motheroccupation` | `integer` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
+| 27 | `motheroccupation` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 28 | `orphanagestatus` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 29 | `orphansubtype` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 30 | `physicaldescription` | `character varying(200)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
@@ -1550,9 +1508,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (customerid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `customerorphan_pkey` | PRIMARY KEY | `PRIMARY KEY (customerid)` |
 
 ### Table `program.customerpersonal` <a id="table-program-customerpersonal"></a>
 
@@ -1564,31 +1522,30 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 5.103 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `customerid` | `integer` | NO |  | PK | YES | partial | synthetic_only | YES | needs_review |
+| 1 | `customerid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 | 2 | `birthdate` | `timestamp(6) without time zone` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 3 | `birthplace` | `character varying(50)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
-| 4 | `identitytype` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 5 | `identitynumber` | `character varying(30)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 4 | `identitytype` | `character varying(1)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
+| 5 | `identitynumber` | `character varying(30)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 6 | `formaleducation` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 7 | `gender` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 8 | `marital` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 9 | `religion` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 10 | `totalfamily` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 11 | `worksector` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 12 | `customerpersonaltype` | `character varying(1)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
+| 12 | `customerpersonaltype` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 13 | `workid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (customerid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `customerpersonal_pkey` | PRIMARY KEY | `PRIMARY KEY (customerid)` |
 
 ### Table `program.daerahdistribusi` <a id="table-program-daerahdistribusi"></a>
 
@@ -1600,8 +1557,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1609,16 +1565,16 @@ Daftar table:
 | 1 | `picdistribusiid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 2 | `alamat` | `character varying(100)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 3 | `kontakperson` | `character varying(100)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `namalokasi` | `character varying(100)` | NO |  | PK | YES | partial | synthetic_only | YES | needs_review |
-| 5 | `telepon` | `character varying(100)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 4 | `namalokasi` | `character varying(100)` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
+| 5 | `telepon` | `character varying(100)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 6 | `isrequestbaru` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 7 | `regionid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (namalokasi)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `daerahdistribusi_pkey` | PRIMARY KEY | `PRIMARY KEY (namalokasi)` |
 
 ### Table `program.detailklaimtransaksiproject` <a id="table-program-detailklaimtransaksiproject"></a>
 
@@ -1630,8 +1586,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 4 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1642,9 +1597,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (detailklaimid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `detailklaimtransaksiproject_pkey` | PRIMARY KEY | `PRIMARY KEY (detailklaimid)` |
 
 ### Table `program.disease` <a id="table-program-disease"></a>
 
@@ -1656,8 +1611,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1667,9 +1621,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (diseasecode)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `disease_pkey` | PRIMARY KEY | `PRIMARY KEY (diseasecode)` |
 
 ### Table `program.diseasediagnosed` <a id="table-program-diseasediagnosed"></a>
 
@@ -1681,8 +1635,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1694,9 +1647,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (diseasediagnosedid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `diseasediagnosed_pkey` | PRIMARY KEY | `PRIMARY KEY (diseasediagnosedid)` |
 
 ### Table `program.donor` <a id="table-program-donor"></a>
 
@@ -1708,13 +1661,12 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 64 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `donorid` | `integer` | NO |  | PK | YES | partial | synthetic_only | YES | needs_review |
+| 1 | `donorid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 | 2 | `donorname` | `character varying(50)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 3 | `addressstreet` | `character varying(200)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 4 | `addresskelurahan` | `character varying(50)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
@@ -1725,11 +1677,11 @@ Daftar table:
 | 9 | `fax` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 10 | `referenceby` | `character varying(30)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 11 | `status` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 12 | `donortype` | `character varying(1)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
+| 12 | `donortype` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 13 | `addressstate` | `character varying(50)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 14 | `npwp` | `character varying(50)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
-| 15 | `donorno` | `character varying(20)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
-| 16 | `npwz` | `character varying(30)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 15 | `donorno` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 16 | `npwz` | `character varying(30)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 17 | `joindate` | `timestamp(6) without time zone` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 18 | `branchcode` | `character varying(5)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 19 | `addresskecamatan` | `character varying(50)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
@@ -1740,9 +1692,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (donorid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `donor_pkey` | PRIMARY KEY | `PRIMARY KEY (donorid)` |
 
 ### Table `program.donorbankaccount` <a id="table-program-donorbankaccount"></a>
 
@@ -1754,20 +1706,19 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `bankaccountid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `donorid` | `integer` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
+| 2 | `donorid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (bankaccountid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `donorbankaccount_pkey` | PRIMARY KEY | `PRIMARY KEY (bankaccountid)` |
 
 ### Table `program.donorliabilityaccount` <a id="table-program-donorliabilityaccount"></a>
 
@@ -1779,21 +1730,20 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `donorid` | `integer` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
-| 2 | `customerid` | `integer` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
+| 1 | `donorid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 2 | `customerid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 3 | `accountno` | `character varying(30)` | NO |  | PK | YES | partial | synthetic_only | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (accountno)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `donorliabilityaccount_pkey` | PRIMARY KEY | `PRIMARY KEY (accountno)` |
 
 ### Table `program.donormember` <a id="table-program-donormember"></a>
 
@@ -1805,20 +1755,19 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `donorid` | `integer` | NO |  | PK | YES | partial | synthetic_only | YES | needs_review |
-| 2 | `customerid` | `integer` | NO |  | PK | YES | partial | synthetic_only | YES | needs_review |
+| 1 | `donorid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
+| 2 | `customerid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (donorid, customerid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `donormember_pkey` | PRIMARY KEY | `PRIMARY KEY (donorid, customerid)` |
 
 ### Table `program.donorpersonal` <a id="table-program-donorpersonal"></a>
 
@@ -1830,19 +1779,18 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 64 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `donorid` | `integer` | NO |  | PK | YES | partial | synthetic_only | YES | needs_review |
+| 1 | `donorid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (donorid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `donorpersonal_pkey` | PRIMARY KEY | `PRIMARY KEY (donorid)` |
 
 ### Table `program.donorproduct` <a id="table-program-donorproduct"></a>
 
@@ -1854,21 +1802,20 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 64 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `donorid` | `integer` | NO |  | PK | YES | partial | synthetic_only | YES | needs_review |
+| 1 | `donorid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 | 2 | `productid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 | 3 | `programtype` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (donorid, productid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `donorproduct_pkey` | PRIMARY KEY | `PRIMARY KEY (donorid, productid)` |
 
 ### Table `program.employee` <a id="table-program-employee"></a>
 
@@ -1880,26 +1827,25 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `employeeid` | `character varying(20)` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `employeename` | `character varying(50)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 2 | `employeename` | `character varying(50)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 3 | `homeaddress` | `character varying(200)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
-| 4 | `identitytype` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 5 | `identityid` | `character varying(30)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 4 | `identitytype` | `character varying(1)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
+| 5 | `identityid` | `character varying(30)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 6 | `birthdate` | `timestamp(6) without time zone` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 7 | `birthplace` | `character varying(30)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 8 | `phonenumber` | `character varying(30)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (employeeid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `employee_pkey` | PRIMARY KEY | `PRIMARY KEY (employeeid)` |
 
 ### Table `program.enum_int` <a id="table-program-enum-int"></a>
 
@@ -1911,21 +1857,20 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 80 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `enum_name` | `character varying(32)` | NO |  | PK | YES | partial | synthetic_only | YES | needs_review |
+| 1 | `enum_name` | `character varying(32)` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 | 2 | `enum_value` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 | 3 | `enum_description` | `character varying(50)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (enum_name, enum_value)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `enum_int_pkey` | PRIMARY KEY | `PRIMARY KEY (enum_name, enum_value)` |
 
 ### Table `program.enum_varchar` <a id="table-program-enum-varchar"></a>
 
@@ -1937,21 +1882,20 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 190 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `enum_name` | `character varying(32)` | NO |  | PK | YES | partial | synthetic_only | YES | needs_review |
+| 1 | `enum_name` | `character varying(32)` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 | 2 | `enum_value` | `character varying(2)` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 | 3 | `enum_description` | `character varying(50)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (enum_name, enum_value)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `enum_varchar_pkey` | PRIMARY KEY | `PRIMARY KEY (enum_name, enum_value)` |
 
 ### Table `program.event` <a id="table-program-event"></a>
 
@@ -1963,8 +1907,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1979,9 +1922,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (eventid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `event_pkey` | PRIMARY KEY | `PRIMARY KEY (eventid)` |
 
 ### Table `program.eventattendance` <a id="table-program-eventattendance"></a>
 
@@ -1993,8 +1936,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2006,9 +1948,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (eventattendanceid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `eventattendance_pkey` | PRIMARY KEY | `PRIMARY KEY (eventattendanceid)` |
 
 ### Table `program.eventksm` <a id="table-program-eventksm"></a>
 
@@ -2020,8 +1962,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2032,9 +1973,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (eventid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `eventksm_pkey` | PRIMARY KEY | `PRIMARY KEY (eventid)` |
 
 ### Table `program.eventplan` <a id="table-program-eventplan"></a>
 
@@ -2046,8 +1987,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2066,9 +2006,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (eventplanid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `eventplan_pkey` | PRIMARY KEY | `PRIMARY KEY (eventplanid)` |
 
 ### Table `program.eventplanattendance` <a id="table-program-eventplanattendance"></a>
 
@@ -2080,8 +2020,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2092,9 +2031,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (eventplanattendanceid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `eventplanattendance_pkey` | PRIMARY KEY | `PRIMARY KEY (eventplanattendanceid)` |
 
 ### Table `program.eventplanksm` <a id="table-program-eventplanksm"></a>
 
@@ -2106,8 +2045,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2123,9 +2061,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (eventplanid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `eventplanksm_pkey` | PRIMARY KEY | `PRIMARY KEY (eventplanid)` |
 
 ### Table `program.externaldebtor` <a id="table-program-externaldebtor"></a>
 
@@ -2137,8 +2075,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2146,16 +2083,16 @@ Daftar table:
 | 1 | `debtorid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 | 2 | `debtorcode` | `character varying(5)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 3 | `branchcode` | `character varying(3)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `debtorname` | `character varying(100)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 4 | `debtorname` | `character varying(100)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 5 | `debtorphone` | `character varying(30)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 6 | `debtoraddress` | `character varying(200)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 7 | `description` | `character varying(200)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (debtorid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `externaldebtor_pkey` | PRIMARY KEY | `PRIMARY KEY (debtorid)` |
 
 ### Table `program.financialaccount` <a id="table-program-financialaccount"></a>
 
@@ -2167,8 +2104,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2187,9 +2123,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (accountno)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `financialaccount_pkey` | PRIMARY KEY | `PRIMARY KEY (accountno)` |
 
 ### Table `program.financingaccount` <a id="table-program-financingaccount"></a>
 
@@ -2201,8 +2137,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 3 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2227,9 +2162,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (accountno)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `financingaccount_pkey` | PRIMARY KEY | `PRIMARY KEY (accountno)` |
 
 ### Table `program.financingtransactionitem` <a id="table-program-financingtransactionitem"></a>
 
@@ -2241,8 +2176,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 5 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2252,9 +2186,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (transactionitemid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `financingtransactionitem_pkey` | PRIMARY KEY | `PRIMARY KEY (transactionitemid)` |
 
 ### Table `program.glinterface` <a id="table-program-glinterface"></a>
 
@@ -2266,8 +2200,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2281,9 +2214,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (interfaceid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `glinterface_pkey` | PRIMARY KEY | `PRIMARY KEY (interfaceid)` |
 
 ### Table `program.glinterfacecontainer` <a id="table-program-glinterfacecontainer"></a>
 
@@ -2295,8 +2228,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2307,9 +2239,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (glicontainerid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `glinterfacecontainer_pkey` | PRIMARY KEY | `PRIMARY KEY (glicontainerid)` |
 
 ### Table `program.glinterfacemember` <a id="table-program-glinterfacemember"></a>
 
@@ -2321,8 +2253,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2336,9 +2267,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (glimemberid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `glinterfacemember_pkey` | PRIMARY KEY | `PRIMARY KEY (glimemberid)` |
 
 ### Table `program.healthliabilitytransactionitem` <a id="table-program-healthliabilitytransactionitem"></a>
 
@@ -2350,8 +2281,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2365,9 +2295,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (transactionitemid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `healthliabilitytransactionitem_pkey` | PRIMARY KEY | `PRIMARY KEY (transactionitemid)` |
 
 ### Table `program.historyofchanges` <a id="table-program-historyofchanges"></a>
 
@@ -2379,8 +2309,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2398,9 +2327,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (historyid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `historyofchanges_pkey` | PRIMARY KEY | `PRIMARY KEY (historyid)` |
 
 ### Table `program.id_gen` <a id="table-program-id-gen"></a>
 
@@ -2412,8 +2341,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 42 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2424,9 +2352,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (id_code)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `id_gen_pkey` | PRIMARY KEY | `PRIMARY KEY (id_code)` |
 
 ### Table `program.inbox` <a id="table-program-inbox"></a>
 
@@ -2438,8 +2366,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2457,9 +2384,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (inboxid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `inbox_pkey` | PRIMARY KEY | `PRIMARY KEY (inboxid)` |
 
 ### Table `program.inboxhistory` <a id="table-program-inboxhistory"></a>
 
@@ -2471,8 +2398,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2487,9 +2413,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (inboxhistoryid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `inboxhistory_pkey` | PRIMARY KEY | `PRIMARY KEY (inboxhistoryid)` |
 
 ### Table `program.inboxtransaction` <a id="table-program-inboxtransaction"></a>
 
@@ -2501,8 +2427,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2512,9 +2437,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (inboxid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `inboxtransaction_pkey` | PRIMARY KEY | `PRIMARY KEY (inboxid)` |
 
 ### Table `program.individualdonor` <a id="table-program-individualdonor"></a>
 
@@ -2526,8 +2451,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2535,9 +2459,9 @@ Daftar table:
 | 1 | `gender` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 2 | `birthplace` | `character varying(30)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 3 | `birthdate` | `timestamp(6) without time zone` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
-| 4 | `identitytype` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 4 | `identitytype` | `character varying(1)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 5 | `religion` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 6 | `identitynumber` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 6 | `identitynumber` | `character varying(20)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 7 | `maritalstate` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 8 | `language` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 9 | `lastformaleducation` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
@@ -2552,7 +2476,7 @@ Daftar table:
 | 18 | `officephonenumber` | `character varying(50)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 19 | `email` | `character varying(200)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 20 | `mobilephone` | `character varying(20)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
-| 21 | `donorid` | `integer` | NO |  | PK | YES | partial | synthetic_only | YES | needs_review |
+| 21 | `donorid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 | 22 | `idpropinsioffice` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 23 | `officekecamatan` | `character varying(50)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 24 | `jobposition` | `character varying(40)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
@@ -2563,9 +2487,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (donorid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `individualdonor_pkey` | PRIMARY KEY | `PRIMARY KEY (donorid)` |
 
 ### Table `program.itemuploadedstatement` <a id="table-program-itemuploadedstatement"></a>
 
@@ -2577,8 +2501,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2599,9 +2522,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (itemstatementid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `itemuploadedstatement_pkey` | PRIMARY KEY | `PRIMARY KEY (itemstatementid)` |
 
 ### Table `program.kjks` <a id="table-program-kjks"></a>
 
@@ -2613,18 +2536,17 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `customerid` | `integer` | NO |  | PK | YES | partial | synthetic_only | YES | needs_review |
+| 1 | `customerid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 | 2 | `skmenteri` | `character varying(60)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 3 | `chairmanname` | `character varying(50)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 4 | `chairmanphonenumber` | `character varying(60)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
-| 5 | `secretaryname` | `character varying(50)` | YES |  |  | YES | full | synthetic_only | YES | needs_review |
-| 6 | `secretaryphonenumber` | `character varying(60)` | YES |  |  | YES | full | synthetic_only | YES | needs_review |
+| 5 | `secretaryname` | `character varying(50)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 6 | `secretaryphonenumber` | `character varying(60)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 7 | `treasurername` | `character varying(50)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 8 | `treasurerphonenumber` | `character varying(60)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 9 | `photo1` | `character varying(60)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
@@ -2640,9 +2562,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (customerid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `kjks_pkey` | PRIMARY KEY | `PRIMARY KEY (customerid)` |
 
 ### Table `program.klaimtransaksiproject` <a id="table-program-klaimtransaksiproject"></a>
 
@@ -2654,8 +2576,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 2 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2673,9 +2594,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (idtransaksiklaim)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `klaimtransaksiproject_pkey` | PRIMARY KEY | `PRIMARY KEY (idtransaksiklaim)` |
 
 ### Table `program.konversiperolehanqurban` <a id="table-program-konversiperolehanqurban"></a>
 
@@ -2687,8 +2608,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2702,9 +2622,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (konversiperolehanqurbanid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `konversiperolehanqurban_pkey` | PRIMARY KEY | `PRIMARY KEY (konversiperolehanqurbanid)` |
 
 ### Table `program.liabilityaccount` <a id="table-program-liabilityaccount"></a>
 
@@ -2716,8 +2636,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 1 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2727,9 +2646,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (accountno)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `liabilityaccount_pkey` | PRIMARY KEY | `PRIMARY KEY (accountno)` |
 
 ### Table `program.liabilitytransactionitem` <a id="table-program-liabilitytransactionitem"></a>
 
@@ -2741,8 +2660,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2753,9 +2671,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (transactionitemid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `liabilitytransactionitem_pkey` | PRIMARY KEY | `PRIMARY KEY (transactionitemid)` |
 
 ### Table `program.linkedprograms` <a id="table-program-linkedprograms"></a>
 
@@ -2767,8 +2685,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2779,9 +2696,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (linkedprogramid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `linkedprograms_pkey` | PRIMARY KEY | `PRIMARY KEY (linkedprogramid)` |
 
 ### Table `program.mapreconcile` <a id="table-program-mapreconcile"></a>
 
@@ -2793,8 +2710,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2806,9 +2722,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (mapid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `mapreconcile_pkey` | PRIMARY KEY | `PRIMARY KEY (mapid)` |
 
 ### Table `program.marginitem` <a id="table-program-marginitem"></a>
 
@@ -2820,8 +2736,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2836,9 +2751,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (itemstatementid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `marginitem_pkey` | PRIMARY KEY | `PRIMARY KEY (itemstatementid)` |
 
 ### Table `program.marketingqurban` <a id="table-program-marketingqurban"></a>
 
@@ -2850,13 +2765,12 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 26 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `customerid` | `integer` | NO |  |  | YES | partial | synthetic_only | YES | needs_review |
+| 1 | `customerid` | `integer` | NO |  |  | NO | none | reference_allowed | YES | needs_review |
 | 2 | `marketingqurbanid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 | 3 | `bankaccountno` | `character varying(20)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 4 | `mqtype` | `character varying(2)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
@@ -2865,9 +2779,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (marketingqurbanid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `marketingqurban_pkey` | PRIMARY KEY | `PRIMARY KEY (marketingqurbanid)` |
 
 ### Table `program.masjidkum3` <a id="table-program-masjidkum3"></a>
 
@@ -2879,8 +2793,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 75 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2888,7 +2801,7 @@ Daftar table:
 | 1 | `afiliasiorganisasi` | `character varying(200)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 2 | `alamat` | `character varying(200)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 3 | `bendahara` | `character varying(50)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `contactperson` | `character varying(50)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 4 | `contactperson` | `character varying(50)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 5 | `cpphone` | `character varying(20)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 6 | `foto1` | `character varying(100)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 7 | `foto2` | `character varying(100)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
@@ -2910,9 +2823,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (mustahiqgroupid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `masjidkum3_pkey` | PRIMARY KEY | `PRIMARY KEY (mustahiqgroupid)` |
 
 ### Table `program.masterjenisdonasiqurban` <a id="table-program-masterjenisdonasiqurban"></a>
 
@@ -2924,8 +2837,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 4 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2939,9 +2851,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (paketqurbanid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `masterjenisdonasiqurban_pkey` | PRIMARY KEY | `PRIMARY KEY (paketqurbanid)` |
 
 ### Table `program.mpz` <a id="table-program-mpz"></a>
 
@@ -2953,15 +2865,14 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `assets` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 2 | `candidatecount` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `customerid` | `integer` | NO |  | PK | YES | partial | synthetic_only | YES | needs_review |
+| 3 | `customerid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 | 4 | `membercount` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 5 | `unitsector` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 6 | `zisfundpreviousmonth` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
@@ -2970,9 +2881,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (customerid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `mpz_pkey` | PRIMARY KEY | `PRIMARY KEY (customerid)` |
 
 ### Table `program.mpzzisallocation` <a id="table-program-mpzzisallocation"></a>
 
@@ -2984,13 +2895,12 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `customerid` | `integer` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
+| 1 | `customerid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 2 | `fundamount` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 3 | `fundingperiodename` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 4 | `sectorname` | `character varying(50)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
@@ -2998,9 +2908,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (zisallocationid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `mpzzisallocation_pkey` | PRIMARY KEY | `PRIMARY KEY (zisallocationid)` |
 
 ### Table `program.mustahiq` <a id="table-program-mustahiq"></a>
 
@@ -3012,8 +2922,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 9.549 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -3022,15 +2931,15 @@ Daftar table:
 | 2 | `mustahiqtype` | `character varying(2)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 3 | `mustahiqid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 | 4 | `mustahiqgroupid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 5 | `customerid` | `integer` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
+| 5 | `customerid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 6 | `companionid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 7 | `ashnaf` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (mustahiqid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `mustahiq_pkey` | PRIMARY KEY | `PRIMARY KEY (mustahiqid)` |
 
 ### Table `program.mustahiqadditionalinfo` <a id="table-program-mustahiqadditionalinfo"></a>
 
@@ -3042,8 +2951,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 15.611 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -3070,9 +2978,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (mustahiqinfoid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `mustahiqadditionalinfo_pkey` | PRIMARY KEY | `PRIMARY KEY (mustahiqinfoid)` |
 
 ### Table `program.mustahiqappraisal` <a id="table-program-mustahiqappraisal"></a>
 
@@ -3084,8 +2992,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -3096,9 +3003,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (appraisalid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `mustahiqappraisal_pkey` | PRIMARY KEY | `PRIMARY KEY (appraisalid)` |
 
 ### Table `program.mustahiqaqh` <a id="table-program-mustahiqaqh"></a>
 
@@ -3110,8 +3017,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 24 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -3126,9 +3032,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (mustahiqid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `mustahiqaqh_pkey` | PRIMARY KEY | `PRIMARY KEY (mustahiqid)` |
 
 ### Table `program.mustahiqbankaccount` <a id="table-program-mustahiqbankaccount"></a>
 
@@ -3140,8 +3046,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 1 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -3159,9 +3064,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (bankaccountid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `mustahiqbankaccount_pkey` | PRIMARY KEY | `PRIMARY KEY (bankaccountid)` |
 
 ### Table `program.mustahiqcandidate` <a id="table-program-mustahiqcandidate"></a>
 
@@ -3173,14 +3078,13 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 1 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `boys` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 2 | `customerid` | `integer` | NO |  | PK | YES | partial | synthetic_only | YES | needs_review |
+| 2 | `customerid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 | 3 | `dependents` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 4 | `firstchildedu` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 5 | `girls` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
@@ -3196,9 +3100,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (customerid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `mustahiqcandidate_pkey` | PRIMARY KEY | `PRIMARY KEY (customerid)` |
 
 ### Table `program.mustahiqcorporate` <a id="table-program-mustahiqcorporate"></a>
 
@@ -3210,22 +3114,21 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 4.446 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `cpname` | `character varying(150)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 1 | `cpname` | `character varying(150)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 2 | `cpphonenumber` | `character varying(30)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 3 | `cpmobilenumber` | `character varying(30)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 4 | `mustahiqid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (mustahiqid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `mustahiqcorporate_pkey` | PRIMARY KEY | `PRIMARY KEY (mustahiqid)` |
 
 ### Table `program.mustahiqgroup` <a id="table-program-mustahiqgroup"></a>
 
@@ -3237,8 +3140,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 94 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -3255,9 +3157,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (mustahiqgroupid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `mustahiqgroup_pkey` | PRIMARY KEY | `PRIMARY KEY (mustahiqgroupid)` |
 
 ### Table `program.mustahiqgroupdetail` <a id="table-program-mustahiqgroupdetail"></a>
 
@@ -3269,8 +3171,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -3283,9 +3184,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (detailid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `mustahiqgroupdetail_pkey` | PRIMARY KEY | `PRIMARY KEY (detailid)` |
 
 ### Table `program.mustahiqkum3` <a id="table-program-mustahiqkum3"></a>
 
@@ -3297,8 +3198,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -3311,9 +3211,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (mustahiqid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `mustahiqkum3_pkey` | PRIMARY KEY | `PRIMARY KEY (mustahiqid)` |
 
 ### Table `program.mustahiqliabilityaccount` <a id="table-program-mustahiqliabilityaccount"></a>
 
@@ -3325,8 +3225,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 1 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -3339,9 +3238,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (accountno)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `mustahiqliabilityaccount_pkey` | PRIMARY KEY | `PRIMARY KEY (accountno)` |
 
 ### Table `program.mustahiqpersonal` <a id="table-program-mustahiqpersonal"></a>
 
@@ -3353,8 +3252,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 5.103 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -3362,14 +3260,14 @@ Daftar table:
 | 1 | `mustahiqgender` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 2 | `mustahiqbirthplace` | `character varying(150)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 3 | `mustahiqbirthdate` | `timestamp(6) without time zone` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
-| 4 | `mustahiqidentitynumber` | `character varying(30)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 4 | `mustahiqidentitynumber` | `character varying(30)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 5 | `mustahiqreligion` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 6 | `mustahiqtotalfamily` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 7 | `mustahiqformaleducation` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 8 | `mustahiqmarital` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 9 | `mustahiqworksector` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 10 | `mustahiqashnaf` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 11 | `mustahiqidentitytype` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 11 | `mustahiqidentitytype` | `character varying(1)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 12 | `mustahiqid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 | 13 | `programtype` | `character varying(2)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 14 | `mustahiqpersonaltype` | `character varying(2)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
@@ -3379,9 +3277,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (mustahiqid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `mustahiqpersonal_pkey` | PRIMARY KEY | `PRIMARY KEY (mustahiqid)` |
 
 ### Table `program.mustahiqproduct` <a id="table-program-mustahiqproduct"></a>
 
@@ -3393,8 +3291,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 16.754 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -3428,9 +3325,15 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (mustahiqproductid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `mustahiqproduct_pkey` | PRIMARY KEY | `PRIMARY KEY (mustahiqproductid)` |
+
+#### Indexes
+
+| Nama | Kolom | Unique | Method | Predicate |
+| --- | --- | --- | --- | --- |
+| `idx_mustahiqproduct_productid` | `productid` | NO | btree |  |
 
 ### Table `program.mustahiqproductgroup` <a id="table-program-mustahiqproductgroup"></a>
 
@@ -3442,8 +3345,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 93 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -3455,9 +3357,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (mustahiqproductgroupid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `mustahiqproductgroup_pkey` | PRIMARY KEY | `PRIMARY KEY (mustahiqproductgroupid)` |
 
 ### Table `program.mustahiqproject` <a id="table-program-mustahiqproject"></a>
 
@@ -3469,8 +3371,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -3482,9 +3383,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (mustahiqproductid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `mustahiqproject_pkey` | PRIMARY KEY | `PRIMARY KEY (mustahiqproductid)` |
 
 ### Table `program.mustahiqqurban` <a id="table-program-mustahiqqurban"></a>
 
@@ -3496,22 +3397,21 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `mustahiqid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 | 2 | `mustahiqage` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `namalokasi` | `character varying(30)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
+| 3 | `namalokasi` | `character varying(30)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 4 | `description` | `character varying(100)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (mustahiqid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `mustahiqqurban_pkey` | PRIMARY KEY | `PRIMARY KEY (mustahiqid)` |
 
 ### Table `program.negara` <a id="table-program-negara"></a>
 
@@ -3523,20 +3423,19 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 1 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `idnegara` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `nama_negara` | `character varying(20)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
+| 2 | `nama_negara` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (idnegara)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `negara_pkey` | PRIMARY KEY | `PRIMARY KEY (idnegara)` |
 
 ### Table `program.orphanbalancepartition` <a id="table-program-orphanbalancepartition"></a>
 
@@ -3548,8 +3447,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 6 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -3559,9 +3457,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (balancepartitionid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `orphanbalancepartition_pkey` | PRIMARY KEY | `PRIMARY KEY (balancepartitionid)` |
 
 ### Table `program.orphanbeasiswa` <a id="table-program-orphanbeasiswa"></a>
 
@@ -3573,15 +3471,14 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `age` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 2 | `aschildnumber` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `customerid` | `integer` | NO |  | PK | YES | partial | synthetic_only | YES | needs_review |
+| 3 | `customerid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 | 4 | `dependent` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 5 | `fatheraddress` | `character varying(200)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 6 | `fatherbirthdate` | `timestamp(6) without time zone` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
@@ -3594,7 +3491,7 @@ Daftar table:
 | 13 | `insurance` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 14 | `insuranceno` | `character varying(30)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 15 | `isfatheralive` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 16 | `ismotheralive` | `character varying(1)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
+| 16 | `ismotheralive` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 17 | `lifewith` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 18 | `monthlyelectricitycost` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 19 | `monthlycellularcost` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
@@ -3615,9 +3512,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (customerid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `orphanbeasiswa_pkey` | PRIMARY KEY | `PRIMARY KEY (customerid)` |
 
 ### Table `program.orphandebtlist` <a id="table-program-orphandebtlist"></a>
 
@@ -3629,22 +3526,21 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `customerid` | `integer` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
+| 1 | `customerid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 2 | `debtid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 | 3 | `category` | `character varying(50)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 4 | `loanvalues` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (debtid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `orphandebtlist_pkey` | PRIMARY KEY | `PRIMARY KEY (debtid)` |
 
 ### Table `program.orphankafala` <a id="table-program-orphankafala"></a>
 
@@ -3656,18 +3552,17 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 1 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `causeoforphanage` | `character varying(50)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 2 | `cpmobileno` | `character varying(20)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
-| 3 | `customerid` | `integer` | NO |  | PK | YES | partial | synthetic_only | YES | needs_review |
+| 3 | `customerid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 | 4 | `datekafalaended` | `timestamp(6) without time zone` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 5 | `datekafalastarted` | `timestamp(6) without time zone` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 6 | `donorid` | `integer` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
+| 6 | `donorid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 7 | `extracircularactivities` | `character varying(50)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 8 | `fathercauseofdeath` | `character varying(50)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 9 | `fathercurrenteconomic` | `character varying(50)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
@@ -3676,9 +3571,9 @@ Daftar table:
 | 12 | `guardianphonenumber` | `character varying(20)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 13 | `hobbies` | `character varying(50)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 14 | `mentorremarks` | `character varying(100)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 15 | `mothercauseofdeath` | `character varying(50)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
-| 16 | `mothercurrenteconomic` | `character varying(50)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
-| 17 | `mothermarital` | `character varying(1)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
+| 15 | `mothercauseofdeath` | `character varying(50)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 16 | `mothercurrenteconomic` | `character varying(50)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 17 | `mothermarital` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 18 | `numberofbrothers` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 19 | `numberofsisters` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 20 | `olduisid` | `character varying(30)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
@@ -3687,9 +3582,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (customerid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `orphankafala_pkey` | PRIMARY KEY | `PRIMARY KEY (customerid)` |
 
 ### Table `program.orphankafalaliability` <a id="table-program-orphankafalaliability"></a>
 
@@ -3701,8 +3596,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 1 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -3711,9 +3605,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (accountno)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `orphankafalaliability_pkey` | PRIMARY KEY | `PRIMARY KEY (accountno)` |
 
 ### Table `program.orphanksm` <a id="table-program-orphanksm"></a>
 
@@ -3725,22 +3619,21 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `customerid` | `integer` | NO |  | PK | YES | partial | synthetic_only | YES | needs_review |
+| 1 | `customerid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 | 2 | `orphanlevel` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 3 | `fotopeserta` | `character varying(200)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 4 | `fotopenyakit` | `character varying(200)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (customerid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `orphanksm_pkey` | PRIMARY KEY | `PRIMARY KEY (customerid)` |
 
 ### Table `program.orphansiblings` <a id="table-program-orphansiblings"></a>
 
@@ -3752,21 +3645,20 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `siblingsid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `customerid` | `integer` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
+| 2 | `customerid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 3 | `siblingsname` | `character varying(100)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (siblingsid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `orphansiblings_pkey` | PRIMARY KEY | `PRIMARY KEY (siblingsid)` |
 
 ### Table `program.orphantertiarylist` <a id="table-program-orphantertiarylist"></a>
 
@@ -3778,22 +3670,21 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `customerid` | `integer` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
+| 1 | `customerid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 2 | `tertiaryid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 | 3 | `tertiaryname` | `character varying(50)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 4 | `quantity` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (tertiaryid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `orphantertiarylist_pkey` | PRIMARY KEY | `PRIMARY KEY (tertiaryid)` |
 
 ### Table `program.parameterglobal` <a id="table-program-parameterglobal"></a>
 
@@ -3805,8 +3696,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 6 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -3823,9 +3713,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (kode_parameter)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `parameterglobal_pkey` | PRIMARY KEY | `PRIMARY KEY (kode_parameter)` |
 
 ### Table `program.parameterinbox` <a id="table-program-parameterinbox"></a>
 
@@ -3837,22 +3727,21 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `kodeinbox` | `character varying(10)` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 | 2 | `description` | `character varying(50)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `namaform` | `character varying(100)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
+| 3 | `namaform` | `character varying(100)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 4 | `taginbox` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (kodeinbox)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `parameterinbox_pkey` | PRIMARY KEY | `PRIMARY KEY (kodeinbox)` |
 
 ### Table `program.parameterjournal` <a id="table-program-parameterjournal"></a>
 
@@ -3864,8 +3753,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -3877,9 +3765,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (parameterjournalid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `parameterjournal_pkey` | PRIMARY KEY | `PRIMARY KEY (parameterjournalid)` |
 
 ### Table `program.parameterjournalitem` <a id="table-program-parameterjournalitem"></a>
 
@@ -3891,8 +3779,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -3910,9 +3797,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (parameterjournalitemid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `parameterjournalitem_pkey` | PRIMARY KEY | `PRIMARY KEY (parameterjournalitemid)` |
 
 ### Table `program.partner` <a id="table-program-partner"></a>
 
@@ -3924,16 +3811,15 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 20 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `partnertype` | `character varying(2)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 2 | `partnerid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
-| 3 | `customerid` | `integer` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
-| 4 | `partnercpname` | `character varying(200)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 3 | `customerid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 4 | `partnercpname` | `character varying(200)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 5 | `partnercpmobilephone` | `character varying(20)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 6 | `partnercpaddress` | `character varying(200)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 7 | `partnercpemail` | `character varying(150)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
@@ -3942,9 +3828,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (partnerid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `partner_pkey` | PRIMARY KEY | `PRIMARY KEY (partnerid)` |
 
 ### Table `program.pequrban` <a id="table-program-pequrban"></a>
 
@@ -3956,13 +3842,12 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 64 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `donorid` | `integer` | NO |  | PK | YES | partial | synthetic_only | YES | needs_review |
+| 1 | `donorid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 | 2 | `productid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 | 3 | `referensi` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 4 | `issudahprosesklaim` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
@@ -3973,9 +3858,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (donorid, productid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `pequrban_pkey` | PRIMARY KEY | `PRIMARY KEY (donorid, productid)` |
 
 ### Table `program.perolehanqurban` <a id="table-program-perolehanqurban"></a>
 
@@ -3987,8 +3872,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -4006,9 +3890,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (productid, perolehanqurbanid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `perolehanqurban_pkey` | PRIMARY KEY | `PRIMARY KEY (productid, perolehanqurbanid)` |
 
 ### Table `program.picdistribusi` <a id="table-program-picdistribusi"></a>
 
@@ -4020,8 +3904,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -4029,13 +3912,13 @@ Daftar table:
 | 1 | `picdistribusiid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 | 2 | `bankaccountno` | `character varying(20)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 3 | `bankaccountname` | `character varying(50)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `customerid` | `integer` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
+| 4 | `customerid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (picdistribusiid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `picdistribusi_pkey` | PRIMARY KEY | `PRIMARY KEY (picdistribusiid)` |
 
 ### Table `program.product` <a id="table-program-product"></a>
 
@@ -4047,8 +3930,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 79 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -4082,9 +3964,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (productid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `product_pkey` | PRIMARY KEY | `PRIMARY KEY (productid)` |
 
 ### Table `program.productaccount` <a id="table-program-productaccount"></a>
 
@@ -4096,8 +3978,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 12 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -4108,9 +3989,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (accountno)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `productaccount_pkey` | PRIMARY KEY | `PRIMARY KEY (accountno)` |
 
 ### Table `program.productdetail` <a id="table-program-productdetail"></a>
 
@@ -4122,8 +4003,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -4136,9 +4016,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (productdetailid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `productdetail_pkey` | PRIMARY KEY | `PRIMARY KEY (productdetailid)` |
 
 ### Table `program.productgroup` <a id="table-program-productgroup"></a>
 
@@ -4150,8 +4030,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 5 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -4165,9 +4044,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (productgroupid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `productgroup_pkey` | PRIMARY KEY | `PRIMARY KEY (productgroupid)` |
 
 ### Table `program.producthierarchy` <a id="table-program-producthierarchy"></a>
 
@@ -4179,8 +4058,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -4192,9 +4070,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (hierarchyid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `producthierarchy_pkey` | PRIMARY KEY | `PRIMARY KEY (hierarchyid)` |
 
 ### Table `program.producttarget` <a id="table-program-producttarget"></a>
 
@@ -4206,8 +4084,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -4220,9 +4097,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (producttargetid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `producttarget_pkey` | PRIMARY KEY | `PRIMARY KEY (producttargetid)` |
 
 ### Table `program.producttargetcomponent` <a id="table-program-producttargetcomponent"></a>
 
@@ -4234,8 +4111,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -4249,9 +4125,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (componentid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `producttargetcomponent_pkey` | PRIMARY KEY | `PRIMARY KEY (componentid)` |
 
 ### Table `program.producttargethistory` <a id="table-program-producttargethistory"></a>
 
@@ -4263,8 +4139,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -4276,9 +4151,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (producttargethistoryid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `producttargethistory_pkey` | PRIMARY KEY | `PRIMARY KEY (producttargethistoryid)` |
 
 ### Table `program.producttransactionitem` <a id="table-program-producttransactionitem"></a>
 
@@ -4290,8 +4165,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 5 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -4302,9 +4176,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (transactionitemid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `producttransactionitem_pkey` | PRIMARY KEY | `PRIMARY KEY (transactionitemid)` |
 
 ### Table `program.program` <a id="table-program-program"></a>
 
@@ -4316,8 +4190,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 83 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -4327,9 +4200,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (productid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `program_pkey` | PRIMARY KEY | `PRIMARY KEY (productid)` |
 
 ### Table `program.programaqh` <a id="table-program-programaqh"></a>
 
@@ -4341,8 +4214,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 11 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -4354,10 +4226,10 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (productid)` |  |
-| `programaqh_branchcode_key` | UNIQUE | `UNIQUE (branchcode)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `programaqh_pkey` | PRIMARY KEY | `PRIMARY KEY (productid)` |
+| `programaqh_branchcode_key` | UNIQUE | `UNIQUE (branchcode)` |
 
 ### Table `program.programksm` <a id="table-program-programksm"></a>
 
@@ -4369,8 +4241,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 1 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -4380,9 +4251,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (productid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `programksm_pkey` | PRIMARY KEY | `PRIMARY KEY (productid)` |
 
 ### Table `program.programqurban` <a id="table-program-programqurban"></a>
 
@@ -4394,8 +4265,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 1 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -4407,9 +4277,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (productid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `programqurban_pkey` | PRIMARY KEY | `PRIMARY KEY (productid)` |
 
 ### Table `program.project` <a id="table-program-project"></a>
 
@@ -4421,8 +4291,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 4 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -4434,9 +4303,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (productid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `project_pkey` | PRIMARY KEY | `PRIMARY KEY (productid)` |
 
 ### Table `program.projectaccount` <a id="table-program-projectaccount"></a>
 
@@ -4448,8 +4317,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -4461,9 +4329,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (accountno)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `projectaccount_pkey` | PRIMARY KEY | `PRIMARY KEY (accountno)` |
 
 ### Table `program.propinsi` <a id="table-program-propinsi"></a>
 
@@ -4475,8 +4343,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 33 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -4488,9 +4355,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (idpropinsi)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `propinsi_pkey` | PRIMARY KEY | `PRIMARY KEY (idpropinsi)` |
 
 ### Table `program.proposal` <a id="table-program-proposal"></a>
 
@@ -4502,8 +4369,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 14.350 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -4526,9 +4392,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (proposalid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `proposal_pkey` | PRIMARY KEY | `PRIMARY KEY (proposalid)` |
 
 ### Table `program.realisasidistribusi` <a id="table-program-realisasidistribusi"></a>
 
@@ -4540,8 +4406,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -4557,9 +4422,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (realisasidistribusiid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `realisasidistribusi_pkey` | PRIMARY KEY | `PRIMARY KEY (realisasidistribusiid)` |
 
 ### Table `program.realisasidistribusihewan` <a id="table-program-realisasidistribusihewan"></a>
 
@@ -4571,8 +4436,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -4585,9 +4449,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (realisasidistribusihewanid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `realisasidistribusihewan_pkey` | PRIMARY KEY | `PRIMARY KEY (realisasidistribusihewanid)` |
 
 ### Table `program.realization` <a id="table-program-realization"></a>
 
@@ -4599,8 +4463,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 9.727 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -4625,9 +4488,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (realizationid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `realization_pkey` | PRIMARY KEY | `PRIMARY KEY (realizationid)` |
 
 ### Table `program.realizationbudget` <a id="table-program-realizationbudget"></a>
 
@@ -4639,8 +4502,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 17.729 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -4652,9 +4514,15 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (realbudgetid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `realizationbudget_pkey` | PRIMARY KEY | `PRIMARY KEY (realbudgetid)` |
+
+#### Indexes
+
+| Nama | Kolom | Unique | Method | Predicate |
+| --- | --- | --- | --- | --- |
+| `idx_realizationbudget_realizationid` | `realizationid` | NO | btree |  |
 
 ### Table `program.realizationcost` <a id="table-program-realizationcost"></a>
 
@@ -4666,8 +4534,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 1.397 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -4682,9 +4549,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (realizationcostid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `realizationcost_pkey` | PRIMARY KEY | `PRIMARY KEY (realizationcostid)` |
 
 ### Table `program.realizationdetail` <a id="table-program-realizationdetail"></a>
 
@@ -4696,8 +4563,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 37.430 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -4718,9 +4584,16 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (realizationdetailid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `realizationdetail_pkey` | PRIMARY KEY | `PRIMARY KEY (realizationdetailid)` |
+
+#### Indexes
+
+| Nama | Kolom | Unique | Method | Predicate |
+| --- | --- | --- | --- | --- |
+| `idx_realizationdetail_mustahiqproductid` | `mustahiqproductid` | NO | btree |  |
+| `idx_realizationdetail_realizationid` | `realizationid` | NO | btree |  |
 
 ### Table `program.realizationmemo` <a id="table-program-realizationmemo"></a>
 
@@ -4732,8 +4605,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 5.732 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -4753,9 +4625,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (realmemoid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `realizationmemo_pkey` | PRIMARY KEY | `PRIMARY KEY (realmemoid)` |
 
 ### Table `program.realizationmemodetail` <a id="table-program-realizationmemodetail"></a>
 
@@ -4767,8 +4639,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 18.689 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -4781,9 +4652,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (realmemodetailid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `realizationmemodetail_pkey` | PRIMARY KEY | `PRIMARY KEY (realmemodetailid)` |
 
 ### Table `program.realizationpartner` <a id="table-program-realizationpartner"></a>
 
@@ -4795,8 +4666,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 9 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -4807,9 +4677,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (realizationpartnerid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `realizationpartner_pkey` | PRIMARY KEY | `PRIMARY KEY (realizationpartnerid)` |
 
 ### Table `program.realizationphoto` <a id="table-program-realizationphoto"></a>
 
@@ -4821,8 +4691,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 52 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -4834,9 +4703,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (photoid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `realizationphoto_pkey` | PRIMARY KEY | `PRIMARY KEY (photoid)` |
 
 ### Table `program.realizationreturn` <a id="table-program-realizationreturn"></a>
 
@@ -4848,8 +4717,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 772 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -4869,9 +4737,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (returnid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `realizationreturn_pkey` | PRIMARY KEY | `PRIMARY KEY (returnid)` |
 
 ### Table `program.realizationreturndetail` <a id="table-program-realizationreturndetail"></a>
 
@@ -4883,8 +4751,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 2.378 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -4901,9 +4768,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (returndetailid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `realizationreturndetail_pkey` | PRIMARY KEY | `PRIMARY KEY (returndetailid)` |
 
 ### Table `program.realizationtransactionitem` <a id="table-program-realizationtransactionitem"></a>
 
@@ -4915,8 +4782,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 21.407 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -4934,9 +4800,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (transactionitemid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `realizationtransactionitem_pkey` | PRIMARY KEY | `PRIMARY KEY (transactionitemid)` |
 
 ### Table `program.reconcileprocess` <a id="table-program-reconcileprocess"></a>
 
@@ -4948,8 +4814,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -4968,9 +4833,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (reconcileprocessid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `reconcileprocess_pkey` | PRIMARY KEY | `PRIMARY KEY (reconcileprocessid)` |
 
 ### Table `program.reconciletransaction` <a id="table-program-reconciletransaction"></a>
 
@@ -4982,8 +4847,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 14 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -4997,9 +4861,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (banktransactionid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `reconciletransaction_pkey` | PRIMARY KEY | `PRIMARY KEY (banktransactionid)` |
 
 ### Table `program.reconciletransactionqurban` <a id="table-program-reconciletransactionqurban"></a>
 
@@ -5011,13 +4875,12 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `reconciletransactionqurbanid` | `integer CONSTRAINT reconciletransactionqurban_reconciletransactionqurbani_not_null` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
+| 1 | `reconciletransactionqurbanid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 | 2 | `banktransactionid` | `integer` | NO |  |  | NO | none | reference_allowed | YES | needs_review |
 | 3 | `reconciledate` | `timestamp(6) without time zone` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 4 | `userreconcile` | `character varying(80)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
@@ -5025,9 +4888,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (reconciletransactionqurbanid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `reconciletransactionqurban_pkey` | PRIMARY KEY | `PRIMARY KEY (reconciletransactionqurbanid)` |
 
 ### Table `program.region` <a id="table-program-region"></a>
 
@@ -5039,8 +4902,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -5051,9 +4913,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (regionid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `region_pkey` | PRIMARY KEY | `PRIMARY KEY (regionid)` |
 
 ### Table `program.rekeningpenghimpunanqurban` <a id="table-program-rekeningpenghimpunanqurban"></a>
 
@@ -5065,22 +4927,21 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 1 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `rekeningpenghimpunanqurbanid` | `integer CONSTRAINT rekeningpenghimpunanqurban_rekeningpenghimpunanqurbani_not_null` | NO |  | PK | YES | partial | synthetic_only | YES | needs_review |
+| 1 | `rekeningpenghimpunanqurbanid` | `integer` | NO |  | PK | YES | partial | synthetic_only | YES | needs_review |
 | 2 | `active` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 3 | `nomorrekening` | `character varying(30)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 4 | `description` | `character varying(50)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (rekeningpenghimpunanqurbanid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `rekeningpenghimpunanqurban_pkey` | PRIMARY KEY | `PRIMARY KEY (rekeningpenghimpunanqurbanid)` |
 
 ### Table `program.rencanadistribusi` <a id="table-program-rencanadistribusi"></a>
 
@@ -5092,8 +4953,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -5101,7 +4961,7 @@ Daftar table:
 | 1 | `rencanadistribusiid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 | 2 | `productid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 3 | `tanggal` | `timestamp(6) without time zone` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `namalokasi` | `character varying(100)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
+| 4 | `namalokasi` | `character varying(100)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 5 | `bentukdistribusi` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 6 | `jumlahhewanqurban` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 7 | `nominaldana` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
@@ -5109,9 +4969,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (rencanadistribusiid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `rencanadistribusi_pkey` | PRIMARY KEY | `PRIMARY KEY (rencanadistribusiid)` |
 
 ### Table `program.rencanadistribusihewan` <a id="table-program-rencanadistribusihewan"></a>
 
@@ -5123,8 +4983,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -5137,9 +4996,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (rencanadistribusihewanid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `rencanadistribusihewan_pkey` | PRIMARY KEY | `PRIMARY KEY (rencanadistribusihewanid)` |
 
 ### Table `program.requestdistribusi` <a id="table-program-requestdistribusi"></a>
 
@@ -5151,22 +5010,21 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `requestdistribusiid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `namalokasi` | `character varying(50)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
+| 2 | `namalokasi` | `character varying(50)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 3 | `productid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `donorid` | `integer` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
+| 4 | `donorid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (requestdistribusiid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `requestdistribusi_pkey` | PRIMARY KEY | `PRIMARY KEY (requestdistribusiid)` |
 
 ### Table `program.reversetransaction` <a id="table-program-reversetransaction"></a>
 
@@ -5178,8 +5036,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -5189,9 +5046,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (sourcetransactionid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `reversetransaction_pkey` | PRIMARY KEY | `PRIMARY KEY (sourcetransactionid)` |
 
 ### Table `program.sessionblob` <a id="table-program-sessionblob"></a>
 
@@ -5203,8 +5060,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -5216,9 +5072,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (id)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `sessionblob_pkey` | PRIMARY KEY | `PRIMARY KEY (id)` |
 
 ### Table `program.statusreceivablereport` <a id="table-program-statusreceivablereport"></a>
 
@@ -5230,8 +5086,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 47 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -5253,9 +5108,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (statusreceivableid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `statusreceivablereport_pkey` | PRIMARY KEY | `PRIMARY KEY (statusreceivableid)` |
 
 ### Table `program.statusrecrepdetail` <a id="table-program-statusrecrepdetail"></a>
 
@@ -5267,8 +5122,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 70 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -5293,9 +5147,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (statusrecrepdetailid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `statusrecrepdetail_pkey` | PRIMARY KEY | `PRIMARY KEY (statusrecrepdetailid)` |
 
 ### Table `program.tmp_budget` <a id="table-program-tmp-budget"></a>
 
@@ -5304,18 +5158,17 @@ Daftar table:
 | Schema | `program` |
 | Table | `tmp_budget` |
 | Domain | `Needs Review` |
-| Table Type | `unknown` |
+| Table Type | `temporary` |
 | Classification | `internal` |
-| Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Source of Truth | NO |
+| Estimasi Baris | 17 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `realizationid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 2 | `budgetid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `productid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 1 | `realizationid` | `integer` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 2 | `budgetid` | `integer` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 3 | `productid` | `integer` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 
 ### Table `program.tmp_migmustahiqproduct` <a id="table-program-tmp-migmustahiqproduct"></a>
 
@@ -5324,40 +5177,39 @@ Daftar table:
 | Schema | `program` |
 | Table | `tmp_migmustahiqproduct` |
 | Domain | `Needs Review` |
-| Table Type | `unknown` |
+| Table Type | `temporary` |
 | Classification | `internal` |
-| Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Source of Truth | NO |
+| Estimasi Baris | 2.978 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `productid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 2 | `mustahiqid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `mustahiqextnumber` | `character varying(30)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `iseligible` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 5 | `noteligiblereason` | `character varying(2)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 6 | `mustahiqextfield` | `character varying(50)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 7 | `noteligibledate` | `timestamp(6) without time zone` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 8 | `companionid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 9 | `status` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 10 | `noteligiblelegal` | `character varying(100)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 11 | `lastfundingperiod` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 12 | `pendingfund` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 13 | `mustahiqproducttype` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 14 | `mustahiqproductid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 15 | `startdate` | `timestamp without time zone` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 16 | `mustahiqproductname` | `character varying(200)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 17 | `dateend` | `timestamp without time zone` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 18 | `distributionamount` | `numeric(30,2)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 19 | `datestart` | `timestamp without time zone` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 20 | `proposalid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 21 | `mustahiqproductgroupid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 22 | `accountno` | `character varying(30)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
-| 23 | `branchcode` | `character varying(10)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 24 | `ashnaf` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 25 | `fundproductid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 1 | `productid` | `integer` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 2 | `mustahiqid` | `integer` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 3 | `mustahiqextnumber` | `character varying(30)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 4 | `iseligible` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 5 | `noteligiblereason` | `character varying(2)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 6 | `mustahiqextfield` | `character varying(50)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 7 | `noteligibledate` | `timestamp(6) without time zone` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 8 | `companionid` | `integer` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 9 | `status` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 10 | `noteligiblelegal` | `character varying(100)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 11 | `lastfundingperiod` | `integer` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 12 | `pendingfund` | `double precision` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 13 | `mustahiqproducttype` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 14 | `mustahiqproductid` | `integer` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 15 | `startdate` | `timestamp without time zone` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 16 | `mustahiqproductname` | `character varying(200)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 17 | `dateend` | `timestamp without time zone` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 18 | `distributionamount` | `numeric(30,2)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 19 | `datestart` | `timestamp without time zone` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 20 | `proposalid` | `integer` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 21 | `mustahiqproductgroupid` | `integer` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 22 | `accountno` | `character varying(30)` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
+| 23 | `branchcode` | `character varying(10)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 24 | `ashnaf` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 25 | `fundproductid` | `integer` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 
 ### Table `program.tmp_migrasikodepos` <a id="table-program-tmp-migrasikodepos"></a>
 
@@ -5366,27 +5218,26 @@ Daftar table:
 | Schema | `program` |
 | Table | `tmp_migrasikodepos` |
 | Domain | `Needs Review` |
-| Table Type | `unknown` |
+| Table Type | `temporary` |
 | Classification | `internal` |
-| Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Source of Truth | NO |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `baris` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 2 | `kode_pos` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `desa` | `character varying(100)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `is_valid` | `character varying(2)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 5 | `is_auth` | `character varying(2)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 6 | `kecamatan` | `character varying(100)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 7 | `kode_kecamatan` | `character varying(7)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 8 | `kota` | `character varying(100)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 9 | `kode_kota` | `character varying(7)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 10 | `propinsi` | `character varying(100)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 11 | `kode_propinsi` | `character varying(7)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 12 | `keterangan` | `character varying(100)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 1 | `baris` | `integer` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 2 | `kode_pos` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 3 | `desa` | `character varying(100)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 4 | `is_valid` | `character varying(2)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 5 | `is_auth` | `character varying(2)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 6 | `kecamatan` | `character varying(100)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 7 | `kode_kecamatan` | `character varying(7)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 8 | `kota` | `character varying(100)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 9 | `kode_kota` | `character varying(7)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 10 | `propinsi` | `character varying(100)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 11 | `kode_propinsi` | `character varying(7)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 12 | `keterangan` | `character varying(100)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 
 ### Table `program.transaction` <a id="table-program-transaction"></a>
 
@@ -5398,8 +5249,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 11.847 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -5438,9 +5288,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (transactionid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `transaction_pkey` | PRIMARY KEY | `PRIMARY KEY (transactionid)` |
 
 ### Table `program.transactionaccount` <a id="table-program-transactionaccount"></a>
 
@@ -5452,8 +5302,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 16 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -5477,9 +5326,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (accountno)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `transactionaccount_pkey` | PRIMARY KEY | `PRIMARY KEY (accountno)` |
 
 ### Table `program.transactionitem` <a id="table-program-transactionitem"></a>
 
@@ -5491,8 +5340,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 21.407 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -5516,9 +5364,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (transactionitemid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `transactionitem_pkey` | PRIMARY KEY | `PRIMARY KEY (transactionitemid)` |
 
 ### Table `program.transactiontype` <a id="table-program-transactiontype"></a>
 
@@ -5530,8 +5378,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -5542,9 +5389,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (transactioncode)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `transactiontype_pkey` | PRIMARY KEY | `PRIMARY KEY (transactioncode)` |
 
 ### Table `program.uploadedstatement` <a id="table-program-uploadedstatement"></a>
 
@@ -5556,8 +5403,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -5579,9 +5425,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (uploadedstatementid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `uploadedstatement_pkey` | PRIMARY KEY | `PRIMARY KEY (uploadedstatementid)` |
 
 ### Table `program.visit` <a id="table-program-visit"></a>
 
@@ -5593,8 +5439,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 1 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -5611,9 +5456,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (visitid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `visit_pkey` | PRIMARY KEY | `PRIMARY KEY (visitid)` |
 
 ### Table `program.visititem` <a id="table-program-visititem"></a>
 
@@ -5625,8 +5470,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 3 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -5638,9 +5482,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (visititemid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `visititem_pkey` | PRIMARY KEY | `PRIMARY KEY (visititemid)` |
 
 ### Table `program.visitperson` <a id="table-program-visitperson"></a>
 
@@ -5652,8 +5496,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 2 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -5666,9 +5509,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (visitpersonid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `visitperson_pkey` | PRIMARY KEY | `PRIMARY KEY (visitpersonid)` |
 
 ### Table `program.volunteer` <a id="table-program-volunteer"></a>
 
@@ -5680,8 +5523,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -5697,9 +5539,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (volunteerid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `volunteer_pkey` | PRIMARY KEY | `PRIMARY KEY (volunteerid)` |
 
 ### Table `program.volunteertransaction` <a id="table-program-volunteertransaction"></a>
 
@@ -5711,8 +5553,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -5722,9 +5563,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (transactionitemid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `volunteertransaction_pkey` | PRIMARY KEY | `PRIMARY KEY (transactionitemid)` |
 
 ### Table `program.vproduct` <a id="table-program-vproduct"></a>
 
@@ -5736,8 +5577,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -5757,9 +5597,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (accountno)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `vproduct_pkey` | PRIMARY KEY | `PRIMARY KEY (accountno)` |
 
 ### Table `program.worksector` <a id="table-program-worksector"></a>
 
@@ -5771,8 +5611,7 @@ Daftar table:
 | Table Type | `unknown` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 18 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -5784,6 +5623,6 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (workid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `worksector_pkey` | PRIMARY KEY | `PRIMARY KEY (workid)` |

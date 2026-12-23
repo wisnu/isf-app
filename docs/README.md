@@ -30,4 +30,5 @@ Panduan navigasi untuk developer dan AI agents.
 
 ## Referensi populer
 
+- [`reference/schema.md`](reference/schema.md) — Peta schema database menyeluruh: topologi 2 portal × 2 DB, isi tiap schema, tabel inti per domain, relasi logis, kode diskriminator, migrasi
 - [`reference/architecture/authorization.md`](reference/architecture/authorization.md) — Otorisasi (maker-checker): alur end-to-end, matriks kondisional, katalog entity, checklist menambah entity baru
