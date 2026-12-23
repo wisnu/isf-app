@@ -10,6 +10,11 @@ from app.modules.distribution.dashboard.schema import (
     MemoPipelineRealization,
     MemoPipelineResponse,
     MemoPipelineStage,
+    MemoPipelineStageList,
+    MemoPipelineSummary,
+    Pagination,
+    PipelineMode,
+    StageSort,
 )
 from app.shared.db import fetch_all, fetch_one
 
@@ -40,8 +45,30 @@ def classify_stage(
     return 'done'
 
 
-def _build_query(memo_type: str | None, branch_code: str | None) -> tuple[str, list]:
-    params: list = [None, None]  # $1/$2 = date_from/date_to, diisi pemanggil
+DEFAULT_SORT: dict[str, StageSort] = {
+    key: 'newest' if key == 'done' else 'oldest' for key, _ in STAGES
+}
+ORDER_BY = {
+    'oldest': 'memo_date ASC, realmemoid ASC',
+    'newest': 'memo_date DESC, realmemoid DESC',
+    'amount': "CASE WHEN stage = 'done' THEN realmemoamount ELSE remaining_amount END DESC, realmemoid ASC",
+    # Default kanban order differs for completed and unfinished stages.
+    'kanban': """CASE WHEN stage <> 'done' THEN memo_date END ASC,
+                 CASE WHEN stage <> 'done' THEN realmemoid END ASC,
+                 CASE WHEN stage = 'done' THEN memo_date END DESC,
+                 CASE WHEN stage = 'done' THEN realmemoid END DESC""",
+}
+
+
+def _build_query(
+    memo_type: str | None,
+    branch_code: str | None,
+    mode: PipelineMode = 'open',
+    search: str | None = None,
+    aged_only: bool = False,
+    over_realized_only: bool = False,
+) -> tuple[str, list]:
+    params: list = [None, None, mode, aged_only, over_realized_only]
     extra = ''
     if memo_type:
         params.append(memo_type)
@@ -49,6 +76,9 @@ def _build_query(memo_type: str | None, branch_code: str | None) -> tuple[str, l
     if branch_code:
         params.append(branch_code)
         extra += f' AND rm.branchcode = ${len(params)}'
+    if search:
+        params.append(f'%{search}%')
+        extra += f' AND (rm.realmemonumber ILIKE ${len(params)} OR rm.realmemosubject ILIKE ${len(params)})'
     # `extra` hanya berisi placeholder $n (konstanta kode), bukan input user.
     sql = f"""
 WITH base AS (
@@ -56,14 +86,16 @@ WITH base AS (
          CAST(rm.realmemodate AS DATE) AS memo_date,
          rm.realizationmemotype, rm.branchcode, rm.realmemoamount
   FROM program.realizationmemo rm
-  WHERE CAST(rm.realmemodate AS DATE) >= $1
-    AND CAST(rm.realmemodate AS DATE) <= $2{extra}
+  WHERE ($3 = 'open' OR CAST(rm.realmemodate AS DATE) BETWEEN $1 AND $2){extra}
 ), agg AS (
   SELECT b.realmemoid,
          COUNT(r.realizationid) AS realization_count,
          COALESCE(SUM(r.realizationamount), 0) AS realized_amount,
          COALESCE(BOOL_OR(r.statusreceivables = 'Y'
                   AND COALESCE(r.statusreclpj, 'T') <> 'Y'), FALSE) AS has_pending_lpj,
+         CURRENT_DATE - MIN(CAST(r.realizationdate AS DATE)) FILTER (
+             WHERE r.statusreceivables = 'Y' AND COALESCE(r.statusreclpj, 'T') <> 'Y'
+         ) AS lpj_pending_days,
          COALESCE(BOOL_OR(EXISTS (SELECT 1 FROM program.realizationreturn rr
                                   WHERE rr.realizationid = r.realizationid)), FALSE) AS has_return
   FROM base b LEFT JOIN program.realization r ON r.realmemoid = b.realmemoid
@@ -75,17 +107,25 @@ WITH base AS (
          CASE WHEN a.realization_count = 0 THEN 'memo'
               WHEN a.realized_amount < b.realmemoamount THEN 'partial'
               WHEN a.has_pending_lpj THEN 'awaiting_lpj'
-              ELSE 'done' END AS stage
+              ELSE 'done' END AS stage,
+         GREATEST(b.realmemoamount - a.realized_amount, 0) AS remaining_amount,
+         COALESCE(a.realized_amount > b.realmemoamount, FALSE) AS over_realized,
+         a.lpj_pending_days,
+         GREATEST(CURRENT_DATE - b.memo_date, 0) AS age_days
   FROM base b JOIN agg a ON a.realmemoid = b.realmemoid
-), ranked AS (
-  SELECT staged.*,
-         ROW_NUMBER() OVER (PARTITION BY stage
-                            ORDER BY memo_date DESC, realmemoid DESC) AS rn,
-         CAST(COUNT(*) OVER (PARTITION BY stage) AS INTEGER) AS stage_count,
-         SUM(realmemoamount) OVER (PARTITION BY stage) AS stage_total
-  FROM staged
+), scoped AS (
+  SELECT * FROM staged
+  WHERE (stage <> 'done' AND $3 = 'open') OR memo_date BETWEEN $1 AND $2
+), filtered AS (
+  SELECT * FROM scoped
+  WHERE (NOT $4 OR stage NOT IN ('memo', 'partial') OR age_days > 90)
+    AND (NOT $5 OR over_realized)
 )
-SELECT stage,
+"""
+    return sql, params
+
+
+_CARD_COLUMNS = """
        realmemoid AS memo_id,
        realmemonumber AS memo_number,
        realmemosubject AS memo_subject,
@@ -95,15 +135,12 @@ SELECT stage,
        realmemoamount AS memo_amount,
        realized_amount,
        realization_count,
-       GREATEST(CURRENT_DATE - memo_date, 0) AS age_days,
+       age_days,
        has_return,
-       stage_count,
-       stage_total
-FROM ranked
-WHERE rn <= {ITEM_LIMIT}
-ORDER BY stage, rn
+       remaining_amount,
+       over_realized,
+       lpj_pending_days
 """
-    return sql, params
 
 
 def _iso(val) -> str | None:
@@ -119,43 +156,133 @@ def _f(val) -> float:
     return float(val) if val is not None else 0.0
 
 
+def _card(r) -> MemoPipelineCard:
+    memo_amount = Decimal(str(r['memo_amount'] or 0))
+    realized_amount = Decimal(str(r['realized_amount'] or 0))
+    return MemoPipelineCard(
+        memo_id=r['memo_id'],
+        memo_number=r['memo_number'],
+        memo_subject=r['memo_subject'],
+        memo_date=_iso(r['memo_date']),
+        memo_type=r['memo_type'],
+        branch_code=r['branch_code'],
+        memo_amount=float(memo_amount),
+        realized_amount=float(realized_amount),
+        realization_count=int(r['realization_count']),
+        age_days=int(r['age_days'] or 0),
+        has_return=bool(r['has_return']),
+        remaining_amount=_f(r['remaining_amount']),
+        realized_pct=float(max(round(realized_amount * 100 / memo_amount, 1), 0)) if memo_amount > 0 else 0,
+        over_realized=bool(r['over_realized']),
+        lpj_pending_days=r['lpj_pending_days'],
+    )
+
+
 async def get_memo_pipeline(
     date_from: date,
     date_to: date,
     memo_type: str | None = None,
     branch_code: str | None = None,
+    mode: PipelineMode = 'open',
+    search: str | None = None,
+    aged_only: bool = False,
+    over_realized_only: bool = False,
 ) -> MemoPipelineResponse:
-    sql, params = _build_query(memo_type, branch_code)
+    sql, params = _build_query(memo_type, branch_code, mode, search, aged_only, over_realized_only)
     params[0], params[1] = date_from, date_to
-    rows = await fetch_all(sql, *params)
+    rows = await fetch_all(
+        sql + f""",
+summary AS (
+  SELECT COUNT(*) FILTER (WHERE stage IN ('memo', 'partial')) AS open_count,
+         COALESCE(SUM(remaining_amount) FILTER (WHERE stage IN ('memo', 'partial')), 0) AS open_remaining_amount,
+         COUNT(*) FILTER (WHERE stage IN ('memo', 'partial') AND age_days > 90) AS aged_count,
+         COUNT(*) FILTER (WHERE stage = 'awaiting_lpj') AS awaiting_lpj_count,
+         COUNT(*) FILTER (WHERE over_realized) AS over_realized_count
+  FROM scoped
+), ranked AS (
+  SELECT filtered.*,
+         ROW_NUMBER() OVER (PARTITION BY stage ORDER BY {ORDER_BY['kanban']}) AS rn,
+         COUNT(*) OVER (PARTITION BY stage) AS stage_count,
+         SUM(realmemoamount) OVER (PARTITION BY stage) AS stage_total,
+         SUM(remaining_amount) OVER (PARTITION BY stage) AS stage_remaining,
+         COUNT(*) FILTER (WHERE stage IN ('memo', 'partial') AND age_days > 90)
+             OVER (PARTITION BY stage) AS stage_aged_count
+  FROM filtered
+)
+SELECT stage, {_CARD_COLUMNS}, stage_count, stage_total, stage_remaining, stage_aged_count,
+       summary.*
+FROM summary LEFT JOIN ranked ON rn <= {ITEM_LIMIT}
+ORDER BY stage, rn
+""",
+        *params,
+    )
 
-    by_stage: dict[str, MemoPipelineStage] = {
-        key: MemoPipelineStage(stage=key, label=label) for key, label in STAGES
+    by_stage = {
+        key: MemoPipelineStage(stage=key, label=label, default_sort=DEFAULT_SORT[key])
+        for key, label in STAGES
     }
+    summary = MemoPipelineSummary(**rows[0]) if rows else MemoPipelineSummary()
     for r in rows:
-        st = by_stage.get(r['stage'])
-        if st is None:
+        if r['stage'] is None:
             continue
+        st = by_stage[r['stage']]
         st.count = int(r['stage_count'])
         st.total_amount = _f(r['stage_total'])
-        st.items.append(MemoPipelineCard(
-            memo_id=r['memo_id'],
-            memo_number=r['memo_number'],
-            memo_subject=r['memo_subject'],
-            memo_date=_iso(r['memo_date']),
-            memo_type=r['memo_type'],
-            branch_code=r['branch_code'],
-            memo_amount=_f(r['memo_amount']),
-            realized_amount=_f(r['realized_amount']),
-            realization_count=int(r['realization_count']),
-            age_days=max(int(r['age_days'] or 0), 0),
-            has_return=bool(r['has_return']),
-        ))
+        st.remaining_amount = _f(r['stage_remaining'])
+        st.aged_count = int(r['stage_aged_count'])
+        st.items.append(_card(r))
     return MemoPipelineResponse(
+        mode=mode,
+        summary=summary,
         date_from=date_from.isoformat(),
         date_to=date_to.isoformat(),
         item_limit=ITEM_LIMIT,
         stages=[by_stage[key] for key, _ in STAGES],
+    )
+
+
+async def get_memo_pipeline_stage(
+    stage: str,
+    date_from: date,
+    date_to: date,
+    memo_type: str | None = None,
+    branch_code: str | None = None,
+    mode: PipelineMode = 'open',
+    search: str | None = None,
+    aged_only: bool = False,
+    over_realized_only: bool = False,
+    sort: StageSort | None = None,
+    page: int = 1,
+    page_size: int = 25,
+) -> MemoPipelineStageList:
+    sql, params = _build_query(memo_type, branch_code, mode, search, aged_only, over_realized_only)
+    params[0], params[1] = date_from, date_to
+    order = ORDER_BY[sort or DEFAULT_SORT[stage]]
+    params.append(stage)
+    stage_param = len(params)
+    params.extend([page_size, (page - 1) * page_size])
+    rows = await fetch_all(
+        sql + f""",
+selected AS (
+  SELECT * FROM filtered WHERE stage = ${stage_param}
+), totals AS (
+  SELECT COUNT(*) AS total FROM selected
+), paged AS (
+  SELECT * FROM selected
+  ORDER BY {order}
+  LIMIT ${stage_param + 1} OFFSET ${stage_param + 2}
+)
+SELECT {_CARD_COLUMNS}, total
+FROM totals LEFT JOIN paged ON TRUE
+ORDER BY {order}
+""",
+        *params,
+    )
+    total = int(rows[0]['total']) if rows else 0
+    return MemoPipelineStageList(
+        rows=[_card(r) for r in rows if r['memo_id'] is not None],
+        pagination=Pagination(page=page, page_size=page_size, total=total,
+                              total_pages=max(1, -(-total // page_size))),
     )
 
 
