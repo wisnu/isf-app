@@ -641,22 +641,19 @@ function onRejected() { void closeDetail(); load() }
             </th>
             <th>Jenis</th>
             <th>Inputer</th>
-            <th>Cabang</th>
             <th>Disubmit</th>
-            <th>Operasi</th>
             <th>Ringkasan</th>
             <th class="text-right">Total</th>
-            <th class="text-center">Level</th>
-            <th class="text-center">Status</th>
+            <th class="text-center">Status / Level</th>
             <th class="col-actions">Aksi</th>
           </tr>
         </thead>
         <tbody>
           <tr v-if="loading && !rows.length">
-            <td colspan="11" class="py-8 text-center text-subtle">Memuat...</td>
+            <td colspan="8" class="py-8 text-center text-subtle">Memuat...</td>
           </tr>
           <tr v-else-if="hasLoaded && rows.length === 0">
-            <td colspan="11" class="py-8 text-center text-subtle">
+            <td colspan="8" class="py-8 text-center text-subtle">
               Tidak ada submission menunggu atau diproses.
             </td>
           </tr>
@@ -680,30 +677,12 @@ function onRejected() { void closeDetail(); load() }
                 :title="notSelectableReason(row)"
               />
             </td>
-            <td class="font-medium">
+            <td class="font-medium whitespace-normal min-w-[10rem] max-w-[15rem]">
               {{ row.entity_label }}
-              <p
-                v-if="row.status === 'PENDING' && row.dispatch_error"
-                class="mt-0.5 max-w-[18rem] line-clamp-2 whitespace-normal text-2xs font-medium text-destructive"
-                :title="row.dispatch_error"
-              >Gagal diproses: {{ row.dispatch_error }}</p>
-            </td>
-            <td class="text-secondary">
-              <span class="whitespace-nowrap">{{ row.submitted_by }}</span>
-              <span
-                v-if="isOwn(row)"
-                class="ml-1.5 inline-block rounded-full border border-warning/30 bg-warning/10 px-1.5 py-px text-2xs font-medium text-warning"
-                :title="OWN_SUBMISSION_HINT"
-              >Milik Anda</span>
-            </td>
-            <td class="text-secondary">{{ row.branch_code }}</td>
-            <td>{{ row.submitted_at ? dmyt(row.submitted_at) : '—' }}</td>
-            <!-- Kolom Operasi: CREATE / EDIT / DELETE -->
-            <td>
               <template v-if="row._parsed.action">
                 <span
                   :class="[
-                    'inline-block rounded px-1.5 py-px text-2xs font-bold uppercase tracking-wide',
+                    'ml-1.5 inline-block align-middle rounded px-1.5 py-px text-2xs font-bold uppercase tracking-wide',
                     row._parsed.action === 'create' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300' :
                     row._parsed.action === 'delete' ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300' :
                     (row._parsed.action === 'edit' || row._parsed.action === 'update') ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300' :
@@ -711,7 +690,27 @@ function onRejected() { void closeDetail(); load() }
                   ]"
                 >{{ String(row._parsed.action).toUpperCase() }}</span>
               </template>
-              <span v-else class="text-xs text-subtle">—</span>
+              <p
+                v-if="row.status === 'PENDING' && row.dispatch_error"
+                class="mt-0.5 max-w-[18rem] line-clamp-2 whitespace-normal text-2xs font-medium text-destructive"
+                :title="row.dispatch_error"
+              >Gagal diproses: {{ row.dispatch_error }}</p>
+            </td>
+            <td class="text-secondary whitespace-normal min-w-[6.5rem]">
+              <span class="whitespace-nowrap">{{ row.submitted_by }}</span>
+              <span
+                v-if="isOwn(row)"
+                class="ml-1.5 inline-block rounded-full border border-warning/30 bg-warning/10 px-1.5 py-px text-2xs font-medium text-warning"
+                :title="OWN_SUBMISSION_HINT"
+              >Milik Anda</span>
+              <div class="text-2xs text-subtle">Cabang {{ row.branch_code }}</div>
+            </td>
+            <td>
+              <template v-if="row.submitted_at">
+                <div class="tabular-nums">{{ dmyt(row.submitted_at).split(' ')[0] }}</div>
+                <div class="text-2xs text-subtle tabular-nums">{{ dmyt(row.submitted_at).split(' ').slice(1).join(' ') }}</div>
+              </template>
+              <span v-else>—</span>
             </td>
             <!-- Kolom Ringkasan: detail tanpa action -->
             <td>
@@ -722,17 +721,15 @@ function onRejected() { void closeDetail(); load() }
                   class="flex items-baseline gap-1 text-xs"
                 >
                   <span class="shrink-0 text-subtle">{{ item.label }}:</span>
-                  <span class="truncate max-w-[180px] text-foreground dark:text-secondary">{{ item.value }}</span>
+                  <span class="truncate max-w-[160px] text-foreground dark:text-secondary" :title="String(item.value)">{{ item.value }}</span>
                 </div>
                 <span v-if="!summaryFor(row).filter(i => !i.isAction).length" class="text-xs text-subtle">—</span>
               </div>
             </td>
             <td class="text-right font-medium">{{ rowTotal(row) }}</td>
-            <td class="text-center text-muted">
-              {{ row.level_current }}/{{ row.level_required }}
-            </td>
             <td class="text-center">
               <StatusBadge :status="row.status" :manual-check="needsManualCheck(row)" />
+              <div class="mt-0.5 text-2xs text-subtle tabular-nums">Level {{ row.level_current }}/{{ row.level_required }}</div>
 
             </td>
             <td>
