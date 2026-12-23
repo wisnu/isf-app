@@ -74,7 +74,7 @@ const hasLoaded = shallowRef(false)
 
 // ── Tampilan: mutasi (flat, saldo berjalan) atau pasangan UM ↔ LPJ ──────────
 type ViewMode = 'mutation' | 'pair'
-const viewMode = shallowRef<ViewMode>('mutation')
+const viewMode = shallowRef<ViewMode>('pair')
 
 type PairStatus = 'settled' | 'pending' | 'open' | 'other'
 type PairFilter = 'all' | 'open' | 'pending' | 'settled'
@@ -351,7 +351,7 @@ onMounted(async () => {
         <div class="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-t-xl border border-b-0 border-border bg-surface px-4 py-2">
           <div class="inline-flex rounded-lg border border-border p-0.5 text-xs" role="group" aria-label="Bentuk tampilan">
             <button
-              v-for="m in ([['mutation', 'Mutasi'], ['pair', 'UM ↔ LPJ']] as const)"
+              v-for="m in ([['pair', 'UM ↔ LPJ'], ['mutation', 'Mutasi']] as const)"
               :key="m[0]"
               type="button"
               class="rounded-md px-3 py-1 font-medium transition-colors cursor-pointer"
