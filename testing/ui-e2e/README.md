@@ -109,6 +109,16 @@ Remove-Item Env:QA_BASE_URL            # kembalikan ke default
 - HTML Playwright: `report/html/index.html` (`node run.mjs --show-report`); artefak (screenshot/video/trace) di `report/artifacts/`.
 - Setiap skenario otomatis gagal bila ada **console error**, `pageerror`, atau **response HTTP 5xx** (`lib/console-guard.mjs`). Pola yang diabaikan: `ignoreConsole` di config atau `guard.allow(/regex/)` di skenario.
 
+### Perubahan data DB (satu file Excel per run)
+
+Setiap run menghasilkan **satu** file `report/db-changes/db-changes-<YYYYMMDD-HHMMSS>.xlsx` yang berisi semua baris yang di-INSERT/UPDATE di DB selama run, dari semua skenario sekaligus. Gunanya untuk mengecek apakah data yang tersimpan sudah benar.
+
+- Sheet **Ringkasan** berisi daftar skenario (status, jam, tabel yang berubah, jumlah baris) dan daftar tabel dengan jumlah INSERT/UPDATE/DELETE dari statistik PostgreSQL. Nama sheet bisa diklik.
+- Ada **satu sheet per tabel**. Kolom `skenario` menunjukkan skenario yang menulis baris itu (berdasarkan jendela xid), `operasi` berisi `INSERT`/`UPDATE` yang ditebak dari kolom waktu buat (`created_at`, `inputdate`, …) atau `INSERT/UPDATE` bila tidak bisa ditebak. Setelah itu menyusul semua kolom tabel apa adanya. Kolom rahasia (password/token/hash/sesi) ditampilkan `***`.
+- Login di awal run masuk ke baris `(di luar skenario: login/setup/proses lain)`.
+- Koneksi DB **hanya membaca**. Atur `QA_DB_<LABEL>` di `.env.local` (lihat `.env.example`). Di host dev, bila tidak diset, koneksi otomatis diambil dari `infra/.env`. Tanpa koneksi DB, fitur ini nonaktif dan run tetap berjalan normal.
+- Keterbatasan: nilai sebelum UPDATE tidak tersedia (yang tampil adalah versi terakhir baris), DELETE hanya berupa jumlah, dan aktivitas user atau proses lain di DB dev pada jam yang sama ikut tercatat. Dispatcher background yang selesai setelah skenario berakhir akan masuk ke skenario berikutnya atau ke "di luar skenario". Akhir run menunggu ±11 detik agar statistik PostgreSQL ter-flush.
+
 ## Skenario awal
 
 | id | tag | user | Verifikasi |

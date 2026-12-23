@@ -13,8 +13,12 @@
     "qa:report": "node run.mjs --show-report",
     "install:browsers": "playwright install chromium"
   },
-  "engines": { "node": ">=18" },
+  "engines": {
+    "node": ">=18"
+  },
   "devDependencies": {
-    "@playwright/test": "1.62.1"
+    "@playwright/test": "1.62.1",
+    "exceljs": "4.4.0",
+    "pg": "8.23.1"
   }
 }

@@ -8,6 +8,7 @@ import path from 'node:path'
 import readline from 'node:readline'
 import { ROOT, launchOptions, loadConfig, loadEnvLocal, redact, credentialsFor } from './lib/config.mjs'
 import { discoverScenarios, formatList, selectScenarios } from './lib/scenarios.mjs'
+import { finishRun, startRun } from './lib/db-changes.mjs'
 
 const HELP = `QA browser isf-app (Playwright)
 
@@ -182,9 +183,12 @@ async function main() {
     return 0
   }
 
-  console.log(summary + '\n')
+  console.log(summary)
+  console.log(await startRun(cfg) + '\n')
   const env = { ...process.env, QA_RUN: JSON.stringify({ cfg, ids }) }
   const code = await runPlaywright(['test', '--config', path.join(ROOT, 'playwright.config.mjs')], env)
+  const dbFile = await finishRun(cfg).catch((e) => { console.error(`Rekam perubahan DB gagal: ${e.message}`); return null })
+  if (dbFile) console.log(`Perubahan data DB: ${dbFile}`)
   console.log(`\nLaporan HTML: ${path.join(cfg.outputDirAbs, 'html', 'index.html')}  (buka: npm run qa -- --show-report)`)
   console.log(`Dashboard: ${dashboard}  (buka: npm run qa:dashboard)`)
   if (o['open-dashboard']) openDashboard(dashboard)
