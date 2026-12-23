@@ -350,15 +350,18 @@ async def start_approve(
             raise HTTPException(403, 'Pembuat submission tidak boleh mengotorisasi submission sendiri')
         if sub.get('dispatched_at') is not None:
             raise HTTPException(409, 'Submission sudah pernah didispatch')
-        # S3: satu orang hanya boleh menyetujui satu level per putaran submit.
-        if await repo.has_approved_in_current_round_tx(conn, submission_id, authorizer_id):
+        level = int(sub.get('level_current') or 1)
+        # S3: satu orang hanya boleh menyetujui satu level per putaran submit. Approval di
+        # level yang sama (approve ulang setelah dispatcher gagal) tidak dihitung.
+        if await repo.has_approved_in_current_round_tx(
+            conn, submission_id, authorizer_id, before_level=level,
+        ):
             raise HTTPException(
                 403, 'Anda sudah menyetujui level sebelumnya pada submission ini',
             )
         # Tanpa dispatcher, approve tidak punya efek → tolak (submission tetap PENDING, bisa ditolak).
         _require_dispatcher(sub['entity_type'])
 
-        level = int(sub.get('level_current') or 1)
         level_required = int(sub.get('level_required') or 1)
 
         await repo.insert_approval_log_tx(conn, submission_id, level, authorizer_id, 'APPROVED', notes)

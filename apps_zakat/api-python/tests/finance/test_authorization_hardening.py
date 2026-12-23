@@ -64,10 +64,11 @@ class FakeDB:
         self.logs.append((sid, level, who, status))
         return len(self.logs)
 
-    async def has_approved_in_current_round_tx(self, conn, sid, who):
+    async def has_approved_in_current_round_tx(self, conn, sid, who, *, before_level):
         norm = (who or '').strip().upper()
         return any(
             l[0] == sid and l[3] == 'APPROVED' and (l[2] or '').strip().upper() == norm
+            and l[1] < before_level
             for l in self.logs
         )
 

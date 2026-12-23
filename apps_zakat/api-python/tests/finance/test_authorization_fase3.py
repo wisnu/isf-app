@@ -43,6 +43,46 @@ async def test_same_approver_cannot_approve_next_level(second):
     assert [(l[1], l[2]) for l in db.logs] == [(1, 'SPV1')]
 
 
+def _dispatch_failed(db: FakeDB, sid: int = 1) -> None:
+    """Simulasi revert_processing: dispatcher gagal → PENDING di level yang sama."""
+    db.rows[sid].update(status='PENDING', dispatch_error='Saldo tidak cukup', dispatch_started_at=None)
+
+
+@pytest.mark.asyncio
+async def test_same_approver_may_retry_after_dispatch_failure_single_level():
+    db = FakeDB({1: _sub()})
+
+    async def run():
+        assert (await service.start_approve(1, 'SPV1'))['status'] == 'PROCESSING'
+        _dispatch_failed(db)
+        return await service.start_approve(1, ' spv1 ')
+
+    with patch.dict(f'{SVC}._DISPATCHERS', {'penghimpunan': AsyncMock()}):
+        res = await _with(db, run)
+    assert res['status'] == 'PROCESSING'
+    assert [(l[1], l[2]) for l in db.logs] == [(1, 'SPV1'), (1, ' spv1 ')]
+
+
+@pytest.mark.asyncio
+async def test_retry_after_dispatch_failure_keeps_one_level_per_approver():
+    """Level akhir gagal dispatch: approver level akhir boleh ulang, approver level 1 tetap tidak."""
+    db = FakeDB({1: _sub(level_required=2)})
+
+    async def run():
+        await service.start_approve(1, 'SPV1')
+        assert (await service.start_approve(1, 'SPV2'))['status'] == 'PROCESSING'
+        _dispatch_failed(db)
+        with pytest.raises(HTTPException) as exc:
+            await service.start_approve(1, 'SPV1')
+        assert exc.value.status_code == 403
+        return await service.start_approve(1, 'SPV2')
+
+    with patch.dict(f'{SVC}._DISPATCHERS', {'penghimpunan': AsyncMock()}):
+        res = await _with(db, run)
+    assert res['status'] == 'PROCESSING'
+    assert db.rows[1]['level_current'] == 2
+
+
 @pytest.mark.asyncio
 async def test_different_approvers_complete_multi_level():
     db = FakeDB({1: _sub(level_required=3)})
@@ -77,6 +117,7 @@ def test_s3_check_sql_is_scoped_to_current_round():
     assert "l.status = 'APPROVED'" in src
     assert 'UPPER(TRIM(l.authorizer_id)) = UPPER(TRIM($2))' in src
     assert 's.submitted_at' in src  # approval sebelum submit ulang tidak dihitung
+    assert 'l.level < $3' in src  # hanya level sebelumnya (approve ulang setelah dispatch gagal boleh)
 
 
 @pytest.mark.asyncio
@@ -85,8 +126,9 @@ async def test_s3_check_runs_inside_lock_transaction():
     db = FakeDB({1: _sub(level_required=2, level_current=2)})
     seen = []
 
-    async def spy(conn, sid, who):
+    async def spy(conn, sid, who, *, before_level):
         seen.append(conn)
+        assert before_level == 2
         return False
 
     async def run():
