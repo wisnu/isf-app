@@ -10,6 +10,7 @@
 
 from __future__ import annotations
 
+import contextlib
 from unittest.mock import AsyncMock, patch
 
 import pytest
@@ -67,12 +68,29 @@ _CREATE = [
     }, "transfer_antar_rekening"),
 ]
 _SVC = "app.modules.finance.monitoring.authorization.service.save_and_submit"
+_LPJ = "app.modules.finance.transaction.cash_advance_settlement"
+
+
+@contextlib.contextmanager
+def _lpj_normalize_stub():
+    """LPJ menghitung ulang payload dari DB sebelum submit (specs D1) → stub tanpa DB."""
+    @contextlib.asynccontextmanager
+    async def _acquire():
+        yield object()
+
+    class _Pool:
+        acquire = staticmethod(_acquire)
+
+    normalized = {"ref_amount": 1000.0, "total_amount": 0.0, "amount": 1000.0}
+    with patch(f"{_LPJ}.router.get_pool", new=lambda: _Pool()), \
+            patch(f"{_LPJ}.service.normalize_payload", new=AsyncMock(return_value=normalized)):
+        yield
 
 
 @pytest.mark.parametrize("path,body,entity", _CREATE, ids=[c[2] for c in _CREATE])
 def test_create_uses_identity_and_branch_from_query(client, path, body, entity):
     mock = AsyncMock(return_value={"submission_id": 1, "status": "PENDING"})
-    with patch(_SVC, new=mock):
+    with patch(_SVC, new=mock), _lpj_normalize_stub():
         r = client.post(path, json=body, params={"user_id": "U1", "branch_code": "009"})
     assert r.status_code == 200, r.text
     kw = mock.await_args.kwargs
