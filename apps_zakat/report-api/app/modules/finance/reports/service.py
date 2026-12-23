@@ -1109,13 +1109,19 @@ def _gl_inst_cte(args: list, branch: str | None, account: str | None) -> str:
         )"""
 
 
-def _gl_lines_sql(lo: str, hi: str, detail: bool) -> str:
+def _gl_lines_sql(lo: str, hi: str, detail: bool, few_instances: bool = False) -> str:
     """Baris jurnal ekuivalen per akun dalam scope `inst`, tanggal [$lo, $hi]:
     posting langsung (journalitem.accountinstance_id) + **cermin CPA** (item milik
     instance yang `fl_cpa_accountinstance`-nya = instance dalam scope; debit/kredit
     disalin apa adanya). Basis sama dengan Trial Balance (H.3) & dailybalance,
     dan setara legacy fGeneralLedger_data.py:190-213 (baris akun CPA ikut tampil).
-    detail=True → kolom untuk tampilan baris."""
+    detail=True → kolom untuk tampilan baris.
+
+    few_instances=True (scope satu akun, #52) → bentuk UNION ALL yang setara
+    (langsung: src = inst; cermin: src.fl_cpa = inst). Dengan bentuk LATERAL
+    planner salah taksir dan menelusuri SEMUA item instance lintas tahun lewat
+    nested loop (420102: ±4 dtk vs ±1,5 dtk); untuk banyak akun (ringkasan)
+    bentuk LATERAL justru lebih cepat, jadi tetap default."""
     extra = (
         ", j.journal_no, ji.journalitem_no, ji.id_journalblock, ji.description,"
         " ji.additionaldescription, ji.subaccountcode, ji.subaccountname"
@@ -1125,6 +1131,23 @@ def _gl_lines_sql(lo: str, hi: str, detail: bool) -> str:
         f"j.journal_date >= CAST(${lo} AS DATE) "
         f"AND j.journal_date < CAST(${hi} AS DATE) + INTERVAL '1 day'"
     )
+    if few_instances:
+        return f"""
+            SELECT tgt.account_code, j.journal_date{cols}, tgt.is_mirror,
+                   ji.amount_debit * ji.nilai_kurs AS debit,
+                   ji.amount_credit * ji.nilai_kurs AS credit
+            FROM transaction.journal j
+            JOIN transaction.journalitem ji ON ji.fl_journal = j.journal_no
+            JOIN (
+                SELECT i.accountinstance_id AS src_id, i.account_code, 0 AS is_mirror
+                FROM inst i
+                UNION ALL
+                SELECT cpa.accountinstance_id, i.account_code, 1
+                FROM inst i
+                JOIN transaction.accountinstance cpa
+                  ON cpa.fl_cpa_accountinstance = i.accountinstance_id
+            ) AS tgt ON tgt.src_id = ji.accountinstance_id
+            WHERE {rng}"""
     return f"""
             SELECT i.account_code, j.journal_date{cols}, tgt.is_mirror,
                    ji.amount_debit * ji.nilai_kurs AS debit,
@@ -1291,6 +1314,23 @@ def _gl_rows_sql(branch: str | None, account: str | None) -> tuple[str, list]:
     return sql, args[2:]
 
 
+def _gl_line_out(r: dict) -> dict:
+    """Baris SQL detail → baris tampilan (keterangan + tambahan, sub akun, lawan)."""
+    desc = r["description"] or ""
+    if r["additionaldescription"]:
+        desc = f"{desc} ({r['additionaldescription']})"
+    sub = " - ".join(p for p in [r["subaccountcode"], r["subaccountname"]] if p)
+    return {
+        "journal_date": r["journal_date"],
+        "transactionno": r["transactionno"],
+        "description": desc,
+        "subaccount": sub,
+        "debit": r["debit_ekuiv"],
+        "credit": r["credit_ekuiv"],
+        "lawan": " - ".join(p for p in [r["lawan_code"], r["lawan_name"]] if p),
+    }
+
+
 def _gl_attach_rows(accounts: list[dict], rows: list[dict]) -> None:
     """Tempel baris detail ke akun (mutasi `accounts`). Total/saldo TIDAK dihitung
     dari baris (baris bisa terpotong CAP) — sudah dari agregat."""
@@ -1301,21 +1341,7 @@ def _gl_attach_rows(accounts: list[dict], rows: list[dict]) -> None:
         acc = by_code.get(r["account_code"])
         if acc is None:
             continue
-        desc = r["description"] or ""
-        if r["additionaldescription"]:
-            desc = f"{desc} ({r['additionaldescription']})"
-        sub = " - ".join(p for p in [r["subaccountcode"], r["subaccountname"]] if p)
-        acc["rows"].append(
-            {
-                "journal_date": r["journal_date"],
-                "transactionno": r["transactionno"],
-                "description": desc,
-                "subaccount": sub,
-                "debit": r["debit_ekuiv"],
-                "credit": r["credit_ekuiv"],
-                "lawan": " - ".join(p for p in [r["lawan_code"], r["lawan_name"]] if p),
-            }
-        )
+        acc["rows"].append(_gl_line_out(r))
 
 
 async def general_ledger(

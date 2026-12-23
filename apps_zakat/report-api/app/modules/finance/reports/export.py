@@ -537,71 +537,7 @@ def build_cash_flow_xlsx(payload: dict, branch_label: str) -> bytes:
     return buf.getvalue()
 
 
-# ── Buku Besar (General Ledger) ──────────────────────────────────────────────
-
-_GL_COLS: list[tuple[str, int]] = [
-    ("Tanggal", 12),
-    ("No. Transaksi", 22),
-    ("Keterangan", 40),
-    ("Sub Account", 26),
-    ("Lawan Akun", 26),
-    ("Debet", 18),
-    ("Kredit", 18),
-]
-
-
-def build_general_ledger_xlsx(payload: dict, branch_label: str) -> bytes:
-    wb = Workbook()
-    ws = wb.active
-    ws.title = "data"
-
-    ws.cell(row=1, column=1, value="Buku Besar").font = Font(bold=True, size=14)
-    ws.cell(row=2, column=1, value="Cabang").font = Font(bold=True)
-    ws.cell(row=2, column=2, value=safe_cell(branch_label))
-    ws.cell(row=3, column=1, value="Periode").font = Font(bold=True)
-    ws.cell(row=3, column=2, value=safe_cell(f"{payload.get('begin')} s/d {payload.get('end')}"))
-    for col_idx, (_t, width) in enumerate(_GL_COLS, 1):
-        ws.column_dimensions[get_column_letter(col_idx)].width = width
-
-    def _money(r, col, val, bold=False):
-        c = ws.cell(row=r, column=col, value=safe_cell(float(val or 0)))
-        c.number_format = "#,##0.00"
-        if bold:
-            c.font = Font(bold=True)
-
-    r = 5
-    for acc in payload.get("accounts", []):
-        ws.cell(row=r, column=1, value=safe_cell(f"{acc['account_code']} - {acc.get('account_name') or ''}")).font = Font(bold=True)
-        r += 1
-        ws.cell(row=r, column=1, value="Saldo Awal").font = Font(italic=True)
-        _money(r, 7, acc["opening_balance"])
-        r += 1
-        # header kolom
-        for col_idx, (title, _w) in enumerate(_GL_COLS, 1):
-            c = ws.cell(row=r, column=col_idx, value=safe_cell(title))
-            c.font = Font(bold=True, color="FFFF00")
-            c.fill = PatternFill(start_color="0000FF", end_color="0000FF", fill_type="solid")
-        r += 1
-        for ln in acc["rows"]:
-            ws.cell(row=r, column=1, value=safe_cell(_dmy(ln["journal_date"])))
-            ws.cell(row=r, column=2, value=safe_cell(ln["transactionno"]))
-            ws.cell(row=r, column=3, value=safe_cell(ln["description"]))
-            ws.cell(row=r, column=4, value=safe_cell(ln["subaccount"]))
-            ws.cell(row=r, column=5, value=safe_cell(ln["lawan"]))
-            _money(r, 6, ln["debit"])
-            _money(r, 7, ln["credit"])
-            r += 1
-        ws.cell(row=r, column=3, value="Total / Mutasi Bersih").font = Font(bold=True)
-        _money(r, 6, acc["total_debit"], bold=True)
-        _money(r, 7, acc["total_credit"], bold=True)
-        r += 1
-        ws.cell(row=r, column=3, value="Saldo Akhir").font = Font(bold=True)
-        _money(r, 7, acc["closing_balance"], bold=True)
-        r += 2
-
-    buf = BytesIO()
-    wb.save(buf)
-    return buf.getvalue()
+# Buku Besar (General Ledger): lihat gl_export.py (#52).
 
 
 # ── Perubahan Dana ───────────────────────────────────────────────────────────

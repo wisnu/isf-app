@@ -69,14 +69,17 @@ async def stream_report_export(
     *,
     default_disposition: str = 'attachment; filename="export.xlsx"',
     media_type: str = XLSX_MIME,
+    timeout: float | None = None,
 ) -> Response:
     """Proxy export biner (xlsx) dari report-api secara streaming.
 
     Body diteruskan chunk-per-chunk (`StreamingResponse`) tanpa dimuat penuh ke memori
     BFF. Status != 200 → body error JSON report-api diteruskan apa adanya (mis. 422
-    REPORT_TOO_LARGE / 503); body non-JSON → envelope `UPSTREAM_ERROR`."""
+    REPORT_TOO_LARGE / 503); body non-JSON → envelope `UPSTREAM_ERROR`.
+    `timeout` (detik) menggantikan default 60 dtk — hanya untuk export besar
+    yang memang diizinkan lebih lama (mis. Buku Besar #52)."""
     url = f"{settings.report_api_base_url}{path}"
-    client = internal_client(timeout=_EXPORT_TIMEOUT)
+    client = internal_client(timeout=timeout or _EXPORT_TIMEOUT)
     try:
         upstream = await client.send(client.build_request("GET", url, params=params, headers=forward_headers()), stream=True)
     except BaseException:
