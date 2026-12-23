@@ -1,4 +1,4 @@
-import { Building2, Settings, Users, LayoutDashboard } from 'lucide-vue-next'
+import { Building2, Megaphone, Settings, Users, LayoutDashboard } from 'lucide-vue-next'
 import type { DomainConfig } from '@/shared/constants/domains'
 
 export const appadminMenu: DomainConfig = {
@@ -33,6 +33,14 @@ export const appadminMenu: DomainConfig = {
       icon: Building2,
       items: [
         { label: 'List Cabang', to: '/appadmin/branches', menu_key: 'appadmin.branch.list' },
+      ],
+    },
+    {
+      id: 'communication',
+      label: 'Komunikasi',
+      icon: Megaphone,
+      items: [
+        { label: 'Pengumuman', to: '/appadmin/announcements', menu_key: 'appadmin.announcement' },
       ],
     },
   ],
