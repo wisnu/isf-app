@@ -12,12 +12,12 @@ import DateField from '@/shared/components/DateField.vue'
 import Input from '@/shared/components/Input.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
 import Select from '@/shared/components/Select.vue'
-import { api } from '@/shared/api/client'
+import { api, ApiError } from '@/shared/api/client'
 import { dmy, dmyt, todayIso, toIsoDate } from '@/shared/utils/date'
 import { useBreakpoint } from '@/shared/composables/useBreakpoint'
 import { useToast } from '@/shared/composables/useToast'
 import { useAuthStore } from '@/app/stores/auth.store'
-import { canDecideEntity, isActivelyProcessing, needsManualCheck } from '@/types/authorization'
+import { OWN_SUBMISSION_HINT, canDecideEntity, isActivelyProcessing, isOwnSubmission, needsManualCheck } from '@/types/authorization'
 import type { SubmissionRow } from '@/types/authorization'
 import { computeHcTotals, hcPostedSummary } from '@/modules/finance/components/upload/hc-zis'
 import { computeZmbSummary } from '@/modules/finance/components/upload/zis-multi-bank'
@@ -342,9 +342,18 @@ const auth = useAuthStore()
 
 // Hanya PENDING yang bisa diotorisasi/ditolak; PROCESSING tampil sebagai informasi saja.
 // Entity bergate (donor/marketer) hanya bisa diputuskan pemegang menu approver-nya (SPVPHP).
+// Maker-checker: submission buatan sendiri tidak bisa dicentang (guard backend menolak 403).
+const isOwn = (row: SubmissionRow) => isOwnSubmission(row, auth.user?.username)
 function isSelectable(row: SubmissionRow): boolean {
-  return row.status === 'PENDING' && canDecideEntity(row.entity_type, auth.menuActions)
+  return row.status === 'PENDING' && canDecideEntity(row.entity_type, auth.menuActions) && !isOwn(row)
 }
+function notSelectableReason(row: SubmissionRow): string | undefined {
+  if (isSelectable(row)) return undefined
+  if (row.status !== 'PENDING') return needsManualCheck(row) ? 'Perlu cek manual — tidak bisa diotorisasi ulang' : 'Sedang diproses'
+  if (!canDecideEntity(row.entity_type, auth.menuActions)) return 'Anda tidak berwenang mengotorisasi jenis submission ini'
+  return OWN_SUBMISSION_HINT
+}
+const ownPendingCount = computed(() => rows.value.filter(r => r.status === 'PENDING' && isOwn(r)).length)
 
 const selectableRows = computed(() => rows.value.filter(isSelectable))
 const selectedRows = computed(() => selectableRows.value.filter(r => selectedIds.value.has(r.id)))
@@ -403,6 +412,13 @@ async function load(opts: { silent?: boolean } = {}) {
     if (filterDateFrom.value) params.set('date_from', filterDateFrom.value)
     if (filterDateTo.value) params.set('date_to', filterDateTo.value)
     const res = await api.get<ListResponse>(`/api/finance/monitoring/authorization/pending/?${params}`)
+    // Dispatcher di background gagal → baris PROCESSING kembali PENDING + dispatch_error: beri tahu alasannya.
+    const wasProcessing = new Set(rows.value.filter(r => r.status === 'PROCESSING').map(r => r.id))
+    for (const r of res.rows) {
+      if (wasProcessing.has(r.id) && r.status === 'PENDING' && r.dispatch_error) {
+        toast.error(`${r.entity_label} #${r.id} gagal diproses: ${r.dispatch_error}`)
+      }
+    }
     rows.value = res.rows
     if (opts.silent && selectedIds.value.size) {
       const stillSelectable = new Set(res.rows.filter(isSelectable).map(r => r.id))
@@ -489,13 +505,16 @@ async function bulkApprove() {
     const res = await api.post<any[]>('/api/finance/monitoring/authorization/bulk/approve', { ids })
     const failed = res.filter((r: any) => r.error)
     if (failed.length) {
-      toast.warning(`${failed.length} submission gagal diotorisasi`)
+      // Tampilkan alasan guard (mis. maker-checker, wewenang, status berubah) per submission.
+      const detail = failed.slice(0, 3).map((r: any) => `#${r.id}: ${r.error}`).join('; ')
+      const more = failed.length > 3 ? ` (+${failed.length - 3} lainnya)` : ''
+      toast.warning(`${failed.length} dari ${ids.length} submission gagal diotorisasi — ${detail}${more}`)
     } else {
       toast.success(`${ids.length} submission diotorisasi`)
     }
     await load()
-  } catch {
-    toast.error('Bulk approve gagal')
+  } catch (e) {
+    toast.error(e instanceof ApiError ? `Bulk approve gagal: ${e.message}` : 'Bulk approve gagal')
   } finally {
     bulkLoading.value = false
   }
@@ -510,8 +529,8 @@ async function bulkReject() {
     toast.warning(`${ids.length} submission ditolak`)
     bulkRejectNotes.value = ''
     await load()
-  } catch {
-    toast.error('Bulk reject gagal')
+  } catch (e) {
+    toast.error(e instanceof ApiError ? `Bulk reject gagal: ${e.message}` : 'Bulk reject gagal')
   } finally {
     bulkLoading.value = false
   }
@@ -658,11 +677,25 @@ function onRejected() { void closeDetail(); load() }
                 type="checkbox"
                 disabled
                 class="cursor-not-allowed rounded border-border opacity-40"
-                :title="row.status === 'PENDING' ? 'Anda tidak berwenang mengotorisasi jenis submission ini' : needsManualCheck(row) ? 'Perlu cek manual — tidak bisa diotorisasi ulang' : 'Sedang diproses'"
+                :title="notSelectableReason(row)"
               />
             </td>
-            <td class="font-medium">{{ row.entity_label }}</td>
-            <td class="text-secondary">{{ row.submitted_by }}</td>
+            <td class="font-medium">
+              {{ row.entity_label }}
+              <p
+                v-if="row.status === 'PENDING' && row.dispatch_error"
+                class="mt-0.5 max-w-[18rem] line-clamp-2 whitespace-normal text-2xs font-medium text-destructive"
+                :title="row.dispatch_error"
+              >Gagal diproses: {{ row.dispatch_error }}</p>
+            </td>
+            <td class="text-secondary">
+              <span class="whitespace-nowrap">{{ row.submitted_by }}</span>
+              <span
+                v-if="isOwn(row)"
+                class="ml-1.5 inline-block rounded-full border border-warning/30 bg-warning/10 px-1.5 py-px text-2xs font-medium text-warning"
+                :title="OWN_SUBMISSION_HINT"
+              >Milik Anda</span>
+            </td>
             <td class="text-secondary">{{ row.branch_code }}</td>
             <td>{{ row.submitted_at ? dmyt(row.submitted_at) : '—' }}</td>
             <!-- Kolom Operasi: CREATE / EDIT / DELETE -->
@@ -700,6 +733,7 @@ function onRejected() { void closeDetail(); load() }
             </td>
             <td class="text-center">
               <StatusBadge :status="row.status" :manual-check="needsManualCheck(row)" />
+
             </td>
             <td>
               <button
@@ -729,7 +763,7 @@ function onRejected() { void closeDetail(); load() }
         <li v-for="row in parsedRows" :key="row.id" class="relative rounded-lg border bg-surface">
           <label class="absolute left-1 top-1 z-10 flex size-11 items-center justify-center">
             <input type="checkbox" :aria-label="`Pilih submission #${row.id}`"
-              :title="isSelectable(row) ? undefined : row.status === 'PENDING' ? 'Anda tidak berwenang mengotorisasi jenis submission ini' : needsManualCheck(row) ? 'Perlu cek manual — tidak bisa diotorisasi ulang' : 'Sedang diproses'"
+              :title="notSelectableReason(row)"
               :checked="selectedIds.has(row.id)" :disabled="!isSelectable(row)"
               class="size-5 rounded border-border-strong disabled:cursor-not-allowed disabled:opacity-40"
               @change="toggleRow(row.id)" />
@@ -741,6 +775,10 @@ function onRejected() { void closeDetail(); load() }
               <span class="min-w-0 break-words text-sm font-semibold">{{ row.entity_label }}</span>
               <StatusBadge class="shrink-0" :status="row.status" :manual-check="needsManualCheck(row)" />
             </span>
+            <span
+              v-if="row.status === 'PENDING' && row.dispatch_error"
+              class="block pl-9 line-clamp-2 text-xs font-medium text-destructive"
+            >Gagal diproses: {{ row.dispatch_error }}</span>
             <span class="flex flex-wrap items-center gap-2 text-xs text-secondary">
               <span v-if="row._parsed.action"
                   :class="[
@@ -752,6 +790,11 @@ function onRejected() { void closeDetail(); load() }
                   ]"
                 >{{ String(row._parsed.action).toUpperCase() }}</span>
               <span class="break-all">{{ row.branch_code }} · {{ row.submitted_by }}</span>
+              <span
+                  v-if="isOwn(row)"
+                  class="inline-block rounded-full border border-warning/30 bg-warning/10 px-1.5 py-px text-2xs font-medium text-warning"
+                  :title="OWN_SUBMISSION_HINT"
+              >Milik Anda</span>
             </span>
             <span class="block space-y-0.5">
               <span v-for="item in summaryFor(row).filter(i => !i.isAction).slice(0, 3)" :key="item.label"

@@ -5,10 +5,11 @@ import copy
 import logging
 from datetime import datetime, timedelta, timezone
 from typing import Callable
+import asyncpg
 from fastapi import HTTPException
 from . import repo
 from .upload_summary import attach_upload_summary
-from app.shared.errors import safe_error
+from app.shared.errors import is_user_facing, safe_error
 
 logger = logging.getLogger(__name__)
 
@@ -421,6 +422,55 @@ async def _finalize_after_dispatch(submission_id: int, result_entity_id: int | N
         logger.exception('submission %s: dispatch sukses tapi status tidak bisa dicatat', submission_id)
 
 
+_DISPATCH_ERROR_MAX = 500
+
+
+def _ident(*parts: str | None) -> str:
+    """Nama objek DB (schema.tabel.kolom / constraint) — identifier, bukan nilai data."""
+    return '.'.join(p for p in parts if p)
+
+
+def dispatch_failure_message(exc: BaseException, submission_id: int) -> str:
+    """Alasan kegagalan dispatcher yang informatif untuk `dispatch_error` (tampil di UI).
+
+    S8/M7: TIDAK memakai `str(exc)` / `exc.detail` dari exception non-bisnis (bisa memuat
+    nilai data mentah); hanya jenis error + identifier terstruktur (constraint/kolom/field).
+    Error bisnis (ValueError dsb. dari kode kita) diteruskan apa adanya. Detail lengkap
+    selalu di-log server.
+    """
+    if is_user_facing(exc):
+        return safe_error(exc)[:_DISPATCH_ERROR_MAX]
+
+    logger.error('dispatch submission %s gagal: %s', submission_id, type(exc).__name__,
+                 exc_info=(type(exc), exc, exc.__traceback__))
+    retry = 'Submission dikembalikan ke PENDING; perbaiki data lalu otorisasi ulang, atau tolak.'
+    if isinstance(exc, asyncpg.UniqueViolationError):
+        msg = (f'Data sudah tercatat (duplikat pada {_ident(exc.constraint_name) or "unique constraint"}). '
+               'Periksa apakah transaksi untuk submission ini sudah ada sebelum otorisasi ulang.')
+    elif isinstance(exc, asyncpg.ForeignKeyViolationError):
+        msg = (f'Data referensi tidak ditemukan ({_ident(exc.constraint_name) or "foreign key"}) — '
+               f'mis. rekening/akun/cabang di submission sudah tidak ada. {retry}')
+    elif isinstance(exc, asyncpg.NotNullViolationError):
+        col = _ident(exc.table_name, exc.column_name) or 'kolom wajib'
+        msg = f'Data submission tidak lengkap: {col} kosong. {retry}'
+    elif isinstance(exc, asyncpg.CheckViolationError):
+        msg = f'Data melanggar aturan validasi database ({_ident(exc.constraint_name) or "check constraint"}). {retry}'
+    elif isinstance(exc, asyncpg.DataError):
+        msg = f'Format/nilai data tidak valid untuk database ({type(exc).__name__}). {retry}'
+    elif isinstance(exc, KeyError):
+        field = exc.args[0] if exc.args and isinstance(exc.args[0], str) else '?'
+        msg = f"Data submission tidak lengkap: field '{field[:60]}' tidak ada. {retry}"
+    elif isinstance(exc, (asyncpg.PostgresConnectionError, asyncpg.InterfaceError,
+                          ConnectionError, TimeoutError, asyncio.TimeoutError,
+                          asyncpg.QueryCanceledError)):
+        msg = ('Koneksi/waktu database habis saat memproses; transaksi dibatalkan. '
+               'Submission dikembalikan ke PENDING dan aman diotorisasi ulang.')
+    else:
+        msg = (f'Kesalahan sistem saat memproses ({type(exc).__name__}). '
+               f'Hubungi administrator dengan menyebut submission #{submission_id} (detail di log server).')
+    return msg[:_DISPATCH_ERROR_MAX]
+
+
 async def execute_dispatch(
     submission_id: int,
     entity_type: str,
@@ -467,7 +517,7 @@ async def execute_dispatch(
             **extra,
         )
     except Exception as exc:  # noqa: BLE001
-        await repo.revert_processing(submission_id, 'PENDING', safe_error(exc)[:500])
+        await repo.revert_processing(submission_id, 'PENDING', dispatch_failure_message(exc, submission_id))
         return
     await _finalize_after_dispatch(submission_id, result_entity_id)
 
