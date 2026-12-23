@@ -2002,16 +2002,23 @@ async def cash_advance_monitor(branch: str | None) -> dict | None:
     if not await ping_dwh():
         return None
     args: list = []
-    clause = "has_lpj = false AND authstatus = 'T'"
+    branch_clause = ""
     if branch:
         args.append(branch)
-        clause += " AND branch_code = $1"
+        branch_clause = " WHERE branch_code = $1"
+    # CTE MATERIALIZED: filter `has_lpj = false` (NOT EXISTS) bila di-inline membuat planner
+    # salah estimasi (rows=1) → nested loop seq scan `transaction` ±20 dtk. View tanpa filter
+    # itu cepat (±250 ms, volume UM kecil), jadi materialisasi dulu lalu saring.
     rows = await fetch_all_dwh(
+        "WITH ca AS MATERIALIZED ("
+        "SELECT actualdate, transactionitemid, transactionno, referenceno, description, branch_code, "
+        "accountno, accountname, employee_id, amount, ekuiv, currency_name, has_lpj, authstatus "
+        f"FROM dwh.v_cashadvance_trx{branch_clause}) "
         "SELECT to_char(actualdate,'YYYY-MM-DD') AS actual_date, "
         "GREATEST(CURRENT_DATE - CAST(actualdate AS date), 0) AS age_days, "
         "transactionitemid, transactionno, referenceno, description, branch_code, "
         "accountno, accountname, employee_id, amount, ekuiv, currency_name "
-        f"FROM dwh.v_cashadvance_trx WHERE {clause} "
+        "FROM ca WHERE has_lpj = false AND authstatus = 'T' "
         f"ORDER BY accountname, actualdate, transactionitemid LIMIT {_MONITOR_CAP + 1}",
         *args,
     )

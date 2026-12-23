@@ -45,7 +45,8 @@ fail() { FAIL=$((FAIL+1)); echo -e "  ${RED}✗${NC} $1"; }
 skip() { SKIP=$((SKIP+1)); echo -e "  ${YELLOW}-${NC} SKIP: $1"; }
 
 req() { # req <cookie|-> <METHOD> <url> [json-body] → $CODE, $BODY
-  local ck="$1" m="$2" u="$3" d="${4:-}" out args=(-s -X "$m" -w '\n%{http_code}')
+  local ck="$1" m="$2" u="$3" d="${4:-}" out
+  local args=(-s -X "$m" -w '\n%{http_code}')
   [[ "$ck" != "-" ]] && args+=(-b "$ck")
   if [[ -n "$d" ]]; then out=$(printf '%s' "$d" | curl "${args[@]}" -H 'Content-Type: application/json' -d @- "$u")
   else out=$(curl "${args[@]}" "$u"); fi
@@ -61,8 +62,8 @@ need_login() { [[ "$(login "$1" "$2" "$3")" == "200" ]] || { echo "ERROR: login 
 echo ">>> Login single ($E2E_USER) & all ($E2E_ALL_USER) ke $BFF_URL"
 need_login "$CK_S" "$E2E_USER" "$E2E_PASSWORD"
 need_login "$CK_A" "$E2E_ALL_USER" "$E2E_ALL_PASSWORD"
-req "$CK_S" GET "$BFF_URL/api/auth/me"; PRIMARY=$(echo "$BODY" | jq -r '.data.primary_branch // "001"')
-req "$CK_A" GET "$BFF_URL/api/auth/me"; ALL_ACCESS=$(echo "$BODY" | jq -r '.data.branch_access // ""')
+req "$CK_S" GET "$BFF_URL/api/auth/me"; PRIMARY=$(echo "$BODY" | jq -r '.data.user.primary_branch // .data.primary_branch // "001"')
+req "$CK_A" GET "$BFF_URL/api/auth/me"; ALL_ACCESS=$(echo "$BODY" | jq -r '.data.user.branch_access // .data.branch_access // ""')
 echo "    single primary_branch=$PRIMARY; all-user branch_access=$ALL_ACCESS"
 
 # ── 1. Auth & RBAC ────────────────────────────────────────────────────────────
