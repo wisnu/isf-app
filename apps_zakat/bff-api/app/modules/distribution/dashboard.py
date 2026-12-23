@@ -98,7 +98,7 @@ async def memo_pipeline_stage(
     stage: str,
     params: dict = Depends(_build_params),
     sort: str | None = Query(default=None),
-    page: int = Query(default=1, ge=1),
+    page: int = Query(default=1, ge=1, le=10000),
     page_size: int = Query(default=25, ge=1, le=100),
 ):
     if stage not in ('memo', 'partial', 'awaiting_lpj', 'done'):

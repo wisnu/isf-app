@@ -52,7 +52,7 @@ def test_sql_bound_filters():
     sql, params = service._build_query('R', 'B01', 'open', search, True, True)
     assert '::' not in sql
     assert 'rm.realizationmemotype = $7' in sql and 'rm.branchcode = $8' in sql
-    assert 'rm.realmemonumber ILIKE $9 OR rm.realmemosubject ILIKE $9' in sql
+    assert "rm.realmemonumber ILIKE $9 ESCAPE '\\' OR rm.realmemosubject ILIKE $9 ESCAPE '\\'" in sql
     assert search not in sql
     assert params[2:] == ['open', True, True, None, 'R', 'B01', f'%{search}%']
     assert "CAST($6 AS DATE) IS NULL OR CAST(rm.realmemodate AS DATE) >= CAST($6 AS DATE)" in sql
@@ -197,6 +197,7 @@ def test_new_filter_validation(client, path, query):
     ('/stage/invalid', ''), ('/stage/memo', 'sort=kanban'),
     ('/stage/memo', 'sort=oldest%3BSELECT'), ('/stage/memo', 'page=0'),
     ('/stage/memo', 'page_size=0'), ('/stage/memo', 'page_size=101'),
+    ('/stage/memo', 'page=10001'),
 ])
 def test_stage_validation(client, path, query):
     r = client.get(f'{URL}{path}?{DATES}&{query}')
@@ -407,3 +408,8 @@ def test_open_since_passed_and_echoed(client):
     r = client.get(f'{URL}?{DATES}&open_since=2025-12-23')
     assert r.status_code == 200 and r.json()['data']['open_since'] == '2025-12-23'
     assert client.calls[-1][1][5] == date(2025, 12, 23)
+
+
+def test_search_wildcards_escaped():
+    _, params = service._build_query(None, None, 'open', '50%_a\\b')
+    assert params[-1] == '%50\\%\\_a\\\\b%'

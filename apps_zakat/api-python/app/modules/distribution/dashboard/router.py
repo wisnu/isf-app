@@ -93,7 +93,7 @@ async def memo_pipeline_stage(
     over_realized_only: bool = False,
     open_since: str | None = Query(default=None, max_length=10),
     sort: StageSort | None = None,
-    page: int = Query(default=1, ge=1),
+    page: int = Query(default=1, ge=1, le=10000),
     page_size: int = Query(default=25, ge=1, le=100),
 ):
     dates = _validate_filters(date_from, date_to, memo_type)

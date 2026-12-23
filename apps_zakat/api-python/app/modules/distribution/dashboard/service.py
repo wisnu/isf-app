@@ -80,8 +80,11 @@ def _build_query(
         params.append(branch_code)
         extra += f' AND rm.branchcode = ${len(params)}'
     if search:
-        params.append(f'%{search}%')
-        extra += f' AND (rm.realmemonumber ILIKE ${len(params)} OR rm.realmemosubject ILIKE ${len(params)})'
+        # Pencarian literal: escape wildcard LIKE agar '%'/'_' dari user tidak jadi pola.
+        literal = search.replace('\\', '\\\\').replace('%', '\\%').replace('_', '\\_')
+        params.append(f'%{literal}%')
+        n = len(params)
+        extra += f" AND (rm.realmemonumber ILIKE ${n} ESCAPE '\\' OR rm.realmemosubject ILIKE ${n} ESCAPE '\\')"
     # `extra` hanya berisi placeholder $n (konstanta kode), bukan input user.
     sql = f"""
 WITH base AS (
