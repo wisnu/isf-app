@@ -28,8 +28,7 @@ async def _allowed_memo_type(request: Request, memo_type: str | None) -> str | N
     return memo_type
 
 
-@router.get('/memo-pipeline')
-async def memo_pipeline(
+async def _build_params(
     request: Request,
     _: str = Depends(
         require_any_menu(_MENU_REGULAR, _MENU_NON_REGULAR, action='view')
@@ -38,7 +37,11 @@ async def memo_pipeline(
     date_to: str | None = Query(default=None, max_length=10),
     memo_type: str | None = Query(default=None, max_length=1),
     branch_code: str | None = Query(default=None, max_length=10),
-):
+    mode: str = Query(default='open'),
+    search: str | None = Query(default=None, max_length=100),
+    aged_only: bool = Query(default=False),
+    over_realized_only: bool = Query(default=False),
+) -> dict:
     if not date_from or not date_to:
         raise AppHTTPError(
             422, err('VALIDATION_ERROR', 'date_from dan date_to wajib diisi')
@@ -48,10 +51,23 @@ async def memo_pipeline(
             422, err('VALIDATION_ERROR', "memo_type harus 'R' atau 'N'")
         )
 
+    if mode not in ('open', 'range'):
+        raise AppHTTPError(
+            422, err('VALIDATION_ERROR', "mode harus 'open' atau 'range'")
+        )
+
     # Batasi memo_type sesuai hak menu: hanya satu key → tipe dipaksa.
     memo_type = await _allowed_memo_type(request, memo_type)
 
-    params: dict = {'date_from': date_from, 'date_to': date_to}
+    params: dict = {
+        'date_from': date_from,
+        'date_to': date_to,
+        'mode': mode,
+        'aged_only': aged_only,
+        'over_realized_only': over_realized_only,
+    }
+    if search is not None:
+        params['search'] = search
     if memo_type:
         params['memo_type'] = memo_type
 
@@ -63,8 +79,39 @@ async def memo_pipeline(
     elif branch_code:
         params['branch_code'] = branch_code
 
+    return params
+
+
+@router.get('/memo-pipeline')
+async def memo_pipeline(params: dict = Depends(_build_params)):
     downstream = await get_api_python(
         '/api/distribution/dashboard/memo-pipeline', params=params
+    )
+    return JSONResponse(status_code=downstream.status_code, content=downstream.json())
+
+
+@router.get('/memo-pipeline/stage/{stage}')
+async def memo_pipeline_stage(
+    stage: str,
+    params: dict = Depends(_build_params),
+    sort: str | None = Query(default=None),
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=25, ge=1, le=100),
+):
+    if stage not in ('memo', 'partial', 'awaiting_lpj', 'done'):
+        raise AppHTTPError(
+            422, err('VALIDATION_ERROR', 'stage tidak valid')
+        )
+    if sort is not None and sort not in ('oldest', 'newest', 'amount'):
+        raise AppHTTPError(
+            422, err('VALIDATION_ERROR', "sort harus 'oldest', 'newest' atau 'amount'")
+        )
+    params.update(page=page, page_size=page_size)
+    if sort is not None:
+        params['sort'] = sort
+
+    downstream = await get_api_python(
+        f'/api/distribution/dashboard/memo-pipeline/stage/{stage}', params=params
     )
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
