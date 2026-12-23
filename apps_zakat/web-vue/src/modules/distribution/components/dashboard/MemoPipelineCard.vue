@@ -33,26 +33,29 @@ const widths = [
         {{ card.memo_type === 'R' ? 'Rutin' : 'Non Rutin' }}
       </span>
     </div>
-    <p class="text-xs text-foreground line-clamp-2 break-words" :title="card.memo_subject ?? ''">{{ card.memo_subject || '-' }}</p>
-    <div class="text-2xs text-muted tabular-nums">{{ card.branch_code || '-' }} · {{ dmy(card.memo_date) }}</div>
-    <div class="h-1.5 w-full rounded-full bg-surface-muted overflow-hidden" role="progressbar"
-      aria-label="Persentase terealisasi" :aria-valuenow="pct" aria-valuemin="0" aria-valuemax="100" :aria-valuetext="`${card.realized_pct}%`">
-      <div class="h-full rounded-full" :class="[widths[Math.round(pct / 5)], card.over_realized ? 'bg-red-500' : 'bg-emerald-500']" />
+    <p class="text-xs text-foreground truncate" :title="card.memo_subject ?? ''">{{ card.memo_subject || '-' }}</p>
+    <div class="space-y-1">
+      <div class="h-1.5 w-full rounded-full bg-surface-muted overflow-hidden" role="progressbar"
+        aria-label="Persentase terealisasi" :aria-valuenow="pct" aria-valuemin="0" aria-valuemax="100" :aria-valuetext="`${card.realized_pct}%`">
+        <div class="h-full rounded-full" :class="[widths[Math.round(pct / 5)], card.over_realized ? 'bg-red-500' : 'bg-emerald-500']" />
+      </div>
+      <div class="text-2xs font-medium text-foreground tabular-nums">
+        {{ card.realized_pct }}%<template v-if="card.remaining_amount > 0"> · sisa {{ formatIdr(card.remaining_amount) }}</template>
+      </div>
     </div>
-    <div class="text-xs font-medium text-foreground tabular-nums break-words">{{ card.realized_pct }}% · sisa {{ formatIdr(card.remaining_amount) }}</div>
-    <div class="text-2xs text-muted">{{ card.realization_count }}× realisasi</div>
-    <div class="flex flex-wrap gap-1">
-      <span v-if="tier" class="inline-flex items-center gap-1 px-1.5 py-px text-2xs font-semibold rounded" :class="tierClasses[tier]">
-        <Clock class="w-3 h-3" aria-hidden="true" /> &gt; {{ tier }} hari
+    <div class="flex flex-wrap items-center gap-1 text-2xs text-muted tabular-nums">
+      <span>{{ card.branch_code || '-' }} · {{ dmy(card.memo_date) }}</span>
+      <span v-if="tier" class="inline-flex items-center gap-0.5 px-1.5 py-px font-semibold rounded" :class="tierClasses[tier]">
+        <Clock class="w-3 h-3" aria-hidden="true" /> &gt;{{ tier }} hr
       </span>
-      <span v-if="card.over_realized" class="inline-flex items-center gap-1 px-1.5 py-px text-2xs font-semibold rounded bg-red-50 text-red-700 dark:bg-red-500/15 dark:text-red-300">
-        <AlertTriangle class="w-3 h-3" aria-hidden="true" /> Lebih realisasi
+      <span v-if="card.over_realized" class="inline-flex items-center gap-0.5 px-1.5 py-px font-semibold rounded bg-red-50 text-red-700 dark:bg-red-500/15 dark:text-red-300" title="Realisasi melebihi nilai memo">
+        <AlertTriangle class="w-3 h-3" aria-hidden="true" /> Lebih
       </span>
-      <span v-if="card.lpj_pending_days !== null" class="px-1.5 py-px text-2xs font-semibold rounded bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300">
-        LPJ tertunda {{ card.lpj_pending_days }} hari
+      <span v-if="card.lpj_pending_days !== null" class="px-1.5 py-px font-semibold rounded bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300" title="Uang muka belum LPJ">
+        LPJ {{ card.lpj_pending_days }} hr
       </span>
-      <span v-if="card.has_return" class="inline-flex items-center gap-1 px-1.5 py-px text-2xs font-semibold rounded bg-surface-muted text-muted">
-        <Undo2 class="w-3 h-3" aria-hidden="true" /> Ada pengembalian
+      <span v-if="card.has_return" class="inline-flex items-center px-1 py-px rounded bg-surface-muted" title="Ada pengembalian">
+        <Undo2 class="w-3 h-3" aria-label="Ada pengembalian" />
       </span>
     </div>
   </button>

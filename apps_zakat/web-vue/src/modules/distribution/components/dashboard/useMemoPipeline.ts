@@ -1,88 +1,82 @@
-import { computed, onScopeDispose, reactive, shallowRef, watch } from 'vue'
+import { computed, onScopeDispose, shallowRef, watch } from 'vue'
 
 import { api, type QueryParams } from '@/shared/api/client'
 import { useToast } from '@/shared/composables/useToast'
 
-import type { MemoPipelineResponse, MemoStage, MemoStageResponse, MemoTypeFilter, PipelineMode, StageSort } from './types'
+import type { MemoPipelineResponse, MemoTypeFilter } from './types'
 
 export const PIPELINE_PATH = '/api/distribution/dashboard/memo-pipeline'
+
+/** Preset periode tanggal memo — satu filter untuk semua kolom. */
+export type PipelinePeriod = 'last_12_months' | 'current_year' | 'last_year' | 'all'
+
+export const PERIOD_OPTIONS: { value: PipelinePeriod; label: string }[] = [
+  { value: 'last_12_months', label: '1 tahun terakhir' },
+  { value: 'current_year', label: 'Tahun berjalan' },
+  { value: 'last_year', label: 'Tahun lalu' },
+  { value: 'all', label: 'Semua tahun' },
+]
 
 function isoOf(d: Date): string {
   return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-')
 }
 
-function todayIso(): string {
-  return isoOf(new Date())
-}
-
-/** Preset batas bawah memo belum selesai (mode open). */
-export type OpenSincePreset = 'current_year' | 'last_12_months'
-
-export function openSinceIso(preset: OpenSincePreset): string {
-  const d = new Date()
-  if (preset === 'current_year') return `${d.getFullYear()}-01-01`
+function yearAgoIso(today: Date): string {
+  const d = new Date(today)
   d.setFullYear(d.getFullYear() - 1)
   return isoOf(d)
+}
+
+/**
+ * Preset → parameter API.
+ * - Periode berbatas: mode `range` (semua kolom dibatasi tanggal memo).
+ * - "Semua tahun": mode `open` tanpa `open_since` (memo belum selesai sejak awal data);
+ *   kolom Selesai tetap 1 tahun terakhir karena API membatasi rentang 366 hari.
+ */
+export function periodParams(period: PipelinePeriod, today = new Date()): QueryParams {
+  const y = today.getFullYear()
+  const todayIso = isoOf(today)
+  switch (period) {
+    case 'current_year':
+      return { mode: 'range', date_from: `${y}-01-01`, date_to: todayIso }
+    case 'last_year':
+      return { mode: 'range', date_from: `${y - 1}-01-01`, date_to: `${y - 1}-12-31` }
+    case 'all':
+      return { mode: 'open', date_from: yearAgoIso(today), date_to: todayIso }
+    default:
+      return { mode: 'range', date_from: yearAgoIso(today), date_to: todayIso }
+  }
 }
 
 /** State filter + fetch kanban pipeline memo. */
 export function useMemoPipeline() {
   const toast = useToast()
-  const dateFrom = shallowRef(`${new Date().getFullYear()}-01-01`)
-  const dateTo = shallowRef(todayIso())
+  const period = shallowRef<PipelinePeriod>('last_12_months')
   const memoType = shallowRef<MemoTypeFilter>('')
-  const mode = shallowRef<PipelineMode>('open')
-  // Default 1 tahun terakhir: memo legacy (sejak 2013) tidak membanjiri kolom; bisa dimundurkan user.
-  const openSince = shallowRef(openSinceIso('last_12_months'))
-  const search = shallowRef('')
   const agedOnly = shallowRef(false)
   const overRealizedOnly = shallowRef(false)
   const loading = shallowRef(false)
   const error = shallowRef<string | null>(null)
   const data = shallowRef<MemoPipelineResponse | null>(null)
   const appliedParams = shallowRef<QueryParams>({})
-  const sorts = reactive<Record<MemoStage, StageSort>>({
-    memo: 'oldest', partial: 'oldest', awaiting_lpj: 'oldest', done: 'newest',
-  })
-  const stageLoading = reactive<Partial<Record<MemoStage, boolean>>>({})
-  const stageErrors = reactive<Partial<Record<MemoStage, string>>>({})
-  const stageRequests: Partial<Record<MemoStage, number>> = {}
   let latestRequest = 0
-  let searchTimer: ReturnType<typeof setTimeout> | undefined
 
   const params = computed<QueryParams>(() => ({
-    date_from: dateFrom.value,
-    date_to: dateTo.value,
+    ...periodParams(period.value),
     memo_type: memoType.value || undefined,
-    mode: mode.value,
-    open_since: mode.value === 'open' ? openSince.value || undefined : undefined,
-    search: search.value.trim() || undefined,
     aged_only: agedOnly.value,
     over_realized_only: overRealizedOnly.value,
   }))
 
-  function invalidate() {
-    latestRequest++
-    clearTimeout(searchTimer)
-    for (const stage of Object.keys(sorts) as MemoStage[]) {
-      stageLoading[stage] = false
-      delete stageErrors[stage]
-    }
+  async function load() {
+    const request = ++latestRequest
+    const query = params.value
     // Data lama tetap tampil selama refresh (tanpa kedip skeleton); skeleton hanya saat belum ada data.
     error.value = null
     loading.value = true
-  }
-
-  async function load() {
-    invalidate()
-    const request = latestRequest
-    const query = params.value
     try {
-      if (!dateFrom.value || !dateTo.value) throw new Error('Tanggal awal dan akhir wajib diisi')
-      if (dateFrom.value > dateTo.value) throw new Error('Tanggal awal tidak boleh melebihi tanggal akhir')
       const result = await api.get<MemoPipelineResponse>(PIPELINE_PATH, query)
       if (request !== latestRequest) return
-      for (const col of result.stages) sorts[col.stage] = col.default_sort
       appliedParams.value = query
       data.value = result
     } catch (e) {
@@ -94,43 +88,10 @@ export function useMemoPipeline() {
     }
   }
 
-  async function sortStage(stage: MemoStage, sort: StageSort) {
-    if (!data.value) return
-    const generation = latestRequest
-    const request = (stageRequests[stage] ?? 0) + 1
-    stageRequests[stage] = request
-    const isCurrent = () => generation === latestRequest && request === stageRequests[stage]
-    stageLoading[stage] = true
-    delete stageErrors[stage]
-    try {
-      const result = await api.get<MemoStageResponse>(`${PIPELINE_PATH}/stage/${stage}`, {
-        ...appliedParams.value, sort, page: 1, page_size: 50,
-      })
-      if (!isCurrent() || !data.value) return
-      data.value = {
-        ...data.value,
-        stages: data.value.stages.map(col => col.stage === stage ? { ...col, items: result.rows } : col),
-      }
-      sorts[stage] = sort
-    } catch (e) {
-      if (!isCurrent()) return
-      stageErrors[stage] = e instanceof Error ? e.message : 'Gagal mengurutkan memo'
-      toast.error(stageErrors[stage]!)
-    } finally {
-      if (isCurrent()) stageLoading[stage] = false
-    }
-  }
-
-  watch([dateFrom, dateTo, memoType, mode, openSince, agedOnly, overRealizedOnly], () => void load())
-  watch(search, () => {
-    invalidate()
-    searchTimer = setTimeout(() => void load(), 400)
-  })
+  watch([period, memoType, agedOnly, overRealizedOnly], () => void load())
   onScopeDispose(() => {
     latestRequest++
-    clearTimeout(searchTimer)
   })
 
-  return { dateFrom, dateTo, memoType, mode, openSince, search, agedOnly, overRealizedOnly, loading, error, data,
-    appliedParams, sorts, stageLoading, stageErrors, load, sortStage }
+  return { period, memoType, agedOnly, overRealizedOnly, loading, error, data, appliedParams, load }
 }

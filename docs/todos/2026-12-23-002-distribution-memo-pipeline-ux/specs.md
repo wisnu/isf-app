@@ -37,6 +37,7 @@ macet, berapa nilainya, dan sejak kapan**.
 | 9 | Search nomor/perihal (`ILIKE`, maks 100 karakter, parameter bind) + toggle "Hanya > 90 hari". |
 | 10 | Tetap tanpa drag-and-drop (tahap diturunkan dari data realisasi). |
 | 11 | (2026-12-23, setelah uji data) Mode `open` punya batas bawah **`open_since`** (opsional, ISO) untuk tahap belum selesai: tanpa batas, kolom terisi memo legacy sejak 2013 (1.303 memo + 829 sebagian, sisa Rp 614 M). UI default **1 tahun terakhir**, tombol cepat "1 tahun terakhir" / "Tahun berjalan"; kosongkan tanggal = semua. Tidak dibatasi 366 hari. Response menggemakan `open_since`. |
+| 12 | (2026-12-24, review user: "komponen terlalu banyak") **UI minimal**: toolbar = Periode (preset `1 tahun terakhir` default / `Tahun berjalan` / `Tahun lalu` / `Semua tahun`) + Jenis + refresh. Preset berbatas → `mode=range`; `Semua tahun` → `mode=open` tanpa `open_since`, kolom Selesai 1 tahun terakhir. **Tanpa pencarian** (user: tidak perlu di dashboard), tanpa toggle mode/kolom tanggal, tanpa urutan per kolom (urutan hanya di modal "Lihat semua"), kolom Selesai selalu ringkas (5 kartu). Ringkasan = satu baris + 2 chip filter (> 90 hari, lebih realisasi). Kartu 4 baris (jumlah realisasi pindah ke detail). API tetap mendukung `search`/`open_since`/`sort` (kompatibel, dipakai E2E). |
 | Di luar cakupan | Status "ditutup" untuk memo legacy 2024–2025 yang tidak akan direalisasi — perlu keputusan bisnis terpisah. |
 
 ## API
