@@ -58,6 +58,9 @@ async def get_history(
         WHERE fa.accountno = $1
           AND ar.accountreceivabletype = 'C'
     """
+    # accounttransactionitem (±2 jt baris) tidak ber-index pada returntransactionitemid: UM asal untuk
+    # baris LPJ diambil dari cashadvancereturninfo (kecil; diisi legacy + dispatcher LPJ), bukan
+    # reverse-lookup per baris ke accounttransactionitem (seq scan per baris → puluhan detik).
     sql_rows = """
         SELECT
             ati.transactionitemid                                                          AS transaction_item_id,
@@ -69,10 +72,34 @@ async def get_history(
             t.description                                                                  AS description,
             t.inputer                                                                      AS inputer,
             t.transactionno                                                                AS transaction_no,
-            CASE t.authstatus WHEN 'T' THEN 'Sudah Otorisasi' ELSE 'Belum Otorisasi' END AS auth_status
+            CASE t.authstatus WHEN 'T' THEN 'Sudah Otorisasi' ELSE 'Belum Otorisasi' END AS auth_status,
+            -- Baris UM (CA): LPJ/pengembalian yang menutupnya (returntransactionitemid → item CAR)
+            st.transactionno                                                               AS settlement_transaction_no,
+            CAST(st.actualdate AS VARCHAR)                                                 AS settlement_date,
+            -- Baris LPJ (CAR): UM asal yang ditutup (item UM ada di rekening yang sama)
+            src_t.transactionno                                                            AS source_transaction_no,
+            -- Baris UM (CA) yang LPJ-nya sudah diajukan tapi belum diotorisasi (maker-checker)
+            ps.status                                                                      AS pending_settlement_status,
+            CAST(ps.submitted_at AS VARCHAR)                                               AS pending_settlement_submitted_at,
+            ps.submitted_by                                                                AS pending_settlement_submitted_by
         FROM transaction.accounttransactionitem ati
         JOIN transaction.transactionitem ti ON ti.transactionitemid = ati.transactionitemid
         JOIN transaction.transaction t ON t.transactionid = ti.transactionid
+        LEFT JOIN transaction.transactionitem sti ON sti.transactionitemid = ati.returntransactionitemid
+        LEFT JOIN transaction.transaction st ON st.transactionid = sti.transactionid
+        LEFT JOIN transaction.cashadvancereturninfo cri
+               ON t.transactioncode = 'CAR' AND cri.returntransactionid = t.transactionid
+        LEFT JOIN transaction.transaction src_t ON src_t.transactionid = cri.sourcetransactionid
+        LEFT JOIN LATERAL (
+            SELECT s.status, s.submitted_at, s.submitted_by
+            FROM otorisasi.submission s
+            WHERE s.entity_type = 'uang_muka_pengembalian'
+              AND s.status IN ('PENDING', 'PROCESSING')
+              AND s.payload->>'ref_transaction_item_id' = CAST(ati.transactionitemid AS TEXT)
+              AND ati.returntransactionitemid IS NULL
+            ORDER BY s.submitted_at DESC NULLS LAST, s.id DESC
+            LIMIT 1
+        ) ps ON true
         WHERE ati.accountno = $1
           AND t.actualdate >= $2
           AND t.actualdate <= $3
@@ -122,6 +149,14 @@ async def get_history(
             transaction_no=r['transaction_no'],
             inputer=r['inputer'],
             auth_status=r['auth_status'],
+            settlement_transaction_no=r['settlement_transaction_no'],
+            settlement_date=str(r['settlement_date'])[:10] if r['settlement_date'] else None,
+            source_transaction_no=r['source_transaction_no'],
+            pending_settlement_status=r['pending_settlement_status'],
+            pending_settlement_submitted_at=(
+                str(r['pending_settlement_submitted_at'])[:10] if r['pending_settlement_submitted_at'] else None
+            ),
+            pending_settlement_submitted_by=r['pending_settlement_submitted_by'],
         ))
 
     return HistoryResult(

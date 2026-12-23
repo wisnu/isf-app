@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { Download, Search } from 'lucide-vue-next'
+import { CircleCheck, Clock, Download, Hourglass, Search } from 'lucide-vue-next'
 import { computed, onMounted, ref, shallowRef } from 'vue'
 import { useRoute } from 'vue-router'
 import Column from 'primevue/column'
-import DataTable from 'primevue/datatable'
 
 import Alert from '@/shared/components/Alert.vue'
+import AppDataTable from '@/shared/components/AppDataTable.vue'
 import Button from '@/shared/components/Button.vue'
 import DateField from '@/shared/components/DateField.vue'
 import Select from '@/shared/components/Select.vue'
@@ -34,6 +34,12 @@ interface HistoryRow {
   transaction_no: string | null
   inputer: string | null
   auth_status: string
+  settlement_transaction_no: string | null
+  settlement_date: string | null
+  source_transaction_no: string | null
+  pending_settlement_status: 'PENDING' | 'PROCESSING' | null
+  pending_settlement_submitted_at: string | null
+  pending_settlement_submitted_by: string | null
 }
 
 interface HistoryResult {
@@ -87,6 +93,16 @@ function goto(pp: number) {
 
 const idr = new Intl.NumberFormat('id-ID', { minimumFractionDigits: 0 })
 const fmt = (n: number | null | undefined) => idr.format(Math.round(n ?? 0))
+
+// Ringkasan status LPJ untuk transaksi UM (CA) dalam periode tampil.
+const lpjSummary = computed(() => {
+  const ca = (result.value?.rows ?? []).filter(r => r.transaction_code === 'CA')
+  const settled = ca.filter(r => r.settlement_transaction_no).length
+  const pending = ca.filter(r => !r.settlement_transaction_no && r.pending_settlement_status).length
+  return { total: ca.length, settled, pending, open: ca.length - settled - pending }
+})
+
+const th = (extra = '') => ({ headerCell: { class: `whitespace-nowrap ${extra}` } })
 
 const canExport = computed(() => hasLoaded.value && result.value !== null)
 
@@ -230,61 +246,126 @@ onMounted(async () => {
         </div>
       </div>
 
-      <!-- Account info -->
-      <div class="text-sm text-muted">
-        Rekening: <strong>{{ result.account_no }}</strong> — {{ result.account_name }}
-        <span class="ml-2 text-xs">({{ result.rows.length }} transaksi)</span>
+      <!-- Account info + ringkasan LPJ -->
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted">
+        <span>
+          Rekening: <strong class="text-foreground">{{ result.account_no }}</strong> — {{ result.account_name }}
+          <span class="ml-1 text-xs">({{ result.rows.length }} transaksi)</span>
+        </span>
+        <span v-if="lpjSummary.total" class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="inline-flex items-center gap-1 rounded-full border border-positive/30 bg-positive/10 px-2 py-0.5 font-medium text-positive">
+            <CircleCheck class="w-3.5 h-3.5" /> {{ lpjSummary.settled }} sudah LPJ
+          </span>
+          <span class="inline-flex items-center gap-1 rounded-full border border-warning/30 bg-warning/10 px-2 py-0.5 font-medium text-warning">
+            <Clock class="w-3.5 h-3.5" /> {{ lpjSummary.open }} belum LPJ
+          </span>
+          <span
+            v-if="lpjSummary.pending"
+            class="inline-flex items-center gap-1 rounded-full border border-blue-600/30 bg-blue-600/10 px-2 py-0.5 font-medium text-blue-600 dark:text-blue-400"
+          >
+            <Hourglass class="w-3.5 h-3.5" /> {{ lpjSummary.pending }} LPJ menunggu otorisasi
+          </span>
+        </span>
       </div>
 
-      <!-- Paginator TOP -->
-      <div class="flex items-center justify-between rounded-t-xl border border-b-0 border-border bg-surface px-4 py-2 flex-wrap gap-x-3 gap-y-2">
-        <span class="text-xs text-muted">{{ showCount }}</span>
-        <TablePagination
-          :page="page"
-          :total-pages="totalPages"
-          :page-size="pageSize"
-          @prev="goto(page - 1)"
-          @next="goto(page + 1)"
-          @update:page-size="pageSize = $event; goto(1)"
-        />
-      </div>
+      <div>
+        <!-- Paginator TOP -->
+        <div class="flex items-center justify-between rounded-t-xl border border-b-0 border-border bg-surface px-4 py-2 flex-wrap gap-x-3 gap-y-2">
+          <span class="text-xs text-muted">{{ showCount }}</span>
+          <TablePagination
+            :page="page"
+            :total-pages="totalPages"
+            :page-size="pageSize"
+            @prev="goto(page - 1)"
+            @next="goto(page + 1)"
+            @update:page-size="pageSize = $event; goto(1)"
+          />
+        </div>
 
-      <!-- Transaction table -->
-      <div class="rounded-b-xl border border-border overflow-hidden">
-        <DataTable
-          :value="pagedRows"
-          size="small"
-          striped-rows
-          class="w-full"
-        >
-          <Column class="min-w-[9rem]" field="actual_date" header="Tanggal">
-            <template #body="{ data }">{{ dmy(data.actual_date) }}</template>
-          </Column>
-          <Column class="min-w-[7rem]" field="transaction_code" header="Kode" />
-          <Column class="min-w-[11rem]" field="transaction_no" header="No. Transaksi" />
-          <Column class="min-w-[10rem] text-right" field="debet" header="Debet">
-            <template #body="{ data }">
-              <span v-if="data.debet" class="text-blue-600 dark:text-blue-400 tabular-nums">{{ fmt(data.debet) }}</span>
-            </template>
-          </Column>
-          <Column class="min-w-[10rem] text-right" field="kredit" header="Kredit">
-            <template #body="{ data }">
-              <span v-if="data.kredit" class="text-orange-600 dark:text-orange-400 tabular-nums">{{ fmt(data.kredit) }}</span>
-            </template>
-          </Column>
-          <Column class="min-w-[10rem] text-right" field="running_balance" header="Saldo">
-            <template #body="{ data }">
-              <span class="font-medium tabular-nums">{{ fmt(data.running_balance) }}</span>
-            </template>
-          </Column>
-          <Column class="min-w-[14rem]" field="description" header="Keterangan" />
-          <Column class="min-w-[9rem]" field="reference_no" header="Ref" />
-          <Column class="min-w-[8rem]" field="inputer" header="Inputer" />
-          <Column class="min-w-[10rem]" field="auth_status" header="Status" />
-        </DataTable>
-
-        <div v-if="result.rows.length === 0" class="p-8 text-center text-muted">
-          Tidak ada transaksi dalam periode ini.
+        <!-- Transaction table -->
+        <div class="rounded-b-xl border border-border bg-surface overflow-hidden">
+          <AppDataTable :value="pagedRows" data-key="transaction_item_id">
+            <Column field="actual_date" header="Tanggal" :pt="th()">
+              <template #body="{ data }">
+                <span class="whitespace-nowrap tabular-nums">{{ dmy(data.actual_date) }}</span>
+              </template>
+            </Column>
+            <Column header="No. Transaksi" :pt="th()">
+              <template #body="{ data }">
+                <div class="whitespace-nowrap font-mono text-xs">{{ data.transaction_no || '—' }}</div>
+                <div class="mt-0.5 flex items-center gap-1.5 text-2xs text-muted">
+                  <span class="rounded bg-surface-muted px-1.5 py-px font-semibold">{{ data.transaction_code || '—' }}</span>
+                  <span v-if="data.reference_no">Ref {{ data.reference_no }}</span>
+                </div>
+              </template>
+            </Column>
+            <Column header="Keterangan" class="min-w-[16rem] max-w-[28rem]" :pt="th()">
+              <template #body="{ data }">
+                <div class="line-clamp-2 break-words" :title="data.description ?? ''">{{ data.description || '—' }}</div>
+              </template>
+            </Column>
+            <Column header="Debet" class="text-right" :pt="th('text-right')">
+              <template #body="{ data }">
+                <span v-if="data.debet" class="whitespace-nowrap tabular-nums text-blue-600 dark:text-blue-400">{{ fmt(data.debet) }}</span>
+              </template>
+            </Column>
+            <Column header="Kredit" class="text-right" :pt="th('text-right')">
+              <template #body="{ data }">
+                <span v-if="data.kredit" class="whitespace-nowrap tabular-nums text-orange-600 dark:text-orange-400">{{ fmt(data.kredit) }}</span>
+              </template>
+            </Column>
+            <Column header="Saldo" class="text-right" :pt="th('text-right')">
+              <template #body="{ data }">
+                <span class="whitespace-nowrap font-medium tabular-nums">{{ fmt(data.running_balance) }}</span>
+              </template>
+            </Column>
+            <Column header="LPJ" class="min-w-[12rem]" :pt="th()">
+              <template #body="{ data }">
+                <template v-if="data.transaction_code === 'CA'">
+                  <template v-if="data.settlement_transaction_no">
+                    <span class="inline-flex items-center gap-1 rounded-full border border-positive/30 bg-positive/10 px-2 py-0.5 text-2xs font-medium text-positive">
+                      <CircleCheck class="w-3 h-3" /> Sudah LPJ
+                    </span>
+                    <div class="mt-0.5 whitespace-nowrap text-2xs text-muted">
+                      <span class="font-mono">{{ data.settlement_transaction_no }}</span>
+                      <span v-if="data.settlement_date"> · {{ dmy(data.settlement_date) }}</span>
+                    </div>
+                  </template>
+                  <template v-else-if="data.pending_settlement_status">
+                    <span class="inline-flex items-center gap-1 rounded-full border border-blue-600/30 bg-blue-600/10 px-2 py-0.5 text-2xs font-medium text-blue-600 dark:text-blue-400">
+                      <Hourglass class="w-3 h-3" />
+                      {{ data.pending_settlement_status === 'PROCESSING' ? 'LPJ diproses' : 'LPJ menunggu otorisasi' }}
+                    </span>
+                    <div v-if="data.pending_settlement_submitted_at" class="mt-0.5 whitespace-nowrap text-2xs text-muted">
+                      Diajukan {{ dmy(data.pending_settlement_submitted_at) }}
+                      <span v-if="data.pending_settlement_submitted_by"> · {{ data.pending_settlement_submitted_by }}</span>
+                    </div>
+                  </template>
+                  <span
+                    v-else
+                    class="inline-flex items-center gap-1 rounded-full border border-warning/30 bg-warning/10 px-2 py-0.5 text-2xs font-medium text-warning"
+                  >
+                    <Clock class="w-3 h-3" /> Belum LPJ
+                  </span>
+                </template>
+                <div v-else-if="data.source_transaction_no" class="whitespace-nowrap text-2xs text-muted">
+                  LPJ atas <span class="font-mono">{{ data.source_transaction_no }}</span>
+                </div>
+              </template>
+            </Column>
+            <Column header="Inputer / Status" :pt="th()">
+              <template #body="{ data }">
+                <div class="whitespace-nowrap">{{ data.inputer || '—' }}</div>
+                <div
+                  class="whitespace-nowrap text-2xs"
+                  :class="data.auth_status === 'Sudah Otorisasi' ? 'text-muted' : 'text-warning font-medium'"
+                >
+                  {{ data.auth_status }}
+                </div>
+              </template>
+            </Column>
+            <template #empty>Tidak ada transaksi dalam periode ini.</template>
+          </AppDataTable>
         </div>
       </div>
     </template>
