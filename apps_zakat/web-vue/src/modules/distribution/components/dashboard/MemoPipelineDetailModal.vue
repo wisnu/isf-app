@@ -94,6 +94,10 @@ function openPage() {
           :class="STAGE_BADGE_CLASS[detail.stage]"
         >{{ detail.stage_label }}</span>
         <span
+          v-if="detail && detail.realized_amount > detail.memo_amount"
+          class="px-2 py-0.5 text-2xs font-semibold rounded bg-red-50 text-red-700 dark:bg-red-500/15 dark:text-red-300"
+        >Lebih realisasi</span>
+        <span
           v-if="detail?.memo_type"
           class="px-2 py-0.5 text-2xs font-semibold rounded bg-surface-muted text-muted"
         >{{ detail.memo_type === 'R' ? 'Rutin' : 'Non Rutin' }}</span>
