@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 from contextlib import asynccontextmanager, suppress
 
 from fastapi import FastAPI
@@ -15,6 +16,8 @@ from app.modules.core.push import router as push_router
 from app.modules.core.sessions import router as sessions_router
 from app.modules.core.passkey import router as passkey_router
 from app.services.push_notifier import run_poller
+from app.modules.core.exports import router as exports_router
+from app.services import export_jobs
 
 # ── Finance — Master Data ─────────────────────────────────────────────────────
 from app.modules.finance.master import (
@@ -139,6 +142,8 @@ from app.shared.errors import install_error_handling
 from app.shared.request_id import RequestIDMiddleware
 from app.shared.response import REQUEST_ID_HEADER, ok
 
+logger = logging.getLogger(__name__)
+
 
 def docs_kwargs(app_env: str) -> dict:
     """S11: matikan /docs, /redoc, /openapi.json di production."""
@@ -187,12 +192,23 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         )
         app.state.session_store = PostgresSessionStore(pool)
         cleanup = asyncio.create_task(cleanup_sessions(app.state.session_store, cfg.session_idle_timeout_seconds))
+        # #52 Fase 2: export di belakang layar — pastikan EXPORT_DIR ada + sweeper (advisory lock).
+        export_store = export_jobs.get_store(app)
+        try:
+            export_jobs.export_dir(cfg)
+        except OSError as exc:
+            logger.warning("EXPORT_DIR tidak bisa dibuat type=%s", type(exc).__name__)
+        export_sweeper = asyncio.create_task(export_jobs.run_sweeper(export_store, cfg))
         poller = None
         if cfg.push_enabled:
             poller = asyncio.create_task(run_poller(app.state.identity_client, db, cfg))
         try:
             yield
         finally:
+            export_sweeper.cancel()
+            with suppress(asyncio.CancelledError):
+                await export_sweeper
+            await export_jobs.shutdown_jobs()
             if poller is not None:
                 poller.cancel()
                 with suppress(asyncio.CancelledError):
@@ -240,6 +256,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(push_router)
     app.include_router(sessions_router)
     app.include_router(passkey_router)
+    app.include_router(exports_router)  # #52 Fase 2 — /api/exports
 
     # Finance — routers already carry full /api/finance/... prefix
     app.include_router(coa_router)
