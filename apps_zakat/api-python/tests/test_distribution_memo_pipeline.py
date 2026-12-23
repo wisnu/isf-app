@@ -14,6 +14,7 @@ from app.modules.distribution.dashboard import router as router_mod
 from app.modules.distribution.dashboard import service
 from app.modules.distribution.dashboard.router import router
 from app.modules.distribution.dashboard.service import classify_stage
+from app.shared.errors import install_error_handling
 
 D = Decimal
 
@@ -46,13 +47,23 @@ def test_sql_case_matches_classify_stage():
     assert "ELSE 'done'" in case
 
 
-def test_sql_no_pg_cast_and_window_before_limit():
-    sql, params = service._build_query('R', 'B01')
+def test_sql_bound_filters():
+    search = "x' OR 1=1 --"
+    sql, params = service._build_query('R', 'B01', 'open', search, True, True)
     assert '::' not in sql
-    assert sql.index('stage_count') < sql.index('WHERE rn <=')
-    assert sql.index('COUNT(*) OVER') < sql.index('WHERE rn <=')
-    assert 'rm.realizationmemotype = $3' in sql and 'rm.branchcode = $4' in sql
-    assert params[2:] == ['R', 'B01']
+    assert 'rm.realizationmemotype = $6' in sql and 'rm.branchcode = $7' in sql
+    assert 'rm.realmemonumber ILIKE $8 OR rm.realmemosubject ILIKE $8' in sql
+    assert search not in sql
+    assert params[2:] == ['open', True, True, 'R', 'B01', f'%{search}%']
+    assert "WHERE ($3 = 'open' OR CAST(rm.realmemodate AS DATE) BETWEEN $1 AND $2)" in sql
+    assert "WHERE (stage <> 'done' AND $3 = 'open') OR memo_date BETWEEN $1 AND $2" in sql
+    assert "NOT $4 OR stage NOT IN ('memo', 'partial') OR age_days > 90" in sql
+    assert 'NOT $5 OR over_realized' in sql
+    assert 'GREATEST(b.realmemoamount - a.realized_amount, 0)' in sql
+    assert 'a.realized_amount > b.realmemoamount' in sql
+    assert "CURRENT_DATE - MIN(CAST(r.realizationdate AS DATE)) FILTER" in sql
+    assert "WHERE r.statusreceivables = 'Y' AND COALESCE(r.statusreclpj, 'T') <> 'Y'" in sql
+    assert service._build_query(None, None, 'range')[1][2] == 'range'
 
 
 def _row(stage, i, count, total):
@@ -61,6 +72,10 @@ def _row(stage, i, count, total):
         'memo_date': date(2026, 3, 1), 'memo_type': 'R', 'branch_code': '001',
         'memo_amount': D('100.5'), 'realized_amount': D(0), 'realization_count': 0,
         'age_days': 12, 'has_return': False, 'stage_count': count, 'stage_total': total,
+        'remaining_amount': D('100.5'), 'over_realized': False, 'lpj_pending_days': None,
+        'stage_remaining': total, 'stage_aged_count': 4 if stage == 'memo' else 0,
+        'open_count': 245, 'open_remaining_amount': D('47981036150'), 'aged_count': 4,
+        'awaiting_lpj_count': 1, 'over_realized_count': 2,
     }
 
 
@@ -70,6 +85,11 @@ async def test_assemble_four_columns_with_defaults(monkeypatch):
     rows.append(_row('done', 9, 197, D('8044252248.8')))
 
     async def fake(sql, *args, **kw):
+        assert '::' not in sql
+        assert sql.index('COUNT(*) OVER') < sql.index('ON rn <=')
+        assert 'FROM scoped' in sql.split('summary AS (')[1].split('), ranked')[0]
+        assert 'FROM filtered' in sql.split('ranked AS (')[1]
+        assert service.ORDER_BY['kanban'] in sql
         return rows
 
     monkeypatch.setattr(service, 'fetch_all', fake)
@@ -83,28 +103,30 @@ async def test_assemble_four_columns_with_defaults(monkeypatch):
     assert done.count == 197 and done.total_amount == pytest.approx(8044252248.8)
     assert res.item_limit == 50 and res.date_from == '2026-01-01'
     assert memo.items[0].memo_date == '2026-03-01'
+    assert res.mode == 'open'
+    assert [s.default_sort for s in res.stages] == ['oldest', 'oldest', 'oldest', 'newest']
+    assert memo.remaining_amount == 47981036150 and memo.aged_count == 4
+    assert res.summary.open_count == 245 and res.summary.aged_count == 4
+    assert res.summary.open_remaining_amount == 47981036150
+    assert res.summary.awaiting_lpj_count == 1 and res.summary.over_realized_count == 2
 
 
 @pytest.fixture
 def client(monkeypatch):
     app = FastAPI()
+    install_error_handling(app)
     app.include_router(router, prefix='/api')
     calls: list[tuple] = []
 
     async def fake_ping():
         return True
 
-    async def fake_service(d_from, d_to, memo_type, branch):
-        calls.append((d_from, d_to, memo_type, branch))
-        return await _real(d_from, d_to, memo_type, branch)
-
     async def fake_fetch(sql, *a, **k):
+        calls.append((sql, a))
         return []
 
-    _real = service.get_memo_pipeline
     monkeypatch.setattr(service, 'fetch_all', fake_fetch)
     monkeypatch.setattr(router_mod, 'ping', fake_ping)
-    monkeypatch.setattr(router_mod.service, 'get_memo_pipeline', fake_service)
     c = TestClient(app)
     c.calls = calls
     return c
@@ -140,12 +162,127 @@ def test_range_366_ok_and_four_stages(client):
 def test_scope_branch_overrides_branch_code(client):
     r = client.get(f'{URL}?date_from=2026-01-01&date_to=2026-12-14&branch_code=999&scope_branch=001&memo_type=N')
     assert r.status_code == 200
-    assert client.calls[-1] == (date(2026, 1, 1), date(2026, 12, 14), 'N', '001')
+    assert client.calls[-1][1] == (date(2026, 1, 1), date(2026, 12, 14), 'open', False, False, 'N', '001')
 
 
 def test_branch_code_used_without_scope(client):
     client.get(f'{URL}?date_from=2026-01-01&date_to=2026-12-14&branch_code=002')
-    assert client.calls[-1][3] == '002'
+    assert client.calls[-1][1][-1] == '002'
+
+
+DATES = 'date_from=2026-01-01&date_to=2026-12-14'
+
+
+@pytest.mark.parametrize('path', ['', '/stage/memo'])
+@pytest.mark.parametrize('query', [
+    'mode=invalid', 'search=' + 'x' * 101, 'aged_only=maybe', 'over_realized_only=maybe',
+])
+def test_new_filter_validation(client, path, query):
+    r = client.get(f'{URL}{path}?{DATES}&{query}')
+    assert r.status_code == 422 and r.json()['error']['code'] == 'VALIDATION_ERROR'
+    assert client.calls == []
+
+
+@pytest.mark.parametrize('path,query', [
+    ('/stage/invalid', ''), ('/stage/memo', 'sort=kanban'),
+    ('/stage/memo', 'sort=oldest%3BSELECT'), ('/stage/memo', 'page=0'),
+    ('/stage/memo', 'page_size=0'), ('/stage/memo', 'page_size=101'),
+])
+def test_stage_validation(client, path, query):
+    r = client.get(f'{URL}{path}?{DATES}&{query}')
+    assert r.status_code == 422 and r.json()['error']['code'] == 'VALIDATION_ERROR'
+    assert client.calls == []
+
+
+def test_new_filters_passed(client):
+    r = client.get(f'{URL}?{DATES}&mode=range&search=abc&aged_only=true&over_realized_only=true')
+    assert r.status_code == 200 and r.json()['data']['mode'] == 'range'
+    assert client.calls[-1][1][2:] == ('range', True, True, '%abc%')
+
+
+@pytest.mark.parametrize('stage,sort,expected', [
+    ('memo', '', 'oldest'), ('partial', '', 'oldest'),
+    ('awaiting_lpj', '', 'oldest'), ('done', '', 'newest'),
+    ('done', 'oldest', 'oldest'), ('memo', 'newest', 'newest'),
+    ('partial', 'amount', 'amount'), ('done', 'amount', 'amount'),
+])
+def test_stage_sort_and_scope(client, stage, sort, expected):
+    query = f'&sort={sort}' if sort else ''
+    r = client.get(f'{URL}/stage/{stage}?{DATES}&mode=range&branch_code=999&scope_branch=001'
+                   f'&memo_type=N&search=abc&aged_only=true&over_realized_only=true{query}')
+    assert r.status_code == 200
+    assert r.json()['data'] == {
+        'rows': [], 'pagination': {'page': 1, 'page_size': 25, 'total': 0, 'total_pages': 1},
+    }
+    sql, args = client.calls[-1]
+    assert '::' not in sql and service.ORDER_BY[expected] in sql
+    assert 'WHERE stage = $9' in sql and 'LIMIT $10 OFFSET $11' in sql
+    assert args[2:] == ('range', True, True, 'N', '001', '%abc%', stage, 25, 0)
+
+
+def test_stage_page_response(client, monkeypatch):
+    async def fake(sql, *args):
+        assert args[-4:] == ('002', 'done', 100, 100)
+        return [dict(_row('done', 7, 110, 100), total=110,
+                     realized_amount=D('120.6'), remaining_amount=D(0), over_realized=True)]
+
+    monkeypatch.setattr(service, 'fetch_all', fake)
+    r = client.get(f'{URL}/stage/done?{DATES}&branch_code=002&page=2&page_size=100')
+    assert r.status_code == 200
+    data = r.json()['data']
+    assert data['pagination'] == {'page': 2, 'page_size': 100, 'total': 110, 'total_pages': 2}
+    assert data['rows'][0]['memo_id'] == 7
+    assert data['rows'][0]['realized_pct'] == 120.0
+    assert data['rows'][0]['over_realized'] is True
+    assert data['rows'][0]['remaining_amount'] == 0
+
+
+@pytest.mark.asyncio
+async def test_summary_survives_all_cards_filtered(monkeypatch):
+    async def fake(sql, *args):
+        assert args[3:5] == (True, True)
+        assert 'FROM scoped' in sql.split('summary AS (')[1].split('), ranked')[0]
+        assert 'FROM filtered' in sql.split('ranked AS (')[1]
+        return [dict(_row(None, None, 0, 0), open_count=9, aged_count=6)]
+
+    monkeypatch.setattr(service, 'fetch_all', fake)
+    res = await service.get_memo_pipeline(date(2026, 1, 1), date(2026, 12, 14),
+                                          aged_only=True, over_realized_only=True)
+    assert all(stage.count == 0 and not stage.items for stage in res.stages)
+    assert res.summary.open_count == 9 and res.summary.aged_count == 6
+
+
+@pytest.mark.parametrize('memo,realized,remaining,over,pct,lpj', [
+    ('100', '33.35', '66.65', False, 33.4, None),
+    ('100', '125', '0', True, 125.0, 42),
+    ('0', '5', '0', True, 0, None),
+    ('-1', '0', '0', True, 0, None),
+    ('100', '-1', '101', False, 0, None),
+])
+def test_card_metrics(memo, realized, remaining, over, pct, lpj):
+    row = dict(_row('partial', 1, 1, D(memo)), memo_amount=D(memo), realized_amount=D(realized),
+               remaining_amount=D(remaining), over_realized=over, lpj_pending_days=lpj)
+    card = service._card(row)
+    assert card.remaining_amount == float(remaining)
+    assert card.realized_pct == pct
+    assert card.over_realized is over
+    assert card.lpj_pending_days == lpj
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize('page,has_rows', [(2, True), (4, False)])
+async def test_stage_pagination_keeps_total_for_empty_page(monkeypatch, page, has_rows):
+    async def fake(sql, *args):
+        assert args[-3:] == ('partial', 25, (page - 1) * 25)
+        assert 'SELECT COUNT(*) AS total FROM selected' in sql
+        assert 'FROM totals LEFT JOIN paged ON TRUE' in sql
+        return [dict(_row('partial', 1 if has_rows else None, 60, 100), total=60)]
+
+    monkeypatch.setattr(service, 'fetch_all', fake)
+    res = await service.get_memo_pipeline_stage('partial', date(2026, 1, 1), date(2026, 12, 14),
+                                                page=page)
+    assert len(res.rows) == int(has_rows)
+    assert res.pagination.model_dump() == {'page': page, 'page_size': 25, 'total': 60, 'total_pages': 3}
 
 
 # ── Detail memo (panel kartu) ────────────────────────────────────────────────
