@@ -1,237 +1,169 @@
 <script setup lang="ts">
-import { AlertTriangle, Clock, RefreshCw, Undo2 } from 'lucide-vue-next'
-import { computed, onMounted, shallowRef, watch } from 'vue'
+import { ChevronLeft, ChevronRight, RefreshCw } from 'lucide-vue-next'
+import { computed, nextTick, onMounted, shallowRef } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { useAuthStore } from '@/app/stores/auth.store'
 import Alert from '@/shared/components/Alert.vue'
 import Button from '@/shared/components/Button.vue'
 import DateField from '@/shared/components/DateField.vue'
+import Input from '@/shared/components/Input.vue'
 import Select from '@/shared/components/Select.vue'
-import { dmy } from '@/shared/utils/date'
 import { formatIdr } from '@/shared/utils/format'
 
 import {
-  AGING_STAGES,
-  AGING_THRESHOLD_DAYS,
-  MEMO_NON_REGULAR_KEY,
-  MEMO_REGULAR_KEY,
-  type MemoCard,
-  type MemoStageColumn,
+  AGING_STAGES, MEMO_NON_REGULAR_KEY, MEMO_REGULAR_KEY, STAGE_SORT_OPTIONS,
+  type MemoCard, type MemoStage, type MemoStageColumn, type StageSort,
 } from './types'
+import MemoPipelineCard from './MemoPipelineCard.vue'
 import MemoPipelineDetailModal from './MemoPipelineDetailModal.vue'
+import MemoPipelineStageModal from './MemoPipelineStageModal.vue'
+import MemoPipelineSummary from './MemoPipelineSummary.vue'
 import { useMemoPipeline } from './useMemoPipeline'
 
 const router = useRouter()
 const auth = useAuthStore()
-const { dateFrom, dateTo, memoType, loading, error, data, load } = useMemoPipeline()
+const { dateFrom, dateTo, memoType, mode, search, agedOnly, overRealizedOnly, loading, error, data,
+  appliedParams, sorts, stageLoading, stageErrors, load, sortStage } = useMemoPipeline()
 
 const canRegular = computed(() => auth.hasMenu(MEMO_REGULAR_KEY))
 const canNonRegular = computed(() => auth.hasMenu(MEMO_NON_REGULAR_KEY))
-
-const columns = computed<MemoStageColumn[]>(() => data.value?.stages ?? [])
-const itemLimit = computed(() => data.value?.item_limit ?? 50)
-
-// Lebar progress bar tanpa inline style: bucket 0–100 step 5 (kelas literal agar terdeteksi Tailwind).
-const WIDTH_BUCKETS: Record<number, string> = {
-  0: 'w-[0%]',
-  5: 'w-[5%]',
-  10: 'w-[10%]',
-  15: 'w-[15%]',
-  20: 'w-[20%]',
-  25: 'w-[25%]',
-  30: 'w-[30%]',
-  35: 'w-[35%]',
-  40: 'w-[40%]',
-  45: 'w-[45%]',
-  50: 'w-[50%]',
-  55: 'w-[55%]',
-  60: 'w-[60%]',
-  65: 'w-[65%]',
-  70: 'w-[70%]',
-  75: 'w-[75%]',
-  80: 'w-[80%]',
-  85: 'w-[85%]',
-  90: 'w-[90%]',
-  95: 'w-[95%]',
-  100: 'w-[100%]',
-}
-
-function progressPct(c: MemoCard): number {
-  if (c.memo_amount <= 0) return 0
-  return Math.min(100, Math.max(0, (c.realized_amount / c.memo_amount) * 100))
-}
-
-function widthClass(c: MemoCard): string {
-  return WIDTH_BUCKETS[Math.round(progressPct(c) / 5) * 5] ?? 'w-[0%]'
-}
-
-function showAging(col: MemoStageColumn, c: MemoCard): boolean {
-  return AGING_STAGES.includes(col.stage) && c.age_days > AGING_THRESHOLD_DAYS
-}
-
-function canOpenPage(memoType: 'R' | 'N' | null | undefined): boolean {
-  return memoType === 'R' ? canRegular.value : memoType === 'N' ? canNonRegular.value : false
-}
-
-// ── Modal detail kartu ──
+const columns = computed(() => data.value?.stages ?? [])
+const doneCollapsed = shallowRef(true)
+const focused = shallowRef<'open' | 'awaiting_lpj' | null>(null)
+const board = shallowRef<HTMLElement | null>(null)
+const stageOpen = shallowRef(false)
+const selectedStage = shallowRef<MemoStageColumn | null>(null)
 const detailOpen = shallowRef(false)
 const selected = shallowRef<MemoCard | null>(null)
 
-function openCard(c: MemoCard) {
-  selected.value = c
+function canOpenPage(type: 'R' | 'N' | null | undefined): boolean {
+  return type === 'R' ? canRegular.value : type === 'N' ? canNonRegular.value : false
+}
+function openCard(card: MemoCard) {
+  stageOpen.value = false
+  selected.value = card
   detailOpen.value = true
 }
-
-function openMemoPage(memoType: 'R' | 'N') {
-  if (!canOpenPage(memoType)) return
-  detailOpen.value = false
-  void router.push({
-    name: memoType === 'R' ? 'distribution-program-memo-regular' : 'distribution-program-memo-non-regular',
-  })
+function openStage(column: MemoStageColumn) {
+  selectedStage.value = column
+  stageOpen.value = true
 }
-
-watch([dateFrom, dateTo, memoType], () => void load())
+function openMemoPage(type: 'R' | 'N') {
+  if (!canOpenPage(type)) return
+  detailOpen.value = false
+  void router.push({ name: type === 'R' ? 'distribution-program-memo-regular' : 'distribution-program-memo-non-regular' })
+}
+async function focusStage(stage: MemoStage) {
+  await nextTick()
+  const target = board.value?.querySelector<HTMLElement>(`[data-stage="${stage}"]`)
+  target?.focus({ preventScroll: true })
+  target?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+}
+function selectTile(tile: 'open' | 'aged' | 'awaiting_lpj' | 'over') {
+  if (tile === 'aged') {
+    agedOnly.value = !agedOnly.value
+    focused.value = null
+  } else if (tile === 'over') {
+    overRealizedOnly.value = !overRealizedOnly.value
+    focused.value = null
+  } else {
+    focused.value = focused.value === tile ? null : tile
+    if (focused.value) void focusStage(tile === 'open' ? 'memo' : 'awaiting_lpj')
+  }
+}
 onMounted(() => void load())
 </script>
 
 <template>
-  <section class="space-y-3 max-lg:min-w-0" aria-label="Posisi penyaluran per memo">
-    <div class="flex flex-wrap items-end justify-between gap-3">
-      <div>
-        <h2 class="text-sm font-semibold text-foreground">Posisi Penyaluran per Memo</h2>
-        <p class="text-xs text-muted">Setiap kartu adalah satu memo realisasi, dikelompokkan menurut tahap penyaluran.</p>
+  <section class="space-y-3 min-w-0" aria-label="Posisi penyaluran per memo">
+    <h2 class="text-sm font-semibold text-foreground">Posisi Penyaluran per Memo</h2>
+    <div class="flex flex-wrap items-end gap-3">
+      <fieldset class="space-y-1">
+        <legend class="text-xs text-muted">Mode</legend>
+        <div class="flex rounded-lg border border-border p-0.5 bg-surface-muted">
+          <button type="button" class="rounded-md px-3 py-2 text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            :class="mode === 'open' ? 'bg-surface text-foreground shadow-sm' : 'text-muted'" :aria-pressed="mode === 'open'" @click="mode = 'open'">Belum selesai</button>
+          <button type="button" class="rounded-md px-3 py-2 text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            :class="mode === 'range' ? 'bg-surface text-foreground shadow-sm' : 'text-muted'" :aria-pressed="mode === 'range'" @click="mode = 'range'">Rentang tanggal</button>
+        </div>
+      </fieldset>
+      <fieldset class="space-y-1">
+        <legend class="text-xs text-muted">{{ mode === 'open' ? 'Periode memo selesai' : 'Periode memo' }}</legend>
+        <div class="flex flex-wrap gap-2">
+          <label class="flex items-center gap-1 text-xs text-muted">Dari <DateField v-model="dateFrom" /></label>
+          <label class="flex items-center gap-1 text-xs text-muted">Sampai <DateField v-model="dateTo" /></label>
+        </div>
+      </fieldset>
+      <div class="flex flex-col gap-1">
+        <label for="memo-pipeline-type" class="text-xs text-muted">Jenis</label>
+        <Select id="memo-pipeline-type" v-model="memoType" class="w-32">
+          <option value="">Semua</option>
+          <option value="R">Rutin</option>
+          <option value="N">Non Rutin</option>
+        </Select>
       </div>
-      <div class="flex flex-wrap items-end gap-2">
-        <div class="flex flex-col gap-1">
-          <label class="text-xs text-muted">Tanggal Awal</label>
-          <DateField v-model="dateFrom" />
-        </div>
-        <div class="flex flex-col gap-1">
-          <label class="text-xs text-muted">Tanggal Akhir</label>
-          <DateField v-model="dateTo" />
-        </div>
-        <div class="flex flex-col gap-1">
-          <label for="memo-pipeline-type" class="text-xs text-muted">Jenis</label>
-          <Select id="memo-pipeline-type" v-model="memoType" class="w-36" aria-label="Jenis memo">
-            <option value="">Semua</option>
-            <option value="R">Rutin</option>
-            <option value="N">Non Rutin</option>
-          </Select>
-        </div>
-        <Button size="sm" variant="outline" :disabled="loading" aria-label="Muat ulang" title="Muat ulang" @click="load">
-          <RefreshCw class="w-3.5 h-3.5" :class="loading ? 'animate-spin' : ''" aria-hidden="true" />
-        </Button>
+      <div class="flex flex-col gap-1 min-w-0">
+        <label for="memo-pipeline-search" class="text-xs text-muted">Cari memo</label>
+        <Input id="memo-pipeline-search" v-model="search" type="search" maxlength="100" placeholder="Nomor atau perihal" />
       </div>
+      <label class="flex items-center gap-1.5 h-9 text-xs text-muted">
+        <input v-model="agedOnly" type="checkbox" class="accent-primary focus-visible:ring-2 focus-visible:ring-primary" /> Hanya &gt; 90 hari
+      </label>
+      <Button size="sm" variant="outline" :disabled="loading" aria-label="Muat ulang" title="Muat ulang" @click="load">
+        <RefreshCw class="w-4 h-4" :class="loading ? 'animate-spin' : ''" aria-hidden="true" />
+      </Button>
     </div>
 
-    <Alert v-if="error && !loading" variant="destructive">
-      <AlertTriangle class="w-4 h-4 mt-0.5 shrink-0" aria-hidden="true" />
-      <span class="flex-1">{{ error }}</span>
-      <Button size="sm" variant="outline" @click="load">Coba lagi</Button>
-    </Alert>
+    <MemoPipelineSummary :summary="data?.summary" :loading="loading" :error="error" :aged-only="agedOnly"
+      :over-realized-only="overRealizedOnly" :focused="focused" @select="selectTile" @retry="load" />
 
-    <!-- Skeleton -->
-    <div v-if="loading" class="flex gap-3 overflow-x-auto max-lg:w-full max-lg:max-w-full lg:grid lg:grid-cols-4 lg:overflow-visible" aria-busy="true">
-      <div
-        v-for="n in 4"
-        :key="n"
-        class="min-w-[260px] lg:min-w-0 flex-1 max-lg:shrink-0 rounded-xl border border-border bg-surface-muted p-3 space-y-2 animate-pulse"
-      >
-        <div class="h-4 w-2/3 rounded bg-border"></div>
-        <div class="h-3 w-1/2 rounded bg-border"></div>
-        <div v-for="k in 3" :key="k" class="h-20 rounded-lg bg-border"></div>
+    <div v-if="loading" class="flex gap-3 overflow-x-auto max-lg:w-full lg:grid lg:grid-cols-4" aria-busy="true">
+      <div v-for="n in 4" :key="n" class="min-w-[260px] lg:min-w-0 flex-1 max-lg:shrink-0 rounded-xl border border-border bg-surface-muted p-3 space-y-2 animate-pulse">
+        <div class="h-4 w-2/3 rounded bg-border" />
+        <div v-for="k in 3" :key="k" class="h-24 rounded-lg bg-border" />
       </div>
     </div>
-
-    <!-- Kolom kanban -->
-    <div
-      v-else-if="columns.length"
-      class="flex gap-3 overflow-x-auto max-lg:w-full max-lg:max-w-full pb-1 lg:grid lg:grid-cols-4 lg:overflow-visible"
-    >
-      <div
-        v-for="col in columns"
-        :key="col.stage"
-        class="min-w-[260px] lg:min-w-0 flex-1 max-lg:shrink-0 rounded-xl border border-border bg-surface-muted flex flex-col"
-      >
-        <header class="px-3 py-2.5 border-b border-border">
-          <div class="flex items-center justify-between gap-2">
+    <div v-else-if="columns.length" ref="board" class="flex gap-3 overflow-x-auto max-lg:w-full max-lg:max-w-full pb-1 lg:grid lg:overflow-visible"
+      :class="doneCollapsed ? 'lg:grid-cols-[repeat(3,minmax(0,1fr))_minmax(0,0.65fr)]' : 'lg:grid-cols-4'">
+      <section v-for="col in columns" :key="col.stage" :data-stage="col.stage" tabindex="-1"
+        :aria-label="col.label"
+        class="min-w-[260px] lg:min-w-0 flex-1 max-lg:shrink-0 rounded-xl border border-border bg-surface-muted flex flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        :class="(focused === 'open' && AGING_STAGES.includes(col.stage)) || focused === col.stage ? 'ring-1 ring-primary' : ''">
+        <header class="px-3 py-2.5 border-b border-border space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-1">
             <h3 class="text-xs font-semibold uppercase tracking-wide text-foreground">{{ col.label }}</h3>
-            <span class="px-1.5 py-px text-2xs font-semibold rounded bg-surface text-muted border border-border tabular-nums">
-              {{ col.count }}
-            </span>
+            <span class="px-1.5 py-px text-2xs font-semibold rounded bg-surface text-muted border border-border tabular-nums">{{ col.count }}</span>
           </div>
-          <div class="mt-0.5 text-xs text-muted tabular-nums">{{ formatIdr(col.total_amount) }}</div>
+          <div class="text-xs text-muted tabular-nums break-words">
+            {{ AGING_STAGES.includes(col.stage) ? 'Sisa' : 'Total' }} <span class="font-semibold text-foreground">{{ formatIdr(AGING_STAGES.includes(col.stage) ? col.remaining_amount : col.total_amount) }}</span>
+          </div>
+          <div v-if="col.aged_count && AGING_STAGES.includes(col.stage)" class="text-2xs font-medium text-red-700 dark:text-red-300">{{ col.aged_count }} memo &gt; 90 hari</div>
+          <Select :key="`${sorts[col.stage]}-${stageErrors[col.stage] ?? ''}`" :model-value="sorts[col.stage]" size="sm" :aria-label="`Urutan ${col.label}`" :disabled="stageLoading[col.stage]"
+            @update:model-value="sortStage(col.stage, $event as StageSort)">
+            <option v-for="option in STAGE_SORT_OPTIONS" :key="option.value" :value="option.value">{{ option.value === 'amount' && col.stage !== 'done' ? 'Sisa terbesar' : option.label }}</option>
+          </Select>
+          <Button v-if="col.stage === 'done'" size="sm" variant="outline" class="w-full max-lg:hidden" :aria-expanded="!doneCollapsed" @click="doneCollapsed = !doneCollapsed">
+            <component :is="doneCollapsed ? ChevronLeft : ChevronRight" class="w-3.5 h-3.5" aria-hidden="true" />
+            {{ doneCollapsed ? 'Bentangkan' : 'Ciutkan' }}
+          </Button>
         </header>
-
-        <div class="p-2 space-y-2 flex-1 max-h-[560px] overflow-y-auto">
+        <div class="p-2 space-y-2 flex-1 max-h-[560px] overflow-y-auto" :aria-busy="Boolean(stageLoading[col.stage])">
+          <p v-if="stageLoading[col.stage]" class="text-xs text-muted px-2 py-2">Memuat...</p>
+          <Alert v-if="stageErrors[col.stage]" variant="destructive">{{ stageErrors[col.stage] }}</Alert>
           <p v-if="!col.items.length" class="px-2 py-6 text-center text-xs text-muted italic">Tidak ada memo</p>
-
-          <button
-            v-for="card in col.items"
-            :key="card.memo_id"
-            type="button"
-            class="w-full text-left rounded-lg border border-border bg-surface p-2.5 space-y-1.5 cursor-pointer hover:border-blue-300 dark:hover:border-blue-500/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-            :aria-label="`Lihat detail memo ${card.memo_number}`"
-            @click="openCard(card)"
-          >
-            <div class="flex items-start justify-between gap-2">
-              <span class="text-xs font-semibold text-foreground truncate" :title="card.memo_number">{{ card.memo_number }}</span>
-              <span
-                class="shrink-0 px-1.5 py-px text-2xs font-semibold rounded"
-                :class="card.memo_type === 'R'
-                  ? 'bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300'
-                  : 'bg-surface-muted text-muted'"
-              >{{ card.memo_type === 'R' ? 'Rutin' : 'Non Rutin' }}</span>
-            </div>
-            <p class="text-xs text-muted truncate" :title="card.memo_subject ?? ''">{{ card.memo_subject || '-' }}</p>
-            <div class="text-2xs text-muted tabular-nums">{{ dmy(card.memo_date) }}</div>
-
-            <div
-              class="h-1.5 w-full rounded-full bg-surface-muted overflow-hidden"
-              role="progressbar"
-              aria-label="Persentase terealisasi"
-              :aria-valuenow="Math.round(progressPct(card))"
-              aria-valuemin="0"
-              aria-valuemax="100"
-            >
-              <div class="h-full rounded-full bg-emerald-500" :class="widthClass(card)"></div>
-            </div>
-            <div class="flex items-center justify-between text-2xs text-muted tabular-nums max-lg:flex-wrap max-lg:gap-1">
-              <span>{{ formatIdr(card.realized_amount) }}</span>
-              <span>{{ formatIdr(card.memo_amount) }}</span>
-            </div>
-
-            <div v-if="showAging(col, card) || card.has_return" class="flex flex-wrap gap-1">
-              <span
-                v-if="showAging(col, card)"
-                class="inline-flex items-center gap-1 px-1.5 py-px text-2xs font-semibold rounded bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300"
-              >
-                <Clock class="w-3 h-3" aria-hidden="true" /> &gt; {{ AGING_THRESHOLD_DAYS }} hari
-              </span>
-              <span
-                v-if="card.has_return"
-                class="inline-flex items-center gap-1 px-1.5 py-px text-2xs font-semibold rounded bg-surface-muted text-muted"
-              >
-                <Undo2 class="w-3 h-3" aria-hidden="true" /> Ada pengembalian
-              </span>
-            </div>
-          </button>
+          <MemoPipelineCard v-for="(card, index) in col.items"
+            :key="card.memo_id" :class="col.stage === 'done' && doneCollapsed && index >= 5 ? 'lg:hidden' : ''" :card="card" :stage="col.stage" @select="openCard" />
         </div>
-
-        <footer v-if="col.count > col.items.length" class="px-3 py-1.5 border-t border-border text-2xs text-muted">
-          Menampilkan {{ col.items.length || itemLimit }} dari {{ col.count }}
+        <footer class="px-3 py-2 border-t border-border">
+          <Button size="sm" variant="outline" class="w-full" :disabled="!col.count || stageLoading[col.stage]" @click="openStage(col)">Lihat semua {{ col.count }}</Button>
         </footer>
-      </div>
+      </section>
     </div>
 
-    <MemoPipelineDetailModal
-      v-if="selected"
-      v-model:open="detailOpen"
-      :memo-id="selected.memo_id"
-      :memo-number="selected.memo_number"
-      :can-open-page="canOpenPage(selected.memo_type)"
-      @open-page="openMemoPage"
-    />
+    <MemoPipelineStageModal v-if="selectedStage && stageOpen" v-model:open="stageOpen"
+      :column="selectedStage" :params="appliedParams" :initial-sort="sorts[selectedStage.stage]" @select="openCard" />
+    <MemoPipelineDetailModal v-if="selected && detailOpen" v-model:open="detailOpen"
+      :memo-id="selected.memo_id" :memo-number="selected.memo_number" :can-open-page="canOpenPage(selected.memo_type)" @open-page="openMemoPage" />
   </section>
 </template>

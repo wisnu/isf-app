@@ -2,6 +2,27 @@ import type { MenuKey } from '@/shared/constants/menu-keys'
 
 export type MemoStage = 'memo' | 'partial' | 'awaiting_lpj' | 'done'
 export type MemoType = 'R' | 'N'
+export type PipelineMode = 'open' | 'range'
+export type StageSort = 'oldest' | 'newest' | 'amount'
+
+export const STAGE_SORT_OPTIONS: { value: StageSort; label: string }[] = [
+  { value: 'oldest', label: 'Terlama' },
+  { value: 'newest', label: 'Terbaru' },
+  { value: 'amount', label: 'Nominal terbesar' },
+]
+
+export interface MemoPipelineSummary {
+  open_count: number
+  open_remaining_amount: number
+  aged_count: number
+  awaiting_lpj_count: number
+  over_realized_count: number
+}
+
+export interface MemoStageResponse {
+  rows: MemoCard[]
+  pagination: { page: number; page_size: number; total: number; total_pages: number }
+}
 
 export interface MemoCard {
   memo_id: number
@@ -15,6 +36,10 @@ export interface MemoCard {
   realization_count: number
   age_days: number
   has_return: boolean
+  remaining_amount: number
+  realized_pct: number
+  over_realized: boolean
+  lpj_pending_days: number | null
 }
 
 export interface MemoStageColumn {
@@ -22,10 +47,15 @@ export interface MemoStageColumn {
   label: string
   count: number
   total_amount: number
+  remaining_amount: number
+  aged_count: number
+  default_sort: StageSort
   items: MemoCard[]
 }
 
 export interface MemoPipelineResponse {
+  mode: PipelineMode
+  summary: MemoPipelineSummary
   date_from: string
   date_to: string
   item_limit: number
@@ -39,9 +69,18 @@ export type MemoTypeFilter = '' | MemoType
 export const MEMO_REGULAR_KEY: MenuKey = 'distribution.program.memo-regular'
 export const MEMO_NON_REGULAR_KEY: MenuKey = 'distribution.program.memo-non-regular'
 
-/** Kolom yang menampilkan badge umur memo (> 90 hari). */
+/** Kolom yang menampilkan badge umur memo. */
 export const AGING_STAGES: readonly MemoStage[] = ['memo', 'partial']
 export const AGING_THRESHOLD_DAYS = 90
+export const AGING_LOW_DAYS = 30
+export const AGING_MEDIUM_DAYS = 60
+
+export function agingTier(card: Pick<MemoCard, 'age_days'>): 30 | 60 | 90 | null {
+  if (card.age_days > AGING_THRESHOLD_DAYS) return AGING_THRESHOLD_DAYS
+  if (card.age_days > AGING_MEDIUM_DAYS) return AGING_MEDIUM_DAYS
+  if (card.age_days > AGING_LOW_DAYS) return AGING_LOW_DAYS
+  return null
+}
 
 /** Detail satu memo (GET /api/distribution/dashboard/memo-pipeline/{memo_id}). */
 export interface MemoDetailLine {
