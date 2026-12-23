@@ -126,7 +126,7 @@ def _windowed_cte(branch: str | None, account: str | None, args: list, with_text
                         ELSE COALESCE(x.credit, 0) - COALESCE(x.debit, 0) END AS net
             FROM lines x
             JOIN transaction.account a ON a.account_code = x.account_code
-            LEFT JOIN transaction.transaction t ON t.journalblockid = x.id_journalblock
+            LEFT JOIN transaction.transaction t ON t.journalno = x.journal_no
         ),
         r AS (
             SELECT w.*,

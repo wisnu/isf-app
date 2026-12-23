@@ -1123,7 +1123,7 @@ def _gl_lines_sql(lo: str, hi: str, detail: bool, few_instances: bool = False) -
     nested loop (420102: ±4 dtk vs ±1,5 dtk); untuk banyak akun (ringkasan)
     bentuk LATERAL justru lebih cepat, jadi tetap default."""
     extra = (
-        ", j.journal_no, ji.journalitem_no, ji.id_journalblock, ji.description,"
+        ", j.journal_no, ji.journalitem_no, ji.description,"
         " ji.additionaldescription, ji.subaccountcode, ji.subaccountname"
     )
     cols = extra if detail else ""
@@ -1305,7 +1305,7 @@ def _gl_rows_sql(branch: str | None, account: str | None) -> tuple[str, list]:
                a.fl_cpa_accountcode AS lawan_code, acpa.account_name AS lawan_name
         FROM lines x
         JOIN transaction.account a ON a.account_code = x.account_code
-        LEFT JOIN transaction.transaction t ON t.journalblockid = x.id_journalblock
+        LEFT JOIN transaction.transaction t ON t.journalno = x.journal_no
         LEFT JOIN transaction.account acpa ON acpa.account_code = a.fl_cpa_accountcode
         ORDER BY x.account_code, CAST(x.journal_date AS DATE), t.transactionno,
                  x.journal_no, x.journalitem_no, x.is_mirror

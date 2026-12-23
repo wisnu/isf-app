@@ -1008,7 +1008,7 @@ SELECT x.account_code, to_char(x.journal_date, 'YYYY-MM-DD') AS journal_date,
        a.fl_cpa_accountcode AS lawan_code, acpa.account_name AS lawan_name
 FROM lines x
 JOIN transaction.account a ON a.account_code = x.account_code
-LEFT JOIN transaction.transaction t ON t.journalblockid = x.id_journalblock
+LEFT JOIN transaction.transaction t ON t.journalno = x.journal_no
 LEFT JOIN transaction.account acpa ON acpa.account_code = a.fl_cpa_accountcode
 ORDER BY x.account_code, CAST(x.journal_date AS DATE), t.transactionno, x.journal_no, x.journalitem_no, x.is_mirror
 LIMIT 50001      -- f"LIMIT {CAP + 1}" — hanya baris; total dari GL.1
@@ -1035,7 +1035,7 @@ Sebab yang diuji: (a) cermin CPA — **satu-satunya sebab** selisih; (b) `ji.bra
 - ⚠ Pemotongan `CAP` masih pada **baris** preview & export (akun di akhir urutan bisa `rows=[]` walau `row_count>0`) — diganti #52 (ringkasan→detail, paging, export tanpa cap).
 - ⚠ `lawan_code/name` = CPA **terkonfigurasi** akun baris (`account.fl_cpa_accountcode`), bukan lawan jurnal aktual; untuk baris cermin (akun E) kolom ini kosong. Legacy (`fGeneralLedger_data.py:289-290`) menampilkan **akun sumber** (`journal_accountcode`) pada baris cermin. Tidak diubah di sini — dibahas #52.
 - Legacy GL `INNER JOIN transaction` (`fGeneralLedger_data.py:205-209`) sehingga item jurnal tanpa `transaction` tidak tampil; kode memakai `LEFT JOIN` (8 item 2026 cabang 001 tanpa transaksi tetap ikut) agar = Trial Balance.
-- `LEFT JOIN transaction ON journalblockid` dapat menggandakan baris preview bila satu `journalblockid` punya >1 transaksi (0 kasus di dev, 2026); total tidak terpengaruh (GL.1 tanpa join `transaction`).
+- No. transaksi di-join lewat `transaction.journalno = journal_no` (unik per jurnal; `journalblockid` obsolete sejak 2026-12-23). Jurnal tanpa transaksi ⇒ `transactionno` NULL; total tidak terpengaruh (agregat tanpa join `transaction`).
 
 ---
 
