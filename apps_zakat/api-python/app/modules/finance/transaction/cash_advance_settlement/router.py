@@ -18,7 +18,7 @@ async def list_pengembalian(
     limit: int = 25,
     date_from: str = "",
     date_to: str = "",
-    employee_id: int = 0,
+    employee_id: str = "",
     branch_code: str = "",
 ):
     async with get_pool().acquire() as db:
@@ -67,7 +67,7 @@ async def create_pengembalian(
 
 @router.get("/lookup/open-cash-advance")
 async def lookup_open_cash_advance(
-    employee_id: int,
+    employee_id: str,
     branch_code: str = "",
 ):
     """List open (belum di-LPJ) CA transactions for a given employee."""

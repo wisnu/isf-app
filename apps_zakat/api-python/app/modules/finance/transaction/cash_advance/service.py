@@ -16,7 +16,7 @@ async def list_uang_muka(
     limit: int = 25,
     date_from: str = "",
     date_to: str = "",
-    employee_id: int = 0,
+    employee_id: str = "",
     authstatus: str = "",
 ) -> tuple[list[dict], int]:
     """List Uang Muka transactions with optional filters."""
@@ -47,7 +47,7 @@ async def list_uang_muka(
         params.append(date.fromisoformat(date_to))
         param_idx += 1
 
-    if employee_id > 0:
+    if employee_id:
         where_parts.append(f"ar.employeeid = ${param_idx}")
         params.append(employee_id)
         param_idx += 1
@@ -172,8 +172,9 @@ async def create_from_payload(
 
     # Extract payload
     actual_date = date.fromisoformat(payload['actual_date'])
-    employee_id = payload['employee_id']
-    employee_name = payload['employee_name']
+    employee_id = str(payload['employee_id'] or '').strip()
+    if not employee_id:
+        raise ValueError('Karyawan wajib diisi')
     cash_account_no = payload['cash_account_no']
     amount = float(payload['amount'])
     reference_no = payload.get('reference_no', '')
@@ -187,6 +188,18 @@ async def create_from_payload(
 
     async with pool.acquire() as conn:
         async with conn.transaction():
+            # Step 0: karyawan harus ada di personalia (varchar id); nama diambil dari DB, bukan dari client
+            employee_name = await conn.fetchval(
+                """
+                SELECT i.individuname FROM personalia.employee e
+                JOIN personalia.individu i ON i.individuid = e.individuid
+                WHERE e.employeeid = $1
+                """,
+                employee_id,
+            )
+            if not employee_name:
+                raise ValueError('Karyawan tidak ditemukan')
+
             # Step 1: Check/create EmployeeCashAdvance account (accountreceivabletype='C')
             employee_ca_account = await conn.fetchval(
                 """
@@ -199,38 +212,29 @@ async def create_from_payload(
             )
 
             if not employee_ca_account:
-                # Generate new account number for EmployeeCashAdvance
-                # Pattern: assume CA prefix like others
-                next_seq = await conn.fetchval(
-                    "SELECT nextval('transaction.seq_accountno')"
-                )
-                employee_ca_account = f"CA-{employee_id}-{int(next_seq):05d}"
-
-                # Create account in financialaccount
+                # Legacy EmployeeCashAdvance: CA.{branch}.IDR.{employeeid}, nama rekening = nama karyawan
+                # (rekening piutang: financialaccounttype 'R'; kode GL di-resolve saat posting via GLICASHADV).
+                employee_ca_account = f"CA.{branch_code}.IDR.{employee_id}"
                 await conn.execute(
                     """
                     INSERT INTO transaction.financialaccount
-                    (accountno, accountname, description, accounttype, isactive, createddate, createdby)
-                    VALUES ($1, $2, $3, 'CA', true, $4, $5)
+                    (accountno, accountname, branchcode, currencycode, financialaccounttype,
+                     status, balance, openingdate)
+                    VALUES ($1, $2, $3, 'IDR', 'R', 'A', 0, $4)
                     """,
                     employee_ca_account,
-                    f"Cash Advance - {employee_name}",
-                    f"Employee cash advance for {employee_name}",
-                    now_naive,
-                    user_id.upper(),
+                    employee_name[:50],
+                    branch_code,
+                    actual_date,
                 )
-
-                # Create account in accountreceivable
                 await conn.execute(
                     """
                     INSERT INTO transaction.accountreceivable
-                    (accountno, employeeid, accountreceivabletype, isactive, createddate, createdby)
-                    VALUES ($1, $2, 'C', true, $3, $4)
+                    (accountno, accountreceivabletype, employeeid)
+                    VALUES ($1, 'C', $2)
                     """,
                     employee_ca_account,
                     employee_id,
-                    now_naive,
-                    user_id.upper(),
                 )
 
             # Step 2: Generate transaction number
@@ -359,32 +363,43 @@ async def create_from_payload(
 async def lookup_employee(
     search: str = "",
     branch_code: str = "",
+    active_only: bool = True,
 ) -> list[dict]:
-    """Lookup employee by name/number."""
+    """Lookup karyawan (personalia.employee + individu) berdasarkan nama / ID karyawan.
+
+    `employee_id` = personalia.employee.employeeid (varchar) = transaction.accountreceivable.employeeid,
+    jadi cocok dengan rekening UM yang sudah ada. Cabang karyawan = individu.branchcode.
+    """
     pool = get_pool()
 
-    where_parts = ["e.isactive = true"]
-    params = []
-    param_idx = 1
+    where_parts: list[str] = []
+    params: list = []
 
-    if search:
-        where_parts.append(f"LOWER(e.employeename) LIKE LOWER('%' || ${param_idx} || '%')")
-        params.append(search)
-        param_idx += 1
+    if active_only:
+        where_parts.append("e.isactive = 'T'")
+
+    if search.strip():
+        esc = search.strip().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        params.append(f"%{esc}%")
+        where_parts.append(
+            f"(i.individuname ILIKE ${len(params)} ESCAPE '\\' OR e.employeeid ILIKE ${len(params)} ESCAPE '\\')"
+        )
 
     if branch_code:
-        where_parts.append(f"e.branchcode = ${param_idx}")
         params.append(branch_code)
-        param_idx += 1
+        where_parts.append(f"i.branchcode = ${len(params)}")
 
-    where_clause = " AND ".join(where_parts)
+    where_clause = ("WHERE " + " AND ".join(where_parts)) if where_parts else ""
 
     rows = await pool.fetch(
         f"""
-        SELECT e.employeeid AS employee_id, e.employeename AS employee_name, e.employeenumber AS employee_number
-        FROM enterprise.employee e
-        WHERE {where_clause}
-        ORDER BY e.employeename
+        SELECT e.employeeid AS employee_id,
+               i.individuname AS employee_name,
+               e.employeeid AS employee_number
+        FROM personalia.employee e
+        JOIN personalia.individu i ON i.individuid = e.individuid
+        {where_clause}
+        ORDER BY i.individuname, e.employeeid
         LIMIT 50
         """,
         *params

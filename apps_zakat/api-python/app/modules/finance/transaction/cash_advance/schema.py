@@ -9,7 +9,7 @@ from typing import Optional
 class CashAdvanceCreate(BaseModel):
     """Request to create Uang Muka Penyerahan transaction."""
     actual_date: str  # ISO YYYY-MM-DD
-    employee_id: int  # Employee ID
+    employee_id: str  # personalia.employee.employeeid (varchar, mis. '908081984')
     employee_name: str  # Employee name (for EmployeeCashAdvance account name)
     cash_account_no: str  # Cash account number
     amount: float = Field(gt=0)  # Must be positive
@@ -40,7 +40,7 @@ class CashAdvanceListRow(BaseModel):
     inputer: str
     description: str
     employee_name: str
-    employee_id: int
+    employee_id: str
 
 
 class CashAdvanceDetail(BaseModel):
@@ -53,7 +53,7 @@ class CashAdvanceDetail(BaseModel):
     branch_code: str
     inputer: str
     description: str
-    employee_id: int
+    employee_id: str
     employee_name: str
     cash_account_no: str
     reference_no: Optional[str]
@@ -62,7 +62,7 @@ class CashAdvanceDetail(BaseModel):
 
 class EmployeeLookupRow(BaseModel):
     """Employee lookup row."""
-    employee_id: int
+    employee_id: str
     employee_name: str
     employee_number: str
 

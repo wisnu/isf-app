@@ -102,13 +102,13 @@ def _w_transfer(p: dict, w: Wants) -> None:
 
 
 def _w_uang_muka(p: dict, w: Wants) -> None:
-    w.add('employee', p.get('employee_id'), positive_int=True)
+    w.add('employee', p.get('employee_id'))
     w.add('cash_account', p.get('cash_account_no'))
     w.add('budget', p.get('budget_id'), positive_int=True)
 
 
 def _w_uang_muka_pengembalian(p: dict, w: Wants) -> None:
-    w.add('employee', p.get('employee_id'), positive_int=True)
+    w.add('employee', p.get('employee_id'))
     w.add('cash_account', p.get('cash_account_no'))
 
 
@@ -442,9 +442,10 @@ async def _fetch_labels(conn: Any, w: Wants) -> dict[str, dict[str, str]]:
     if want['employee']:
         try:
             for r in await conn.fetch(
-                """SELECT employeeid, COALESCE(NULLIF(TRIM(namaemployee), ''), nama_lengkap) AS employeename
-                   FROM enterprise.employee WHERE employeeid = ANY($1)""",
-                sorted(int(c) for c in want['employee']),
+                """SELECT e.employeeid, i.individuname AS employeename
+                   FROM personalia.employee e JOIN personalia.individu i ON i.individuid = e.individuid
+                   WHERE e.employeeid = ANY($1)""",
+                sorted(want['employee']),
             ):
                 put('employee', r['employeeid'], r['employeename'])
         except Exception as exc:  # noqa: BLE001 — satu namespace gagal tidak menghapus label lain
