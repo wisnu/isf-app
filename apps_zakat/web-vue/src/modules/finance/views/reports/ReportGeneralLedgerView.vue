@@ -15,6 +15,7 @@ import { api, ApiError } from '@/shared/api/client'
 import { useToast } from '@/shared/composables/useToast'
 import { dmy, todayIso } from '@/shared/utils/date'
 import { useAuthStore } from '@/app/stores/auth.store'
+import { useExportsStore } from '@/app/stores/exports.store'
 import GeneralLedgerDetail from '@/modules/finance/components/reports/general-ledger/GeneralLedgerDetail.vue'
 import GeneralLedgerSummary from '@/modules/finance/components/reports/general-ledger/GeneralLedgerSummary.vue'
 import {
@@ -49,6 +50,7 @@ const route = useRoute()
 const router = useRouter()
 const auth = useAuthStore()
 const toast = useToast()
+const exportsStore = useExportsStore()
 
 const canPickBranch = computed(() => auth.user?.branch_access === 'all')
 const lockedBranch = computed(() => (canPickBranch.value ? undefined : (auth.user?.primary_branch ?? '')))
@@ -270,6 +272,7 @@ const months = computed(() => (applied.value ? monthOptions(applied.value.begin,
 const EXPORT_BASE = '/api/finance/report/general-ledger'
 const exporting = shallowRef(false)
 const preparing = shallowRef(false)
+const queueing = shallowRef(false)
 const confirm = ref<{ kind: 'xlsx' | 'csv'; accounts: number; rows: number; filters: GLFilters } | null>(null)
 
 function validFormFilters(): GLFilters | null {
@@ -327,10 +330,27 @@ async function prepareFullExport(kind: 'xlsx' | 'csv') {
   }
 }
 
-function confirmExport() {
+// Detail lengkap = job di belakang layar (#52 Fase 2); hasilnya muncul di menu Unduhan.
+async function confirmExport() {
   const c = confirm.value
-  confirm.value = null
-  if (c) void runExport(c.filters, c.kind, { scope: 'detail' })
+  if (!c) return
+  queueing.value = true
+  try {
+    const params: Record<string, string> = { begin: c.filters.begin, end: c.filters.end }
+    if (c.filters.branch) params.branch = c.filters.branch
+    if (c.kind === 'xlsx') params.scope = 'detail'
+    await exportsStore.create({ report: 'general_ledger', format: c.kind, params })
+    confirm.value = null
+    toast.success('Export diproses di belakang layar. Anda akan diberi tahu saat siap (menu Unduhan).')
+  } catch (e) {
+    if (e instanceof ApiError && e.status === 429) {
+      toast.error(`Maksimal ${exportsStore.config.max_active_per_user} export berjalan bersamaan`)
+    } else {
+      toast.error(e instanceof ApiError ? `Export gagal dibuat: ${e.message}` : 'Export gagal dibuat')
+    }
+  } finally {
+    queueing.value = false
+  }
 }
 
 onMounted(async () => {
@@ -439,8 +459,9 @@ onMounted(async () => {
           periode {{ dmy(confirm.filters.begin) }} s/d {{ dmy(confirm.filters.end) }}.
         </p>
         <p class="text-muted">
-          Perkiraan waktu ±{{ formatDuration(estimateExportSeconds(confirm.rows, confirm.kind)) }}. Anda tetap bisa
-          berpindah halaman selama file disiapkan.
+          Perkiraan waktu ±{{ formatDuration(estimateExportSeconds(confirm.rows, confirm.kind)) }}. Export diproses di
+          belakang layar; Anda akan diberi tahu saat siap (lihat menu Unduhan) dan dapat berpindah halaman.
+          File tersimpan {{ exportsStore.config.retention_hours }} jam.
         </p>
         <Alert v-if="confirm.kind === 'xlsx' && confirm.rows > CSV_SUGGEST_ROWS" variant="default" class="text-xs">
           Data besar: format CSV lebih cepat dan lebih ringan untuk dibuka di aplikasi pivot.
@@ -448,8 +469,11 @@ onMounted(async () => {
       </div>
       <template #footer>
         <div class="flex justify-end gap-2">
-          <Button variant="outline" size="sm" @click="confirm = null">Batal</Button>
-          <Button size="sm" @click="confirmExport">Export</Button>
+          <Button variant="outline" size="sm" :disabled="queueing" @click="confirm = null">Batal</Button>
+          <Button size="sm" :disabled="queueing" @click="confirmExport">
+            <Loader2 v-if="queueing" class="w-4 h-4 animate-spin" aria-hidden="true" />
+            Proses di belakang layar
+          </Button>
         </div>
       </template>
     </Modal>
