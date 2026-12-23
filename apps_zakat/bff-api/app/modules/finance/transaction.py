@@ -624,6 +624,8 @@ async def detail_cash_advance(
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
+# Tanpa slash = path yang dipakai web-vue/E2E (hindari 307 redirect pada POST).
+@cash_advance_router.post('', include_in_schema=False)
 @cash_advance_router.post('/')
 async def create_cash_advance(
     request: Request,
@@ -688,6 +690,8 @@ async def list_pengembalian(
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
+# Tanpa slash = path yang dipakai web-vue/E2E (hindari 307 redirect pada POST).
+@cash_advance_settlement_router.post('', include_in_schema=False)
 @cash_advance_settlement_router.post('/')
 async def create_pengembalian(
     request: Request,
