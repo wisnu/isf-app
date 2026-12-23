@@ -124,7 +124,7 @@ make_cash_advance() { # <hari mundur> <label> → cetak transaction_no (kosong b
   req "$CK_S" GET "$BFF_URL/api/finance/transaction/cash-advance/lookup/cash-account"
   KAS=$(echo "$BODY" | jq -r '.data.rows[0].cash_account_no // empty')
   [[ -n "$EMP_ID" && -n "$KAS" ]] || { fail "lookup karyawan/kas kosong"; return 1; }
-  local body; body=$(jq -n --arg d "$d" --argjson e "$EMP_ID" --arg n "$EMP_NAME" --arg k "$KAS" --arg t "$TAG $2" \
+  local body; body=$(jq -n --arg d "$d" --arg e "$EMP_ID" --arg n "$EMP_NAME" --arg k "$KAS" --arg t "$TAG $2" \
     '{actual_date:$d,employee_id:$e,employee_name:$n,cash_account_no:$k,amount:100000,reference_no:"E2E",description:$t}')
   req "$CK_S" POST "$BFF_URL/api/finance/transaction/cash-advance" "$body"
   [[ "$CODE" =~ ^(200|201|202)$ ]] || { fail "buat UM $2 — HTTP $CODE: $(echo "$BODY" | head -c 200)"; return 1; }
@@ -153,7 +153,7 @@ settle() { # <tag label> → buat LPJ penuh untuk UM bertanda
   KAS=$(echo "$BODY" | jq -r '.data.rows[0].cash_account_no')
   local body; body=$(jq -n --arg d "$(date +%F)" --arg n "$tno" --argjson iid "$(echo "$item" | jq '.transactionitemid')" --argjson a "$amt" \
     --arg e "$emp_id" --arg en "$emp_name" --arg k "$KAS" --arg t "$TAG LPJ" \
-    '{actual_date:$d,ref_transaction_no:$n,ref_transaction_item_id:$iid,ref_amount:$a,employee_id:($e|tonumber),employee_name:$en,cash_account_no:$k,amount:$a,reference_no:"E2E",description:$t}')
+    '{actual_date:$d,ref_transaction_no:$n,ref_transaction_item_id:$iid,ref_amount:$a,employee_id:$e,employee_name:$en,cash_account_no:$k,amount:$a,reference_no:"E2E",description:$t}')
   req "$CK_S" POST "$BFF_URL/api/finance/transaction/cash-advance-settlement" "$body"
   [[ "$CODE" =~ ^(200|201|202)$ ]] || { fail "buat LPJ $tno — HTTP $CODE: $(echo "$BODY" | head -c 200)"; return 1; }
   SUB_ID=$(echo "$BODY" | jq -r '(.data.submission_id // .data.data.submission_id) // empty'); SUB_ST=$(echo "$BODY" | jq -r '(.data.status // .data.data.status) // empty')
