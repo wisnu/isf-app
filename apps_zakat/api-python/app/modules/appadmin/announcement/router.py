@@ -42,12 +42,14 @@ async def list_announcements(
     rows, total = await service.list_announcements(
         tenant_id, page=page, limit=limit, keyword=keyword, state=state, level=level
     )
-    body = ok([r.model_dump(mode="json") for r in rows])
-    body["pagination"] = {
-        "page": page, "limit": limit, "total": total,
-        "total_pages": (total + limit - 1) // limit,
-    }
-    return body
+    # Pola sama dengan /appadmin/roles: pagination di dalam `data` (api.get hanya mengembalikan `data`).
+    return ok({
+        "rows": [r.model_dump(mode="json") for r in rows],
+        "pagination": {
+            "page": page, "limit": limit, "total": total,
+            "total_pages": (total + limit - 1) // limit,
+        },
+    })
 
 
 @router.get("/lookup/roles")

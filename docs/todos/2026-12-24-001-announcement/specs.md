@@ -115,7 +115,7 @@ BFF: `require_menu("appadmin.announcement")`; aksi diturunkan dari method (GETâ†
 
 | Method | Path | Keterangan |
 |---|---|---|
-| GET | `/` | List paginated. Query: `page`(1), `limit`(25, maks 100), `keyword` (judul/isi ILIKE), `state` (`live\|scheduled\|expired\|inactive`), `level`. Item: `id,title,level,target_type,role_ids[],start_date,end_date,is_active,state,read_count,created_by,created_at,updated_at`. Hanya baris `tenant_id` session. |
+| GET | `/` | List paginated (`data: {rows, pagination}` â€” pola `/appadmin/roles`, karena `api.get` hanya mengembalikan `data`). Query: `page`(1), `limit`(25, maks 100), `keyword` (judul/isi ILIKE), `state` (`live\|scheduled\|expired\|inactive`), `level`. Item: `id,title,level,target_type,role_ids[],start_date,end_date,is_active,state,read_count,created_by,created_at,updated_at`. Hanya baris `tenant_id` session. |
 | GET | `/{id}` | Detail (+ `body`). 404 bila beda tenant. |
 | POST | `/` | Create. Body: `title,body,level,target_type,role_ids[],start_date,end_date\|null,is_active`. |
 | PUT | `/{id}` | Update penuh (field sama). |
