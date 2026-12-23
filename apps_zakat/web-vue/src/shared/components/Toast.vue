@@ -54,9 +54,19 @@ const typeStyles = computed(() => ({
         >
           <component :is="typeIcon[t.type]" class="h-5 w-5" aria-hidden="true" />
         </div>
-        <p class="flex-1 text-sm text-foreground whitespace-pre-line pt-1">
-          {{ t.message }}
-        </p>
+        <div class="flex-1 pt-1 min-w-0">
+          <p class="text-sm text-foreground whitespace-pre-line break-words">
+            {{ t.message }}
+          </p>
+          <button
+            v-if="t.action"
+            type="button"
+            class="mt-1 text-xs font-semibold text-primary hover:underline"
+            @click="t.action.onClick(); dismiss(t.id)"
+          >
+            {{ t.action.label }}
+          </button>
+        </div>
         <button
           type="button"
           class="text-subtle hover:text-secondary transition-colors"

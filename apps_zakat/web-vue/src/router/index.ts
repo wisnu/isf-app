@@ -38,6 +38,15 @@ const router = createRouter({
       meta: { title: 'Keamanan & Perangkat' },
     },
 
+    // Sengaja TANPA meta.menu_key: daftar export bersifat per user (BFF hanya mengembalikan job
+    // milik user sendiri, dan unduhan mengecek ulang menu laporannya). Cukup login.
+    {
+      path: '/exports',
+      name: 'exports',
+      component: () => import('@/app/views/exports/ExportsView.vue'),
+      meta: { title: 'Unduhan' },
+    },
+
     // ── Domain module routes ──────────────────────────────────────────────
     ...financeRoutes,
     ...appadminRoutes,

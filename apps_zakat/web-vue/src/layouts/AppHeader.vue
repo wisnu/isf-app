@@ -6,6 +6,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/app/stores/auth.store'
 import { useSidebarStore } from '@/app/stores/sidebar.store'
 import { usePushPromptStore } from '@/app/stores/push-prompt.store'
+import ExportsMenu from '@/layouts/ExportsMenu.vue'
 import { useBreakpoint } from '@/shared/composables/useBreakpoint'
 import { dmyShort } from '@/shared/utils/date'
 
@@ -55,6 +56,7 @@ const breadcrumbs = computed<string[]>(() => {
     'finance-monitoring':              'Monitoring',
     'appadmin':                        'Pengaturan Akses',
     'profile':                         'Profil',
+    'exports':                         'Unduhan',
   }
 
   let parent: string | null = null
@@ -182,6 +184,7 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick, tru
     <!-- RIGHT: date + user -->
     <div v-if="auth.user" class="ml-auto flex items-center gap-2 shrink-0">
       <span class="hidden sm:block text-xs text-muted font-semibold tabular-nums">{{ todayLabel }}</span>
+      <ExportsMenu />
       <div class="hidden sm:block w-px h-5 bg-slate-200" aria-hidden="true" />
 
       <!-- User chip -->

@@ -6,14 +6,21 @@ export interface ToastItem {
   id: number
   type: ToastType
   message: string
+  /** Aksi opsional (tombol tautan) di dalam toast, mis. "Unduh". */
+  action?: ToastAction
+}
+
+export interface ToastAction {
+  label: string
+  onClick: () => void
 }
 
 const toasts = ref<ToastItem[]>([])
 let nextId = 1
 
-function push(type: ToastType, message: string, timeoutMs = 4000) {
+function push(type: ToastType, message: string, timeoutMs = 4000, action?: ToastAction) {
   const id = nextId++
-  toasts.value.push({ id, type, message })
+  toasts.value.push({ id, type, message, action })
   if (timeoutMs > 0) {
     setTimeout(() => dismiss(id), timeoutMs)
   }
@@ -44,7 +51,7 @@ function dismiss(id: number) {
 export function useToast() {
   return {
     toasts,
-    success: (message: string, timeoutMs?: number) => push('success', message, timeoutMs),
+    success: (message: string, timeoutMs?: number, action?: ToastAction) => push('success', message, timeoutMs, action),
     error: (message: string, timeoutMs?: number) => push('error', message, timeoutMs),
     warning: (message: string, timeoutMs?: number) => push('warning', message, timeoutMs),
     info: (message: string, timeoutMs?: number) => push('info', message, timeoutMs),
