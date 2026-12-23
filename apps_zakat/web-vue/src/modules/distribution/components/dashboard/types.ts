@@ -55,6 +55,8 @@ export interface MemoStageColumn {
 
 export interface MemoPipelineResponse {
   mode: PipelineMode
+  /** Batas bawah tanggal memo tahap belum selesai (mode open); null = tanpa batas. */
+  open_since: string | null
   summary: MemoPipelineSummary
   date_from: string
   date_to: string

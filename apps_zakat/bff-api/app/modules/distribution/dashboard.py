@@ -41,6 +41,7 @@ async def _build_params(
     search: str | None = Query(default=None, max_length=100),
     aged_only: bool = Query(default=False),
     over_realized_only: bool = Query(default=False),
+    open_since: str | None = Query(default=None, max_length=10),
 ) -> dict:
     if not date_from or not date_to:
         raise AppHTTPError(
@@ -68,6 +69,8 @@ async def _build_params(
     }
     if search is not None:
         params['search'] = search
+    if open_since:
+        params['open_since'] = open_since
     if memo_type:
         params['memo_type'] = memo_type
 

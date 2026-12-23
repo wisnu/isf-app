@@ -36,6 +36,7 @@ macet, berapa nilainya, dan sejak kapan**.
 | 8 | Kolom Selesai **diciutkan** default di desktop (lebih sempit, 5 kartu teratas + angka); tombol "Bentangkan/Ciutkan". |
 | 9 | Search nomor/perihal (`ILIKE`, maks 100 karakter, parameter bind) + toggle "Hanya > 90 hari". |
 | 10 | Tetap tanpa drag-and-drop (tahap diturunkan dari data realisasi). |
+| 11 | (2026-12-23, setelah uji data) Mode `open` punya batas bawah **`open_since`** (opsional, ISO) untuk tahap belum selesai: tanpa batas, kolom terisi memo legacy sejak 2013 (1.303 memo + 829 sebagian, sisa Rp 614 M). UI default **1 tahun terakhir**, tombol cepat "1 tahun terakhir" / "Tahun berjalan"; kosongkan tanggal = semua. Tidak dibatasi 366 hari. Response menggemakan `open_since`. |
 | Di luar cakupan | Status "ditutup" untuk memo legacy 2024–2025 yang tidak akan direalisasi — perlu keputusan bisnis terpisah. |
 
 ## API

@@ -55,11 +55,16 @@ async def memo_pipeline(
     search: str | None = Query(default=None, max_length=100),
     aged_only: bool = False,
     over_realized_only: bool = False,
+    open_since: str | None = Query(default=None, max_length=10),
 ):
     dates = _validate_filters(date_from, date_to, memo_type)
     if isinstance(dates, JSONResponse):
         return dates
     d_from, d_to = dates
+    try:
+        d_since = date.fromisoformat(open_since) if open_since else None
+    except ValueError:
+        return _invalid('Format open_since harus YYYY-MM-DD')
     if not await ping():
         return JSONResponse(status_code=503, content=err('DB_UNAVAILABLE', 'Database not ready'))
 
@@ -67,6 +72,7 @@ async def memo_pipeline(
     try:
         data = await service.get_memo_pipeline(
             d_from, d_to, memo_type, effective_branch, mode, search, aged_only, over_realized_only,
+            open_since=d_since,
         )
     except Exception as e:  # noqa: BLE001
         return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', safe_error(e)))
@@ -85,6 +91,7 @@ async def memo_pipeline_stage(
     search: str | None = Query(default=None, max_length=100),
     aged_only: bool = False,
     over_realized_only: bool = False,
+    open_since: str | None = Query(default=None, max_length=10),
     sort: StageSort | None = None,
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=25, ge=1, le=100),
@@ -93,6 +100,10 @@ async def memo_pipeline_stage(
     if isinstance(dates, JSONResponse):
         return dates
     d_from, d_to = dates
+    try:
+        d_since = date.fromisoformat(open_since) if open_since else None
+    except ValueError:
+        return _invalid('Format open_since harus YYYY-MM-DD')
     if not await ping():
         return JSONResponse(status_code=503, content=err('DB_UNAVAILABLE', 'Database not ready'))
 
@@ -100,7 +111,7 @@ async def memo_pipeline_stage(
     try:
         data = await service.get_memo_pipeline_stage(
             stage, d_from, d_to, memo_type, effective_branch, mode, search,
-            aged_only, over_realized_only, sort, page, page_size,
+            aged_only, over_realized_only, sort, page, page_size, open_since=d_since,
         )
     except Exception as e:  # noqa: BLE001
         return JSONResponse(status_code=500, content=err('INTERNAL_ERROR', safe_error(e)))

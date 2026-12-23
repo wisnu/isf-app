@@ -67,8 +67,11 @@ def _build_query(
     search: str | None = None,
     aged_only: bool = False,
     over_realized_only: bool = False,
+    open_since: date | None = None,
 ) -> tuple[str, list]:
-    params: list = [None, None, mode, aged_only, over_realized_only]
+    # $1/$2 = date_from/date_to (diisi pemanggil), $3 mode, $4 aged_only, $5 over_realized_only,
+    # $6 open_since (batas bawah tanggal memo tahap belum selesai di mode open; None = tanpa batas).
+    params: list = [None, None, mode, aged_only, over_realized_only, open_since]
     extra = ''
     if memo_type:
         params.append(memo_type)
@@ -86,7 +89,9 @@ WITH base AS (
          CAST(rm.realmemodate AS DATE) AS memo_date,
          rm.realizationmemotype, rm.branchcode, rm.realmemoamount
   FROM program.realizationmemo rm
-  WHERE ($3 = 'open' OR CAST(rm.realmemodate AS DATE) BETWEEN $1 AND $2){extra}
+  WHERE (($3 = 'open' AND (CAST($6 AS DATE) IS NULL OR CAST(rm.realmemodate AS DATE) >= CAST($6 AS DATE)
+                            OR CAST(rm.realmemodate AS DATE) BETWEEN $1 AND $2))
+         OR CAST(rm.realmemodate AS DATE) BETWEEN $1 AND $2){extra}
 ), agg AS (
   SELECT b.realmemoid,
          COUNT(r.realizationid) AS realization_count,
@@ -115,7 +120,9 @@ WITH base AS (
   FROM base b JOIN agg a ON a.realmemoid = b.realmemoid
 ), scoped AS (
   SELECT * FROM staged
-  WHERE (stage <> 'done' AND $3 = 'open') OR memo_date BETWEEN $1 AND $2
+  WHERE CASE WHEN $3 = 'open' AND stage <> 'done'
+              THEN CAST($6 AS DATE) IS NULL OR memo_date >= CAST($6 AS DATE)
+              ELSE memo_date BETWEEN $1 AND $2 END
 ), filtered AS (
   SELECT * FROM scoped
   WHERE (NOT $4 OR stage NOT IN ('memo', 'partial') OR age_days > 90)
@@ -187,8 +194,9 @@ async def get_memo_pipeline(
     search: str | None = None,
     aged_only: bool = False,
     over_realized_only: bool = False,
+    open_since: date | None = None,
 ) -> MemoPipelineResponse:
-    sql, params = _build_query(memo_type, branch_code, mode, search, aged_only, over_realized_only)
+    sql, params = _build_query(memo_type, branch_code, mode, search, aged_only, over_realized_only, open_since)
     params[0], params[1] = date_from, date_to
     rows = await fetch_all(
         sql + f""",
@@ -233,6 +241,7 @@ ORDER BY stage, rn
         st.items.append(_card(r))
     return MemoPipelineResponse(
         mode=mode,
+        open_since=open_since.isoformat() if open_since else None,
         summary=summary,
         date_from=date_from.isoformat(),
         date_to=date_to.isoformat(),
@@ -254,8 +263,9 @@ async def get_memo_pipeline_stage(
     sort: StageSort | None = None,
     page: int = 1,
     page_size: int = 25,
+    open_since: date | None = None,
 ) -> MemoPipelineStageList:
-    sql, params = _build_query(memo_type, branch_code, mode, search, aged_only, over_realized_only)
+    sql, params = _build_query(memo_type, branch_code, mode, search, aged_only, over_realized_only, open_since)
     params[0], params[1] = date_from, date_to
     order = ORDER_BY[sort or DEFAULT_SORT[stage]]
     params.append(stage)

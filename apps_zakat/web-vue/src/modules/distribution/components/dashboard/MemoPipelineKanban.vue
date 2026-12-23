@@ -19,11 +19,16 @@ import MemoPipelineCard from './MemoPipelineCard.vue'
 import MemoPipelineDetailModal from './MemoPipelineDetailModal.vue'
 import MemoPipelineStageModal from './MemoPipelineStageModal.vue'
 import MemoPipelineSummary from './MemoPipelineSummary.vue'
-import { useMemoPipeline } from './useMemoPipeline'
+import { openSinceIso, useMemoPipeline, type OpenSincePreset } from './useMemoPipeline'
+
+const OPEN_SINCE_PRESETS: { value: OpenSincePreset; label: string }[] = [
+  { value: 'last_12_months', label: '1 tahun terakhir' },
+  { value: 'current_year', label: 'Tahun berjalan' },
+]
 
 const router = useRouter()
 const auth = useAuthStore()
-const { dateFrom, dateTo, memoType, mode, search, agedOnly, overRealizedOnly, loading, error, data,
+const { dateFrom, dateTo, memoType, mode, openSince, search, agedOnly, overRealizedOnly, loading, error, data,
   appliedParams, sorts, stageLoading, stageErrors, load, sortStage } = useMemoPipeline()
 
 const canRegular = computed(() => auth.hasMenu(MEMO_REGULAR_KEY))
@@ -88,6 +93,18 @@ onMounted(() => void load())
             :class="mode === 'range' ? 'bg-surface text-foreground shadow-sm' : 'text-muted'" :aria-pressed="mode === 'range'" @click="mode = 'range'">Rentang tanggal</button>
         </div>
       </fieldset>
+      <fieldset v-if="mode === 'open'" class="space-y-1">
+        <legend class="text-xs text-muted">Memo belum selesai sejak</legend>
+        <div class="flex flex-wrap items-center gap-2">
+          <DateField v-model="openSince" aria-label="Memo belum selesai sejak" />
+          <div class="flex gap-1">
+            <button v-for="p in OPEN_SINCE_PRESETS" :key="p.value" type="button"
+              class="rounded-md border px-2 py-1.5 text-2xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              :class="openSince === openSinceIso(p.value) ? 'border-primary text-foreground bg-surface' : 'border-border text-muted hover:text-foreground'"
+              :aria-pressed="openSince === openSinceIso(p.value)" @click="openSince = openSinceIso(p.value)">{{ p.label }}</button>
+          </div>
+        </div>
+      </fieldset>
       <fieldset class="space-y-1">
         <legend class="text-xs text-muted">{{ mode === 'open' ? 'Periode memo selesai' : 'Periode memo' }}</legend>
         <div class="flex flex-wrap gap-2">
@@ -115,17 +132,18 @@ onMounted(() => void load())
       </Button>
     </div>
 
-    <MemoPipelineSummary :summary="data?.summary" :loading="loading" :error="error" :aged-only="agedOnly"
+    <MemoPipelineSummary :summary="data?.summary" :loading="loading && !data" :error="error" :aged-only="agedOnly"
       :over-realized-only="overRealizedOnly" :focused="focused" @select="selectTile" @retry="load" />
 
-    <div v-if="loading" class="flex gap-3 overflow-x-auto max-lg:w-full lg:grid lg:grid-cols-4" aria-busy="true">
+    <div v-if="loading && !data" class="flex gap-3 overflow-x-auto max-lg:w-full lg:grid lg:grid-cols-4" aria-busy="true">
       <div v-for="n in 4" :key="n" class="min-w-[260px] lg:min-w-0 flex-1 max-lg:shrink-0 rounded-xl border border-border bg-surface-muted p-3 space-y-2 animate-pulse">
         <div class="h-4 w-2/3 rounded bg-border" />
         <div v-for="k in 3" :key="k" class="h-24 rounded-lg bg-border" />
       </div>
     </div>
-    <div v-else-if="columns.length" ref="board" class="flex gap-3 overflow-x-auto max-lg:w-full max-lg:max-w-full pb-1 lg:grid lg:overflow-visible"
-      :class="doneCollapsed ? 'lg:grid-cols-[repeat(3,minmax(0,1fr))_minmax(0,0.65fr)]' : 'lg:grid-cols-4'">
+    <div v-else-if="columns.length" ref="board" class="flex gap-3 overflow-x-auto max-lg:w-full max-lg:max-w-full pb-1 lg:grid lg:overflow-visible transition-opacity"
+      :aria-busy="loading" 
+      :class="[doneCollapsed ? 'lg:grid-cols-[repeat(3,minmax(0,1fr))_minmax(0,0.65fr)]' : 'lg:grid-cols-4', loading ? 'opacity-60' : '']">
       <section v-for="col in columns" :key="col.stage" :data-stage="col.stage" tabindex="-1"
         :aria-label="col.label"
         class="min-w-[260px] lg:min-w-0 flex-1 max-lg:shrink-0 rounded-xl border border-border bg-surface-muted flex flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"

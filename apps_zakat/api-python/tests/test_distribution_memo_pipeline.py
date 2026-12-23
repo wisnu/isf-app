@@ -51,12 +51,14 @@ def test_sql_bound_filters():
     search = "x' OR 1=1 --"
     sql, params = service._build_query('R', 'B01', 'open', search, True, True)
     assert '::' not in sql
-    assert 'rm.realizationmemotype = $6' in sql and 'rm.branchcode = $7' in sql
-    assert 'rm.realmemonumber ILIKE $8 OR rm.realmemosubject ILIKE $8' in sql
+    assert 'rm.realizationmemotype = $7' in sql and 'rm.branchcode = $8' in sql
+    assert 'rm.realmemonumber ILIKE $9 OR rm.realmemosubject ILIKE $9' in sql
     assert search not in sql
-    assert params[2:] == ['open', True, True, 'R', 'B01', f'%{search}%']
-    assert "WHERE ($3 = 'open' OR CAST(rm.realmemodate AS DATE) BETWEEN $1 AND $2)" in sql
-    assert "WHERE (stage <> 'done' AND $3 = 'open') OR memo_date BETWEEN $1 AND $2" in sql
+    assert params[2:] == ['open', True, True, None, 'R', 'B01', f'%{search}%']
+    assert "CAST($6 AS DATE) IS NULL OR CAST(rm.realmemodate AS DATE) >= CAST($6 AS DATE)" in sql
+    assert "WHEN $3 = 'open' AND stage <> 'done'" in sql
+    assert "THEN CAST($6 AS DATE) IS NULL OR memo_date >= CAST($6 AS DATE)" in sql
+    assert "ELSE memo_date BETWEEN $1 AND $2 END" in sql
     assert "NOT $4 OR stage NOT IN ('memo', 'partial') OR age_days > 90" in sql
     assert 'NOT $5 OR over_realized' in sql
     assert 'GREATEST(b.realmemoamount - a.realized_amount, 0)' in sql
@@ -64,6 +66,13 @@ def test_sql_bound_filters():
     assert "CURRENT_DATE - MIN(CAST(r.realizationdate AS DATE)) FILTER" in sql
     assert "WHERE r.statusreceivables = 'Y' AND COALESCE(r.statusreclpj, 'T') <> 'Y'" in sql
     assert service._build_query(None, None, 'range')[1][2] == 'range'
+
+
+def test_open_since_is_bound_param():
+    since = date(2025, 1, 1)
+    sql, params = service._build_query(None, None, 'open', None, False, False, since)
+    assert params[5] == since
+    assert '2025-01-01' not in sql
 
 
 def _row(stage, i, count, total):
@@ -162,7 +171,7 @@ def test_range_366_ok_and_four_stages(client):
 def test_scope_branch_overrides_branch_code(client):
     r = client.get(f'{URL}?date_from=2026-01-01&date_to=2026-12-14&branch_code=999&scope_branch=001&memo_type=N')
     assert r.status_code == 200
-    assert client.calls[-1][1] == (date(2026, 1, 1), date(2026, 12, 14), 'open', False, False, 'N', '001')
+    assert client.calls[-1][1] == (date(2026, 1, 1), date(2026, 12, 14), 'open', False, False, None, 'N', '001')
 
 
 def test_branch_code_used_without_scope(client):
@@ -176,6 +185,7 @@ DATES = 'date_from=2026-01-01&date_to=2026-12-14'
 @pytest.mark.parametrize('path', ['', '/stage/memo'])
 @pytest.mark.parametrize('query', [
     'mode=invalid', 'search=' + 'x' * 101, 'aged_only=maybe', 'over_realized_only=maybe',
+    'open_since=2025-13-01', 'open_since=' + 'x' * 11,
 ])
 def test_new_filter_validation(client, path, query):
     r = client.get(f'{URL}{path}?{DATES}&{query}')
@@ -197,7 +207,7 @@ def test_stage_validation(client, path, query):
 def test_new_filters_passed(client):
     r = client.get(f'{URL}?{DATES}&mode=range&search=abc&aged_only=true&over_realized_only=true')
     assert r.status_code == 200 and r.json()['data']['mode'] == 'range'
-    assert client.calls[-1][1][2:] == ('range', True, True, '%abc%')
+    assert client.calls[-1][1][2:] == ('range', True, True, None, '%abc%')
 
 
 @pytest.mark.parametrize('stage,sort,expected', [
@@ -216,8 +226,8 @@ def test_stage_sort_and_scope(client, stage, sort, expected):
     }
     sql, args = client.calls[-1]
     assert '::' not in sql and service.ORDER_BY[expected] in sql
-    assert 'WHERE stage = $9' in sql and 'LIMIT $10 OFFSET $11' in sql
-    assert args[2:] == ('range', True, True, 'N', '001', '%abc%', stage, 25, 0)
+    assert 'WHERE stage = $10' in sql and 'LIMIT $11 OFFSET $12' in sql
+    assert args[2:] == ('range', True, True, None, 'N', '001', '%abc%', stage, 25, 0)
 
 
 def test_stage_page_response(client, monkeypatch):
@@ -391,3 +401,9 @@ def test_detail_not_found_and_bad_type(detail_client):
     assert detail_client.get(f'{URL}/404').status_code == 404
     r = detail_client.get(f'{URL}/7?memo_type=X')
     assert r.status_code == 422
+
+
+def test_open_since_passed_and_echoed(client):
+    r = client.get(f'{URL}?{DATES}&open_since=2025-12-23')
+    assert r.status_code == 200 and r.json()['data']['open_since'] == '2025-12-23'
+    assert client.calls[-1][1][5] == date(2025, 12, 23)

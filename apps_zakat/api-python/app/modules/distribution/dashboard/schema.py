@@ -50,6 +50,7 @@ class MemoPipelineSummary(BaseModel):
 
 class MemoPipelineResponse(BaseModel):
     mode: PipelineMode
+    open_since: str | None = None
     summary: MemoPipelineSummary
     date_from: str
     date_to: str

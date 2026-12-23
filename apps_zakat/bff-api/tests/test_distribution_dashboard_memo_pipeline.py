@@ -153,6 +153,7 @@ def test_single_branch_forced(setup, url):
         {**Q, "search": "x" * 101},
         {**Q, "aged_only": "invalid"},
         {**Q, "over_realized_only": "invalid"},
+        {**Q, "open_since": "x" * 11},
     ],
 )
 @pytest.mark.parametrize("url", [URL, STAGE_URL])
@@ -170,7 +171,7 @@ def test_filters_forwarded(setup, url):
     rec, granted = setup
     granted.update({REG, NON})
     params = {**Q, "mode": "range", "search": "memo & perihal", "aged_only": True,
-              "over_realized_only": True}
+              "over_realized_only": True, "open_since": "2025-12-23"}
     r = _client(ALL).get(url, params=params)
     assert r.status_code == 200
     assert rec[-1]["path"] == url

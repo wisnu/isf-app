@@ -7,9 +7,22 @@ import type { MemoPipelineResponse, MemoStage, MemoStageResponse, MemoTypeFilter
 
 export const PIPELINE_PATH = '/api/distribution/dashboard/memo-pipeline'
 
-function todayIso(): string {
-  const d = new Date()
+function isoOf(d: Date): string {
   return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-')
+}
+
+function todayIso(): string {
+  return isoOf(new Date())
+}
+
+/** Preset batas bawah memo belum selesai (mode open). */
+export type OpenSincePreset = 'current_year' | 'last_12_months'
+
+export function openSinceIso(preset: OpenSincePreset): string {
+  const d = new Date()
+  if (preset === 'current_year') return `${d.getFullYear()}-01-01`
+  d.setFullYear(d.getFullYear() - 1)
+  return isoOf(d)
 }
 
 /** State filter + fetch kanban pipeline memo. */
@@ -19,6 +32,8 @@ export function useMemoPipeline() {
   const dateTo = shallowRef(todayIso())
   const memoType = shallowRef<MemoTypeFilter>('')
   const mode = shallowRef<PipelineMode>('open')
+  // Default 1 tahun terakhir: memo legacy (sejak 2013) tidak membanjiri kolom; bisa dimundurkan user.
+  const openSince = shallowRef(openSinceIso('last_12_months'))
   const search = shallowRef('')
   const agedOnly = shallowRef(false)
   const overRealizedOnly = shallowRef(false)
@@ -40,6 +55,7 @@ export function useMemoPipeline() {
     date_to: dateTo.value,
     memo_type: memoType.value || undefined,
     mode: mode.value,
+    open_since: mode.value === 'open' ? openSince.value || undefined : undefined,
     search: search.value.trim() || undefined,
     aged_only: agedOnly.value,
     over_realized_only: overRealizedOnly.value,
@@ -52,7 +68,7 @@ export function useMemoPipeline() {
       stageLoading[stage] = false
       delete stageErrors[stage]
     }
-    data.value = null
+    // Data lama tetap tampil selama refresh (tanpa kedip skeleton); skeleton hanya saat belum ada data.
     error.value = null
     loading.value = true
   }
@@ -105,7 +121,7 @@ export function useMemoPipeline() {
     }
   }
 
-  watch([dateFrom, dateTo, memoType, mode, agedOnly, overRealizedOnly], () => void load())
+  watch([dateFrom, dateTo, memoType, mode, openSince, agedOnly, overRealizedOnly], () => void load())
   watch(search, () => {
     invalidate()
     searchTimer = setTimeout(() => void load(), 400)
@@ -115,6 +131,6 @@ export function useMemoPipeline() {
     clearTimeout(searchTimer)
   })
 
-  return { dateFrom, dateTo, memoType, mode, search, agedOnly, overRealizedOnly, loading, error, data,
+  return { dateFrom, dateTo, memoType, mode, openSince, search, agedOnly, overRealizedOnly, loading, error, data,
     appliedParams, sorts, stageLoading, stageErrors, load, sortStage }
 }
