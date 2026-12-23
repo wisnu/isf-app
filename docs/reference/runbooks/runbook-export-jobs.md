@@ -30,11 +30,12 @@ Urutan (kode baru tanpa tabel → POST `/api/exports` gagal 500; sweeper hanya m
 
 1. **Migrasi dulu**: jalankan `infra/db/migrations/isf_auth/add-export-job.sql` ke `isf_auth_zakat`
    (idempoten, hanya `CREATE TABLE/INDEX IF NOT EXISTS`). Backup auth DB sebelumnya sesuai prosedur.
-2. **Mounts**: pastikan `/data/exports` berada di volume persisten. Bila service bff-api sudah punya
-   volume di `/data`, tidak perlu tambahan; bila belum, Add Volume dengan mount path `/data/exports`.
-   Tanpa volume, file hilang saat container di-recreate (job DONE → download 410).
+2. **Volume**: tidak perlu tambahan — `docker-compose.zakat.prod.yml` sudah memasang `bff-data:/data`
+   pada bff-api, dan `/data/exports` berada di dalamnya (persisten antar deploy).
 3. **Environment** (opsional, bila ingin selain default): `EXPORT_RETENTION_HOURS=24`,
-   `EXPORT_MAX_ACTIVE_PER_USER=2`. `EXPORT_DIR` biarkan default.
+   `EXPORT_MAX_ACTIVE_PER_USER=2` di EasyPanel → Environment. Keduanya sudah diteruskan oleh daftar
+   `environment:` bff-api di `docker-compose.zakat.prod.yml` (daftar eksplisit — env yang tidak tercantum
+   di sana TIDAK sampai ke container). `EXPORT_DIR` biarkan default.
 4. Deploy kode bff-api + web-vue (halaman `/exports`), lalu cek log bff-api tidak ada
    warning `EXPORT_DIR tidak bisa dibuat` / `Export sweep failed`.
 5. Smoke: buat export CSV Buku Besar dari UI → status Selesai → unduh.
@@ -53,6 +54,6 @@ Urutan (kode baru tanpa tabel → POST `/api/exports` gagal 500; sweeper hanya m
 ## Mengubah retensi / batas export
 
 Set `EXPORT_RETENTION_HOURS` (1–168 jam, default 24) dan/atau `EXPORT_MAX_ACTIVE_PER_USER` (1–20, default 2):
-dev di `infra/.env` lalu `up -d bff-api`; prod di EasyPanel → bff-api → Environment lalu Deploy.
+dev di `infra/.env` lalu `up -d bff-api`; prod di EasyPanel → Environment lalu Deploy (sudah diteruskan `docker-compose.zakat.prod.yml`).
 Nilai di luar rentang → default + warning di log startup. Retensi baru hanya berlaku untuk export yang
 selesai setelahnya (`expires_at` job lama tidak berubah). UI membaca nilai efektif dari `GET /api/exports/config`.

@@ -85,8 +85,12 @@ services:
       # Passkey (#21) — kosong = passkey nonaktif. Origin lengkap, koma.
       WEBAUTHN_ORIGINS: ${WEBAUTHN_ORIGINS:-}
       WEBAUTHN_RP_NAME: ${WEBAUTHN_RP_NAME:-ISF Zakat}
+      # Export di belakang layar (#52 Fase 2) — file di /data/exports (volume bff-data).
+      # Ubah retensi: set EXPORT_RETENTION_HOURS (1–168 jam) di EasyPanel Environment lalu Deploy.
+      EXPORT_RETENTION_HOURS: ${EXPORT_RETENTION_HOURS:-24}
+      EXPORT_MAX_ACTIVE_PER_USER: ${EXPORT_MAX_ACTIVE_PER_USER:-2}
     volumes:
-      - bff-data:/data
+      - bff-data:/data   # termasuk /data/exports (file export, #52)
     depends_on:
       api-python:
         condition: service_healthy
