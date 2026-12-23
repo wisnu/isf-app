@@ -190,7 +190,7 @@ Pemakaian H.3 (placeholder → nilai):
 | Neraca `now` (BS.1) | `$4` (=L) | `$5` (=tanggal) | tidak | `R/service.py:799`, panggil `:832` |
 | Neraca `prev` (BS.1) | `$4` (=L) | `$6` (=prev) | tidak | `R/service.py:799`, panggil `:833` |
 | Arus Kas saldo (CF.2) | `$3` (=L) | `$4` (=at) | **ya** | `R/service.py:948` |
-| Buku Besar saldo awal (GL.1) | `$2` (=L) | `$3` (=begin−1) | **ya** | `R/service.py:1096` |
+| Buku Besar (GL.1) | — (tidak memakai H.3; fragmen sendiri `_gl_lines_sql` setara H.3, ekuiv, langsung + cermin CPA) | | **ya** | `R/service.py:1112` |
 
 **Catatan review**
 - Semantik tanda: cabang pertama (langsung) memakai `balance_sign` (`COALESCE(…,1)`); cabang kedua (**cermin CPA** via `ai1.fl_cpa_accountinstance`) **tanpa** `balance_sign` dan `amount_debit/credit` ikut disalin apa adanya ke `ai2` (tidak ditukar D↔K). Setara legacy (`GetTrialBalancePerCabang.py`) menurut komentar `R/service.py:578-581`; ⚠ verifikasi ke DB bahwa total Σdebit = Σkredit tetap terjaga pada Trial Balance bila ada akun ber-CPA.
@@ -925,6 +925,10 @@ GROUP BY v.item_code
 <a id="general-ledger"></a>
 ## Buku Besar
 
+> **Diperbarui 2026-12-23 (#35, branch `fix/gl-correctness`)** — basis saldo disamakan dengan Trial Balance;
+> diverifikasi ke `mziss_laz_dev` (lihat *Rekonsiliasi* di bawah). UX ringkasan→detail, paging, dan export
+> tanpa cap ditangani #52.
+
 | Item | Nilai |
 |---|---|
 | Menu key | `finance.reports.general_ledger` (`MK:22`) |
@@ -932,65 +936,106 @@ GROUP BY v.item_code
 | Endpoint BFF | `GET /api/finance/report/general-ledger` (`B/:551-566`) · `…/export.xlsx` (`B/:569-585`) · `…/branches` (`B/:528-534`) · lookup `…/accounts` (`B/:537-548`) — `require_menu("finance.reports.general_ledger")` (`B/:20`) |
 | Scope cabang | `_resolve_branch` (`B/:560, 578`); `None` = semua cabang |
 | Endpoint report-api | `GET /general-ledger` (`R/router.py:474-487`) · `…/export.xlsx` (`R/router.py:490-515`) · lookup `GET /general-ledger/accounts` (`R/router.py:466-471`) |
-| Parameter → bind | `begin`, `end` (wajib); `branch`, `account` (kode akun detail, opsional; kosong ⇒ semua akun). GL.2: `$1 = begin`, `$2 = end`, [branch], [account]; GL.1: `$1 = min(begin−1, L)`, `$2 = L`, `$3 = begin−1`, [branch], [account] |
-| Validasi | `begin > end` ⇒ 422 |
-| Paginasi / urutan | Tanpa paginasi; `ORDER BY account_code, journal_date, transactionno, journal_no`; **`LIMIT CAP + 1`** (50.001) lalu dipotong ke 50.000 dan `capped=true` |
-| Export | Memanggil `general_ledger` lagi (GL.1 + GL.2 identik; **tanpa** guard `REPORT_TOO_LARGE` — data terpotong CAP) + LK.2 → `build_general_ledger_xlsx` (`R/export.py:553`), file `bukubesar-<ts>.xlsx` |
+| Parameter → bind | `begin`, `end` (wajib); `branch`, `account` (kode akun detail, opsional). GL.1: `$1 = min(begin−1, L)`, `$2 = L+1` bila `begin−1 > L` selain itu `begin`, `$3 = begin`, `$4 = end`, [`$5 = branch`], [`$n = account`]. GL.2: `$1 = begin`, `$2 = end`, [branch], [account] |
+| Validasi | `_gl_parse_dates` (`R/service.py:1080`): tanggal bukan ISO valid **atau** `begin > end` ⇒ `ReportValidationError` ⇒ 422 `INVALID_PARAM` (sebelumnya tanggal invalid ⇒ 500) |
+| Paginasi / urutan | Tanpa paginasi; akun urut `account_code`; baris `ORDER BY account_code, CAST(journal_date AS DATE), transactionno, journal_no, journalitem_no, is_mirror`; **`LIMIT CAP + 1`** pada baris saja (preview) ⇒ `capped=true`. Total & saldo **tidak** terpengaruh cap |
+| Export | Memanggil `general_ledger` lagi (alur identik; baris tetap dibatasi CAP — diganti #52) + LK.2 → `build_general_ledger_xlsx` (`R/export.py:553`), file `bukubesar-<ts>.xlsx` |
 
-Klausa dinamis GL.2 (`R/service.py:1124-1131`), bentuk akhir: `[AND branch_code = $3]` lalu `[AND account_code = $n]` (n = urutan bind berikutnya).
+### Basis saldo (keputusan #35)
+
+| Aspek | Keputusan | Rujukan |
+|---|---|---|
+| Unit agregasi | `accountinstance` (cabang = `ai.branch_code`, akun = `ai.account_code`) — sama dengan Trial Balance | `R/service.py:1093` (`_gl_inst_cte`) |
+| Cermin CPA | Baris jurnal milik instance yang `fl_cpa_accountinstance`-nya = instance dalam scope **ikut** tampil di akun target (debit/kredit disalin apa adanya). Di data: akun I/X → akun Dana E (`310101`…`310301`) | legacy `fGeneralLedger_data.py:190-213` (`q.journal_cpa_accountcode = ac.account_code`); TB legacy `GetTrialBalancePerCabang.py:258-266` |
+| CPA tingkat instance vs akun | Memakai `accountinstance.fl_cpa_accountinstance` (seperti TB/dailybalance), bukan `account.fl_cpa_accountcode` (legacy GL). Beda hanya `410301` (CPA akun kosong, CPA instance → `310101`, 5 instance) | query bukti Q.3 |
+| Ekuiv vs non-ekuiv | **Ekuivalen** (`balancecumulative_ekuiv`, `amount × nilai_kurs`) seperti legacy GL; = Trial Balance (non-ekuiv) selama `nilai_kurs = 1` — terverifikasi: 0 baris `nilai_kurs ≠ 1` (2026) dan 0 baris `balancecumulative ≠ balancecumulative_ekuiv` (dailybalance ≥ 2025) | legacy `fGeneralLedger_data.py:131, 159-160` |
+| Saldo normal | `net = debit − kredit` untuk A/X, selain itu `kredit − debit`; `closing = opening + net` | legacy `fGeneralLedger_data.py:244-251`, `S_InfoLedger.py:445-451` |
+| Saldo awal | cum `balancecumulative_ekuiv` dailybalance terakhir `<= min(begin−1, L)` + net jurnal (L+1 .. begin−1) (langsung + cermin) | [#helper-saldo](#helper-saldo) |
+| Mutasi | Selalu dari jurnal (langsung + cermin) `[begin, end]` — sama dengan baris yang ditampilkan, sehingga `Σ baris = total` bila tidak terpotong | legacy `fGeneralLedger_data.py:173-216` |
+| Akun tanpa mutasi | Tampil (`rows = []`) bila saldo awal ≠ 0; disembunyikan dengan `include_idle=False` (`gl_account_balances`). Akun saldo 0 tanpa mutasi dilewati (legacy menampilkan "TIDAK ADA TRANSAKSI" — deviasi sengaja) | `R/service.py:1202` |
 
 ```sql
--- GL.1 (finance/reports/service.py:1088) saldo awal per akun (ekuivalen)
--- $1 = open_db_at = min(begin-1, L), $2 = L, $3 = begin-1, [$4 = branch], [$5 = account]
--- {clause} = [AND ai.branch_code = $n] [AND ai.account_code = $n+1]
--- ‹H.3 lo=$2 hi=$3, ekuiv=True›
-WITH cum AS (
-    SELECT DISTINCT ON (d.accountinstance_id) d.accountinstance_id, d.balancecumulative_ekuiv AS bal
-    FROM transaction.dailybalance d
-    WHERE d.datevalue <= $1::date
-    ORDER BY d.accountinstance_id, d.datevalue DESC
+-- GL.1 (finance/reports/service.py:1142 _gl_balances_sql) agregat per akun — dipakai gl_account_balances() & general_ledger()
+-- $1 = min(begin-1, L), $2 = awal baca jurnal, $3 = begin, $4 = end, [$5 = branch], [$n = account]
+WITH inst AS (
+    SELECT ai.accountinstance_id, ai.account_code
+    FROM transaction.accountinstance ai
+    JOIN transaction.account a ON a.account_code = ai.account_code
+    WHERE a.is_detail = 'T' [AND ai.branch_code = $5] [AND ai.account_code = $n]
 ),
-jd AS (
-    SELECT accountinstance_id, SUM(bal) AS bal
-    FROM ( ‹H.3 lo=$2 hi=$3 ekuiv› ) u
-    GROUP BY accountinstance_id
+opening AS (
+    SELECT i.account_code, SUM(COALESCE(c.bal, 0)) AS cum_bal
+    FROM inst i
+    LEFT JOIN LATERAL (
+        SELECT d.balancecumulative_ekuiv AS bal
+        FROM transaction.dailybalance d
+        WHERE d.accountinstance_id = i.accountinstance_id AND d.datevalue <= CAST($1 AS DATE)
+        ORDER BY d.datevalue DESC LIMIT 1
+    ) c ON TRUE
+    GROUP BY i.account_code
+),
+lines AS (   -- ‹GL.L lo=$2 hi=$4›
+    SELECT i.account_code, j.journal_date, tgt.is_mirror,
+           ji.amount_debit * ji.nilai_kurs AS debit, ji.amount_credit * ji.nilai_kurs AS credit
+    FROM transaction.journal j
+    JOIN transaction.journalitem ji ON ji.fl_journal = j.journal_no
+    JOIN transaction.accountinstance src ON src.accountinstance_id = ji.accountinstance_id
+    CROSS JOIN LATERAL (VALUES (src.accountinstance_id, 0), (src.fl_cpa_accountinstance, 1)) AS tgt(accountinstance_id, is_mirror)
+    JOIN inst i ON i.accountinstance_id = tgt.accountinstance_id
+    WHERE j.journal_date >= CAST($2 AS DATE) AND j.journal_date < CAST($4 AS DATE) + INTERVAL '1 day'
+),
+mov AS (
+    SELECT account_code,
+           SUM(CASE WHEN journal_date <  CAST($3 AS DATE) THEN debit  ELSE 0 END) AS pre_debit,
+           SUM(CASE WHEN journal_date <  CAST($3 AS DATE) THEN credit ELSE 0 END) AS pre_credit,
+           SUM(CASE WHEN journal_date >= CAST($3 AS DATE) THEN debit  ELSE 0 END) AS debit,
+           SUM(CASE WHEN journal_date >= CAST($3 AS DATE) THEN credit ELSE 0 END) AS credit,
+           COUNT(*) FILTER (WHERE journal_date >= CAST($3 AS DATE)) AS row_count
+    FROM lines GROUP BY account_code
 )
-SELECT ai.account_code,
-       COALESCE(SUM(COALESCE(c.bal, 0) + COALESCE(jd.bal, 0)), 0)::float8 AS bal
-FROM transaction.accountinstance ai
-LEFT JOIN cum c ON c.accountinstance_id = ai.accountinstance_id
-LEFT JOIN jd ON jd.accountinstance_id = ai.accountinstance_id
-WHERE 1=1 {clause}
-GROUP BY ai.account_code
+SELECT a.account_code, a.account_name, a.account_type,
+       CAST(COALESCE(o.cum_bal, 0) AS float8) AS cum_balance, … pre_debit, pre_credit, debit, credit, row_count
+FROM opening o
+JOIN transaction.account a ON a.account_code = o.account_code
+LEFT JOIN mov m ON m.account_code = o.account_code
+ORDER BY a.account_code
 
--- GL.2 (finance/reports/service.py:1133) baris jurnal per akun   [$1 = begin, $2 = end, ...]
-SELECT account_code, account_type, account_name,
-       to_char(journal_date, 'YYYY-MM-DD') AS journal_date,
-       transactionno, additionaldescription, description,
-       subaccountcode, subaccountname,
-       COALESCE(debit_ekuiv, 0)::float8  AS debit_ekuiv,
-       COALESCE(credit_ekuiv, 0)::float8 AS credit_ekuiv,
-       lawan_code, lawan_name
-FROM dwh.v_general_ledger
-WHERE journal_date >= $1::date AND journal_date < ($2::date + INTERVAL '1 day')
-  {clause}
-ORDER BY account_code, journal_date, transactionno, journal_no
-LIMIT 50001      -- f"LIMIT {CAP + 1}"
+-- GL.2 (finance/reports/service.py:1268 _gl_rows_sql) baris preview   [$1 = begin, $2 = end, [branch], [account]]
+WITH inst AS (… sama GL.1 …), lines AS (‹GL.L lo=$1 hi=$2› + journal_no, journalitem_no, id_journalblock, description, additionaldescription, subaccountcode, subaccountname)
+SELECT x.account_code, to_char(x.journal_date, 'YYYY-MM-DD') AS journal_date,
+       t.transactionno, x.additionaldescription, x.description, x.subaccountcode, x.subaccountname,
+       CAST(COALESCE(x.debit, 0) AS float8) AS debit_ekuiv, CAST(COALESCE(x.credit, 0) AS float8) AS credit_ekuiv,
+       a.fl_cpa_accountcode AS lawan_code, acpa.account_name AS lawan_name
+FROM lines x
+JOIN transaction.account a ON a.account_code = x.account_code
+LEFT JOIN transaction.transaction t ON t.journalblockid = x.id_journalblock
+LEFT JOIN transaction.account acpa ON acpa.account_code = a.fl_cpa_accountcode
+ORDER BY x.account_code, CAST(x.journal_date AS DATE), t.transactionno, x.journal_no, x.journalitem_no, x.is_mirror
+LIMIT 50001      -- f"LIMIT {CAP + 1}" — hanya baris; total dari GL.1
 ```
 
-Python (`R/service.py:1150-1198`): kelompok per `account_code`; `opening_balance = GL.1[account_code]` (default 0); `net = total_debit − total_credit` bila tipe `A`/`X`, selain itu `total_credit − total_debit`; `closing_balance = opening + net`. Lookup akun: LK.4.
+Python: `gl_account_balances(branch, begin, end, account=None, include_idle=True)` (`R/service.py:1247`) → `_gl_assemble_balances` (`:1202`): `opening = cum_balance + net(pre_debit, pre_credit)`, `net = net(debit, credit)`, `closing = opening + net`. `general_ledger` (`:1321`) = daftar akun dari GL.1 + baris GL.2 ditempel per akun (`_gl_attach_rows`, `:1294`); akun bisa punya `rows=[]` (tanpa mutasi, atau terpotong cap — bandingkan `len(rows)` dengan `row_count`). Lookup akun: LK.4. `dwh.v_general_ledger` **tidak lagi dipakai** oleh report-api (tidak memuat cermin CPA dan memfilter `ji.branch_code`); view dibiarkan (tanpa DDL).
 
-**View DWH**: [`dwh.v_general_ledger`](#v-general-ledger). **Helper**: [#helper-saldo](#helper-saldo). **Tabel sumber**: `journalitem`, `journal`, `account`, `transaction`, `accountinstance`, `dailybalance`.
+**Tabel sumber**: `accountinstance`, `account`, `dailybalance`, `journal`, `journalitem`, `transaction`. **Helper**: [#helper-saldo](#helper-saldo) (`_split_range`, `_last_closed_date`).
+
+### Rekonsiliasi BB vs Trial Balance (2026-12-23, `mziss_laz_dev`, L = 2025-12-31)
+
+| Cabang · periode | Akun | Selisih opening | Selisih closing | Akun bersaldo tanpa mutasi (kini tampil) |
+|---|---|---|---|---|
+| 001 · 01-01-2026 s/d 30-11-2026 — **kode lama** | 368 | 0 | **7 akun** (`310101` 2.045.865.148,00; `310102` 62.638.787,12; `310103` 112.281.057,21; `310104` 454.618.204,20; `310201` 10.688.764.610,46; `310202` −11.692.474.081,44; `310301` 933.817.956,70) — semuanya akun Dana E target cermin CPA, dan tak tampil sama sekali di BB lama | — |
+| 001 · 01-01-2026 s/d 30-11-2026 — kode baru | 368 | 0 | 0 | 46 |
+| 001 · 01-03-2026 s/d 30-11-2026 (opening + jurnal L+1..begin−1) | 368 | 0 | 0 | 49 |
+| 001 · 01-06-2025 s/d 28-02-2026 (melintasi L) | 368 | 0 | 0 | 23 |
+| 002 · 01-01-2026 s/d 30-11-2026 | 368 | 0 | 0 | 0 |
+
+Sebab yang diuji: (a) cermin CPA — **satu-satunya sebab** selisih; (b) `ji.branch_code ≠ ai.branch_code` — 0 baris (2026); `ji.fl_account ≠ ai.account_code` — 0 baris; (c) ekuiv vs non-ekuiv — 0 beda. Konsistensi baris: Σ baris GL.2 (tanpa LIMIT) = agregat GL.1 untuk 001/2026 (254.605 baris = 172.279 langsung + cermin; Σdebit/kredit per akun 0 beda).
 
 **Catatan review**
-- ⚠ **Pemotongan CAP diam-diam**: `LIMIT CAP+1` berlaku pada seluruh hasil terurut per akun ⇒ akun-akun di akhir urutan hilang total dan akun terakhir yang tampil punya total/`closing_balance` **parsial** (salah). Hanya flag `capped` dikirim; export tak memblok (`REPORT_TOO_LARGE` tidak ada di jalur GL).
-- ⚠ Akun yang punya saldo awal tetapi **tanpa mutasi** pada periode tidak muncul (loop hanya pada baris GL.2) — tampak seperti kehilangan saldo bila auditor mengharapkan daftar lengkap.
-- ⚠ Konsistensi saldo awal ↔ baris: GL.2 memfilter `ji.branch_code` & `ji.fl_account` (posting langsung), sedangkan GL.1 mengelompokkan lewat `accountinstance` (`ai.branch_code`, `ai.account_code`) **termasuk cermin CPA** (H.3); jika `ji.branch_code ≠ ai.branch_code` atau ada akun ber-CPA, `opening + net` bisa tidak sama dengan saldo Trial Balance. ⚠ verifikasi ke data.
-- ⚠ `lawan_code/name` = akun CPA **terkonfigurasi** di master akun (`ac.fl_cpa_accountcode`), bukan lawan jurnal aktual pada baris tersebut.
-- Berbeda dengan komentar view (`v_general_ledger.sql:4-5`: "running balance dihitung di report-api"): kode **tidak** menghitung running balance per baris — hanya saldo awal/total/saldo akhir per akun.
-- Tanpa filter `account` dan rentang panjang ⇒ GL.1 menghitung saldo seluruh `dailybalance` semua instance (berat ⚠).
-- `ORDER BY account_code, journal_date …` mengacu alias output (`to_char` teks ISO) — urutan tetap benar.
-- Saldo awal memakai `balancecumulative_ekuiv` (ekuivalen), sedangkan Trial Balance & Neraca memakai `balancecumulative` (non-ekuivalen) ⇒ berbeda bila ada mata uang asing.
+- ✅ (#35) Akun tanpa mutasi tampil; total/closing dari agregat; basis = Trial Balance; tanggal invalid ⇒ 422.
+- ⚠ Pemotongan `CAP` masih pada **baris** preview & export (akun di akhir urutan bisa `rows=[]` walau `row_count>0`) — diganti #52 (ringkasan→detail, paging, export tanpa cap).
+- ⚠ `lawan_code/name` = CPA **terkonfigurasi** akun baris (`account.fl_cpa_accountcode`), bukan lawan jurnal aktual; untuk baris cermin (akun E) kolom ini kosong. Legacy (`fGeneralLedger_data.py:289-290`) menampilkan **akun sumber** (`journal_accountcode`) pada baris cermin. Tidak diubah di sini — dibahas #52.
+- Legacy GL `INNER JOIN transaction` (`fGeneralLedger_data.py:205-209`) sehingga item jurnal tanpa `transaction` tidak tampil; kode memakai `LEFT JOIN` (8 item 2026 cabang 001 tanpa transaksi tetap ikut) agar = Trial Balance.
+- `LEFT JOIN transaction ON journalblockid` dapat menggandakan baris preview bila satu `journalblockid` punya >1 transaksi (0 kasus di dev, 2026); total tidak terpengaruh (GL.1 tanpa join `transaction`).
 
 ---
 
@@ -1387,12 +1432,12 @@ Semua temuan berasal dari pembacaan kode, DDL baseline, dan seed — **belum** d
 | 1 | Arus Kas, Perubahan Dana (+Detail) | 8 literal item (`opscollection*`, `opsdistribution*`, `piutangdistribution`, `amilcollectionlangsung`) tidak ada di seed `balancesum-config-zakat.sql` (seed bernama `OpsPenerimaan*`, `OpsPenyaluran*`, `PiutangPenyaluran`, `AmilPenerimaanLangsung`); literal Inggris masuk via commit `7d47cdb4` [REFACTOR-NAMING] | 6 baris Operasi + Piutang Penyaluran (Arus Kas) dan Penerimaan Langsung Amil (PD & Detail) = 0 bila DB = seed; `kenaikan_bersih`/`closing_balance` Arus Kas salah | ⚠ verifikasi DB (query ada di [Konfigurasi](#konfigurasi-balancesum)) |
 | 2 | Perubahan Dana, Detail | Banyak item `PD_*` tanpa member di seed (`BagiHasilZakat`, `InfaqTerikatKelolaan`, `Fasum*`, `BH*`, `DanaKelolaanColl`, …) | Baris tampil 0 | ⚠ konfirmasi memang belum dipakai |
 | 3 | Perubahan Dana vs Detail | Item "Bagian Amil atas zakat" berbeda (`amilporsizakat` vs `zakatamil`); pemisah muzakki berbeda (`DON01`+kosong vs semua non-`DON02`) | Total antar-laporan tak rekonsiliasi | ⚠ |
-| 4 | Buku Besar | `LIMIT CAP+1` memotong seluruh hasil (akun akhir hilang, akun terakhir parsial) tanpa blok export; akun tanpa mutasi tak tampil; saldo awal (accountinstance + CPA) ≠ basis baris (`fl_account`) | Saldo akhir salah pada hasil terpotong; opening ≠ Trial Balance bila ada CPA | ⚠ |
+| 4 | Buku Besar | `LIMIT CAP+1` memotong seluruh hasil (akun akhir hilang, akun terakhir parsial) tanpa blok export; akun tanpa mutasi tak tampil; saldo awal (accountinstance + CPA) ≠ basis baris (`fl_account`) | Saldo akhir salah pada hasil terpotong; akun Dana E (target cermin CPA) tak tampil & closing ≠ Trial Balance | ✅ basis/total/akun tanpa mutasi diperbaiki (#35, 2026-12-23; 0 selisih vs TB cabang 001 & 002, lihat [Buku Besar](#general-ledger)); cap baris preview/export → #52 |
 | 5 | Kas Harian vs Rekap/Saldo Bulanan | Cabang di-scope berbeda (cabang rekening vs `i.branchcode`) | Saldo rekening sama bisa berbeda antar laporan | ⚠ |
 | 6 | Kas/GT/Jurnal | Tidak ada filter `authstatus`/`isposted` (transaksi `'P'`/`'F'` ikut); terkait temuan README #3 & #10 | Angka laporan memuat transaksi belum/tidak terotorisasi | ⚠ |
-| 7 | Trial Balance, Neraca, Buku Besar, Arus Kas | CTE `DISTINCT ON`/`MAX(datevalue)` atas seluruh `dailybalance` tanpa filter cabang/instance; GL tanpa filter akun menghitung semua instance | Query berat pada data besar | ⚠ `EXPLAIN` |
+| 7 | Trial Balance, Neraca, Buku Besar, Arus Kas | CTE `DISTINCT ON`/`MAX(datevalue)` atas seluruh `dailybalance` tanpa filter cabang/instance; GL tanpa filter akun menghitung semua instance | Query berat pada data besar | Buku Besar ✅ (#35): saldo awal via LATERAL per instance dalam scope (indeks `idx_dailybalance_instance_date`) GL.1 lama 55–99 ms → 4,6–8,6 ms; agregat GL baru (saldo + mutasi + cermin CPA, satu scan jurnal) 0,84–0,93 s vs 1,76–1,84 s bila langsung & cermin di-scan terpisah (dev, 001, 2026). TB/Neraca/Arus Kas ⚠ belum |
 | 8 | Neraca | Hanya akun A/L/E; surplus berjalan (I/X) tidak masuk; `cum_*` tanpa `DISTINCT` | `TIDAK BALANCE` pada tanggal tengah tahun; duplikasi bila ada >1 baris/instance/tanggal | ⚠ |
-| 9 | Semua | `date.fromisoformat` tanpa penangkapan `ValueError` ⇒ 500 (bukan 422) untuk tanggal tak valid; `year` Saldo Bulanan tanpa batas di BFF | Respons error tidak konsisten | rendah |
+| 9 | Semua | `date.fromisoformat` tanpa penangkapan `ValueError` ⇒ 500 (bukan 422) untuk tanggal tak valid; `year` Saldo Bulanan tanpa batas di BFF | Respons error tidak konsisten | rendah; Buku Besar ✅ (#35) |
 | 10 | Semua | report-api tidak men-scope cabang (hanya BFF); `branch` dari BFF tidak divalidasi terhadap `enterprise.cabang` untuk user `all` | Aman selama token internal terjaga; kode cabang salah ⇒ hasil kosong | informatif |
 | 11 | Arus Kas / PD | `v_aruskas_item_account` tanpa `DISTINCT`; bergantung baris self di `accounthierarchy` | Hitung ganda / member detail hilang bila data tak sesuai asumsi | ⚠ |
 | 12 | Jurnal Harian | `LEFT JOIN transaction ON journalblockid` dapat menggandakan baris; ORDER BY tidak unik untuk OFFSET paging | Baris dobel/terlewat antar halaman | ⚠ |
