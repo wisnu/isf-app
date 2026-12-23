@@ -1,14 +1,18 @@
 <script setup lang="ts">
-import { KeyRound, LogOut, Moon, Sun } from 'lucide-vue-next'
+import { Bell, KeyRound, LogOut, Moon, ShieldCheck, Sun } from 'lucide-vue-next'
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 
 import UserAvatar from '@/layouts/UserAvatar.vue'
 import DropdownMenu from '@/shared/components/DropdownMenu.vue'
+import DropdownMenuItem from '@/shared/components/DropdownMenuItem.vue'
 import { cn } from '@/shared/utils/utils'
 import { useAuthStore } from '@/app/stores/auth.store'
 import { useThemeStore } from '@/app/stores/theme.store'
 
+import { usePushPromptStore } from '@/app/stores/push-prompt.store'
+
+const pushPrompt = usePushPromptStore()
 const auth = useAuthStore()
 const theme = useThemeStore()
 const router = useRouter()
@@ -43,11 +47,12 @@ function goChangePassword() {
         type="button"
         :class="
           cn(
-            'h-8 px-1 inline-flex items-center gap-2 rounded-md',
+            'h-11 lg:h-8 px-1 inline-flex items-center gap-2 rounded-md',
             'hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40',
           )
         "
         :title="displayName"
+        :aria-label="`Menu akun ${displayName}`"
       >
         <UserAvatar :name="displayName" size="sm" />
       </button>
@@ -86,6 +91,14 @@ function goChangePassword() {
         <span>Ganti Password</span>
       </button>
 
+      <DropdownMenuItem @select="router.push({ name: 'profile-security' })">
+        <ShieldCheck class="w-4 h-4" />
+        <span>Keamanan &amp; Perangkat</span>
+      </DropdownMenuItem>
+      <DropdownMenuItem v-if="pushPrompt.eligible" @select="pushPrompt.show('settings')">
+        <Bell class="w-4 h-4" />
+        <span>Notifikasi Otorisasi</span>
+      </DropdownMenuItem>
       <button
         type="button"
         class="w-full flex items-center gap-2 px-4 py-2 text-sm text-foreground hover:bg-background"
@@ -98,14 +111,10 @@ function goChangePassword() {
 
       <div class="border-t border-border my-1" />
 
-      <button
-        type="button"
-        class="w-full flex items-center gap-2 px-4 py-2 text-sm text-destructive hover:bg-destructive/10"
-        @click="logout()"
-      >
+      <DropdownMenuItem class="mx-1 text-destructive data-[highlighted]:bg-destructive/10 data-[highlighted]:text-destructive" @select="logout()">
         <LogOut class="w-4 h-4" />
-        <span>Logout</span>
-      </button>
+        <span>Keluar</span>
+      </DropdownMenuItem>
     </div>
   </DropdownMenu>
 </template>

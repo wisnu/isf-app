@@ -1,50 +1,51 @@
 # Data Dictionary — Schema `personalia`
 
-Format mengikuti `docs/panduan_format_data_dictionary_corebanking.md`. Field heuristik (`Domain`, `Table Type`, `PII`, `Masking`, `Seed`, `Description`, `Catatan`) ditandai `needs_review` bila tidak dapat ditebak otomatis — silakan tune manual.
+Di-generate oleh `build_datadict.py` dari DB `mziss_laz_dev` pada 2026-12-23. Field heuristik (`Domain`, `Table Type`, `PII`, `Masking`, `Seed`) wajib diverifikasi manual; `Description` / `Catatan` diambil dari `COMMENT ON` bila ada, selain itu `needs_review`. Perubahan manual di file ini akan tertimpa saat regenerasi: simpan deskripsi sebagai `COMMENT ON` di DB.
 
 ## Sequences: `personalia`
 
-| Nama | Schema | Owned By | Used By | Start | Last Value | Increment | Cache | Cycle | Baseline | Catatan |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `seq_achievement` | `personalia` |  | needs_review | 11 | 11 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_attendance` | `personalia` |  | needs_review | 2163 | 2163 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_careerhistory` | `personalia` |  | needs_review | 86 | 86 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_depreciableasset` | `personalia` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_depreciationprocesslog` | `personalia` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_disposisi` | `personalia` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_dokumen` | `personalia` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_education` | `personalia` |  | needs_review | 183 | 183 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_employeeactivehistory` | `personalia` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_employeedevelopmentprogram` | `personalia` |  | needs_review | 9 | 9 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_externalcontact` | `personalia` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_externalorganization` | `personalia` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_family` | `personalia` |  | needs_review | 147 | 147 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_fixedassettype` | `personalia` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_glinterfacecontainer` | `personalia` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_glinterfacemember` | `personalia` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_individu` | `personalia` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_inventory` | `personalia` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_inventorystock` | `personalia` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_inventoryunit` | `personalia` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_jenisdokumen` | `personalia` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_offwork` | `personalia` |  | needs_review | 18 | 18 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_organizationexperience` | `personalia` |  | needs_review | 77 | 77 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_performanceappraisal` | `personalia` |  | needs_review | 4 | 4 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_performanceitem` | `personalia` |  | needs_review | 109 | 109 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_rankhistory` | `personalia` |  | needs_review | 69 | 69 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_regionarea` | `personalia` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_regionrepresentation` | `personalia` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_reimbursementrealization` | `personalia` |  | needs_review | 162 | 162 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_salaryhistory` | `personalia` |  | needs_review | 11 | 11 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_salaryitemhistory` | `personalia` |  | needs_review | 107 | 107 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_salaryitemparameter` | `personalia` |  | needs_review | 19 | 19 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_salaryitemscheme` | `personalia` |  | needs_review | 160 | 160 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_salaryscheme` | `personalia` |  | needs_review | 11 | 11 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_targetachievement` | `personalia` |  | needs_review | 2 | 2 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_training` | `personalia` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_transaction` | `personalia` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_transactionitem` | `personalia` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_workexperience` | `personalia` |  | needs_review | 108 | 108 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
+| Nama | Schema | Owned By | Used By | Start | Last Value | Increment | Cache | Cycle | Catatan |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `offwork_rollover_log_id_seq` | `personalia` | `offwork_rollover_log.id` | `offwork_rollover_log.id` | 1 |  | 1 | 1 | NO |  |
+| `seq_achievement` | `personalia` |  | needs_review | 11 | 16 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_attendance` | `personalia` |  | needs_review | 2163 | 7339 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_careerhistory` | `personalia` |  | needs_review | 86 | 208 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_depreciableasset` | `personalia` |  | needs_review | 1 | 233 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_depreciationprocesslog` | `personalia` |  | needs_review | 1 | 134 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_disposisi` | `personalia` |  | needs_review | 1 | 3 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_dokumen` | `personalia` |  | needs_review | 1 | 32506 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_education` | `personalia` |  | needs_review | 183 | 186 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_employeeactivehistory` | `personalia` |  | needs_review | 1 | 34 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_employeedevelopmentprogram` | `personalia` |  | needs_review | 9 | 18 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_externalcontact` | `personalia` |  | needs_review | 1 | 8 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_externalorganization` | `personalia` |  | needs_review | 1 | 10 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_family` | `personalia` |  | needs_review | 147 | 148 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_fixedassettype` | `personalia` |  | needs_review | 1 | 28 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_glinterfacecontainer` | `personalia` |  | needs_review | 1 | 23 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_glinterfacemember` | `personalia` |  | needs_review | 1 | 297 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_individu` | `personalia` |  | needs_review | 1 | 63 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_inventory` | `personalia` |  | needs_review | 1 | 102 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_inventorystock` | `personalia` |  | needs_review | 1 | 188 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_inventoryunit` | `personalia` |  | needs_review | 1 | 40 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_jenisdokumen` | `personalia` |  | needs_review | 1 | 21 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_offwork` | `personalia` |  | needs_review | 18 | 55 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_organizationexperience` | `personalia` |  | needs_review | 77 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_performanceappraisal` | `personalia` |  | needs_review | 4 | 11 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_performanceitem` | `personalia` |  | needs_review | 109 | 310 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_rankhistory` | `personalia` |  | needs_review | 69 | 127 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_regionarea` | `personalia` |  | needs_review | 1 | 6 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_regionrepresentation` | `personalia` |  | needs_review | 1 | 4 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_reimbursementrealization` | `personalia` |  | needs_review | 162 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_salaryhistory` | `personalia` |  | needs_review | 11 | 140 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_salaryitemhistory` | `personalia` |  | needs_review | 107 | 1509 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_salaryitemparameter` | `personalia` |  | needs_review | 19 | 35 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_salaryitemscheme` | `personalia` |  | needs_review | 160 | 345 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_salaryscheme` | `personalia` |  | needs_review | 11 | 31 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_targetachievement` | `personalia` |  | needs_review | 2 | 9 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_training` | `personalia` |  | needs_review | 1 | 109 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_transaction` | `personalia` |  | needs_review | 1 | 25207 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_transactionitem` | `personalia` |  | needs_review | 1 | 25452 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_workexperience` | `personalia` |  | needs_review | 108 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
 
 ## Tables
 
@@ -54,6 +55,7 @@ Daftar table:
 - [`personalia.assettransaction`](#table-personalia-assettransaction) — 3 kolom
 - [`personalia.assettransactionitem`](#table-personalia-assettransactionitem) — 7 kolom
 - [`personalia.attendance`](#table-personalia-attendance) — 23 kolom
+- [`personalia.attendance_import_preview`](#table-personalia-attendance-import-preview) — 8 kolom
 - [`personalia.attendancesymbols`](#table-personalia-attendancesymbols) — 3 kolom
 - [`personalia.blobregistration`](#table-personalia-blobregistration) — 3 kolom
 - [`personalia.branch`](#table-personalia-branch) — 5 kolom
@@ -70,7 +72,7 @@ Daftar table:
 - [`personalia.education`](#table-personalia-education) — 5 kolom
 - [`personalia.employee`](#table-personalia-employee) — 19 kolom
 - [`personalia.employeeactivehistory`](#table-personalia-employeeactivehistory) — 5 kolom
-- [`personalia.employeedevelopmentprogram`](#table-personalia-employeedevelopmentprogram) — 8 kolom
+- [`personalia.employeedevelopmentprogram`](#table-personalia-employeedevelopmentprogram) — 10 kolom
 - [`personalia.employeetraining`](#table-personalia-employeetraining) — 7 kolom
 - [`personalia.enum_int`](#table-personalia-enum-int) — 3 kolom
 - [`personalia.enum_varchar`](#table-personalia-enum-varchar) — 3 kolom
@@ -104,17 +106,18 @@ Daftar table:
 - [`personalia.normalinvreceive`](#table-personalia-normalinvreceive) — 1 kolom
 - [`personalia.normalinvretur`](#table-personalia-normalinvretur) — 1 kolom
 - [`personalia.normalinvtransactitem`](#table-personalia-normalinvtransactitem) — 4 kolom
-- [`personalia.offwork`](#table-personalia-offwork) — 20 kolom
+- [`personalia.offwork`](#table-personalia-offwork) — 22 kolom
+- [`personalia.offwork_rollover_log`](#table-personalia-offwork-rollover-log) — 5 kolom
 - [`personalia.offworkmaternity`](#table-personalia-offworkmaternity) — 4 kolom
 - [`personalia.offworkpermit`](#table-personalia-offworkpermit) — 3 kolom
 - [`personalia.offworkplafond`](#table-personalia-offworkplafond) — 12 kolom
-- [`personalia.offworkregular`](#table-personalia-offworkregular) — 4 kolom
+- [`personalia.offworkregular`](#table-personalia-offworkregular) — 5 kolom
 - [`personalia.organizationexperience`](#table-personalia-organizationexperience) — 6 kolom
 - [`personalia.outnormalinvtransactitem`](#table-personalia-outnormalinvtransactitem) — 2 kolom
 - [`personalia.parameterglobal`](#table-personalia-parameterglobal) — 9 kolom
 - [`personalia.parameterjournal`](#table-personalia-parameterjournal) — 4 kolom
 - [`personalia.parameterjournalitem`](#table-personalia-parameterjournalitem) — 10 kolom
-- [`personalia.performanceappraisal`](#table-personalia-performanceappraisal) — 22 kolom
+- [`personalia.performanceappraisal`](#table-personalia-performanceappraisal) — 26 kolom
 - [`personalia.performanceitem`](#table-personalia-performanceitem) — 8 kolom
 - [`personalia.performanceparameter`](#table-personalia-performanceparameter) — 8 kolom
 - [`personalia.performanceworkunitparameter`](#table-personalia-performanceworkunitparameter) — 3 kolom
@@ -123,14 +126,14 @@ Daftar table:
 - [`personalia.regionarea`](#table-personalia-regionarea) — 3 kolom
 - [`personalia.regionrepresentation`](#table-personalia-regionrepresentation) — 3 kolom
 - [`personalia.reimbursementrealization`](#table-personalia-reimbursementrealization) — 9 kolom
-- [`personalia.salaryhistory`](#table-personalia-salaryhistory) — 10 kolom
+- [`personalia.salaryhistory`](#table-personalia-salaryhistory) — 13 kolom
 - [`personalia.salaryitemhistory`](#table-personalia-salaryitemhistory) — 5 kolom
 - [`personalia.salaryitemparameter`](#table-personalia-salaryitemparameter) — 9 kolom
 - [`personalia.salaryitemparametergroup`](#table-personalia-salaryitemparametergroup) — 2 kolom
 - [`personalia.salaryitemscheme`](#table-personalia-salaryitemscheme) — 8 kolom
 - [`personalia.salaryscheme`](#table-personalia-salaryscheme) — 4 kolom
 - [`personalia.sessionblob`](#table-personalia-sessionblob) — 4 kolom
-- [`personalia.targetachievement`](#table-personalia-targetachievement) — 19 kolom
+- [`personalia.targetachievement`](#table-personalia-targetachievement) — 21 kolom
 - [`personalia.training`](#table-personalia-training) — 5 kolom
 - [`personalia.trainingseminar`](#table-personalia-trainingseminar) — 3 kolom
 - [`personalia.transaction`](#table-personalia-transaction) — 14 kolom
@@ -138,6 +141,9 @@ Daftar table:
 - [`personalia.workexperience`](#table-personalia-workexperience) — 6 kolom
 - [`personalia.workunit`](#table-personalia-workunit) — 5 kolom
 - [`personalia.workunitposition`](#table-personalia-workunitposition) — 3 kolom
+- [`personalia.zz_bak_20261206_performanceitem`](#table-personalia-zz-bak-20261206-performanceitem) — 8 kolom
+- [`personalia.zz_bak_20261206_performanceworkunitparameter`](#table-personalia-zz-bak-20261206-performanceworkunitparameter) — 3 kolom
+- [`personalia.zz_bak_20261206_targetachievement`](#table-personalia-zz-bak-20261206-targetachievement) — 19 kolom
 
 ### Table `personalia.achievement` <a id="table-personalia-achievement"></a>
 
@@ -149,8 +155,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 3 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -163,9 +168,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (achievementid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `achievement_pkey` | PRIMARY KEY | `PRIMARY KEY (achievementid)` |
 
 ### Table `personalia.assettransaction` <a id="table-personalia-assettransaction"></a>
 
@@ -177,8 +182,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 6.891 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -189,9 +193,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (transactionid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `assettransaction_pkey` | PRIMARY KEY | `PRIMARY KEY (transactionid)` |
 
 ### Table `personalia.assettransactionitem` <a id="table-personalia-assettransactionitem"></a>
 
@@ -203,8 +207,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 6.891 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -219,9 +222,15 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (transactionitemid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `assettransactionitem_pkey` | PRIMARY KEY | `PRIMARY KEY (transactionitemid)` |
+
+#### Indexes
+
+| Nama | Kolom | Unique | Method | Predicate |
+| --- | --- | --- | --- | --- |
+| `uq_asset_tx_item_depr_period` | `deprassetid`, `(deprperiode::date)` | YES | btree | `((assettransitemtype)::text = 'D'::text)` |
 
 ### Table `personalia.attendance` <a id="table-personalia-attendance"></a>
 
@@ -233,8 +242,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 5.060 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -265,9 +273,53 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (attendanceid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `attendance_pkey` | PRIMARY KEY | `PRIMARY KEY (attendanceid)` |
+
+#### Indexes
+
+| Nama | Kolom | Unique | Method | Predicate |
+| --- | --- | --- | --- | --- |
+| `idx_attendance_symbol` | `attendancesymbol` | NO | btree |  |
+| `uq_attendance_employee_date` | `employeeid`, `(attendancedate::date)` | YES | btree |  |
+
+### Table `personalia.attendance_import_preview` <a id="table-personalia-attendance-import-preview"></a>
+
+| Field | Value |
+| --- | --- |
+| Schema | `personalia` |
+| Table | `attendance_import_preview` |
+| Domain | `Entity` |
+| Table Type | `master` |
+| Classification | `confidential` |
+| Source of Truth | YES |
+| Estimasi Baris | 0 |
+| Description | Staging preview import absensi Excel (hr, zakat). Payload tervalidasi server; token sekali pakai & kedaluwarsa. |
+
+| # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | `preview_token` | `uuid` | NO |  | PK | YES | full | synthetic_only | YES | needs_review |
+| 2 | `user_id` | `character varying(50)` | NO |  |  | NO | none | reference_allowed | YES | needs_review |
+| 3 | `branch_scope` | `character varying(20)` | NO |  |  | NO | none | reference_allowed | YES | needs_review |
+| 4 | `employee_id` | `character varying(20)` | NO |  |  | NO | none | reference_allowed | YES | needs_review |
+| 5 | `payload` | `jsonb` | NO |  |  | NO | none | reference_allowed | YES | needs_review |
+| 6 | `created_at` | `timestamp with time zone` | NO | `now()` |  | NO | none | reference_allowed | YES | needs_review |
+| 7 | `expires_at` | `timestamp with time zone` | NO |  |  | NO | none | reference_allowed | YES | needs_review |
+| 8 | `consumed_at` | `timestamp with time zone` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+
+#### Constraints
+
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `chk_attendance_import_preview_expiry` | CHECK | `CHECK ((expires_at > created_at))` |
+| `attendance_import_preview_pkey` | PRIMARY KEY | `PRIMARY KEY (preview_token)` |
+
+#### Indexes
+
+| Nama | Kolom | Unique | Method | Predicate |
+| --- | --- | --- | --- | --- |
+| `idx_attendance_import_preview_expires` | `expires_at` | NO | btree |  |
 
 ### Table `personalia.attendancesymbols` <a id="table-personalia-attendancesymbols"></a>
 
@@ -279,8 +331,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 49 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -291,9 +342,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (attendancesymbol)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `attendancesymbols_pkey` | PRIMARY KEY | `PRIMARY KEY (attendancesymbol)` |
 
 ### Table `personalia.blobregistration` <a id="table-personalia-blobregistration"></a>
 
@@ -305,8 +356,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -317,9 +367,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (id)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `blobregistration_pkey` | PRIMARY KEY | `PRIMARY KEY (id)` |
 
 ### Table `personalia.branch` <a id="table-personalia-branch"></a>
 
@@ -331,8 +381,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -345,9 +394,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (branchcode)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `branch_pkey` | PRIMARY KEY | `PRIMARY KEY (branchcode)` |
 
 ### Table `personalia.branchlocation` <a id="table-personalia-branchlocation"></a>
 
@@ -359,8 +408,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -374,9 +422,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (branch_code)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `branchlocation_pkey` | PRIMARY KEY | `PRIMARY KEY (branch_code)` |
 
 ### Table `personalia.careerhistory` <a id="table-personalia-careerhistory"></a>
 
@@ -388,8 +436,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 54 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -402,9 +449,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (careerhistoryid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `careerhistory_pkey` | PRIMARY KEY | `PRIMARY KEY (careerhistoryid)` |
 
 ### Table `personalia.contracthistory` <a id="table-personalia-contracthistory"></a>
 
@@ -416,8 +463,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 4 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -430,9 +476,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (contractno)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `contracthistory_pkey` | PRIMARY KEY | `PRIMARY KEY (contractno)` |
 
 ### Table `personalia.custom_idgen` <a id="table-personalia-custom-idgen"></a>
 
@@ -444,8 +490,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 152 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -457,9 +502,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (idname, idcode)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `custom_idgen_pkey` | PRIMARY KEY | `PRIMARY KEY (idname, idcode)` |
 
 ### Table `personalia.depreciableasset` <a id="table-personalia-depreciableasset"></a>
 
@@ -471,8 +516,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 187 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -499,8 +543,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 33 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -512,9 +555,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (processid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `depreciationprocesslog_pkey` | PRIMARY KEY | `PRIMARY KEY (processid)` |
 
 ### Table `personalia.disposisi` <a id="table-personalia-disposisi"></a>
 
@@ -526,8 +569,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 3 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -537,16 +579,16 @@ Daftar table:
 | 3 | `employeeid` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 4 | `workunitid` | `character varying(50)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 5 | `positionid` | `character varying(50)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 6 | `namadisposisi` | `character varying(100)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
+| 6 | `namadisposisi` | `character varying(100)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 7 | `keterangandisposisi` | `character varying(200)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 8 | `tanggal` | `timestamp without time zone` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 9 | `disposisioleh` | `character varying(100)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (disposisiid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `disposisi_pkey` | PRIMARY KEY | `PRIMARY KEY (disposisiid)` |
 
 ### Table `personalia.dokumen` <a id="table-personalia-dokumen"></a>
 
@@ -558,8 +600,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 31.919 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -580,9 +621,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (dokumenid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `dokumen_pkey` | PRIMARY KEY | `PRIMARY KEY (dokumenid)` |
 
 ### Table `personalia.dokumenkeluar` <a id="table-personalia-dokumenkeluar"></a>
 
@@ -594,8 +635,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 18.911 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -611,9 +651,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (dokumenid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `dokumenkeluar_pkey` | PRIMARY KEY | `PRIMARY KEY (dokumenid)` |
 
 ### Table `personalia.dokumenmasuk` <a id="table-personalia-dokumenmasuk"></a>
 
@@ -625,8 +665,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 13.008 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -641,9 +680,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (dokumenid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `dokumenmasuk_pkey` | PRIMARY KEY | `PRIMARY KEY (dokumenid)` |
 
 ### Table `personalia.education` <a id="table-personalia-education"></a>
 
@@ -655,8 +694,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -669,9 +707,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (educationid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `education_pkey` | PRIMARY KEY | `PRIMARY KEY (educationid)` |
 
 ### Table `personalia.employee` <a id="table-personalia-employee"></a>
 
@@ -683,8 +721,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 49 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -711,9 +748,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (employeeid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `employee_pkey` | PRIMARY KEY | `PRIMARY KEY (employeeid)` |
 
 ### Table `personalia.employeeactivehistory` <a id="table-personalia-employeeactivehistory"></a>
 
@@ -725,8 +762,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 22 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -739,9 +775,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (historyid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `employeeactivehistory_pkey` | PRIMARY KEY | `PRIMARY KEY (historyid)` |
 
 ### Table `personalia.employeedevelopmentprogram` <a id="table-personalia-employeedevelopmentprogram"></a>
 
@@ -753,26 +789,28 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 3 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `edpid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `employeeid` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 2 | `employeeid` | `character varying(20)` | YES |  | UK | NO | none | reference_allowed | YES | needs_review |
 | 3 | `edpfile` | `character varying(200)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 4 | `edplegalfile` | `character varying(200)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 5 | `evaluatoremployee` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 6 | `periodyear` | `character varying(4)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 6 | `periodyear` | `character varying(4)` | YES |  | UK | NO | none | reference_allowed | YES | needs_review |
 | 7 | `edpdate` | `timestamp(6) without time zone` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 8 | `inputdate` | `timestamp(6) without time zone` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 9 | `updated_at` | `timestamp without time zone` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 10 | `updated_by` | `character varying(50)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (edpid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `employeedevelopmentprogram_pkey` | PRIMARY KEY | `PRIMARY KEY (edpid)` |
+| `uq_edp_employee_period` | UNIQUE | `UNIQUE (employeeid, periodyear)` |
 
 ### Table `personalia.employeetraining` <a id="table-personalia-employeetraining"></a>
 
@@ -784,8 +822,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 109 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -800,9 +837,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (trainingid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `employeetraining_pkey` | PRIMARY KEY | `PRIMARY KEY (trainingid)` |
 
 ### Table `personalia.enum_int` <a id="table-personalia-enum-int"></a>
 
@@ -814,21 +851,20 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 40 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `enum_name` | `character varying(32)` | NO |  | PK | YES | partial | synthetic_only | YES | needs_review |
+| 1 | `enum_name` | `character varying(32)` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 | 2 | `enum_value` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 | 3 | `enum_description` | `character varying(50)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (enum_name, enum_value)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `enum_int_pkey` | PRIMARY KEY | `PRIMARY KEY (enum_name, enum_value)` |
 
 ### Table `personalia.enum_varchar` <a id="table-personalia-enum-varchar"></a>
 
@@ -840,21 +876,20 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 95 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `enum_name` | `character varying(32)` | NO |  | PK | YES | partial | synthetic_only | YES | needs_review |
+| 1 | `enum_name` | `character varying(32)` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 | 2 | `enum_value` | `character varying(2)` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 | 3 | `enum_description` | `character varying(50)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (enum_name, enum_value)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `enum_varchar_pkey` | PRIMARY KEY | `PRIMARY KEY (enum_name, enum_value)` |
 
 ### Table `personalia.externalcontact` <a id="table-personalia-externalcontact"></a>
 
@@ -866,8 +901,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 4 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -880,9 +914,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (extcontactid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `externalcontact_pkey` | PRIMARY KEY | `PRIMARY KEY (extcontactid)` |
 
 ### Table `personalia.externalorganization` <a id="table-personalia-externalorganization"></a>
 
@@ -894,8 +928,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 6 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -910,9 +943,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (extorgid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `externalorganization_pkey` | PRIMARY KEY | `PRIMARY KEY (extorgid)` |
 
 ### Table `personalia.family` <a id="table-personalia-family"></a>
 
@@ -924,8 +957,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 4 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -942,9 +974,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (familyid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `family_pkey` | PRIMARY KEY | `PRIMARY KEY (familyid)` |
 
 ### Table `personalia.fixedasset` <a id="table-personalia-fixedasset"></a>
 
@@ -956,8 +988,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 187 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -970,7 +1001,7 @@ Daftar table:
 | 6 | `initvalue` | `numeric(30,4)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 7 | `depreciationvalue` | `numeric(30,4)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 8 | `model` | `character varying(100)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 9 | `description` | `character varying` | YES | 300 |  | NO | none | reference_allowed | YES | needs_review |
+| 9 | `description` | `character varying` | YES | `300` |  | NO | none | reference_allowed | YES | needs_review |
 | 10 | `lastdeprdate` | `timestamp without time zone` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 11 | `nextdeprdate` | `timestamp without time zone` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 12 | `isinsured` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
@@ -985,9 +1016,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (deprassetid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `fixedasset_pkey` | PRIMARY KEY | `PRIMARY KEY (deprassetid)` |
 
 ### Table `personalia.fixedassettype` <a id="table-personalia-fixedassettype"></a>
 
@@ -999,8 +1030,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 23 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1017,9 +1047,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (fatypeid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `fixedassettype_pkey` | PRIMARY KEY | `PRIMARY KEY (fatypeid)` |
 
 ### Table `personalia.formaleducation` <a id="table-personalia-formaleducation"></a>
 
@@ -1031,8 +1061,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 3 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1042,9 +1071,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (educationid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `formaleducation_pkey` | PRIMARY KEY | `PRIMARY KEY (educationid)` |
 
 ### Table `personalia.glinterfacecontainer` <a id="table-personalia-glinterfacecontainer"></a>
 
@@ -1056,8 +1085,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 19 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1068,9 +1096,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (glicontainerid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `glinterfacecontainer_pkey` | PRIMARY KEY | `PRIMARY KEY (glicontainerid)` |
 
 ### Table `personalia.glinterfacemember` <a id="table-personalia-glinterfacemember"></a>
 
@@ -1082,8 +1110,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 171 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1097,9 +1124,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (glimemberid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `glinterfacemember_pkey` | PRIMARY KEY | `PRIMARY KEY (glimemberid)` |
 
 ### Table `personalia.healthplafond` <a id="table-personalia-healthplafond"></a>
 
@@ -1111,8 +1138,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 3 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1128,9 +1154,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (employeeid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `healthplafond_pkey` | PRIMARY KEY | `PRIMARY KEY (employeeid)` |
 
 ### Table `personalia.healthreimbursement` <a id="table-personalia-healthreimbursement"></a>
 
@@ -1142,8 +1168,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 9 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1156,9 +1181,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (rank, reimbursementtype, maritalstatus)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `healthreimbursement_pkey` | PRIMARY KEY | `PRIMARY KEY (rank, reimbursementtype, maritalstatus)` |
 
 ### Table `personalia.id_gen` <a id="table-personalia-id-gen"></a>
 
@@ -1170,8 +1195,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 21 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1182,9 +1206,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (id_code)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `id_gen_pkey` | PRIMARY KEY | `PRIMARY KEY (id_code)` |
 
 ### Table `personalia.individu` <a id="table-personalia-individu"></a>
 
@@ -1196,14 +1220,13 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 55 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `individuid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `individuname` | `character varying(50)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 2 | `individuname` | `character varying(50)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 3 | `addresscity` | `character varying(50)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 4 | `addresskecamatan` | `character varying(50)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 5 | `addresskelurahan` | `character varying(50)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
@@ -1221,8 +1244,8 @@ Daftar table:
 | 17 | `formaleducation` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 18 | `marital` | `character varying(2)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 19 | `religion` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 20 | `identitytype` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 21 | `identitynumber` | `character varying(30)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 20 | `identitytype` | `character varying(1)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
+| 21 | `identitynumber` | `character varying(30)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 22 | `phonenumber` | `character varying(20)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 23 | `initialname` | `character varying(3)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 24 | `mobilenumberpersonal` | `character varying(40)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
@@ -1237,9 +1260,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (individuid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `individu_pkey` | PRIMARY KEY | `PRIMARY KEY (individuid)` |
 
 ### Table `personalia.innormalinvtransactitem` <a id="table-personalia-innormalinvtransactitem"></a>
 
@@ -1251,8 +1274,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1262,9 +1284,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (transactionitemid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `innormalinvtransactitem_pkey` | PRIMARY KEY | `PRIMARY KEY (transactionitemid)` |
 
 ### Table `personalia.inventory` <a id="table-personalia-inventory"></a>
 
@@ -1276,8 +1298,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 78 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1290,9 +1311,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (invid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `inventory_pkey` | PRIMARY KEY | `PRIMARY KEY (invid)` |
 
 ### Table `personalia.inventorystock` <a id="table-personalia-inventorystock"></a>
 
@@ -1304,22 +1325,22 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 70 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `invstockid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 | 2 | `qty` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `invid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `branchcode` | `character varying(5)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 3 | `invid` | `integer` | YES |  | UK | NO | none | reference_allowed | YES | needs_review |
+| 4 | `branchcode` | `character varying(5)` | NO |  | UK | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (invstockid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `inventorystock_pkey` | PRIMARY KEY | `PRIMARY KEY (invstockid)` |
+| `uq_inventorystock_invid_branchcode` | UNIQUE | `UNIQUE (invid, branchcode)` |
 
 ### Table `personalia.inventorytransaction` <a id="table-personalia-inventorytransaction"></a>
 
@@ -1331,8 +1352,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 51 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1344,9 +1364,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (transactionid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `inventorytransaction_pkey` | PRIMARY KEY | `PRIMARY KEY (transactionid)` |
 
 ### Table `personalia.inventorytransactionitem` <a id="table-personalia-inventorytransactionitem"></a>
 
@@ -1358,13 +1378,12 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 195 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `transactionitemid` | `integer` | NO |  |  | NO | none | reference_allowed | YES | needs_review |
+| 1 | `transactionitemid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 | 2 | `qty` | `numeric(10,2)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 3 | `invtransitemtype` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 4 | `invid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
@@ -1376,6 +1395,12 @@ Daftar table:
 | 10 | `invstockid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 11 | `qtybefore` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
+#### Constraints
+
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `Invtransitem_pkey` | PRIMARY KEY | `PRIMARY KEY (transactionitemid)` |
+
 ### Table `personalia.inventoryunit` <a id="table-personalia-inventoryunit"></a>
 
 | Field | Value |
@@ -1386,8 +1411,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 36 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1395,13 +1419,13 @@ Daftar table:
 | 1 | `invunitid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 | 2 | `invunitcode` | `character varying(10)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 3 | `invunitname` | `character varying(30)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `status` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 4 | `status` | `character varying(1)` | YES | `'A'::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (invunitid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `inventoryunit_pkey` | PRIMARY KEY | `PRIMARY KEY (invunitid)` |
 
 ### Table `personalia.invreceivetransaction` <a id="table-personalia-invreceivetransaction"></a>
 
@@ -1413,8 +1437,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1425,9 +1448,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (transactionid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `invreceivetransaction_pkey` | PRIMARY KEY | `PRIMARY KEY (transactionid)` |
 
 ### Table `personalia.islamorganization` <a id="table-personalia-islamorganization"></a>
 
@@ -1439,8 +1462,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1449,9 +1471,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (extorgid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `islamorganization_pkey` | PRIMARY KEY | `PRIMARY KEY (extorgid)` |
 
 ### Table `personalia.islamorgcontactperson` <a id="table-personalia-islamorgcontactperson"></a>
 
@@ -1463,8 +1485,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1473,9 +1494,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (extcontactid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `islamorgcontactperson_pkey` | PRIMARY KEY | `PRIMARY KEY (extcontactid)` |
 
 ### Table `personalia.jenisdokumen` <a id="table-personalia-jenisdokumen"></a>
 
@@ -1487,21 +1508,20 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 14 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `idjenisdokumen` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 | 2 | `kodejenisdokumen` | `character varying(10)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `namajenisdokumen` | `character varying(50)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
+| 3 | `namajenisdokumen` | `character varying(50)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (idjenisdokumen)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `jenisdokumen_pkey` | PRIMARY KEY | `PRIMARY KEY (idjenisdokumen)` |
 
 ### Table `personalia.journalist` <a id="table-personalia-journalist"></a>
 
@@ -1513,8 +1533,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1523,9 +1542,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (extcontactid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `journalist_pkey` | PRIMARY KEY | `PRIMARY KEY (extcontactid)` |
 
 ### Table `personalia.logincorporate` <a id="table-personalia-logincorporate"></a>
 
@@ -1537,8 +1556,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 2 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1548,9 +1566,15 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (login)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `logincorporate_pkey` | PRIMARY KEY | `PRIMARY KEY (login)` |
+
+#### Indexes
+
+| Nama | Kolom | Unique | Method | Predicate |
+| --- | --- | --- | --- | --- |
+| `uq_logincorporate_employeeid` | `employeeid` | YES | btree | `(employeeid IS NOT NULL)` |
 
 ### Table `personalia.newsagency` <a id="table-personalia-newsagency"></a>
 
@@ -1562,8 +1586,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1572,9 +1595,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (extorgid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `newsagency_pkey` | PRIMARY KEY | `PRIMARY KEY (extorgid)` |
 
 ### Table `personalia.nonformaleducation` <a id="table-personalia-nonformaleducation"></a>
 
@@ -1586,8 +1609,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1597,9 +1619,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (educationid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `nonformaleducation_pkey` | PRIMARY KEY | `PRIMARY KEY (educationid)` |
 
 ### Table `personalia.normalinventory` <a id="table-personalia-normalinventory"></a>
 
@@ -1611,8 +1633,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1621,9 +1642,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (invid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `normalinventory_pkey` | PRIMARY KEY | `PRIMARY KEY (invid)` |
 
 ### Table `personalia.normalinvreceive` <a id="table-personalia-normalinvreceive"></a>
 
@@ -1635,8 +1656,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1645,9 +1665,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (transactionitemid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `normalinvreceive_pkey` | PRIMARY KEY | `PRIMARY KEY (transactionitemid)` |
 
 ### Table `personalia.normalinvretur` <a id="table-personalia-normalinvretur"></a>
 
@@ -1659,8 +1679,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1669,9 +1688,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (transactionitemid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `normalinvretur_pkey` | PRIMARY KEY | `PRIMARY KEY (transactionitemid)` |
 
 ### Table `personalia.normalinvtransactitem` <a id="table-personalia-normalinvtransactitem"></a>
 
@@ -1683,8 +1702,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 20 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1696,9 +1714,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (transactionitemid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `inventorytransactionitem_pkey` | PRIMARY KEY | `PRIMARY KEY (transactionitemid)` |
 
 ### Table `personalia.offwork` <a id="table-personalia-offwork"></a>
 
@@ -1710,8 +1728,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 26 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1736,12 +1753,49 @@ Daftar table:
 | 18 | `comebackworkdate` | `timestamp(6) without time zone` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 19 | `offworktype` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 20 | `offworkaddress` | `character varying(200)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
+| 21 | `rejection_reason` | `character varying(300)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 22 | `updated_at` | `timestamp with time zone` | NO | `now()` |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (offworkid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `offwork_pkey` | PRIMARY KEY | `PRIMARY KEY (offworkid)` |
+
+#### Indexes
+
+| Nama | Kolom | Unique | Method | Predicate |
+| --- | --- | --- | --- | --- |
+| `idx_offwork_employee` | `employeeid` | NO | btree |  |
+| `idx_offwork_status_pair` | `applicationstatus`, `offworkstatus` | NO | btree |  |
+
+### Table `personalia.offwork_rollover_log` <a id="table-personalia-offwork-rollover-log"></a>
+
+| Field | Value |
+| --- | --- |
+| Schema | `personalia` |
+| Table | `offwork_rollover_log` |
+| Domain | `Entity` |
+| Table Type | `master` |
+| Classification | `confidential` |
+| Source of Truth | YES |
+| Estimasi Baris | 0 |
+| Description | Log eksekusi ganti tahun cuti (hr, zakat). UNIQUE(rollover_year, scope_branch) mencegah rollover ganda. |
+
+| # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | `id` | `integer` | NO | `nextval('personalia.offwork_rollover_log_id_seq'::regclass)` | PK | NO | none | reference_allowed | YES | needs_review |
+| 2 | `rollover_year` | `integer` | NO |  | UK | NO | none | reference_allowed | YES | needs_review |
+| 3 | `scope_branch` | `character varying(20)` | NO |  | UK | NO | none | reference_allowed | YES | needs_review |
+| 4 | `executed_by` | `character varying(50)` | NO |  |  | NO | none | reference_allowed | YES | needs_review |
+| 5 | `executed_at` | `timestamp with time zone` | NO | `now()` |  | NO | none | reference_allowed | YES | needs_review |
+
+#### Constraints
+
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `offwork_rollover_log_pkey` | PRIMARY KEY | `PRIMARY KEY (id)` |
+| `uq_offwork_rollover_year_scope` | UNIQUE | `UNIQUE (rollover_year, scope_branch)` |
 
 ### Table `personalia.offworkmaternity` <a id="table-personalia-offworkmaternity"></a>
 
@@ -1753,8 +1807,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1766,9 +1819,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (offworkid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `offworkmaternity_pkey` | PRIMARY KEY | `PRIMARY KEY (offworkid)` |
 
 ### Table `personalia.offworkpermit` <a id="table-personalia-offworkpermit"></a>
 
@@ -1780,8 +1833,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 2 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1792,9 +1844,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (offworkid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `offworkpermit_pkey` | PRIMARY KEY | `PRIMARY KEY (offworkid)` |
 
 ### Table `personalia.offworkplafond` <a id="table-personalia-offworkplafond"></a>
 
@@ -1806,8 +1858,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 30 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1827,9 +1878,10 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (employeeid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `chk_offworkplafond_current_nonneg` | CHECK | `CHECK ((currentyearplafond >= 0))` |
+| `offworkplafond_pkey` | PRIMARY KEY | `PRIMARY KEY (employeeid)` |
 
 ### Table `personalia.offworkregular` <a id="table-personalia-offworkregular"></a>
 
@@ -1841,8 +1893,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 24 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1851,12 +1902,13 @@ Daftar table:
 | 2 | `isallowancetaken` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 3 | `offworkyear` | `character varying(4)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 4 | `note` | `character varying(200)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 5 | `allowance_taken_date` | `date` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (offworkid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `offworkregular_pkey` | PRIMARY KEY | `PRIMARY KEY (offworkid)` |
 
 ### Table `personalia.organizationexperience` <a id="table-personalia-organizationexperience"></a>
 
@@ -1868,8 +1920,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1883,9 +1934,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (organizationexperienceid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `organizationexperience_pkey` | PRIMARY KEY | `PRIMARY KEY (organizationexperienceid)` |
 
 ### Table `personalia.outnormalinvtransactitem` <a id="table-personalia-outnormalinvtransactitem"></a>
 
@@ -1897,8 +1948,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 1 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1908,9 +1958,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (transactionitemid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `outnormalinvtransactitem_pkey` | PRIMARY KEY | `PRIMARY KEY (transactionitemid)` |
 
 ### Table `personalia.parameterglobal` <a id="table-personalia-parameterglobal"></a>
 
@@ -1922,8 +1972,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 11 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1940,9 +1989,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (kode_parameter)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `parameterglobal_pkey` | PRIMARY KEY | `PRIMARY KEY (kode_parameter)` |
 
 ### Table `personalia.parameterjournal` <a id="table-personalia-parameterjournal"></a>
 
@@ -1954,8 +2003,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1967,9 +2015,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (parameterjournalid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `parameterjournal_pkey` | PRIMARY KEY | `PRIMARY KEY (parameterjournalid)` |
 
 ### Table `personalia.parameterjournalitem` <a id="table-personalia-parameterjournalitem"></a>
 
@@ -1981,8 +2029,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2000,9 +2047,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (parameterjournalitemid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `parameterjournalitem_pkey` | PRIMARY KEY | `PRIMARY KEY (parameterjournalitemid)` |
 
 ### Table `personalia.performanceappraisal` <a id="table-personalia-performanceappraisal"></a>
 
@@ -2014,8 +2061,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2039,15 +2085,26 @@ Daftar table:
 | 17 | `opinionannotation` | `character varying(500)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 18 | `generalvaluescale` | `character varying(2)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 19 | `employeeopinion` | `character varying(2)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 20 | `employeeid` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 21 | `yearperiod` | `character varying(4)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 20 | `employeeid` | `character varying(20)` | YES |  | UK | NO | none | reference_allowed | YES | needs_review |
+| 21 | `yearperiod` | `character varying(4)` | YES |  | UK | NO | none | reference_allowed | YES | needs_review |
 | 22 | `filelegalpa` | `character varying(200)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 23 | `opinion_at` | `timestamp without time zone` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 24 | `opinion_by` | `character varying(50)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 25 | `legal_uploaded_at` | `timestamp without time zone` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 26 | `legal_uploaded_by` | `character varying(50)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (performanceappraisalid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `performanceappraisal_pkey` | PRIMARY KEY | `PRIMARY KEY (performanceappraisalid)` |
+| `uq_performanceappraisal_employee_year` | UNIQUE | `UNIQUE (employeeid, yearperiod)` |
+
+#### Indexes
+
+| Nama | Kolom | Unique | Method | Predicate |
+| --- | --- | --- | --- | --- |
+| `idx_pa_yearperiod` | `yearperiod` | NO | btree |  |
 
 ### Table `personalia.performanceitem` <a id="table-personalia-performanceitem"></a>
 
@@ -2059,8 +2116,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2076,9 +2132,15 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (performanceitemid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `performanceitem_pkey` | PRIMARY KEY | `PRIMARY KEY (performanceitemid)` |
+
+#### Indexes
+
+| Nama | Kolom | Unique | Method | Predicate |
+| --- | --- | --- | --- | --- |
+| `idx_pi_pa_id` | `performanceappraisalid` | NO | btree |  |
 
 ### Table `personalia.performanceparameter` <a id="table-personalia-performanceparameter"></a>
 
@@ -2090,8 +2152,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 44 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2107,9 +2168,15 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (parameterid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `performanceparameter_pkey` | PRIMARY KEY | `PRIMARY KEY (parameterid)` |
+
+#### Indexes
+
+| Nama | Kolom | Unique | Method | Predicate |
+| --- | --- | --- | --- | --- |
+| `idx_perf_param_parent` | `parentid` | NO | btree |  |
 
 ### Table `personalia.performanceworkunitparameter` <a id="table-personalia-performanceworkunitparameter"></a>
 
@@ -2121,8 +2188,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 80 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2133,9 +2199,15 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (workunitid, parameterid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `performanceworkunitparameter_pkey` | PRIMARY KEY | `PRIMARY KEY (workunitid, parameterid)` |
+
+#### Indexes
+
+| Nama | Kolom | Unique | Method | Predicate |
+| --- | --- | --- | --- | --- |
+| `idx_perf_wup_wu` | `parameterid`, `workunitid` | NO | btree |  |
 
 ### Table `personalia.position` <a id="table-personalia-position"></a>
 
@@ -2147,8 +2219,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 2 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2161,9 +2232,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (positionid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `position_pkey` | PRIMARY KEY | `PRIMARY KEY (positionid)` |
 
 ### Table `personalia.rankhistory` <a id="table-personalia-rankhistory"></a>
 
@@ -2175,8 +2246,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 58 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2188,9 +2258,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (rankhistoryid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `rankhistory_pkey` | PRIMARY KEY | `PRIMARY KEY (rankhistoryid)` |
 
 ### Table `personalia.regionarea` <a id="table-personalia-regionarea"></a>
 
@@ -2202,8 +2272,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 4 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2214,9 +2283,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (regionareaid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `key_regionarea` | PRIMARY KEY | `PRIMARY KEY (regionareaid)` |
 
 ### Table `personalia.regionrepresentation` <a id="table-personalia-regionrepresentation"></a>
 
@@ -2228,8 +2297,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 2 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2240,9 +2308,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (regionrepresentionid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `p_keyregionrepresentation` | PRIMARY KEY | `PRIMARY KEY (regionrepresentionid)` |
 
 ### Table `personalia.reimbursementrealization` <a id="table-personalia-reimbursementrealization"></a>
 
@@ -2254,8 +2322,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 1 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2272,9 +2339,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (reimbursementrealizationid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `reimbursementrealization_pkey` | PRIMARY KEY | `PRIMARY KEY (reimbursementrealizationid)` |
 
 ### Table `personalia.salaryhistory` <a id="table-personalia-salaryhistory"></a>
 
@@ -2286,8 +2353,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 97 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2302,12 +2368,24 @@ Daftar table:
 | 8 | `salaryschemeid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 9 | `monthperiod` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 10 | `yearperiod` | `character varying(4)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 11 | `created_by` | `character varying(50)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 12 | `approved_by` | `character varying(50)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 13 | `submission_id` | `bigint` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (salaryhistoryid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `salaryhistory_pkey` | PRIMARY KEY | `PRIMARY KEY (salaryhistoryid)` |
+
+#### Indexes
+
+| Nama | Kolom | Unique | Method | Predicate |
+| --- | --- | --- | --- | --- |
+| `idx_salaryhistory_employeeid` | `employeeid` | NO | btree |  |
+| `idx_salaryhistory_period` | `yearperiod`, `monthperiod` | NO | btree |  |
+| `uq_personalia_salaryhistory_emp_period` | `employeeid`, `monthperiod`, `yearperiod` | YES | btree |  |
+| `uq_salaryhistory_submission_id` | `submission_id` | YES | btree | `(submission_id IS NOT NULL)` |
 
 ### Table `personalia.salaryitemhistory` <a id="table-personalia-salaryitemhistory"></a>
 
@@ -2319,8 +2397,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 1.163 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2333,9 +2410,16 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (salaryitemid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `ck_salaryitemhistory_value_nonneg` | CHECK | `CHECK (((salaryitemvalue IS NULL) OR ((salaryitemvalue >= (0)::double precision) AND (salaryitemvalue < 'Infinity'::double precision))))` |
+| `salaryitemhistory_pkey` | PRIMARY KEY | `PRIMARY KEY (salaryitemid)` |
+
+#### Indexes
+
+| Nama | Kolom | Unique | Method | Predicate |
+| --- | --- | --- | --- | --- |
+| `idx_salaryitemhistory_salaryhistoryid` | `salaryhistoryid` | NO | btree |  |
 
 ### Table `personalia.salaryitemparameter` <a id="table-personalia-salaryitemparameter"></a>
 
@@ -2347,8 +2431,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 12 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2358,16 +2441,16 @@ Daftar table:
 | 3 | `isactive` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 4 | `description` | `character varying(200)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 5 | `itemvaluedefault` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 6 | `formuladefault` | `character varying(100)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 6 | `formuladefault` | `character varying(200)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 7 | `salaryitemperiod` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 8 | `salaryitemtypedefault` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 9 | `parametergroupid` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (salaryitemparameterid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `salaryitemparameter_pkey` | PRIMARY KEY | `PRIMARY KEY (salaryitemparameterid)` |
 
 ### Table `personalia.salaryitemparametergroup` <a id="table-personalia-salaryitemparametergroup"></a>
 
@@ -2379,8 +2462,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 2 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2390,9 +2472,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (parametergroupid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `salaryitemparametergroup_pkey` | PRIMARY KEY | `PRIMARY KEY (parametergroupid)` |
 
 ### Table `personalia.salaryitemscheme` <a id="table-personalia-salaryitemscheme"></a>
 
@@ -2404,8 +2486,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 12 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2415,15 +2496,22 @@ Daftar table:
 | 3 | `description` | `character varying(200)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 4 | `isactive` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 5 | `itemvalue` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 6 | `formula` | `character varying(100)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 6 | `formula` | `character varying(200)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 7 | `salaryitemtype` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 8 | `salaryschemeid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (salaryitemschemeid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `ck_salaryitemscheme_value_nonneg` | CHECK | `CHECK (((itemvalue IS NULL) OR ((itemvalue >= (0)::double precision) AND (itemvalue < 'Infinity'::double precision))))` |
+| `salaryitemscheme_pkey` | PRIMARY KEY | `PRIMARY KEY (salaryitemschemeid)` |
+
+#### Indexes
+
+| Nama | Kolom | Unique | Method | Predicate |
+| --- | --- | --- | --- | --- |
+| `idx_salaryitemscheme_salaryschemeid` | `salaryschemeid` | NO | btree |  |
 
 ### Table `personalia.salaryscheme` <a id="table-personalia-salaryscheme"></a>
 
@@ -2435,8 +2523,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 1 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2448,9 +2535,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (salaryschemeid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `salaryscheme_pkey` | PRIMARY KEY | `PRIMARY KEY (salaryschemeid)` |
 
 ### Table `personalia.sessionblob` <a id="table-personalia-sessionblob"></a>
 
@@ -2462,8 +2549,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2475,9 +2561,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (id)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `sessionblob_pkey` | PRIMARY KEY | `PRIMARY KEY (id)` |
 
 ### Table `personalia.targetachievement` <a id="table-personalia-targetachievement"></a>
 
@@ -2489,8 +2575,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 5 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2504,22 +2589,25 @@ Daftar table:
 | 7 | `achievementfile` | `character varying(200)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 8 | `targetdate` | `timestamp(6) without time zone` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 9 | `lastsalary` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 10 | `periodyear` | `character varying(4)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 10 | `periodyear` | `character varying(4)` | YES |  | UK | NO | none | reference_allowed | YES | needs_review |
 | 11 | `workunit` | `character varying(50)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 12 | `positionid` | `character varying(50)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 13 | `positioneffectivedate` | `timestamp(6) without time zone` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 14 | `rank` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 15 | `rankeffectivedate` | `timestamp(6) without time zone` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 16 | `employeeid` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 16 | `employeeid` | `character varying(20)` | YES |  | UK | NO | none | reference_allowed | YES | needs_review |
 | 17 | `achievementlegalfile` | `character varying(200)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 18 | `targetlegalfile` | `character varying(200)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 19 | `achievementdate` | `timestamp(6) without time zone` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 20 | `updated_at` | `timestamp without time zone` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 21 | `updated_by` | `character varying(50)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (targetachievementid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `targetachievement_pkey` | PRIMARY KEY | `PRIMARY KEY (targetachievementid)` |
+| `uq_targetachievement_employee_period` | UNIQUE | `UNIQUE (employeeid, periodyear)` |
 
 ### Table `personalia.training` <a id="table-personalia-training"></a>
 
@@ -2531,8 +2619,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 104 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2545,9 +2632,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (trainingid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `training_pkey` | PRIMARY KEY | `PRIMARY KEY (trainingid)` |
 
 ### Table `personalia.trainingseminar` <a id="table-personalia-trainingseminar"></a>
 
@@ -2559,8 +2646,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2571,9 +2657,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (trainingid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `trainingseminar_pkey` | PRIMARY KEY | `PRIMARY KEY (trainingid)` |
 
 ### Table `personalia.transaction` <a id="table-personalia-transaction"></a>
 
@@ -2585,8 +2671,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 6.942 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2608,9 +2693,15 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (transactionid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `transaction_pkey` | PRIMARY KEY | `PRIMARY KEY (transactionid)` |
+
+#### Indexes
+
+| Nama | Kolom | Unique | Method | Predicate |
+| --- | --- | --- | --- | --- |
+| `idx_transaction_type_branch_date` | `transactiontype`, `branchcode`, `transactiondate` | NO | btree |  |
 
 ### Table `personalia.transactionitem` <a id="table-personalia-transactionitem"></a>
 
@@ -2622,8 +2713,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 7.086 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2637,9 +2727,15 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (transactionitemid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `transactionitem_pkey` | PRIMARY KEY | `PRIMARY KEY (transactionitemid)` |
+
+#### Indexes
+
+| Nama | Kolom | Unique | Method | Predicate |
+| --- | --- | --- | --- | --- |
+| `idx_transactionitem_transactionid` | `transactionid` | NO | btree |  |
 
 ### Table `personalia.workexperience` <a id="table-personalia-workexperience"></a>
 
@@ -2651,8 +2747,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2666,9 +2761,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (workexperienceid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `workexperience_pkey` | PRIMARY KEY | `PRIMARY KEY (workexperienceid)` |
 
 ### Table `personalia.workunit` <a id="table-personalia-workunit"></a>
 
@@ -2680,8 +2775,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 28 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2694,9 +2788,15 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (workunitid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `workunit_pkey` | PRIMARY KEY | `PRIMARY KEY (workunitid)` |
+
+#### Indexes
+
+| Nama | Kolom | Unique | Method | Predicate |
+| --- | --- | --- | --- | --- |
+| `idx_workunit_parent_status` | `parentid`, `status` | NO | btree |  |
 
 ### Table `personalia.workunitposition` <a id="table-personalia-workunitposition"></a>
 
@@ -2708,8 +2808,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 9 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2720,6 +2819,90 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (workunitid, positionid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `workunitposition_pkey` | PRIMARY KEY | `PRIMARY KEY (workunitid, positionid)` |
+
+#### Indexes
+
+| Nama | Kolom | Unique | Method | Predicate |
+| --- | --- | --- | --- | --- |
+| `idx_wup_position` | `positionid` | NO | btree |  |
+
+### Table `personalia.zz_bak_20261206_performanceitem` <a id="table-personalia-zz-bak-20261206-performanceitem"></a>
+
+| Field | Value |
+| --- | --- |
+| Schema | `personalia` |
+| Table | `zz_bak_20261206_performanceitem` |
+| Domain | `Entity` |
+| Table Type | `temporary` |
+| Classification | `confidential` |
+| Source of Truth | NO |
+| Estimasi Baris | 238 |
+| Description | needs_review |
+
+| # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | `performanceitemid` | `integer` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 2 | `parentid` | `integer` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 3 | `value` | `double precision` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 4 | `subtotalvalue` | `double precision` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 5 | `valueweightpercentage` | `integer` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 6 | `performancevaluescale` | `character varying(2)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 7 | `parameterid` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 8 | `performanceappraisalid` | `integer` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+
+### Table `personalia.zz_bak_20261206_performanceworkunitparameter` <a id="table-personalia-zz-bak-20261206-performanceworkunitparameter"></a>
+
+| Field | Value |
+| --- | --- |
+| Schema | `personalia` |
+| Table | `zz_bak_20261206_performanceworkunitparameter` |
+| Domain | `Entity` |
+| Table Type | `temporary` |
+| Classification | `confidential` |
+| Source of Truth | NO |
+| Estimasi Baris | 384 |
+| Description | needs_review |
+
+| # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | `workunitid` | `character varying(50)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 2 | `parameterid` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 3 | `weightpercentage` | `integer` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+
+### Table `personalia.zz_bak_20261206_targetachievement` <a id="table-personalia-zz-bak-20261206-targetachievement"></a>
+
+| Field | Value |
+| --- | --- |
+| Schema | `personalia` |
+| Table | `zz_bak_20261206_targetachievement` |
+| Domain | `Entity` |
+| Table Type | `temporary` |
+| Classification | `confidential` |
+| Source of Truth | NO |
+| Estimasi Baris | 0 |
+| Description | needs_review |
+
+| # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | `targetachievementid` | `integer` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 2 | `evaluatoremployee` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 3 | `inputdate` | `timestamp(6) without time zone` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 4 | `inputterminal` | `character varying(15)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 5 | `inputuser` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 6 | `targetfile` | `character varying(200)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 7 | `achievementfile` | `character varying(200)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 8 | `targetdate` | `timestamp(6) without time zone` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 9 | `lastsalary` | `double precision` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 10 | `periodyear` | `character varying(4)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 11 | `workunit` | `character varying(50)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 12 | `positionid` | `character varying(50)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 13 | `positioneffectivedate` | `timestamp(6) without time zone` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 14 | `rank` | `integer` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 15 | `rankeffectivedate` | `timestamp(6) without time zone` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 16 | `employeeid` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 17 | `achievementlegalfile` | `character varying(200)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 18 | `targetlegalfile` | `character varying(200)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 19 | `achievementdate` | `timestamp(6) without time zone` | YES |  |  | NO | none | reference_allowed | NO | needs_review |

@@ -54,12 +54,12 @@ def test_working_fund_routes_still_mounted():
 
 _CREATE = [
     ("/api/transaction/cash-advance", {
-        "actual_date": "2026-12-01", "employee_id": 3, "employee_name": "A",
+        "actual_date": "2026-12-01", "employee_id": "3", "employee_name": "A",
         "cash_account_no": "K1", "amount": 1000,
     }, "uang_muka"),
     ("/api/transaction/cash-advance-settlement", {
         "actual_date": "2026-12-01", "ref_transaction_no": "KK-1", "ref_transaction_item_id": 9,
-        "ref_amount": 1000, "employee_id": 3, "employee_name": "A", "cash_account_no": "K1",
+        "ref_amount": 1000, "employee_id": "3", "employee_name": "A", "cash_account_no": "K1",
         "amount": 1000,
     }, "uang_muka_pengembalian"),
     ("/api/finance/transaction/inter-account-transfer", {

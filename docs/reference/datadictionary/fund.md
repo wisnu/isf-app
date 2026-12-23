@@ -1,79 +1,80 @@
 # Data Dictionary — Schema `fund`
 
-Format mengikuti `docs/panduan_format_data_dictionary_corebanking.md`. Field heuristik (`Domain`, `Table Type`, `PII`, `Masking`, `Seed`, `Description`, `Catatan`) ditandai `needs_review` bila tidak dapat ditebak otomatis — silakan tune manual.
+Di-generate oleh `build_datadict.py` dari DB `mziss_laz_dev` pada 2026-12-23. Field heuristik (`Domain`, `Table Type`, `PII`, `Masking`, `Seed`) wajib diverifikasi manual; `Description` / `Catatan` diambil dari `COMMENT ON` bila ada, selain itu `needs_review`. Perubahan manual di file ini akan tertimpa saat regenerasi: simpan deskripsi sebagai `COMMENT ON` di DB.
 
 ## Sequences: `fund`
 
-| Nama | Schema | Owned By | Used By | Start | Last Value | Increment | Cache | Cycle | Baseline | Catatan |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `seq_200` | `fund` |  | needs_review | 109 | 109 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_accounthierarchy` | `fund` |  | needs_review | 1059 | 1059 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_accountinstance` | `fund` |  | needs_review | 43251 | 43251 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_assetcategory` | `fund` |  | needs_review | 13 | 13 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_bankaccountlist` | `fund` |  | needs_review | 5537 | 5537 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_batchupload` | `fund` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_bsz` | `fund` |  | needs_review | 63 | 63 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_bszdetail` | `fund` |  | needs_review | 435 | 435 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_bsztransaction` | `fund` |  | needs_review | 83 | 83 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_budget` | `fund` |  | needs_review | 11747 | 11747 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_budgetitem` | `fund` |  | needs_review | 1251 | 1251 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_budgetitemhierarchy` | `fund` |  | needs_review | 2192 | 2192 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_budgetowner` | `fund` |  | needs_review | 17 | 17 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_budgetownerhierarchy` | `fund` |  | needs_review | 94 | 94 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_budgetperiod` | `fund` |  | needs_review | 118 | 118 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_budgetrevision` | `fund` |  | needs_review | 6 | 6 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_budgettransaction` | `fund` |  | needs_review | 3 | 3 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_colltarget` | `fund` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_colltargetperiod` | `fund` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_dailybalance` | `fund` |  | needs_review | 1391 | 1391 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_dinarcertificate` | `fund` |  | needs_review | 4 | 4 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_distributiontransferinfo` | `fund` |  | needs_review | 10 | 10 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_donor` | `fund` |  | needs_review | 2 | 2 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_donorcommitment` | `fund` |  | needs_review | 6 | 6 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_donorcommitmenthistory` | `fund` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_donorfieldhistory` | `fund` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_donorlevel` | `fund` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_donortotalfund` | `fund` |  | needs_review | 4012 | 4012 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_emailbody` | `fund` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_externaldebtor` | `fund` |  | needs_review | 40 | 40 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_fieldofwork` | `fund` |  | needs_review | 12 | 12 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_glinterface` | `fund` |  | needs_review | 5467 | 5467 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_glinterfacecontainer` | `fund` |  | needs_review | 26 | 26 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_glinterfacemember` | `fund` |  | needs_review | 165 | 165 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_inbox` | `fund` |  | needs_review | 12362 | 12362 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_inboxhistory` | `fund` |  | needs_review | 1887 | 1887 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_investee` | `fund` |  | needs_review | 14 | 14 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_investmentcategory` | `fund` |  | needs_review | 7 | 7 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_invoice` | `fund` |  | needs_review | 22 | 22 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_journalblock` | `fund` |  | needs_review | 312 | 312 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_kurshistory` | `fund` |  | needs_review | 2 | 2 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_mapreconcile` | `fund` |  | needs_review | 52 | 52 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_mapreconcileaccount` | `fund` |  | needs_review | 107 | 107 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_marketer` | `fund` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_marketertarget` | `fund` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_mustahiq` | `fund` |  | needs_review | 15 | 15 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_parameterjournal` | `fund` |  | needs_review | 65 | 65 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_parameterjournalitem` | `fund` |  | needs_review | 205 | 205 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_product` | `fund` |  | needs_review | 139 | 139 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_producthierarchy` | `fund` |  | needs_review | 116 | 116 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_projectsponsor` | `fund` |  | needs_review | 27 | 27 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_projectsponsordisbursement` | `fund` |  | needs_review | 11 | 11 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_propinsi` | `fund` |  | needs_review | 37 | 37 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_reconcileaccountbalance` | `fund` |  | needs_review | 7290 | 7290 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_registerkurs` | `fund` |  | needs_review | 2 | 2 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_senderemail` | `fund` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_smslog` | `fund` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_sponsor` | `fund` |  | needs_review | 68 | 68 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_transaction` | `fund` |  | needs_review | 237516 | 237516 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_transactionbatch` | `fund` |  | needs_review | 1128 | 1128 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_transactionitem` | `fund` |  | needs_review | 483734 | 483734 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_transrecongenlog` | `fund` |  | needs_review | 218745 | 218745 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_wakafcertificate` | `fund` |  | needs_review | 51 | 51 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_workarea` | `fund` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_workbusinessarea` | `fund` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_workposition` | `fund` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_workunit` | `fund` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_zakahobject` | `fund` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
+| Nama | Schema | Owned By | Used By | Start | Last Value | Increment | Cache | Cycle | Catatan |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `colltarget_targetid_seq` | `fund` | `colltarget.targetid` | `colltarget.targetid` | 1 | 30 | 1 | 1 | NO |  |
+| `seq_200` | `fund` |  | needs_review | 109 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_accounthierarchy` | `fund` |  | needs_review | 1059 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_accountinstance` | `fund` |  | needs_review | 43251 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_assetcategory` | `fund` |  | needs_review | 13 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_bankaccountlist` | `fund` |  | needs_review | 5537 | 5537 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_batchupload` | `fund` |  | needs_review | 1 | 2 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_bsz` | `fund` |  | needs_review | 63 | 93 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_bszdetail` | `fund` |  | needs_review | 435 | 574 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_bsztransaction` | `fund` |  | needs_review | 83 | 150 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_budget` | `fund` |  | needs_review | 11747 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_budgetitem` | `fund` |  | needs_review | 1251 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_budgetitemhierarchy` | `fund` |  | needs_review | 2192 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_budgetowner` | `fund` |  | needs_review | 17 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_budgetownerhierarchy` | `fund` |  | needs_review | 94 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_budgetperiod` | `fund` |  | needs_review | 118 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_budgetrevision` | `fund` |  | needs_review | 6 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_budgettransaction` | `fund` |  | needs_review | 3 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_colltarget` | `fund` |  | needs_review | 1 | 28 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_colltargetperiod` | `fund` |  | needs_review | 1 | 1 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_dailybalance` | `fund` |  | needs_review | 1391 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_dinarcertificate` | `fund` |  | needs_review | 4 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_distributiontransferinfo` | `fund` |  | needs_review | 10 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_donor` | `fund` |  | needs_review | 2 | 93479 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_donorcommitment` | `fund` |  | needs_review | 6 | 29744 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_donorcommitmenthistory` | `fund` |  | needs_review | 1 | 359883 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_donorfieldhistory` | `fund` |  | needs_review | 1 | 283803 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_donorlevel` | `fund` |  | needs_review | 1 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_donortotalfund` | `fund` |  | needs_review | 4012 | 6549 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_emailbody` | `fund` |  | needs_review | 1 | 58 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_externaldebtor` | `fund` |  | needs_review | 40 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_fieldofwork` | `fund` |  | needs_review | 12 | 15 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_glinterface` | `fund` |  | needs_review | 5467 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_glinterfacecontainer` | `fund` |  | needs_review | 26 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_glinterfacemember` | `fund` |  | needs_review | 165 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_inbox` | `fund` |  | needs_review | 12362 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_inboxhistory` | `fund` |  | needs_review | 1887 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_investee` | `fund` |  | needs_review | 14 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_investmentcategory` | `fund` |  | needs_review | 7 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_invoice` | `fund` |  | needs_review | 22 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_journalblock` | `fund` |  | needs_review | 312 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_kurshistory` | `fund` |  | needs_review | 2 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_mapreconcile` | `fund` |  | needs_review | 52 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_mapreconcileaccount` | `fund` |  | needs_review | 107 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_marketer` | `fund` |  | needs_review | 1 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_marketertarget` | `fund` |  | needs_review | 1 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_mustahiq` | `fund` |  | needs_review | 15 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_parameterjournal` | `fund` |  | needs_review | 65 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_parameterjournalitem` | `fund` |  | needs_review | 205 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_product` | `fund` |  | needs_review | 139 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_producthierarchy` | `fund` |  | needs_review | 116 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_projectsponsor` | `fund` |  | needs_review | 27 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_projectsponsordisbursement` | `fund` |  | needs_review | 11 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_propinsi` | `fund` |  | needs_review | 37 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_reconcileaccountbalance` | `fund` |  | needs_review | 7290 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_registerkurs` | `fund` |  | needs_review | 2 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_senderemail` | `fund` |  | needs_review | 1 | 23 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_smslog` | `fund` |  | needs_review | 1 | 464814 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_sponsor` | `fund` |  | needs_review | 68 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_transaction` | `fund` |  | needs_review | 237516 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_transactionbatch` | `fund` |  | needs_review | 1128 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_transactionitem` | `fund` |  | needs_review | 483734 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_transrecongenlog` | `fund` |  | needs_review | 218745 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_wakafcertificate` | `fund` |  | needs_review | 51 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_workarea` | `fund` |  | needs_review | 1 | 12 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_workbusinessarea` | `fund` |  | needs_review | 1 | 3 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_workposition` | `fund` |  | needs_review | 1 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_workunit` | `fund` |  | needs_review | 1 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_zakahobject` | `fund` |  | needs_review | 1 | 7 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
 
 ## Tables
 
@@ -101,7 +102,7 @@ Daftar table:
 - [`fund.enum_varchar`](#table-fund-enum-varchar) — 3 kolom
 - [`fund.fieldofwork`](#table-fund-fieldofwork) — 4 kolom
 - [`fund.id_gen`](#table-fund-id-gen) — 3 kolom
-- [`fund.individualdonor`](#table-fund-individualdonor) — 39 kolom
+- [`fund.individualdonor`](#table-fund-individualdonor) — 40 kolom
 - [`fund.marketer`](#table-fund-marketer) — 15 kolom
 - [`fund.marketertarget`](#table-fund-marketertarget) — 5 kolom
 - [`fund.negara`](#table-fund-negara) — 2 kolom
@@ -129,8 +130,7 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -144,9 +144,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (bankaccountid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `bankaccountlist_pk` | PRIMARY KEY | `PRIMARY KEY (bankaccountid)` |
 
 ### Table `fund.batchuploadphone` <a id="table-fund-batchuploadphone"></a>
 
@@ -158,8 +158,7 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 2 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -169,9 +168,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (id_batch)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `batchuploadphone_pkey` | PRIMARY KEY | `PRIMARY KEY (id_batch)` |
 
 ### Table `fund.batchuploadphoneitem` <a id="table-fund-batchuploadphoneitem"></a>
 
@@ -183,23 +182,22 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 7.040 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `id_batch` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `workidentitynumber` | `character varying(30)` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
-| 3 | `employeename` | `character varying(200)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 2 | `workidentitynumber` | `character varying(30)` | NO |  | PK | YES | partial | synthetic_only | YES | needs_review |
+| 3 | `employeename` | `character varying(200)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 4 | `mobilephonenew` | `character varying(20)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 5 | `mobilephoneold` | `character varying(20)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (id_batch, workidentitynumber)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `batchuploadphoneitem_pkey` | PRIMARY KEY | `PRIMARY KEY (id_batch, workidentitynumber)` |
 
 ### Table `fund.bsz` <a id="table-fund-bsz"></a>
 
@@ -211,24 +209,23 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 4 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `bszid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 | 2 | `bsznumber` | `character varying(30)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `donorid` | `integer` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
+| 3 | `donorid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 4 | `bszdate` | `timestamp(6) without time zone` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 5 | `bszperiodbegin` | `timestamp without time zone` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 6 | `bszperiodend` | `timestamp without time zone` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (bszid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `bsz_pk` | PRIMARY KEY | `PRIMARY KEY (bszid)` |
 
 ### Table `fund.bszdetail` <a id="table-fund-bszdetail"></a>
 
@@ -240,8 +237,7 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 28 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -256,9 +252,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (bszdetailid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `bszdetail_pk` | PRIMARY KEY | `PRIMARY KEY (bszdetailid)` |
 
 ### Table `fund.bsztransaction` <a id="table-fund-bsztransaction"></a>
 
@@ -270,8 +266,7 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 26 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -282,9 +277,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (bsztransactionid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `bsztransaction_pk` | PRIMARY KEY | `PRIMARY KEY (bsztransactionid)` |
 
 ### Table `fund.colltarget` <a id="table-fund-colltarget"></a>
 
@@ -296,23 +291,23 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 16 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `targetid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `productid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `periodid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 1 | `targetid` | `integer` | NO | `nextval('fund.colltarget_targetid_seq'::regclass)` | PK | NO | none | reference_allowed | YES | needs_review |
+| 2 | `productid` | `integer` | YES |  | UK | NO | none | reference_allowed | YES | needs_review |
+| 3 | `periodid` | `integer` | YES |  | UK | NO | none | reference_allowed | YES | needs_review |
 | 4 | `targetamount` | `numeric(30,2)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 5 | `branchcode` | `character varying(5)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (targetid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `colltarget_pkey` | PRIMARY KEY | `PRIMARY KEY (targetid)` |
+| `colltarget_periodid_productid_key` | UNIQUE | `UNIQUE (periodid, productid)` |
 
 ### Table `fund.colltargetperiod` <a id="table-fund-colltargetperiod"></a>
 
@@ -324,8 +319,7 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 1 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -337,9 +331,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (periodid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `colltargetperiod_pkey` | PRIMARY KEY | `PRIMARY KEY (periodid)` |
 
 ### Table `fund.corporatedonor` <a id="table-fund-corporatedonor"></a>
 
@@ -351,32 +345,31 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 1 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `corporation` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 2 | `siupp` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `tdp` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `locationtype` | `character varying(30)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 5 | `ownertype` | `character varying(30)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 6 | `establisheddate` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
-| 7 | `establishedplace` | `character varying(50)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 8 | `contactperson` | `character varying(50)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 9 | `patronagecompany` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 10 | `donorid` | `integer` | NO |  | PK | YES | partial | synthetic_only | YES | needs_review |
-| 11 | `cpname` | `character varying(150)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 1 | `corporation` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 2 | `siupp` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 3 | `tdp` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 4 | `locationtype` | `character varying(30)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 5 | `ownertype` | `character varying(30)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 6 | `establisheddate` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
+| 7 | `establishedplace` | `character varying(50)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 8 | `contactperson` | `character varying(50)` | YES | `NULL::character varying` |  | YES | partial | synthetic_only | YES | needs_review |
+| 9 | `patronagecompany` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 10 | `donorid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
+| 11 | `cpname` | `character varying(150)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 12 | `cpemail` | `character varying(200)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 13 | `cpphonenumber` | `character varying(30)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 14 | `cpmobilenumber` | `character varying(30)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (donorid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `pk_corporatedonor` | PRIMARY KEY | `PRIMARY KEY (donorid)` |
 
 ### Table `fund.custom_idgen` <a id="table-fund-custom-idgen"></a>
 
@@ -388,22 +381,21 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 12 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `idname` | `character varying(30)` | NO | NULL::character varying | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `idcode` | `character varying(50)` | NO | NULL::character varying | PK | NO | none | reference_allowed | YES | needs_review |
+| 1 | `idname` | `character varying(30)` | NO | `NULL::character varying` | PK | NO | none | reference_allowed | YES | needs_review |
+| 2 | `idcode` | `character varying(50)` | NO | `NULL::character varying` | PK | NO | none | reference_allowed | YES | needs_review |
 | 3 | `last_id` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `locked` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 4 | `locked` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (idname, idcode)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `custom_idgen_pkey` | PRIMARY KEY | `PRIMARY KEY (idname, idcode)` |
 
 ### Table `fund.donor` <a id="table-fund-donor"></a>
 
@@ -415,37 +407,36 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 73.246 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `donorname` | `character varying(200)` | YES | NULL::character varying |  | YES | partial | synthetic_only | YES | needs_review |
-| 2 | `addresskelurahan` | `character varying(100)` | YES | NULL::character varying |  | YES | partial | synthetic_only | YES | needs_review |
-| 3 | `addresssubdistrict` | `character varying(50)` | YES | NULL::character varying |  | YES | partial | synthetic_only | YES | needs_review |
-| 4 | `addresscity` | `character varying(50)` | YES | NULL::character varying |  | YES | partial | synthetic_only | YES | needs_review |
-| 5 | `addresspostalcode` | `character varying(10)` | YES | NULL::character varying |  | YES | partial | synthetic_only | YES | needs_review |
-| 6 | `phonenumber` | `character varying(20)` | YES | NULL::character varying |  | YES | partial | synthetic_only | YES | needs_review |
-| 7 | `fax` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 8 | `referenceby` | `character varying(30)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 9 | `status` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 10 | `donortype` | `character varying(1)` | YES | NULL::character varying |  | YES | partial | synthetic_only | YES | needs_review |
-| 11 | `addressstreet` | `character varying(200)` | YES | NULL::character varying |  | YES | partial | synthetic_only | YES | needs_review |
-| 12 | `addressstate` | `character varying(50)` | YES | NULL::character varying |  | YES | partial | synthetic_only | YES | needs_review |
-| 13 | `npwp` | `character varying(50)` | YES | NULL::character varying |  | YES | partial | synthetic_only | YES | needs_review |
-| 14 | `npwz` | `character varying(30)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 15 | `donorno` | `character varying(20)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
-| 16 | `donorid` | `integer` | NO |  | PK | YES | partial | synthetic_only | YES | needs_review |
+| 1 | `donorname` | `character varying(200)` | YES | `NULL::character varying` |  | YES | partial | synthetic_only | YES | needs_review |
+| 2 | `addresskelurahan` | `character varying(100)` | YES | `NULL::character varying` |  | YES | partial | synthetic_only | YES | needs_review |
+| 3 | `addresssubdistrict` | `character varying(50)` | YES | `NULL::character varying` |  | YES | partial | synthetic_only | YES | needs_review |
+| 4 | `addresscity` | `character varying(50)` | YES | `NULL::character varying` |  | YES | partial | synthetic_only | YES | needs_review |
+| 5 | `addresspostalcode` | `character varying(10)` | YES | `NULL::character varying` |  | YES | partial | synthetic_only | YES | needs_review |
+| 6 | `phonenumber` | `character varying(20)` | YES | `NULL::character varying` |  | YES | partial | synthetic_only | YES | needs_review |
+| 7 | `fax` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 8 | `referenceby` | `character varying(30)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 9 | `status` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 10 | `donortype` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 11 | `addressstreet` | `character varying(200)` | YES | `NULL::character varying` |  | YES | partial | synthetic_only | YES | needs_review |
+| 12 | `addressstate` | `character varying(50)` | YES | `NULL::character varying` |  | YES | partial | synthetic_only | YES | needs_review |
+| 13 | `npwp` | `character varying(50)` | YES | `NULL::character varying` |  | YES | partial | synthetic_only | YES | needs_review |
+| 14 | `npwz` | `character varying(30)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
+| 15 | `donorno` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 16 | `donorid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 | 17 | `joindate` | `timestamp(6) without time zone` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 18 | `branchcode` | `character varying(5)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 19 | `idpropinsi` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 20 | `marketerid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 21 | `addresskecamatan` | `character varying(50)` | YES | NULL::character varying |  | YES | partial | synthetic_only | YES | needs_review |
+| 21 | `addresskecamatan` | `character varying(50)` | YES | `NULL::character varying` |  | YES | partial | synthetic_only | YES | needs_review |
 | 22 | `idnegara` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 23 | `economicsector` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 24 | `donorlevelid` | `integer` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
-| 25 | `donorgroup` | `character varying(1)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
+| 24 | `donorlevelid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 25 | `donorgroup` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 26 | `input_user` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 27 | `input_date` | `timestamp without time zone` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 28 | `nonactivedate` | `timestamp without time zone` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
@@ -453,9 +444,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (donorid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `pk_donor` | PRIMARY KEY | `PRIMARY KEY (donorid)` |
 
 ### Table `fund.donorbankaccount` <a id="table-fund-donorbankaccount"></a>
 
@@ -467,20 +458,19 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `bankaccountid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `donorid` | `integer` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
+| 2 | `donorid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (bankaccountid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `donorbankaccount_pk` | PRIMARY KEY | `PRIMARY KEY (bankaccountid)` |
 
 ### Table `fund.donorcommitment` <a id="table-fund-donorcommitment"></a>
 
@@ -492,8 +482,7 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 25.155 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -501,13 +490,19 @@ Daftar table:
 | 1 | `commitmentid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 | 2 | `commitmentamount` | `numeric(30,2)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 3 | `accountno` | `character varying(30)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
-| 4 | `donorid` | `integer` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
+| 4 | `donorid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (commitmentid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `donorcommitment_pkey` | PRIMARY KEY | `PRIMARY KEY (commitmentid)` |
+
+#### Indexes
+
+| Nama | Kolom | Unique | Method | Predicate |
+| --- | --- | --- | --- | --- |
+| `idx_donorcommitment_donorid_accountno` | `donorid`, `accountno` | NO | btree |  |
 
 ### Table `fund.donorcommitmenthistory` <a id="table-fund-donorcommitmenthistory"></a>
 
@@ -519,14 +514,13 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 184.129 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `historyid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `donorid` | `integer` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
+| 2 | `donorid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 3 | `commitmentamount` | `numeric(30,4)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 4 | `dateinput` | `timestamp(6) without time zone` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 5 | `accountno` | `character varying(30)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
@@ -534,9 +528,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (historyid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `donorcommitmenthistory_pkey` | PRIMARY KEY | `PRIMARY KEY (historyid)` |
 
 ### Table `fund.donorfieldhistory` <a id="table-fund-donorfieldhistory"></a>
 
@@ -548,14 +542,13 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 177.333 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `historyid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `donorid` | `integer` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
+| 2 | `donorid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 3 | `fieldname` | `character varying(100)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 4 | `fieldvalueint` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 5 | `fieldvaluechar` | `character varying(200)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
@@ -567,9 +560,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (historyid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `donorfieldhistory_pkey` | PRIMARY KEY | `PRIMARY KEY (historyid)` |
 
 ### Table `fund.donorlevel` <a id="table-fund-donorlevel"></a>
 
@@ -581,21 +574,20 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `donorlevelid` | `integer` | NO |  | PK | YES | partial | synthetic_only | YES | needs_review |
-| 2 | `donorlevelcode` | `character varying(10)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
-| 3 | `donorleveldescription` | `character varying(50)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
+| 1 | `donorlevelid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
+| 2 | `donorlevelcode` | `character varying(10)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 3 | `donorleveldescription` | `character varying(50)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (donorlevelid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `donorlevel_pkey` | PRIMARY KEY | `PRIMARY KEY (donorlevelid)` |
 
 ### Table `fund.donortotalfund` <a id="table-fund-donortotalfund"></a>
 
@@ -607,22 +599,21 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 2.538 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `totalfundid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `donorid` | `integer` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
+| 2 | `donorid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 3 | `fundentity` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 4 | `totalamount` | `numeric(38,2)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (totalfundid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `donortotalfund_pkey` | PRIMARY KEY | `PRIMARY KEY (totalfundid)` |
 
 ### Table `fund.emailbody` <a id="table-fund-emailbody"></a>
 
@@ -634,8 +625,7 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 57 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -652,9 +642,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (emailbodyid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `emailbody_pkey` | PRIMARY KEY | `PRIMARY KEY (emailbodyid)` |
 
 ### Table `fund.enum_int` <a id="table-fund-enum-int"></a>
 
@@ -666,21 +656,20 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 27 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `enum_name` | `character varying(32)` | NO | NULL::character varying | PK | YES | partial | synthetic_only | YES | needs_review |
+| 1 | `enum_name` | `character varying(32)` | NO | `NULL::character varying` | PK | NO | none | reference_allowed | YES | needs_review |
 | 2 | `enum_value` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
-| 3 | `enum_description` | `character varying(50)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 3 | `enum_description` | `character varying(50)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (enum_name, enum_value)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `enum_int_pkey` | PRIMARY KEY | `PRIMARY KEY (enum_name, enum_value)` |
 
 ### Table `fund.enum_varchar` <a id="table-fund-enum-varchar"></a>
 
@@ -692,21 +681,20 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 163 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `enum_name` | `character varying(32)` | NO | NULL::character varying | PK | YES | partial | synthetic_only | YES | needs_review |
-| 2 | `enum_value` | `character varying(3)` | NO | NULL::character varying | PK | NO | none | reference_allowed | YES | needs_review |
-| 3 | `enum_description` | `character varying(50)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 1 | `enum_name` | `character varying(32)` | NO | `NULL::character varying` | PK | NO | none | reference_allowed | YES | needs_review |
+| 2 | `enum_value` | `character varying(3)` | NO | `NULL::character varying` | PK | NO | none | reference_allowed | YES | needs_review |
+| 3 | `enum_description` | `character varying(50)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (enum_name, enum_value)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `enum_varchar_pkey` | PRIMARY KEY | `PRIMARY KEY (enum_name, enum_value)` |
 
 ### Table `fund.fieldofwork` <a id="table-fund-fieldofwork"></a>
 
@@ -718,22 +706,21 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 11 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `fworkid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `fworkcode` | `character varying(10)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `fworkname` | `character varying(60)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `fnpwzcode` | `character varying(3)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 2 | `fworkcode` | `character varying(10)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 3 | `fworkname` | `character varying(60)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 4 | `fnpwzcode` | `character varying(3)` | YES | `NULL::character varying` |  | YES | partial | synthetic_only | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (fworkid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `fwork_pkey` | PRIMARY KEY | `PRIMARY KEY (fworkid)` |
 
 ### Table `fund.id_gen` <a id="table-fund-id-gen"></a>
 
@@ -745,21 +732,20 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 53 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `id_code` | `character varying(50)` | NO | NULL::character varying | PK | NO | none | reference_allowed | YES | needs_review |
+| 1 | `id_code` | `character varying(50)` | NO | `NULL::character varying` | PK | NO | none | reference_allowed | YES | needs_review |
 | 2 | `last_id` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `locked` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 3 | `locked` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (id_code)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `id_gen_pkey` | PRIMARY KEY | `PRIMARY KEY (id_code)` |
 
 ### Table `fund.individualdonor` <a id="table-fund-individualdonor"></a>
 
@@ -771,44 +757,43 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 73.245 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `gender` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 2 | `birthplace` | `character varying(150)` | YES | NULL::character varying |  | YES | partial | synthetic_only | YES | needs_review |
-| 3 | `birthdate` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | YES | partial | synthetic_only | YES | needs_review |
-| 4 | `identitytype` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 1 | `gender` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 2 | `birthplace` | `character varying(150)` | YES | `NULL::character varying` |  | YES | partial | synthetic_only | YES | needs_review |
+| 3 | `birthdate` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | YES | partial | synthetic_only | YES | needs_review |
+| 4 | `identitytype` | `character varying(1)` | YES | `NULL::character varying` |  | YES | partial | synthetic_only | YES | needs_review |
 | 5 | `religion` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 6 | `identitynumber` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 7 | `language` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 6 | `identitynumber` | `character varying(20)` | YES | `NULL::character varying` |  | YES | partial | synthetic_only | YES | needs_review |
+| 7 | `language` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 8 | `lastformaleducation` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 9 | `incomepermonth` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 10 | `expensepermonth` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 11 | `maritalstate` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 12 | `officeaddress` | `character varying(200)` | YES | NULL::character varying |  | YES | partial | synthetic_only | YES | needs_review |
-| 13 | `officekelurahan` | `character varying(50)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 14 | `officesubdistrict` | `character varying(50)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 15 | `officecity` | `character varying(50)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 16 | `officestate` | `character varying(50)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 17 | `officepostalcode` | `character varying(50)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 18 | `officephonenumber` | `character varying(50)` | YES | NULL::character varying |  | YES | partial | synthetic_only | YES | needs_review |
+| 11 | `maritalstate` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 12 | `officeaddress` | `character varying(200)` | YES | `NULL::character varying` |  | YES | partial | synthetic_only | YES | needs_review |
+| 13 | `officekelurahan` | `character varying(50)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 14 | `officesubdistrict` | `character varying(50)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 15 | `officecity` | `character varying(50)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 16 | `officestate` | `character varying(50)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 17 | `officepostalcode` | `character varying(50)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 18 | `officephonenumber` | `character varying(50)` | YES | `NULL::character varying` |  | YES | partial | synthetic_only | YES | needs_review |
 | 19 | `email` | `character varying(200)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
-| 20 | `donorid` | `integer` | NO |  | PK | YES | partial | synthetic_only | YES | needs_review |
+| 20 | `donorid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 | 21 | `mobilephone` | `character varying(20)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 22 | `idpropinsioffice` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 23 | `officekecamatan` | `character varying(50)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 24 | `corporatename` | `character varying(50)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 25 | `jobposition` | `character varying(50)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 26 | `couplename` | `character varying(50)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 23 | `officekecamatan` | `character varying(50)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 24 | `corporatename` | `character varying(50)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 25 | `jobposition` | `character varying(50)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 26 | `couplename` | `character varying(50)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 27 | `fworkid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 28 | `child` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 29 | `isinternalemployee` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 30 | `workareaid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 31 | `workunitid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 32 | `workidentitynumber` | `character varying(30)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 32 | `workidentitynumber` | `character varying(30)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 33 | `statusrumah` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 34 | `workpositionid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 35 | `workbusinessareaid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
@@ -816,12 +801,13 @@ Daftar table:
 | 37 | `workunit` | `character varying(200)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 38 | `workposition` | `character varying(200)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 39 | `workareaidinitial` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 40 | `donorgroup` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (donorid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `pk_individualdonor` | PRIMARY KEY | `PRIMARY KEY (donorid)` |
 
 ### Table `fund.marketer` <a id="table-fund-marketer"></a>
 
@@ -833,20 +819,19 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `marketername` | `character varying(50)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 2 | `marketertype` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 1 | `marketername` | `character varying(50)` | YES | `NULL::character varying` |  | YES | partial | synthetic_only | YES | needs_review |
+| 2 | `marketertype` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 3 | `marketercode` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 4 | `marketerid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 | 5 | `marketeraddress` | `character varying(200)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 6 | `marketermobilephone` | `character varying(14)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 7 | `branchcode` | `character varying(10)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 8 | `cpname` | `character varying(200)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 8 | `cpname` | `character varying(200)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 9 | `supervisiorid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 10 | `cpphonenumber` | `character varying(20)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 11 | `jenismarketer` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
@@ -857,9 +842,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (marketerid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `pk_marketer` | PRIMARY KEY | `PRIMARY KEY (marketerid)` |
 
 ### Table `fund.marketertarget` <a id="table-fund-marketertarget"></a>
 
@@ -871,8 +856,7 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -885,9 +869,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (targetid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `marketertarget_pkey` | PRIMARY KEY | `PRIMARY KEY (targetid)` |
 
 ### Table `fund.negara` <a id="table-fund-negara"></a>
 
@@ -899,20 +883,19 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 10 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `idnegara` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `nama_negara` | `character varying(50)` | YES | NULL::character varying |  | YES | partial | synthetic_only | YES | needs_review |
+| 2 | `nama_negara` | `character varying(50)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (idnegara)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `negara_pkey` | PRIMARY KEY | `PRIMARY KEY (idnegara)` |
 
 ### Table `fund.parameter` <a id="table-fund-parameter"></a>
 
@@ -924,23 +907,22 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 16 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `parametercode` | `character varying(20)` | NO | NULL::character varying | PK | NO | none | reference_allowed | YES | needs_review |
+| 1 | `parametercode` | `character varying(20)` | NO | `NULL::character varying` | PK | NO | none | reference_allowed | YES | needs_review |
 | 2 | `parametervalue` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `description` | `character varying(100)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `parameterstringvalue` | `character varying(100)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 3 | `description` | `character varying(100)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 4 | `parameterstringvalue` | `character varying(100)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 5 | `parameterdatevalue` | `timestamp(6) without time zone` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (parametercode)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `parameter_pkey` | PRIMARY KEY | `PRIMARY KEY (parametercode)` |
 
 ### Table `fund.parameterglobal` <a id="table-fund-parameterglobal"></a>
 
@@ -952,27 +934,26 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 4 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `kode_parameter` | `character varying(25)` | NO | NULL::character varying | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `tipe_parameter` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 1 | `kode_parameter` | `character varying(25)` | NO | `NULL::character varying` | PK | NO | none | reference_allowed | YES | needs_review |
+| 2 | `tipe_parameter` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 3 | `nilai_parameter` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `deskripsi` | `character varying(100)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 5 | `is_parameter_system` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 6 | `nilai_parameter_tanggal` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
-| 7 | `nilai_parameter_string` | `character varying(30)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 4 | `deskripsi` | `character varying(100)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 5 | `is_parameter_system` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 6 | `nilai_parameter_tanggal` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
+| 7 | `nilai_parameter_string` | `character varying(30)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 8 | `tag` | `character varying(15)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 9 | `default_code` | `character varying(30)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (kode_parameter)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `parameterglobal_pkey` | PRIMARY KEY | `PRIMARY KEY (kode_parameter)` |
 
 ### Table `fund.propinsi` <a id="table-fund-propinsi"></a>
 
@@ -984,23 +965,22 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 33 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `idpropinsi` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 | 2 | `idnegara` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `propinsi` | `character varying(50)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `kodepropinsi` | `character varying(3)` | YES | NULL::character varying | UK | NO | none | reference_allowed | YES | needs_review |
+| 3 | `propinsi` | `character varying(50)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 4 | `kodepropinsi` | `character varying(3)` | YES | `NULL::character varying` | UK | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (idpropinsi)` |  |
-| `kode_unik` | UNIQUE | `UNIQUE (kodepropinsi)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `propinsi_pkey` | PRIMARY KEY | `PRIMARY KEY (idpropinsi)` |
+| `kode_unik` | UNIQUE | `UNIQUE (kodepropinsi)` |
 
 ### Table `fund.senderemail` <a id="table-fund-senderemail"></a>
 
@@ -1012,8 +992,7 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 1 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1032,9 +1011,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (idsenderemail)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `key_senderemail` | PRIMARY KEY | `PRIMARY KEY (idsenderemail)` |
 
 ### Table `fund.smslog` <a id="table-fund-smslog"></a>
 
@@ -1046,14 +1025,13 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 437.420 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `log_id` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `donorid` | `integer` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
+| 2 | `donorid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 3 | `phonenumber` | `character varying(30)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 4 | `outbox_id` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 5 | `message` | `character varying(300)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
@@ -1070,9 +1048,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (log_id)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `smslog_pkey` | PRIMARY KEY | `PRIMARY KEY (log_id)` |
 
 ### Table `fund.smslogdeleted` <a id="table-fund-smslogdeleted"></a>
 
@@ -1084,14 +1062,13 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 58 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `log_id` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `donorid` | `integer` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
+| 2 | `donorid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 3 | `phonenumber` | `character varying(30)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 4 | `outbox_id` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 5 | `message` | `character varying(300)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
@@ -1102,14 +1079,14 @@ Daftar table:
 | 10 | `creatorid` | `character varying(100)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 11 | `userid` | `character varying(50)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 12 | `reply_inboxid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 13 | `deleted_datetime` | `timestamp(0) without time zone` | NO | ('now'::text)::timestamp(0) without time zone |  | NO | none | reference_allowed | YES | needs_review |
+| 13 | `deleted_datetime` | `timestamp(0) without time zone` | NO | `('now'::text)::timestamp(0) without time zone` |  | NO | none | reference_allowed | YES | needs_review |
 | 14 | `deleted_userid` | `character varying(100)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (log_id)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `smslogdeleted_pkey` | PRIMARY KEY | `PRIMARY KEY (log_id)` |
 
 ### Table `fund.tmp_area` <a id="table-fund-tmp-area"></a>
 
@@ -1118,18 +1095,17 @@ Daftar table:
 | Schema | `fund` |
 | Table | `tmp_area` |
 | Domain | `Funding` |
-| Table Type | `transaction` |
+| Table Type | `temporary` |
 | Classification | `confidential` |
-| Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Source of Truth | NO |
+| Estimasi Baris | 4.409 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `workidentitynumber` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 2 | `areaname` | `character varying(100)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `workareaid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 1 | `workidentitynumber` | `character varying(20)` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
+| 2 | `areaname` | `character varying(100)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 3 | `workareaid` | `integer` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 
 ### Table `fund.tmp_donor_deleted` <a id="table-fund-tmp-donor-deleted"></a>
 
@@ -1138,18 +1114,17 @@ Daftar table:
 | Schema | `fund` |
 | Table | `tmp_donor_deleted` |
 | Domain | `Funding` |
-| Table Type | `transaction` |
+| Table Type | `temporary` |
 | Classification | `confidential` |
-| Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Source of Truth | NO |
+| Estimasi Baris | 1.049 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `donorid` | `integer` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
-| 2 | `donorname` | `character varying(200)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
-| 3 | `workidentitynumber` | `character varying(30)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 1 | `donorid` | `integer` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 2 | `donorname` | `character varying(200)` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
+| 3 | `workidentitynumber` | `character varying(30)` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
 
 ### Table `fund.workarea` <a id="table-fund-workarea"></a>
 
@@ -1161,8 +1136,7 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 13 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1173,9 +1147,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (workareaid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `workarea_pkey` | PRIMARY KEY | `PRIMARY KEY (workareaid)` |
 
 ### Table `fund.workbusinessarea` <a id="table-fund-workbusinessarea"></a>
 
@@ -1187,8 +1161,7 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 3 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1199,9 +1172,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (workbusinessareaid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `workbusinessarea_pkey` | PRIMARY KEY | `PRIMARY KEY (workbusinessareaid)` |
 
 ### Table `fund.workposition` <a id="table-fund-workposition"></a>
 
@@ -1213,8 +1186,7 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1225,9 +1197,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (workpositionid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `workposition_pkey` | PRIMARY KEY | `PRIMARY KEY (workpositionid)` |
 
 ### Table `fund.workunit` <a id="table-fund-workunit"></a>
 
@@ -1239,8 +1211,7 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 4 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1251,9 +1222,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (workunitid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `workunit_pkey` | PRIMARY KEY | `PRIMARY KEY (workunitid)` |
 
 ### Table `fund.zakahobject` <a id="table-fund-zakahobject"></a>
 
@@ -1265,8 +1236,7 @@ Daftar table:
 | Table Type | `transaction` |
 | Classification | `confidential` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 7 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1277,6 +1247,6 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (zakahobjectid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `zakahobject_pkey` | PRIMARY KEY | `PRIMARY KEY (zakahobjectid)` |

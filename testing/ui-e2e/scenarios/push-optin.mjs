@@ -44,6 +44,12 @@ export async function run({ qa, expect, test }) {
   async function openUserMenu() {
     await page.locator('header').getByRole('button', { name: me.name || me.username }).click()
   }
+  // Tutup dropdown: Wakaf (reka, modal) menutup lewat Escape; Zakat (menu custom) lewat klik toggle.
+  async function closeUserMenu(item) {
+    await page.keyboard.press('Escape')
+    if (await item.isVisible()) await openUserMenu()
+    await expect(item).toBeHidden()
+  }
 
   await test.step('Setelah login: dialog tawaran tampil, "Nanti" menutup dan tidak ditawarkan lagi', async () => {
     await page.goto('/')
@@ -75,7 +81,7 @@ export async function run({ qa, expect, test }) {
     await openApp()
     await openUserMenu()
     await expect(menuItem).toBeVisible()
-    await openUserMenu() // toggle: tutup dropdown
+    await closeUserMenu(menuItem)
   })
 
   await test.step('Push nonaktif: tanpa tawaran, pengaturan menampilkan pesan nonaktif', async () => {
@@ -96,7 +102,8 @@ export async function run({ qa, expect, test }) {
     await expect(promptDialog).toHaveCount(0)
     await openUserMenu()
     await expect(menuItem).toHaveCount(0)
-    await expect(page.getByRole('menuitem', { name: 'Keluar' })).toBeVisible()
-    await openUserMenu()
+    const logout = page.getByRole('menuitem', { name: 'Keluar' })
+    await expect(logout).toBeVisible()
+    await closeUserMenu(logout)
   })
 }

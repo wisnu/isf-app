@@ -11,7 +11,7 @@ class CashAdvanceSettlementCreate(BaseModel):
     ref_transaction_no: str   # No transaksi penyerahan (CA), e.g. KK-2026-001-LAZ-0000289
     ref_transaction_item_id: int  # transactionitemid of original CA DEBIT item
     ref_amount: float         # Amount of original CA (for validation)
-    employee_id: int          # Employee ID
+    employee_id: str          # personalia.employee.employeeid (varchar)
     employee_name: str        # Employee name
     cash_account_no: str      # Cash/bank account (money returned to)
     amount: float = Field(gt=0)  # Amount being returned (usually = ref_amount)

@@ -2,15 +2,14 @@
 -- PostgreSQL database dump
 --
 
-\restrict V5aqvig4dGypZstXReMn6jJFynAlG1jjSttvgqFcFCyepbweLHeUKnQrjsrchN3
+\restrict 8H9njLya5VtbXvAZUJKbGOhjIjHQuaErnLcjOg8bqjxxjAF98cmZzNnQniPCGSC
 
--- Dumped from database version 18.3
--- Dumped by pg_dump version 18.3
+-- Dumped from database version 16.15 (Ubuntu 16.15-1.pgdg24.04+2)
+-- Dumped by pg_dump version 16.15 (Ubuntu 16.15-1.pgdg24.04+2)
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
 SET idle_in_transaction_session_timeout = 0;
-SET transaction_timeout = 0;
 SET client_encoding = 'UTF8';
 SET standard_conforming_strings = on;
 SELECT pg_catalog.set_config('search_path', '', false);
@@ -20,97 +19,98 @@ SET client_min_messages = warning;
 SET row_security = off;
 
 --
--- Name: accounting; Type: SCHEMA; Schema: -; Owner: postgres
+-- Name: accounting; Type: SCHEMA; Schema: -; Owner: -
 --
 
 CREATE SCHEMA accounting;
 
 
-ALTER SCHEMA accounting OWNER TO postgres;
-
 --
--- Name: dashboard; Type: SCHEMA; Schema: -; Owner: postgres
+-- Name: dashboard; Type: SCHEMA; Schema: -; Owner: -
 --
 
 CREATE SCHEMA dashboard;
 
 
-ALTER SCHEMA dashboard OWNER TO postgres;
+--
+-- Name: dwh; Type: SCHEMA; Schema: -; Owner: -
+--
+
+CREATE SCHEMA dwh;
+
 
 --
--- Name: enterprise; Type: SCHEMA; Schema: -; Owner: postgres
+-- Name: enterprise; Type: SCHEMA; Schema: -; Owner: -
 --
 
 CREATE SCHEMA enterprise;
 
 
-ALTER SCHEMA enterprise OWNER TO postgres;
-
 --
--- Name: fund; Type: SCHEMA; Schema: -; Owner: postgres
+-- Name: fund; Type: SCHEMA; Schema: -; Owner: -
 --
 
 CREATE SCHEMA fund;
 
 
-ALTER SCHEMA fund OWNER TO postgres;
-
 --
--- Name: migration; Type: SCHEMA; Schema: -; Owner: postgres
+-- Name: migration; Type: SCHEMA; Schema: -; Owner: -
 --
 
 CREATE SCHEMA migration;
 
 
-ALTER SCHEMA migration OWNER TO postgres;
+--
+-- Name: otorisasi; Type: SCHEMA; Schema: -; Owner: -
+--
+
+CREATE SCHEMA otorisasi;
+
 
 --
--- Name: personalia; Type: SCHEMA; Schema: -; Owner: postgres
+-- Name: personalia; Type: SCHEMA; Schema: -; Owner: -
 --
 
 CREATE SCHEMA personalia;
 
 
-ALTER SCHEMA personalia OWNER TO postgres;
-
 --
--- Name: program; Type: SCHEMA; Schema: -; Owner: postgres
+-- Name: program; Type: SCHEMA; Schema: -; Owner: -
 --
 
 CREATE SCHEMA program;
 
 
-ALTER SCHEMA program OWNER TO postgres;
-
 --
--- Name: public; Type: SCHEMA; Schema: -; Owner: postgres
+-- Name: public; Type: SCHEMA; Schema: -; Owner: -
 --
 
--- *not* creating schema, since initdb creates it
+CREATE SCHEMA public;
 
-
-ALTER SCHEMA public OWNER TO postgres;
 
 --
--- Name: school; Type: SCHEMA; Schema: -; Owner: postgres
+-- Name: SCHEMA public; Type: COMMENT; Schema: -; Owner: -
+--
+
+COMMENT ON SCHEMA public IS 'standard public schema';
+
+
+--
+-- Name: school; Type: SCHEMA; Schema: -; Owner: -
 --
 
 CREATE SCHEMA school;
 
 
-ALTER SCHEMA school OWNER TO postgres;
-
 --
--- Name: transaction; Type: SCHEMA; Schema: -; Owner: postgres
+-- Name: transaction; Type: SCHEMA; Schema: -; Owner: -
 --
 
 CREATE SCHEMA transaction;
 
 
-ALTER SCHEMA transaction OWNER TO postgres;
-
 --
--- Name: history; Type: TYPE; Schema: public; Owner: postgres
+-- Name: history; Type: TYPE; Schema: public; Owner: -
 --
 
 CREATE TYPE public.history AS (
@@ -125,19 +125,55 @@ CREATE TYPE public.history AS (
 );
 
 
-ALTER TYPE public.history OWNER TO postgres;
-
 --
--- Name: yesno; Type: DOMAIN; Schema: public; Owner: postgres
+-- Name: yesno; Type: DOMAIN; Schema: public; Owner: -
 --
 
 CREATE DOMAIN public.yesno AS boolean;
 
 
-ALTER DOMAIN public.yesno OWNER TO postgres;
+--
+-- Name: refresh_agg_collection_daily(); Type: FUNCTION; Schema: dwh; Owner: -
+--
+
+CREATE FUNCTION dwh.refresh_agg_collection_daily() RETURNS integer
+    LANGUAGE plpgsql
+    AS $$
+DECLARE
+    v_started TIMESTAMPTZ := clock_timestamp();
+    v_cutoff  DATE        := CURRENT_DATE;
+    v_rows    INTEGER;
+BEGIN
+    DELETE FROM dwh.agg_collection_daily;
+
+    INSERT INTO dwh.agg_collection_daily (actual_date, branch_code, fund_entity, amount)
+    SELECT CAST(c.actualdate AS DATE),
+           COALESCE(c.branch_code, ''),
+           COALESCE(c.fund_entity, 0),
+           CAST(SUM(CAST(c.amount AS NUMERIC)) AS NUMERIC(20, 2))
+    FROM dwh.v_collection c
+    WHERE c.authstatus = 'T'
+      AND c.actualdate < v_cutoff
+    GROUP BY CAST(c.actualdate AS DATE), COALESCE(c.branch_code, ''), COALESCE(c.fund_entity, 0);
+
+    GET DIAGNOSTICS v_rows = ROW_COUNT;
+
+    INSERT INTO dwh.agg_collection_daily_meta (id, cutoff_date, refreshed_at, row_count, duration_ms)
+    VALUES (1, v_cutoff, now(), v_rows,
+            CAST(EXTRACT(EPOCH FROM (clock_timestamp() - v_started)) * 1000 AS INTEGER))
+    ON CONFLICT (id) DO UPDATE
+       SET cutoff_date  = EXCLUDED.cutoff_date,
+           refreshed_at = EXCLUDED.refreshed_at,
+           row_count    = EXCLUDED.row_count,
+           duration_ms  = EXCLUDED.duration_ms;
+
+    RETURN v_rows;
+END;
+$$;
+
 
 --
--- Name: indonesian; Type: TEXT SEARCH CONFIGURATION; Schema: public; Owner: postgres
+-- Name: indonesian; Type: TEXT SEARCH CONFIGURATION; Schema: public; Owner: -
 --
 
 CREATE TEXT SEARCH CONFIGURATION public.indonesian (
@@ -198,14 +234,12 @@ ALTER TEXT SEARCH CONFIGURATION public.indonesian
     ADD MAPPING FOR uint WITH simple;
 
 
-ALTER TEXT SEARCH CONFIGURATION public.indonesian OWNER TO postgres;
-
 SET default_tablespace = '';
 
 SET default_table_access_method = heap;
 
 --
--- Name: account; Type: TABLE; Schema: accounting; Owner: postgres
+-- Name: account; Type: TABLE; Schema: accounting; Owner: -
 --
 
 CREATE TABLE accounting.account (
@@ -229,10 +263,8 @@ CREATE TABLE accounting.account (
 );
 
 
-ALTER TABLE accounting.account OWNER TO postgres;
-
 --
--- Name: account_off_bs; Type: VIEW; Schema: accounting; Owner: postgres
+-- Name: account_off_bs; Type: VIEW; Schema: accounting; Owner: -
 --
 
 CREATE VIEW accounting.account_off_bs AS
@@ -257,10 +289,8 @@ CREATE VIEW accounting.account_off_bs AS
   WHERE ((account_type)::text = 'M'::text);
 
 
-ALTER VIEW accounting.account_off_bs OWNER TO postgres;
-
 --
--- Name: accountdetail; Type: TABLE; Schema: accounting; Owner: postgres
+-- Name: accountdetail; Type: TABLE; Schema: accounting; Owner: -
 --
 
 CREATE TABLE accounting.accountdetail (
@@ -269,10 +299,8 @@ CREATE TABLE accounting.accountdetail (
 );
 
 
-ALTER TABLE accounting.accountdetail OWNER TO postgres;
-
 --
--- Name: accountgroup; Type: TABLE; Schema: accounting; Owner: postgres
+-- Name: accountgroup; Type: TABLE; Schema: accounting; Owner: -
 --
 
 CREATE TABLE accounting.accountgroup (
@@ -282,10 +310,8 @@ CREATE TABLE accounting.accountgroup (
 );
 
 
-ALTER TABLE accounting.accountgroup OWNER TO postgres;
-
 --
--- Name: accounthierarchy; Type: TABLE; Schema: accounting; Owner: postgres
+-- Name: accounthierarchy; Type: TABLE; Schema: accounting; Owner: -
 --
 
 CREATE TABLE accounting.accounthierarchy (
@@ -295,10 +321,8 @@ CREATE TABLE accounting.accounthierarchy (
 );
 
 
-ALTER TABLE accounting.accounthierarchy OWNER TO postgres;
-
 --
--- Name: accountingday; Type: TABLE; Schema: accounting; Owner: postgres
+-- Name: accountingday; Type: TABLE; Schema: accounting; Owner: -
 --
 
 CREATE TABLE accounting.accountingday (
@@ -313,10 +337,8 @@ CREATE TABLE accounting.accountingday (
 );
 
 
-ALTER TABLE accounting.accountingday OWNER TO postgres;
-
 --
--- Name: accountingperiode; Type: TABLE; Schema: accounting; Owner: postgres
+-- Name: accountingperiode; Type: TABLE; Schema: accounting; Owner: -
 --
 
 CREATE TABLE accounting.accountingperiode (
@@ -332,10 +354,8 @@ CREATE TABLE accounting.accountingperiode (
 );
 
 
-ALTER TABLE accounting.accountingperiode OWNER TO postgres;
-
 --
--- Name: accountingyear; Type: TABLE; Schema: accounting; Owner: postgres
+-- Name: accountingyear; Type: TABLE; Schema: accounting; Owner: -
 --
 
 CREATE TABLE accounting.accountingyear (
@@ -349,10 +369,8 @@ CREATE TABLE accounting.accountingyear (
 );
 
 
-ALTER TABLE accounting.accountingyear OWNER TO postgres;
-
 --
--- Name: accountinstance; Type: TABLE; Schema: accounting; Owner: postgres
+-- Name: accountinstance; Type: TABLE; Schema: accounting; Owner: -
 --
 
 CREATE TABLE accounting.accountinstance (
@@ -378,10 +396,8 @@ CREATE TABLE accounting.accountinstance (
 );
 
 
-ALTER TABLE accounting.accountinstance OWNER TO postgres;
-
 --
--- Name: accountinstance_neraca; Type: VIEW; Schema: accounting; Owner: postgres
+-- Name: accountinstance_neraca; Type: VIEW; Schema: accounting; Owner: -
 --
 
 CREATE VIEW accounting.accountinstance_neraca AS
@@ -399,10 +415,8 @@ CREATE VIEW accounting.accountinstance_neraca AS
   WHERE (((ai.account_code)::text = (a.account_code)::text) AND ((a.account_type)::text = ANY (ARRAY[('A'::character varying)::text, ('L'::character varying)::text, ('E'::character varying)::text])));
 
 
-ALTER VIEW accounting.accountinstance_neraca OWNER TO postgres;
-
 --
--- Name: accountinterface; Type: TABLE; Schema: accounting; Owner: postgres
+-- Name: accountinterface; Type: TABLE; Schema: accounting; Owner: -
 --
 
 CREATE TABLE accounting.accountinterface (
@@ -415,10 +429,8 @@ CREATE TABLE accounting.accountinterface (
 );
 
 
-ALTER TABLE accounting.accountinterface OWNER TO postgres;
-
 --
--- Name: accountinterfacemember; Type: TABLE; Schema: accounting; Owner: postgres
+-- Name: accountinterfacemember; Type: TABLE; Schema: accounting; Owner: -
 --
 
 CREATE TABLE accounting.accountinterfacemember (
@@ -428,10 +440,8 @@ CREATE TABLE accounting.accountinterfacemember (
 );
 
 
-ALTER TABLE accounting.accountinterfacemember OWNER TO postgres;
-
 --
--- Name: accountmanager; Type: TABLE; Schema: accounting; Owner: postgres
+-- Name: accountmanager; Type: TABLE; Schema: accounting; Owner: -
 --
 
 CREATE TABLE accounting.accountmanager (
@@ -443,10 +453,8 @@ CREATE TABLE accounting.accountmanager (
 );
 
 
-ALTER TABLE accounting.accountmanager OWNER TO postgres;
-
 --
--- Name: accsubsystem; Type: TABLE; Schema: accounting; Owner: postgres
+-- Name: accsubsystem; Type: TABLE; Schema: accounting; Owner: -
 --
 
 CREATE TABLE accounting.accsubsystem (
@@ -466,10 +474,8 @@ CREATE TABLE accounting.accsubsystem (
 );
 
 
-ALTER TABLE accounting.accsubsystem OWNER TO postgres;
-
 --
--- Name: blobregistration; Type: TABLE; Schema: accounting; Owner: postgres
+-- Name: blobregistration; Type: TABLE; Schema: accounting; Owner: -
 --
 
 CREATE TABLE accounting.blobregistration (
@@ -478,10 +484,8 @@ CREATE TABLE accounting.blobregistration (
 );
 
 
-ALTER TABLE accounting.blobregistration OWNER TO postgres;
-
 --
--- Name: cabang; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: cabang; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.cabang (
@@ -521,10 +525,8 @@ CREATE TABLE enterprise.cabang (
 );
 
 
-ALTER TABLE enterprise.cabang OWNER TO postgres;
-
 --
--- Name: branchlocation; Type: VIEW; Schema: accounting; Owner: postgres
+-- Name: branchlocation; Type: VIEW; Schema: accounting; Owner: -
 --
 
 CREATE VIEW accounting.branchlocation AS
@@ -541,10 +543,8 @@ CREATE VIEW accounting.branchlocation AS
    FROM enterprise.cabang;
 
 
-ALTER VIEW accounting.branchlocation OWNER TO postgres;
-
 --
--- Name: branchlocation_old; Type: TABLE; Schema: accounting; Owner: postgres
+-- Name: branchlocation_old; Type: TABLE; Schema: accounting; Owner: -
 --
 
 CREATE TABLE accounting.branchlocation_old (
@@ -558,10 +558,8 @@ CREATE TABLE accounting.branchlocation_old (
 );
 
 
-ALTER TABLE accounting.branchlocation_old OWNER TO postgres;
-
 --
--- Name: cashflowgroup; Type: TABLE; Schema: accounting; Owner: postgres
+-- Name: cashflowgroup; Type: TABLE; Schema: accounting; Owner: -
 --
 
 CREATE TABLE accounting.cashflowgroup (
@@ -577,10 +575,8 @@ CREATE TABLE accounting.cashflowgroup (
 );
 
 
-ALTER TABLE accounting.cashflowgroup OWNER TO postgres;
-
 --
--- Name: cashflowmember; Type: TABLE; Schema: accounting; Owner: postgres
+-- Name: cashflowmember; Type: TABLE; Schema: accounting; Owner: -
 --
 
 CREATE TABLE accounting.cashflowmember (
@@ -596,10 +592,8 @@ CREATE TABLE accounting.cashflowmember (
 );
 
 
-ALTER TABLE accounting.cashflowmember OWNER TO postgres;
-
 --
--- Name: cpalpamapping; Type: TABLE; Schema: accounting; Owner: postgres
+-- Name: cpalpamapping; Type: TABLE; Schema: accounting; Owner: -
 --
 
 CREATE TABLE accounting.cpalpamapping (
@@ -609,10 +603,8 @@ CREATE TABLE accounting.cpalpamapping (
 );
 
 
-ALTER TABLE accounting.cpalpamapping OWNER TO postgres;
-
 --
--- Name: currency; Type: TABLE; Schema: accounting; Owner: postgres
+-- Name: currency; Type: TABLE; Schema: accounting; Owner: -
 --
 
 CREATE TABLE accounting.currency (
@@ -649,10 +641,8 @@ CREATE TABLE accounting.currency (
 );
 
 
-ALTER TABLE accounting.currency OWNER TO postgres;
-
 --
--- Name: currency_pkpu; Type: TABLE; Schema: accounting; Owner: postgres
+-- Name: currency_pkpu; Type: TABLE; Schema: accounting; Owner: -
 --
 
 CREATE TABLE accounting.currency_pkpu (
@@ -689,10 +679,8 @@ CREATE TABLE accounting.currency_pkpu (
 );
 
 
-ALTER TABLE accounting.currency_pkpu OWNER TO postgres;
-
 --
--- Name: custom_idgen; Type: TABLE; Schema: accounting; Owner: postgres
+-- Name: custom_idgen; Type: TABLE; Schema: accounting; Owner: -
 --
 
 CREATE TABLE accounting.custom_idgen (
@@ -703,10 +691,8 @@ CREATE TABLE accounting.custom_idgen (
 );
 
 
-ALTER TABLE accounting.custom_idgen OWNER TO postgres;
-
 --
--- Name: dailybalance; Type: TABLE; Schema: accounting; Owner: postgres
+-- Name: dailybalance; Type: TABLE; Schema: accounting; Owner: -
 --
 
 CREATE TABLE accounting.dailybalance (
@@ -733,10 +719,8 @@ CREATE TABLE accounting.dailybalance (
 );
 
 
-ALTER TABLE accounting.dailybalance OWNER TO postgres;
-
 --
--- Name: dailyprojectbalance; Type: TABLE; Schema: accounting; Owner: postgres
+-- Name: dailyprojectbalance; Type: TABLE; Schema: accounting; Owner: -
 --
 
 CREATE TABLE accounting.dailyprojectbalance (
@@ -764,10 +748,8 @@ CREATE TABLE accounting.dailyprojectbalance (
 );
 
 
-ALTER TABLE accounting.dailyprojectbalance OWNER TO postgres;
-
 --
--- Name: enum_int; Type: TABLE; Schema: accounting; Owner: postgres
+-- Name: enum_int; Type: TABLE; Schema: accounting; Owner: -
 --
 
 CREATE TABLE accounting.enum_int (
@@ -777,10 +759,8 @@ CREATE TABLE accounting.enum_int (
 );
 
 
-ALTER TABLE accounting.enum_int OWNER TO postgres;
-
 --
--- Name: enum_varchar; Type: TABLE; Schema: accounting; Owner: postgres
+-- Name: enum_varchar; Type: TABLE; Schema: accounting; Owner: -
 --
 
 CREATE TABLE accounting.enum_varchar (
@@ -790,10 +770,8 @@ CREATE TABLE accounting.enum_varchar (
 );
 
 
-ALTER TABLE accounting.enum_varchar OWNER TO postgres;
-
 --
--- Name: fact_daily_balance; Type: TABLE; Schema: accounting; Owner: postgres
+-- Name: fact_daily_balance; Type: TABLE; Schema: accounting; Owner: -
 --
 
 CREATE TABLE accounting.fact_daily_balance (
@@ -809,10 +787,8 @@ CREATE TABLE accounting.fact_daily_balance (
 );
 
 
-ALTER TABLE accounting.fact_daily_balance OWNER TO postgres;
-
 --
--- Name: hi_permil; Type: TABLE; Schema: accounting; Owner: postgres
+-- Name: hi_permil; Type: TABLE; Schema: accounting; Owner: -
 --
 
 CREATE TABLE accounting.hi_permil (
@@ -827,10 +803,8 @@ CREATE TABLE accounting.hi_permil (
 );
 
 
-ALTER TABLE accounting.hi_permil OWNER TO postgres;
-
 --
--- Name: hipermildistribution; Type: TABLE; Schema: accounting; Owner: postgres
+-- Name: hipermildistribution; Type: TABLE; Schema: accounting; Owner: -
 --
 
 CREATE TABLE accounting.hipermildistribution (
@@ -841,10 +815,8 @@ CREATE TABLE accounting.hipermildistribution (
 );
 
 
-ALTER TABLE accounting.hipermildistribution OWNER TO postgres;
-
 --
--- Name: id_gen; Type: TABLE; Schema: accounting; Owner: postgres
+-- Name: id_gen; Type: TABLE; Schema: accounting; Owner: -
 --
 
 CREATE TABLE accounting.id_gen (
@@ -854,10 +826,8 @@ CREATE TABLE accounting.id_gen (
 );
 
 
-ALTER TABLE accounting.id_gen OWNER TO postgres;
-
 --
--- Name: intrnewtransaction; Type: TABLE; Schema: accounting; Owner: postgres
+-- Name: intrnewtransaction; Type: TABLE; Schema: accounting; Owner: -
 --
 
 CREATE TABLE accounting.intrnewtransaction (
@@ -869,10 +839,8 @@ CREATE TABLE accounting.intrnewtransaction (
 );
 
 
-ALTER TABLE accounting.intrnewtransaction OWNER TO postgres;
-
 --
--- Name: intrpicktransaction; Type: TABLE; Schema: accounting; Owner: postgres
+-- Name: intrpicktransaction; Type: TABLE; Schema: accounting; Owner: -
 --
 
 CREATE TABLE accounting.intrpicktransaction (
@@ -882,10 +850,8 @@ CREATE TABLE accounting.intrpicktransaction (
 );
 
 
-ALTER TABLE accounting.intrpicktransaction OWNER TO postgres;
-
 --
--- Name: jenisrak; Type: TABLE; Schema: accounting; Owner: postgres
+-- Name: jenisrak; Type: TABLE; Schema: accounting; Owner: -
 --
 
 CREATE TABLE accounting.jenisrak (
@@ -896,10 +862,8 @@ CREATE TABLE accounting.jenisrak (
 );
 
 
-ALTER TABLE accounting.jenisrak OWNER TO postgres;
-
 --
--- Name: journal; Type: TABLE; Schema: accounting; Owner: postgres
+-- Name: journal; Type: TABLE; Schema: accounting; Owner: -
 --
 
 CREATE TABLE accounting.journal (
@@ -934,10 +898,8 @@ CREATE TABLE accounting.journal (
 );
 
 
-ALTER TABLE accounting.journal OWNER TO postgres;
-
 --
--- Name: journalblock; Type: TABLE; Schema: accounting; Owner: postgres
+-- Name: journalblock; Type: TABLE; Schema: accounting; Owner: -
 --
 
 CREATE TABLE accounting.journalblock (
@@ -953,10 +915,8 @@ CREATE TABLE accounting.journalblock (
 );
 
 
-ALTER TABLE accounting.journalblock OWNER TO postgres;
-
 --
--- Name: journalcode; Type: TABLE; Schema: accounting; Owner: postgres
+-- Name: journalcode; Type: TABLE; Schema: accounting; Owner: -
 --
 
 CREATE TABLE accounting.journalcode (
@@ -971,10 +931,8 @@ CREATE TABLE accounting.journalcode (
 );
 
 
-ALTER TABLE accounting.journalcode OWNER TO postgres;
-
 --
--- Name: journaldeletion; Type: TABLE; Schema: accounting; Owner: postgres
+-- Name: journaldeletion; Type: TABLE; Schema: accounting; Owner: -
 --
 
 CREATE TABLE accounting.journaldeletion (
@@ -985,10 +943,8 @@ CREATE TABLE accounting.journaldeletion (
 );
 
 
-ALTER TABLE accounting.journaldeletion OWNER TO postgres;
-
 --
--- Name: journalitem; Type: TABLE; Schema: accounting; Owner: postgres
+-- Name: journalitem; Type: TABLE; Schema: accounting; Owner: -
 --
 
 CREATE TABLE accounting.journalitem (
@@ -1031,10 +987,8 @@ CREATE TABLE accounting.journalitem (
 );
 
 
-ALTER TABLE accounting.journalitem OWNER TO postgres;
-
 --
--- Name: journalitem_neraca; Type: VIEW; Schema: accounting; Owner: postgres
+-- Name: journalitem_neraca; Type: VIEW; Schema: accounting; Owner: -
 --
 
 CREATE VIEW accounting.journalitem_neraca AS
@@ -1060,10 +1014,8 @@ CREATE VIEW accounting.journalitem_neraca AS
   WHERE (((j.journal_no)::text = (i.fl_journal)::text) AND (i.accountinstance_id = t.accountinstance_id) AND ((t.account_code)::text = (a.account_code)::text) AND ((a.account_type)::text = ANY (ARRAY[('A'::character varying)::text, ('L'::character varying)::text, ('E'::character varying)::text, ('I'::character varying)::text, ('X'::character varying)::text])) AND ((j.is_posted)::text = 'T'::text));
 
 
-ALTER VIEW accounting.journalitem_neraca OWNER TO postgres;
-
 --
--- Name: journalitem_saldodana; Type: VIEW; Schema: accounting; Owner: postgres
+-- Name: journalitem_saldodana; Type: VIEW; Schema: accounting; Owner: -
 --
 
 CREATE VIEW accounting.journalitem_saldodana AS
@@ -1086,10 +1038,8 @@ CREATE VIEW accounting.journalitem_saldodana AS
   WHERE (((j.journal_no)::text = (i.fl_journal)::text) AND (i.accountinstance_id = t.accountinstance_id) AND ((t.account_code)::text = (a.account_code)::text) AND ((a.account_type)::text = ANY (ARRAY[('I'::character varying)::text, ('X'::character varying)::text])) AND ((j.is_posted)::text = 'T'::text));
 
 
-ALTER VIEW accounting.journalitem_saldodana OWNER TO postgres;
-
 --
--- Name: kurshistory; Type: TABLE; Schema: accounting; Owner: postgres
+-- Name: kurshistory; Type: TABLE; Schema: accounting; Owner: -
 --
 
 CREATE TABLE accounting.kurshistory (
@@ -1114,10 +1064,8 @@ CREATE TABLE accounting.kurshistory (
 );
 
 
-ALTER TABLE accounting.kurshistory OWNER TO postgres;
-
 --
--- Name: mapaccount; Type: TABLE; Schema: accounting; Owner: postgres
+-- Name: mapaccount; Type: TABLE; Schema: accounting; Owner: -
 --
 
 CREATE TABLE accounting.mapaccount (
@@ -1126,10 +1074,8 @@ CREATE TABLE accounting.mapaccount (
 );
 
 
-ALTER TABLE accounting.mapaccount OWNER TO postgres;
-
 --
--- Name: masterkurs; Type: TABLE; Schema: accounting; Owner: postgres
+-- Name: masterkurs; Type: TABLE; Schema: accounting; Owner: -
 --
 
 CREATE TABLE accounting.masterkurs (
@@ -1141,10 +1087,8 @@ CREATE TABLE accounting.masterkurs (
 );
 
 
-ALTER TABLE accounting.masterkurs OWNER TO postgres;
-
 --
--- Name: parameter; Type: TABLE; Schema: accounting; Owner: postgres
+-- Name: parameter; Type: TABLE; Schema: accounting; Owner: -
 --
 
 CREATE TABLE accounting.parameter (
@@ -1156,10 +1100,8 @@ CREATE TABLE accounting.parameter (
 );
 
 
-ALTER TABLE accounting.parameter OWNER TO postgres;
-
 --
--- Name: parameterglobaltes; Type: TABLE; Schema: accounting; Owner: postgres
+-- Name: parameterglobaltes; Type: TABLE; Schema: accounting; Owner: -
 --
 
 CREATE TABLE accounting.parameterglobaltes (
@@ -1175,10 +1117,8 @@ CREATE TABLE accounting.parameterglobaltes (
 );
 
 
-ALTER TABLE accounting.parameterglobaltes OWNER TO postgres;
-
 --
--- Name: periodebalance; Type: TABLE; Schema: accounting; Owner: postgres
+-- Name: periodebalance; Type: TABLE; Schema: accounting; Owner: -
 --
 
 CREATE TABLE accounting.periodebalance (
@@ -1203,10 +1143,8 @@ CREATE TABLE accounting.periodebalance (
 );
 
 
-ALTER TABLE accounting.periodebalance OWNER TO postgres;
-
 --
--- Name: periodeprojectbalance; Type: TABLE; Schema: accounting; Owner: postgres
+-- Name: periodeprojectbalance; Type: TABLE; Schema: accounting; Owner: -
 --
 
 CREATE TABLE accounting.periodeprojectbalance (
@@ -1232,10 +1170,8 @@ CREATE TABLE accounting.periodeprojectbalance (
 );
 
 
-ALTER TABLE accounting.periodeprojectbalance OWNER TO postgres;
-
 --
--- Name: project; Type: TABLE; Schema: accounting; Owner: postgres
+-- Name: project; Type: TABLE; Schema: accounting; Owner: -
 --
 
 CREATE TABLE accounting.project (
@@ -1250,10 +1186,8 @@ CREATE TABLE accounting.project (
 );
 
 
-ALTER TABLE accounting.project OWNER TO postgres;
-
 --
--- Name: rakcabang; Type: TABLE; Schema: accounting; Owner: postgres
+-- Name: rakcabang; Type: TABLE; Schema: accounting; Owner: -
 --
 
 CREATE TABLE accounting.rakcabang (
@@ -1264,10 +1198,8 @@ CREATE TABLE accounting.rakcabang (
 );
 
 
-ALTER TABLE accounting.rakcabang OWNER TO postgres;
-
 --
--- Name: rakpusat; Type: TABLE; Schema: accounting; Owner: postgres
+-- Name: rakpusat; Type: TABLE; Schema: accounting; Owner: -
 --
 
 CREATE TABLE accounting.rakpusat (
@@ -1277,10 +1209,8 @@ CREATE TABLE accounting.rakpusat (
 );
 
 
-ALTER TABLE accounting.rakpusat OWNER TO postgres;
-
 --
--- Name: registerkurs; Type: TABLE; Schema: accounting; Owner: postgres
+-- Name: registerkurs; Type: TABLE; Schema: accounting; Owner: -
 --
 
 CREATE TABLE accounting.registerkurs (
@@ -1304,10 +1234,8 @@ CREATE TABLE accounting.registerkurs (
 );
 
 
-ALTER TABLE accounting.registerkurs OWNER TO postgres;
-
 --
--- Name: revaluationhistory; Type: TABLE; Schema: accounting; Owner: postgres
+-- Name: revaluationhistory; Type: TABLE; Schema: accounting; Owner: -
 --
 
 CREATE TABLE accounting.revaluationhistory (
@@ -1320,10 +1248,8 @@ CREATE TABLE accounting.revaluationhistory (
 );
 
 
-ALTER TABLE accounting.revaluationhistory OWNER TO postgres;
-
 --
--- Name: rpvaccount; Type: TABLE; Schema: accounting; Owner: postgres
+-- Name: rpvaccount; Type: TABLE; Schema: accounting; Owner: -
 --
 
 CREATE TABLE accounting.rpvaccount (
@@ -1334,10 +1260,8 @@ CREATE TABLE accounting.rpvaccount (
 );
 
 
-ALTER TABLE accounting.rpvaccount OWNER TO postgres;
-
 --
--- Name: rpvaccountdetail; Type: TABLE; Schema: accounting; Owner: postgres
+-- Name: rpvaccountdetail; Type: TABLE; Schema: accounting; Owner: -
 --
 
 CREATE TABLE accounting.rpvaccountdetail (
@@ -1350,10 +1274,8 @@ CREATE TABLE accounting.rpvaccountdetail (
 );
 
 
-ALTER TABLE accounting.rpvaccountdetail OWNER TO postgres;
-
 --
--- Name: seq_accounthierarchy; Type: SEQUENCE; Schema: accounting; Owner: postgres
+-- Name: seq_accounthierarchy; Type: SEQUENCE; Schema: accounting; Owner: -
 --
 
 CREATE SEQUENCE accounting.seq_accounthierarchy
@@ -1364,10 +1286,8 @@ CREATE SEQUENCE accounting.seq_accounthierarchy
     CACHE 1;
 
 
-ALTER SEQUENCE accounting.seq_accounthierarchy OWNER TO postgres;
-
 --
--- Name: seq_accountinstance; Type: SEQUENCE; Schema: accounting; Owner: postgres
+-- Name: seq_accountinstance; Type: SEQUENCE; Schema: accounting; Owner: -
 --
 
 CREATE SEQUENCE accounting.seq_accountinstance
@@ -1378,10 +1298,8 @@ CREATE SEQUENCE accounting.seq_accountinstance
     CACHE 1;
 
 
-ALTER SEQUENCE accounting.seq_accountinstance OWNER TO postgres;
-
 --
--- Name: seq_cashflowgroup; Type: SEQUENCE; Schema: accounting; Owner: postgres
+-- Name: seq_cashflowgroup; Type: SEQUENCE; Schema: accounting; Owner: -
 --
 
 CREATE SEQUENCE accounting.seq_cashflowgroup
@@ -1392,10 +1310,8 @@ CREATE SEQUENCE accounting.seq_cashflowgroup
     CACHE 1;
 
 
-ALTER SEQUENCE accounting.seq_cashflowgroup OWNER TO postgres;
-
 --
--- Name: seq_cashflowmember; Type: SEQUENCE; Schema: accounting; Owner: postgres
+-- Name: seq_cashflowmember; Type: SEQUENCE; Schema: accounting; Owner: -
 --
 
 CREATE SEQUENCE accounting.seq_cashflowmember
@@ -1406,10 +1322,8 @@ CREATE SEQUENCE accounting.seq_cashflowmember
     CACHE 1;
 
 
-ALTER SEQUENCE accounting.seq_cashflowmember OWNER TO postgres;
-
 --
--- Name: seq_custom_idgen; Type: SEQUENCE; Schema: accounting; Owner: postgres
+-- Name: seq_custom_idgen; Type: SEQUENCE; Schema: accounting; Owner: -
 --
 
 CREATE SEQUENCE accounting.seq_custom_idgen
@@ -1420,10 +1334,8 @@ CREATE SEQUENCE accounting.seq_custom_idgen
     CACHE 1;
 
 
-ALTER SEQUENCE accounting.seq_custom_idgen OWNER TO postgres;
-
 --
--- Name: seq_dailybalance; Type: SEQUENCE; Schema: accounting; Owner: postgres
+-- Name: seq_dailybalance; Type: SEQUENCE; Schema: accounting; Owner: -
 --
 
 CREATE SEQUENCE accounting.seq_dailybalance
@@ -1434,10 +1346,8 @@ CREATE SEQUENCE accounting.seq_dailybalance
     CACHE 1;
 
 
-ALTER SEQUENCE accounting.seq_dailybalance OWNER TO postgres;
-
 --
--- Name: seq_fact_daily_balance; Type: SEQUENCE; Schema: accounting; Owner: postgres
+-- Name: seq_fact_daily_balance; Type: SEQUENCE; Schema: accounting; Owner: -
 --
 
 CREATE SEQUENCE accounting.seq_fact_daily_balance
@@ -1448,10 +1358,8 @@ CREATE SEQUENCE accounting.seq_fact_daily_balance
     CACHE 1;
 
 
-ALTER SEQUENCE accounting.seq_fact_daily_balance OWNER TO postgres;
-
 --
--- Name: seq_journalblock; Type: SEQUENCE; Schema: accounting; Owner: postgres
+-- Name: seq_journalblock; Type: SEQUENCE; Schema: accounting; Owner: -
 --
 
 CREATE SEQUENCE accounting.seq_journalblock
@@ -1462,10 +1370,8 @@ CREATE SEQUENCE accounting.seq_journalblock
     CACHE 1;
 
 
-ALTER SEQUENCE accounting.seq_journalblock OWNER TO postgres;
-
 --
--- Name: seq_journalcreation; Type: SEQUENCE; Schema: accounting; Owner: postgres
+-- Name: seq_journalcreation; Type: SEQUENCE; Schema: accounting; Owner: -
 --
 
 CREATE SEQUENCE accounting.seq_journalcreation
@@ -1476,10 +1382,8 @@ CREATE SEQUENCE accounting.seq_journalcreation
     CACHE 1;
 
 
-ALTER SEQUENCE accounting.seq_journalcreation OWNER TO postgres;
-
 --
--- Name: seq_test; Type: SEQUENCE; Schema: accounting; Owner: postgres
+-- Name: seq_test; Type: SEQUENCE; Schema: accounting; Owner: -
 --
 
 CREATE SEQUENCE accounting.seq_test
@@ -1490,10 +1394,8 @@ CREATE SEQUENCE accounting.seq_test
     CACHE 1;
 
 
-ALTER SEQUENCE accounting.seq_test OWNER TO postgres;
-
 --
--- Name: sim_logrun; Type: TABLE; Schema: accounting; Owner: postgres
+-- Name: sim_logrun; Type: TABLE; Schema: accounting; Owner: -
 --
 
 CREATE TABLE accounting.sim_logrun (
@@ -1506,10 +1408,8 @@ CREATE TABLE accounting.sim_logrun (
 );
 
 
-ALTER TABLE accounting.sim_logrun OWNER TO postgres;
-
 --
--- Name: snapshot_accountinstance; Type: TABLE; Schema: accounting; Owner: postgres
+-- Name: snapshot_accountinstance; Type: TABLE; Schema: accounting; Owner: -
 --
 
 CREATE TABLE accounting.snapshot_accountinstance (
@@ -1537,10 +1437,8 @@ CREATE TABLE accounting.snapshot_accountinstance (
 );
 
 
-ALTER TABLE accounting.snapshot_accountinstance OWNER TO postgres;
-
 --
--- Name: subsysteminteraction; Type: TABLE; Schema: accounting; Owner: postgres
+-- Name: subsysteminteraction; Type: TABLE; Schema: accounting; Owner: -
 --
 
 CREATE TABLE accounting.subsysteminteraction (
@@ -1554,10 +1452,8 @@ CREATE TABLE accounting.subsysteminteraction (
 );
 
 
-ALTER TABLE accounting.subsysteminteraction OWNER TO postgres;
-
 --
--- Name: tempcandidatejournal; Type: TABLE; Schema: accounting; Owner: postgres
+-- Name: tempcandidatejournal; Type: TABLE; Schema: accounting; Owner: -
 --
 
 CREATE TABLE accounting.tempcandidatejournal (
@@ -1575,10 +1471,8 @@ CREATE TABLE accounting.tempcandidatejournal (
 );
 
 
-ALTER TABLE accounting.tempcandidatejournal OWNER TO postgres;
-
 --
--- Name: temptable; Type: TABLE; Schema: accounting; Owner: postgres
+-- Name: temptable; Type: TABLE; Schema: accounting; Owner: -
 --
 
 CREATE TABLE accounting.temptable (
@@ -1592,10 +1486,8 @@ CREATE TABLE accounting.temptable (
 );
 
 
-ALTER TABLE accounting.temptable OWNER TO postgres;
-
 --
--- Name: temptable_RAK; Type: TABLE; Schema: accounting; Owner: postgres
+-- Name: temptable_RAK; Type: TABLE; Schema: accounting; Owner: -
 --
 
 CREATE TABLE accounting."temptable_RAK" (
@@ -1609,10 +1501,8 @@ CREATE TABLE accounting."temptable_RAK" (
 );
 
 
-ALTER TABLE accounting."temptable_RAK" OWNER TO postgres;
-
 --
--- Name: temptable_ori; Type: TABLE; Schema: accounting; Owner: postgres
+-- Name: temptable_ori; Type: TABLE; Schema: accounting; Owner: -
 --
 
 CREATE TABLE accounting.temptable_ori (
@@ -1626,10 +1516,8 @@ CREATE TABLE accounting.temptable_ori (
 );
 
 
-ALTER TABLE accounting.temptable_ori OWNER TO postgres;
-
 --
--- Name: temptable_rpv; Type: TABLE; Schema: accounting; Owner: postgres
+-- Name: temptable_rpv; Type: TABLE; Schema: accounting; Owner: -
 --
 
 CREATE TABLE accounting.temptable_rpv (
@@ -1643,10 +1531,8 @@ CREATE TABLE accounting.temptable_rpv (
 );
 
 
-ALTER TABLE accounting.temptable_rpv OWNER TO postgres;
-
 --
--- Name: temptabledata; Type: TABLE; Schema: accounting; Owner: postgres
+-- Name: temptabledata; Type: TABLE; Schema: accounting; Owner: -
 --
 
 CREATE TABLE accounting.temptabledata (
@@ -1660,10 +1546,8 @@ CREATE TABLE accounting.temptabledata (
 );
 
 
-ALTER TABLE accounting.temptabledata OWNER TO postgres;
-
 --
--- Name: temptablenew; Type: TABLE; Schema: accounting; Owner: postgres
+-- Name: temptablenew; Type: TABLE; Schema: accounting; Owner: -
 --
 
 CREATE TABLE accounting.temptablenew (
@@ -1677,10 +1561,8 @@ CREATE TABLE accounting.temptablenew (
 );
 
 
-ALTER TABLE accounting.temptablenew OWNER TO postgres;
-
 --
--- Name: transaksirak; Type: TABLE; Schema: accounting; Owner: postgres
+-- Name: transaksirak; Type: TABLE; Schema: accounting; Owner: -
 --
 
 CREATE TABLE accounting.transaksirak (
@@ -1699,10 +1581,8 @@ CREATE TABLE accounting.transaksirak (
 );
 
 
-ALTER TABLE accounting.transaksirak OWNER TO postgres;
-
 --
--- Name: userapp; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: userapp; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.userapp (
@@ -1746,10 +1626,8 @@ CREATE TABLE enterprise.userapp (
 );
 
 
-ALTER TABLE enterprise.userapp OWNER TO postgres;
-
 --
--- Name: userapp; Type: VIEW; Schema: accounting; Owner: postgres
+-- Name: userapp; Type: VIEW; Schema: accounting; Owner: -
 --
 
 CREATE VIEW accounting.userapp AS
@@ -1764,10 +1642,8 @@ CREATE VIEW accounting.userapp AS
    FROM enterprise.userapp;
 
 
-ALTER VIEW accounting.userapp OWNER TO postgres;
-
 --
--- Name: userapp_old; Type: TABLE; Schema: accounting; Owner: postgres
+-- Name: userapp_old; Type: TABLE; Schema: accounting; Owner: -
 --
 
 CREATE TABLE accounting.userapp_old (
@@ -1783,10 +1659,8 @@ CREATE TABLE accounting.userapp_old (
 );
 
 
-ALTER TABLE accounting.userapp_old OWNER TO postgres;
-
 --
--- Name: usergroup; Type: TABLE; Schema: accounting; Owner: postgres
+-- Name: usergroup; Type: TABLE; Schema: accounting; Owner: -
 --
 
 CREATE TABLE accounting.usergroup (
@@ -1798,10 +1672,8 @@ CREATE TABLE accounting.usergroup (
 );
 
 
-ALTER TABLE accounting.usergroup OWNER TO postgres;
-
 --
--- Name: usergroupapp; Type: TABLE; Schema: accounting; Owner: postgres
+-- Name: usergroupapp; Type: TABLE; Schema: accounting; Owner: -
 --
 
 CREATE TABLE accounting.usergroupapp (
@@ -1810,10 +1682,8 @@ CREATE TABLE accounting.usergroupapp (
 );
 
 
-ALTER TABLE accounting.usergroupapp OWNER TO postgres;
-
 --
--- Name: vendor; Type: TABLE; Schema: accounting; Owner: postgres
+-- Name: vendor; Type: TABLE; Schema: accounting; Owner: -
 --
 
 CREATE TABLE accounting.vendor (
@@ -1825,10 +1695,8 @@ CREATE TABLE accounting.vendor (
 );
 
 
-ALTER TABLE accounting.vendor OWNER TO postgres;
-
 --
--- Name: auth_group; Type: TABLE; Schema: dashboard; Owner: postgres
+-- Name: auth_group; Type: TABLE; Schema: dashboard; Owner: -
 --
 
 CREATE TABLE dashboard.auth_group (
@@ -1837,10 +1705,8 @@ CREATE TABLE dashboard.auth_group (
 );
 
 
-ALTER TABLE dashboard.auth_group OWNER TO postgres;
-
 --
--- Name: auth_group_id_seq; Type: SEQUENCE; Schema: dashboard; Owner: postgres
+-- Name: auth_group_id_seq; Type: SEQUENCE; Schema: dashboard; Owner: -
 --
 
 CREATE SEQUENCE dashboard.auth_group_id_seq
@@ -1851,17 +1717,15 @@ CREATE SEQUENCE dashboard.auth_group_id_seq
     CACHE 1;
 
 
-ALTER SEQUENCE dashboard.auth_group_id_seq OWNER TO postgres;
-
 --
--- Name: auth_group_id_seq; Type: SEQUENCE OWNED BY; Schema: dashboard; Owner: postgres
+-- Name: auth_group_id_seq; Type: SEQUENCE OWNED BY; Schema: dashboard; Owner: -
 --
 
 ALTER SEQUENCE dashboard.auth_group_id_seq OWNED BY dashboard.auth_group.id;
 
 
 --
--- Name: auth_group_permissions; Type: TABLE; Schema: dashboard; Owner: postgres
+-- Name: auth_group_permissions; Type: TABLE; Schema: dashboard; Owner: -
 --
 
 CREATE TABLE dashboard.auth_group_permissions (
@@ -1871,10 +1735,8 @@ CREATE TABLE dashboard.auth_group_permissions (
 );
 
 
-ALTER TABLE dashboard.auth_group_permissions OWNER TO postgres;
-
 --
--- Name: auth_group_permissions_id_seq; Type: SEQUENCE; Schema: dashboard; Owner: postgres
+-- Name: auth_group_permissions_id_seq; Type: SEQUENCE; Schema: dashboard; Owner: -
 --
 
 CREATE SEQUENCE dashboard.auth_group_permissions_id_seq
@@ -1885,17 +1747,15 @@ CREATE SEQUENCE dashboard.auth_group_permissions_id_seq
     CACHE 1;
 
 
-ALTER SEQUENCE dashboard.auth_group_permissions_id_seq OWNER TO postgres;
-
 --
--- Name: auth_group_permissions_id_seq; Type: SEQUENCE OWNED BY; Schema: dashboard; Owner: postgres
+-- Name: auth_group_permissions_id_seq; Type: SEQUENCE OWNED BY; Schema: dashboard; Owner: -
 --
 
 ALTER SEQUENCE dashboard.auth_group_permissions_id_seq OWNED BY dashboard.auth_group_permissions.id;
 
 
 --
--- Name: auth_permission; Type: TABLE; Schema: dashboard; Owner: postgres
+-- Name: auth_permission; Type: TABLE; Schema: dashboard; Owner: -
 --
 
 CREATE TABLE dashboard.auth_permission (
@@ -1906,10 +1766,8 @@ CREATE TABLE dashboard.auth_permission (
 );
 
 
-ALTER TABLE dashboard.auth_permission OWNER TO postgres;
-
 --
--- Name: auth_permission_id_seq; Type: SEQUENCE; Schema: dashboard; Owner: postgres
+-- Name: auth_permission_id_seq; Type: SEQUENCE; Schema: dashboard; Owner: -
 --
 
 CREATE SEQUENCE dashboard.auth_permission_id_seq
@@ -1920,17 +1778,15 @@ CREATE SEQUENCE dashboard.auth_permission_id_seq
     CACHE 1;
 
 
-ALTER SEQUENCE dashboard.auth_permission_id_seq OWNER TO postgres;
-
 --
--- Name: auth_permission_id_seq; Type: SEQUENCE OWNED BY; Schema: dashboard; Owner: postgres
+-- Name: auth_permission_id_seq; Type: SEQUENCE OWNED BY; Schema: dashboard; Owner: -
 --
 
 ALTER SEQUENCE dashboard.auth_permission_id_seq OWNED BY dashboard.auth_permission.id;
 
 
 --
--- Name: auth_user; Type: TABLE; Schema: dashboard; Owner: postgres
+-- Name: auth_user; Type: TABLE; Schema: dashboard; Owner: -
 --
 
 CREATE TABLE dashboard.auth_user (
@@ -1948,10 +1804,8 @@ CREATE TABLE dashboard.auth_user (
 );
 
 
-ALTER TABLE dashboard.auth_user OWNER TO postgres;
-
 --
--- Name: auth_user_groups; Type: TABLE; Schema: dashboard; Owner: postgres
+-- Name: auth_user_groups; Type: TABLE; Schema: dashboard; Owner: -
 --
 
 CREATE TABLE dashboard.auth_user_groups (
@@ -1961,10 +1815,8 @@ CREATE TABLE dashboard.auth_user_groups (
 );
 
 
-ALTER TABLE dashboard.auth_user_groups OWNER TO postgres;
-
 --
--- Name: auth_user_groups_id_seq; Type: SEQUENCE; Schema: dashboard; Owner: postgres
+-- Name: auth_user_groups_id_seq; Type: SEQUENCE; Schema: dashboard; Owner: -
 --
 
 CREATE SEQUENCE dashboard.auth_user_groups_id_seq
@@ -1975,17 +1827,15 @@ CREATE SEQUENCE dashboard.auth_user_groups_id_seq
     CACHE 1;
 
 
-ALTER SEQUENCE dashboard.auth_user_groups_id_seq OWNER TO postgres;
-
 --
--- Name: auth_user_groups_id_seq; Type: SEQUENCE OWNED BY; Schema: dashboard; Owner: postgres
+-- Name: auth_user_groups_id_seq; Type: SEQUENCE OWNED BY; Schema: dashboard; Owner: -
 --
 
 ALTER SEQUENCE dashboard.auth_user_groups_id_seq OWNED BY dashboard.auth_user_groups.id;
 
 
 --
--- Name: auth_user_id_seq; Type: SEQUENCE; Schema: dashboard; Owner: postgres
+-- Name: auth_user_id_seq; Type: SEQUENCE; Schema: dashboard; Owner: -
 --
 
 CREATE SEQUENCE dashboard.auth_user_id_seq
@@ -1996,17 +1846,15 @@ CREATE SEQUENCE dashboard.auth_user_id_seq
     CACHE 1;
 
 
-ALTER SEQUENCE dashboard.auth_user_id_seq OWNER TO postgres;
-
 --
--- Name: auth_user_id_seq; Type: SEQUENCE OWNED BY; Schema: dashboard; Owner: postgres
+-- Name: auth_user_id_seq; Type: SEQUENCE OWNED BY; Schema: dashboard; Owner: -
 --
 
 ALTER SEQUENCE dashboard.auth_user_id_seq OWNED BY dashboard.auth_user.id;
 
 
 --
--- Name: auth_user_user_permissions; Type: TABLE; Schema: dashboard; Owner: postgres
+-- Name: auth_user_user_permissions; Type: TABLE; Schema: dashboard; Owner: -
 --
 
 CREATE TABLE dashboard.auth_user_user_permissions (
@@ -2016,10 +1864,8 @@ CREATE TABLE dashboard.auth_user_user_permissions (
 );
 
 
-ALTER TABLE dashboard.auth_user_user_permissions OWNER TO postgres;
-
 --
--- Name: auth_user_user_permissions_id_seq; Type: SEQUENCE; Schema: dashboard; Owner: postgres
+-- Name: auth_user_user_permissions_id_seq; Type: SEQUENCE; Schema: dashboard; Owner: -
 --
 
 CREATE SEQUENCE dashboard.auth_user_user_permissions_id_seq
@@ -2030,17 +1876,15 @@ CREATE SEQUENCE dashboard.auth_user_user_permissions_id_seq
     CACHE 1;
 
 
-ALTER SEQUENCE dashboard.auth_user_user_permissions_id_seq OWNER TO postgres;
-
 --
--- Name: auth_user_user_permissions_id_seq; Type: SEQUENCE OWNED BY; Schema: dashboard; Owner: postgres
+-- Name: auth_user_user_permissions_id_seq; Type: SEQUENCE OWNED BY; Schema: dashboard; Owner: -
 --
 
 ALTER SEQUENCE dashboard.auth_user_user_permissions_id_seq OWNED BY dashboard.auth_user_user_permissions.id;
 
 
 --
--- Name: django_admin_log; Type: TABLE; Schema: dashboard; Owner: postgres
+-- Name: django_admin_log; Type: TABLE; Schema: dashboard; Owner: -
 --
 
 CREATE TABLE dashboard.django_admin_log (
@@ -2056,10 +1900,8 @@ CREATE TABLE dashboard.django_admin_log (
 );
 
 
-ALTER TABLE dashboard.django_admin_log OWNER TO postgres;
-
 --
--- Name: django_admin_log_id_seq; Type: SEQUENCE; Schema: dashboard; Owner: postgres
+-- Name: django_admin_log_id_seq; Type: SEQUENCE; Schema: dashboard; Owner: -
 --
 
 CREATE SEQUENCE dashboard.django_admin_log_id_seq
@@ -2070,17 +1912,15 @@ CREATE SEQUENCE dashboard.django_admin_log_id_seq
     CACHE 1;
 
 
-ALTER SEQUENCE dashboard.django_admin_log_id_seq OWNER TO postgres;
-
 --
--- Name: django_admin_log_id_seq; Type: SEQUENCE OWNED BY; Schema: dashboard; Owner: postgres
+-- Name: django_admin_log_id_seq; Type: SEQUENCE OWNED BY; Schema: dashboard; Owner: -
 --
 
 ALTER SEQUENCE dashboard.django_admin_log_id_seq OWNED BY dashboard.django_admin_log.id;
 
 
 --
--- Name: django_content_type; Type: TABLE; Schema: dashboard; Owner: postgres
+-- Name: django_content_type; Type: TABLE; Schema: dashboard; Owner: -
 --
 
 CREATE TABLE dashboard.django_content_type (
@@ -2090,10 +1930,8 @@ CREATE TABLE dashboard.django_content_type (
 );
 
 
-ALTER TABLE dashboard.django_content_type OWNER TO postgres;
-
 --
--- Name: django_content_type_id_seq; Type: SEQUENCE; Schema: dashboard; Owner: postgres
+-- Name: django_content_type_id_seq; Type: SEQUENCE; Schema: dashboard; Owner: -
 --
 
 CREATE SEQUENCE dashboard.django_content_type_id_seq
@@ -2104,17 +1942,15 @@ CREATE SEQUENCE dashboard.django_content_type_id_seq
     CACHE 1;
 
 
-ALTER SEQUENCE dashboard.django_content_type_id_seq OWNER TO postgres;
-
 --
--- Name: django_content_type_id_seq; Type: SEQUENCE OWNED BY; Schema: dashboard; Owner: postgres
+-- Name: django_content_type_id_seq; Type: SEQUENCE OWNED BY; Schema: dashboard; Owner: -
 --
 
 ALTER SEQUENCE dashboard.django_content_type_id_seq OWNED BY dashboard.django_content_type.id;
 
 
 --
--- Name: django_migrations; Type: TABLE; Schema: dashboard; Owner: postgres
+-- Name: django_migrations; Type: TABLE; Schema: dashboard; Owner: -
 --
 
 CREATE TABLE dashboard.django_migrations (
@@ -2125,10 +1961,8 @@ CREATE TABLE dashboard.django_migrations (
 );
 
 
-ALTER TABLE dashboard.django_migrations OWNER TO postgres;
-
 --
--- Name: django_migrations_id_seq; Type: SEQUENCE; Schema: dashboard; Owner: postgres
+-- Name: django_migrations_id_seq; Type: SEQUENCE; Schema: dashboard; Owner: -
 --
 
 CREATE SEQUENCE dashboard.django_migrations_id_seq
@@ -2139,17 +1973,15 @@ CREATE SEQUENCE dashboard.django_migrations_id_seq
     CACHE 1;
 
 
-ALTER SEQUENCE dashboard.django_migrations_id_seq OWNER TO postgres;
-
 --
--- Name: django_migrations_id_seq; Type: SEQUENCE OWNED BY; Schema: dashboard; Owner: postgres
+-- Name: django_migrations_id_seq; Type: SEQUENCE OWNED BY; Schema: dashboard; Owner: -
 --
 
 ALTER SEQUENCE dashboard.django_migrations_id_seq OWNED BY dashboard.django_migrations.id;
 
 
 --
--- Name: accounttransactionitem; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: accounttransactionitem; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.accounttransactionitem (
@@ -2178,10 +2010,8 @@ CREATE TABLE transaction.accounttransactionitem (
 );
 
 
-ALTER TABLE transaction.accounttransactionitem OWNER TO postgres;
-
 --
--- Name: branch; Type: VIEW; Schema: transaction; Owner: postgres
+-- Name: branch; Type: VIEW; Schema: transaction; Owner: -
 --
 
 CREATE VIEW transaction.branch AS
@@ -2194,10 +2024,8 @@ CREATE VIEW transaction.branch AS
    FROM enterprise.cabang;
 
 
-ALTER VIEW transaction.branch OWNER TO postgres;
-
 --
--- Name: enum_varchar; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: enum_varchar; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.enum_varchar (
@@ -2207,10 +2035,8 @@ CREATE TABLE transaction.enum_varchar (
 );
 
 
-ALTER TABLE transaction.enum_varchar OWNER TO postgres;
-
 --
--- Name: financialaccount; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: financialaccount; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.financialaccount (
@@ -2229,10 +2055,8 @@ CREATE TABLE transaction.financialaccount (
 );
 
 
-ALTER TABLE transaction.financialaccount OWNER TO postgres;
-
 --
--- Name: product; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: product; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.product (
@@ -2263,10 +2087,8 @@ CREATE TABLE transaction.product (
 );
 
 
-ALTER TABLE transaction.product OWNER TO postgres;
-
 --
--- Name: productaccount; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: productaccount; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.productaccount (
@@ -2282,10 +2104,8 @@ CREATE TABLE transaction.productaccount (
 );
 
 
-ALTER TABLE transaction.productaccount OWNER TO postgres;
-
 --
--- Name: transaction; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: transaction; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.transaction (
@@ -2328,10 +2148,8 @@ CREATE TABLE transaction.transaction (
 );
 
 
-ALTER TABLE transaction.transaction OWNER TO postgres;
-
 --
--- Name: transactionitem; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: transactionitem; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.transactionitem (
@@ -2355,10 +2173,8 @@ CREATE TABLE transaction.transactionitem (
 );
 
 
-ALTER TABLE transaction.transactionitem OWNER TO postgres;
-
 --
--- Name: v_ashnaf_bymonthyear; Type: VIEW; Schema: dashboard; Owner: postgres
+-- Name: v_ashnaf_bymonthyear; Type: VIEW; Schema: dashboard; Owner: -
 --
 
 CREATE VIEW dashboard.v_ashnaf_bymonthyear AS
@@ -2381,10 +2197,8 @@ CREATE VIEW dashboard.v_ashnaf_bymonthyear AS
   GROUP BY (date_part('month'::text, t.actualdate)), (date_part('year'::text, t.actualdate)), a.ashnaf, ea.enum_description;
 
 
-ALTER VIEW dashboard.v_ashnaf_bymonthyear OWNER TO postgres;
-
 --
--- Name: budget; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: budget; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.budget (
@@ -2407,10 +2221,8 @@ CREATE TABLE transaction.budget (
 );
 
 
-ALTER TABLE transaction.budget OWNER TO postgres;
-
 --
--- Name: budgetowner; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: budgetowner; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.budgetowner (
@@ -2420,14 +2232,15 @@ CREATE TABLE transaction.budgetowner (
     level integer,
     is_detail character varying(1),
     ownercode character varying(10),
-    status character varying(1)
+    status character varying(1),
+    tglubah timestamp without time zone DEFAULT CURRENT_TIMESTAMP,
+    userpengubah character varying(30),
+    terminalubah character varying(30)
 );
 
 
-ALTER TABLE transaction.budgetowner OWNER TO postgres;
-
 --
--- Name: budgetperiod; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: budgetperiod; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.budgetperiod (
@@ -2439,10 +2252,8 @@ CREATE TABLE transaction.budgetperiod (
 );
 
 
-ALTER TABLE transaction.budgetperiod OWNER TO postgres;
-
 --
--- Name: budgettransaction; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: budgettransaction; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.budgettransaction (
@@ -2453,10 +2264,8 @@ CREATE TABLE transaction.budgettransaction (
 );
 
 
-ALTER TABLE transaction.budgettransaction OWNER TO postgres;
-
 --
--- Name: v_budget_bymonthyear; Type: VIEW; Schema: dashboard; Owner: postgres
+-- Name: v_budget_bymonthyear; Type: VIEW; Schema: dashboard; Owner: -
 --
 
 CREATE VIEW dashboard.v_budget_bymonthyear AS
@@ -2495,10 +2304,8 @@ CREATE VIEW dashboard.v_budget_bymonthyear AS
   ORDER BY q.budget_year, bp.periodvalue, q.ownername;
 
 
-ALTER VIEW dashboard.v_budget_bymonthyear OWNER TO postgres;
-
 --
--- Name: cashaccount; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: cashaccount; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.cashaccount (
@@ -2518,10 +2325,8 @@ CREATE TABLE transaction.cashaccount (
 );
 
 
-ALTER TABLE transaction.cashaccount OWNER TO postgres;
-
 --
--- Name: v_dist_monthyear_byproduct; Type: VIEW; Schema: dashboard; Owner: postgres
+-- Name: v_dist_monthyear_byproduct; Type: VIEW; Schema: dashboard; Owner: -
 --
 
 CREATE VIEW dashboard.v_dist_monthyear_byproduct AS
@@ -2554,10 +2359,8 @@ CREATE VIEW dashboard.v_dist_monthyear_byproduct AS
   GROUP BY (date_part('month'::text, t.actualdate)), (date_part('year'::text, t.actualdate)), f.accountno, f.accountname, p2.productname;
 
 
-ALTER VIEW dashboard.v_dist_monthyear_byproduct OWNER TO postgres;
-
 --
--- Name: donor; Type: TABLE; Schema: fund; Owner: postgres
+-- Name: donor; Type: TABLE; Schema: fund; Owner: -
 --
 
 CREATE TABLE fund.donor (
@@ -2593,10 +2396,8 @@ CREATE TABLE fund.donor (
 );
 
 
-ALTER TABLE fund.donor OWNER TO postgres;
-
 --
--- Name: donor; Type: VIEW; Schema: transaction; Owner: postgres
+-- Name: donor; Type: VIEW; Schema: transaction; Owner: -
 --
 
 CREATE VIEW transaction.donor AS
@@ -2626,10 +2427,8 @@ CREATE VIEW transaction.donor AS
    FROM fund.donor;
 
 
-ALTER VIEW transaction.donor OWNER TO postgres;
-
 --
--- Name: v_fund_monthyear_bycash; Type: VIEW; Schema: dashboard; Owner: postgres
+-- Name: v_fund_monthyear_bycash; Type: VIEW; Schema: dashboard; Owner: -
 --
 
 CREATE VIEW dashboard.v_fund_monthyear_bycash AS
@@ -2660,10 +2459,3816 @@ CREATE VIEW dashboard.v_fund_monthyear_bycash AS
   GROUP BY (date_part('month'::text, t.actualdate)), (date_part('year'::text, t.actualdate)), ch.accountno, ch.accountname;
 
 
-ALTER VIEW dashboard.v_fund_monthyear_bycash OWNER TO postgres;
+--
+-- Name: agg_collection_daily; Type: TABLE; Schema: dwh; Owner: -
+--
+
+CREATE TABLE dwh.agg_collection_daily (
+    actual_date date NOT NULL,
+    branch_code character varying(5) NOT NULL,
+    fund_entity integer NOT NULL,
+    amount numeric(20,2) NOT NULL
+);
+
 
 --
--- Name: aplikasi; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: agg_collection_daily_meta; Type: TABLE; Schema: dwh; Owner: -
+--
+
+CREATE TABLE dwh.agg_collection_daily_meta (
+    id smallint NOT NULL,
+    cutoff_date date NOT NULL,
+    refreshed_at timestamp with time zone NOT NULL,
+    row_count integer,
+    duration_ms integer,
+    CONSTRAINT agg_collection_daily_meta_id_check CHECK ((id = 1))
+);
+
+
+--
+-- Name: dm_budget_realization; Type: TABLE; Schema: dwh; Owner: -
+--
+
+CREATE TABLE dwh.dm_budget_realization (
+    id bigint NOT NULL,
+    budget_year smallint NOT NULL,
+    ownerid integer NOT NULL,
+    ownername character varying(100),
+    budget_amount numeric(18,2) DEFAULT 0 NOT NULL,
+    realization_amount numeric(18,2) DEFAULT 0 NOT NULL,
+    pct_realization numeric(6,1) DEFAULT 0 NOT NULL,
+    refreshed_at timestamp with time zone DEFAULT now() NOT NULL,
+    branch_key integer
+);
+
+
+--
+-- Name: anggaran_realisasi_id_seq; Type: SEQUENCE; Schema: dwh; Owner: -
+--
+
+CREATE SEQUENCE dwh.anggaran_realisasi_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: anggaran_realisasi_id_seq; Type: SEQUENCE OWNED BY; Schema: dwh; Owner: -
+--
+
+ALTER SEQUENCE dwh.anggaran_realisasi_id_seq OWNED BY dwh.dm_budget_realization.id;
+
+
+--
+-- Name: dm_asnaf_monthly; Type: TABLE; Schema: dwh; Owner: -
+--
+
+CREATE TABLE dwh.dm_asnaf_monthly (
+    id bigint NOT NULL,
+    realization_year smallint NOT NULL,
+    realization_month smallint NOT NULL,
+    ashnaf_code character varying(1) NOT NULL,
+    ashnaf_name character varying(50),
+    count_ashnaf integer DEFAULT 0 NOT NULL,
+    refreshed_at timestamp with time zone DEFAULT now() NOT NULL,
+    branch_key integer,
+    dist_amount numeric(18,2) DEFAULT 0 NOT NULL,
+    CONSTRAINT asnaf_monthly_realization_month_check CHECK (((realization_month >= 1) AND (realization_month <= 12)))
+);
+
+
+--
+-- Name: asnaf_monthly_id_seq; Type: SEQUENCE; Schema: dwh; Owner: -
+--
+
+CREATE SEQUENCE dwh.asnaf_monthly_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: asnaf_monthly_id_seq; Type: SEQUENCE OWNED BY; Schema: dwh; Owner: -
+--
+
+ALTER SEQUENCE dwh.asnaf_monthly_id_seq OWNED BY dwh.dm_asnaf_monthly.id;
+
+
+--
+-- Name: dim_branch; Type: TABLE; Schema: dwh; Owner: -
+--
+
+CREATE TABLE dwh.dim_branch (
+    branch_key integer NOT NULL,
+    branch_code character varying(20) NOT NULL,
+    branch_name character varying(60),
+    branch_type character varying(2),
+    branch_status character varying(1),
+    parent_branch_code character varying(20),
+    region_code character varying(3),
+    branch_level smallint,
+    is_active character varying(1),
+    input_date timestamp with time zone,
+    refreshed_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+--
+-- Name: dim_cabang_cabang_key_seq; Type: SEQUENCE; Schema: dwh; Owner: -
+--
+
+CREATE SEQUENCE dwh.dim_cabang_cabang_key_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: dim_cabang_cabang_key_seq; Type: SEQUENCE OWNED BY; Schema: dwh; Owner: -
+--
+
+ALTER SEQUENCE dwh.dim_cabang_cabang_key_seq OWNED BY dwh.dim_branch.branch_key;
+
+
+--
+-- Name: dim_donor; Type: TABLE; Schema: dwh; Owner: -
+--
+
+CREATE TABLE dwh.dim_donor (
+    donorkey bigint NOT NULL,
+    donorid integer NOT NULL,
+    donorno character varying(20),
+    donorname character varying(200),
+    donortype character varying(1),
+    donortype_label character varying(20),
+    joindate date,
+    join_year smallint,
+    join_month smallint,
+    status character varying(1),
+    branchcode character varying(5),
+    economicsector character varying(1),
+    donorgroup character varying(1),
+    donorlevel_code character varying(10),
+    donorlevel_desc character varying(50),
+    contactperson character varying(50),
+    refreshed_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+--
+-- Name: dim_donatur_donorkey_seq; Type: SEQUENCE; Schema: dwh; Owner: -
+--
+
+CREATE SEQUENCE dwh.dim_donatur_donorkey_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: dim_donatur_donorkey_seq; Type: SEQUENCE OWNED BY; Schema: dwh; Owner: -
+--
+
+ALTER SEQUENCE dwh.dim_donatur_donorkey_seq OWNED BY dwh.dim_donor.donorkey;
+
+
+--
+-- Name: dim_fund_type; Type: TABLE; Schema: dwh; Owner: -
+--
+
+CREATE TABLE dwh.dim_fund_type (
+    fund_entity_code smallint NOT NULL,
+    fund_name_id character varying(40) NOT NULL,
+    fund_name_en character varying(40) NOT NULL,
+    fund_category character varying(20) NOT NULL,
+    amil_max_pct numeric(5,2),
+    is_active boolean DEFAULT true NOT NULL
+);
+
+
+--
+-- Name: dm_dist_monthly; Type: TABLE; Schema: dwh; Owner: -
+--
+
+CREATE TABLE dwh.dm_dist_monthly (
+    id bigint NOT NULL,
+    dist_year smallint NOT NULL,
+    dist_month smallint NOT NULL,
+    accountno character varying(30),
+    accountname character varying(50),
+    productname character varying(60),
+    dist_amount numeric(18,2) DEFAULT 0 NOT NULL,
+    refreshed_at timestamp with time zone DEFAULT now() NOT NULL,
+    branch_key integer,
+    fund_entity smallint,
+    CONSTRAINT dist_monthly_dist_month_check CHECK (((dist_month >= 1) AND (dist_month <= 12)))
+);
+
+
+--
+-- Name: dist_monthly_id_seq; Type: SEQUENCE; Schema: dwh; Owner: -
+--
+
+CREATE SEQUENCE dwh.dist_monthly_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: dist_monthly_id_seq; Type: SEQUENCE OWNED BY; Schema: dwh; Owner: -
+--
+
+ALTER SEQUENCE dwh.dist_monthly_id_seq OWNED BY dwh.dm_dist_monthly.id;
+
+
+--
+-- Name: dm_account_balance; Type: TABLE; Schema: dwh; Owner: -
+--
+
+CREATE TABLE dwh.dm_account_balance (
+    id bigint NOT NULL,
+    accountno character varying(30) NOT NULL,
+    accountname character varying(50),
+    cashaccounttype character varying(1),
+    bankname character varying(100),
+    balance numeric(18,2) DEFAULT 0 NOT NULL,
+    refreshed_at timestamp with time zone DEFAULT now() NOT NULL,
+    branch_key integer
+);
+
+
+--
+-- Name: dm_authorization_summary; Type: TABLE; Schema: dwh; Owner: -
+--
+
+CREATE TABLE dwh.dm_authorization_summary (
+    id bigint NOT NULL,
+    pending_count integer DEFAULT 0 NOT NULL,
+    refreshed_at timestamp with time zone DEFAULT now() NOT NULL,
+    branch_key integer
+);
+
+
+--
+-- Name: dm_donor_monthly; Type: TABLE; Schema: dwh; Owner: -
+--
+
+CREATE TABLE dwh.dm_donor_monthly (
+    id bigint NOT NULL,
+    fund_year smallint NOT NULL,
+    fund_month smallint NOT NULL,
+    donor_active integer DEFAULT 0 NOT NULL,
+    donor_individual integer DEFAULT 0 NOT NULL,
+    donor_corporate integer DEFAULT 0 NOT NULL,
+    donor_new integer DEFAULT 0 NOT NULL,
+    refreshed_at timestamp with time zone DEFAULT now() NOT NULL,
+    branch_key integer,
+    CONSTRAINT donatur_monthly_fund_month_check CHECK (((fund_month >= 1) AND (fund_month <= 12)))
+);
+
+
+--
+-- Name: dm_fund_monthly; Type: TABLE; Schema: dwh; Owner: -
+--
+
+CREATE TABLE dwh.dm_fund_monthly (
+    id bigint NOT NULL,
+    fund_year smallint NOT NULL,
+    fund_month smallint NOT NULL,
+    accountno character varying(30),
+    accountname character varying(50),
+    fund_amount numeric(18,2) DEFAULT 0 NOT NULL,
+    refreshed_at timestamp with time zone DEFAULT now() NOT NULL,
+    branch_key integer,
+    productname character varying(60),
+    fund_entity smallint,
+    transaction_count integer DEFAULT 0 NOT NULL,
+    CONSTRAINT fund_monthly_fund_month_check CHECK (((fund_month >= 1) AND (fund_month <= 12)))
+);
+
+
+--
+-- Name: dm_program_memo; Type: TABLE; Schema: dwh; Owner: -
+--
+
+CREATE TABLE dwh.dm_program_memo (
+    id bigint NOT NULL,
+    realmemoid integer NOT NULL,
+    realmemonumber character varying(100),
+    realmemosubject character varying(100),
+    realmemoamount numeric(18,2),
+    realizationmemotype character varying(1),
+    realmemodate date,
+    refreshed_at timestamp with time zone DEFAULT now() NOT NULL,
+    branch_key integer
+);
+
+
+--
+-- Name: donatur_monthly_id_seq; Type: SEQUENCE; Schema: dwh; Owner: -
+--
+
+CREATE SEQUENCE dwh.donatur_monthly_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: donatur_monthly_id_seq; Type: SEQUENCE OWNED BY; Schema: dwh; Owner: -
+--
+
+ALTER SEQUENCE dwh.donatur_monthly_id_seq OWNED BY dwh.dm_donor_monthly.id;
+
+
+--
+-- Name: etl_log; Type: TABLE; Schema: dwh; Owner: -
+--
+
+CREATE TABLE dwh.etl_log (
+    id bigint NOT NULL,
+    run_at timestamp with time zone DEFAULT now() NOT NULL,
+    table_name character varying(60) NOT NULL,
+    status character varying(10) NOT NULL,
+    rows_affected integer,
+    duration_ms integer,
+    error_message text,
+    CONSTRAINT chk_etl_log_status CHECK (((status)::text = ANY (ARRAY[('SUCCESS'::character varying)::text, ('FAILED'::character varying)::text, ('PARTIAL'::character varying)::text])))
+);
+
+
+--
+-- Name: etl_log_id_seq; Type: SEQUENCE; Schema: dwh; Owner: -
+--
+
+CREATE SEQUENCE dwh.etl_log_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: etl_log_id_seq; Type: SEQUENCE OWNED BY; Schema: dwh; Owner: -
+--
+
+ALTER SEQUENCE dwh.etl_log_id_seq OWNED BY dwh.etl_log.id;
+
+
+--
+-- Name: etl_watermark; Type: TABLE; Schema: dwh; Owner: -
+--
+
+CREATE TABLE dwh.etl_watermark (
+    table_name character varying(60) NOT NULL,
+    last_year smallint,
+    last_month smallint,
+    last_run_at timestamp with time zone
+);
+
+
+--
+-- Name: fact_fundraising_monthly; Type: TABLE; Schema: dwh; Owner: -
+--
+
+CREATE TABLE dwh.fact_fundraising_monthly (
+    id bigint NOT NULL,
+    fund_year smallint NOT NULL,
+    fund_month smallint NOT NULL,
+    donorkey bigint NOT NULL,
+    channel_accountno character varying(30),
+    channel_accountname character varying(50),
+    productname character varying(60),
+    total_amount numeric(18,2) DEFAULT 0 NOT NULL,
+    count_transaksi integer DEFAULT 0 NOT NULL,
+    refreshed_at timestamp with time zone DEFAULT now() NOT NULL,
+    branch_key integer,
+    fund_entity smallint,
+    CONSTRAINT fact_penerimaan_monthly_fund_month_check CHECK (((fund_month >= 1) AND (fund_month <= 12)))
+);
+
+
+--
+-- Name: fact_penerimaan_monthly_id_seq; Type: SEQUENCE; Schema: dwh; Owner: -
+--
+
+CREATE SEQUENCE dwh.fact_penerimaan_monthly_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: fact_penerimaan_monthly_id_seq; Type: SEQUENCE OWNED BY; Schema: dwh; Owner: -
+--
+
+ALTER SEQUENCE dwh.fact_penerimaan_monthly_id_seq OWNED BY dwh.fact_fundraising_monthly.id;
+
+
+--
+-- Name: fund_monthly_id_seq; Type: SEQUENCE; Schema: dwh; Owner: -
+--
+
+CREATE SEQUENCE dwh.fund_monthly_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: fund_monthly_id_seq; Type: SEQUENCE OWNED BY; Schema: dwh; Owner: -
+--
+
+ALTER SEQUENCE dwh.fund_monthly_id_seq OWNED BY dwh.dm_fund_monthly.id;
+
+
+--
+-- Name: memo_realisasi_id_seq; Type: SEQUENCE; Schema: dwh; Owner: -
+--
+
+CREATE SEQUENCE dwh.memo_realisasi_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: memo_realisasi_id_seq; Type: SEQUENCE OWNED BY; Schema: dwh; Owner: -
+--
+
+ALTER SEQUENCE dwh.memo_realisasi_id_seq OWNED BY dwh.dm_program_memo.id;
+
+
+--
+-- Name: otorisasi_summary_id_seq; Type: SEQUENCE; Schema: dwh; Owner: -
+--
+
+CREATE SEQUENCE dwh.otorisasi_summary_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: otorisasi_summary_id_seq; Type: SEQUENCE OWNED BY; Schema: dwh; Owner: -
+--
+
+ALTER SEQUENCE dwh.otorisasi_summary_id_seq OWNED BY dwh.dm_authorization_summary.id;
+
+
+--
+-- Name: saldo_rekening_id_seq; Type: SEQUENCE; Schema: dwh; Owner: -
+--
+
+CREATE SEQUENCE dwh.saldo_rekening_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: saldo_rekening_id_seq; Type: SEQUENCE OWNED BY; Schema: dwh; Owner: -
+--
+
+ALTER SEQUENCE dwh.saldo_rekening_id_seq OWNED BY dwh.dm_account_balance.id;
+
+
+--
+-- Name: account; Type: TABLE; Schema: transaction; Owner: -
+--
+
+CREATE TABLE transaction.account (
+    account_code character varying(20) DEFAULT NULL::character varying NOT NULL,
+    account_name character varying(100) DEFAULT NULL::character varying,
+    account_level integer,
+    is_detail character varying(1) DEFAULT NULL::character varying,
+    account_type character varying(1) DEFAULT NULL::character varying,
+    is_system character varying(1) DEFAULT NULL::character varying,
+    userid_last_modified character varying(20) DEFAULT NULL::character varying,
+    time_last_modified timestamp(6) without time zone DEFAULT NULL::timestamp without time zone,
+    fl_parent_account character varying(20) DEFAULT NULL::character varying,
+    userid_create character varying(20) DEFAULT NULL::character varying,
+    time_create timestamp(6) without time zone DEFAULT NULL::timestamp without time zone,
+    balance double precision,
+    fl_cpa_accountcode character varying(20) DEFAULT NULL::character varying,
+    fl_lpa_accountcode character varying(20) DEFAULT NULL::character varying,
+    isactivaoffbalancesheet character varying(1) DEFAULT NULL::character varying,
+    isrpvrakreportshow character varying(1) DEFAULT NULL::character varying,
+    isrpvaccount character varying(1) DEFAULT NULL::character varying
+);
+
+
+--
+-- Name: v_amil_cashin; Type: VIEW; Schema: dwh; Owner: -
+--
+
+CREATE VIEW dwh.v_amil_cashin AS
+ SELECT t.actualdate,
+    t.branchcode AS branch_code,
+    a.account_code,
+    a.account_name,
+    t.description,
+    (i.amount)::double precision AS amount,
+    t.referenceno,
+    t.transactionno,
+    t.inputer,
+    t.authstatus,
+        CASE t.channelcode
+            WHEN 'R'::text THEN 'Kas Cabang'::text
+            WHEN 'P'::text THEN 'Kas Kecil'::text
+            WHEN 'A'::text THEN 'Bank'::text
+            ELSE 'Aktiva'::text
+        END AS channel,
+    i.transactionitemid
+   FROM ((transaction.transaction t
+     JOIN transaction.transactionitem i ON ((t.transactionid = i.transactionid)))
+     JOIN transaction.account a ON (((a.account_code)::text = (i.refaccountno)::text)))
+  WHERE (((t.transactioncode)::text = 'CI'::text) AND ((i.mutationtype)::text = 'C'::text));
+
+
+--
+-- Name: accounthierarchy; Type: TABLE; Schema: transaction; Owner: -
+--
+
+CREATE TABLE transaction.accounthierarchy (
+    accounthierarchy_id integer NOT NULL,
+    fl_parentaccountcode character varying(20) DEFAULT NULL::character varying,
+    fl_childaccountcode character varying(20) DEFAULT NULL::character varying
+);
+
+
+--
+-- Name: budgetitem; Type: TABLE; Schema: transaction; Owner: -
+--
+
+CREATE TABLE transaction.budgetitem (
+    budgetitemcode character varying(20),
+    budgetitemdescription character varying(250),
+    ownerid integer,
+    parentbudgetitemcode character varying(20),
+    level integer,
+    is_detail character varying(1) DEFAULT NULL::character varying,
+    itemid integer NOT NULL,
+    budgetitemname character varying(200) NOT NULL,
+    parentitemid integer,
+    branchcode character varying(5)
+);
+
+
+--
+-- Name: v_amil_cashout; Type: VIEW; Schema: dwh; Owner: -
+--
+
+CREATE VIEW dwh.v_amil_cashout AS
+ SELECT t.actualdate,
+    t.branchcode AS branch_code,
+    a.account_code,
+    a.account_name,
+    t.description,
+    (
+        CASE
+            WHEN ((i.mutationtype)::text = 'D'::text) THEN i.amount
+            ELSE (- i.amount)
+        END)::double precision AS amount,
+    t.referenceno,
+    t.transactionno,
+    t.inputer,
+    t.authstatus,
+        CASE t.channelcode
+            WHEN 'R'::text THEN 'Kas Cabang'::text
+            WHEN 'P'::text THEN 'Kas Kecil'::text
+            WHEN 'A'::text THEN 'Bank'::text
+            ELSE 'Aktiva'::text
+        END AS channel,
+    qb.budgetcode,
+    qb.budgetitemdescription,
+    i.transactionitemid
+   FROM (((transaction.transaction t
+     JOIN transaction.transactionitem i ON ((t.transactionid = i.transactionid)))
+     JOIN transaction.account a ON (((a.account_code)::text = (i.refaccountno)::text)))
+     LEFT JOIN ( SELECT bdt.transactionitemid,
+            bdg.budgetcode,
+            bdip.budgetitemdescription
+           FROM (((transaction.budget bdg
+             JOIN transaction.budgettransaction bdt ON ((bdg.budgetid = bdt.budgetid)))
+             JOIN transaction.budgetitem bdi ON ((bdg.itemid = bdi.itemid)))
+             JOIN transaction.budgetitem bdip ON ((bdi.parentitemid = bdip.itemid)))) qb ON ((qb.transactionitemid = i.transactionitemid)))
+  WHERE (EXISTS ( SELECT 1
+           FROM transaction.accounthierarchy ah
+          WHERE (((ah.fl_parentaccountcode)::text = '530000'::text) AND ((ah.fl_childaccountcode)::text = (a.account_code)::text))));
+
+
+--
+-- Name: accountreceivable; Type: TABLE; Schema: transaction; Owner: -
+--
+
+CREATE TABLE transaction.accountreceivable (
+    accountno character varying(30) DEFAULT NULL::character varying NOT NULL,
+    accountreceivabletype character varying(1) DEFAULT NULL::character varying,
+    employeeid character varying(20) DEFAULT NULL::character varying,
+    employeeidnumber integer,
+    externaldebtorid integer,
+    debtorid integer,
+    partnerid integer
+);
+
+
+--
+-- Name: externaldebtor; Type: TABLE; Schema: transaction; Owner: -
+--
+
+CREATE TABLE transaction.externaldebtor (
+    debtorid integer NOT NULL,
+    debtorname character varying(150),
+    debtorcode character varying(15),
+    debtoraddress character varying(200),
+    branchcode character varying(5),
+    description character varying(200),
+    debtorphone character varying(30)
+);
+
+
+--
+-- Name: v_ar_account; Type: VIEW; Schema: dwh; Owner: -
+--
+
+CREATE VIEW dwh.v_ar_account AS
+ SELECT a.accountno,
+    a.accountname,
+    a.branchcode AS branch_code,
+    b.accountreceivabletype AS ar_type,
+    c.description AS debtor_description
+   FROM ((transaction.financialaccount a
+     JOIN transaction.accountreceivable b ON (((a.accountno)::text = (b.accountno)::text)))
+     LEFT JOIN transaction.externaldebtor c ON ((b.debtorid = c.debtorid)));
+
+
+--
+-- Name: balancesumitem; Type: TABLE; Schema: transaction; Owner: -
+--
+
+CREATE TABLE transaction.balancesumitem (
+    itemid integer NOT NULL,
+    itemcode character varying(30),
+    itemname character varying(100),
+    groupcode character varying(10)
+);
+
+
+--
+-- Name: balancesumitemmember; Type: TABLE; Schema: transaction; Owner: -
+--
+
+CREATE TABLE transaction.balancesumitemmember (
+    memberid integer NOT NULL,
+    itemid integer,
+    account_code character varying(20)
+);
+
+
+--
+-- Name: v_aruskas_item_account; Type: VIEW; Schema: dwh; Owner: -
+--
+
+CREATE VIEW dwh.v_aruskas_item_account AS
+ SELECT t.groupcode AS group_code,
+    lower((t.itemcode)::text) AS item_code,
+    ac.account_code,
+    ac.account_type
+   FROM (((transaction.balancesumitem t
+     JOIN transaction.balancesumitemmember m ON ((m.itemid = t.itemid)))
+     JOIN transaction.accounthierarchy ah ON (((m.account_code)::text = (ah.fl_parentaccountcode)::text)))
+     JOIN transaction.account ac ON (((ah.fl_childaccountcode)::text = (ac.account_code)::text)));
+
+
+--
+-- Name: v_budget_summary; Type: VIEW; Schema: dwh; Owner: -
+--
+
+CREATE VIEW dwh.v_budget_summary AS
+ SELECT b.budgetid AS budget_id,
+    b.budgetcode AS budget_code,
+    bo.ownerid AS owner_id,
+    bo.ownername AS owner_name,
+    bo.ownercode AS owner_code,
+    bp.periodid AS period_id,
+    bp.periodvalue AS period_year,
+    b.branchcode AS branch_code,
+    bi.itemid AS item_id,
+    bi.budgetitemcode AS item_code,
+    bi.budgetitemname AS item_name,
+    bi.level,
+    bi.parentitemid AS parent_item_id,
+    (COALESCE(b.amount, (0)::double precision))::numeric(20,4) AS amount,
+    (COALESCE(b.realization, (0)::double precision))::numeric(20,4) AS realization,
+    ((COALESCE(b.amount, (0)::double precision) - COALESCE(b.realization, (0)::double precision)))::numeric(20,4) AS salvage_value,
+    b.isdetail,
+    b.budgettype,
+    b.itemcode,
+    b.itemname,
+    b.currencycode,
+    b.revisionid
+   FROM (((transaction.budget b
+     JOIN transaction.budgetowner bo ON ((b.ownerid = bo.ownerid)))
+     JOIN transaction.budgetperiod bp ON (((b.periodid = bp.periodid) AND (bp.parentperiodid IS NULL))))
+     LEFT JOIN transaction.budgetitem bi ON ((b.itemid = bi.itemid)))
+  WHERE (((b.budgettype)::text = 'Y'::text) AND ((b.isdetail)::text = 'F'::text));
+
+
+--
+-- Name: v_budget_transaction; Type: VIEW; Schema: dwh; Owner: -
+--
+
+CREATE VIEW dwh.v_budget_transaction AS
+ SELECT bt.transactionitemid AS transaction_item_id,
+    bt.budgetid AS budget_id,
+    b.budgetcode AS budget_code,
+    b.budgetid AS header_budget_id,
+    bo.ownerid AS owner_id,
+    bo.ownername AS owner_name,
+    bo.ownercode AS owner_code,
+    bp.periodid AS period_id,
+    bp.periodvalue AS period_year,
+    b.branchcode AS branch_code,
+    ti.transactionitemid,
+    ti.transactionid,
+    t.transactioncode,
+    t.transactionno AS no_transaksi,
+    (t.transactiondate)::date AS transaction_date,
+    (t.actualdate)::date AS actual_date,
+        CASE
+            WHEN ((bt.budgettranstype)::text = 'A'::text) THEN (ti.amount)::numeric(20,4)
+            ELSE (0)::numeric(20,4)
+        END AS realization_amount,
+        CASE
+            WHEN ((bt.budgettranstype)::text <> 'A'::text) THEN (ti.amount)::numeric(20,4)
+            ELSE (0)::numeric(20,4)
+        END AS return_amount,
+    bt.budgettranstype AS transaction_type,
+    ti.amount AS full_amount,
+    (ti.amount)::numeric(20,4) AS amount_numeric,
+    ti.accountcode,
+    ti.description,
+    t.inputer,
+    t.referenceno AS reference_no,
+    t.authstatus,
+    t.isposted,
+    ti.currencycode
+   FROM (((((transaction.budgettransaction bt
+     JOIN transaction.budget b ON ((bt.budgetid = b.budgetid)))
+     JOIN transaction.budgetowner bo ON ((b.ownerid = bo.ownerid)))
+     JOIN transaction.budgetperiod bp ON ((b.periodid = bp.periodid)))
+     JOIN transaction.transactionitem ti ON ((bt.transactionitemid = ti.transactionitemid)))
+     JOIN transaction.transaction t ON ((ti.transactionid = t.transactionid)))
+  WHERE ((b.budgettype)::text = 'Y'::text);
+
+
+--
+-- Name: v_cash_mutation; Type: VIEW; Schema: dwh; Owner: -
+--
+
+CREATE VIEW dwh.v_cash_mutation AS
+ SELECT a.accountno AS account_no,
+    t.actualdate,
+    t.transactionid,
+    t.transactionno,
+    i.mutationtype,
+    i.amount,
+    t.referenceno AS reference_no,
+    t.description,
+    t.authstatus AS auth_status,
+    t.inputer,
+    i.transactionitemid
+   FROM ((transaction.accounttransactionitem a
+     JOIN transaction.transactionitem i ON ((a.transactionitemid = i.transactionitemid)))
+     JOIN transaction.transaction t ON ((i.transactionid = t.transactionid)));
+
+
+--
+-- Name: cashaccountall; Type: VIEW; Schema: transaction; Owner: -
+--
+
+CREATE VIEW transaction.cashaccountall AS
+ SELECT a.accountno,
+    a.accountname,
+    a.branchcode,
+    a.currencycode,
+    a.balance,
+    b.bankaccountno,
+    a.status,
+    b.bankcode,
+    b.bankname,
+    b.cashaccounttype
+   FROM transaction.financialaccount a,
+    transaction.cashaccount b
+  WHERE ((a.accountno)::text = (b.accountno)::text);
+
+
+--
+-- Name: v_cash_summary_src; Type: VIEW; Schema: dwh; Owner: -
+--
+
+CREATE VIEW dwh.v_cash_summary_src AS
+ SELECT ca.accountno AS account_no,
+    ca.accountname AS account_name,
+    ca.currencycode AS currency_code,
+    i.branchcode AS branch_code,
+    t.actualdate,
+    i.mutationtype,
+    i.amount,
+    ca.cashaccounttype AS account_type
+   FROM (((transaction.accounttransactionitem a
+     JOIN transaction.transactionitem i ON ((a.transactionitemid = i.transactionitemid)))
+     JOIN transaction.transaction t ON ((i.transactionid = t.transactionid)))
+     JOIN transaction.cashaccountall ca ON (((ca.accountno)::text = (a.accountno)::text)));
+
+
+--
+-- Name: cashadvancereturninfo; Type: TABLE; Schema: transaction; Owner: -
+--
+
+CREATE TABLE transaction.cashadvancereturninfo (
+    sourcetransactionid integer NOT NULL,
+    returntransactionid integer,
+    branchcode character varying(5),
+    returnamount numeric(20,8),
+    reimburseamount numeric(20,8)
+);
+
+
+--
+-- Name: currency; Type: TABLE; Schema: transaction; Owner: -
+--
+
+CREATE TABLE transaction.currency (
+    currency_code character varying(20) DEFAULT NULL::character varying NOT NULL,
+    description character varying(64) DEFAULT NULL::character varying,
+    currentvalue double precision,
+    isdefault character varying(1) DEFAULT NULL::character varying,
+    isstandard character varying(1) DEFAULT NULL::character varying,
+    centralbank_currency_code character varying(20) DEFAULT NULL::character varying,
+    short_name character varying(10) DEFAULT NULL::character varying,
+    full_name character varying(50) DEFAULT NULL::character varying,
+    country_owner character varying(30) DEFAULT NULL::character varying,
+    kurs_buku double precision,
+    kurs_beli_banknote double precision,
+    kurs_jual_banknote double precision,
+    kurs_beli_transfer double precision,
+    kurs_jual_transfer double precision,
+    kurs_tengah_bi double precision,
+    kurs_beli_kantor_pusat double precision,
+    kurs_jual_kantor_pusat double precision,
+    tanggal_limit timestamp(6) without time zone DEFAULT NULL::timestamp without time zone,
+    user_input character varying(20) DEFAULT NULL::character varying,
+    tanggal_input timestamp(6) without time zone DEFAULT NULL::timestamp without time zone,
+    terminal_input timestamp(6) without time zone DEFAULT NULL::timestamp without time zone,
+    user_otorisasi character varying(20) DEFAULT NULL::character varying,
+    tanggal_otorisasi timestamp(6) without time zone DEFAULT NULL::timestamp without time zone,
+    terminal_otorisasi character varying(15) DEFAULT NULL::character varying,
+    kurs_neraca double precision,
+    deviasi_maksimal double precision,
+    kurs_reval double precision,
+    kurs_remittance double precision,
+    symbol character varying(10),
+    symbol_says character varying(50)
+);
+
+
+--
+-- Name: v_cashadvance_trx; Type: VIEW; Schema: dwh; Owner: -
+--
+
+CREATE VIEW dwh.v_cashadvance_trx AS
+ SELECT c.actualdate,
+    g.branchcode AS branch_code,
+    g.accountno,
+    g.accountname,
+    c.transactionno,
+    c.referenceno,
+    c.description,
+    c.inputer,
+    c.authstatus,
+    (b.amount)::double precision AS amount,
+    b.ekuivalenamount AS ekuiv,
+    b.currencycode,
+    d.full_name AS currency_name,
+    f.employeeidnumber,
+    (EXISTS ( SELECT 1
+           FROM transaction.cashadvancereturninfo cr
+          WHERE (cr.sourcetransactionid = c.transactionid))) AS has_lpj,
+    rtt.transactionno AS return_transactionno,
+    a.transactionitemid,
+    f.employeeid AS employee_id
+   FROM (((((((transaction.accounttransactionitem a
+     JOIN transaction.transactionitem b ON ((a.transactionitemid = b.transactionitemid)))
+     JOIN transaction.transaction c ON ((b.transactionid = c.transactionid)))
+     LEFT JOIN transaction.currency d ON (((c.currencycode)::text = (d.currency_code)::text)))
+     JOIN transaction.accountreceivable f ON (((a.accountno)::text = (f.accountno)::text)))
+     JOIN transaction.financialaccount g ON (((f.accountno)::text = (g.accountno)::text)))
+     LEFT JOIN transaction.transactionitem rt ON ((rt.transactionitemid = a.returntransactionitemid)))
+     LEFT JOIN transaction.transaction rtt ON ((rtt.transactionid = rt.transactionid)))
+  WHERE (((a.accounttitype)::text = 'C'::text) AND ((a.cattype)::text = 'D'::text));
+
+
+--
+-- Name: v_collection; Type: VIEW; Schema: dwh; Owner: -
+--
+
+CREATE VIEW dwh.v_collection AS
+ SELECT t.actualdate,
+    i.branchcode AS branch_code,
+    b.branchname AS branch_name,
+    f.accountname AS account_name,
+    t.description,
+    a.fundentity AS fund_entity,
+    a.donorid,
+    t.channelcode AS channel_code,
+        CASE t.channelcode
+            WHEN 'R'::text THEN 'Kas Cabang'::text
+            WHEN 'P'::text THEN 'Kas Kecil'::text
+            WHEN 'A'::text THEN 'Bank'::text
+            ELSE 'Aktiva'::text
+        END AS channel,
+        CASE
+            WHEN ((i.mutationtype)::text = 'C'::text) THEN i.ekuivalenamount
+            ELSE (- i.ekuivalenamount)
+        END AS amount,
+    t.donorname,
+    t.marketerid,
+    t.referenceno,
+    t.inputer,
+    t.transactionno,
+    t.authstatus,
+    i.currencycode,
+    t.channelaccountno AS bank_account_no,
+    fc.accountname AS bank_account_name,
+    i.transactionitemid
+   FROM (((((transaction.accounttransactionitem a
+     JOIN transaction.transactionitem i ON ((a.transactionitemid = i.transactionitemid)))
+     JOIN transaction.transaction t ON ((i.transactionid = t.transactionid)))
+     JOIN transaction.financialaccount f ON (((a.accountno)::text = (f.accountno)::text)))
+     JOIN transaction.branch b ON (((b.branchcode)::text = (i.branchcode)::text)))
+     LEFT JOIN transaction.financialaccount fc ON (((fc.accountno)::text = (t.channelaccountno)::text)))
+  WHERE ((a.accounttitype)::text = 'D'::text);
+
+
+--
+-- Name: accountinstance; Type: TABLE; Schema: transaction; Owner: -
+--
+
+CREATE TABLE transaction.accountinstance (
+    accountinstance_id integer NOT NULL,
+    balance numeric(36,10),
+    fl_cpa_accountinstance integer,
+    fl_lpa_accountinstance integer,
+    balance_ekuiv numeric(36,10),
+    balance_ratarata numeric(36,10),
+    balance_ratarata_ekuiv numeric(36,10),
+    trial_balance numeric(36,10),
+    trial_balance_ekuiv numeric(36,10),
+    balance_harilalu numeric(36,10),
+    balance_harilalu_ekuiv numeric(36,10),
+    isbolehinput character varying(1) DEFAULT NULL::character varying,
+    branch_code character varying(5) DEFAULT NULL::character varying,
+    account_code character varying(20) DEFAULT NULL::character varying,
+    currency_code character varying(20) DEFAULT NULL::character varying,
+    dailybalance_id integer,
+    periodebalance_id integer,
+    dailyprojectbalance_id integer,
+    periodeprojectbalance_id integer,
+    balance_sign numeric(1,0)
+);
+
+
+--
+-- Name: dailybalance; Type: TABLE; Schema: transaction; Owner: -
+--
+
+CREATE TABLE transaction.dailybalance (
+    dailybalance_id integer NOT NULL,
+    balance numeric(36,10),
+    balance_ekuiv numeric(36,10),
+    balance_harilalu numeric(36,10),
+    balance_harilalu_ekuiv numeric(36,10),
+    balance_ratarata numeric(36,10),
+    balance_ratarata_ekuiv numeric(36,10),
+    trial_balance numeric(36,10),
+    trial_balance_ekuiv numeric(36,10),
+    balancecumulative numeric(36,10),
+    balancecumulative_ekuiv numeric(36,10),
+    datevalue timestamp(6) without time zone DEFAULT NULL::timestamp without time zone,
+    debit numeric(36,10),
+    credit numeric(36,10),
+    debit_ekuiv numeric(36,10),
+    credit_ekuiv numeric(36,10),
+    periode_code integer,
+    fl_accountingperiode integer,
+    fl_accountingyear character varying(4) DEFAULT NULL::character varying,
+    accountinstance_id integer
+);
+
+
+--
+-- Name: v_daily_balance; Type: VIEW; Schema: dwh; Owner: -
+--
+
+CREATE VIEW dwh.v_daily_balance AS
+ SELECT d.accountinstance_id,
+    ai.account_code,
+    a.account_name,
+    a.account_type,
+    a.account_level,
+    a.is_detail,
+    ai.branch_code,
+    ai.currency_code,
+    COALESCE(ai.balance_sign, (1)::numeric) AS balance_sign,
+    d.datevalue,
+    COALESCE(d.balancecumulative, (0)::numeric) AS balancecumulative,
+    COALESCE(d.debit, (0)::numeric) AS debit,
+    COALESCE(d.credit, (0)::numeric) AS credit
+   FROM ((transaction.dailybalance d
+     JOIN transaction.accountinstance ai ON ((ai.accountinstance_id = d.accountinstance_id)))
+     JOIN transaction.account a ON (((a.account_code)::text = (ai.account_code)::text)));
+
+
+--
+-- Name: v_dashboard_ashnaf_monthly; Type: VIEW; Schema: dwh; Owner: -
+--
+
+CREATE VIEW dwh.v_dashboard_ashnaf_monthly AS
+ SELECT (i.branchcode)::character varying(20) AS branch_code,
+    (date_part('year'::text, t.actualdate))::integer AS realization_year,
+    (date_part('month'::text, t.actualdate))::integer AS realization_month,
+    a.ashnaf AS ashnaf_code,
+    ea.enum_description AS ashnaf_name,
+    (count(a.ashnaf))::integer AS count_ashnaf
+   FROM ((((((((transaction.accounttransactionitem a
+     JOIN transaction.transactionitem i ON ((a.transactionitemid = i.transactionitemid)))
+     JOIN transaction.transaction t ON ((i.transactionid = t.transactionid)))
+     JOIN transaction.financialaccount f ON (((a.accountno)::text = (f.accountno)::text)))
+     JOIN transaction.productaccount p ON (((p.accountno)::text = (f.accountno)::text)))
+     JOIN transaction.product pr ON ((p.productid = pr.productid)))
+     JOIN transaction.product gpr ON ((pr.parentproductid = gpr.productid)))
+     JOIN transaction.branch b ON (((b.branchcode)::text = (i.branchcode)::text)))
+     JOIN transaction.enum_varchar ea ON ((((ea.enum_value)::text = (a.ashnaf)::text) AND ((ea.enum_name)::text = 'eAshnaf'::text))))
+  WHERE (((a.accounttitype)::text = 'Z'::text) AND ((i.currencycode)::text = 'IDR'::text))
+  GROUP BY i.branchcode, (date_part('year'::text, t.actualdate)), (date_part('month'::text, t.actualdate)), a.ashnaf, ea.enum_description;
+
+
+--
+-- Name: v_dashboard_budget_yearly; Type: VIEW; Schema: dwh; Owner: -
+--
+
+CREATE VIEW dwh.v_dashboard_budget_yearly AS
+ WITH budget_year AS (
+         SELECT bd.budgetid,
+            bd.ownerid,
+            (COALESCE(bd.branchcode, ''::character varying))::character varying(20) AS branch_code,
+            bp.periodvalue AS budget_year,
+            bd.amount
+           FROM (transaction.budget bd
+             JOIN transaction.budgetperiod bp ON ((bp.periodid = bd.periodid)))
+          WHERE (bp.parentperiodid IS NULL)
+        ), realization AS (
+         SELECT bt.budgetid,
+            sum(
+                CASE
+                    WHEN ((bt.budgettranstype)::text = 'R'::text) THEN (('-1'::integer)::double precision * ti.ekuivalenamount)
+                    ELSE ti.ekuivalenamount
+                END) AS realization
+           FROM ((transaction.budgettransaction bt
+             JOIN transaction.transactionitem ti ON ((ti.transactionitemid = bt.transactionitemid)))
+             JOIN transaction.transaction t ON ((t.transactionid = ti.transactionid)))
+          GROUP BY bt.budgetid
+        )
+ SELECT y.branch_code,
+    y.budget_year,
+    y.ownerid AS owner_id,
+    bo.ownername AS owner_name,
+    sum(y.amount) AS budget_amount,
+    sum(COALESCE(r.realization, (0)::double precision)) AS budget_realization
+   FROM ((budget_year y
+     JOIN transaction.budgetowner bo ON ((bo.ownerid = y.ownerid)))
+     LEFT JOIN realization r ON ((r.budgetid = y.budgetid)))
+  GROUP BY y.branch_code, y.budget_year, y.ownerid, bo.ownername;
+
+
+--
+-- Name: v_dashboard_dist_monthly; Type: VIEW; Schema: dwh; Owner: -
+--
+
+CREATE VIEW dwh.v_dashboard_dist_monthly AS
+ SELECT (i.branchcode)::character varying(20) AS branch_code,
+    (date_part('year'::text, t.actualdate))::integer AS dist_year,
+    (date_part('month'::text, t.actualdate))::integer AS dist_month,
+    sum(
+        CASE
+            WHEN ((i.mutationtype)::text = 'D'::text) THEN i.amount
+            ELSE (('-1'::integer)::numeric * i.amount)
+        END) AS dist_amount
+   FROM (((((((transaction.accounttransactionitem a
+     JOIN transaction.transactionitem i ON ((a.transactionitemid = i.transactionitemid)))
+     JOIN transaction.financialaccount f ON (((a.accountno)::text = (f.accountno)::text)))
+     JOIN transaction.productaccount pa ON (((pa.accountno)::text = (f.accountno)::text)))
+     JOIN transaction.product p1 ON ((p1.productid = pa.productid)))
+     JOIN transaction.product p2 ON ((p2.productid = p1.parentproductid)))
+     JOIN transaction.branch b ON (((b.branchcode)::text = (i.branchcode)::text)))
+     JOIN transaction.transaction t ON ((i.transactionid = t.transactionid)))
+  WHERE (((i.currencycode)::text = 'IDR'::text) AND ((a.accounttitype)::text = 'Z'::text))
+  GROUP BY i.branchcode, (date_part('year'::text, t.actualdate)), (date_part('month'::text, t.actualdate));
+
+
+--
+-- Name: v_dashboard_fund_monthly; Type: VIEW; Schema: dwh; Owner: -
+--
+
+CREATE VIEW dwh.v_dashboard_fund_monthly AS
+ SELECT (i.branchcode)::character varying(20) AS branch_code,
+    (date_part('year'::text, t.actualdate))::integer AS fund_year,
+    (date_part('month'::text, t.actualdate))::integer AS fund_month,
+    sum(
+        CASE
+            WHEN ((i.mutationtype)::text = 'C'::text) THEN i.amount
+            ELSE (('-1'::integer)::numeric * i.amount)
+        END) AS fund_amount
+   FROM ((((((transaction.accounttransactionitem a
+     JOIN transaction.transactionitem i ON ((a.transactionitemid = i.transactionitemid)))
+     JOIN transaction.financialaccount f ON (((a.accountno)::text = (f.accountno)::text)))
+     JOIN transaction.productaccount p ON (((p.accountno)::text = (f.accountno)::text)))
+     JOIN transaction.donor d ON ((a.donorid = d.donorid)))
+     JOIN transaction.branch b ON (((b.branchcode)::text = (i.branchcode)::text)))
+     JOIN transaction.transaction t ON ((i.transactionid = t.transactionid)))
+  WHERE (((i.currencycode)::text = 'IDR'::text) AND ((a.accounttitype)::text = 'D'::text))
+  GROUP BY i.branchcode, (date_part('year'::text, t.actualdate)), (date_part('month'::text, t.actualdate));
+
+
+--
+-- Name: v_distribution; Type: VIEW; Schema: dwh; Owner: -
+--
+
+CREATE VIEW dwh.v_distribution AS
+ SELECT t.actualdate,
+    i.branchcode AS branch_code,
+    b.branchname AS branch_name,
+    gpr.productname AS product_name,
+    f.accountname AS account_name,
+    t.description,
+    a.ashnaf,
+    a.distributioncategory AS distribution_category,
+    a.fundentity AS fund_entity,
+    t.channelcode AS channel_code,
+        CASE t.channelcode
+            WHEN 'R'::text THEN 'Kas Cabang'::text
+            WHEN 'P'::text THEN 'Kas Kecil'::text
+            WHEN 'A'::text THEN 'Bank'::text
+            ELSE 'Aktiva'::text
+        END AS channel,
+        CASE
+            WHEN ((i.mutationtype)::text = 'D'::text) THEN i.ekuivalenamount
+            ELSE (- i.ekuivalenamount)
+        END AS amount,
+    t.donorname,
+    t.referenceno,
+    t.inputer,
+    t.transactionno,
+    t.authstatus,
+    t.channelaccountno AS bank_account_no,
+    fc.accountname AS bank_account_name,
+    qb.budgetcode,
+    qb.budgetitemdescription,
+    i.transactionitemid
+   FROM (((((((((transaction.accounttransactionitem a
+     JOIN transaction.transactionitem i ON ((a.transactionitemid = i.transactionitemid)))
+     JOIN transaction.transaction t ON ((i.transactionid = t.transactionid)))
+     JOIN transaction.financialaccount f ON (((a.accountno)::text = (f.accountno)::text)))
+     JOIN transaction.branch b ON (((b.branchcode)::text = (i.branchcode)::text)))
+     LEFT JOIN transaction.productaccount p ON (((p.accountno)::text = (f.accountno)::text)))
+     LEFT JOIN transaction.product pr ON ((p.productid = pr.productid)))
+     LEFT JOIN transaction.product gpr ON ((pr.parentproductid = gpr.productid)))
+     LEFT JOIN transaction.financialaccount fc ON (((fc.accountno)::text = (t.channelaccountno)::text)))
+     LEFT JOIN ( SELECT bdt.transactionitemid,
+            bdg.budgetcode,
+            bdip.budgetitemdescription
+           FROM (((transaction.budget bdg
+             JOIN transaction.budgettransaction bdt ON ((bdg.budgetid = bdt.budgetid)))
+             JOIN transaction.budgetitem bdi ON ((bdg.itemid = bdi.itemid)))
+             JOIN transaction.budgetitem bdip ON ((bdi.parentitemid = bdip.itemid)))) qb ON ((qb.transactionitemid = i.transactionitemid)))
+  WHERE ((a.accounttitype)::text = 'Z'::text);
+
+
+--
+-- Name: seq_humancapitalbatch; Type: SEQUENCE; Schema: transaction; Owner: -
+--
+
+CREATE SEQUENCE transaction.seq_humancapitalbatch
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: humancapitalbatch; Type: TABLE; Schema: transaction; Owner: -
+--
+
+CREATE TABLE transaction.humancapitalbatch (
+    batchid integer DEFAULT nextval('transaction.seq_humancapitalbatch'::regclass) NOT NULL,
+    description character varying(200),
+    batchperioddesc character varying(50),
+    uploaddate timestamp without time zone,
+    uploaduserid character varying(50),
+    transactiondate timestamp(6) without time zone,
+    namafile character varying(200),
+    branchcode character varying(20),
+    grandtotal numeric(20,4) DEFAULT 0,
+    totalrecord integer DEFAULT 0
+);
+
+
+--
+-- Name: seq_humancapitalbatchitem; Type: SEQUENCE; Schema: transaction; Owner: -
+--
+
+CREATE SEQUENCE transaction.seq_humancapitalbatchitem
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: humancapitalbatchitem; Type: TABLE; Schema: transaction; Owner: -
+--
+
+CREATE TABLE transaction.humancapitalbatchitem (
+    batchitemid integer DEFAULT nextval('transaction.seq_humancapitalbatchitem'::regclass) NOT NULL,
+    description character varying(200),
+    batchid integer,
+    transactionid integer,
+    businessareacode character varying(10),
+    businessareadescription character varying(200),
+    employeenumber character varying(30),
+    name character varying(200),
+    birthdate timestamp without time zone,
+    birthplace character varying(150),
+    gender character varying(10),
+    maritalstatus character varying(20),
+    "position" character varying(200),
+    organizationalunit character varying(200),
+    amountzakat numeric(30,2),
+    amountinfaq numeric(30,2),
+    amountanakyatim numeric(30,2),
+    amountanakasuh numeric(30,2),
+    iscreateemployeedata character varying(1),
+    organizationunit character varying(200),
+    donorid integer,
+    workareaname character varying(100),
+    mobilephone character varying(20),
+    amountwakaf numeric(30,2),
+    amountqurban numeric(30,2),
+    smslog_id integer,
+    smslog_time timestamp without time zone,
+    datano integer,
+    totalamount numeric(20,4) DEFAULT 0,
+    isprocessed character varying(1) DEFAULT 'N'::character varying
+);
+
+
+--
+-- Name: v_export_penghimpunan_hc_batch; Type: VIEW; Schema: dwh; Owner: -
+--
+
+CREATE VIEW dwh.v_export_penghimpunan_hc_batch AS
+ SELECT hbi.batchid AS batch_id,
+    hb.batchperioddesc AS batch_name,
+    (hb.transactiondate)::date AS batch_date,
+    COALESCE(d.donorno, (hbi.donorid)::character varying) AS donor_number,
+    COALESCE(d.donorname, hbi.name) AS donor_name,
+    ''::text AS product_code,
+    ''::text AS product_name,
+    ((((((COALESCE(hbi.amountzakat, (0)::numeric) + COALESCE(hbi.amountinfaq, (0)::numeric)) + COALESCE(hbi.amountanakasuh, (0)::numeric)) + COALESCE(hbi.amountanakyatim, (0)::numeric)) + COALESCE(hbi.amountqurban, (0)::numeric)) + COALESCE(hbi.amountwakaf, (0)::numeric)))::numeric(20,4) AS donation_amount,
+    (COALESCE(hbi.smslog_time, hb.transactiondate))::date AS donation_date
+   FROM ((transaction.humancapitalbatchitem hbi
+     LEFT JOIN transaction.humancapitalbatch hb ON ((hbi.batchid = hb.batchid)))
+     LEFT JOIN fund.donor d ON ((hbi.donorid = d.donorid)))
+  WHERE (hbi.batchid IS NOT NULL);
+
+
+--
+-- Name: individualdonor; Type: TABLE; Schema: fund; Owner: -
+--
+
+CREATE TABLE fund.individualdonor (
+    gender character varying(1) DEFAULT NULL::character varying,
+    birthplace character varying(150) DEFAULT NULL::character varying,
+    birthdate timestamp(6) without time zone DEFAULT NULL::timestamp without time zone,
+    identitytype character varying(1) DEFAULT NULL::character varying,
+    religion integer,
+    identitynumber character varying(20) DEFAULT NULL::character varying,
+    language character varying(1) DEFAULT NULL::character varying,
+    lastformaleducation integer,
+    incomepermonth double precision,
+    expensepermonth double precision,
+    maritalstate character varying(1) DEFAULT NULL::character varying,
+    officeaddress character varying(200) DEFAULT NULL::character varying,
+    officekelurahan character varying(50) DEFAULT NULL::character varying,
+    officesubdistrict character varying(50) DEFAULT NULL::character varying,
+    officecity character varying(50) DEFAULT NULL::character varying,
+    officestate character varying(50) DEFAULT NULL::character varying,
+    officepostalcode character varying(50) DEFAULT NULL::character varying,
+    officephonenumber character varying(50) DEFAULT NULL::character varying,
+    email character varying(200),
+    donorid integer NOT NULL,
+    mobilephone character varying(20),
+    idpropinsioffice integer,
+    officekecamatan character varying(50) DEFAULT NULL::character varying,
+    corporatename character varying(50) DEFAULT NULL::character varying,
+    jobposition character varying(50) DEFAULT NULL::character varying,
+    couplename character varying(50) DEFAULT NULL::character varying,
+    fworkid integer,
+    child integer,
+    isinternalemployee character varying(1),
+    workareaid integer,
+    workunitid integer,
+    workidentitynumber character varying(30),
+    statusrumah character varying(1),
+    workpositionid integer,
+    workbusinessareaid integer,
+    workbusinessarea character varying(200),
+    workunit character varying(200),
+    workposition character varying(200),
+    workareaidinitial integer,
+    donorgroup character varying(1)
+);
+
+
+--
+-- Name: workarea; Type: TABLE; Schema: fund; Owner: -
+--
+
+CREATE TABLE fund.workarea (
+    workareaid integer NOT NULL,
+    workareacode character varying(10),
+    workareaname character varying(100)
+);
+
+
+--
+-- Name: v_export_penghimpunan_website; Type: VIEW; Schema: dwh; Owner: -
+--
+
+CREATE VIEW dwh.v_export_penghimpunan_website AS
+ SELECT d.donorno AS donor_number,
+    d.donorname AS donor_name,
+    COALESCE(id.gender, ''::character varying) AS gender,
+        CASE
+            WHEN ((COALESCE(id.gender, ''::character varying))::text = 'P'::text) THEN 'Female'::text
+            ELSE 'Male'::text
+        END AS gender_display,
+    COALESCE(id.maritalstate, ''::character varying) AS marital_state,
+        CASE
+            WHEN ((id.maritalstate)::text = 'K'::text) THEN 'Menikah'::text
+            WHEN ((id.maritalstate)::text = 'B'::text) THEN 'Belum Menikah'::text
+            WHEN ((id.maritalstate)::text = 'J'::text) THEN 'Cerai'::text
+            ELSE ''::text
+        END AS marital_display,
+    COALESCE(d.addressstreet, ''::character varying) AS address,
+    COALESCE(d.phonenumber, ''::character varying) AS phone_number,
+    COALESCE(id.email, ''::character varying) AS email,
+    COALESCE(id.corporatename, ''::character varying) AS organization_name,
+    COALESCE(id.isinternalemployee, ''::character varying) AS is_internal_employee,
+        CASE
+            WHEN ((id.isinternalemployee)::text = 'T'::text) THEN 'Ya'::text
+            ELSE 'Tidak'::text
+        END AS employee_display,
+    sum((ti.amount)::numeric(20,4)) AS total_donation,
+    min((t.actualdate)::date) AS first_donation_date,
+    max((t.actualdate)::date) AS last_donation_date,
+    COALESCE(sum(
+        CASE
+            WHEN ((p.productcode)::text = ANY (ARRAY[('0101'::character varying)::text, ('0103'::character varying)::text])) THEN (ti.amount)::numeric(20,4)
+            ELSE (0)::numeric
+        END), (0)::numeric) AS nominal_zakat,
+    count(
+        CASE
+            WHEN ((p.productcode)::text = ANY (ARRAY[('0101'::character varying)::text, ('0103'::character varying)::text])) THEN 1
+            ELSE NULL::integer
+        END) AS nominal_zakat_count,
+    COALESCE(sum(
+        CASE
+            WHEN ((p.productcode)::text = '0102'::text) THEN (ti.amount)::numeric(20,4)
+            ELSE (0)::numeric
+        END), (0)::numeric) AS nominal_fitrah,
+    count(
+        CASE
+            WHEN ((p.productcode)::text = '0102'::text) THEN 1
+            ELSE NULL::integer
+        END) AS nominal_fitrah_count,
+    COALESCE(sum(
+        CASE
+            WHEN ((p.productcode)::text = '02021'::text) THEN (ti.amount)::numeric(20,4)
+            ELSE (0)::numeric
+        END), (0)::numeric) AS nominal_infak_sedekah,
+    count(
+        CASE
+            WHEN ((p.productcode)::text = '02021'::text) THEN 1
+            ELSE NULL::integer
+        END) AS nominal_infak_sedekah_count,
+    COALESCE(sum(
+        CASE
+            WHEN ((p.productcode)::text = '02011'::text) THEN (ti.amount)::numeric(20,4)
+            ELSE (0)::numeric
+        END), (0)::numeric) AS nominal_anak_asuh,
+    count(
+        CASE
+            WHEN ((p.productcode)::text = '02011'::text) THEN 1
+            ELSE NULL::integer
+        END) AS nominal_anak_asuh_count,
+    COALESCE(sum(
+        CASE
+            WHEN ((p.productcode)::text = '02012'::text) THEN (ti.amount)::numeric(20,4)
+            ELSE (0)::numeric
+        END), (0)::numeric) AS nominal_anak_yatim,
+    count(
+        CASE
+            WHEN ((p.productcode)::text = '02012'::text) THEN 1
+            ELSE NULL::integer
+        END) AS nominal_anak_yatim_count,
+    COALESCE(sum(
+        CASE
+            WHEN ((p.productcode)::text = '02014'::text) THEN (ti.amount)::numeric(20,4)
+            ELSE (0)::numeric
+        END), (0)::numeric) AS nominal_dpu,
+    count(
+        CASE
+            WHEN ((p.productcode)::text = '02014'::text) THEN 1
+            ELSE NULL::integer
+        END) AS nominal_dpu_count,
+    COALESCE(sum(
+        CASE
+            WHEN ((p.productcode)::text = '0301'::text) THEN (ti.amount)::numeric(20,4)
+            ELSE (0)::numeric
+        END), (0)::numeric) AS nominal_wakaf,
+    count(
+        CASE
+            WHEN ((p.productcode)::text = '0301'::text) THEN 1
+            ELSE NULL::integer
+        END) AS nominal_wakaf_count,
+    COALESCE(sum(
+        CASE
+            WHEN ((p.productcode)::text = ANY (ARRAY[('02013'::character varying)::text, ('0401'::character varying)::text])) THEN (ti.amount)::numeric(20,4)
+            ELSE (0)::numeric
+        END), (0)::numeric) AS nominal_qurban,
+    count(
+        CASE
+            WHEN ((p.productcode)::text = ANY (ARRAY[('02013'::character varying)::text, ('0401'::character varying)::text])) THEN 1
+            ELSE NULL::integer
+        END) AS nominal_qurban_count
+   FROM (((((((transaction.transaction t
+     JOIN transaction.transactionitem ti ON ((t.transactionid = ti.transactionid)))
+     JOIN transaction.accounttransactionitem ati ON ((ti.transactionitemid = ati.transactionitemid)))
+     JOIN transaction.productaccount pa ON (((ati.accountno)::text = (pa.accountno)::text)))
+     JOIN transaction.product p ON ((pa.productid = p.productid)))
+     JOIN fund.donor d ON ((t.donorid = d.donorid)))
+     LEFT JOIN fund.individualdonor id ON ((d.donorid = id.donorid)))
+     LEFT JOIN fund.workarea wa ON ((id.workareaid = wa.workareaid)))
+  GROUP BY d.donorid, d.donorno, d.donorname, id.donorid, id.gender, id.maritalstate, id.email, id.corporatename, id.isinternalemployee, d.addressstreet, d.phonenumber;
+
+
+--
+-- Name: v_fund_collection_by_product; Type: VIEW; Schema: dwh; Owner: -
+--
+
+CREATE VIEW dwh.v_fund_collection_by_product AS
+ SELECT a.transactionitemid AS transaction_item_id,
+    t.actualdate AS actual_date,
+    (EXTRACT(year FROM t.actualdate))::integer AS year,
+    ti.branchcode AS branch_code,
+    p.productid AS product_id,
+    p.productname AS product_name,
+    p.producttype AS product_type,
+    t.marketerid AS marketer_id,
+    ti.mutationtype AS mutation_type,
+    (
+        CASE
+            WHEN ((ti.mutationtype)::text = 'D'::text) THEN (- ti.amount)
+            ELSE ti.amount
+        END)::numeric(20,2) AS signed_amount,
+    t.authstatus
+   FROM ((((transaction.accounttransactionitem a
+     JOIN transaction.transactionitem ti ON ((ti.transactionitemid = a.transactionitemid)))
+     JOIN transaction.transaction t ON ((t.transactionid = ti.transactionid)))
+     JOIN transaction.productaccount pa ON (((pa.accountno)::text = (a.accountno)::text)))
+     JOIN transaction.product p ON ((p.productid = pa.productid)))
+  WHERE ((a.accounttitype)::text = 'D'::text);
+
+
+--
+-- Name: VIEW v_fund_collection_by_product; Type: COMMENT; Schema: dwh; Owner: -
+--
+
+COMMENT ON VIEW dwh.v_fund_collection_by_product IS 'Realisasi penghimpunan per produk (accounttitype D via productaccount). signed_amount mutasi D negatif; year = tahun actualdate.';
+
+
+--
+-- Name: colltarget; Type: TABLE; Schema: fund; Owner: -
+--
+
+CREATE TABLE fund.colltarget (
+    targetid integer NOT NULL,
+    productid integer,
+    periodid integer,
+    targetamount numeric(30,2),
+    branchcode character varying(5)
+);
+
+
+--
+-- Name: colltargetperiod; Type: TABLE; Schema: fund; Owner: -
+--
+
+CREATE TABLE fund.colltargetperiod (
+    periodid integer NOT NULL,
+    periodvalue integer,
+    periode_code character varying(4),
+    periodamount numeric(30,2)
+);
+
+
+--
+-- Name: v_fund_collection_target; Type: VIEW; Schema: dwh; Owner: -
+--
+
+CREATE VIEW dwh.v_fund_collection_target AS
+ SELECT per.periodid AS period_id,
+    per.periodvalue AS period_year,
+    per.periode_code AS period_code,
+    p.productid AS product_id,
+    p.productname AS product_name,
+    (COALESCE(c.targetamount, (0)::numeric))::numeric(20,2) AS target_amount,
+    NULL::character varying(5) AS branch_code
+   FROM ((transaction.product p
+     CROSS JOIN fund.colltargetperiod per)
+     LEFT JOIN fund.colltarget c ON (((c.productid = p.productid) AND (c.periodid = per.periodid))))
+  WHERE (((p.producttype)::text = ANY ((ARRAY['C'::character varying, 'Z'::character varying])::text[])) AND ((p.isdetail)::text = 'T'::text));
+
+
+--
+-- Name: VIEW v_fund_collection_target; Type: COMMENT; Schema: dwh; Owner: -
+--
+
+COMMENT ON VIEW dwh.v_fund_collection_target IS 'Target penghimpunan per periode × produk (C/Z detail), join colltarget per periode. Target global (branch_code NULL).';
+
+
+--
+-- Name: enum_varchar; Type: TABLE; Schema: fund; Owner: -
+--
+
+CREATE TABLE fund.enum_varchar (
+    enum_name character varying(32) DEFAULT NULL::character varying NOT NULL,
+    enum_value character varying(3) DEFAULT NULL::character varying NOT NULL,
+    enum_description character varying(50) DEFAULT NULL::character varying
+);
+
+
+--
+-- Name: fieldofwork; Type: TABLE; Schema: fund; Owner: -
+--
+
+CREATE TABLE fund.fieldofwork (
+    fworkid integer NOT NULL,
+    fworkcode character varying(10) DEFAULT NULL::character varying,
+    fworkname character varying(60) DEFAULT NULL::character varying,
+    fnpwzcode character varying(3) DEFAULT NULL::character varying
+);
+
+
+--
+-- Name: parameterglobal; Type: TABLE; Schema: transaction; Owner: -
+--
+
+CREATE TABLE transaction.parameterglobal (
+    kode_parameter character varying(25) DEFAULT NULL::character varying NOT NULL,
+    tipe_parameter character varying(1) DEFAULT NULL::character varying,
+    nilai_parameter double precision,
+    deskripsi character varying(100) DEFAULT NULL::character varying,
+    is_parameter_system character varying(1) DEFAULT NULL::character varying,
+    nilai_parameter_tanggal timestamp(6) without time zone DEFAULT NULL::timestamp without time zone,
+    nilai_parameter_string character varying(30) DEFAULT NULL::character varying,
+    tag character varying(15),
+    default_code character varying(30)
+);
+
+
+--
+-- Name: v_fund_donor; Type: VIEW; Schema: dwh; Owner: -
+--
+
+CREATE VIEW dwh.v_fund_donor AS
+ SELECT d.donorid AS donor_id,
+    d.donorno AS donor_no,
+    d.donorname AS donor_name,
+    d.donortype AS donor_type,
+        CASE d.donortype
+            WHEN 'I'::text THEN 'Donatur Individu'::character varying
+            WHEN 'C'::text THEN 'Donatur Korporat'::character varying
+            ELSE d.donortype
+        END AS donor_type_label,
+    i.workidentitynumber AS work_identity_number,
+    d.addressstreet AS address_street,
+    d.addresskelurahan AS address_kelurahan,
+    d.addresskecamatan AS address_kecamatan,
+    d.addresscity AS address_city,
+    d.phonenumber AS phone_number,
+    i.mobilephone AS mobile_phone,
+    d.fax,
+    i.email,
+    jk.enum_description AS gender_label,
+    (d.joindate)::date AS join_date,
+    mr.enum_description AS marital_label,
+    i.birthplace AS birth_place,
+    (i.birthdate)::date AS birth_date,
+    d.npwp,
+    d.npwz,
+    d.donorgroup AS donor_group_code,
+    g.enum_description AS donor_group_label,
+    d.status AS status_code,
+    st.enum_description AS status_label,
+    em.enum_description AS is_internal_employee_label,
+    wi.workareaname AS work_area_initial_name,
+    w.workareaname AS work_area_name,
+    i.workunit AS work_unit,
+    i.workbusinessarea AS work_business_area,
+    i.workposition AS work_position,
+    f.fworkname AS field_of_work_name,
+    es.enum_description AS economic_sector_label,
+    i.corporatename AS corporate_name,
+    i.jobposition AS job_position,
+    i.officeaddress AS office_address,
+    i.officekelurahan AS office_kelurahan,
+    i.officekecamatan AS office_kecamatan,
+    i.officecity AS office_city,
+    i.officephonenumber AS office_phone_number,
+    d.branchcode AS branch_code,
+    (d.donorid = ( SELECT (p.nilai_parameter)::integer AS nilai_parameter
+           FROM transaction.parameterglobal p
+          WHERE ((p.kode_parameter)::text = 'DEF_DONOR'::text)
+         LIMIT 1)) AS is_default_donor
+   FROM ((((((((((fund.donor d
+     LEFT JOIN fund.individualdonor i ON ((i.donorid = d.donorid)))
+     LEFT JOIN fund.enum_varchar jk ON ((((jk.enum_name)::text = 'eGender'::text) AND ((jk.enum_value)::text = (i.gender)::text))))
+     LEFT JOIN fund.enum_varchar em ON ((((em.enum_name)::text = 'eStatusKaryawanMandiri'::text) AND ((em.enum_value)::text = (i.isinternalemployee)::text))))
+     LEFT JOIN fund.enum_varchar mr ON ((((mr.enum_name)::text = 'eMaritalState'::text) AND ((mr.enum_value)::text = (i.maritalstate)::text))))
+     LEFT JOIN fund.enum_varchar st ON ((((st.enum_name)::text = 'eStatus'::text) AND ((st.enum_value)::text = (d.status)::text))))
+     LEFT JOIN fund.enum_varchar g ON ((((g.enum_name)::text = 'eDonorGroup'::text) AND ((g.enum_value)::text = (d.donorgroup)::text))))
+     LEFT JOIN fund.enum_varchar es ON ((((es.enum_name)::text = 'eEconomicSector'::text) AND ((es.enum_value)::text = (d.economicsector)::text))))
+     LEFT JOIN fund.workarea wi ON ((wi.workareaid = i.workareaidinitial)))
+     LEFT JOIN fund.workarea w ON ((w.workareaid = i.workareaid)))
+     LEFT JOIN fund.fieldofwork f ON ((f.fworkid = i.fworkid)));
+
+
+--
+-- Name: VIEW v_fund_donor; Type: COMMENT; Schema: dwh; Owner: -
+--
+
+COMMENT ON VIEW dwh.v_fund_donor IS 'Master donatur (fund.donor + individualdonor + label enum). branch_code = cabang donor; is_default_donor = DEF_DONOR. Dipakai Laporan Data Donatur & lookup donatur.';
+
+
+--
+-- Name: v_fund_donor_transaction; Type: VIEW; Schema: dwh; Owner: -
+--
+
+CREATE VIEW dwh.v_fund_donor_transaction AS
+ SELECT a.transactionitemid AS transaction_item_id,
+    t.transactionid AS transaction_id,
+    t.actualdate AS actual_date,
+    d.branchcode AS branch_code,
+    d.donorid AS donor_id,
+    d.donorno AS donor_no,
+    d.donorname AS donor_name,
+    d.donortype AS donor_type,
+    d.donorgroup AS donor_group,
+    i.workidentitynumber AS work_identity_number,
+    t.transactioncode AS transaction_code,
+    t.transactionno AS transaction_no,
+    t.referenceno AS reference_no,
+    t.description,
+    t.inputer,
+    a.accountno AS account_no,
+    fa.accountname AS account_name,
+    ti.mutationtype AS mutation_type,
+    ti.amount,
+    (
+        CASE
+            WHEN ((ti.mutationtype)::text = 'D'::text) THEN (- ti.amount)
+            ELSE ti.amount
+        END)::numeric(20,2) AS signed_amount,
+    t.authstatus,
+    (d.donorid = ( SELECT (p.nilai_parameter)::integer AS nilai_parameter
+           FROM transaction.parameterglobal p
+          WHERE ((p.kode_parameter)::text = 'DEF_DONOR'::text)
+         LIMIT 1)) AS is_default_donor
+   FROM (((((transaction.accounttransactionitem a
+     JOIN transaction.transactionitem ti ON ((ti.transactionitemid = a.transactionitemid)))
+     JOIN transaction.transaction t ON ((t.transactionid = ti.transactionid)))
+     JOIN fund.donor d ON ((d.donorid = a.donorid)))
+     LEFT JOIN fund.individualdonor i ON ((i.donorid = d.donorid)))
+     LEFT JOIN transaction.financialaccount fa ON (((fa.accountno)::text = (a.accountno)::text)))
+  WHERE (((a.accounttitype)::text = 'D'::text) AND (a.donorid IS NOT NULL));
+
+
+--
+-- Name: VIEW v_fund_donor_transaction; Type: COMMENT; Schema: dwh; Owner: -
+--
+
+COMMENT ON VIEW dwh.v_fund_donor_transaction IS 'Transaksi penghimpunan per donatur (accounttitype D). amount mentah; signed_amount mutasi D negatif. branch_code = cabang donor. Filter authstatus oleh report-api.';
+
+
+--
+-- Name: marketer; Type: TABLE; Schema: fund; Owner: -
+--
+
+CREATE TABLE fund.marketer (
+    marketername character varying(50) DEFAULT NULL::character varying,
+    marketertype character varying(1) DEFAULT NULL::character varying,
+    marketercode character varying(20),
+    marketerid integer NOT NULL,
+    marketeraddress character varying(200),
+    marketermobilephone character varying(14),
+    branchcode character varying(10),
+    cpname character varying(200),
+    supervisiorid integer,
+    cpphonenumber character varying(20),
+    jenismarketer character varying(1),
+    joindate timestamp(6) without time zone,
+    employeeid character varying(20),
+    status character varying(1),
+    statusedit character varying(1)
+);
+
+
+--
+-- Name: v_fund_marketer; Type: VIEW; Schema: dwh; Owner: -
+--
+
+CREATE VIEW dwh.v_fund_marketer AS
+ SELECT marketerid AS marketer_id,
+    marketercode AS marketer_code,
+    marketername AS marketer_name,
+    marketertype AS marketer_type,
+    marketeraddress AS marketer_address,
+    (joindate)::date AS join_date,
+    status,
+    branchcode AS branch_code
+   FROM fund.marketer m;
+
+
+--
+-- Name: VIEW v_fund_marketer; Type: COMMENT; Schema: dwh; Owner: -
+--
+
+COMMENT ON VIEW dwh.v_fund_marketer IS 'Master marketer (ZIS Account Manager) dari fund.marketer. marketer_type E=Eksternal, I=Internal.';
+
+
+--
+-- Name: marketertarget; Type: TABLE; Schema: fund; Owner: -
+--
+
+CREATE TABLE fund.marketertarget (
+    targetid integer NOT NULL,
+    realizationamount numeric(30,2),
+    year integer,
+    targetamount numeric(30,2),
+    marketerid integer
+);
+
+
+--
+-- Name: v_fund_marketer_target; Type: VIEW; Schema: dwh; Owner: -
+--
+
+CREATE VIEW dwh.v_fund_marketer_target AS
+ SELECT m.marketerid AS marketer_id,
+    m.marketercode AS marketer_code,
+    m.marketername AS marketer_name,
+    m.marketertype AS marketer_type,
+    m.branchcode AS branch_code,
+    y.year,
+    (COALESCE(mt.target_amount, (0)::numeric))::numeric(20,2) AS target_amount,
+    (COALESCE(rz.realization_amount, (0)::numeric))::numeric(20,2) AS realization_amount
+   FROM (((fund.marketer m
+     CROSS JOIN ( SELECT g.g AS year
+           FROM generate_series(2000, 2100) g(g)) y)
+     LEFT JOIN ( SELECT x.marketerid,
+            x.year,
+            sum(x.targetamount) AS target_amount
+           FROM fund.marketertarget x
+          GROUP BY x.marketerid, x.year) mt ON (((mt.marketerid = m.marketerid) AND (mt.year = y.year))))
+     LEFT JOIN ( SELECT t.marketerid,
+            (EXTRACT(year FROM t.actualdate))::integer AS year,
+            sum(
+                CASE
+                    WHEN ((ti.mutationtype)::text = 'D'::text) THEN (- ti.amount)
+                    ELSE ti.amount
+                END) AS realization_amount
+           FROM ((transaction.transaction t
+             JOIN transaction.transactionitem ti ON ((ti.transactionid = t.transactionid)))
+             JOIN transaction.accounttransactionitem a ON ((a.transactionitemid = ti.transactionitemid)))
+          WHERE (((a.accounttitype)::text = 'D'::text) AND (t.marketerid IS NOT NULL) AND ((t.authstatus)::text = 'T'::text))
+          GROUP BY t.marketerid, ((EXTRACT(year FROM t.actualdate))::integer)) rz ON (((rz.marketerid = m.marketerid) AND (rz.year = y.year))));
+
+
+--
+-- Name: VIEW v_fund_marketer_target; Type: COMMENT; Schema: dwh; Owner: -
+--
+
+COMMENT ON VIEW dwh.v_fund_marketer_target IS 'Target & realisasi per marketer × tahun (2000..2100). Realisasi hanya authstatus T. Wajib filter year.';
+
+
+--
+-- Name: inventory; Type: TABLE; Schema: personalia; Owner: -
+--
+
+CREATE TABLE personalia.inventory (
+    invid integer NOT NULL,
+    invcode character varying(10),
+    invname character varying(100),
+    invtype character varying(1),
+    invunitid integer
+);
+
+
+--
+-- Name: inventorytransaction; Type: TABLE; Schema: personalia; Owner: -
+--
+
+CREATE TABLE personalia.inventorytransaction (
+    transactionid integer NOT NULL,
+    invtranstype character varying(1),
+    ponumber character varying(50),
+    receiveby character varying(100)
+);
+
+
+--
+-- Name: inventorytransactionitem; Type: TABLE; Schema: personalia; Owner: -
+--
+
+CREATE TABLE personalia.inventorytransactionitem (
+    transactionitemid integer NOT NULL,
+    qty numeric(10,2),
+    invtransitemtype character varying(1),
+    invid integer,
+    normalinvtitype character varying(1),
+    innormalinvtitype character varying(1),
+    outnormalinvtitype character varying(1),
+    invintransitemtype character varying(1),
+    invouttransitemtype character varying(1),
+    invstockid integer,
+    qtybefore integer
+);
+
+
+--
+-- Name: inventoryunit; Type: TABLE; Schema: personalia; Owner: -
+--
+
+CREATE TABLE personalia.inventoryunit (
+    invunitid integer NOT NULL,
+    invunitcode character varying(10),
+    invunitname character varying(30),
+    status character varying(1) DEFAULT 'A'::character varying
+);
+
+
+--
+-- Name: transaction; Type: TABLE; Schema: personalia; Owner: -
+--
+
+CREATE TABLE personalia.transaction (
+    transactionid integer NOT NULL,
+    transactiondate timestamp without time zone,
+    inputdate timestamp without time zone,
+    editdate timestamp without time zone,
+    inputuser character varying(30),
+    edituser character varying(30),
+    transactiontype character varying(1),
+    transactionno character varying(30),
+    description character varying(200),
+    referencenumber character varying(30),
+    branchcode character varying(10),
+    core_transactionid integer,
+    authuser character varying(50),
+    authdate timestamp(6) without time zone
+);
+
+
+--
+-- Name: transactionitem; Type: TABLE; Schema: personalia; Owner: -
+--
+
+CREATE TABLE personalia.transactionitem (
+    transactionitemid integer NOT NULL,
+    transactionitemtype character varying(1),
+    branchcode character varying(10),
+    description character varying(200),
+    transactionid integer,
+    amount numeric(30,8)
+);
+
+
+--
+-- Name: v_ga_atk_disposal; Type: VIEW; Schema: dwh; Owner: -
+--
+
+CREATE VIEW dwh.v_ga_atk_disposal AS
+ SELECT t.transactionid AS transaction_id,
+    ti.transactionitemid AS transaction_item_id,
+    t.transactionno AS transaction_no,
+    (t.transactiondate)::date AS transaction_date,
+    t.branchcode AS branch_code,
+    inv.invid AS inv_id,
+    inv.invcode AS inv_code,
+    inv.invname AS inv_name,
+    u.invunitcode AS unit_code,
+    (iti.qty)::numeric(18,2) AS qty,
+    ti.description AS item_description,
+    t.description AS tx_description,
+    t.inputuser AS input_user
+   FROM (((((personalia.transaction t
+     JOIN personalia.inventorytransaction it ON ((it.transactionid = t.transactionid)))
+     JOIN personalia.transactionitem ti ON ((ti.transactionid = t.transactionid)))
+     JOIN personalia.inventorytransactionitem iti ON ((iti.transactionitemid = ti.transactionitemid)))
+     JOIN personalia.inventory inv ON ((inv.invid = iti.invid)))
+     LEFT JOIN personalia.inventoryunit u ON ((u.invunitid = inv.invunitid)))
+  WHERE (((t.transactiontype)::text = 'I'::text) AND ((ti.transactionitemtype)::text = 'I'::text) AND ((inv.invtype)::text = 'N'::text) AND ((it.invtranstype)::text = 'D'::text));
+
+
+--
+-- Name: VIEW v_ga_atk_disposal; Type: COMMENT; Schema: dwh; Owner: -
+--
+
+COMMENT ON VIEW dwh.v_ga_atk_disposal IS 'ATK hilang/rusak — satu baris per item (Personalia/GA ATK, portal zakat)';
+
+
+--
+-- Name: v_ga_atk_mutation; Type: VIEW; Schema: dwh; Owner: -
+--
+
+CREATE VIEW dwh.v_ga_atk_mutation AS
+ SELECT inv.invid AS inv_id,
+    inv.invcode AS inv_code,
+    inv.invname AS inv_name,
+    u.invunitcode AS unit_code,
+    t.branchcode AS branch_code,
+    t.transactionid AS transaction_id,
+    (t.transactiondate)::date AS transaction_date,
+    it.invtranstype AS inv_trans_type,
+    (iti.qty)::numeric(18,2) AS qty,
+    (COALESCE(iti.qtybefore, 0))::numeric(18,2) AS qty_before,
+    (
+        CASE it.invtranstype
+            WHEN 'R'::text THEN iti.qty
+            WHEN 'S'::text THEN (iti.qty - (COALESCE(iti.qtybefore, 0))::numeric)
+            ELSE (- iti.qty)
+        END)::numeric(18,2) AS signed_qty
+   FROM (((((personalia.transaction t
+     JOIN personalia.inventorytransaction it ON ((it.transactionid = t.transactionid)))
+     JOIN personalia.transactionitem ti ON ((ti.transactionid = t.transactionid)))
+     JOIN personalia.inventorytransactionitem iti ON ((iti.transactionitemid = ti.transactionitemid)))
+     JOIN personalia.inventory inv ON ((inv.invid = iti.invid)))
+     LEFT JOIN personalia.inventoryunit u ON ((u.invunitid = inv.invunitid)))
+  WHERE (((t.transactiontype)::text = 'I'::text) AND ((ti.transactionitemtype)::text = 'I'::text) AND ((inv.invtype)::text = 'N'::text) AND ((it.invtranstype)::text = ANY ((ARRAY['R'::character varying, 'T'::character varying, 'U'::character varying, 'D'::character varying, 'S'::character varying])::text[])));
+
+
+--
+-- Name: VIEW v_ga_atk_mutation; Type: COMMENT; Schema: dwh; Owner: -
+--
+
+COMMENT ON VIEW dwh.v_ga_atk_mutation IS 'Mutasi ATK terpadu R/T/U/D/S per item (dasar Rekap ATK, portal zakat)';
+
+
+--
+-- Name: v_ga_atk_receipt; Type: VIEW; Schema: dwh; Owner: -
+--
+
+CREATE VIEW dwh.v_ga_atk_receipt AS
+ SELECT t.transactionid AS transaction_id,
+    ti.transactionitemid AS transaction_item_id,
+    t.transactionno AS transaction_no,
+    (t.transactiondate)::date AS transaction_date,
+    t.branchcode AS branch_code,
+    (it.ponumber)::character varying(100) AS po_number,
+    it.receiveby AS receive_by,
+    inv.invid AS inv_id,
+    inv.invcode AS inv_code,
+    inv.invname AS inv_name,
+    u.invunitcode AS unit_code,
+    (iti.qty)::numeric(18,2) AS qty,
+    ti.description AS item_description,
+    t.description AS tx_description,
+    t.inputuser AS input_user
+   FROM (((((personalia.transaction t
+     JOIN personalia.inventorytransaction it ON ((it.transactionid = t.transactionid)))
+     JOIN personalia.transactionitem ti ON ((ti.transactionid = t.transactionid)))
+     JOIN personalia.inventorytransactionitem iti ON ((iti.transactionitemid = ti.transactionitemid)))
+     JOIN personalia.inventory inv ON ((inv.invid = iti.invid)))
+     LEFT JOIN personalia.inventoryunit u ON ((u.invunitid = inv.invunitid)))
+  WHERE (((t.transactiontype)::text = 'I'::text) AND ((ti.transactionitemtype)::text = 'I'::text) AND ((inv.invtype)::text = 'N'::text) AND ((it.invtranstype)::text = 'R'::text));
+
+
+--
+-- Name: VIEW v_ga_atk_receipt; Type: COMMENT; Schema: dwh; Owner: -
+--
+
+COMMENT ON VIEW dwh.v_ga_atk_receipt IS 'Penerimaan ATK — satu baris per item (Personalia/GA ATK, portal zakat)';
+
+
+--
+-- Name: v_ga_atk_return; Type: VIEW; Schema: dwh; Owner: -
+--
+
+CREATE VIEW dwh.v_ga_atk_return AS
+ SELECT t.transactionid AS transaction_id,
+    ti.transactionitemid AS transaction_item_id,
+    t.transactionno AS transaction_no,
+    (t.transactiondate)::date AS transaction_date,
+    t.branchcode AS branch_code,
+    inv.invid AS inv_id,
+    inv.invcode AS inv_code,
+    inv.invname AS inv_name,
+    u.invunitcode AS unit_code,
+    (iti.qty)::numeric(18,2) AS qty,
+    ti.description AS item_description,
+    t.description AS tx_description,
+    t.inputuser AS input_user
+   FROM (((((personalia.transaction t
+     JOIN personalia.inventorytransaction it ON ((it.transactionid = t.transactionid)))
+     JOIN personalia.transactionitem ti ON ((ti.transactionid = t.transactionid)))
+     JOIN personalia.inventorytransactionitem iti ON ((iti.transactionitemid = ti.transactionitemid)))
+     JOIN personalia.inventory inv ON ((inv.invid = iti.invid)))
+     LEFT JOIN personalia.inventoryunit u ON ((u.invunitid = inv.invunitid)))
+  WHERE (((t.transactiontype)::text = 'I'::text) AND ((ti.transactionitemtype)::text = 'I'::text) AND ((inv.invtype)::text = 'N'::text) AND ((it.invtranstype)::text = 'T'::text));
+
+
+--
+-- Name: VIEW v_ga_atk_return; Type: COMMENT; Schema: dwh; Owner: -
+--
+
+COMMENT ON VIEW dwh.v_ga_atk_return IS 'Retur ATK — satu baris per item (Personalia/GA ATK, portal zakat)';
+
+
+--
+-- Name: v_ga_atk_usage; Type: VIEW; Schema: dwh; Owner: -
+--
+
+CREATE VIEW dwh.v_ga_atk_usage AS
+ SELECT t.transactionid AS transaction_id,
+    ti.transactionitemid AS transaction_item_id,
+    t.transactionno AS transaction_no,
+    (t.transactiondate)::date AS transaction_date,
+    t.branchcode AS branch_code,
+    inv.invid AS inv_id,
+    inv.invcode AS inv_code,
+    inv.invname AS inv_name,
+    u.invunitcode AS unit_code,
+    (iti.qty)::numeric(18,2) AS qty,
+    ti.description AS item_description,
+    t.description AS tx_description,
+    t.inputuser AS input_user
+   FROM (((((personalia.transaction t
+     JOIN personalia.inventorytransaction it ON ((it.transactionid = t.transactionid)))
+     JOIN personalia.transactionitem ti ON ((ti.transactionid = t.transactionid)))
+     JOIN personalia.inventorytransactionitem iti ON ((iti.transactionitemid = ti.transactionitemid)))
+     JOIN personalia.inventory inv ON ((inv.invid = iti.invid)))
+     LEFT JOIN personalia.inventoryunit u ON ((u.invunitid = inv.invunitid)))
+  WHERE (((t.transactiontype)::text = 'I'::text) AND ((ti.transactionitemtype)::text = 'I'::text) AND ((inv.invtype)::text = 'N'::text) AND ((it.invtranstype)::text = 'U'::text));
+
+
+--
+-- Name: VIEW v_ga_atk_usage; Type: COMMENT; Schema: dwh; Owner: -
+--
+
+COMMENT ON VIEW dwh.v_ga_atk_usage IS 'Pemakaian ATK — satu baris per item (Personalia/GA ATK, portal zakat)';
+
+
+--
+-- Name: depreciableasset; Type: TABLE; Schema: personalia; Owner: -
+--
+
+CREATE TABLE personalia.depreciableasset (
+    deprassetid integer NOT NULL,
+    deprassetregnumber character varying(20),
+    registerdate timestamp without time zone,
+    inputdate timestamp without time zone,
+    inputuser character varying(50),
+    deprassettype character varying(1),
+    deprassetname character varying(100),
+    branchcode character varying(5),
+    depreciationsequence integer,
+    deprassetstate character varying(1),
+    depreciationaccumvalue numeric(30,8)
+);
+
+
+--
+-- Name: fixedasset; Type: TABLE; Schema: personalia; Owner: -
+--
+
+CREATE TABLE personalia.fixedasset (
+    deprassetid integer NOT NULL,
+    isparent character varying(1),
+    parentid integer,
+    fatypeid integer,
+    bookvalue numeric(30,4),
+    initvalue numeric(30,4),
+    depreciationvalue numeric(30,4),
+    model character varying(100),
+    description character varying DEFAULT 300,
+    lastdeprdate timestamp without time zone,
+    nextdeprdate timestamp without time zone,
+    isinsured character varying(1),
+    insuranceduedate timestamp(6) without time zone,
+    stnkduedate timestamp(6) without time zone,
+    fixedassetcategory character varying(1),
+    fundentity integer,
+    retiredate timestamp without time zone,
+    retirereason character varying(1),
+    retiredescription character varying(200),
+    fixedassetstatus character varying(1)
+);
+
+
+--
+-- Name: fixedassettype; Type: TABLE; Schema: personalia; Owner: -
+--
+
+CREATE TABLE personalia.fixedassettype (
+    fatypeid integer NOT NULL,
+    fatypecode character varying(10),
+    fatypedescription character varying(100),
+    fatypename character varying(100),
+    parenttypeid integer,
+    isdetail character varying(1),
+    isdepreciable character varying(1),
+    fatypedepreciationtime integer,
+    glicontainerid integer
+);
+
+
+--
+-- Name: branchlocation; Type: VIEW; Schema: transaction; Owner: -
+--
+
+CREATE VIEW transaction.branchlocation AS
+ SELECT kode_cabang AS branch_code,
+    nama_cabang AS branchname,
+    'A'::text AS "?column?",
+    ' '::text AS user_id,
+    tanggal_input AS last_update,
+    kode_cabang_induk AS masterbranch_code
+   FROM enterprise.cabang;
+
+
+--
+-- Name: v_ga_fixed_asset; Type: VIEW; Schema: dwh; Owner: -
+--
+
+CREATE VIEW dwh.v_ga_fixed_asset AS
+ SELECT d.deprassetid AS deprasset_id,
+    d.deprassetregnumber AS register_number,
+    d.deprassetname AS asset_name,
+    f.fatypeid AS asset_type_id,
+    ft.fatypename AS asset_type_name,
+    pt.fatypecode AS parent_type_code,
+    pt.fatypename AS parent_type_name,
+    f.fixedassetcategory AS category,
+    f.fundentity AS fund_entity,
+    f.model,
+    (d.registerdate)::date AS register_date,
+    (COALESCE(f.initvalue, (0)::numeric))::numeric(20,4) AS init_value,
+    (COALESCE(d.depreciationaccumvalue, (0)::numeric))::numeric(20,4) AS depreciation_accum_value,
+    (COALESCE(f.bookvalue, (0)::numeric))::numeric(20,4) AS book_value,
+    (COALESCE(f.depreciationvalue, (0)::numeric))::numeric(20,4) AS depreciation_value,
+    COALESCE(d.depreciationsequence, 0) AS depreciation_sequence,
+    d.deprassetstate AS depreciation_state,
+    f.fixedassetstatus AS status,
+    (f.retiredate)::date AS retire_date,
+    f.retirereason AS retire_reason,
+    f.retiredescription AS retire_description,
+    f.isinsured AS is_insured,
+    (f.insuranceduedate)::date AS insurance_due_date,
+    (f.stnkduedate)::date AS stnk_due_date,
+    f.description,
+    d.branchcode AS branch_code,
+    b.branchname AS branch_name
+   FROM ((((personalia.depreciableasset d
+     JOIN personalia.fixedasset f ON ((f.deprassetid = d.deprassetid)))
+     LEFT JOIN personalia.fixedassettype ft ON ((ft.fatypeid = f.fatypeid)))
+     LEFT JOIN personalia.fixedassettype pt ON ((pt.fatypeid = ft.parenttypeid)))
+     LEFT JOIN transaction.branchlocation b ON (((b.branch_code)::text = (d.branchcode)::text)))
+  WHERE ((d.deprassettype)::text = 'F'::text);
+
+
+--
+-- Name: VIEW v_ga_fixed_asset; Type: COMMENT; Schema: dwh; Owner: -
+--
+
+COMMENT ON VIEW dwh.v_ga_fixed_asset IS 'Laporan Daftar Aset Tetap & Aset Kelolaan (generalaffair, portal zakat)';
+
+
+--
+-- Name: journal; Type: TABLE; Schema: transaction; Owner: -
+--
+
+CREATE TABLE transaction.journal (
+    journal_no character varying(30) NOT NULL,
+    journal_date_posting timestamp(6) without time zone,
+    description character varying(200),
+    userid_create character varying(20),
+    userid_last_modified character varying(20),
+    journal_date_last_modified timestamp(6) without time zone,
+    userid_posting character varying(20),
+    is_posted character varying(1),
+    journal_type character varying(10),
+    journal_date timestamp(6) without time zone,
+    lastitemno integer,
+    status character varying(1),
+    docoprstatus character varying(1),
+    is_partlychecked character varying(1),
+    branch_code character varying(5),
+    transaction_date timestamp(6) without time zone,
+    journal_state character varying(1),
+    serial_no character varying(23),
+    event_date timestamp(6) without time zone,
+    lock_userid character varying(20),
+    fl_origin_journal character varying(30),
+    id_journalcreation integer,
+    source_app character varying(30),
+    source_app_class character varying(30),
+    source_app_ref character varying(30),
+    periode_code integer,
+    fl_accountingperiode integer,
+    fl_accountingyear character varying(4)
+);
+
+
+--
+-- Name: journalitem; Type: TABLE; Schema: transaction; Owner: -
+--
+
+CREATE TABLE transaction.journalitem (
+    fl_journal character varying(30) NOT NULL,
+    journalitem_no integer NOT NULL,
+    fl_account character varying(20),
+    amount_debit numeric(36,10),
+    amount_credit numeric(36,10),
+    description character varying(200),
+    branch_code character varying(20),
+    valuta_code character varying(20),
+    rc_code character varying(20),
+    generic_code character varying(20),
+    fl_posting_account character varying(20),
+    fl_project_no character varying(10),
+    docoprstatus character varying(1),
+    userid_create character varying(20),
+    userid_last_modified character varying(20),
+    journalitemstatus character varying(1),
+    userid_posting character varying(20),
+    userid_check character varying(20),
+    dateposting timestamp(6) without time zone,
+    datelastmod timestamp(6) without time zone,
+    datecreate timestamp(6) without time zone,
+    event_date timestamp(6) without time zone,
+    journalitemtype character varying(1),
+    kode_kurs character varying(20),
+    nilai_kurs numeric(36,10),
+    rpv_main integer,
+    subsystemcode character varying(20),
+    subaccountcode character varying(30),
+    id_journalcreation integer,
+    subaccountname character varying(100),
+    accountinstance_id integer,
+    id_journalblock integer,
+    transaksirak_id integer,
+    source_class_id character varying(32),
+    source_key_id integer,
+    additionaldescription character varying(200)
+);
+
+
+--
+-- Name: v_general_ledger; Type: VIEW; Schema: dwh; Owner: -
+--
+
+CREATE VIEW dwh.v_general_ledger AS
+ SELECT ac.account_code,
+    ac.account_type,
+    ac.account_name,
+    ji.branch_code,
+    j.journal_no,
+    j.journal_date,
+    t.transactionno,
+    ji.additionaldescription,
+    ji.description,
+    ji.subaccountcode,
+    ji.subaccountname,
+    ((ji.amount_debit * ji.nilai_kurs))::double precision AS debit_ekuiv,
+    ((ji.amount_credit * ji.nilai_kurs))::double precision AS credit_ekuiv,
+    ac.fl_cpa_accountcode AS lawan_code,
+    acpa.account_name AS lawan_name
+   FROM ((((transaction.journalitem ji
+     JOIN transaction.journal j ON (((ji.fl_journal)::text = (j.journal_no)::text)))
+     JOIN transaction.account ac ON (((ji.fl_account)::text = (ac.account_code)::text)))
+     LEFT JOIN transaction.transaction t ON ((t.journalblockid = ji.id_journalblock)))
+     LEFT JOIN transaction.account acpa ON (((acpa.account_code)::text = (ac.fl_cpa_accountcode)::text)))
+  WHERE ((ac.is_detail)::text = 'T'::text);
+
+
+--
+-- Name: v_general_transaction; Type: VIEW; Schema: dwh; Owner: -
+--
+
+CREATE VIEW dwh.v_general_transaction AS
+ SELECT t.branchcode AS branch_code,
+    t.actualdate,
+    t.transactionid,
+    t.transactionno,
+    t.transactiondate,
+    t.description AS header_description,
+    t.inputer,
+    ti.refaccountno,
+    ti.refaccountname,
+    ti.mutationtype,
+    ti.amount,
+    ti.description AS item_description,
+    qb.budgetcode AS budget_code,
+    qb.budgetitemdescription AS budget_item_description
+   FROM transaction.transaction t,
+    (transaction.transactionitem ti
+     LEFT JOIN ( SELECT bdt.transactionitemid,
+            bdg.budgetcode,
+            bdip.budgetitemdescription
+           FROM transaction.budget bdg,
+            transaction.budgettransaction bdt,
+            transaction.budgetitem bdi,
+            transaction.budgetitem bdip
+          WHERE ((bdg.budgetid = bdt.budgetid) AND (bdg.itemid = bdi.itemid) AND (bdi.parentitemid = bdip.itemid))) qb ON ((qb.transactionitemid = ti.transactionitemid)))
+  WHERE ((t.transactionid = ti.transactionid) AND ((t.transactioncode)::text = 'GT'::text));
+
+
+--
+-- Name: v_hc_batch_item; Type: VIEW; Schema: dwh; Owner: -
+--
+
+CREATE VIEW dwh.v_hc_batch_item AS
+ SELECT hbi.batchitemid AS batch_item_id,
+    hbi.batchid AS batch_id,
+    hb.batchperioddesc AS batch_period_desc,
+    hb.transactiondate AS batch_date,
+    hbi.donorid AS donor_id,
+    d.donorno AS donor_no,
+    COALESCE(d.donorname, hbi.name) AS donor_name,
+    hbi.employeenumber AS employee_number,
+    (COALESCE(hbi.amountzakat, (0)::numeric))::numeric(20,2) AS amount_zakat,
+    (COALESCE(hbi.amountinfaq, (0)::numeric))::numeric(20,2) AS amount_infaq,
+    (COALESCE(hbi.amountanakasuh, (0)::numeric))::numeric(20,2) AS amount_anak_asuh,
+    (COALESCE(hbi.amountanakyatim, (0)::numeric))::numeric(20,2) AS amount_anak_yatim,
+    (COALESCE(hbi.amountwakaf, (0)::numeric))::numeric(20,2) AS amount_wakaf,
+    (COALESCE(hbi.amountqurban, (0)::numeric))::numeric(20,2) AS amount_qurban,
+    hbi.iscreateemployeedata AS is_create_employee_data,
+    d.branchcode AS branch_code
+   FROM ((transaction.humancapitalbatchitem hbi
+     JOIN transaction.humancapitalbatch hb ON ((hb.batchid = hbi.batchid)))
+     LEFT JOIN fund.donor d ON ((d.donorid = hbi.donorid)));
+
+
+--
+-- Name: VIEW v_hc_batch_item; Type: COMMENT; Schema: dwh; Owner: -
+--
+
+COMMENT ON VIEW dwh.v_hc_batch_item IS 'Item batch upload Human Capital dengan 6 kolom amount (zakat, infaq, anak asuh, anak yatim, wakaf, qurban). branch_code = cabang donor.';
+
+
+--
+-- Name: donorcommitment; Type: TABLE; Schema: fund; Owner: -
+--
+
+CREATE TABLE fund.donorcommitment (
+    commitmentid integer NOT NULL,
+    commitmentamount numeric(30,2),
+    accountno character varying(30),
+    donorid integer
+);
+
+
+--
+-- Name: humancapitalpassedreport; Type: TABLE; Schema: transaction; Owner: -
+--
+
+CREATE TABLE transaction.humancapitalpassedreport (
+    reportid integer NOT NULL,
+    batchid integer,
+    employeenumber character varying(30),
+    donorid integer
+);
+
+
+--
+-- Name: v_hc_passed_report; Type: VIEW; Schema: dwh; Owner: -
+--
+
+CREATE VIEW dwh.v_hc_passed_report AS
+ SELECT pr.reportid AS report_id,
+    pr.batchid AS batch_id,
+    pr.donorid AS donor_id,
+    d.donorno AS donor_no,
+    d.donorname AS donor_name,
+    i.workidentitynumber AS work_identity_number,
+    (COALESCE(cm.commitment_zakat, (0)::numeric))::numeric(20,2) AS commitment_zakat,
+    (COALESCE(cm.commitment_infaq, (0)::numeric))::numeric(20,2) AS commitment_infaq,
+    (COALESCE(cm.commitment_anak_asuh, (0)::numeric))::numeric(20,2) AS commitment_anak_asuh,
+    (COALESCE(cm.commitment_anak_yatim, (0)::numeric))::numeric(20,2) AS commitment_anak_yatim,
+    (COALESCE(cm.commitment_wakaf, (0)::numeric))::numeric(20,2) AS commitment_wakaf,
+    (COALESCE(cm.commitment_qurban, (0)::numeric))::numeric(20,2) AS commitment_qurban,
+    d.branchcode AS branch_code
+   FROM (((transaction.humancapitalpassedreport pr
+     JOIN fund.donor d ON ((d.donorid = pr.donorid)))
+     LEFT JOIN fund.individualdonor i ON ((i.donorid = pr.donorid)))
+     LEFT JOIN ( SELECT dc.donorid,
+            max(
+                CASE
+                    WHEN ((dc.accountno)::text = 'BANK0001'::text) THEN dc.commitmentamount
+                    ELSE NULL::numeric
+                END) AS commitment_zakat,
+            max(
+                CASE
+                    WHEN ((dc.accountno)::text = 'BANK0003'::text) THEN dc.commitmentamount
+                    ELSE NULL::numeric
+                END) AS commitment_infaq,
+            max(
+                CASE
+                    WHEN ((dc.accountno)::text = 'BANK0005'::text) THEN dc.commitmentamount
+                    ELSE NULL::numeric
+                END) AS commitment_anak_asuh,
+            max(
+                CASE
+                    WHEN ((dc.accountno)::text = 'BANK0006'::text) THEN dc.commitmentamount
+                    ELSE NULL::numeric
+                END) AS commitment_anak_yatim,
+            max(
+                CASE
+                    WHEN ((dc.accountno)::text = 'BANK0009'::text) THEN dc.commitmentamount
+                    ELSE NULL::numeric
+                END) AS commitment_wakaf,
+            max(
+                CASE
+                    WHEN ((dc.accountno)::text = 'BANK0017'::text) THEN dc.commitmentamount
+                    ELSE NULL::numeric
+                END) AS commitment_qurban
+           FROM fund.donorcommitment dc
+          WHERE ((dc.accountno)::text = ANY ((ARRAY['BANK0001'::character varying, 'BANK0003'::character varying, 'BANK0005'::character varying, 'BANK0006'::character varying, 'BANK0009'::character varying, 'BANK0017'::character varying])::text[]))
+          GROUP BY dc.donorid) cm ON ((cm.donorid = pr.donorid)));
+
+
+--
+-- Name: VIEW v_hc_passed_report; Type: COMMENT; Schema: dwh; Owner: -
+--
+
+COMMENT ON VIEW dwh.v_hc_passed_report IS 'Donatur belum SI per batch HC + pivot komitmen (BANK0001/3/5/6/9/17) lewat satu LEFT JOIN agregat. branch_code = cabang donor.';
+
+
+--
+-- Name: attendance; Type: TABLE; Schema: personalia; Owner: -
+--
+
+CREATE TABLE personalia.attendance (
+    attendanceid integer NOT NULL,
+    attendancedate timestamp(6) without time zone,
+    attendancestatus character varying(1),
+    arrivalstatus character varying(2),
+    description character varying(100),
+    returntime time(6) without time zone,
+    overtime1 double precision,
+    overtime2 double precision,
+    overtime3 double precision,
+    overtime4 double precision,
+    totalovertime double precision,
+    arrivaluserinput character varying(20),
+    arrivalterminalinput character varying(15),
+    returnuserinput character varying(20),
+    returnterminalinput character varying(15),
+    employeeid character varying(20),
+    arriveovertime double precision,
+    returnovertime double precision,
+    arrivetime time(6) without time zone,
+    overtime5 double precision,
+    attendancesymbol character varying(10),
+    statusenum character varying(10),
+    arriveovertimeminute integer
+);
+
+
+--
+-- Name: employee; Type: TABLE; Schema: personalia; Owner: -
+--
+
+CREATE TABLE personalia.employee (
+    employeeid character varying(20) NOT NULL,
+    supervisorid character varying(20),
+    individuid integer,
+    performanceappraisalid integer,
+    targetachievementid integer,
+    workunitid character varying(50),
+    positionid character varying(50),
+    employeestatus character varying(1),
+    employeeentrydate timestamp(6) without time zone,
+    rank integer,
+    salaryhistoryid integer,
+    careerhistoryid integer,
+    rankhistoryid integer,
+    edpid integer,
+    isactive character varying(1),
+    nonactivedescription character varying(100),
+    nonactivedate timestamp(6) without time zone,
+    basicsalary double precision,
+    attendanceid character varying(20)
+);
+
+
+--
+-- Name: individu; Type: TABLE; Schema: personalia; Owner: -
+--
+
+CREATE TABLE personalia.individu (
+    individuid integer NOT NULL,
+    individuname character varying(50),
+    addresscity character varying(50),
+    addresskecamatan character varying(50),
+    addresskelurahan character varying(50),
+    addresspostalcode character varying(10),
+    addressstate character varying(50),
+    addressstreet character varying(200),
+    addresssubdistrict character varying(50),
+    branchcode character varying(5),
+    individuno character varying(20),
+    individutype character varying(2),
+    individustatus character varying(1),
+    birthdate timestamp(6) without time zone,
+    birthplace character varying(50),
+    gender character varying(1),
+    formaleducation integer,
+    marital character varying(2),
+    religion integer,
+    identitytype character varying(1),
+    identitynumber character varying(30),
+    phonenumber character varying(20),
+    initialname character varying(3),
+    mobilenumberpersonal character varying(40),
+    mobilenumbercorporate character varying(40),
+    emailpersonal character varying(60),
+    emailcorporate character varying(60),
+    photo1 character varying(200),
+    photo2 character varying(200),
+    photo3 character varying(200),
+    dependent integer,
+    accountno character varying(20)
+);
+
+
+--
+-- Name: position; Type: TABLE; Schema: personalia; Owner: -
+--
+
+CREATE TABLE personalia."position" (
+    positionid character varying(50) NOT NULL,
+    description character varying(200),
+    jobdescription character varying(500),
+    status character varying(1),
+    nonactivedate timestamp(6) without time zone
+);
+
+
+--
+-- Name: workunit; Type: TABLE; Schema: personalia; Owner: -
+--
+
+CREATE TABLE personalia.workunit (
+    workunitid character varying(50) NOT NULL,
+    description character varying(200),
+    parentid character varying(50),
+    status character varying(1),
+    nonactivedate timestamp(6) without time zone
+);
+
+
+--
+-- Name: v_hr_attendance_recap; Type: VIEW; Schema: dwh; Owner: -
+--
+
+CREATE VIEW dwh.v_hr_attendance_recap AS
+ SELECT a.attendanceid AS attendance_id,
+    (a.attendancedate)::date AS attendance_date,
+    e.employeeid AS employee_id,
+    i.individuname AS employee_name,
+    i.branchcode AS branch_code,
+    bl.branchname AS branch_name,
+    e.workunitid AS work_unit_id,
+    wu.description AS work_unit_name,
+    e.positionid AS position_id,
+    p.description AS position_name,
+    a.attendancestatus AS attendance_status,
+    a.arrivalstatus AS arrival_status,
+    a.attendancesymbol AS attendance_symbol,
+    a.arrivetime AS arrive_time,
+    a.returntime AS return_time,
+    (a.arriveovertime)::numeric(10,2) AS late_hours,
+    a.arriveovertimeminute AS late_minutes,
+    (a.totalovertime)::numeric(10,2) AS total_overtime
+   FROM (((((personalia.attendance a
+     JOIN personalia.employee e ON (((e.employeeid)::text = (a.employeeid)::text)))
+     JOIN personalia.individu i ON ((i.individuid = e.individuid)))
+     LEFT JOIN personalia.workunit wu ON (((wu.workunitid)::text = (e.workunitid)::text)))
+     LEFT JOIN personalia."position" p ON (((p.positionid)::text = (e.positionid)::text)))
+     LEFT JOIN transaction.branchlocation bl ON (((bl.branch_code)::text = (i.branchcode)::text)));
+
+
+--
+-- Name: VIEW v_hr_attendance_recap; Type: COMMENT; Schema: dwh; Owner: -
+--
+
+COMMENT ON VIEW dwh.v_hr_attendance_recap IS 'Rekap absensi per baris (hr, portal zakat) — tanpa nominal rupiah, scope via branch_code';
+
+
+--
+-- Name: v_hr_employee_list; Type: VIEW; Schema: dwh; Owner: -
+--
+
+CREATE VIEW dwh.v_hr_employee_list AS
+ SELECT e.employeeid AS employee_id,
+    i.individuname AS full_name,
+    i.gender,
+    i.mobilenumberpersonal AS mobile_phone,
+    e.rank,
+    i.addressstreet AS address_street,
+    i.addresskelurahan AS address_kelurahan,
+    i.addresskecamatan AS address_kecamatan,
+    i.addresscity AS address_city,
+    e.workunitid AS work_unit_id,
+    wu.description AS work_unit_name,
+    e.positionid AS position_id,
+    p.description AS position_name,
+    e.employeestatus AS employment_status,
+    e.isactive AS is_active,
+    (e.employeeentrydate)::date AS entry_date,
+    i.individustatus AS individu_status,
+    i.branchcode AS branch_code
+   FROM (((personalia.employee e
+     JOIN personalia.individu i ON ((i.individuid = e.individuid)))
+     LEFT JOIN personalia.workunit wu ON (((wu.workunitid)::text = (e.workunitid)::text)))
+     LEFT JOIN personalia."position" p ON (((p.positionid)::text = (e.positionid)::text)));
+
+
+--
+-- Name: VIEW v_hr_employee_list; Type: COMMENT; Schema: dwh; Owner: -
+--
+
+COMMENT ON VIEW dwh.v_hr_employee_list IS 'Laporan Daftar Karyawan (hr, portal zakat) — tanpa gaji/NIK/rekening';
+
+
+--
+-- Name: salaryhistory; Type: TABLE; Schema: personalia; Owner: -
+--
+
+CREATE TABLE personalia.salaryhistory (
+    salaryhistoryid integer NOT NULL,
+    salaryreceiveddate timestamp(6) without time zone,
+    workunit character varying(50),
+    "position" character varying(50),
+    description character varying(200),
+    salaryvalue double precision,
+    employeeid character varying(20),
+    salaryschemeid integer,
+    monthperiod integer,
+    yearperiod character varying(4),
+    created_by character varying(50),
+    approved_by character varying(50),
+    submission_id bigint
+);
+
+
+--
+-- Name: salaryitemhistory; Type: TABLE; Schema: personalia; Owner: -
+--
+
+CREATE TABLE personalia.salaryitemhistory (
+    salaryitemid integer NOT NULL,
+    salaryitemvalue double precision,
+    salaryhistoryid integer,
+    salaryitemschemeid integer,
+    description character varying(10),
+    CONSTRAINT ck_salaryitemhistory_value_nonneg CHECK (((salaryitemvalue IS NULL) OR ((salaryitemvalue >= (0)::double precision) AND (salaryitemvalue < 'Infinity'::double precision))))
+);
+
+
+--
+-- Name: salaryitemscheme; Type: TABLE; Schema: personalia; Owner: -
+--
+
+CREATE TABLE personalia.salaryitemscheme (
+    salaryitemschemeid integer NOT NULL,
+    salaryitemschemename character varying(50),
+    description character varying(200),
+    isactive character varying(1),
+    itemvalue double precision,
+    formula character varying(200),
+    salaryitemtype character varying(1),
+    salaryschemeid integer,
+    CONSTRAINT ck_salaryitemscheme_value_nonneg CHECK (((itemvalue IS NULL) OR ((itemvalue >= (0)::double precision) AND (itemvalue < 'Infinity'::double precision))))
+);
+
+
+--
+-- Name: salaryscheme; Type: TABLE; Schema: personalia; Owner: -
+--
+
+CREATE TABLE personalia.salaryscheme (
+    salaryschemeid integer NOT NULL,
+    salaryschemename character varying(50),
+    isactive character varying(1),
+    positionid character varying(50)
+);
+
+
+--
+-- Name: v_hr_payroll_recap; Type: VIEW; Schema: dwh; Owner: -
+--
+
+CREATE VIEW dwh.v_hr_payroll_recap AS
+ SELECT h.salaryhistoryid AS salary_history_id,
+    h.employeeid AS employee_id,
+    i.individuname AS employee_name,
+    h.monthperiod AS month_period,
+        CASE
+            WHEN ((h.yearperiod)::text ~ '^[0-9]{4}$'::text) THEN (h.yearperiod)::integer
+            ELSE NULL::integer
+        END AS year_period,
+    (h.salaryreceiveddate)::date AS received_date,
+    h.salaryschemeid AS salary_scheme_id,
+    ss.salaryschemename AS scheme_name,
+    COALESCE(NULLIF((h."position")::text, ''::text), (e.positionid)::text) AS position_id,
+    p.description AS position_name,
+    COALESCE(NULLIF((h.workunit)::text, ''::text), (e.workunitid)::text) AS work_unit_id,
+    wu.description AS work_unit_name,
+    (COALESCE(a.basic_salary, (0)::numeric))::numeric(20,4) AS basic_salary,
+    (COALESCE(a.attendance_allowance, (0)::numeric))::numeric(20,4) AS attendance_allowance,
+    (COALESCE(a.dplk_allowance, (0)::numeric))::numeric(20,4) AS dplk_allowance,
+    (COALESCE(a.phone_allowance, (0)::numeric))::numeric(20,4) AS phone_allowance,
+    (COALESCE(a.overtime_pay, (0)::numeric))::numeric(20,4) AS overtime_pay,
+    (COALESCE(a.meal_allowance, (0)::numeric))::numeric(20,4) AS meal_allowance,
+    (COALESCE(a.jamsostek_allowance, (0)::numeric))::numeric(20,4) AS jamsostek_allowance,
+    ((((((((COALESCE(a.income_total, (0)::numeric) - COALESCE(a.basic_salary, (0)::numeric)) - COALESCE(a.attendance_allowance, (0)::numeric)) - COALESCE(a.dplk_allowance, (0)::numeric)) - COALESCE(a.phone_allowance, (0)::numeric)) - COALESCE(a.overtime_pay, (0)::numeric)) - COALESCE(a.meal_allowance, (0)::numeric)) - COALESCE(a.jamsostek_allowance, (0)::numeric)))::numeric(20,4) AS other_income,
+    (COALESCE(a.income_total, (0)::numeric))::numeric(20,4) AS gross_salary,
+    (COALESCE(a.dplk_deduction, (0)::numeric))::numeric(20,4) AS dplk_deduction,
+    (COALESCE(a.jamsostek_deduction, (0)::numeric))::numeric(20,4) AS jamsostek_deduction,
+    (COALESCE(a.qh_deduction, (0)::numeric))::numeric(20,4) AS qardhul_hasan_deduction,
+    (COALESCE(a.tax_deduction, (0)::numeric))::numeric(20,4) AS tax_deduction,
+    (((((COALESCE(a.deduction_total, (0)::numeric) - COALESCE(a.dplk_deduction, (0)::numeric)) - COALESCE(a.jamsostek_deduction, (0)::numeric)) - COALESCE(a.qh_deduction, (0)::numeric)) - COALESCE(a.tax_deduction, (0)::numeric)))::numeric(20,4) AS other_deduction,
+    (COALESCE(a.deduction_total, (0)::numeric))::numeric(20,4) AS total_deduction,
+    ((COALESCE(a.income_total, (0)::numeric) - COALESCE(a.deduction_total, (0)::numeric)))::numeric(20,4) AS net_salary,
+    i.branchcode AS branch_code,
+    b.branchname AS branch_name
+   FROM (((((((personalia.salaryhistory h
+     JOIN personalia.employee e ON (((e.employeeid)::text = (h.employeeid)::text)))
+     JOIN personalia.individu i ON ((i.individuid = e.individuid)))
+     LEFT JOIN personalia.salaryscheme ss ON ((ss.salaryschemeid = h.salaryschemeid)))
+     LEFT JOIN personalia.workunit wu ON (((wu.workunitid)::text = COALESCE(NULLIF((h.workunit)::text, ''::text), (e.workunitid)::text))))
+     LEFT JOIN personalia."position" p ON (((p.positionid)::text = COALESCE(NULLIF((h."position")::text, ''::text), (e.positionid)::text))))
+     LEFT JOIN transaction.branchlocation b ON (((b.branch_code)::text = (i.branchcode)::text)))
+     LEFT JOIN ( SELECT ih.salaryhistoryid AS salary_history_id,
+            sum(
+                CASE
+                    WHEN x.is_income THEN x.amount
+                    ELSE (0)::numeric
+                END) AS income_total,
+            sum(
+                CASE
+                    WHEN x.is_deduction THEN x.amount
+                    ELSE (0)::numeric
+                END) AS deduction_total,
+            sum(
+                CASE
+                    WHEN (x.is_income AND (x.item_key = 'gaji pokok'::text)) THEN x.amount
+                    ELSE (0)::numeric
+                END) AS basic_salary,
+            sum(
+                CASE
+                    WHEN (x.is_income AND (x.item_key ~~ 'tunjangan kehadiran%'::text)) THEN x.amount
+                    ELSE (0)::numeric
+                END) AS attendance_allowance,
+            sum(
+                CASE
+                    WHEN (x.is_income AND ((x.item_key ~~ '%dana pensiun%'::text) OR (x.item_key ~~ '%dplk%'::text))) THEN x.amount
+                    ELSE (0)::numeric
+                END) AS dplk_allowance,
+            sum(
+                CASE
+                    WHEN (x.is_income AND (x.item_key ~~ '%pulsa%'::text)) THEN x.amount
+                    ELSE (0)::numeric
+                END) AS phone_allowance,
+            sum(
+                CASE
+                    WHEN (x.is_income AND (x.item_key ~~ '%lembur%'::text)) THEN x.amount
+                    ELSE (0)::numeric
+                END) AS overtime_pay,
+            sum(
+                CASE
+                    WHEN (x.is_income AND (x.item_key ~~ 'uang makan%'::text)) THEN x.amount
+                    ELSE (0)::numeric
+                END) AS meal_allowance,
+            sum(
+                CASE
+                    WHEN (x.is_income AND (x.item_key ~~ '%jamsostek%'::text)) THEN x.amount
+                    ELSE (0)::numeric
+                END) AS jamsostek_allowance,
+            sum(
+                CASE
+                    WHEN (x.is_deduction AND ((x.item_key ~~ '%dana pensiun%'::text) OR (x.item_key ~~ '%dplk%'::text))) THEN x.amount
+                    ELSE (0)::numeric
+                END) AS dplk_deduction,
+            sum(
+                CASE
+                    WHEN (x.is_deduction AND (x.item_key ~~ '%jamsostek%'::text)) THEN x.amount
+                    ELSE (0)::numeric
+                END) AS jamsostek_deduction,
+            sum(
+                CASE
+                    WHEN (x.is_deduction AND ((x.item_key ~~ '%q hasan%'::text) OR (x.item_key ~~ '%qardh%'::text) OR (x.item_key ~~ '%potongan qh%'::text))) THEN x.amount
+                    ELSE (0)::numeric
+                END) AS qh_deduction,
+            sum(
+                CASE
+                    WHEN (x.is_deduction AND ((x.item_key = 'pajak'::text) OR (x.item_key ~~ '%pph%'::text))) THEN x.amount
+                    ELSE (0)::numeric
+                END) AS tax_deduction
+           FROM (((personalia.salaryitemhistory ih
+             JOIN personalia.salaryhistory hh ON ((hh.salaryhistoryid = ih.salaryhistoryid)))
+             LEFT JOIN personalia.salaryitemscheme sis ON ((sis.salaryitemschemeid = ih.salaryitemschemeid)))
+             CROSS JOIN LATERAL ( SELECT lower((COALESCE(sis.salaryitemschemename, ''::character varying))::text) AS item_key,
+                    (COALESCE(ih.salaryitemvalue, (0)::double precision))::numeric(20,4) AS amount,
+                    ((COALESCE(ih.description, sis.description, ''::character varying))::text = ANY ((ARRAY['M'::character varying, 'M;P'::character varying])::text[])) AS is_income,
+                    ((COALESCE(ih.description, sis.description, ''::character varying))::text = ANY ((ARRAY['P'::character varying, 'M;P'::character varying])::text[])) AS is_deduction) x)
+          GROUP BY ih.salaryhistoryid) a ON ((a.salary_history_id = h.salaryhistoryid)));
+
+
+--
+-- Name: VIEW v_hr_payroll_recap; Type: COMMENT; Schema: dwh; Owner: -
+--
+
+COMMENT ON VIEW dwh.v_hr_payroll_recap IS 'Rekap Gaji Karyawan (hr, portal zakat): 1 baris per slip terotorisasi; item M;P masuk pendapatan & potongan; tanpa NIK/rekening; filter cabang via branch_code';
+
+
+--
+-- Name: performanceappraisal; Type: TABLE; Schema: personalia; Owner: -
+--
+
+CREATE TABLE personalia.performanceappraisal (
+    performanceappraisalid integer NOT NULL,
+    workunit character varying(50),
+    initialperiod timestamp(6) without time zone,
+    endingperiod timestamp(6) without time zone,
+    "position" character varying(50),
+    positioneffectivedate timestamp(6) without time zone,
+    rank integer,
+    rankeffectivedate timestamp(6) without time zone,
+    lastsalary double precision,
+    appraisaldate timestamp(6) without time zone,
+    totalvalue double precision,
+    appraisalannotation character varying(500),
+    evaluatoremployee character varying(20),
+    inputuser character varying(20),
+    inputterminal character varying(15),
+    inputdate timestamp(6) without time zone,
+    opinionannotation character varying(500),
+    generalvaluescale character varying(2),
+    employeeopinion character varying(2),
+    employeeid character varying(20),
+    yearperiod character varying(4),
+    filelegalpa character varying(200),
+    opinion_at timestamp without time zone,
+    opinion_by character varying(50),
+    legal_uploaded_at timestamp without time zone,
+    legal_uploaded_by character varying(50)
+);
+
+
+--
+-- Name: v_hr_performance_appraisal; Type: VIEW; Schema: dwh; Owner: -
+--
+
+CREATE VIEW dwh.v_hr_performance_appraisal AS
+ SELECT pa.performanceappraisalid AS appraisal_id,
+    pa.employeeid AS employee_id,
+    ind.individuname AS employee_name,
+    COALESCE(wu.description, pa.workunit) AS work_unit,
+    pa.yearperiod AS year_period,
+    (pa.appraisaldate)::date AS appraisal_date,
+    (pa.totalvalue)::numeric(10,2) AS total_value,
+    pa.generalvaluescale AS general_value_scale,
+    pa.employeeopinion AS employee_opinion,
+    pa.evaluatoremployee AS evaluator_employee_id,
+    ind.branchcode AS branch_code
+   FROM (((personalia.performanceappraisal pa
+     JOIN personalia.employee e ON (((e.employeeid)::text = (pa.employeeid)::text)))
+     JOIN personalia.individu ind ON ((ind.individuid = e.individuid)))
+     LEFT JOIN personalia.workunit wu ON (((wu.workunitid)::text = (pa.workunit)::text)));
+
+
+--
+-- Name: VIEW v_hr_performance_appraisal; Type: COMMENT; Schema: dwh; Owner: -
+--
+
+COMMENT ON VIEW dwh.v_hr_performance_appraisal IS 'Ringkasan penilaian kinerja per karyawan/periode (tanpa gaji & anotasi) — Personalia HR, portal zakat';
+
+
+--
+-- Name: v_journal_daily; Type: VIEW; Schema: dwh; Owner: -
+--
+
+CREATE VIEW dwh.v_journal_daily AS
+ SELECT j.branch_code,
+    j.journal_date,
+    j.journal_no,
+    t.transactionno,
+    ji.branch_code AS account_branch_code,
+    ac.account_code,
+    ac.account_type,
+    ac.account_name,
+    ji.subaccountcode,
+    ji.subaccountname,
+        CASE
+            WHEN (ji.additionaldescription IS NOT NULL) THEN (((((ji.description)::text || ' ( '::text) || (ji.additionaldescription)::text) || ' )'::text))::character varying
+            ELSE ji.description
+        END AS description,
+    (ji.amount_debit * ji.nilai_kurs) AS debit_ekuiv,
+    (ji.amount_credit * ji.nilai_kurs) AS credit_ekuiv,
+    t.inputer
+   FROM transaction.account ac,
+    transaction.journal j,
+    (transaction.journalitem ji
+     LEFT JOIN transaction.transaction t ON ((t.journalblockid = ji.id_journalblock)))
+  WHERE (((ji.fl_account)::text = (ac.account_code)::text) AND ((ji.fl_journal)::text = (j.journal_no)::text));
+
+
+--
+-- Name: v_piutang_karyawan; Type: VIEW; Schema: dwh; Owner: -
+--
+
+CREATE VIEW dwh.v_piutang_karyawan AS
+ SELECT transactionid,
+    transactionno,
+    transactioncode,
+    (actualdate)::date AS actualdate,
+    branchcode,
+    inputer,
+    (amount)::numeric(20,4) AS amount,
+    currencycode,
+    referenceno,
+    description,
+    receivedfrom AS debtor_name,
+    authstatus,
+    (transactiondate)::timestamp with time zone AS transaction_timestamp,
+    paidto
+   FROM transaction.transaction t
+  WHERE ((transactioncode)::text = ANY (ARRAY[('EAR'::character varying)::text, ('PEAR'::character varying)::text]));
+
+
+--
+-- Name: v_piutang_non_karyawan; Type: VIEW; Schema: dwh; Owner: -
+--
+
+CREATE VIEW dwh.v_piutang_non_karyawan AS
+ SELECT transactionid,
+    transactionno,
+    transactioncode,
+    (actualdate)::date AS actualdate,
+    branchcode,
+    inputer,
+    (amount)::numeric(20,4) AS amount,
+    currencycode,
+    referenceno,
+    description,
+    receivedfrom AS debtor_name,
+    authstatus,
+    (transactiondate)::timestamp with time zone AS transaction_timestamp,
+    paidto
+   FROM transaction.transaction t
+  WHERE ((transactioncode)::text = ANY (ARRAY[('EAR'::character varying)::text, ('PEAR'::character varying)::text]));
+
+
+--
+-- Name: realization; Type: TABLE; Schema: program; Owner: -
+--
+
+CREATE TABLE program.realization (
+    realizationid integer NOT NULL,
+    realizationdate timestamp without time zone,
+    realmemoid integer,
+    realizationtype character varying(1),
+    realizationdescription character varying(200),
+    realizationinputdate timestamp(6) without time zone,
+    realizationinputuser character varying(100),
+    realizationlocation character varying(200),
+    memoamount numeric(30,8),
+    transactionid integer,
+    branchcode character varying(5),
+    budgetid integer,
+    realizationamount numeric(30,8),
+    partnerid integer,
+    employeeid character varying(20),
+    statusreceivables character varying(1),
+    statusreclpj character varying(1)
+);
+
+
+--
+-- Name: realizationmemo; Type: TABLE; Schema: program; Owner: -
+--
+
+CREATE TABLE program.realizationmemo (
+    realmemoid integer NOT NULL,
+    realmemonumber character varying(100),
+    realmemosubject character varying(100),
+    realmemoamount double precision,
+    realmemofrom character varying(100),
+    realmemoto character varying(100),
+    realizationmemotype character varying(1),
+    userinput character varying(30),
+    realmemodate timestamp without time zone,
+    inputdate timestamp without time zone,
+    branchcode character varying(10),
+    dokumenid integer
+);
+
+
+--
+-- Name: statusreceivablereport; Type: TABLE; Schema: program; Owner: -
+--
+
+CREATE TABLE program.statusreceivablereport (
+    statusreceivableid integer NOT NULL,
+    programtype character varying(1),
+    realizationid integer,
+    realmemoid integer,
+    receivablereportamount numeric(36,10),
+    receivablereportdate timestamp without time zone,
+    receivableinputdate timestamp without time zone,
+    receivablereportdesc character varying(200),
+    receivablereportstatus character varying(10),
+    receivablereportuserauth character varying(30),
+    receivablereportuserinput character varying(30),
+    branchcode character varying(10),
+    lastupdatedate timestamp without time zone,
+    lastupdateuser character varying(30)
+);
+
+
+--
+-- Name: statusrecrepdetail; Type: TABLE; Schema: program; Owner: -
+--
+
+CREATE TABLE program.statusrecrepdetail (
+    statusrecrepdetailid integer NOT NULL,
+    productid integer,
+    ashnaf character varying(1),
+    mustahiqproductid integer,
+    detaildescription character varying(200),
+    accountno character varying(30),
+    realizationamount numeric(36,10),
+    reportamount numeric(36,10),
+    statusreceivableid integer NOT NULL,
+    transactionid integer,
+    realizationdetailid integer,
+    reportdetailstatus character varying(1),
+    recipientname character varying(100),
+    recipientphonenumber character varying(30),
+    processdate timestamp without time zone,
+    updatedate timestamp without time zone,
+    updateuser character varying(30)
+);
+
+
+--
+-- Name: vemployee; Type: VIEW; Schema: program; Owner: -
+--
+
+CREATE VIEW program.vemployee AS
+ SELECT e.employeeid,
+    i.individuname AS employeename
+   FROM (personalia.employee e
+     JOIN personalia.individu i ON ((e.individuid = i.individuid)));
+
+
+--
+-- Name: v_program_realization; Type: VIEW; Schema: dwh; Owner: -
+--
+
+CREATE VIEW dwh.v_program_realization AS
+ SELECT r.realizationid,
+    r.realizationdate,
+    (r.realizationamount)::double precision AS amount,
+    r.realizationinputuser AS input_user,
+    r.realizationtype AS realization_type,
+    r.realizationdescription AS description,
+    r.branchcode AS branch_code,
+    m.realmemonumber AS memo_number,
+    e.employeename AS employee_name,
+    q.reportamount AS report_amount,
+    q.receivablereportuserinput AS report_user,
+    q.receivablereportdate AS report_date
+   FROM (((program.realizationmemo m
+     JOIN program.realization r ON ((m.realmemoid = r.realmemoid)))
+     JOIN program.vemployee e ON (((r.employeeid)::text = (e.employeeid)::text)))
+     LEFT JOIN ( SELECT t.realizationid,
+            t.receivablereportuserinput,
+            t.receivablereportdate,
+            (sum(d.realizationamount))::double precision AS reportamount
+           FROM (program.statusreceivablereport t
+             JOIN program.statusrecrepdetail d ON ((t.statusreceivableid = d.statusreceivableid)))
+          WHERE ((d.reportdetailstatus)::text = ANY (ARRAY[('1'::character varying)::text, ('2'::character varying)::text]))
+          GROUP BY t.realizationid, t.receivablereportuserinput, t.receivablereportdate) q ON ((q.realizationid = r.realizationid)))
+  WHERE ((r.statusreceivables)::text = 'Y'::text);
+
+
+--
+-- Name: customer; Type: TABLE; Schema: program; Owner: -
+--
+
+CREATE TABLE program.customer (
+    customerid integer NOT NULL,
+    customername character varying(50),
+    addresscity character varying(50),
+    addresskecamatan character varying(50),
+    addresskelurahan character varying(50),
+    addresspostalcode character varying(10),
+    addressstate character varying(50),
+    addressstreet character varying(200),
+    addresssubdistrict character varying(50),
+    branchcode character varying(5),
+    customerno character varying(30),
+    customerstatus character varying(1),
+    phonenumber character varying(60),
+    idpropinsi integer,
+    idnegara integer,
+    customertype character varying(2),
+    fax character varying(60),
+    email character varying(60)
+);
+
+
+--
+-- Name: mustahiq; Type: TABLE; Schema: program; Owner: -
+--
+
+CREATE TABLE program.mustahiq (
+    mustahiqreferenceby character varying(150),
+    mustahiqtype character varying(2),
+    mustahiqid integer NOT NULL,
+    mustahiqgroupid integer,
+    customerid integer,
+    companionid integer,
+    ashnaf character varying(1)
+);
+
+
+--
+-- Name: mustahiqproduct; Type: TABLE; Schema: program; Owner: -
+--
+
+CREATE TABLE program.mustahiqproduct (
+    productid integer NOT NULL,
+    mustahiqid integer NOT NULL,
+    mustahiqextnumber character varying(30),
+    iseligible character varying(1),
+    noteligiblereason character varying(2),
+    mustahiqextfield character varying(50),
+    noteligibledate timestamp(6) without time zone,
+    companionid integer,
+    status character varying(1),
+    noteligiblelegal character varying(100),
+    lastfundingperiod integer,
+    pendingfund double precision,
+    mustahiqproducttype character varying(1),
+    mustahiqproductid integer NOT NULL,
+    startdate timestamp without time zone,
+    mustahiqproductname character varying(200),
+    dateend timestamp without time zone,
+    distributionamount numeric(30,2),
+    datestart timestamp without time zone,
+    proposalid integer,
+    mustahiqproductgroupid integer,
+    accountno character varying(30),
+    branchcode character varying(10),
+    ashnaf character varying(1),
+    fundproductid integer,
+    totalrecipient integer
+);
+
+
+--
+-- Name: productgroup; Type: TABLE; Schema: program; Owner: -
+--
+
+CREATE TABLE program.productgroup (
+    productgroupid integer NOT NULL,
+    productgroupcode character varying(10),
+    productgroupname character varying(50),
+    description character varying(200),
+    statusaktif character varying(1),
+    transactionproductid integer
+);
+
+
+--
+-- Name: proposal; Type: TABLE; Schema: program; Owner: -
+--
+
+CREATE TABLE program.proposal (
+    proposalid integer NOT NULL,
+    mustahiqid integer,
+    proposaldate timestamp without time zone,
+    proposaldescription character varying(200),
+    proposalno character varying(40),
+    proposalnominal double precision,
+    proposalreceivedby character varying(200),
+    proposalreceiveddate timestamp without time zone,
+    proposalreferenceby character varying(200),
+    proposalstatus character varying(1),
+    mustahiqproductid integer,
+    productid integer,
+    proposalreferenceposition integer,
+    productgroupid integer,
+    branchcode character varying(10)
+);
+
+
+--
+-- Name: realizationdetail; Type: TABLE; Schema: program; Owner: -
+--
+
+CREATE TABLE program.realizationdetail (
+    realizationdetailid integer NOT NULL,
+    realizationamount double precision,
+    realizationid integer,
+    mustahiqproductid integer,
+    memoamount numeric(30,8),
+    realizationdescription character varying(200),
+    detaildescription character varying(200),
+    cashaacountno character varying(30),
+    accountno character varying(30),
+    branchcode character varying(5),
+    transactionid integer,
+    ashnaf character varying(1),
+    fundproductid integer
+);
+
+
+--
+-- Name: v_proposal_masuk; Type: VIEW; Schema: dwh; Owner: -
+--
+
+CREATE VIEW dwh.v_proposal_masuk AS
+ SELECT p.proposalid AS proposal_id,
+    p.proposalno AS proposal_no,
+    (p.proposaldate)::date AS proposal_date,
+    (p.proposalreceiveddate)::date AS received_date,
+    p.proposaldescription AS description,
+    p.proposalnominal AS nominal,
+    p.proposalreceivedby AS received_by,
+    p.proposalreferenceby AS reference_by,
+    p.proposalreferenceposition AS reference_position,
+    p.proposalstatus AS status,
+    p.branchcode AS branch_code,
+    p.mustahiqid AS mustahiq_id,
+    c.customername AS mustahiq_name,
+    c.addressstreet AS address_street,
+    c.addresskelurahan AS address_kelurahan,
+    c.addresskecamatan AS address_kecamatan,
+    p.productgroupid AS product_group_id,
+    pg.productgroupcode AS product_group_code,
+    pg.productgroupname AS product_group_name,
+    q.realizationdate AS realization_date,
+    q.realizationamount AS realization_amount,
+    q.memoamount AS memo_amount,
+    q.realmemonumber AS memo_number,
+    q.fundsourceno AS fund_source_no,
+    q.fundsourcename AS fund_source_name
+   FROM ((((program.proposal p
+     JOIN program.productgroup pg ON ((pg.productgroupid = p.productgroupid)))
+     JOIN program.mustahiq m ON ((m.mustahiqid = p.mustahiqid)))
+     JOIN program.customer c ON ((c.customerid = m.customerid)))
+     LEFT JOIN ( SELECT rd.mustahiqproductid,
+            mp.proposalid,
+            r.realizationdate,
+            rd.realizationamount,
+            (rd.memoamount)::double precision AS memoamount,
+            rm.realmemonumber,
+            mp.accountno AS fundsourceno,
+            f.accountname AS fundsourcename,
+            rank() OVER (PARTITION BY rd.mustahiqproductid ORDER BY rd.realizationamount DESC) AS data_rank
+           FROM ((((program.realizationdetail rd
+             JOIN program.realization r ON ((r.realizationid = rd.realizationid)))
+             JOIN program.realizationmemo rm ON ((rm.realmemoid = r.realmemoid)))
+             JOIN program.mustahiqproduct mp ON ((mp.mustahiqproductid = rd.mustahiqproductid)))
+             JOIN transaction.financialaccount f ON (((f.accountno)::text = (mp.accountno)::text)))) q ON (((q.data_rank = 1) AND (q.proposalid = p.proposalid))));
+
+
+--
+-- Name: realizationreturn; Type: TABLE; Schema: program; Owner: -
+--
+
+CREATE TABLE program.realizationreturn (
+    returnid integer NOT NULL,
+    returndate timestamp without time zone,
+    returndescription character varying(200),
+    returnamount numeric(30,8),
+    realizationid integer,
+    branchcode character varying(5),
+    inputuser character varying(50),
+    inputdate timestamp without time zone,
+    authuser character varying(50),
+    authdate timestamp without time zone,
+    transactionid integer,
+    costamount numeric(30,4)
+);
+
+
+--
+-- Name: v_realization_memo; Type: VIEW; Schema: dwh; Owner: -
+--
+
+CREATE VIEW dwh.v_realization_memo AS
+ SELECT m.realmemoid,
+    m.realmemonumber AS memo_number,
+    m.realmemodate AS memo_date,
+    m.realmemosubject AS memo_subject,
+    m.realmemoamount AS memo_amount,
+    m.branchcode AS branch_code,
+    (COALESCE(rz.total_realisasi, (0)::numeric))::double precision AS total_realisasi,
+    COALESCE(rz.cnt, (0)::bigint) AS realisasi_count,
+    (COALESCE(rt.total_return, (0)::numeric))::double precision AS total_return
+   FROM ((program.realizationmemo m
+     LEFT JOIN ( SELECT realization.realmemoid,
+            sum(realization.realizationamount) AS total_realisasi,
+            count(*) AS cnt
+           FROM program.realization
+          GROUP BY realization.realmemoid) rz ON ((rz.realmemoid = m.realmemoid)))
+     LEFT JOIN ( SELECT r.realmemoid,
+            sum(rr.returnamount) AS total_return
+           FROM (program.realization r
+             JOIN program.realizationreturn rr ON ((rr.realizationid = r.realizationid)))
+          GROUP BY r.realmemoid) rt ON ((rt.realmemoid = m.realmemoid)));
+
+
+--
+-- Name: v_realization_return; Type: VIEW; Schema: dwh; Owner: -
+--
+
+CREATE VIEW dwh.v_realization_return AS
+ SELECT rr.returnid AS return_id,
+    (rr.returndate)::date AS return_date,
+    rr.returndescription AS return_description,
+    rr.returnamount AS return_amount,
+    rr.costamount AS cost_amount,
+    rr.realizationid AS realization_id,
+    (r.realizationdate)::date AS realization_date,
+    r.realizationdescription AS realization_description,
+    r.realizationamount AS realization_amount,
+    r.realizationtype AS realization_type,
+    rm.realmemonumber AS memo_number,
+    rm.realmemosubject AS memo_subject,
+    rr.branchcode AS branch_code,
+    rr.inputuser AS input_user,
+    (rr.inputdate)::date AS input_date,
+    rr.authuser AS auth_user,
+    (rr.authdate)::date AS auth_date
+   FROM ((program.realizationreturn rr
+     JOIN program.realization r ON ((r.realizationid = rr.realizationid)))
+     JOIN program.realizationmemo rm ON ((rm.realmemoid = r.realmemoid)));
+
+
+--
+-- Name: customercorporate; Type: TABLE; Schema: program; Owner: -
+--
+
+CREATE TABLE program.customercorporate (
+    customerid integer NOT NULL,
+    cpname character varying(150),
+    cpphonenumber character varying(60),
+    cpmobilenumber character varying(60),
+    corporationnumber character varying(60),
+    corporationdate timestamp(6) without time zone,
+    cctype character varying(1)
+);
+
+
+--
+-- Name: mustahiqadditionalinfo; Type: TABLE; Schema: program; Owner: -
+--
+
+CREATE TABLE program.mustahiqadditionalinfo (
+    mustahiqinfoid integer NOT NULL,
+    mustahiqproductid integer,
+    mustahiqid integer,
+    mustahiqinfotype character varying(1),
+    mustahiqidsupervisor integer,
+    schoolname character varying(200),
+    sd_kelas character varying(10),
+    sd_tahunawal timestamp without time zone,
+    sd_tahunakhir timestamp without time zone,
+    smp_kelas character varying(10),
+    smp_tahunawal timestamp without time zone,
+    smp_tahunakhir timestamp without time zone,
+    sma_kelas character varying(10),
+    sma_tahunawal timestamp without time zone,
+    sma_tahunakhir timestamp without time zone,
+    achievement character varying(500),
+    universitas_kelas character varying(10),
+    universitas_tahunawal timestamp without time zone,
+    universitas_tahunakhir timestamp without time zone
+);
+
+
+--
+-- Name: product; Type: TABLE; Schema: program; Owner: -
+--
+
+CREATE TABLE program.product (
+    productid integer NOT NULL,
+    productname character varying(100),
+    description character varying(200),
+    accountofcollection character varying(20),
+    accountofdistribution character varying(20),
+    percentageofamilfunds double precision,
+    producttype character varying(1),
+    status character varying(1),
+    closeddate timestamp(6) without time zone,
+    fundcategory character varying(1),
+    fixedvalue character varying(1),
+    fixedvalueamount double precision,
+    parentproductid integer,
+    isdetail character varying(1),
+    level integer,
+    productcode character varying(20),
+    multipackage character varying(1),
+    nishab double precision,
+    haul integer,
+    rate double precision,
+    productgroupname character varying(50),
+    isquotafull character varying(1),
+    mustahiqquota integer,
+    currentquotaposition integer,
+    productgroupid integer,
+    transactionproductid integer
+);
+
+
+--
+-- Name: v_report_mustahiq_list; Type: VIEW; Schema: dwh; Owner: -
+--
+
+CREATE VIEW dwh.v_report_mustahiq_list AS
+ SELECT m.mustahiqid AS mustahiq_id,
+    m.mustahiqtype AS mustahiq_type,
+    c.customername AS customer_name,
+    c.addressstreet AS address_street,
+    c.addresskelurahan AS address_kelurahan,
+    c.addresskecamatan AS address_kecamatan,
+    c.addresscity AS address_city,
+    c.phonenumber AS phone_number,
+    COALESCE(cc.cpname, ''::character varying) AS cp_name,
+    COALESCE(cc.cpphonenumber, ''::character varying) AS cp_phone_number,
+    COALESCE(cc.cpmobilenumber, ''::character varying) AS cp_mobile_number,
+    COALESCE(ev.enum_description, ''::character varying) AS ashnaf_label,
+    COALESCE(mp.productid, 0) AS product_id,
+    COALESCE(pr.productname, ''::character varying) AS product_name,
+    (mp.datestart)::date AS date_start,
+    (COALESCE(mp.distributionamount, (0)::numeric))::double precision AS distribution_amount,
+    COALESCE(mai.schoolname, ''::character varying) AS school_name,
+    COALESCE(mai.sd_kelas, ''::character varying) AS sd_kelas,
+    COALESCE((EXTRACT(year FROM mai.sd_tahunawal))::integer, 0) AS sd_tahun_awal,
+    COALESCE((EXTRACT(year FROM mai.sd_tahunakhir))::integer, 0) AS sd_tahun_akhir,
+    COALESCE(mai.smp_kelas, ''::character varying) AS smp_kelas,
+    COALESCE((EXTRACT(year FROM mai.smp_tahunawal))::integer, 0) AS smp_tahun_awal,
+    COALESCE((EXTRACT(year FROM mai.smp_tahunakhir))::integer, 0) AS smp_tahun_akhir,
+    COALESCE(mai.sma_kelas, ''::character varying) AS sma_kelas,
+    COALESCE((EXTRACT(year FROM mai.sma_tahunawal))::integer, 0) AS sma_tahun_awal,
+    COALESCE((EXTRACT(year FROM mai.sma_tahunakhir))::integer, 0) AS sma_tahun_akhir,
+    COALESCE(mai.universitas_kelas, ''::character varying) AS universitas_kelas,
+    COALESCE((EXTRACT(year FROM mai.universitas_tahunawal))::integer, 0) AS universitas_tahun_awal,
+    COALESCE((EXTRACT(year FROM mai.universitas_tahunakhir))::integer, 0) AS universitas_tahun_akhir,
+    COALESCE(mai.achievement, ''::character varying) AS achievement,
+    COALESCE(sc.customername, ''::character varying) AS supervisor_name,
+    COALESCE(c.branchcode, ''::character varying) AS branch_code
+   FROM ((((((((program.mustahiq m
+     JOIN program.customer c ON ((c.customerid = m.customerid)))
+     LEFT JOIN program.customercorporate cc ON ((cc.customerid = m.customerid)))
+     LEFT JOIN program.mustahiqproduct mp ON ((mp.mustahiqid = m.mustahiqid)))
+     LEFT JOIN program.product pr ON ((pr.productid = mp.productid)))
+     LEFT JOIN program.mustahiqadditionalinfo mai ON ((mai.mustahiqproductid = mp.mustahiqproductid)))
+     LEFT JOIN transaction.enum_varchar ev ON ((((ev.enum_name)::text = 'eAshnaf'::text) AND (((ev.enum_value)::character varying)::text = ((m.ashnaf)::character varying)::text))))
+     LEFT JOIN program.mustahiq sv ON ((sv.mustahiqid = mai.mustahiqidsupervisor)))
+     LEFT JOIN program.customer sc ON ((sc.customerid = sv.customerid)));
+
+
+--
+-- Name: realizationbudget; Type: TABLE; Schema: program; Owner: -
+--
+
+CREATE TABLE program.realizationbudget (
+    realbudgetid integer NOT NULL,
+    realizationid integer,
+    budgetid integer,
+    productid integer
+);
+
+
+--
+-- Name: v_report_realization_by_mustahiq; Type: VIEW; Schema: dwh; Owner: -
+--
+
+CREATE VIEW dwh.v_report_realization_by_mustahiq AS
+ SELECT c.customerid AS customer_id,
+    c.customername AS customer_name,
+    c.addressstreet AS address_street,
+    pr.productid AS product_id,
+    pr.productname AS product_name,
+    pgr.productgroupname AS product_group_name,
+    (r.realizationdate)::date AS realization_date,
+    rd.realizationamount AS realization_amount,
+    rd.detaildescription AS detail_description,
+    COALESCE(fa.accountname, ''::character varying) AS account_name,
+    COALESCE(po.proposalno, ''::character varying) AS proposal_no,
+    COALESCE(po.proposalnominal, (0)::double precision) AS proposal_nominal,
+    COALESCE(po.proposaldescription, ''::character varying) AS proposal_description,
+    COALESCE(po.proposalreferenceby, ''::character varying) AS proposal_reference_by,
+    COALESCE(bq.budget_code, ''::character varying) AS budget_code,
+        CASE
+            WHEN (bq.parent_item_name IS NOT NULL) THEN (concat(bq.item_name, ' - ', bq.parent_item_name))::character varying
+            ELSE COALESCE(bq.item_name, ''::character varying)
+        END AS budget_item_description,
+    COALESCE(mp.branchcode, ''::character varying) AS branch_code,
+    r.realizationid AS realization_id
+   FROM (((((((((program.product pr
+     JOIN program.productgroup pgr ON ((pgr.productgroupid = pr.productgroupid)))
+     JOIN program.mustahiqproduct mp ON ((mp.productid = pr.productid)))
+     JOIN program.realization r ON ((r.realizationid IN ( SELECT rd2.realizationid
+           FROM program.realizationdetail rd2
+          WHERE (rd2.mustahiqproductid = mp.mustahiqproductid)))))
+     JOIN program.realizationdetail rd ON (((rd.realizationid = r.realizationid) AND (rd.mustahiqproductid = mp.mustahiqproductid))))
+     JOIN program.mustahiq m ON ((m.mustahiqid = mp.mustahiqid)))
+     JOIN program.customer c ON ((c.customerid = m.customerid)))
+     LEFT JOIN program.proposal po ON ((po.proposalid = mp.proposalid)))
+     LEFT JOIN transaction.financialaccount fa ON (((fa.accountno)::text = (mp.accountno)::text)))
+     LEFT JOIN ( SELECT rb.realizationid,
+            bdg.budgetcode AS budget_code,
+            bdi.budgetitemname AS item_name,
+            bdip.budgetitemname AS parent_item_name
+           FROM (((program.realizationbudget rb
+             JOIN transaction.budget bdg ON ((bdg.budgetid = rb.budgetid)))
+             JOIN transaction.budgetitem bdi ON ((bdi.itemid = bdg.itemid)))
+             LEFT JOIN transaction.budgetitem bdip ON ((bdip.itemid = bdi.parentitemid)))) bq ON ((bq.realizationid = r.realizationid)));
+
+
+--
+-- Name: program; Type: TABLE; Schema: program; Owner: -
+--
+
+CREATE TABLE program.program (
+    productid integer NOT NULL,
+    programtype character varying(1)
+);
+
+
+--
+-- Name: v_report_realization_non_regular; Type: VIEW; Schema: dwh; Owner: -
+--
+
+CREATE VIEW dwh.v_report_realization_non_regular AS
+ SELECT pr.productid AS product_id,
+    pr.productname AS product_name,
+    pgr.productgroupname AS product_group_name,
+    mp.mustahiqproductname AS mustahiq_product_name,
+    c.customername AS customer_name,
+    c.addressstreet AS address_street,
+    r.realizationid AS realization_id,
+    (r.realizationdate)::date AS realization_date,
+    rd.realizationamount AS realization_amount,
+    rd.detaildescription AS detail_description,
+    COALESCE(po.proposalno, ''::character varying) AS proposal_no,
+    COALESCE(po.proposaldescription, ''::character varying) AS proposal_description,
+    COALESCE(po.proposalnominal, (0)::double precision) AS proposal_nominal,
+    COALESCE(po.proposalreferenceby, ''::character varying) AS proposal_reference_by,
+    COALESCE(fa.accountname, ''::character varying) AS account_name,
+    COALESCE(bq.budget_code, ''::character varying) AS budget_code,
+        CASE
+            WHEN (bq.parent_item_name IS NOT NULL) THEN (concat(bq.item_name, ' - ', bq.parent_item_name))::character varying
+            ELSE COALESCE(bq.item_name, ''::character varying)
+        END AS budget_item_description,
+    COALESCE(mp.branchcode, ''::character varying) AS branch_code
+   FROM ((((((((((program.product pr
+     JOIN program.program g ON (((g.productid = pr.productid) AND (((g.programtype)::character varying)::text = 'N'::text))))
+     JOIN program.productgroup pgr ON ((pgr.productgroupid = pr.productgroupid)))
+     JOIN program.mustahiqproduct mp ON ((mp.productid = pr.productid)))
+     JOIN program.realization r ON ((r.realizationid IN ( SELECT rd2.realizationid
+           FROM program.realizationdetail rd2
+          WHERE (rd2.mustahiqproductid = mp.mustahiqproductid)))))
+     JOIN program.realizationdetail rd ON (((rd.realizationid = r.realizationid) AND (rd.mustahiqproductid = mp.mustahiqproductid))))
+     JOIN program.mustahiq m ON ((m.mustahiqid = mp.mustahiqid)))
+     JOIN program.customer c ON ((c.customerid = m.customerid)))
+     LEFT JOIN program.proposal po ON ((po.proposalid = mp.proposalid)))
+     LEFT JOIN transaction.financialaccount fa ON (((fa.accountno)::text = (mp.accountno)::text)))
+     LEFT JOIN ( SELECT rb.realizationid,
+            bdg.budgetcode AS budget_code,
+            bdi.budgetitemname AS item_name,
+            bdip.budgetitemname AS parent_item_name
+           FROM (((program.realizationbudget rb
+             JOIN transaction.budget bdg ON ((bdg.budgetid = rb.budgetid)))
+             JOIN transaction.budgetitem bdi ON ((bdi.itemid = bdg.itemid)))
+             LEFT JOIN transaction.budgetitem bdip ON ((bdip.itemid = bdi.parentitemid)))) bq ON ((bq.realizationid = r.realizationid)));
+
+
+--
+-- Name: v_report_realization_regular; Type: VIEW; Schema: dwh; Owner: -
+--
+
+CREATE VIEW dwh.v_report_realization_regular AS
+ SELECT pr.productid AS product_id,
+    pr.productname AS product_name,
+    pgr.productgroupname AS product_group_name,
+    mp.mustahiqproductname AS mustahiq_product_name,
+    c.customername AS customer_name,
+    c.addressstreet AS address_street,
+    r.realizationid AS realization_id,
+    (r.realizationdate)::date AS realization_date,
+    r.statusreceivables AS status_receivables,
+    rd.realizationamount AS realization_amount,
+    (COALESCE(s.reportamount, (0)::numeric))::double precision AS report_amount,
+    COALESCE(s.reportdetailstatus, '0'::character varying) AS report_detail_status,
+    COALESCE(bq.budget_code, ''::character varying) AS budget_code,
+        CASE
+            WHEN (bq.parent_item_name IS NOT NULL) THEN (concat(bq.item_name, ' - ', bq.parent_item_name))::character varying
+            ELSE COALESCE(bq.item_name, ''::character varying)
+        END AS budget_item_description,
+    COALESCE(mp.branchcode, ''::character varying) AS branch_code
+   FROM (((((((((program.product pr
+     JOIN program.program g ON (((g.productid = pr.productid) AND (((g.programtype)::character varying)::text = 'R'::text))))
+     JOIN program.productgroup pgr ON ((pgr.productgroupid = pr.productgroupid)))
+     JOIN program.mustahiqproduct mp ON ((mp.productid = pr.productid)))
+     JOIN program.realizationdetail rd ON ((rd.mustahiqproductid = mp.mustahiqproductid)))
+     JOIN program.realization r ON ((r.realizationid = rd.realizationid)))
+     JOIN program.mustahiq m ON ((m.mustahiqid = mp.mustahiqid)))
+     JOIN program.customer c ON ((c.customerid = m.customerid)))
+     LEFT JOIN program.statusrecrepdetail s ON ((s.realizationdetailid = rd.realizationdetailid)))
+     LEFT JOIN ( SELECT rb.realizationid,
+            bdg.budgetcode AS budget_code,
+            bdi.budgetitemname AS item_name,
+            bdip.budgetitemname AS parent_item_name
+           FROM (((program.realizationbudget rb
+             JOIN transaction.budget bdg ON ((bdg.budgetid = rb.budgetid)))
+             JOIN transaction.budgetitem bdi ON ((bdi.itemid = bdg.itemid)))
+             LEFT JOIN transaction.budgetitem bdip ON ((bdip.itemid = bdi.parentitemid)))) bq ON ((bq.realizationid = r.realizationid)));
+
+
+--
+-- Name: VIEW v_report_realization_regular; Type: COMMENT; Schema: dwh; Owner: -
+--
+
+COMMENT ON VIEW dwh.v_report_realization_regular IS 'Laporan Program Penyaluran Rutin (programtype=R) dengan LPJ status dan anggaran';
+
+
+--
+-- Name: costitem; Type: TABLE; Schema: program; Owner: -
+--
+
+CREATE TABLE program.costitem (
+    costitemid integer NOT NULL,
+    costitemcode character varying(3),
+    costitemdescription character varying(200)
+);
+
+
+--
+-- Name: realizationcost; Type: TABLE; Schema: program; Owner: -
+--
+
+CREATE TABLE program.realizationcost (
+    realizationcostid integer NOT NULL,
+    costitemid integer,
+    costamount numeric(30,4),
+    additionaldescription character varying(200),
+    realizationid integer,
+    realizationcosttype character varying(1),
+    returnid integer
+);
+
+
+--
+-- Name: v_report_realization_return; Type: VIEW; Schema: dwh; Owner: -
+--
+
+CREATE VIEW dwh.v_report_realization_return AS
+ SELECT rr.returnid AS return_id,
+    (rr.returndate)::date AS return_date,
+    (r.realizationamount)::double precision AS realization_amount,
+    (rr.returnamount)::double precision AS return_amount,
+    rm.realmemonumber AS memo_number,
+    rr.returndescription AS return_description,
+    rr.inputuser AS input_user,
+    r.realizationid AS realization_id,
+    COALESCE(ci.costitemdescription, ''::character varying) AS cost_item_description,
+    (COALESCE(rc.costamount, (0)::numeric))::double precision AS cost_amount,
+    COALESCE(rr.branchcode, ''::character varying) AS branch_code
+   FROM ((((program.realizationreturn rr
+     JOIN program.realization r ON ((r.realizationid = rr.realizationid)))
+     JOIN program.realizationmemo rm ON ((rm.realmemoid = r.realmemoid)))
+     LEFT JOIN program.realizationcost rc ON ((rc.returnid = rr.returnid)))
+     LEFT JOIN program.costitem ci ON ((ci.costitemid = rc.costitemid)));
+
+
+--
+-- Name: transactiontype; Type: TABLE; Schema: transaction; Owner: -
+--
+
+CREATE TABLE transaction.transactiontype (
+    transactioncode character varying(10) DEFAULT NULL::character varying NOT NULL,
+    description character varying(60) DEFAULT NULL::character varying,
+    vouchercode character varying(10),
+    jenis_limit character varying(1) DEFAULT NULL::character varying
+);
+
+
+--
+-- Name: v_upz_trx; Type: VIEW; Schema: dwh; Owner: -
+--
+
+CREATE VIEW dwh.v_upz_trx AS
+ SELECT a.account_code,
+    a.account_name,
+    j.journal_no,
+    j.journal_date,
+    ji.branch_code,
+    t.transactionno,
+    t.transactioncode,
+    ty.description AS trxtypedesc,
+    ji.additionaldescription,
+    ji.description,
+    ji.subaccountcode,
+    ji.subaccountname,
+    (ji.amount_debit)::double precision AS amount_debit,
+    (ji.amount_credit)::double precision AS amount_credit,
+    (EXISTS ( SELECT 1
+           FROM transaction.journalitem r
+          WHERE (((r.fl_journal)::text = (j.journal_no)::text) AND ((r.fl_account)::text = '210302'::text)))) AS has_210302,
+    (EXISTS ( SELECT 1
+           FROM transaction.journalitem r
+          WHERE (((r.fl_journal)::text = (j.journal_no)::text) AND ((r.fl_account)::text = '110109'::text)))) AS has_110109
+   FROM ((((transaction.journalitem ji
+     JOIN transaction.journal j ON (((j.journal_no)::text = (ji.fl_journal)::text)))
+     JOIN transaction.account a ON (((a.account_code)::text = (ji.fl_account)::text)))
+     LEFT JOIN transaction.transaction t ON (((t.journalno)::text = (j.journal_no)::text)))
+     LEFT JOIN transaction.transactiontype ty ON (((ty.transactioncode)::text = (t.transactioncode)::text)));
+
+
+--
+-- Name: aplikasi; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.aplikasi (
@@ -2678,10 +6283,8 @@ CREATE TABLE enterprise.aplikasi (
 );
 
 
-ALTER TABLE enterprise.aplikasi OWNER TO postgres;
-
 --
--- Name: appsubsystem; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: appsubsystem; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.appsubsystem (
@@ -2697,10 +6300,8 @@ CREATE TABLE enterprise.appsubsystem (
 );
 
 
-ALTER TABLE enterprise.appsubsystem OWNER TO postgres;
-
 --
--- Name: areacabang; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: areacabang; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.areacabang (
@@ -2709,10 +6310,8 @@ CREATE TABLE enterprise.areacabang (
 );
 
 
-ALTER TABLE enterprise.areacabang OWNER TO postgres;
-
 --
--- Name: backuppass; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: backuppass; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.backuppass (
@@ -2722,10 +6321,8 @@ CREATE TABLE enterprise.backuppass (
 );
 
 
-ALTER TABLE enterprise.backuppass OWNER TO postgres;
-
 --
--- Name: bpparallelstep; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: bpparallelstep; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.bpparallelstep (
@@ -2737,10 +6334,8 @@ CREATE TABLE enterprise.bpparallelstep (
 );
 
 
-ALTER TABLE enterprise.bpparallelstep OWNER TO postgres;
-
 --
--- Name: bpparallelstepdetail; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: bpparallelstepdetail; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.bpparallelstepdetail (
@@ -2754,10 +6349,8 @@ CREATE TABLE enterprise.bpparallelstepdetail (
 );
 
 
-ALTER TABLE enterprise.bpparallelstepdetail OWNER TO postgres;
-
 --
--- Name: bpparallelstepinstance; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: bpparallelstepinstance; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.bpparallelstepinstance (
@@ -2767,10 +6360,8 @@ CREATE TABLE enterprise.bpparallelstepinstance (
 );
 
 
-ALTER TABLE enterprise.bpparallelstepinstance OWNER TO postgres;
-
 --
--- Name: bpprocess; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: bpprocess; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.bpprocess (
@@ -2786,10 +6377,8 @@ CREATE TABLE enterprise.bpprocess (
 );
 
 
-ALTER TABLE enterprise.bpprocess OWNER TO postgres;
-
 --
--- Name: bpscenario; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: bpscenario; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.bpscenario (
@@ -2798,10 +6387,8 @@ CREATE TABLE enterprise.bpscenario (
 );
 
 
-ALTER TABLE enterprise.bpscenario OWNER TO postgres;
-
 --
--- Name: bpscenarioinstance; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: bpscenarioinstance; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.bpscenarioinstance (
@@ -2816,10 +6403,8 @@ CREATE TABLE enterprise.bpscenarioinstance (
 );
 
 
-ALTER TABLE enterprise.bpscenarioinstance OWNER TO postgres;
-
 --
--- Name: bpscript; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: bpscript; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.bpscript (
@@ -2830,10 +6415,8 @@ CREATE TABLE enterprise.bpscript (
 );
 
 
-ALTER TABLE enterprise.bpscript OWNER TO postgres;
-
 --
--- Name: bpstep; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: bpstep; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.bpstep (
@@ -2846,10 +6429,8 @@ CREATE TABLE enterprise.bpstep (
 );
 
 
-ALTER TABLE enterprise.bpstep OWNER TO postgres;
-
 --
--- Name: bpstepinstance; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: bpstepinstance; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.bpstepinstance (
@@ -2865,10 +6446,8 @@ CREATE TABLE enterprise.bpstepinstance (
 );
 
 
-ALTER TABLE enterprise.bpstepinstance OWNER TO postgres;
-
 --
--- Name: cabangbmi; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: cabangbmi; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.cabangbmi (
@@ -2878,10 +6457,8 @@ CREATE TABLE enterprise.cabangbmi (
 );
 
 
-ALTER TABLE enterprise.cabangbmi OWNER TO postgres;
-
 --
--- Name: custom_idgen; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: custom_idgen; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.custom_idgen (
@@ -2892,10 +6469,8 @@ CREATE TABLE enterprise.custom_idgen (
 );
 
 
-ALTER TABLE enterprise.custom_idgen OWNER TO postgres;
-
 --
--- Name: daemons; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: daemons; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.daemons (
@@ -2904,10 +6479,8 @@ CREATE TABLE enterprise.daemons (
 );
 
 
-ALTER TABLE enterprise.daemons OWNER TO postgres;
-
 --
--- Name: departemen; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: departemen; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.departemen (
@@ -2917,10 +6490,8 @@ CREATE TABLE enterprise.departemen (
 );
 
 
-ALTER TABLE enterprise.departemen OWNER TO postgres;
-
 --
--- Name: employee; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: employee; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.employee (
@@ -2966,10 +6537,8 @@ CREATE TABLE enterprise.employee (
 );
 
 
-ALTER TABLE enterprise.employee OWNER TO postgres;
-
 --
--- Name: enum_int; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: enum_int; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.enum_int (
@@ -2979,10 +6548,8 @@ CREATE TABLE enterprise.enum_int (
 );
 
 
-ALTER TABLE enterprise.enum_int OWNER TO postgres;
-
 --
--- Name: enum_varchar; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: enum_varchar; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.enum_varchar (
@@ -2992,10 +6559,8 @@ CREATE TABLE enterprise.enum_varchar (
 );
 
 
-ALTER TABLE enterprise.enum_varchar OWNER TO postgres;
-
 --
--- Name: executablefungsi; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: executablefungsi; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.executablefungsi (
@@ -3013,10 +6578,8 @@ CREATE TABLE enterprise.executablefungsi (
 );
 
 
-ALTER TABLE enterprise.executablefungsi OWNER TO postgres;
-
 --
--- Name: fungsi; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: fungsi; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.fungsi (
@@ -3028,10 +6591,8 @@ CREATE TABLE enterprise.fungsi (
 );
 
 
-ALTER TABLE enterprise.fungsi OWNER TO postgres;
-
 --
--- Name: gajiemployee; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: gajiemployee; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.gajiemployee (
@@ -3066,10 +6627,8 @@ CREATE TABLE enterprise.gajiemployee (
 );
 
 
-ALTER TABLE enterprise.gajiemployee OWNER TO postgres;
-
 --
--- Name: gammu; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: gammu; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.gammu (
@@ -3077,10 +6636,8 @@ CREATE TABLE enterprise.gammu (
 );
 
 
-ALTER TABLE enterprise.gammu OWNER TO postgres;
-
 --
--- Name: glinterface; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: glinterface; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.glinterface (
@@ -3101,10 +6658,8 @@ CREATE TABLE enterprise.glinterface (
 );
 
 
-ALTER TABLE enterprise.glinterface OWNER TO postgres;
-
 --
--- Name: historikehadiran; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: historikehadiran; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.historikehadiran (
@@ -3118,10 +6673,8 @@ CREATE TABLE enterprise.historikehadiran (
 );
 
 
-ALTER TABLE enterprise.historikehadiran OWNER TO postgres;
-
 --
--- Name: id_gen; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: id_gen; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.id_gen (
@@ -3131,10 +6684,8 @@ CREATE TABLE enterprise.id_gen (
 );
 
 
-ALTER TABLE enterprise.id_gen OWNER TO postgres;
-
 --
--- Name: inbox; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: inbox; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.inbox (
@@ -3154,10 +6705,8 @@ CREATE TABLE enterprise.inbox (
 );
 
 
-ALTER TABLE enterprise.inbox OWNER TO postgres;
-
 --
--- Name: inbox_ID_seq; Type: SEQUENCE; Schema: enterprise; Owner: postgres
+-- Name: inbox_ID_seq; Type: SEQUENCE; Schema: enterprise; Owner: -
 --
 
 CREATE SEQUENCE enterprise."inbox_ID_seq"
@@ -3168,17 +6717,15 @@ CREATE SEQUENCE enterprise."inbox_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE enterprise."inbox_ID_seq" OWNER TO postgres;
-
 --
--- Name: inbox_ID_seq; Type: SEQUENCE OWNED BY; Schema: enterprise; Owner: postgres
+-- Name: inbox_ID_seq; Type: SEQUENCE OWNED BY; Schema: enterprise; Owner: -
 --
 
 ALTER SEQUENCE enterprise."inbox_ID_seq" OWNED BY enterprise.inbox."ID";
 
 
 --
--- Name: inboxdeletedsms; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: inboxdeletedsms; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.inboxdeletedsms (
@@ -3200,10 +6747,8 @@ CREATE TABLE enterprise.inboxdeletedsms (
 );
 
 
-ALTER TABLE enterprise.inboxdeletedsms OWNER TO postgres;
-
 --
--- Name: inboxparameter; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: inboxparameter; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.inboxparameter (
@@ -3215,10 +6760,8 @@ CREATE TABLE enterprise.inboxparameter (
 );
 
 
-ALTER TABLE enterprise.inboxparameter OWNER TO postgres;
-
 --
--- Name: jabatan; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: jabatan; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.jabatan (
@@ -3228,10 +6771,8 @@ CREATE TABLE enterprise.jabatan (
 );
 
 
-ALTER TABLE enterprise.jabatan OWNER TO postgres;
-
 --
--- Name: kantor; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: kantor; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.kantor (
@@ -3248,10 +6789,8 @@ CREATE TABLE enterprise.kantor (
 );
 
 
-ALTER TABLE enterprise.kantor OWNER TO postgres;
-
 --
--- Name: kemampuanbahasaemployee; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: kemampuanbahasaemployee; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.kemampuanbahasaemployee (
@@ -3263,10 +6802,8 @@ CREATE TABLE enterprise.kemampuanbahasaemployee (
 );
 
 
-ALTER TABLE enterprise.kemampuanbahasaemployee OWNER TO postgres;
-
 --
--- Name: keterampilanemployee; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: keterampilanemployee; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.keterampilanemployee (
@@ -3277,10 +6814,8 @@ CREATE TABLE enterprise.keterampilanemployee (
 );
 
 
-ALTER TABLE enterprise.keterampilanemployee OWNER TO postgres;
-
 --
--- Name: limitoperasi; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: limitoperasi; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.limitoperasi (
@@ -3294,10 +6829,8 @@ CREATE TABLE enterprise.limitoperasi (
 );
 
 
-ALTER TABLE enterprise.limitoperasi OWNER TO postgres;
-
 --
--- Name: limittransaksi; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: limittransaksi; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.limittransaksi (
@@ -3310,10 +6843,8 @@ CREATE TABLE enterprise.limittransaksi (
 );
 
 
-ALTER TABLE enterprise.limittransaksi OWNER TO postgres;
-
 --
--- Name: listaplikasiperan; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: listaplikasiperan; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.listaplikasiperan (
@@ -3322,10 +6853,8 @@ CREATE TABLE enterprise.listaplikasiperan (
 );
 
 
-ALTER TABLE enterprise.listaplikasiperan OWNER TO postgres;
-
 --
--- Name: listaplikasiuser; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: listaplikasiuser; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.listaplikasiuser (
@@ -3335,10 +6864,8 @@ CREATE TABLE enterprise.listaplikasiuser (
 );
 
 
-ALTER TABLE enterprise.listaplikasiuser OWNER TO postgres;
-
 --
--- Name: listcabangdiizinkan; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: listcabangdiizinkan; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.listcabangdiizinkan (
@@ -3347,10 +6874,8 @@ CREATE TABLE enterprise.listcabangdiizinkan (
 );
 
 
-ALTER TABLE enterprise.listcabangdiizinkan OWNER TO postgres;
-
 --
--- Name: listfungsiaplikasiperan; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: listfungsiaplikasiperan; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.listfungsiaplikasiperan (
@@ -3360,10 +6885,8 @@ CREATE TABLE enterprise.listfungsiaplikasiperan (
 );
 
 
-ALTER TABLE enterprise.listfungsiaplikasiperan OWNER TO postgres;
-
 --
--- Name: listfungsiaplikasiuser; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: listfungsiaplikasiuser; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.listfungsiaplikasiuser (
@@ -3373,10 +6896,8 @@ CREATE TABLE enterprise.listfungsiaplikasiuser (
 );
 
 
-ALTER TABLE enterprise.listfungsiaplikasiuser OWNER TO postgres;
-
 --
--- Name: listperanuser; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: listperanuser; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.listperanuser (
@@ -3386,10 +6907,8 @@ CREATE TABLE enterprise.listperanuser (
 );
 
 
-ALTER TABLE enterprise.listperanuser OWNER TO postgres;
-
 --
--- Name: listperanuser_bck; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: listperanuser_bck; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.listperanuser_bck (
@@ -3399,10 +6918,8 @@ CREATE TABLE enterprise.listperanuser_bck (
 );
 
 
-ALTER TABLE enterprise.listperanuser_bck OWNER TO postgres;
-
 --
--- Name: listterminaldiizinkan; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: listterminaldiizinkan; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.listterminaldiizinkan (
@@ -3411,10 +6928,8 @@ CREATE TABLE enterprise.listterminaldiizinkan (
 );
 
 
-ALTER TABLE enterprise.listterminaldiizinkan OWNER TO postgres;
-
 --
--- Name: loginsession; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: loginsession; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.loginsession (
@@ -3429,10 +6944,8 @@ CREATE TABLE enterprise.loginsession (
 );
 
 
-ALTER TABLE enterprise.loginsession OWNER TO postgres;
-
 --
--- Name: lokasi; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: lokasi; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.lokasi (
@@ -3442,10 +6955,8 @@ CREATE TABLE enterprise.lokasi (
 );
 
 
-ALTER TABLE enterprise.lokasi OWNER TO postgres;
-
 --
--- Name: menu; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: menu; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.menu (
@@ -3462,10 +6973,8 @@ CREATE TABLE enterprise.menu (
 );
 
 
-ALTER TABLE enterprise.menu OWNER TO postgres;
-
 --
--- Name: menuhierarchy; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: menuhierarchy; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.menuhierarchy (
@@ -3475,10 +6984,8 @@ CREATE TABLE enterprise.menuhierarchy (
 );
 
 
-ALTER TABLE enterprise.menuhierarchy OWNER TO postgres;
-
 --
--- Name: otordata; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: otordata; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.otordata (
@@ -3489,10 +6996,8 @@ CREATE TABLE enterprise.otordata (
 );
 
 
-ALTER TABLE enterprise.otordata OWNER TO postgres;
-
 --
--- Name: otorentri; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: otorentri; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.otorentri (
@@ -3517,10 +7022,8 @@ CREATE TABLE enterprise.otorentri (
 );
 
 
-ALTER TABLE enterprise.otorentri OWNER TO postgres;
-
 --
--- Name: otorentrihistori; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: otorentrihistori; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.otorentrihistori (
@@ -3550,10 +7053,8 @@ CREATE TABLE enterprise.otorentrihistori (
 );
 
 
-ALTER TABLE enterprise.otorentrihistori OWNER TO postgres;
-
 --
--- Name: otorparameter; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: otorparameter; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.otorparameter (
@@ -3567,10 +7068,8 @@ CREATE TABLE enterprise.otorparameter (
 );
 
 
-ALTER TABLE enterprise.otorparameter OWNER TO postgres;
-
 --
--- Name: otpkey; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: otpkey; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.otpkey (
@@ -3585,10 +7084,8 @@ CREATE TABLE enterprise.otpkey (
 );
 
 
-ALTER TABLE enterprise.otpkey OWNER TO postgres;
-
 --
--- Name: outbox; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: outbox; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.outbox (
@@ -3615,10 +7112,8 @@ CREATE TABLE enterprise.outbox (
 );
 
 
-ALTER TABLE enterprise.outbox OWNER TO postgres;
-
 --
--- Name: outbox_ID_seq; Type: SEQUENCE; Schema: enterprise; Owner: postgres
+-- Name: outbox_ID_seq; Type: SEQUENCE; Schema: enterprise; Owner: -
 --
 
 CREATE SEQUENCE enterprise."outbox_ID_seq"
@@ -3629,17 +7124,15 @@ CREATE SEQUENCE enterprise."outbox_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE enterprise."outbox_ID_seq" OWNER TO postgres;
-
 --
--- Name: outbox_ID_seq; Type: SEQUENCE OWNED BY; Schema: enterprise; Owner: postgres
+-- Name: outbox_ID_seq; Type: SEQUENCE OWNED BY; Schema: enterprise; Owner: -
 --
 
 ALTER SEQUENCE enterprise."outbox_ID_seq" OWNED BY enterprise.outbox."ID";
 
 
 --
--- Name: outbox_bak; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: outbox_bak; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.outbox_bak (
@@ -3664,10 +7157,8 @@ CREATE TABLE enterprise.outbox_bak (
 );
 
 
-ALTER TABLE enterprise.outbox_bak OWNER TO postgres;
-
 --
--- Name: outbox_multipart; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: outbox_multipart; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.outbox_multipart (
@@ -3682,10 +7173,8 @@ CREATE TABLE enterprise.outbox_multipart (
 );
 
 
-ALTER TABLE enterprise.outbox_multipart OWNER TO postgres;
-
 --
--- Name: outbox_multipart_ID_seq; Type: SEQUENCE; Schema: enterprise; Owner: postgres
+-- Name: outbox_multipart_ID_seq; Type: SEQUENCE; Schema: enterprise; Owner: -
 --
 
 CREATE SEQUENCE enterprise."outbox_multipart_ID_seq"
@@ -3696,17 +7185,15 @@ CREATE SEQUENCE enterprise."outbox_multipart_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE enterprise."outbox_multipart_ID_seq" OWNER TO postgres;
-
 --
--- Name: outbox_multipart_ID_seq; Type: SEQUENCE OWNED BY; Schema: enterprise; Owner: postgres
+-- Name: outbox_multipart_ID_seq; Type: SEQUENCE OWNED BY; Schema: enterprise; Owner: -
 --
 
 ALTER SEQUENCE enterprise."outbox_multipart_ID_seq" OWNED BY enterprise.outbox_multipart."ID";
 
 
 --
--- Name: outboxdeleted; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: outboxdeleted; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.outboxdeleted (
@@ -3735,10 +7222,8 @@ CREATE TABLE enterprise.outboxdeleted (
 );
 
 
-ALTER TABLE enterprise.outboxdeleted OWNER TO postgres;
-
 --
--- Name: parameterglobal; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: parameterglobal; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.parameterglobal (
@@ -3752,10 +7237,8 @@ CREATE TABLE enterprise.parameterglobal (
 );
 
 
-ALTER TABLE enterprise.parameterglobal OWNER TO postgres;
-
 --
--- Name: pbk; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: pbk; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.pbk (
@@ -3766,10 +7249,8 @@ CREATE TABLE enterprise.pbk (
 );
 
 
-ALTER TABLE enterprise.pbk OWNER TO postgres;
-
 --
--- Name: pbk_ID_seq; Type: SEQUENCE; Schema: enterprise; Owner: postgres
+-- Name: pbk_ID_seq; Type: SEQUENCE; Schema: enterprise; Owner: -
 --
 
 CREATE SEQUENCE enterprise."pbk_ID_seq"
@@ -3780,17 +7261,15 @@ CREATE SEQUENCE enterprise."pbk_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE enterprise."pbk_ID_seq" OWNER TO postgres;
-
 --
--- Name: pbk_ID_seq; Type: SEQUENCE OWNED BY; Schema: enterprise; Owner: postgres
+-- Name: pbk_ID_seq; Type: SEQUENCE OWNED BY; Schema: enterprise; Owner: -
 --
 
 ALTER SEQUENCE enterprise."pbk_ID_seq" OWNED BY enterprise.pbk."ID";
 
 
 --
--- Name: pbk_groups; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: pbk_groups; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.pbk_groups (
@@ -3799,10 +7278,8 @@ CREATE TABLE enterprise.pbk_groups (
 );
 
 
-ALTER TABLE enterprise.pbk_groups OWNER TO postgres;
-
 --
--- Name: pbk_groups_ID_seq; Type: SEQUENCE; Schema: enterprise; Owner: postgres
+-- Name: pbk_groups_ID_seq; Type: SEQUENCE; Schema: enterprise; Owner: -
 --
 
 CREATE SEQUENCE enterprise."pbk_groups_ID_seq"
@@ -3813,17 +7290,15 @@ CREATE SEQUENCE enterprise."pbk_groups_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE enterprise."pbk_groups_ID_seq" OWNER TO postgres;
-
 --
--- Name: pbk_groups_ID_seq; Type: SEQUENCE OWNED BY; Schema: enterprise; Owner: postgres
+-- Name: pbk_groups_ID_seq; Type: SEQUENCE OWNED BY; Schema: enterprise; Owner: -
 --
 
 ALTER SEQUENCE enterprise."pbk_groups_ID_seq" OWNED BY enterprise.pbk_groups."ID";
 
 
 --
--- Name: pbk_id_seq; Type: SEQUENCE; Schema: enterprise; Owner: postgres
+-- Name: pbk_id_seq; Type: SEQUENCE; Schema: enterprise; Owner: -
 --
 
 CREATE SEQUENCE enterprise.pbk_id_seq
@@ -3834,10 +7309,8 @@ CREATE SEQUENCE enterprise.pbk_id_seq
     CACHE 1;
 
 
-ALTER SEQUENCE enterprise.pbk_id_seq OWNER TO postgres;
-
 --
--- Name: pendidikanemployee; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: pendidikanemployee; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.pendidikanemployee (
@@ -3851,10 +7324,8 @@ CREATE TABLE enterprise.pendidikanemployee (
 );
 
 
-ALTER TABLE enterprise.pendidikanemployee OWNER TO postgres;
-
 --
--- Name: pengalamanemployee; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: pengalamanemployee; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.pengalamanemployee (
@@ -3868,10 +7339,8 @@ CREATE TABLE enterprise.pengalamanemployee (
 );
 
 
-ALTER TABLE enterprise.pengalamanemployee OWNER TO postgres;
-
 --
--- Name: peran; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: peran; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.peran (
@@ -3888,10 +7357,8 @@ CREATE TABLE enterprise.peran (
 );
 
 
-ALTER TABLE enterprise.peran OWNER TO postgres;
-
 --
--- Name: phones; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: phones; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.phones (
@@ -3910,10 +7377,8 @@ CREATE TABLE enterprise.phones (
 );
 
 
-ALTER TABLE enterprise.phones OWNER TO postgres;
-
 --
--- Name: publication; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: publication; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.publication (
@@ -3922,10 +7387,8 @@ CREATE TABLE enterprise.publication (
 );
 
 
-ALTER TABLE enterprise.publication OWNER TO postgres;
-
 --
--- Name: rekeningemployee; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: rekeningemployee; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.rekeningemployee (
@@ -3938,10 +7401,8 @@ CREATE TABLE enterprise.rekeningemployee (
 );
 
 
-ALTER TABLE enterprise.rekeningemployee OWNER TO postgres;
-
 --
--- Name: rolemenulist; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: rolemenulist; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.rolemenulist (
@@ -3951,10 +7412,8 @@ CREATE TABLE enterprise.rolemenulist (
 );
 
 
-ALTER TABLE enterprise.rolemenulist OWNER TO postgres;
-
 --
--- Name: sentitems; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: sentitems; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.sentitems (
@@ -3982,10 +7441,8 @@ CREATE TABLE enterprise.sentitems (
 );
 
 
-ALTER TABLE enterprise.sentitems OWNER TO postgres;
-
 --
--- Name: sentitems_ID_seq; Type: SEQUENCE; Schema: enterprise; Owner: postgres
+-- Name: sentitems_ID_seq; Type: SEQUENCE; Schema: enterprise; Owner: -
 --
 
 CREATE SEQUENCE enterprise."sentitems_ID_seq"
@@ -3997,17 +7454,15 @@ CREATE SEQUENCE enterprise."sentitems_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE enterprise."sentitems_ID_seq" OWNER TO postgres;
-
 --
--- Name: sentitems_ID_seq; Type: SEQUENCE OWNED BY; Schema: enterprise; Owner: postgres
+-- Name: sentitems_ID_seq; Type: SEQUENCE OWNED BY; Schema: enterprise; Owner: -
 --
 
 ALTER SEQUENCE enterprise."sentitems_ID_seq" OWNED BY enterprise.sentitems."ID";
 
 
 --
--- Name: seq_employee; Type: SEQUENCE; Schema: enterprise; Owner: postgres
+-- Name: seq_employee; Type: SEQUENCE; Schema: enterprise; Owner: -
 --
 
 CREATE SEQUENCE enterprise.seq_employee
@@ -4018,10 +7473,8 @@ CREATE SEQUENCE enterprise.seq_employee
     CACHE 1;
 
 
-ALTER SEQUENCE enterprise.seq_employee OWNER TO postgres;
-
 --
--- Name: seq_gajiemployee; Type: SEQUENCE; Schema: enterprise; Owner: postgres
+-- Name: seq_gajiemployee; Type: SEQUENCE; Schema: enterprise; Owner: -
 --
 
 CREATE SEQUENCE enterprise.seq_gajiemployee
@@ -4032,10 +7485,8 @@ CREATE SEQUENCE enterprise.seq_gajiemployee
     CACHE 1;
 
 
-ALTER SEQUENCE enterprise.seq_gajiemployee OWNER TO postgres;
-
 --
--- Name: seq_kemampuanbahasaemployee; Type: SEQUENCE; Schema: enterprise; Owner: postgres
+-- Name: seq_kemampuanbahasaemployee; Type: SEQUENCE; Schema: enterprise; Owner: -
 --
 
 CREATE SEQUENCE enterprise.seq_kemampuanbahasaemployee
@@ -4047,10 +7498,8 @@ CREATE SEQUENCE enterprise.seq_kemampuanbahasaemployee
     CYCLE;
 
 
-ALTER SEQUENCE enterprise.seq_kemampuanbahasaemployee OWNER TO postgres;
-
 --
--- Name: seq_keterampilanemployee; Type: SEQUENCE; Schema: enterprise; Owner: postgres
+-- Name: seq_keterampilanemployee; Type: SEQUENCE; Schema: enterprise; Owner: -
 --
 
 CREATE SEQUENCE enterprise.seq_keterampilanemployee
@@ -4062,10 +7511,8 @@ CREATE SEQUENCE enterprise.seq_keterampilanemployee
     CYCLE;
 
 
-ALTER SEQUENCE enterprise.seq_keterampilanemployee OWNER TO postgres;
-
 --
--- Name: seq_limittransaksi; Type: SEQUENCE; Schema: enterprise; Owner: postgres
+-- Name: seq_limittransaksi; Type: SEQUENCE; Schema: enterprise; Owner: -
 --
 
 CREATE SEQUENCE enterprise.seq_limittransaksi
@@ -4076,10 +7523,8 @@ CREATE SEQUENCE enterprise.seq_limittransaksi
     CACHE 1;
 
 
-ALTER SEQUENCE enterprise.seq_limittransaksi OWNER TO postgres;
-
 --
--- Name: seq_loginsession; Type: SEQUENCE; Schema: enterprise; Owner: postgres
+-- Name: seq_loginsession; Type: SEQUENCE; Schema: enterprise; Owner: -
 --
 
 CREATE SEQUENCE enterprise.seq_loginsession
@@ -4090,10 +7535,8 @@ CREATE SEQUENCE enterprise.seq_loginsession
     CACHE 1;
 
 
-ALTER SEQUENCE enterprise.seq_loginsession OWNER TO postgres;
-
 --
--- Name: seq_menu; Type: SEQUENCE; Schema: enterprise; Owner: postgres
+-- Name: seq_menu; Type: SEQUENCE; Schema: enterprise; Owner: -
 --
 
 CREATE SEQUENCE enterprise.seq_menu
@@ -4104,10 +7547,8 @@ CREATE SEQUENCE enterprise.seq_menu
     CACHE 1;
 
 
-ALTER SEQUENCE enterprise.seq_menu OWNER TO postgres;
-
 --
--- Name: seq_menuhierarchy; Type: SEQUENCE; Schema: enterprise; Owner: postgres
+-- Name: seq_menuhierarchy; Type: SEQUENCE; Schema: enterprise; Owner: -
 --
 
 CREATE SEQUENCE enterprise.seq_menuhierarchy
@@ -4118,10 +7559,8 @@ CREATE SEQUENCE enterprise.seq_menuhierarchy
     CACHE 1;
 
 
-ALTER SEQUENCE enterprise.seq_menuhierarchy OWNER TO postgres;
-
 --
--- Name: seq_otordata; Type: SEQUENCE; Schema: enterprise; Owner: postgres
+-- Name: seq_otordata; Type: SEQUENCE; Schema: enterprise; Owner: -
 --
 
 CREATE SEQUENCE enterprise.seq_otordata
@@ -4132,10 +7571,8 @@ CREATE SEQUENCE enterprise.seq_otordata
     CACHE 1;
 
 
-ALTER SEQUENCE enterprise.seq_otordata OWNER TO postgres;
-
 --
--- Name: seq_otorentri; Type: SEQUENCE; Schema: enterprise; Owner: postgres
+-- Name: seq_otorentri; Type: SEQUENCE; Schema: enterprise; Owner: -
 --
 
 CREATE SEQUENCE enterprise.seq_otorentri
@@ -4146,10 +7583,8 @@ CREATE SEQUENCE enterprise.seq_otorentri
     CACHE 1;
 
 
-ALTER SEQUENCE enterprise.seq_otorentri OWNER TO postgres;
-
 --
--- Name: seq_outbox; Type: SEQUENCE; Schema: enterprise; Owner: postgres
+-- Name: seq_outbox; Type: SEQUENCE; Schema: enterprise; Owner: -
 --
 
 CREATE SEQUENCE enterprise.seq_outbox
@@ -4160,10 +7595,8 @@ CREATE SEQUENCE enterprise.seq_outbox
     CACHE 1;
 
 
-ALTER SEQUENCE enterprise.seq_outbox OWNER TO postgres;
-
 --
--- Name: seq_pendidikanemployee; Type: SEQUENCE; Schema: enterprise; Owner: postgres
+-- Name: seq_pendidikanemployee; Type: SEQUENCE; Schema: enterprise; Owner: -
 --
 
 CREATE SEQUENCE enterprise.seq_pendidikanemployee
@@ -4175,10 +7608,8 @@ CREATE SEQUENCE enterprise.seq_pendidikanemployee
     CYCLE;
 
 
-ALTER SEQUENCE enterprise.seq_pendidikanemployee OWNER TO postgres;
-
 --
--- Name: seq_pengalamanemployee; Type: SEQUENCE; Schema: enterprise; Owner: postgres
+-- Name: seq_pengalamanemployee; Type: SEQUENCE; Schema: enterprise; Owner: -
 --
 
 CREATE SEQUENCE enterprise.seq_pengalamanemployee
@@ -4190,10 +7621,8 @@ CREATE SEQUENCE enterprise.seq_pengalamanemployee
     CYCLE;
 
 
-ALTER SEQUENCE enterprise.seq_pengalamanemployee OWNER TO postgres;
-
 --
--- Name: seq_rolemenulist; Type: SEQUENCE; Schema: enterprise; Owner: postgres
+-- Name: seq_rolemenulist; Type: SEQUENCE; Schema: enterprise; Owner: -
 --
 
 CREATE SEQUENCE enterprise.seq_rolemenulist
@@ -4204,10 +7633,8 @@ CREATE SEQUENCE enterprise.seq_rolemenulist
     CACHE 1;
 
 
-ALTER SEQUENCE enterprise.seq_rolemenulist OWNER TO postgres;
-
 --
--- Name: seq_useraudit; Type: SEQUENCE; Schema: enterprise; Owner: postgres
+-- Name: seq_useraudit; Type: SEQUENCE; Schema: enterprise; Owner: -
 --
 
 CREATE SEQUENCE enterprise.seq_useraudit
@@ -4218,10 +7645,8 @@ CREATE SEQUENCE enterprise.seq_useraudit
     CACHE 1;
 
 
-ALTER SEQUENCE enterprise.seq_useraudit OWNER TO postgres;
-
 --
--- Name: seq_usermenulist; Type: SEQUENCE; Schema: enterprise; Owner: postgres
+-- Name: seq_usermenulist; Type: SEQUENCE; Schema: enterprise; Owner: -
 --
 
 CREATE SEQUENCE enterprise.seq_usermenulist
@@ -4232,10 +7657,8 @@ CREATE SEQUENCE enterprise.seq_usermenulist
     CACHE 1;
 
 
-ALTER SEQUENCE enterprise.seq_usermenulist OWNER TO postgres;
-
 --
--- Name: subscribeitem; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: subscribeitem; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.subscribeitem (
@@ -4246,10 +7669,8 @@ CREATE TABLE enterprise.subscribeitem (
 );
 
 
-ALTER TABLE enterprise.subscribeitem OWNER TO postgres;
-
 --
--- Name: teller; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: teller; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.teller (
@@ -4258,10 +7679,8 @@ CREATE TABLE enterprise.teller (
 );
 
 
-ALTER TABLE enterprise.teller OWNER TO postgres;
-
 --
--- Name: terminal; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: terminal; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.terminal (
@@ -4279,10 +7698,8 @@ CREATE TABLE enterprise.terminal (
 );
 
 
-ALTER TABLE enterprise.terminal OWNER TO postgres;
-
 --
--- Name: useraudit; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: useraudit; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.useraudit (
@@ -4296,10 +7713,8 @@ CREATE TABLE enterprise.useraudit (
 );
 
 
-ALTER TABLE enterprise.useraudit OWNER TO postgres;
-
 --
--- Name: usermenulist; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: usermenulist; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.usermenulist (
@@ -4309,10 +7724,8 @@ CREATE TABLE enterprise.usermenulist (
 );
 
 
-ALTER TABLE enterprise.usermenulist OWNER TO postgres;
-
 --
--- Name: usertbl; Type: TABLE; Schema: enterprise; Owner: postgres
+-- Name: usertbl; Type: TABLE; Schema: enterprise; Owner: -
 --
 
 CREATE TABLE enterprise.usertbl (
@@ -4322,81 +7735,8 @@ CREATE TABLE enterprise.usertbl (
 );
 
 
-ALTER TABLE enterprise.usertbl OWNER TO postgres;
-
 --
--- Name: employee; Type: TABLE; Schema: personalia; Owner: postgres
---
-
-CREATE TABLE personalia.employee (
-    employeeid character varying(20) NOT NULL,
-    supervisorid character varying(20),
-    individuid integer,
-    performanceappraisalid integer,
-    targetachievementid integer,
-    workunitid character varying(50),
-    positionid character varying(50),
-    employeestatus character varying(1),
-    employeeentrydate timestamp(6) without time zone,
-    rank integer,
-    salaryhistoryid integer,
-    careerhistoryid integer,
-    rankhistoryid integer,
-    edpid integer,
-    isactive character varying(1),
-    nonactivedescription character varying(100),
-    nonactivedate timestamp(6) without time zone,
-    basicsalary double precision,
-    attendanceid character varying(20)
-);
-
-
-ALTER TABLE personalia.employee OWNER TO postgres;
-
---
--- Name: individu; Type: TABLE; Schema: personalia; Owner: postgres
---
-
-CREATE TABLE personalia.individu (
-    individuid integer NOT NULL,
-    individuname character varying(50),
-    addresscity character varying(50),
-    addresskecamatan character varying(50),
-    addresskelurahan character varying(50),
-    addresspostalcode character varying(10),
-    addressstate character varying(50),
-    addressstreet character varying(200),
-    addresssubdistrict character varying(50),
-    branchcode character varying(5),
-    individuno character varying(20),
-    individutype character varying(2),
-    individustatus character varying(1),
-    birthdate timestamp(6) without time zone,
-    birthplace character varying(50),
-    gender character varying(1),
-    formaleducation integer,
-    marital character varying(2),
-    religion integer,
-    identitytype character varying(1),
-    identitynumber character varying(30),
-    phonenumber character varying(20),
-    initialname character varying(3),
-    mobilenumberpersonal character varying(40),
-    mobilenumbercorporate character varying(40),
-    emailpersonal character varying(60),
-    emailcorporate character varying(60),
-    photo1 character varying(200),
-    photo2 character varying(200),
-    photo3 character varying(200),
-    dependent integer,
-    accountno character varying(20)
-);
-
-
-ALTER TABLE personalia.individu OWNER TO postgres;
-
---
--- Name: vemployee; Type: VIEW; Schema: enterprise; Owner: postgres
+-- Name: vemployee; Type: VIEW; Schema: enterprise; Owner: -
 --
 
 CREATE VIEW enterprise.vemployee AS
@@ -4406,10 +7746,8 @@ CREATE VIEW enterprise.vemployee AS
      JOIN personalia.individu i ON ((e.individuid = i.individuid)));
 
 
-ALTER VIEW enterprise.vemployee OWNER TO postgres;
-
 --
--- Name: bankaccountlist; Type: TABLE; Schema: fund; Owner: postgres
+-- Name: bankaccountlist; Type: TABLE; Schema: fund; Owner: -
 --
 
 CREATE TABLE fund.bankaccountlist (
@@ -4422,10 +7760,8 @@ CREATE TABLE fund.bankaccountlist (
 );
 
 
-ALTER TABLE fund.bankaccountlist OWNER TO postgres;
-
 --
--- Name: batchuploadphone; Type: TABLE; Schema: fund; Owner: postgres
+-- Name: batchuploadphone; Type: TABLE; Schema: fund; Owner: -
 --
 
 CREATE TABLE fund.batchuploadphone (
@@ -4434,10 +7770,8 @@ CREATE TABLE fund.batchuploadphone (
 );
 
 
-ALTER TABLE fund.batchuploadphone OWNER TO postgres;
-
 --
--- Name: batchuploadphoneitem; Type: TABLE; Schema: fund; Owner: postgres
+-- Name: batchuploadphoneitem; Type: TABLE; Schema: fund; Owner: -
 --
 
 CREATE TABLE fund.batchuploadphoneitem (
@@ -4449,10 +7783,8 @@ CREATE TABLE fund.batchuploadphoneitem (
 );
 
 
-ALTER TABLE fund.batchuploadphoneitem OWNER TO postgres;
-
 --
--- Name: bsz; Type: TABLE; Schema: fund; Owner: postgres
+-- Name: bsz; Type: TABLE; Schema: fund; Owner: -
 --
 
 CREATE TABLE fund.bsz (
@@ -4465,10 +7797,8 @@ CREATE TABLE fund.bsz (
 );
 
 
-ALTER TABLE fund.bsz OWNER TO postgres;
-
 --
--- Name: bszdetail; Type: TABLE; Schema: fund; Owner: postgres
+-- Name: bszdetail; Type: TABLE; Schema: fund; Owner: -
 --
 
 CREATE TABLE fund.bszdetail (
@@ -4482,10 +7812,8 @@ CREATE TABLE fund.bszdetail (
 );
 
 
-ALTER TABLE fund.bszdetail OWNER TO postgres;
-
 --
--- Name: bsztransaction; Type: TABLE; Schema: fund; Owner: postgres
+-- Name: bsztransaction; Type: TABLE; Schema: fund; Owner: -
 --
 
 CREATE TABLE fund.bsztransaction (
@@ -4495,39 +7823,28 @@ CREATE TABLE fund.bsztransaction (
 );
 
 
-ALTER TABLE fund.bsztransaction OWNER TO postgres;
-
 --
--- Name: colltarget; Type: TABLE; Schema: fund; Owner: postgres
+-- Name: colltarget_targetid_seq; Type: SEQUENCE; Schema: fund; Owner: -
 --
 
-CREATE TABLE fund.colltarget (
-    targetid integer NOT NULL,
-    productid integer,
-    periodid integer,
-    targetamount numeric(30,2),
-    branchcode character varying(5)
-);
+CREATE SEQUENCE fund.colltarget_targetid_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
 
-
-ALTER TABLE fund.colltarget OWNER TO postgres;
 
 --
--- Name: colltargetperiod; Type: TABLE; Schema: fund; Owner: postgres
+-- Name: colltarget_targetid_seq; Type: SEQUENCE OWNED BY; Schema: fund; Owner: -
 --
 
-CREATE TABLE fund.colltargetperiod (
-    periodid integer NOT NULL,
-    periodvalue integer,
-    periode_code character varying(4),
-    periodamount numeric(30,2)
-);
+ALTER SEQUENCE fund.colltarget_targetid_seq OWNED BY fund.colltarget.targetid;
 
-
-ALTER TABLE fund.colltargetperiod OWNER TO postgres;
 
 --
--- Name: corporatedonor; Type: TABLE; Schema: fund; Owner: postgres
+-- Name: corporatedonor; Type: TABLE; Schema: fund; Owner: -
 --
 
 CREATE TABLE fund.corporatedonor (
@@ -4548,10 +7865,8 @@ CREATE TABLE fund.corporatedonor (
 );
 
 
-ALTER TABLE fund.corporatedonor OWNER TO postgres;
-
 --
--- Name: custom_idgen; Type: TABLE; Schema: fund; Owner: postgres
+-- Name: custom_idgen; Type: TABLE; Schema: fund; Owner: -
 --
 
 CREATE TABLE fund.custom_idgen (
@@ -4562,10 +7877,8 @@ CREATE TABLE fund.custom_idgen (
 );
 
 
-ALTER TABLE fund.custom_idgen OWNER TO postgres;
-
 --
--- Name: donorbankaccount; Type: TABLE; Schema: fund; Owner: postgres
+-- Name: donorbankaccount; Type: TABLE; Schema: fund; Owner: -
 --
 
 CREATE TABLE fund.donorbankaccount (
@@ -4574,24 +7887,8 @@ CREATE TABLE fund.donorbankaccount (
 );
 
 
-ALTER TABLE fund.donorbankaccount OWNER TO postgres;
-
 --
--- Name: donorcommitment; Type: TABLE; Schema: fund; Owner: postgres
---
-
-CREATE TABLE fund.donorcommitment (
-    commitmentid integer NOT NULL,
-    commitmentamount numeric(30,2),
-    accountno character varying(30),
-    donorid integer
-);
-
-
-ALTER TABLE fund.donorcommitment OWNER TO postgres;
-
---
--- Name: donorcommitmenthistory; Type: TABLE; Schema: fund; Owner: postgres
+-- Name: donorcommitmenthistory; Type: TABLE; Schema: fund; Owner: -
 --
 
 CREATE TABLE fund.donorcommitmenthistory (
@@ -4604,10 +7901,8 @@ CREATE TABLE fund.donorcommitmenthistory (
 );
 
 
-ALTER TABLE fund.donorcommitmenthistory OWNER TO postgres;
-
 --
--- Name: donorfieldhistory; Type: TABLE; Schema: fund; Owner: postgres
+-- Name: donorfieldhistory; Type: TABLE; Schema: fund; Owner: -
 --
 
 CREATE TABLE fund.donorfieldhistory (
@@ -4624,10 +7919,8 @@ CREATE TABLE fund.donorfieldhistory (
 );
 
 
-ALTER TABLE fund.donorfieldhistory OWNER TO postgres;
-
 --
--- Name: donorlevel; Type: TABLE; Schema: fund; Owner: postgres
+-- Name: donorlevel; Type: TABLE; Schema: fund; Owner: -
 --
 
 CREATE TABLE fund.donorlevel (
@@ -4637,10 +7930,8 @@ CREATE TABLE fund.donorlevel (
 );
 
 
-ALTER TABLE fund.donorlevel OWNER TO postgres;
-
 --
--- Name: donortotalfund; Type: TABLE; Schema: fund; Owner: postgres
+-- Name: donortotalfund; Type: TABLE; Schema: fund; Owner: -
 --
 
 CREATE TABLE fund.donortotalfund (
@@ -4651,10 +7942,8 @@ CREATE TABLE fund.donortotalfund (
 );
 
 
-ALTER TABLE fund.donortotalfund OWNER TO postgres;
-
 --
--- Name: emailbody; Type: TABLE; Schema: fund; Owner: postgres
+-- Name: emailbody; Type: TABLE; Schema: fund; Owner: -
 --
 
 CREATE TABLE fund.emailbody (
@@ -4670,10 +7959,8 @@ CREATE TABLE fund.emailbody (
 );
 
 
-ALTER TABLE fund.emailbody OWNER TO postgres;
-
 --
--- Name: enum_int; Type: TABLE; Schema: fund; Owner: postgres
+-- Name: enum_int; Type: TABLE; Schema: fund; Owner: -
 --
 
 CREATE TABLE fund.enum_int (
@@ -4683,37 +7970,8 @@ CREATE TABLE fund.enum_int (
 );
 
 
-ALTER TABLE fund.enum_int OWNER TO postgres;
-
 --
--- Name: enum_varchar; Type: TABLE; Schema: fund; Owner: postgres
---
-
-CREATE TABLE fund.enum_varchar (
-    enum_name character varying(32) DEFAULT NULL::character varying NOT NULL,
-    enum_value character varying(3) DEFAULT NULL::character varying NOT NULL,
-    enum_description character varying(50) DEFAULT NULL::character varying
-);
-
-
-ALTER TABLE fund.enum_varchar OWNER TO postgres;
-
---
--- Name: fieldofwork; Type: TABLE; Schema: fund; Owner: postgres
---
-
-CREATE TABLE fund.fieldofwork (
-    fworkid integer NOT NULL,
-    fworkcode character varying(10) DEFAULT NULL::character varying,
-    fworkname character varying(60) DEFAULT NULL::character varying,
-    fnpwzcode character varying(3) DEFAULT NULL::character varying
-);
-
-
-ALTER TABLE fund.fieldofwork OWNER TO postgres;
-
---
--- Name: id_gen; Type: TABLE; Schema: fund; Owner: postgres
+-- Name: id_gen; Type: TABLE; Schema: fund; Owner: -
 --
 
 CREATE TABLE fund.id_gen (
@@ -4723,99 +7981,8 @@ CREATE TABLE fund.id_gen (
 );
 
 
-ALTER TABLE fund.id_gen OWNER TO postgres;
-
 --
--- Name: individualdonor; Type: TABLE; Schema: fund; Owner: postgres
---
-
-CREATE TABLE fund.individualdonor (
-    gender character varying(1) DEFAULT NULL::character varying,
-    birthplace character varying(150) DEFAULT NULL::character varying,
-    birthdate timestamp(6) without time zone DEFAULT NULL::timestamp without time zone,
-    identitytype character varying(1) DEFAULT NULL::character varying,
-    religion integer,
-    identitynumber character varying(20) DEFAULT NULL::character varying,
-    language character varying(1) DEFAULT NULL::character varying,
-    lastformaleducation integer,
-    incomepermonth double precision,
-    expensepermonth double precision,
-    maritalstate character varying(1) DEFAULT NULL::character varying,
-    officeaddress character varying(200) DEFAULT NULL::character varying,
-    officekelurahan character varying(50) DEFAULT NULL::character varying,
-    officesubdistrict character varying(50) DEFAULT NULL::character varying,
-    officecity character varying(50) DEFAULT NULL::character varying,
-    officestate character varying(50) DEFAULT NULL::character varying,
-    officepostalcode character varying(50) DEFAULT NULL::character varying,
-    officephonenumber character varying(50) DEFAULT NULL::character varying,
-    email character varying(200),
-    donorid integer NOT NULL,
-    mobilephone character varying(20),
-    idpropinsioffice integer,
-    officekecamatan character varying(50) DEFAULT NULL::character varying,
-    corporatename character varying(50) DEFAULT NULL::character varying,
-    jobposition character varying(50) DEFAULT NULL::character varying,
-    couplename character varying(50) DEFAULT NULL::character varying,
-    fworkid integer,
-    child integer,
-    isinternalemployee character varying(1),
-    workareaid integer,
-    workunitid integer,
-    workidentitynumber character varying(30),
-    statusrumah character varying(1),
-    workpositionid integer,
-    workbusinessareaid integer,
-    workbusinessarea character varying(200),
-    workunit character varying(200),
-    workposition character varying(200),
-    workareaidinitial integer
-);
-
-
-ALTER TABLE fund.individualdonor OWNER TO postgres;
-
---
--- Name: marketer; Type: TABLE; Schema: fund; Owner: postgres
---
-
-CREATE TABLE fund.marketer (
-    marketername character varying(50) DEFAULT NULL::character varying,
-    marketertype character varying(1) DEFAULT NULL::character varying,
-    marketercode character varying(20),
-    marketerid integer NOT NULL,
-    marketeraddress character varying(200),
-    marketermobilephone character varying(14),
-    branchcode character varying(10),
-    cpname character varying(200),
-    supervisiorid integer,
-    cpphonenumber character varying(20),
-    jenismarketer character varying(1),
-    joindate timestamp(6) without time zone,
-    employeeid character varying(20),
-    status character varying(1),
-    statusedit character varying(1)
-);
-
-
-ALTER TABLE fund.marketer OWNER TO postgres;
-
---
--- Name: marketertarget; Type: TABLE; Schema: fund; Owner: postgres
---
-
-CREATE TABLE fund.marketertarget (
-    targetid integer NOT NULL,
-    realizationamount numeric(30,2),
-    year integer,
-    targetamount numeric(30,2),
-    marketerid integer
-);
-
-
-ALTER TABLE fund.marketertarget OWNER TO postgres;
-
---
--- Name: negara; Type: TABLE; Schema: fund; Owner: postgres
+-- Name: negara; Type: TABLE; Schema: fund; Owner: -
 --
 
 CREATE TABLE fund.negara (
@@ -4824,10 +7991,8 @@ CREATE TABLE fund.negara (
 );
 
 
-ALTER TABLE fund.negara OWNER TO postgres;
-
 --
--- Name: parameter; Type: TABLE; Schema: fund; Owner: postgres
+-- Name: parameter; Type: TABLE; Schema: fund; Owner: -
 --
 
 CREATE TABLE fund.parameter (
@@ -4839,10 +8004,8 @@ CREATE TABLE fund.parameter (
 );
 
 
-ALTER TABLE fund.parameter OWNER TO postgres;
-
 --
--- Name: parameterglobal; Type: TABLE; Schema: fund; Owner: postgres
+-- Name: parameterglobal; Type: TABLE; Schema: fund; Owner: -
 --
 
 CREATE TABLE fund.parameterglobal (
@@ -4858,10 +8021,8 @@ CREATE TABLE fund.parameterglobal (
 );
 
 
-ALTER TABLE fund.parameterglobal OWNER TO postgres;
-
 --
--- Name: propinsi; Type: TABLE; Schema: fund; Owner: postgres
+-- Name: propinsi; Type: TABLE; Schema: fund; Owner: -
 --
 
 CREATE TABLE fund.propinsi (
@@ -4872,10 +8033,8 @@ CREATE TABLE fund.propinsi (
 );
 
 
-ALTER TABLE fund.propinsi OWNER TO postgres;
-
 --
--- Name: senderemail; Type: TABLE; Schema: fund; Owner: postgres
+-- Name: senderemail; Type: TABLE; Schema: fund; Owner: -
 --
 
 CREATE TABLE fund.senderemail (
@@ -4893,10 +8052,8 @@ CREATE TABLE fund.senderemail (
 );
 
 
-ALTER TABLE fund.senderemail OWNER TO postgres;
-
 --
--- Name: seq_200; Type: SEQUENCE; Schema: fund; Owner: postgres
+-- Name: seq_200; Type: SEQUENCE; Schema: fund; Owner: -
 --
 
 CREATE SEQUENCE fund.seq_200
@@ -4907,10 +8064,8 @@ CREATE SEQUENCE fund.seq_200
     CACHE 1;
 
 
-ALTER SEQUENCE fund.seq_200 OWNER TO postgres;
-
 --
--- Name: seq_accounthierarchy; Type: SEQUENCE; Schema: fund; Owner: postgres
+-- Name: seq_accounthierarchy; Type: SEQUENCE; Schema: fund; Owner: -
 --
 
 CREATE SEQUENCE fund.seq_accounthierarchy
@@ -4921,10 +8076,8 @@ CREATE SEQUENCE fund.seq_accounthierarchy
     CACHE 1;
 
 
-ALTER SEQUENCE fund.seq_accounthierarchy OWNER TO postgres;
-
 --
--- Name: seq_accountinstance; Type: SEQUENCE; Schema: fund; Owner: postgres
+-- Name: seq_accountinstance; Type: SEQUENCE; Schema: fund; Owner: -
 --
 
 CREATE SEQUENCE fund.seq_accountinstance
@@ -4935,10 +8088,8 @@ CREATE SEQUENCE fund.seq_accountinstance
     CACHE 1;
 
 
-ALTER SEQUENCE fund.seq_accountinstance OWNER TO postgres;
-
 --
--- Name: seq_assetcategory; Type: SEQUENCE; Schema: fund; Owner: postgres
+-- Name: seq_assetcategory; Type: SEQUENCE; Schema: fund; Owner: -
 --
 
 CREATE SEQUENCE fund.seq_assetcategory
@@ -4949,10 +8100,8 @@ CREATE SEQUENCE fund.seq_assetcategory
     CACHE 1;
 
 
-ALTER SEQUENCE fund.seq_assetcategory OWNER TO postgres;
-
 --
--- Name: seq_bankaccountlist; Type: SEQUENCE; Schema: fund; Owner: postgres
+-- Name: seq_bankaccountlist; Type: SEQUENCE; Schema: fund; Owner: -
 --
 
 CREATE SEQUENCE fund.seq_bankaccountlist
@@ -4963,10 +8112,8 @@ CREATE SEQUENCE fund.seq_bankaccountlist
     CACHE 1;
 
 
-ALTER SEQUENCE fund.seq_bankaccountlist OWNER TO postgres;
-
 --
--- Name: seq_batchupload; Type: SEQUENCE; Schema: fund; Owner: postgres
+-- Name: seq_batchupload; Type: SEQUENCE; Schema: fund; Owner: -
 --
 
 CREATE SEQUENCE fund.seq_batchupload
@@ -4977,10 +8124,8 @@ CREATE SEQUENCE fund.seq_batchupload
     CACHE 1;
 
 
-ALTER SEQUENCE fund.seq_batchupload OWNER TO postgres;
-
 --
--- Name: seq_bsz; Type: SEQUENCE; Schema: fund; Owner: postgres
+-- Name: seq_bsz; Type: SEQUENCE; Schema: fund; Owner: -
 --
 
 CREATE SEQUENCE fund.seq_bsz
@@ -4991,10 +8136,8 @@ CREATE SEQUENCE fund.seq_bsz
     CACHE 1;
 
 
-ALTER SEQUENCE fund.seq_bsz OWNER TO postgres;
-
 --
--- Name: seq_bszdetail; Type: SEQUENCE; Schema: fund; Owner: postgres
+-- Name: seq_bszdetail; Type: SEQUENCE; Schema: fund; Owner: -
 --
 
 CREATE SEQUENCE fund.seq_bszdetail
@@ -5005,10 +8148,8 @@ CREATE SEQUENCE fund.seq_bszdetail
     CACHE 1;
 
 
-ALTER SEQUENCE fund.seq_bszdetail OWNER TO postgres;
-
 --
--- Name: seq_bsztransaction; Type: SEQUENCE; Schema: fund; Owner: postgres
+-- Name: seq_bsztransaction; Type: SEQUENCE; Schema: fund; Owner: -
 --
 
 CREATE SEQUENCE fund.seq_bsztransaction
@@ -5019,10 +8160,8 @@ CREATE SEQUENCE fund.seq_bsztransaction
     CACHE 1;
 
 
-ALTER SEQUENCE fund.seq_bsztransaction OWNER TO postgres;
-
 --
--- Name: seq_budget; Type: SEQUENCE; Schema: fund; Owner: postgres
+-- Name: seq_budget; Type: SEQUENCE; Schema: fund; Owner: -
 --
 
 CREATE SEQUENCE fund.seq_budget
@@ -5033,10 +8172,8 @@ CREATE SEQUENCE fund.seq_budget
     CACHE 1;
 
 
-ALTER SEQUENCE fund.seq_budget OWNER TO postgres;
-
 --
--- Name: seq_budgetitem; Type: SEQUENCE; Schema: fund; Owner: postgres
+-- Name: seq_budgetitem; Type: SEQUENCE; Schema: fund; Owner: -
 --
 
 CREATE SEQUENCE fund.seq_budgetitem
@@ -5047,10 +8184,8 @@ CREATE SEQUENCE fund.seq_budgetitem
     CACHE 1;
 
 
-ALTER SEQUENCE fund.seq_budgetitem OWNER TO postgres;
-
 --
--- Name: seq_budgetitemhierarchy; Type: SEQUENCE; Schema: fund; Owner: postgres
+-- Name: seq_budgetitemhierarchy; Type: SEQUENCE; Schema: fund; Owner: -
 --
 
 CREATE SEQUENCE fund.seq_budgetitemhierarchy
@@ -5061,10 +8196,8 @@ CREATE SEQUENCE fund.seq_budgetitemhierarchy
     CACHE 1;
 
 
-ALTER SEQUENCE fund.seq_budgetitemhierarchy OWNER TO postgres;
-
 --
--- Name: seq_budgetowner; Type: SEQUENCE; Schema: fund; Owner: postgres
+-- Name: seq_budgetowner; Type: SEQUENCE; Schema: fund; Owner: -
 --
 
 CREATE SEQUENCE fund.seq_budgetowner
@@ -5075,10 +8208,8 @@ CREATE SEQUENCE fund.seq_budgetowner
     CACHE 1;
 
 
-ALTER SEQUENCE fund.seq_budgetowner OWNER TO postgres;
-
 --
--- Name: seq_budgetownerhierarchy; Type: SEQUENCE; Schema: fund; Owner: postgres
+-- Name: seq_budgetownerhierarchy; Type: SEQUENCE; Schema: fund; Owner: -
 --
 
 CREATE SEQUENCE fund.seq_budgetownerhierarchy
@@ -5089,10 +8220,8 @@ CREATE SEQUENCE fund.seq_budgetownerhierarchy
     CACHE 1;
 
 
-ALTER SEQUENCE fund.seq_budgetownerhierarchy OWNER TO postgres;
-
 --
--- Name: seq_budgetperiod; Type: SEQUENCE; Schema: fund; Owner: postgres
+-- Name: seq_budgetperiod; Type: SEQUENCE; Schema: fund; Owner: -
 --
 
 CREATE SEQUENCE fund.seq_budgetperiod
@@ -5103,10 +8232,8 @@ CREATE SEQUENCE fund.seq_budgetperiod
     CACHE 1;
 
 
-ALTER SEQUENCE fund.seq_budgetperiod OWNER TO postgres;
-
 --
--- Name: seq_budgetrevision; Type: SEQUENCE; Schema: fund; Owner: postgres
+-- Name: seq_budgetrevision; Type: SEQUENCE; Schema: fund; Owner: -
 --
 
 CREATE SEQUENCE fund.seq_budgetrevision
@@ -5117,10 +8244,8 @@ CREATE SEQUENCE fund.seq_budgetrevision
     CACHE 1;
 
 
-ALTER SEQUENCE fund.seq_budgetrevision OWNER TO postgres;
-
 --
--- Name: seq_budgettransaction; Type: SEQUENCE; Schema: fund; Owner: postgres
+-- Name: seq_budgettransaction; Type: SEQUENCE; Schema: fund; Owner: -
 --
 
 CREATE SEQUENCE fund.seq_budgettransaction
@@ -5131,10 +8256,8 @@ CREATE SEQUENCE fund.seq_budgettransaction
     CACHE 1;
 
 
-ALTER SEQUENCE fund.seq_budgettransaction OWNER TO postgres;
-
 --
--- Name: seq_colltarget; Type: SEQUENCE; Schema: fund; Owner: postgres
+-- Name: seq_colltarget; Type: SEQUENCE; Schema: fund; Owner: -
 --
 
 CREATE SEQUENCE fund.seq_colltarget
@@ -5145,10 +8268,8 @@ CREATE SEQUENCE fund.seq_colltarget
     CACHE 1;
 
 
-ALTER SEQUENCE fund.seq_colltarget OWNER TO postgres;
-
 --
--- Name: seq_colltargetperiod; Type: SEQUENCE; Schema: fund; Owner: postgres
+-- Name: seq_colltargetperiod; Type: SEQUENCE; Schema: fund; Owner: -
 --
 
 CREATE SEQUENCE fund.seq_colltargetperiod
@@ -5159,10 +8280,8 @@ CREATE SEQUENCE fund.seq_colltargetperiod
     CACHE 1;
 
 
-ALTER SEQUENCE fund.seq_colltargetperiod OWNER TO postgres;
-
 --
--- Name: seq_dailybalance; Type: SEQUENCE; Schema: fund; Owner: postgres
+-- Name: seq_dailybalance; Type: SEQUENCE; Schema: fund; Owner: -
 --
 
 CREATE SEQUENCE fund.seq_dailybalance
@@ -5173,10 +8292,8 @@ CREATE SEQUENCE fund.seq_dailybalance
     CACHE 1;
 
 
-ALTER SEQUENCE fund.seq_dailybalance OWNER TO postgres;
-
 --
--- Name: seq_dinarcertificate; Type: SEQUENCE; Schema: fund; Owner: postgres
+-- Name: seq_dinarcertificate; Type: SEQUENCE; Schema: fund; Owner: -
 --
 
 CREATE SEQUENCE fund.seq_dinarcertificate
@@ -5187,10 +8304,8 @@ CREATE SEQUENCE fund.seq_dinarcertificate
     CACHE 1;
 
 
-ALTER SEQUENCE fund.seq_dinarcertificate OWNER TO postgres;
-
 --
--- Name: seq_distributiontransferinfo; Type: SEQUENCE; Schema: fund; Owner: postgres
+-- Name: seq_distributiontransferinfo; Type: SEQUENCE; Schema: fund; Owner: -
 --
 
 CREATE SEQUENCE fund.seq_distributiontransferinfo
@@ -5201,10 +8316,8 @@ CREATE SEQUENCE fund.seq_distributiontransferinfo
     CACHE 1;
 
 
-ALTER SEQUENCE fund.seq_distributiontransferinfo OWNER TO postgres;
-
 --
--- Name: seq_donor; Type: SEQUENCE; Schema: fund; Owner: postgres
+-- Name: seq_donor; Type: SEQUENCE; Schema: fund; Owner: -
 --
 
 CREATE SEQUENCE fund.seq_donor
@@ -5215,10 +8328,8 @@ CREATE SEQUENCE fund.seq_donor
     CACHE 1;
 
 
-ALTER SEQUENCE fund.seq_donor OWNER TO postgres;
-
 --
--- Name: seq_donorcommitment; Type: SEQUENCE; Schema: fund; Owner: postgres
+-- Name: seq_donorcommitment; Type: SEQUENCE; Schema: fund; Owner: -
 --
 
 CREATE SEQUENCE fund.seq_donorcommitment
@@ -5229,10 +8340,8 @@ CREATE SEQUENCE fund.seq_donorcommitment
     CACHE 1;
 
 
-ALTER SEQUENCE fund.seq_donorcommitment OWNER TO postgres;
-
 --
--- Name: seq_donorcommitmenthistory; Type: SEQUENCE; Schema: fund; Owner: postgres
+-- Name: seq_donorcommitmenthistory; Type: SEQUENCE; Schema: fund; Owner: -
 --
 
 CREATE SEQUENCE fund.seq_donorcommitmenthistory
@@ -5243,10 +8352,8 @@ CREATE SEQUENCE fund.seq_donorcommitmenthistory
     CACHE 1;
 
 
-ALTER SEQUENCE fund.seq_donorcommitmenthistory OWNER TO postgres;
-
 --
--- Name: seq_donorfieldhistory; Type: SEQUENCE; Schema: fund; Owner: postgres
+-- Name: seq_donorfieldhistory; Type: SEQUENCE; Schema: fund; Owner: -
 --
 
 CREATE SEQUENCE fund.seq_donorfieldhistory
@@ -5257,10 +8364,8 @@ CREATE SEQUENCE fund.seq_donorfieldhistory
     CACHE 1;
 
 
-ALTER SEQUENCE fund.seq_donorfieldhistory OWNER TO postgres;
-
 --
--- Name: seq_donorlevel; Type: SEQUENCE; Schema: fund; Owner: postgres
+-- Name: seq_donorlevel; Type: SEQUENCE; Schema: fund; Owner: -
 --
 
 CREATE SEQUENCE fund.seq_donorlevel
@@ -5271,10 +8376,8 @@ CREATE SEQUENCE fund.seq_donorlevel
     CACHE 1;
 
 
-ALTER SEQUENCE fund.seq_donorlevel OWNER TO postgres;
-
 --
--- Name: seq_donortotalfund; Type: SEQUENCE; Schema: fund; Owner: postgres
+-- Name: seq_donortotalfund; Type: SEQUENCE; Schema: fund; Owner: -
 --
 
 CREATE SEQUENCE fund.seq_donortotalfund
@@ -5285,10 +8388,8 @@ CREATE SEQUENCE fund.seq_donortotalfund
     CACHE 1;
 
 
-ALTER SEQUENCE fund.seq_donortotalfund OWNER TO postgres;
-
 --
--- Name: seq_emailbody; Type: SEQUENCE; Schema: fund; Owner: postgres
+-- Name: seq_emailbody; Type: SEQUENCE; Schema: fund; Owner: -
 --
 
 CREATE SEQUENCE fund.seq_emailbody
@@ -5299,10 +8400,8 @@ CREATE SEQUENCE fund.seq_emailbody
     CACHE 1;
 
 
-ALTER SEQUENCE fund.seq_emailbody OWNER TO postgres;
-
 --
--- Name: seq_externaldebtor; Type: SEQUENCE; Schema: fund; Owner: postgres
+-- Name: seq_externaldebtor; Type: SEQUENCE; Schema: fund; Owner: -
 --
 
 CREATE SEQUENCE fund.seq_externaldebtor
@@ -5313,10 +8412,8 @@ CREATE SEQUENCE fund.seq_externaldebtor
     CACHE 1;
 
 
-ALTER SEQUENCE fund.seq_externaldebtor OWNER TO postgres;
-
 --
--- Name: seq_fieldofwork; Type: SEQUENCE; Schema: fund; Owner: postgres
+-- Name: seq_fieldofwork; Type: SEQUENCE; Schema: fund; Owner: -
 --
 
 CREATE SEQUENCE fund.seq_fieldofwork
@@ -5327,10 +8424,8 @@ CREATE SEQUENCE fund.seq_fieldofwork
     CACHE 1;
 
 
-ALTER SEQUENCE fund.seq_fieldofwork OWNER TO postgres;
-
 --
--- Name: seq_glinterface; Type: SEQUENCE; Schema: fund; Owner: postgres
+-- Name: seq_glinterface; Type: SEQUENCE; Schema: fund; Owner: -
 --
 
 CREATE SEQUENCE fund.seq_glinterface
@@ -5341,10 +8436,8 @@ CREATE SEQUENCE fund.seq_glinterface
     CACHE 1;
 
 
-ALTER SEQUENCE fund.seq_glinterface OWNER TO postgres;
-
 --
--- Name: seq_glinterfacecontainer; Type: SEQUENCE; Schema: fund; Owner: postgres
+-- Name: seq_glinterfacecontainer; Type: SEQUENCE; Schema: fund; Owner: -
 --
 
 CREATE SEQUENCE fund.seq_glinterfacecontainer
@@ -5355,10 +8448,8 @@ CREATE SEQUENCE fund.seq_glinterfacecontainer
     CACHE 1;
 
 
-ALTER SEQUENCE fund.seq_glinterfacecontainer OWNER TO postgres;
-
 --
--- Name: seq_glinterfacemember; Type: SEQUENCE; Schema: fund; Owner: postgres
+-- Name: seq_glinterfacemember; Type: SEQUENCE; Schema: fund; Owner: -
 --
 
 CREATE SEQUENCE fund.seq_glinterfacemember
@@ -5369,10 +8460,8 @@ CREATE SEQUENCE fund.seq_glinterfacemember
     CACHE 1;
 
 
-ALTER SEQUENCE fund.seq_glinterfacemember OWNER TO postgres;
-
 --
--- Name: seq_inbox; Type: SEQUENCE; Schema: fund; Owner: postgres
+-- Name: seq_inbox; Type: SEQUENCE; Schema: fund; Owner: -
 --
 
 CREATE SEQUENCE fund.seq_inbox
@@ -5383,10 +8472,8 @@ CREATE SEQUENCE fund.seq_inbox
     CACHE 1;
 
 
-ALTER SEQUENCE fund.seq_inbox OWNER TO postgres;
-
 --
--- Name: seq_inboxhistory; Type: SEQUENCE; Schema: fund; Owner: postgres
+-- Name: seq_inboxhistory; Type: SEQUENCE; Schema: fund; Owner: -
 --
 
 CREATE SEQUENCE fund.seq_inboxhistory
@@ -5397,10 +8484,8 @@ CREATE SEQUENCE fund.seq_inboxhistory
     CACHE 1;
 
 
-ALTER SEQUENCE fund.seq_inboxhistory OWNER TO postgres;
-
 --
--- Name: seq_investee; Type: SEQUENCE; Schema: fund; Owner: postgres
+-- Name: seq_investee; Type: SEQUENCE; Schema: fund; Owner: -
 --
 
 CREATE SEQUENCE fund.seq_investee
@@ -5411,10 +8496,8 @@ CREATE SEQUENCE fund.seq_investee
     CACHE 1;
 
 
-ALTER SEQUENCE fund.seq_investee OWNER TO postgres;
-
 --
--- Name: seq_investmentcategory; Type: SEQUENCE; Schema: fund; Owner: postgres
+-- Name: seq_investmentcategory; Type: SEQUENCE; Schema: fund; Owner: -
 --
 
 CREATE SEQUENCE fund.seq_investmentcategory
@@ -5425,10 +8508,8 @@ CREATE SEQUENCE fund.seq_investmentcategory
     CACHE 1;
 
 
-ALTER SEQUENCE fund.seq_investmentcategory OWNER TO postgres;
-
 --
--- Name: seq_invoice; Type: SEQUENCE; Schema: fund; Owner: postgres
+-- Name: seq_invoice; Type: SEQUENCE; Schema: fund; Owner: -
 --
 
 CREATE SEQUENCE fund.seq_invoice
@@ -5439,10 +8520,8 @@ CREATE SEQUENCE fund.seq_invoice
     CACHE 1;
 
 
-ALTER SEQUENCE fund.seq_invoice OWNER TO postgres;
-
 --
--- Name: seq_journalblock; Type: SEQUENCE; Schema: fund; Owner: postgres
+-- Name: seq_journalblock; Type: SEQUENCE; Schema: fund; Owner: -
 --
 
 CREATE SEQUENCE fund.seq_journalblock
@@ -5453,10 +8532,8 @@ CREATE SEQUENCE fund.seq_journalblock
     CACHE 1;
 
 
-ALTER SEQUENCE fund.seq_journalblock OWNER TO postgres;
-
 --
--- Name: seq_kurshistory; Type: SEQUENCE; Schema: fund; Owner: postgres
+-- Name: seq_kurshistory; Type: SEQUENCE; Schema: fund; Owner: -
 --
 
 CREATE SEQUENCE fund.seq_kurshistory
@@ -5467,10 +8544,8 @@ CREATE SEQUENCE fund.seq_kurshistory
     CACHE 1;
 
 
-ALTER SEQUENCE fund.seq_kurshistory OWNER TO postgres;
-
 --
--- Name: seq_mapreconcile; Type: SEQUENCE; Schema: fund; Owner: postgres
+-- Name: seq_mapreconcile; Type: SEQUENCE; Schema: fund; Owner: -
 --
 
 CREATE SEQUENCE fund.seq_mapreconcile
@@ -5481,10 +8556,8 @@ CREATE SEQUENCE fund.seq_mapreconcile
     CACHE 1;
 
 
-ALTER SEQUENCE fund.seq_mapreconcile OWNER TO postgres;
-
 --
--- Name: seq_mapreconcileaccount; Type: SEQUENCE; Schema: fund; Owner: postgres
+-- Name: seq_mapreconcileaccount; Type: SEQUENCE; Schema: fund; Owner: -
 --
 
 CREATE SEQUENCE fund.seq_mapreconcileaccount
@@ -5495,10 +8568,8 @@ CREATE SEQUENCE fund.seq_mapreconcileaccount
     CACHE 1;
 
 
-ALTER SEQUENCE fund.seq_mapreconcileaccount OWNER TO postgres;
-
 --
--- Name: seq_marketer; Type: SEQUENCE; Schema: fund; Owner: postgres
+-- Name: seq_marketer; Type: SEQUENCE; Schema: fund; Owner: -
 --
 
 CREATE SEQUENCE fund.seq_marketer
@@ -5509,10 +8580,8 @@ CREATE SEQUENCE fund.seq_marketer
     CACHE 1;
 
 
-ALTER SEQUENCE fund.seq_marketer OWNER TO postgres;
-
 --
--- Name: seq_marketertarget; Type: SEQUENCE; Schema: fund; Owner: postgres
+-- Name: seq_marketertarget; Type: SEQUENCE; Schema: fund; Owner: -
 --
 
 CREATE SEQUENCE fund.seq_marketertarget
@@ -5523,10 +8592,8 @@ CREATE SEQUENCE fund.seq_marketertarget
     CACHE 1;
 
 
-ALTER SEQUENCE fund.seq_marketertarget OWNER TO postgres;
-
 --
--- Name: seq_mustahiq; Type: SEQUENCE; Schema: fund; Owner: postgres
+-- Name: seq_mustahiq; Type: SEQUENCE; Schema: fund; Owner: -
 --
 
 CREATE SEQUENCE fund.seq_mustahiq
@@ -5537,10 +8604,8 @@ CREATE SEQUENCE fund.seq_mustahiq
     CACHE 1;
 
 
-ALTER SEQUENCE fund.seq_mustahiq OWNER TO postgres;
-
 --
--- Name: seq_parameterjournal; Type: SEQUENCE; Schema: fund; Owner: postgres
+-- Name: seq_parameterjournal; Type: SEQUENCE; Schema: fund; Owner: -
 --
 
 CREATE SEQUENCE fund.seq_parameterjournal
@@ -5551,10 +8616,8 @@ CREATE SEQUENCE fund.seq_parameterjournal
     CACHE 1;
 
 
-ALTER SEQUENCE fund.seq_parameterjournal OWNER TO postgres;
-
 --
--- Name: seq_parameterjournalitem; Type: SEQUENCE; Schema: fund; Owner: postgres
+-- Name: seq_parameterjournalitem; Type: SEQUENCE; Schema: fund; Owner: -
 --
 
 CREATE SEQUENCE fund.seq_parameterjournalitem
@@ -5565,10 +8628,8 @@ CREATE SEQUENCE fund.seq_parameterjournalitem
     CACHE 1;
 
 
-ALTER SEQUENCE fund.seq_parameterjournalitem OWNER TO postgres;
-
 --
--- Name: seq_product; Type: SEQUENCE; Schema: fund; Owner: postgres
+-- Name: seq_product; Type: SEQUENCE; Schema: fund; Owner: -
 --
 
 CREATE SEQUENCE fund.seq_product
@@ -5579,10 +8640,8 @@ CREATE SEQUENCE fund.seq_product
     CACHE 1;
 
 
-ALTER SEQUENCE fund.seq_product OWNER TO postgres;
-
 --
--- Name: seq_producthierarchy; Type: SEQUENCE; Schema: fund; Owner: postgres
+-- Name: seq_producthierarchy; Type: SEQUENCE; Schema: fund; Owner: -
 --
 
 CREATE SEQUENCE fund.seq_producthierarchy
@@ -5593,10 +8652,8 @@ CREATE SEQUENCE fund.seq_producthierarchy
     CACHE 1;
 
 
-ALTER SEQUENCE fund.seq_producthierarchy OWNER TO postgres;
-
 --
--- Name: seq_projectsponsor; Type: SEQUENCE; Schema: fund; Owner: postgres
+-- Name: seq_projectsponsor; Type: SEQUENCE; Schema: fund; Owner: -
 --
 
 CREATE SEQUENCE fund.seq_projectsponsor
@@ -5607,10 +8664,8 @@ CREATE SEQUENCE fund.seq_projectsponsor
     CACHE 1;
 
 
-ALTER SEQUENCE fund.seq_projectsponsor OWNER TO postgres;
-
 --
--- Name: seq_projectsponsordisbursement; Type: SEQUENCE; Schema: fund; Owner: postgres
+-- Name: seq_projectsponsordisbursement; Type: SEQUENCE; Schema: fund; Owner: -
 --
 
 CREATE SEQUENCE fund.seq_projectsponsordisbursement
@@ -5621,10 +8676,8 @@ CREATE SEQUENCE fund.seq_projectsponsordisbursement
     CACHE 1;
 
 
-ALTER SEQUENCE fund.seq_projectsponsordisbursement OWNER TO postgres;
-
 --
--- Name: seq_propinsi; Type: SEQUENCE; Schema: fund; Owner: postgres
+-- Name: seq_propinsi; Type: SEQUENCE; Schema: fund; Owner: -
 --
 
 CREATE SEQUENCE fund.seq_propinsi
@@ -5635,10 +8688,8 @@ CREATE SEQUENCE fund.seq_propinsi
     CACHE 1;
 
 
-ALTER SEQUENCE fund.seq_propinsi OWNER TO postgres;
-
 --
--- Name: seq_reconcileaccountbalance; Type: SEQUENCE; Schema: fund; Owner: postgres
+-- Name: seq_reconcileaccountbalance; Type: SEQUENCE; Schema: fund; Owner: -
 --
 
 CREATE SEQUENCE fund.seq_reconcileaccountbalance
@@ -5649,10 +8700,8 @@ CREATE SEQUENCE fund.seq_reconcileaccountbalance
     CACHE 1;
 
 
-ALTER SEQUENCE fund.seq_reconcileaccountbalance OWNER TO postgres;
-
 --
--- Name: seq_registerkurs; Type: SEQUENCE; Schema: fund; Owner: postgres
+-- Name: seq_registerkurs; Type: SEQUENCE; Schema: fund; Owner: -
 --
 
 CREATE SEQUENCE fund.seq_registerkurs
@@ -5663,10 +8712,8 @@ CREATE SEQUENCE fund.seq_registerkurs
     CACHE 1;
 
 
-ALTER SEQUENCE fund.seq_registerkurs OWNER TO postgres;
-
 --
--- Name: seq_senderemail; Type: SEQUENCE; Schema: fund; Owner: postgres
+-- Name: seq_senderemail; Type: SEQUENCE; Schema: fund; Owner: -
 --
 
 CREATE SEQUENCE fund.seq_senderemail
@@ -5677,10 +8724,8 @@ CREATE SEQUENCE fund.seq_senderemail
     CACHE 1;
 
 
-ALTER SEQUENCE fund.seq_senderemail OWNER TO postgres;
-
 --
--- Name: seq_smslog; Type: SEQUENCE; Schema: fund; Owner: postgres
+-- Name: seq_smslog; Type: SEQUENCE; Schema: fund; Owner: -
 --
 
 CREATE SEQUENCE fund.seq_smslog
@@ -5691,10 +8736,8 @@ CREATE SEQUENCE fund.seq_smslog
     CACHE 1;
 
 
-ALTER SEQUENCE fund.seq_smslog OWNER TO postgres;
-
 --
--- Name: seq_sponsor; Type: SEQUENCE; Schema: fund; Owner: postgres
+-- Name: seq_sponsor; Type: SEQUENCE; Schema: fund; Owner: -
 --
 
 CREATE SEQUENCE fund.seq_sponsor
@@ -5705,10 +8748,8 @@ CREATE SEQUENCE fund.seq_sponsor
     CACHE 1;
 
 
-ALTER SEQUENCE fund.seq_sponsor OWNER TO postgres;
-
 --
--- Name: seq_transaction; Type: SEQUENCE; Schema: fund; Owner: postgres
+-- Name: seq_transaction; Type: SEQUENCE; Schema: fund; Owner: -
 --
 
 CREATE SEQUENCE fund.seq_transaction
@@ -5719,10 +8760,8 @@ CREATE SEQUENCE fund.seq_transaction
     CACHE 1;
 
 
-ALTER SEQUENCE fund.seq_transaction OWNER TO postgres;
-
 --
--- Name: seq_transactionbatch; Type: SEQUENCE; Schema: fund; Owner: postgres
+-- Name: seq_transactionbatch; Type: SEQUENCE; Schema: fund; Owner: -
 --
 
 CREATE SEQUENCE fund.seq_transactionbatch
@@ -5733,10 +8772,8 @@ CREATE SEQUENCE fund.seq_transactionbatch
     CACHE 1;
 
 
-ALTER SEQUENCE fund.seq_transactionbatch OWNER TO postgres;
-
 --
--- Name: seq_transactionitem; Type: SEQUENCE; Schema: fund; Owner: postgres
+-- Name: seq_transactionitem; Type: SEQUENCE; Schema: fund; Owner: -
 --
 
 CREATE SEQUENCE fund.seq_transactionitem
@@ -5747,10 +8784,8 @@ CREATE SEQUENCE fund.seq_transactionitem
     CACHE 1;
 
 
-ALTER SEQUENCE fund.seq_transactionitem OWNER TO postgres;
-
 --
--- Name: seq_transrecongenlog; Type: SEQUENCE; Schema: fund; Owner: postgres
+-- Name: seq_transrecongenlog; Type: SEQUENCE; Schema: fund; Owner: -
 --
 
 CREATE SEQUENCE fund.seq_transrecongenlog
@@ -5761,10 +8796,8 @@ CREATE SEQUENCE fund.seq_transrecongenlog
     CACHE 1;
 
 
-ALTER SEQUENCE fund.seq_transrecongenlog OWNER TO postgres;
-
 --
--- Name: seq_wakafcertificate; Type: SEQUENCE; Schema: fund; Owner: postgres
+-- Name: seq_wakafcertificate; Type: SEQUENCE; Schema: fund; Owner: -
 --
 
 CREATE SEQUENCE fund.seq_wakafcertificate
@@ -5775,10 +8808,8 @@ CREATE SEQUENCE fund.seq_wakafcertificate
     CACHE 1;
 
 
-ALTER SEQUENCE fund.seq_wakafcertificate OWNER TO postgres;
-
 --
--- Name: seq_workarea; Type: SEQUENCE; Schema: fund; Owner: postgres
+-- Name: seq_workarea; Type: SEQUENCE; Schema: fund; Owner: -
 --
 
 CREATE SEQUENCE fund.seq_workarea
@@ -5789,10 +8820,8 @@ CREATE SEQUENCE fund.seq_workarea
     CACHE 1;
 
 
-ALTER SEQUENCE fund.seq_workarea OWNER TO postgres;
-
 --
--- Name: seq_workbusinessarea; Type: SEQUENCE; Schema: fund; Owner: postgres
+-- Name: seq_workbusinessarea; Type: SEQUENCE; Schema: fund; Owner: -
 --
 
 CREATE SEQUENCE fund.seq_workbusinessarea
@@ -5803,10 +8832,8 @@ CREATE SEQUENCE fund.seq_workbusinessarea
     CACHE 1;
 
 
-ALTER SEQUENCE fund.seq_workbusinessarea OWNER TO postgres;
-
 --
--- Name: seq_workposition; Type: SEQUENCE; Schema: fund; Owner: postgres
+-- Name: seq_workposition; Type: SEQUENCE; Schema: fund; Owner: -
 --
 
 CREATE SEQUENCE fund.seq_workposition
@@ -5817,10 +8844,8 @@ CREATE SEQUENCE fund.seq_workposition
     CACHE 1;
 
 
-ALTER SEQUENCE fund.seq_workposition OWNER TO postgres;
-
 --
--- Name: seq_workunit; Type: SEQUENCE; Schema: fund; Owner: postgres
+-- Name: seq_workunit; Type: SEQUENCE; Schema: fund; Owner: -
 --
 
 CREATE SEQUENCE fund.seq_workunit
@@ -5831,10 +8856,8 @@ CREATE SEQUENCE fund.seq_workunit
     CACHE 1;
 
 
-ALTER SEQUENCE fund.seq_workunit OWNER TO postgres;
-
 --
--- Name: seq_zakahobject; Type: SEQUENCE; Schema: fund; Owner: postgres
+-- Name: seq_zakahobject; Type: SEQUENCE; Schema: fund; Owner: -
 --
 
 CREATE SEQUENCE fund.seq_zakahobject
@@ -5845,10 +8868,8 @@ CREATE SEQUENCE fund.seq_zakahobject
     CACHE 1;
 
 
-ALTER SEQUENCE fund.seq_zakahobject OWNER TO postgres;
-
 --
--- Name: smslog; Type: TABLE; Schema: fund; Owner: postgres
+-- Name: smslog; Type: TABLE; Schema: fund; Owner: -
 --
 
 CREATE TABLE fund.smslog (
@@ -5870,10 +8891,8 @@ CREATE TABLE fund.smslog (
 );
 
 
-ALTER TABLE fund.smslog OWNER TO postgres;
-
 --
--- Name: smslogdeleted; Type: TABLE; Schema: fund; Owner: postgres
+-- Name: smslogdeleted; Type: TABLE; Schema: fund; Owner: -
 --
 
 CREATE TABLE fund.smslogdeleted (
@@ -5894,10 +8913,8 @@ CREATE TABLE fund.smslogdeleted (
 );
 
 
-ALTER TABLE fund.smslogdeleted OWNER TO postgres;
-
 --
--- Name: tmp_area; Type: TABLE; Schema: fund; Owner: postgres
+-- Name: tmp_area; Type: TABLE; Schema: fund; Owner: -
 --
 
 CREATE TABLE fund.tmp_area (
@@ -5907,10 +8924,8 @@ CREATE TABLE fund.tmp_area (
 );
 
 
-ALTER TABLE fund.tmp_area OWNER TO postgres;
-
 --
--- Name: tmp_donor_deleted; Type: TABLE; Schema: fund; Owner: postgres
+-- Name: tmp_donor_deleted; Type: TABLE; Schema: fund; Owner: -
 --
 
 CREATE TABLE fund.tmp_donor_deleted (
@@ -5920,23 +8935,8 @@ CREATE TABLE fund.tmp_donor_deleted (
 );
 
 
-ALTER TABLE fund.tmp_donor_deleted OWNER TO postgres;
-
 --
--- Name: workarea; Type: TABLE; Schema: fund; Owner: postgres
---
-
-CREATE TABLE fund.workarea (
-    workareaid integer NOT NULL,
-    workareacode character varying(10),
-    workareaname character varying(100)
-);
-
-
-ALTER TABLE fund.workarea OWNER TO postgres;
-
---
--- Name: workbusinessarea; Type: TABLE; Schema: fund; Owner: postgres
+-- Name: workbusinessarea; Type: TABLE; Schema: fund; Owner: -
 --
 
 CREATE TABLE fund.workbusinessarea (
@@ -5946,10 +8946,8 @@ CREATE TABLE fund.workbusinessarea (
 );
 
 
-ALTER TABLE fund.workbusinessarea OWNER TO postgres;
-
 --
--- Name: workposition; Type: TABLE; Schema: fund; Owner: postgres
+-- Name: workposition; Type: TABLE; Schema: fund; Owner: -
 --
 
 CREATE TABLE fund.workposition (
@@ -5959,10 +8957,8 @@ CREATE TABLE fund.workposition (
 );
 
 
-ALTER TABLE fund.workposition OWNER TO postgres;
-
 --
--- Name: workunit; Type: TABLE; Schema: fund; Owner: postgres
+-- Name: workunit; Type: TABLE; Schema: fund; Owner: -
 --
 
 CREATE TABLE fund.workunit (
@@ -5972,10 +8968,8 @@ CREATE TABLE fund.workunit (
 );
 
 
-ALTER TABLE fund.workunit OWNER TO postgres;
-
 --
--- Name: zakahobject; Type: TABLE; Schema: fund; Owner: postgres
+-- Name: zakahobject; Type: TABLE; Schema: fund; Owner: -
 --
 
 CREATE TABLE fund.zakahobject (
@@ -5985,10 +8979,8 @@ CREATE TABLE fund.zakahobject (
 );
 
 
-ALTER TABLE fund.zakahobject OWNER TO postgres;
-
 --
--- Name: bankaccount_convert; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: bankaccount_convert; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.bankaccount_convert (
@@ -5998,10 +8990,8 @@ CREATE TABLE migration.bankaccount_convert (
 );
 
 
-ALTER TABLE migration.bankaccount_convert OWNER TO postgres;
-
 --
--- Name: cabang_reset_candidate; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: cabang_reset_candidate; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.cabang_reset_candidate (
@@ -6009,10 +8999,8 @@ CREATE TABLE migration.cabang_reset_candidate (
 );
 
 
-ALTER TABLE migration.cabang_reset_candidate OWNER TO postgres;
-
 --
--- Name: coaconv_account_laz_old; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: coaconv_account_laz_old; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.coaconv_account_laz_old (
@@ -6036,10 +9024,8 @@ CREATE TABLE migration.coaconv_account_laz_old (
 );
 
 
-ALTER TABLE migration.coaconv_account_laz_old OWNER TO postgres;
-
 --
--- Name: coaconv_accounthierarchy_laz_old; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: coaconv_accounthierarchy_laz_old; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.coaconv_accounthierarchy_laz_old (
@@ -6049,10 +9035,8 @@ CREATE TABLE migration.coaconv_accounthierarchy_laz_old (
 );
 
 
-ALTER TABLE migration.coaconv_accounthierarchy_laz_old OWNER TO postgres;
-
 --
--- Name: coaconv_accountinstance_laz_old; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: coaconv_accountinstance_laz_old; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.coaconv_accountinstance_laz_old (
@@ -6079,10 +9063,8 @@ CREATE TABLE migration.coaconv_accountinstance_laz_old (
 );
 
 
-ALTER TABLE migration.coaconv_accountinstance_laz_old OWNER TO postgres;
-
 --
--- Name: coaconv_assetwakaf; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: coaconv_assetwakaf; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.coaconv_assetwakaf (
@@ -6090,10 +9072,8 @@ CREATE TABLE migration.coaconv_assetwakaf (
 );
 
 
-ALTER TABLE migration.coaconv_assetwakaf OWNER TO postgres;
-
 --
--- Name: coaconv_balancesumitemmember_bck; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: coaconv_balancesumitemmember_bck; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.coaconv_balancesumitemmember_bck (
@@ -6103,10 +9083,8 @@ CREATE TABLE migration.coaconv_balancesumitemmember_bck (
 );
 
 
-ALTER TABLE migration.coaconv_balancesumitemmember_bck OWNER TO postgres;
-
 --
--- Name: coaconv_bankremove; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: coaconv_bankremove; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.coaconv_bankremove (
@@ -6114,10 +9092,8 @@ CREATE TABLE migration.coaconv_bankremove (
 );
 
 
-ALTER TABLE migration.coaconv_bankremove OWNER TO postgres;
-
 --
--- Name: coaconv_bankwakaf; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: coaconv_bankwakaf; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.coaconv_bankwakaf (
@@ -6125,10 +9101,8 @@ CREATE TABLE migration.coaconv_bankwakaf (
 );
 
 
-ALTER TABLE migration.coaconv_bankwakaf OWNER TO postgres;
-
 --
--- Name: coaconv_cashaccount_remove; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: coaconv_cashaccount_remove; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.coaconv_cashaccount_remove (
@@ -6147,10 +9121,8 @@ CREATE TABLE migration.coaconv_cashaccount_remove (
 );
 
 
-ALTER TABLE migration.coaconv_cashaccount_remove OWNER TO postgres;
-
 --
--- Name: coaconv_cashaccount_wakaf; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: coaconv_cashaccount_wakaf; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.coaconv_cashaccount_wakaf (
@@ -6169,10 +9141,8 @@ CREATE TABLE migration.coaconv_cashaccount_wakaf (
 );
 
 
-ALTER TABLE migration.coaconv_cashaccount_wakaf OWNER TO postgres;
-
 --
--- Name: coaconv_cashflowmember_bck; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: coaconv_cashflowmember_bck; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.coaconv_cashflowmember_bck (
@@ -6188,10 +9158,8 @@ CREATE TABLE migration.coaconv_cashflowmember_bck (
 );
 
 
-ALTER TABLE migration.coaconv_cashflowmember_bck OWNER TO postgres;
-
 --
--- Name: coaconv_dailybalance_laz_old; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: coaconv_dailybalance_laz_old; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.coaconv_dailybalance_laz_old (
@@ -6218,10 +9186,8 @@ CREATE TABLE migration.coaconv_dailybalance_laz_old (
 );
 
 
-ALTER TABLE migration.coaconv_dailybalance_laz_old OWNER TO postgres;
-
 --
--- Name: coaconv_depreciableasset_wakaf; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: coaconv_depreciableasset_wakaf; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.coaconv_depreciableasset_wakaf (
@@ -6239,10 +9205,8 @@ CREATE TABLE migration.coaconv_depreciableasset_wakaf (
 );
 
 
-ALTER TABLE migration.coaconv_depreciableasset_wakaf OWNER TO postgres;
-
 --
--- Name: coaconv_financialaccount_remove; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: coaconv_financialaccount_remove; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.coaconv_financialaccount_remove (
@@ -6261,10 +9225,8 @@ CREATE TABLE migration.coaconv_financialaccount_remove (
 );
 
 
-ALTER TABLE migration.coaconv_financialaccount_remove OWNER TO postgres;
-
 --
--- Name: coaconv_financialaccount_wakaf; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: coaconv_financialaccount_wakaf; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.coaconv_financialaccount_wakaf (
@@ -6283,10 +9245,8 @@ CREATE TABLE migration.coaconv_financialaccount_wakaf (
 );
 
 
-ALTER TABLE migration.coaconv_financialaccount_wakaf OWNER TO postgres;
-
 --
--- Name: coaconv_fixedasset_wakaf; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: coaconv_fixedasset_wakaf; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.coaconv_fixedasset_wakaf (
@@ -6313,10 +9273,8 @@ CREATE TABLE migration.coaconv_fixedasset_wakaf (
 );
 
 
-ALTER TABLE migration.coaconv_fixedasset_wakaf OWNER TO postgres;
-
 --
--- Name: coaconv_glinterface_tran_bck; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: coaconv_glinterface_tran_bck; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.coaconv_glinterface_tran_bck (
@@ -6329,10 +9287,8 @@ CREATE TABLE migration.coaconv_glinterface_tran_bck (
 );
 
 
-ALTER TABLE migration.coaconv_glinterface_tran_bck OWNER TO postgres;
-
 --
--- Name: coaconv_glinterfacemember_perso_bck; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: coaconv_glinterfacemember_perso_bck; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.coaconv_glinterfacemember_perso_bck (
@@ -6345,10 +9301,8 @@ CREATE TABLE migration.coaconv_glinterfacemember_perso_bck (
 );
 
 
-ALTER TABLE migration.coaconv_glinterfacemember_perso_bck OWNER TO postgres;
-
 --
--- Name: coaconv_globalglinterface_bck; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: coaconv_globalglinterface_bck; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.coaconv_globalglinterface_bck (
@@ -6358,10 +9312,8 @@ CREATE TABLE migration.coaconv_globalglinterface_bck (
 );
 
 
-ALTER TABLE migration.coaconv_globalglinterface_bck OWNER TO postgres;
-
 --
--- Name: coaconv_journal_laz_bck; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: coaconv_journal_laz_bck; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.coaconv_journal_laz_bck (
@@ -6396,10 +9348,8 @@ CREATE TABLE migration.coaconv_journal_laz_bck (
 );
 
 
-ALTER TABLE migration.coaconv_journal_laz_bck OWNER TO postgres;
-
 --
--- Name: coaconv_journal_remove_suspect; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: coaconv_journal_remove_suspect; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.coaconv_journal_remove_suspect (
@@ -6407,10 +9357,8 @@ CREATE TABLE migration.coaconv_journal_remove_suspect (
 );
 
 
-ALTER TABLE migration.coaconv_journal_remove_suspect OWNER TO postgres;
-
 --
--- Name: coaconv_journal_wakaf_bck; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: coaconv_journal_wakaf_bck; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.coaconv_journal_wakaf_bck (
@@ -6445,10 +9393,8 @@ CREATE TABLE migration.coaconv_journal_wakaf_bck (
 );
 
 
-ALTER TABLE migration.coaconv_journal_wakaf_bck OWNER TO postgres;
-
 --
--- Name: coaconv_journal_wakaf_candidate; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: coaconv_journal_wakaf_candidate; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.coaconv_journal_wakaf_candidate (
@@ -6456,10 +9402,8 @@ CREATE TABLE migration.coaconv_journal_wakaf_candidate (
 );
 
 
-ALTER TABLE migration.coaconv_journal_wakaf_candidate OWNER TO postgres;
-
 --
--- Name: coaconv_journalitem_laz_bck; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: coaconv_journalitem_laz_bck; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.coaconv_journalitem_laz_bck (
@@ -6502,10 +9446,8 @@ CREATE TABLE migration.coaconv_journalitem_laz_bck (
 );
 
 
-ALTER TABLE migration.coaconv_journalitem_laz_bck OWNER TO postgres;
-
 --
--- Name: coaconv_journalitem_laz_old; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: coaconv_journalitem_laz_old; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.coaconv_journalitem_laz_old (
@@ -6548,10 +9490,8 @@ CREATE TABLE migration.coaconv_journalitem_laz_old (
 );
 
 
-ALTER TABLE migration.coaconv_journalitem_laz_old OWNER TO postgres;
-
 --
--- Name: coaconv_journalitem_wakaf_bck; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: coaconv_journalitem_wakaf_bck; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.coaconv_journalitem_wakaf_bck (
@@ -6594,10 +9534,8 @@ CREATE TABLE migration.coaconv_journalitem_wakaf_bck (
 );
 
 
-ALTER TABLE migration.coaconv_journalitem_wakaf_bck OWNER TO postgres;
-
 --
--- Name: coaconv_transaction_laz_noitem; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: coaconv_transaction_laz_noitem; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.coaconv_transaction_laz_noitem (
@@ -6640,10 +9578,8 @@ CREATE TABLE migration.coaconv_transaction_laz_noitem (
 );
 
 
-ALTER TABLE migration.coaconv_transaction_laz_noitem OWNER TO postgres;
-
 --
--- Name: coaconv_transaction_remove_bck; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: coaconv_transaction_remove_bck; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.coaconv_transaction_remove_bck (
@@ -6686,10 +9622,8 @@ CREATE TABLE migration.coaconv_transaction_remove_bck (
 );
 
 
-ALTER TABLE migration.coaconv_transaction_remove_bck OWNER TO postgres;
-
 --
--- Name: coaconv_transaction_remove_suspect; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: coaconv_transaction_remove_suspect; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.coaconv_transaction_remove_suspect (
@@ -6697,10 +9631,8 @@ CREATE TABLE migration.coaconv_transaction_remove_suspect (
 );
 
 
-ALTER TABLE migration.coaconv_transaction_remove_suspect OWNER TO postgres;
-
 --
--- Name: coaconv_transaction_wakaf_bck; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: coaconv_transaction_wakaf_bck; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.coaconv_transaction_wakaf_bck (
@@ -6743,10 +9675,8 @@ CREATE TABLE migration.coaconv_transaction_wakaf_bck (
 );
 
 
-ALTER TABLE migration.coaconv_transaction_wakaf_bck OWNER TO postgres;
-
 --
--- Name: coaconv_transaction_wakaf_candidate; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: coaconv_transaction_wakaf_candidate; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.coaconv_transaction_wakaf_candidate (
@@ -6754,10 +9684,8 @@ CREATE TABLE migration.coaconv_transaction_wakaf_candidate (
 );
 
 
-ALTER TABLE migration.coaconv_transaction_wakaf_candidate OWNER TO postgres;
-
 --
--- Name: coaconv_transactionitem_laz_bck; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: coaconv_transactionitem_laz_bck; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.coaconv_transactionitem_laz_bck (
@@ -6781,10 +9709,8 @@ CREATE TABLE migration.coaconv_transactionitem_laz_bck (
 );
 
 
-ALTER TABLE migration.coaconv_transactionitem_laz_bck OWNER TO postgres;
-
 --
--- Name: coaconv_transactionitem_laz_old; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: coaconv_transactionitem_laz_old; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.coaconv_transactionitem_laz_old (
@@ -6808,10 +9734,8 @@ CREATE TABLE migration.coaconv_transactionitem_laz_old (
 );
 
 
-ALTER TABLE migration.coaconv_transactionitem_laz_old OWNER TO postgres;
-
 --
--- Name: coaconv_transactionitem_remove_bck; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: coaconv_transactionitem_remove_bck; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.coaconv_transactionitem_remove_bck (
@@ -6835,10 +9759,8 @@ CREATE TABLE migration.coaconv_transactionitem_remove_bck (
 );
 
 
-ALTER TABLE migration.coaconv_transactionitem_remove_bck OWNER TO postgres;
-
 --
--- Name: coaconv_transactionitem_wakaf_bck; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: coaconv_transactionitem_wakaf_bck; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.coaconv_transactionitem_wakaf_bck (
@@ -6862,10 +9784,8 @@ CREATE TABLE migration.coaconv_transactionitem_wakaf_bck (
 );
 
 
-ALTER TABLE migration.coaconv_transactionitem_wakaf_bck OWNER TO postgres;
-
 --
--- Name: denomkhasanah; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: denomkhasanah; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.denomkhasanah (
@@ -6878,10 +9798,8 @@ CREATE TABLE migration.denomkhasanah (
 );
 
 
-ALTER TABLE migration.denomkhasanah OWNER TO postgres;
-
 --
--- Name: depr_fix_journalitem; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: depr_fix_journalitem; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.depr_fix_journalitem (
@@ -6894,10 +9812,8 @@ CREATE TABLE migration.depr_fix_journalitem (
 );
 
 
-ALTER TABLE migration.depr_fix_journalitem OWNER TO postgres;
-
 --
--- Name: depr_fix_transactionitem; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: depr_fix_transactionitem; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.depr_fix_transactionitem (
@@ -6910,10 +9826,8 @@ CREATE TABLE migration.depr_fix_transactionitem (
 );
 
 
-ALTER TABLE migration.depr_fix_transactionitem OWNER TO postgres;
-
 --
--- Name: enum_varchar; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: enum_varchar; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.enum_varchar (
@@ -6923,10 +9837,8 @@ CREATE TABLE migration.enum_varchar (
 );
 
 
-ALTER TABLE migration.enum_varchar OWNER TO postgres;
-
 --
--- Name: errorbatch; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: errorbatch; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.errorbatch (
@@ -6939,10 +9851,8 @@ CREATE TABLE migration.errorbatch (
 );
 
 
-ALTER TABLE migration.errorbatch OWNER TO postgres;
-
 --
--- Name: errorcode; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: errorcode; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.errorcode (
@@ -6951,10 +9861,8 @@ CREATE TABLE migration.errorcode (
 );
 
 
-ALTER TABLE migration.errorcode OWNER TO postgres;
-
 --
--- Name: financialaccount_migbalance; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: financialaccount_migbalance; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.financialaccount_migbalance (
@@ -6963,10 +9871,8 @@ CREATE TABLE migration.financialaccount_migbalance (
 );
 
 
-ALTER TABLE migration.financialaccount_migbalance OWNER TO postgres;
-
 --
--- Name: glinterface_fidyah; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: glinterface_fidyah; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.glinterface_fidyah (
@@ -6979,10 +9885,8 @@ CREATE TABLE migration.glinterface_fidyah (
 );
 
 
-ALTER TABLE migration.glinterface_fidyah OWNER TO postgres;
-
 --
--- Name: journalitem_repair; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: journalitem_repair; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.journalitem_repair (
@@ -6993,10 +9897,8 @@ CREATE TABLE migration.journalitem_repair (
 );
 
 
-ALTER TABLE migration.journalitem_repair OWNER TO postgres;
-
 --
--- Name: kasteller; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: kasteller; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.kasteller (
@@ -7008,10 +9910,8 @@ CREATE TABLE migration.kasteller (
 );
 
 
-ALTER TABLE migration.kasteller OWNER TO postgres;
-
 --
--- Name: khasanah; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: khasanah; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.khasanah (
@@ -7023,10 +9923,8 @@ CREATE TABLE migration.khasanah (
 );
 
 
-ALTER TABLE migration.khasanah OWNER TO postgres;
-
 --
--- Name: konversi_kode_produk; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: konversi_kode_produk; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.konversi_kode_produk (
@@ -7036,10 +9934,8 @@ CREATE TABLE migration.konversi_kode_produk (
 );
 
 
-ALTER TABLE migration.konversi_kode_produk OWNER TO postgres;
-
 --
--- Name: konversi_nomor_rekening; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: konversi_nomor_rekening; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.konversi_nomor_rekening (
@@ -7049,10 +9945,8 @@ CREATE TABLE migration.konversi_nomor_rekening (
 );
 
 
-ALTER TABLE migration.konversi_nomor_rekening OWNER TO postgres;
-
 --
--- Name: list_glinterface; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: list_glinterface; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.list_glinterface (
@@ -7062,10 +9956,8 @@ CREATE TABLE migration.list_glinterface (
 );
 
 
-ALTER TABLE migration.list_glinterface OWNER TO postgres;
-
 --
--- Name: parameterglobal; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: parameterglobal; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.parameterglobal (
@@ -7078,10 +9970,8 @@ CREATE TABLE migration.parameterglobal (
 );
 
 
-ALTER TABLE migration.parameterglobal OWNER TO postgres;
-
 --
--- Name: produkdeposito; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: produkdeposito; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.produkdeposito (
@@ -7121,10 +10011,8 @@ CREATE TABLE migration.produkdeposito (
 );
 
 
-ALTER TABLE migration.produkdeposito OWNER TO postgres;
-
 --
--- Name: produkrencana; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: produkrencana; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.produkrencana (
@@ -7178,10 +10066,8 @@ CREATE TABLE migration.produkrencana (
 );
 
 
-ALTER TABLE migration.produkrencana OWNER TO postgres;
-
 --
--- Name: produktabungan; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: produktabungan; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.produktabungan (
@@ -7232,10 +10118,8 @@ CREATE TABLE migration.produktabungan (
 );
 
 
-ALTER TABLE migration.produktabungan OWNER TO postgres;
-
 --
--- Name: repair_journalblock_bck; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: repair_journalblock_bck; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.repair_journalblock_bck (
@@ -7251,10 +10135,8 @@ CREATE TABLE migration.repair_journalblock_bck (
 );
 
 
-ALTER TABLE migration.repair_journalblock_bck OWNER TO postgres;
-
 --
--- Name: repair_journalitemupload_bck; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: repair_journalitemupload_bck; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.repair_journalitemupload_bck (
@@ -7297,10 +10179,8 @@ CREATE TABLE migration.repair_journalitemupload_bck (
 );
 
 
-ALTER TABLE migration.repair_journalitemupload_bck OWNER TO postgres;
-
 --
--- Name: repair_journalupload_bck; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: repair_journalupload_bck; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.repair_journalupload_bck (
@@ -7335,10 +10215,8 @@ CREATE TABLE migration.repair_journalupload_bck (
 );
 
 
-ALTER TABLE migration.repair_journalupload_bck OWNER TO postgres;
-
 --
--- Name: repair_transaction_bck; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: repair_transaction_bck; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.repair_transaction_bck (
@@ -7381,10 +10259,8 @@ CREATE TABLE migration.repair_transaction_bck (
 );
 
 
-ALTER TABLE migration.repair_transaction_bck OWNER TO postgres;
-
 --
--- Name: script_collection; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: script_collection; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.script_collection (
@@ -7395,10 +10271,8 @@ CREATE TABLE migration.script_collection (
 );
 
 
-ALTER TABLE migration.script_collection OWNER TO postgres;
-
 --
--- Name: seq_errorbatch; Type: SEQUENCE; Schema: migration; Owner: postgres
+-- Name: seq_errorbatch; Type: SEQUENCE; Schema: migration; Owner: -
 --
 
 CREATE SEQUENCE migration.seq_errorbatch
@@ -7409,10 +10283,8 @@ CREATE SEQUENCE migration.seq_errorbatch
     CACHE 1;
 
 
-ALTER SEQUENCE migration.seq_errorbatch OWNER TO postgres;
-
 --
--- Name: seq_uploadbatch; Type: SEQUENCE; Schema: migration; Owner: postgres
+-- Name: seq_uploadbatch; Type: SEQUENCE; Schema: migration; Owner: -
 --
 
 CREATE SEQUENCE migration.seq_uploadbatch
@@ -7423,10 +10295,8 @@ CREATE SEQUENCE migration.seq_uploadbatch
     CACHE 1;
 
 
-ALTER SEQUENCE migration.seq_uploadbatch OWNER TO postgres;
-
 --
--- Name: templatemigration; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: templatemigration; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.templatemigration (
@@ -7442,10 +10312,8 @@ CREATE TABLE migration.templatemigration (
 );
 
 
-ALTER TABLE migration.templatemigration OWNER TO postgres;
-
 --
--- Name: tmp_accountofficer; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: tmp_accountofficer; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.tmp_accountofficer (
@@ -7456,10 +10324,8 @@ CREATE TABLE migration.tmp_accountofficer (
 );
 
 
-ALTER TABLE migration.tmp_accountofficer OWNER TO postgres;
-
 --
--- Name: tmp_bankcash; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: tmp_bankcash; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.tmp_bankcash (
@@ -7482,10 +10348,8 @@ CREATE TABLE migration.tmp_bankcash (
 );
 
 
-ALTER TABLE migration.tmp_bankcash OWNER TO postgres;
-
 --
--- Name: tmp_coa; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: tmp_coa; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.tmp_coa (
@@ -7502,10 +10366,8 @@ CREATE TABLE migration.tmp_coa (
 );
 
 
-ALTER TABLE migration.tmp_coa OWNER TO postgres;
-
 --
--- Name: tmp_denominasi_khasanah; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: tmp_denominasi_khasanah; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.tmp_denominasi_khasanah (
@@ -7518,10 +10380,8 @@ CREATE TABLE migration.tmp_denominasi_khasanah (
 );
 
 
-ALTER TABLE migration.tmp_denominasi_khasanah OWNER TO postgres;
-
 --
--- Name: tmp_deposito; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: tmp_deposito; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.tmp_deposito (
@@ -7595,10 +10455,8 @@ CREATE TABLE migration.tmp_deposito (
 );
 
 
-ALTER TABLE migration.tmp_deposito OWNER TO postgres;
-
 --
--- Name: tmp_donorinactivated; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: tmp_donorinactivated; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.tmp_donorinactivated (
@@ -7609,10 +10467,8 @@ CREATE TABLE migration.tmp_donorinactivated (
 );
 
 
-ALTER TABLE migration.tmp_donorinactivated OWNER TO postgres;
-
 --
--- Name: tmp_glinterface; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: tmp_glinterface; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.tmp_glinterface (
@@ -7626,10 +10482,8 @@ CREATE TABLE migration.tmp_glinterface (
 );
 
 
-ALTER TABLE migration.tmp_glinterface OWNER TO postgres;
-
 --
--- Name: tmp_histtransaksi_candidate; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: tmp_histtransaksi_candidate; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.tmp_histtransaksi_candidate (
@@ -7651,10 +10505,8 @@ CREATE TABLE migration.tmp_histtransaksi_candidate (
 );
 
 
-ALTER TABLE migration.tmp_histtransaksi_candidate OWNER TO postgres;
-
 --
--- Name: tmp_histtransaksi_tabgir; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: tmp_histtransaksi_tabgir; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.tmp_histtransaksi_tabgir (
@@ -7672,10 +10524,8 @@ CREATE TABLE migration.tmp_histtransaksi_tabgir (
 );
 
 
-ALTER TABLE migration.tmp_histtransaksi_tabgir OWNER TO postgres;
-
 --
--- Name: tmp_histtransaksi_tabgir_bus; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: tmp_histtransaksi_tabgir_bus; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.tmp_histtransaksi_tabgir_bus (
@@ -7693,10 +10543,8 @@ CREATE TABLE migration.tmp_histtransaksi_tabgir_bus (
 );
 
 
-ALTER TABLE migration.tmp_histtransaksi_tabgir_bus OWNER TO postgres;
-
 --
--- Name: tmp_journal_candidate; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: tmp_journal_candidate; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.tmp_journal_candidate (
@@ -7708,10 +10556,8 @@ CREATE TABLE migration.tmp_journal_candidate (
 );
 
 
-ALTER TABLE migration.tmp_journal_candidate OWNER TO postgres;
-
 --
--- Name: tmp_journalitem_history; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: tmp_journalitem_history; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.tmp_journalitem_history (
@@ -7729,10 +10575,8 @@ CREATE TABLE migration.tmp_journalitem_history (
 );
 
 
-ALTER TABLE migration.tmp_journalitem_history OWNER TO postgres;
-
 --
--- Name: tmp_kasteller; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: tmp_kasteller; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.tmp_kasteller (
@@ -7746,10 +10590,8 @@ CREATE TABLE migration.tmp_kasteller (
 );
 
 
-ALTER TABLE migration.tmp_kasteller OWNER TO postgres;
-
 --
--- Name: tmp_khasanah; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: tmp_khasanah; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.tmp_khasanah (
@@ -7761,10 +10603,8 @@ CREATE TABLE migration.tmp_khasanah (
 );
 
 
-ALTER TABLE migration.tmp_khasanah OWNER TO postgres;
-
 --
--- Name: tmp_list_rek_disposisi_baghas; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: tmp_list_rek_disposisi_baghas; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.tmp_list_rek_disposisi_baghas (
@@ -7776,10 +10616,8 @@ CREATE TABLE migration.tmp_list_rek_disposisi_baghas (
 );
 
 
-ALTER TABLE migration.tmp_list_rek_disposisi_baghas OWNER TO postgres;
-
 --
--- Name: tmp_mappingcoa; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: tmp_mappingcoa; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.tmp_mappingcoa (
@@ -7790,10 +10628,8 @@ CREATE TABLE migration.tmp_mappingcoa (
 );
 
 
-ALTER TABLE migration.tmp_mappingcoa OWNER TO postgres;
-
 --
--- Name: tmp_mig_trans; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: tmp_mig_trans; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.tmp_mig_trans (
@@ -7803,10 +10639,8 @@ CREATE TABLE migration.tmp_mig_trans (
 );
 
 
-ALTER TABLE migration.tmp_mig_trans OWNER TO postgres;
-
 --
--- Name: tmp_nasabahindividu; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: tmp_nasabahindividu; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.tmp_nasabahindividu (
@@ -7951,10 +10785,8 @@ CREATE TABLE migration.tmp_nasabahindividu (
 );
 
 
-ALTER TABLE migration.tmp_nasabahindividu OWNER TO postgres;
-
 --
--- Name: tmp_neracasaldo; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: tmp_neracasaldo; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.tmp_neracasaldo (
@@ -7967,10 +10799,8 @@ CREATE TABLE migration.tmp_neracasaldo (
 );
 
 
-ALTER TABLE migration.tmp_neracasaldo OWNER TO postgres;
-
 --
--- Name: tmp_neracasaldo_mapcoa; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: tmp_neracasaldo_mapcoa; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.tmp_neracasaldo_mapcoa (
@@ -7983,10 +10813,8 @@ CREATE TABLE migration.tmp_neracasaldo_mapcoa (
 );
 
 
-ALTER TABLE migration.tmp_neracasaldo_mapcoa OWNER TO postgres;
-
 --
--- Name: tmp_neracasaldo_nonmapping; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: tmp_neracasaldo_nonmapping; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.tmp_neracasaldo_nonmapping (
@@ -7999,10 +10827,8 @@ CREATE TABLE migration.tmp_neracasaldo_nonmapping (
 );
 
 
-ALTER TABLE migration.tmp_neracasaldo_nonmapping OWNER TO postgres;
-
 --
--- Name: tmp_rekeningliabilitas_update; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: tmp_rekeningliabilitas_update; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.tmp_rekeningliabilitas_update (
@@ -8015,10 +10841,8 @@ CREATE TABLE migration.tmp_rekeningliabilitas_update (
 );
 
 
-ALTER TABLE migration.tmp_rekeningliabilitas_update OWNER TO postgres;
-
 --
--- Name: tmp_rekeningperantara; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: tmp_rekeningperantara; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.tmp_rekeningperantara (
@@ -8033,10 +10857,8 @@ CREATE TABLE migration.tmp_rekeningperantara (
 );
 
 
-ALTER TABLE migration.tmp_rekeningperantara OWNER TO postgres;
-
 --
--- Name: tmp_repair_saldo; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: tmp_repair_saldo; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.tmp_repair_saldo (
@@ -8047,10 +10869,8 @@ CREATE TABLE migration.tmp_repair_saldo (
 );
 
 
-ALTER TABLE migration.tmp_repair_saldo OWNER TO postgres;
-
 --
--- Name: tmp_saldo_awal_rekening; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: tmp_saldo_awal_rekening; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.tmp_saldo_awal_rekening (
@@ -8061,10 +10881,8 @@ CREATE TABLE migration.tmp_saldo_awal_rekening (
 );
 
 
-ALTER TABLE migration.tmp_saldo_awal_rekening OWNER TO postgres;
-
 --
--- Name: tmp_tabgir; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: tmp_tabgir; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.tmp_tabgir (
@@ -8126,10 +10944,8 @@ CREATE TABLE migration.tmp_tabgir (
 );
 
 
-ALTER TABLE migration.tmp_tabgir OWNER TO postgres;
-
 --
--- Name: tmp_tabrencanarutin; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: tmp_tabrencanarutin; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.tmp_tabrencanarutin (
@@ -8196,10 +11012,8 @@ CREATE TABLE migration.tmp_tabrencanarutin (
 );
 
 
-ALTER TABLE migration.tmp_tabrencanarutin OWNER TO postgres;
-
 --
--- Name: tmp_tranjournal_candidate; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: tmp_tranjournal_candidate; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.tmp_tranjournal_candidate (
@@ -8208,10 +11022,8 @@ CREATE TABLE migration.tmp_tranjournal_candidate (
 );
 
 
-ALTER TABLE migration.tmp_tranjournal_candidate OWNER TO postgres;
-
 --
--- Name: tmp_update_nama_rekening; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: tmp_update_nama_rekening; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.tmp_update_nama_rekening (
@@ -8223,10 +11035,8 @@ CREATE TABLE migration.tmp_update_nama_rekening (
 );
 
 
-ALTER TABLE migration.tmp_update_nama_rekening OWNER TO postgres;
-
 --
--- Name: tmp_userapp; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: tmp_userapp; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.tmp_userapp (
@@ -8241,10 +11051,8 @@ CREATE TABLE migration.tmp_userapp (
 );
 
 
-ALTER TABLE migration.tmp_userapp OWNER TO postgres;
-
 --
--- Name: tmp_usertraining; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: tmp_usertraining; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.tmp_usertraining (
@@ -8256,10 +11064,8 @@ CREATE TABLE migration.tmp_usertraining (
 );
 
 
-ALTER TABLE migration.tmp_usertraining OWNER TO postgres;
-
 --
--- Name: uploadbatch; Type: TABLE; Schema: migration; Owner: postgres
+-- Name: uploadbatch; Type: TABLE; Schema: migration; Owner: -
 --
 
 CREATE TABLE migration.uploadbatch (
@@ -8278,10 +11084,113 @@ CREATE TABLE migration.uploadbatch (
 );
 
 
-ALTER TABLE migration.uploadbatch OWNER TO postgres;
+--
+-- Name: approval_log; Type: TABLE; Schema: otorisasi; Owner: -
+--
+
+CREATE TABLE otorisasi.approval_log (
+    id integer NOT NULL,
+    submission_id integer NOT NULL,
+    level integer NOT NULL,
+    authorizer_id character varying(50) NOT NULL,
+    status character varying(20) NOT NULL,
+    notes text,
+    logged_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT approval_log_status_check CHECK (((status)::text = ANY (ARRAY[('APPROVED'::character varying)::text, ('REJECTED'::character varying)::text])))
+);
+
 
 --
--- Name: achievement; Type: TABLE; Schema: personalia; Owner: postgres
+-- Name: approval_log_id_seq; Type: SEQUENCE; Schema: otorisasi; Owner: -
+--
+
+CREATE SEQUENCE otorisasi.approval_log_id_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: approval_log_id_seq; Type: SEQUENCE OWNED BY; Schema: otorisasi; Owner: -
+--
+
+ALTER SEQUENCE otorisasi.approval_log_id_seq OWNED BY otorisasi.approval_log.id;
+
+
+--
+-- Name: batch_processing; Type: TABLE; Schema: otorisasi; Owner: -
+--
+
+CREATE TABLE otorisasi.batch_processing (
+    batchid integer NOT NULL,
+    started_at timestamp with time zone DEFAULT now() NOT NULL,
+    heartbeat_at timestamp with time zone DEFAULT now() NOT NULL,
+    error character varying(500)
+);
+
+
+--
+-- Name: entity_config; Type: TABLE; Schema: otorisasi; Owner: -
+--
+
+CREATE TABLE otorisasi.entity_config (
+    entity_type character varying(50) NOT NULL,
+    module character varying(50) NOT NULL,
+    level_required integer DEFAULT 1 NOT NULL,
+    label character varying(100) NOT NULL,
+    menu_key character varying(100) NOT NULL
+);
+
+
+--
+-- Name: submission; Type: TABLE; Schema: otorisasi; Owner: -
+--
+
+CREATE TABLE otorisasi.submission (
+    id integer NOT NULL,
+    entity_type character varying(50) NOT NULL,
+    module character varying(50) NOT NULL,
+    branch_code character varying(10) NOT NULL,
+    payload jsonb NOT NULL,
+    status character varying(20) DEFAULT 'DRAFT'::character varying NOT NULL,
+    level_current integer DEFAULT 0 NOT NULL,
+    submitted_by character varying(50) NOT NULL,
+    submitted_at timestamp with time zone,
+    result_entity_id integer,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    dispatch_error character varying(500),
+    dispatch_started_at timestamp with time zone,
+    dispatched_at timestamp with time zone,
+    CONSTRAINT submission_status_check CHECK (((status)::text = ANY (ARRAY[('DRAFT'::character varying)::text, ('PENDING'::character varying)::text, ('AUTHORIZED'::character varying)::text, ('REJECTED'::character varying)::text, ('PROCESSING'::character varying)::text])))
+);
+
+
+--
+-- Name: submission_id_seq; Type: SEQUENCE; Schema: otorisasi; Owner: -
+--
+
+CREATE SEQUENCE otorisasi.submission_id_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: submission_id_seq; Type: SEQUENCE OWNED BY; Schema: otorisasi; Owner: -
+--
+
+ALTER SEQUENCE otorisasi.submission_id_seq OWNED BY otorisasi.submission.id;
+
+
+--
+-- Name: achievement; Type: TABLE; Schema: personalia; Owner: -
 --
 
 CREATE TABLE personalia.achievement (
@@ -8293,10 +11202,8 @@ CREATE TABLE personalia.achievement (
 );
 
 
-ALTER TABLE personalia.achievement OWNER TO postgres;
-
 --
--- Name: assettransaction; Type: TABLE; Schema: personalia; Owner: postgres
+-- Name: assettransaction; Type: TABLE; Schema: personalia; Owner: -
 --
 
 CREATE TABLE personalia.assettransaction (
@@ -8306,10 +11213,8 @@ CREATE TABLE personalia.assettransaction (
 );
 
 
-ALTER TABLE personalia.assettransaction OWNER TO postgres;
-
 --
--- Name: assettransactionitem; Type: TABLE; Schema: personalia; Owner: postgres
+-- Name: assettransactionitem; Type: TABLE; Schema: personalia; Owner: -
 --
 
 CREATE TABLE personalia.assettransactionitem (
@@ -8323,43 +11228,32 @@ CREATE TABLE personalia.assettransactionitem (
 );
 
 
-ALTER TABLE personalia.assettransactionitem OWNER TO postgres;
-
 --
--- Name: attendance; Type: TABLE; Schema: personalia; Owner: postgres
+-- Name: attendance_import_preview; Type: TABLE; Schema: personalia; Owner: -
 --
 
-CREATE TABLE personalia.attendance (
-    attendanceid integer NOT NULL,
-    attendancedate timestamp(6) without time zone,
-    attendancestatus character varying(1),
-    arrivalstatus character varying(2),
-    description character varying(100),
-    returntime time(6) without time zone,
-    overtime1 double precision,
-    overtime2 double precision,
-    overtime3 double precision,
-    overtime4 double precision,
-    totalovertime double precision,
-    arrivaluserinput character varying(20),
-    arrivalterminalinput character varying(15),
-    returnuserinput character varying(20),
-    returnterminalinput character varying(15),
-    employeeid character varying(20),
-    arriveovertime double precision,
-    returnovertime double precision,
-    arrivetime time(6) without time zone,
-    overtime5 double precision,
-    attendancesymbol character varying(10),
-    statusenum character varying(10),
-    arriveovertimeminute integer
+CREATE TABLE personalia.attendance_import_preview (
+    preview_token uuid NOT NULL,
+    user_id character varying(50) NOT NULL,
+    branch_scope character varying(20) NOT NULL,
+    employee_id character varying(20) NOT NULL,
+    payload jsonb NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    expires_at timestamp with time zone NOT NULL,
+    consumed_at timestamp with time zone,
+    CONSTRAINT chk_attendance_import_preview_expiry CHECK ((expires_at > created_at))
 );
 
 
-ALTER TABLE personalia.attendance OWNER TO postgres;
+--
+-- Name: TABLE attendance_import_preview; Type: COMMENT; Schema: personalia; Owner: -
+--
+
+COMMENT ON TABLE personalia.attendance_import_preview IS 'Staging preview import absensi Excel (hr, zakat). Payload tervalidasi server; token sekali pakai & kedaluwarsa.';
+
 
 --
--- Name: attendancesymbols; Type: TABLE; Schema: personalia; Owner: postgres
+-- Name: attendancesymbols; Type: TABLE; Schema: personalia; Owner: -
 --
 
 CREATE TABLE personalia.attendancesymbols (
@@ -8369,10 +11263,8 @@ CREATE TABLE personalia.attendancesymbols (
 );
 
 
-ALTER TABLE personalia.attendancesymbols OWNER TO postgres;
-
 --
--- Name: blobregistration; Type: TABLE; Schema: personalia; Owner: postgres
+-- Name: blobregistration; Type: TABLE; Schema: personalia; Owner: -
 --
 
 CREATE TABLE personalia.blobregistration (
@@ -8382,10 +11274,8 @@ CREATE TABLE personalia.blobregistration (
 );
 
 
-ALTER TABLE personalia.blobregistration OWNER TO postgres;
-
 --
--- Name: branch; Type: TABLE; Schema: personalia; Owner: postgres
+-- Name: branch; Type: TABLE; Schema: personalia; Owner: -
 --
 
 CREATE TABLE personalia.branch (
@@ -8397,10 +11287,8 @@ CREATE TABLE personalia.branch (
 );
 
 
-ALTER TABLE personalia.branch OWNER TO postgres;
-
 --
--- Name: branchlocation; Type: TABLE; Schema: personalia; Owner: postgres
+-- Name: branchlocation; Type: TABLE; Schema: personalia; Owner: -
 --
 
 CREATE TABLE personalia.branchlocation (
@@ -8413,10 +11301,8 @@ CREATE TABLE personalia.branchlocation (
 );
 
 
-ALTER TABLE personalia.branchlocation OWNER TO postgres;
-
 --
--- Name: careerhistory; Type: TABLE; Schema: personalia; Owner: postgres
+-- Name: careerhistory; Type: TABLE; Schema: personalia; Owner: -
 --
 
 CREATE TABLE personalia.careerhistory (
@@ -8428,10 +11314,8 @@ CREATE TABLE personalia.careerhistory (
 );
 
 
-ALTER TABLE personalia.careerhistory OWNER TO postgres;
-
 --
--- Name: contracthistory; Type: TABLE; Schema: personalia; Owner: postgres
+-- Name: contracthistory; Type: TABLE; Schema: personalia; Owner: -
 --
 
 CREATE TABLE personalia.contracthistory (
@@ -8443,10 +11327,8 @@ CREATE TABLE personalia.contracthistory (
 );
 
 
-ALTER TABLE personalia.contracthistory OWNER TO postgres;
-
 --
--- Name: custom_idgen; Type: TABLE; Schema: personalia; Owner: postgres
+-- Name: custom_idgen; Type: TABLE; Schema: personalia; Owner: -
 --
 
 CREATE TABLE personalia.custom_idgen (
@@ -8457,31 +11339,8 @@ CREATE TABLE personalia.custom_idgen (
 );
 
 
-ALTER TABLE personalia.custom_idgen OWNER TO postgres;
-
 --
--- Name: depreciableasset; Type: TABLE; Schema: personalia; Owner: postgres
---
-
-CREATE TABLE personalia.depreciableasset (
-    deprassetid integer NOT NULL,
-    deprassetregnumber character varying(20),
-    registerdate timestamp without time zone,
-    inputdate timestamp without time zone,
-    inputuser character varying(50),
-    deprassettype character varying(1),
-    deprassetname character varying(100),
-    branchcode character varying(5),
-    depreciationsequence integer,
-    deprassetstate character varying(1),
-    depreciationaccumvalue numeric(30,8)
-);
-
-
-ALTER TABLE personalia.depreciableasset OWNER TO postgres;
-
---
--- Name: depreciationprocesslog; Type: TABLE; Schema: personalia; Owner: postgres
+-- Name: depreciationprocesslog; Type: TABLE; Schema: personalia; Owner: -
 --
 
 CREATE TABLE personalia.depreciationprocesslog (
@@ -8492,10 +11351,8 @@ CREATE TABLE personalia.depreciationprocesslog (
 );
 
 
-ALTER TABLE personalia.depreciationprocesslog OWNER TO postgres;
-
 --
--- Name: disposisi; Type: TABLE; Schema: personalia; Owner: postgres
+-- Name: disposisi; Type: TABLE; Schema: personalia; Owner: -
 --
 
 CREATE TABLE personalia.disposisi (
@@ -8511,10 +11368,8 @@ CREATE TABLE personalia.disposisi (
 );
 
 
-ALTER TABLE personalia.disposisi OWNER TO postgres;
-
 --
--- Name: dokumen; Type: TABLE; Schema: personalia; Owner: postgres
+-- Name: dokumen; Type: TABLE; Schema: personalia; Owner: -
 --
 
 CREATE TABLE personalia.dokumen (
@@ -8534,10 +11389,8 @@ CREATE TABLE personalia.dokumen (
 );
 
 
-ALTER TABLE personalia.dokumen OWNER TO postgres;
-
 --
--- Name: dokumenkeluar; Type: TABLE; Schema: personalia; Owner: postgres
+-- Name: dokumenkeluar; Type: TABLE; Schema: personalia; Owner: -
 --
 
 CREATE TABLE personalia.dokumenkeluar (
@@ -8552,10 +11405,8 @@ CREATE TABLE personalia.dokumenkeluar (
 );
 
 
-ALTER TABLE personalia.dokumenkeluar OWNER TO postgres;
-
 --
--- Name: dokumenmasuk; Type: TABLE; Schema: personalia; Owner: postgres
+-- Name: dokumenmasuk; Type: TABLE; Schema: personalia; Owner: -
 --
 
 CREATE TABLE personalia.dokumenmasuk (
@@ -8569,10 +11420,8 @@ CREATE TABLE personalia.dokumenmasuk (
 );
 
 
-ALTER TABLE personalia.dokumenmasuk OWNER TO postgres;
-
 --
--- Name: education; Type: TABLE; Schema: personalia; Owner: postgres
+-- Name: education; Type: TABLE; Schema: personalia; Owner: -
 --
 
 CREATE TABLE personalia.education (
@@ -8584,10 +11433,8 @@ CREATE TABLE personalia.education (
 );
 
 
-ALTER TABLE personalia.education OWNER TO postgres;
-
 --
--- Name: employeeactivehistory; Type: TABLE; Schema: personalia; Owner: postgres
+-- Name: employeeactivehistory; Type: TABLE; Schema: personalia; Owner: -
 --
 
 CREATE TABLE personalia.employeeactivehistory (
@@ -8599,10 +11446,8 @@ CREATE TABLE personalia.employeeactivehistory (
 );
 
 
-ALTER TABLE personalia.employeeactivehistory OWNER TO postgres;
-
 --
--- Name: employeedevelopmentprogram; Type: TABLE; Schema: personalia; Owner: postgres
+-- Name: employeedevelopmentprogram; Type: TABLE; Schema: personalia; Owner: -
 --
 
 CREATE TABLE personalia.employeedevelopmentprogram (
@@ -8613,14 +11458,14 @@ CREATE TABLE personalia.employeedevelopmentprogram (
     evaluatoremployee character varying(20),
     periodyear character varying(4),
     edpdate timestamp(6) without time zone,
-    inputdate timestamp(6) without time zone
+    inputdate timestamp(6) without time zone,
+    updated_at timestamp without time zone,
+    updated_by character varying(50)
 );
 
 
-ALTER TABLE personalia.employeedevelopmentprogram OWNER TO postgres;
-
 --
--- Name: employeetraining; Type: TABLE; Schema: personalia; Owner: postgres
+-- Name: employeetraining; Type: TABLE; Schema: personalia; Owner: -
 --
 
 CREATE TABLE personalia.employeetraining (
@@ -8634,10 +11479,8 @@ CREATE TABLE personalia.employeetraining (
 );
 
 
-ALTER TABLE personalia.employeetraining OWNER TO postgres;
-
 --
--- Name: enum_int; Type: TABLE; Schema: personalia; Owner: postgres
+-- Name: enum_int; Type: TABLE; Schema: personalia; Owner: -
 --
 
 CREATE TABLE personalia.enum_int (
@@ -8647,10 +11490,8 @@ CREATE TABLE personalia.enum_int (
 );
 
 
-ALTER TABLE personalia.enum_int OWNER TO postgres;
-
 --
--- Name: enum_varchar; Type: TABLE; Schema: personalia; Owner: postgres
+-- Name: enum_varchar; Type: TABLE; Schema: personalia; Owner: -
 --
 
 CREATE TABLE personalia.enum_varchar (
@@ -8660,10 +11501,8 @@ CREATE TABLE personalia.enum_varchar (
 );
 
 
-ALTER TABLE personalia.enum_varchar OWNER TO postgres;
-
 --
--- Name: externalcontact; Type: TABLE; Schema: personalia; Owner: postgres
+-- Name: externalcontact; Type: TABLE; Schema: personalia; Owner: -
 --
 
 CREATE TABLE personalia.externalcontact (
@@ -8675,10 +11514,8 @@ CREATE TABLE personalia.externalcontact (
 );
 
 
-ALTER TABLE personalia.externalcontact OWNER TO postgres;
-
 --
--- Name: externalorganization; Type: TABLE; Schema: personalia; Owner: postgres
+-- Name: externalorganization; Type: TABLE; Schema: personalia; Owner: -
 --
 
 CREATE TABLE personalia.externalorganization (
@@ -8692,10 +11529,8 @@ CREATE TABLE personalia.externalorganization (
 );
 
 
-ALTER TABLE personalia.externalorganization OWNER TO postgres;
-
 --
--- Name: family; Type: TABLE; Schema: personalia; Owner: postgres
+-- Name: family; Type: TABLE; Schema: personalia; Owner: -
 --
 
 CREATE TABLE personalia.family (
@@ -8711,59 +11546,8 @@ CREATE TABLE personalia.family (
 );
 
 
-ALTER TABLE personalia.family OWNER TO postgres;
-
 --
--- Name: fixedasset; Type: TABLE; Schema: personalia; Owner: postgres
---
-
-CREATE TABLE personalia.fixedasset (
-    deprassetid integer NOT NULL,
-    isparent character varying(1),
-    parentid integer,
-    fatypeid integer,
-    bookvalue numeric(30,4),
-    initvalue numeric(30,4),
-    depreciationvalue numeric(30,4),
-    model character varying(100),
-    description character varying DEFAULT 300,
-    lastdeprdate timestamp without time zone,
-    nextdeprdate timestamp without time zone,
-    isinsured character varying(1),
-    insuranceduedate timestamp(6) without time zone,
-    stnkduedate timestamp(6) without time zone,
-    fixedassetcategory character varying(1),
-    fundentity integer,
-    retiredate timestamp without time zone,
-    retirereason character varying(1),
-    retiredescription character varying(200),
-    fixedassetstatus character varying(1)
-);
-
-
-ALTER TABLE personalia.fixedasset OWNER TO postgres;
-
---
--- Name: fixedassettype; Type: TABLE; Schema: personalia; Owner: postgres
---
-
-CREATE TABLE personalia.fixedassettype (
-    fatypeid integer NOT NULL,
-    fatypecode character varying(10),
-    fatypedescription character varying(100),
-    fatypename character varying(100),
-    parenttypeid integer,
-    isdetail character varying(1),
-    isdepreciable character varying(1),
-    fatypedepreciationtime integer,
-    glicontainerid integer
-);
-
-
-ALTER TABLE personalia.fixedassettype OWNER TO postgres;
-
---
--- Name: formaleducation; Type: TABLE; Schema: personalia; Owner: postgres
+-- Name: formaleducation; Type: TABLE; Schema: personalia; Owner: -
 --
 
 CREATE TABLE personalia.formaleducation (
@@ -8772,10 +11556,8 @@ CREATE TABLE personalia.formaleducation (
 );
 
 
-ALTER TABLE personalia.formaleducation OWNER TO postgres;
-
 --
--- Name: glinterfacecontainer; Type: TABLE; Schema: personalia; Owner: postgres
+-- Name: glinterfacecontainer; Type: TABLE; Schema: personalia; Owner: -
 --
 
 CREATE TABLE personalia.glinterfacecontainer (
@@ -8785,10 +11567,8 @@ CREATE TABLE personalia.glinterfacecontainer (
 );
 
 
-ALTER TABLE personalia.glinterfacecontainer OWNER TO postgres;
-
 --
--- Name: glinterfacemember; Type: TABLE; Schema: personalia; Owner: postgres
+-- Name: glinterfacemember; Type: TABLE; Schema: personalia; Owner: -
 --
 
 CREATE TABLE personalia.glinterfacemember (
@@ -8801,10 +11581,8 @@ CREATE TABLE personalia.glinterfacemember (
 );
 
 
-ALTER TABLE personalia.glinterfacemember OWNER TO postgres;
-
 --
--- Name: healthplafond; Type: TABLE; Schema: personalia; Owner: postgres
+-- Name: healthplafond; Type: TABLE; Schema: personalia; Owner: -
 --
 
 CREATE TABLE personalia.healthplafond (
@@ -8819,10 +11597,8 @@ CREATE TABLE personalia.healthplafond (
 );
 
 
-ALTER TABLE personalia.healthplafond OWNER TO postgres;
-
 --
--- Name: healthreimbursement; Type: TABLE; Schema: personalia; Owner: postgres
+-- Name: healthreimbursement; Type: TABLE; Schema: personalia; Owner: -
 --
 
 CREATE TABLE personalia.healthreimbursement (
@@ -8834,10 +11610,8 @@ CREATE TABLE personalia.healthreimbursement (
 );
 
 
-ALTER TABLE personalia.healthreimbursement OWNER TO postgres;
-
 --
--- Name: id_gen; Type: TABLE; Schema: personalia; Owner: postgres
+-- Name: id_gen; Type: TABLE; Schema: personalia; Owner: -
 --
 
 CREATE TABLE personalia.id_gen (
@@ -8847,10 +11621,8 @@ CREATE TABLE personalia.id_gen (
 );
 
 
-ALTER TABLE personalia.id_gen OWNER TO postgres;
-
 --
--- Name: innormalinvtransactitem; Type: TABLE; Schema: personalia; Owner: postgres
+-- Name: innormalinvtransactitem; Type: TABLE; Schema: personalia; Owner: -
 --
 
 CREATE TABLE personalia.innormalinvtransactitem (
@@ -8859,88 +11631,20 @@ CREATE TABLE personalia.innormalinvtransactitem (
 );
 
 
-ALTER TABLE personalia.innormalinvtransactitem OWNER TO postgres;
-
 --
--- Name: inventory; Type: TABLE; Schema: personalia; Owner: postgres
---
-
-CREATE TABLE personalia.inventory (
-    invid integer NOT NULL,
-    invcode character varying(10),
-    invname character varying(100),
-    invtype character varying(1),
-    invunitid integer
-);
-
-
-ALTER TABLE personalia.inventory OWNER TO postgres;
-
---
--- Name: inventorystock; Type: TABLE; Schema: personalia; Owner: postgres
+-- Name: inventorystock; Type: TABLE; Schema: personalia; Owner: -
 --
 
 CREATE TABLE personalia.inventorystock (
     invstockid integer NOT NULL,
     qty double precision,
     invid integer,
-    branchcode character varying(5)
+    branchcode character varying(5) NOT NULL
 );
 
 
-ALTER TABLE personalia.inventorystock OWNER TO postgres;
-
 --
--- Name: inventorytransaction; Type: TABLE; Schema: personalia; Owner: postgres
---
-
-CREATE TABLE personalia.inventorytransaction (
-    transactionid integer NOT NULL,
-    invtranstype character varying(1),
-    ponumber character varying(50),
-    receiveby character varying(100)
-);
-
-
-ALTER TABLE personalia.inventorytransaction OWNER TO postgres;
-
---
--- Name: inventorytransactionitem; Type: TABLE; Schema: personalia; Owner: postgres
---
-
-CREATE TABLE personalia.inventorytransactionitem (
-    transactionitemid integer NOT NULL,
-    qty numeric(10,2),
-    invtransitemtype character varying(1),
-    invid integer,
-    normalinvtitype character varying(1),
-    innormalinvtitype character varying(1),
-    outnormalinvtitype character varying(1),
-    invintransitemtype character varying(1),
-    invouttransitemtype character varying(1),
-    invstockid integer,
-    qtybefore integer
-);
-
-
-ALTER TABLE personalia.inventorytransactionitem OWNER TO postgres;
-
---
--- Name: inventoryunit; Type: TABLE; Schema: personalia; Owner: postgres
---
-
-CREATE TABLE personalia.inventoryunit (
-    invunitid integer NOT NULL,
-    invunitcode character varying(10),
-    invunitname character varying(30),
-    status character varying(1)
-);
-
-
-ALTER TABLE personalia.inventoryunit OWNER TO postgres;
-
---
--- Name: invreceivetransaction; Type: TABLE; Schema: personalia; Owner: postgres
+-- Name: invreceivetransaction; Type: TABLE; Schema: personalia; Owner: -
 --
 
 CREATE TABLE personalia.invreceivetransaction (
@@ -8950,10 +11654,8 @@ CREATE TABLE personalia.invreceivetransaction (
 );
 
 
-ALTER TABLE personalia.invreceivetransaction OWNER TO postgres;
-
 --
--- Name: islamorganization; Type: TABLE; Schema: personalia; Owner: postgres
+-- Name: islamorganization; Type: TABLE; Schema: personalia; Owner: -
 --
 
 CREATE TABLE personalia.islamorganization (
@@ -8961,10 +11663,8 @@ CREATE TABLE personalia.islamorganization (
 );
 
 
-ALTER TABLE personalia.islamorganization OWNER TO postgres;
-
 --
--- Name: islamorgcontactperson; Type: TABLE; Schema: personalia; Owner: postgres
+-- Name: islamorgcontactperson; Type: TABLE; Schema: personalia; Owner: -
 --
 
 CREATE TABLE personalia.islamorgcontactperson (
@@ -8972,10 +11672,8 @@ CREATE TABLE personalia.islamorgcontactperson (
 );
 
 
-ALTER TABLE personalia.islamorgcontactperson OWNER TO postgres;
-
 --
--- Name: jenisdokumen; Type: TABLE; Schema: personalia; Owner: postgres
+-- Name: jenisdokumen; Type: TABLE; Schema: personalia; Owner: -
 --
 
 CREATE TABLE personalia.jenisdokumen (
@@ -8985,10 +11683,8 @@ CREATE TABLE personalia.jenisdokumen (
 );
 
 
-ALTER TABLE personalia.jenisdokumen OWNER TO postgres;
-
 --
--- Name: journalist; Type: TABLE; Schema: personalia; Owner: postgres
+-- Name: journalist; Type: TABLE; Schema: personalia; Owner: -
 --
 
 CREATE TABLE personalia.journalist (
@@ -8996,10 +11692,8 @@ CREATE TABLE personalia.journalist (
 );
 
 
-ALTER TABLE personalia.journalist OWNER TO postgres;
-
 --
--- Name: logincorporate; Type: TABLE; Schema: personalia; Owner: postgres
+-- Name: logincorporate; Type: TABLE; Schema: personalia; Owner: -
 --
 
 CREATE TABLE personalia.logincorporate (
@@ -9008,10 +11702,8 @@ CREATE TABLE personalia.logincorporate (
 );
 
 
-ALTER TABLE personalia.logincorporate OWNER TO postgres;
-
 --
--- Name: newsagency; Type: TABLE; Schema: personalia; Owner: postgres
+-- Name: newsagency; Type: TABLE; Schema: personalia; Owner: -
 --
 
 CREATE TABLE personalia.newsagency (
@@ -9019,10 +11711,8 @@ CREATE TABLE personalia.newsagency (
 );
 
 
-ALTER TABLE personalia.newsagency OWNER TO postgres;
-
 --
--- Name: nonformaleducation; Type: TABLE; Schema: personalia; Owner: postgres
+-- Name: nonformaleducation; Type: TABLE; Schema: personalia; Owner: -
 --
 
 CREATE TABLE personalia.nonformaleducation (
@@ -9031,10 +11721,8 @@ CREATE TABLE personalia.nonformaleducation (
 );
 
 
-ALTER TABLE personalia.nonformaleducation OWNER TO postgres;
-
 --
--- Name: normalinventory; Type: TABLE; Schema: personalia; Owner: postgres
+-- Name: normalinventory; Type: TABLE; Schema: personalia; Owner: -
 --
 
 CREATE TABLE personalia.normalinventory (
@@ -9042,10 +11730,8 @@ CREATE TABLE personalia.normalinventory (
 );
 
 
-ALTER TABLE personalia.normalinventory OWNER TO postgres;
-
 --
--- Name: normalinvreceive; Type: TABLE; Schema: personalia; Owner: postgres
+-- Name: normalinvreceive; Type: TABLE; Schema: personalia; Owner: -
 --
 
 CREATE TABLE personalia.normalinvreceive (
@@ -9053,10 +11739,8 @@ CREATE TABLE personalia.normalinvreceive (
 );
 
 
-ALTER TABLE personalia.normalinvreceive OWNER TO postgres;
-
 --
--- Name: normalinvretur; Type: TABLE; Schema: personalia; Owner: postgres
+-- Name: normalinvretur; Type: TABLE; Schema: personalia; Owner: -
 --
 
 CREATE TABLE personalia.normalinvretur (
@@ -9064,10 +11748,8 @@ CREATE TABLE personalia.normalinvretur (
 );
 
 
-ALTER TABLE personalia.normalinvretur OWNER TO postgres;
-
 --
--- Name: normalinvtransactitem; Type: TABLE; Schema: personalia; Owner: postgres
+-- Name: normalinvtransactitem; Type: TABLE; Schema: personalia; Owner: -
 --
 
 CREATE TABLE personalia.normalinvtransactitem (
@@ -9078,10 +11760,8 @@ CREATE TABLE personalia.normalinvtransactitem (
 );
 
 
-ALTER TABLE personalia.normalinvtransactitem OWNER TO postgres;
-
 --
--- Name: offwork; Type: TABLE; Schema: personalia; Owner: postgres
+-- Name: offwork; Type: TABLE; Schema: personalia; Owner: -
 --
 
 CREATE TABLE personalia.offwork (
@@ -9104,14 +11784,54 @@ CREATE TABLE personalia.offwork (
     employeeid character varying(20),
     comebackworkdate timestamp(6) without time zone,
     offworktype character varying(1),
-    offworkaddress character varying(200)
+    offworkaddress character varying(200),
+    rejection_reason character varying(300),
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
 );
 
 
-ALTER TABLE personalia.offwork OWNER TO postgres;
+--
+-- Name: offwork_rollover_log; Type: TABLE; Schema: personalia; Owner: -
+--
+
+CREATE TABLE personalia.offwork_rollover_log (
+    id integer NOT NULL,
+    rollover_year integer NOT NULL,
+    scope_branch character varying(20) NOT NULL,
+    executed_by character varying(50) NOT NULL,
+    executed_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
 
 --
--- Name: offworkmaternity; Type: TABLE; Schema: personalia; Owner: postgres
+-- Name: TABLE offwork_rollover_log; Type: COMMENT; Schema: personalia; Owner: -
+--
+
+COMMENT ON TABLE personalia.offwork_rollover_log IS 'Log eksekusi ganti tahun cuti (hr, zakat). UNIQUE(rollover_year, scope_branch) mencegah rollover ganda.';
+
+
+--
+-- Name: offwork_rollover_log_id_seq; Type: SEQUENCE; Schema: personalia; Owner: -
+--
+
+CREATE SEQUENCE personalia.offwork_rollover_log_id_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: offwork_rollover_log_id_seq; Type: SEQUENCE OWNED BY; Schema: personalia; Owner: -
+--
+
+ALTER SEQUENCE personalia.offwork_rollover_log_id_seq OWNED BY personalia.offwork_rollover_log.id;
+
+
+--
+-- Name: offworkmaternity; Type: TABLE; Schema: personalia; Owner: -
 --
 
 CREATE TABLE personalia.offworkmaternity (
@@ -9122,10 +11842,8 @@ CREATE TABLE personalia.offworkmaternity (
 );
 
 
-ALTER TABLE personalia.offworkmaternity OWNER TO postgres;
-
 --
--- Name: offworkpermit; Type: TABLE; Schema: personalia; Owner: postgres
+-- Name: offworkpermit; Type: TABLE; Schema: personalia; Owner: -
 --
 
 CREATE TABLE personalia.offworkpermit (
@@ -9135,10 +11853,8 @@ CREATE TABLE personalia.offworkpermit (
 );
 
 
-ALTER TABLE personalia.offworkpermit OWNER TO postgres;
-
 --
--- Name: offworkplafond; Type: TABLE; Schema: personalia; Owner: postgres
+-- Name: offworkplafond; Type: TABLE; Schema: personalia; Owner: -
 --
 
 CREATE TABLE personalia.offworkplafond (
@@ -9153,28 +11869,26 @@ CREATE TABLE personalia.offworkplafond (
     iscutibesar character varying(1),
     allowance character varying(20),
     currentallowancedate timestamp(6) without time zone,
-    previousallowancedate timestamp(6) without time zone
+    previousallowancedate timestamp(6) without time zone,
+    CONSTRAINT chk_offworkplafond_current_nonneg CHECK ((currentyearplafond >= 0))
 );
 
 
-ALTER TABLE personalia.offworkplafond OWNER TO postgres;
-
 --
--- Name: offworkregular; Type: TABLE; Schema: personalia; Owner: postgres
+-- Name: offworkregular; Type: TABLE; Schema: personalia; Owner: -
 --
 
 CREATE TABLE personalia.offworkregular (
     offworkid integer NOT NULL,
     isallowancetaken character varying(1),
     offworkyear character varying(4),
-    note character varying(200)
+    note character varying(200),
+    allowance_taken_date date
 );
 
 
-ALTER TABLE personalia.offworkregular OWNER TO postgres;
-
 --
--- Name: organizationexperience; Type: TABLE; Schema: personalia; Owner: postgres
+-- Name: organizationexperience; Type: TABLE; Schema: personalia; Owner: -
 --
 
 CREATE TABLE personalia.organizationexperience (
@@ -9187,10 +11901,8 @@ CREATE TABLE personalia.organizationexperience (
 );
 
 
-ALTER TABLE personalia.organizationexperience OWNER TO postgres;
-
 --
--- Name: outnormalinvtransactitem; Type: TABLE; Schema: personalia; Owner: postgres
+-- Name: outnormalinvtransactitem; Type: TABLE; Schema: personalia; Owner: -
 --
 
 CREATE TABLE personalia.outnormalinvtransactitem (
@@ -9199,10 +11911,8 @@ CREATE TABLE personalia.outnormalinvtransactitem (
 );
 
 
-ALTER TABLE personalia.outnormalinvtransactitem OWNER TO postgres;
-
 --
--- Name: parameterglobal; Type: TABLE; Schema: personalia; Owner: postgres
+-- Name: parameterglobal; Type: TABLE; Schema: personalia; Owner: -
 --
 
 CREATE TABLE personalia.parameterglobal (
@@ -9218,10 +11928,8 @@ CREATE TABLE personalia.parameterglobal (
 );
 
 
-ALTER TABLE personalia.parameterglobal OWNER TO postgres;
-
 --
--- Name: parameterjournal; Type: TABLE; Schema: personalia; Owner: postgres
+-- Name: parameterjournal; Type: TABLE; Schema: personalia; Owner: -
 --
 
 CREATE TABLE personalia.parameterjournal (
@@ -9232,10 +11940,8 @@ CREATE TABLE personalia.parameterjournal (
 );
 
 
-ALTER TABLE personalia.parameterjournal OWNER TO postgres;
-
 --
--- Name: parameterjournalitem; Type: TABLE; Schema: personalia; Owner: postgres
+-- Name: parameterjournalitem; Type: TABLE; Schema: personalia; Owner: -
 --
 
 CREATE TABLE personalia.parameterjournalitem (
@@ -9252,42 +11958,8 @@ CREATE TABLE personalia.parameterjournalitem (
 );
 
 
-ALTER TABLE personalia.parameterjournalitem OWNER TO postgres;
-
 --
--- Name: performanceappraisal; Type: TABLE; Schema: personalia; Owner: postgres
---
-
-CREATE TABLE personalia.performanceappraisal (
-    performanceappraisalid integer NOT NULL,
-    workunit character varying(50),
-    initialperiod timestamp(6) without time zone,
-    endingperiod timestamp(6) without time zone,
-    "position" character varying(50),
-    positioneffectivedate timestamp(6) without time zone,
-    rank integer,
-    rankeffectivedate timestamp(6) without time zone,
-    lastsalary double precision,
-    appraisaldate timestamp(6) without time zone,
-    totalvalue double precision,
-    appraisalannotation character varying(500),
-    evaluatoremployee character varying(20),
-    inputuser character varying(20),
-    inputterminal character varying(15),
-    inputdate timestamp(6) without time zone,
-    opinionannotation character varying(500),
-    generalvaluescale character varying(2),
-    employeeopinion character varying(2),
-    employeeid character varying(20),
-    yearperiod character varying(4),
-    filelegalpa character varying(200)
-);
-
-
-ALTER TABLE personalia.performanceappraisal OWNER TO postgres;
-
---
--- Name: performanceitem; Type: TABLE; Schema: personalia; Owner: postgres
+-- Name: performanceitem; Type: TABLE; Schema: personalia; Owner: -
 --
 
 CREATE TABLE personalia.performanceitem (
@@ -9302,10 +11974,8 @@ CREATE TABLE personalia.performanceitem (
 );
 
 
-ALTER TABLE personalia.performanceitem OWNER TO postgres;
-
 --
--- Name: performanceparameter; Type: TABLE; Schema: personalia; Owner: postgres
+-- Name: performanceparameter; Type: TABLE; Schema: personalia; Owner: -
 --
 
 CREATE TABLE personalia.performanceparameter (
@@ -9320,10 +11990,8 @@ CREATE TABLE personalia.performanceparameter (
 );
 
 
-ALTER TABLE personalia.performanceparameter OWNER TO postgres;
-
 --
--- Name: performanceworkunitparameter; Type: TABLE; Schema: personalia; Owner: postgres
+-- Name: performanceworkunitparameter; Type: TABLE; Schema: personalia; Owner: -
 --
 
 CREATE TABLE personalia.performanceworkunitparameter (
@@ -9333,25 +12001,8 @@ CREATE TABLE personalia.performanceworkunitparameter (
 );
 
 
-ALTER TABLE personalia.performanceworkunitparameter OWNER TO postgres;
-
 --
--- Name: position; Type: TABLE; Schema: personalia; Owner: postgres
---
-
-CREATE TABLE personalia."position" (
-    positionid character varying(50) NOT NULL,
-    description character varying(200),
-    jobdescription character varying(500),
-    status character varying(1),
-    nonactivedate timestamp(6) without time zone
-);
-
-
-ALTER TABLE personalia."position" OWNER TO postgres;
-
---
--- Name: rankhistory; Type: TABLE; Schema: personalia; Owner: postgres
+-- Name: rankhistory; Type: TABLE; Schema: personalia; Owner: -
 --
 
 CREATE TABLE personalia.rankhistory (
@@ -9362,10 +12013,8 @@ CREATE TABLE personalia.rankhistory (
 );
 
 
-ALTER TABLE personalia.rankhistory OWNER TO postgres;
-
 --
--- Name: regionarea; Type: TABLE; Schema: personalia; Owner: postgres
+-- Name: regionarea; Type: TABLE; Schema: personalia; Owner: -
 --
 
 CREATE TABLE personalia.regionarea (
@@ -9375,10 +12024,8 @@ CREATE TABLE personalia.regionarea (
 );
 
 
-ALTER TABLE personalia.regionarea OWNER TO postgres;
-
 --
--- Name: regionrepresentation; Type: TABLE; Schema: personalia; Owner: postgres
+-- Name: regionrepresentation; Type: TABLE; Schema: personalia; Owner: -
 --
 
 CREATE TABLE personalia.regionrepresentation (
@@ -9388,10 +12035,8 @@ CREATE TABLE personalia.regionrepresentation (
 );
 
 
-ALTER TABLE personalia.regionrepresentation OWNER TO postgres;
-
 --
--- Name: reimbursementrealization; Type: TABLE; Schema: personalia; Owner: postgres
+-- Name: reimbursementrealization; Type: TABLE; Schema: personalia; Owner: -
 --
 
 CREATE TABLE personalia.reimbursementrealization (
@@ -9407,45 +12052,8 @@ CREATE TABLE personalia.reimbursementrealization (
 );
 
 
-ALTER TABLE personalia.reimbursementrealization OWNER TO postgres;
-
 --
--- Name: salaryhistory; Type: TABLE; Schema: personalia; Owner: postgres
---
-
-CREATE TABLE personalia.salaryhistory (
-    salaryhistoryid integer NOT NULL,
-    salaryreceiveddate timestamp(6) without time zone,
-    workunit character varying(50),
-    "position" character varying(50),
-    description character varying(200),
-    salaryvalue double precision,
-    employeeid character varying(20),
-    salaryschemeid integer,
-    monthperiod integer,
-    yearperiod character varying(4)
-);
-
-
-ALTER TABLE personalia.salaryhistory OWNER TO postgres;
-
---
--- Name: salaryitemhistory; Type: TABLE; Schema: personalia; Owner: postgres
---
-
-CREATE TABLE personalia.salaryitemhistory (
-    salaryitemid integer NOT NULL,
-    salaryitemvalue double precision,
-    salaryhistoryid integer,
-    salaryitemschemeid integer,
-    description character varying(10)
-);
-
-
-ALTER TABLE personalia.salaryitemhistory OWNER TO postgres;
-
---
--- Name: salaryitemparameter; Type: TABLE; Schema: personalia; Owner: postgres
+-- Name: salaryitemparameter; Type: TABLE; Schema: personalia; Owner: -
 --
 
 CREATE TABLE personalia.salaryitemparameter (
@@ -9454,17 +12062,15 @@ CREATE TABLE personalia.salaryitemparameter (
     isactive character varying(1),
     description character varying(200),
     itemvaluedefault double precision,
-    formuladefault character varying(100),
+    formuladefault character varying(200),
     salaryitemperiod character varying(1),
     salaryitemtypedefault character varying(1),
     parametergroupid character varying(20)
 );
 
 
-ALTER TABLE personalia.salaryitemparameter OWNER TO postgres;
-
 --
--- Name: salaryitemparametergroup; Type: TABLE; Schema: personalia; Owner: postgres
+-- Name: salaryitemparametergroup; Type: TABLE; Schema: personalia; Owner: -
 --
 
 CREATE TABLE personalia.salaryitemparametergroup (
@@ -9473,42 +12079,8 @@ CREATE TABLE personalia.salaryitemparametergroup (
 );
 
 
-ALTER TABLE personalia.salaryitemparametergroup OWNER TO postgres;
-
 --
--- Name: salaryitemscheme; Type: TABLE; Schema: personalia; Owner: postgres
---
-
-CREATE TABLE personalia.salaryitemscheme (
-    salaryitemschemeid integer NOT NULL,
-    salaryitemschemename character varying(50),
-    description character varying(200),
-    isactive character varying(1),
-    itemvalue double precision,
-    formula character varying(100),
-    salaryitemtype character varying(1),
-    salaryschemeid integer
-);
-
-
-ALTER TABLE personalia.salaryitemscheme OWNER TO postgres;
-
---
--- Name: salaryscheme; Type: TABLE; Schema: personalia; Owner: postgres
---
-
-CREATE TABLE personalia.salaryscheme (
-    salaryschemeid integer NOT NULL,
-    salaryschemename character varying(50),
-    isactive character varying(1),
-    positionid character varying(50)
-);
-
-
-ALTER TABLE personalia.salaryscheme OWNER TO postgres;
-
---
--- Name: seq_achievement; Type: SEQUENCE; Schema: personalia; Owner: postgres
+-- Name: seq_achievement; Type: SEQUENCE; Schema: personalia; Owner: -
 --
 
 CREATE SEQUENCE personalia.seq_achievement
@@ -9519,10 +12091,8 @@ CREATE SEQUENCE personalia.seq_achievement
     CACHE 1;
 
 
-ALTER SEQUENCE personalia.seq_achievement OWNER TO postgres;
-
 --
--- Name: seq_attendance; Type: SEQUENCE; Schema: personalia; Owner: postgres
+-- Name: seq_attendance; Type: SEQUENCE; Schema: personalia; Owner: -
 --
 
 CREATE SEQUENCE personalia.seq_attendance
@@ -9533,10 +12103,8 @@ CREATE SEQUENCE personalia.seq_attendance
     CACHE 1;
 
 
-ALTER SEQUENCE personalia.seq_attendance OWNER TO postgres;
-
 --
--- Name: seq_careerhistory; Type: SEQUENCE; Schema: personalia; Owner: postgres
+-- Name: seq_careerhistory; Type: SEQUENCE; Schema: personalia; Owner: -
 --
 
 CREATE SEQUENCE personalia.seq_careerhistory
@@ -9547,10 +12115,8 @@ CREATE SEQUENCE personalia.seq_careerhistory
     CACHE 1;
 
 
-ALTER SEQUENCE personalia.seq_careerhistory OWNER TO postgres;
-
 --
--- Name: seq_depreciableasset; Type: SEQUENCE; Schema: personalia; Owner: postgres
+-- Name: seq_depreciableasset; Type: SEQUENCE; Schema: personalia; Owner: -
 --
 
 CREATE SEQUENCE personalia.seq_depreciableasset
@@ -9561,10 +12127,8 @@ CREATE SEQUENCE personalia.seq_depreciableasset
     CACHE 1;
 
 
-ALTER SEQUENCE personalia.seq_depreciableasset OWNER TO postgres;
-
 --
--- Name: seq_depreciationprocesslog; Type: SEQUENCE; Schema: personalia; Owner: postgres
+-- Name: seq_depreciationprocesslog; Type: SEQUENCE; Schema: personalia; Owner: -
 --
 
 CREATE SEQUENCE personalia.seq_depreciationprocesslog
@@ -9575,10 +12139,8 @@ CREATE SEQUENCE personalia.seq_depreciationprocesslog
     CACHE 1;
 
 
-ALTER SEQUENCE personalia.seq_depreciationprocesslog OWNER TO postgres;
-
 --
--- Name: seq_disposisi; Type: SEQUENCE; Schema: personalia; Owner: postgres
+-- Name: seq_disposisi; Type: SEQUENCE; Schema: personalia; Owner: -
 --
 
 CREATE SEQUENCE personalia.seq_disposisi
@@ -9589,10 +12151,8 @@ CREATE SEQUENCE personalia.seq_disposisi
     CACHE 1;
 
 
-ALTER SEQUENCE personalia.seq_disposisi OWNER TO postgres;
-
 --
--- Name: seq_dokumen; Type: SEQUENCE; Schema: personalia; Owner: postgres
+-- Name: seq_dokumen; Type: SEQUENCE; Schema: personalia; Owner: -
 --
 
 CREATE SEQUENCE personalia.seq_dokumen
@@ -9603,10 +12163,8 @@ CREATE SEQUENCE personalia.seq_dokumen
     CACHE 1;
 
 
-ALTER SEQUENCE personalia.seq_dokumen OWNER TO postgres;
-
 --
--- Name: seq_education; Type: SEQUENCE; Schema: personalia; Owner: postgres
+-- Name: seq_education; Type: SEQUENCE; Schema: personalia; Owner: -
 --
 
 CREATE SEQUENCE personalia.seq_education
@@ -9617,10 +12175,8 @@ CREATE SEQUENCE personalia.seq_education
     CACHE 1;
 
 
-ALTER SEQUENCE personalia.seq_education OWNER TO postgres;
-
 --
--- Name: seq_employeeactivehistory; Type: SEQUENCE; Schema: personalia; Owner: postgres
+-- Name: seq_employeeactivehistory; Type: SEQUENCE; Schema: personalia; Owner: -
 --
 
 CREATE SEQUENCE personalia.seq_employeeactivehistory
@@ -9631,10 +12187,8 @@ CREATE SEQUENCE personalia.seq_employeeactivehistory
     CACHE 1;
 
 
-ALTER SEQUENCE personalia.seq_employeeactivehistory OWNER TO postgres;
-
 --
--- Name: seq_employeedevelopmentprogram; Type: SEQUENCE; Schema: personalia; Owner: postgres
+-- Name: seq_employeedevelopmentprogram; Type: SEQUENCE; Schema: personalia; Owner: -
 --
 
 CREATE SEQUENCE personalia.seq_employeedevelopmentprogram
@@ -9645,10 +12199,8 @@ CREATE SEQUENCE personalia.seq_employeedevelopmentprogram
     CACHE 1;
 
 
-ALTER SEQUENCE personalia.seq_employeedevelopmentprogram OWNER TO postgres;
-
 --
--- Name: seq_externalcontact; Type: SEQUENCE; Schema: personalia; Owner: postgres
+-- Name: seq_externalcontact; Type: SEQUENCE; Schema: personalia; Owner: -
 --
 
 CREATE SEQUENCE personalia.seq_externalcontact
@@ -9659,10 +12211,8 @@ CREATE SEQUENCE personalia.seq_externalcontact
     CACHE 1;
 
 
-ALTER SEQUENCE personalia.seq_externalcontact OWNER TO postgres;
-
 --
--- Name: seq_externalorganization; Type: SEQUENCE; Schema: personalia; Owner: postgres
+-- Name: seq_externalorganization; Type: SEQUENCE; Schema: personalia; Owner: -
 --
 
 CREATE SEQUENCE personalia.seq_externalorganization
@@ -9673,10 +12223,8 @@ CREATE SEQUENCE personalia.seq_externalorganization
     CACHE 1;
 
 
-ALTER SEQUENCE personalia.seq_externalorganization OWNER TO postgres;
-
 --
--- Name: seq_family; Type: SEQUENCE; Schema: personalia; Owner: postgres
+-- Name: seq_family; Type: SEQUENCE; Schema: personalia; Owner: -
 --
 
 CREATE SEQUENCE personalia.seq_family
@@ -9687,10 +12235,8 @@ CREATE SEQUENCE personalia.seq_family
     CACHE 1;
 
 
-ALTER SEQUENCE personalia.seq_family OWNER TO postgres;
-
 --
--- Name: seq_fixedassettype; Type: SEQUENCE; Schema: personalia; Owner: postgres
+-- Name: seq_fixedassettype; Type: SEQUENCE; Schema: personalia; Owner: -
 --
 
 CREATE SEQUENCE personalia.seq_fixedassettype
@@ -9701,10 +12247,8 @@ CREATE SEQUENCE personalia.seq_fixedassettype
     CACHE 1;
 
 
-ALTER SEQUENCE personalia.seq_fixedassettype OWNER TO postgres;
-
 --
--- Name: seq_glinterfacecontainer; Type: SEQUENCE; Schema: personalia; Owner: postgres
+-- Name: seq_glinterfacecontainer; Type: SEQUENCE; Schema: personalia; Owner: -
 --
 
 CREATE SEQUENCE personalia.seq_glinterfacecontainer
@@ -9715,10 +12259,8 @@ CREATE SEQUENCE personalia.seq_glinterfacecontainer
     CACHE 1;
 
 
-ALTER SEQUENCE personalia.seq_glinterfacecontainer OWNER TO postgres;
-
 --
--- Name: seq_glinterfacemember; Type: SEQUENCE; Schema: personalia; Owner: postgres
+-- Name: seq_glinterfacemember; Type: SEQUENCE; Schema: personalia; Owner: -
 --
 
 CREATE SEQUENCE personalia.seq_glinterfacemember
@@ -9729,10 +12271,8 @@ CREATE SEQUENCE personalia.seq_glinterfacemember
     CACHE 1;
 
 
-ALTER SEQUENCE personalia.seq_glinterfacemember OWNER TO postgres;
-
 --
--- Name: seq_individu; Type: SEQUENCE; Schema: personalia; Owner: postgres
+-- Name: seq_individu; Type: SEQUENCE; Schema: personalia; Owner: -
 --
 
 CREATE SEQUENCE personalia.seq_individu
@@ -9743,10 +12283,8 @@ CREATE SEQUENCE personalia.seq_individu
     CACHE 1;
 
 
-ALTER SEQUENCE personalia.seq_individu OWNER TO postgres;
-
 --
--- Name: seq_inventory; Type: SEQUENCE; Schema: personalia; Owner: postgres
+-- Name: seq_inventory; Type: SEQUENCE; Schema: personalia; Owner: -
 --
 
 CREATE SEQUENCE personalia.seq_inventory
@@ -9757,10 +12295,8 @@ CREATE SEQUENCE personalia.seq_inventory
     CACHE 1;
 
 
-ALTER SEQUENCE personalia.seq_inventory OWNER TO postgres;
-
 --
--- Name: seq_inventorystock; Type: SEQUENCE; Schema: personalia; Owner: postgres
+-- Name: seq_inventorystock; Type: SEQUENCE; Schema: personalia; Owner: -
 --
 
 CREATE SEQUENCE personalia.seq_inventorystock
@@ -9771,10 +12307,8 @@ CREATE SEQUENCE personalia.seq_inventorystock
     CACHE 1;
 
 
-ALTER SEQUENCE personalia.seq_inventorystock OWNER TO postgres;
-
 --
--- Name: seq_inventoryunit; Type: SEQUENCE; Schema: personalia; Owner: postgres
+-- Name: seq_inventoryunit; Type: SEQUENCE; Schema: personalia; Owner: -
 --
 
 CREATE SEQUENCE personalia.seq_inventoryunit
@@ -9785,10 +12319,8 @@ CREATE SEQUENCE personalia.seq_inventoryunit
     CACHE 1;
 
 
-ALTER SEQUENCE personalia.seq_inventoryunit OWNER TO postgres;
-
 --
--- Name: seq_jenisdokumen; Type: SEQUENCE; Schema: personalia; Owner: postgres
+-- Name: seq_jenisdokumen; Type: SEQUENCE; Schema: personalia; Owner: -
 --
 
 CREATE SEQUENCE personalia.seq_jenisdokumen
@@ -9799,10 +12331,8 @@ CREATE SEQUENCE personalia.seq_jenisdokumen
     CACHE 1;
 
 
-ALTER SEQUENCE personalia.seq_jenisdokumen OWNER TO postgres;
-
 --
--- Name: seq_offwork; Type: SEQUENCE; Schema: personalia; Owner: postgres
+-- Name: seq_offwork; Type: SEQUENCE; Schema: personalia; Owner: -
 --
 
 CREATE SEQUENCE personalia.seq_offwork
@@ -9813,10 +12343,8 @@ CREATE SEQUENCE personalia.seq_offwork
     CACHE 1;
 
 
-ALTER SEQUENCE personalia.seq_offwork OWNER TO postgres;
-
 --
--- Name: seq_organizationexperience; Type: SEQUENCE; Schema: personalia; Owner: postgres
+-- Name: seq_organizationexperience; Type: SEQUENCE; Schema: personalia; Owner: -
 --
 
 CREATE SEQUENCE personalia.seq_organizationexperience
@@ -9827,10 +12355,8 @@ CREATE SEQUENCE personalia.seq_organizationexperience
     CACHE 1;
 
 
-ALTER SEQUENCE personalia.seq_organizationexperience OWNER TO postgres;
-
 --
--- Name: seq_performanceappraisal; Type: SEQUENCE; Schema: personalia; Owner: postgres
+-- Name: seq_performanceappraisal; Type: SEQUENCE; Schema: personalia; Owner: -
 --
 
 CREATE SEQUENCE personalia.seq_performanceappraisal
@@ -9841,10 +12367,8 @@ CREATE SEQUENCE personalia.seq_performanceappraisal
     CACHE 1;
 
 
-ALTER SEQUENCE personalia.seq_performanceappraisal OWNER TO postgres;
-
 --
--- Name: seq_performanceitem; Type: SEQUENCE; Schema: personalia; Owner: postgres
+-- Name: seq_performanceitem; Type: SEQUENCE; Schema: personalia; Owner: -
 --
 
 CREATE SEQUENCE personalia.seq_performanceitem
@@ -9855,10 +12379,8 @@ CREATE SEQUENCE personalia.seq_performanceitem
     CACHE 1;
 
 
-ALTER SEQUENCE personalia.seq_performanceitem OWNER TO postgres;
-
 --
--- Name: seq_rankhistory; Type: SEQUENCE; Schema: personalia; Owner: postgres
+-- Name: seq_rankhistory; Type: SEQUENCE; Schema: personalia; Owner: -
 --
 
 CREATE SEQUENCE personalia.seq_rankhistory
@@ -9869,10 +12391,8 @@ CREATE SEQUENCE personalia.seq_rankhistory
     CACHE 1;
 
 
-ALTER SEQUENCE personalia.seq_rankhistory OWNER TO postgres;
-
 --
--- Name: seq_regionarea; Type: SEQUENCE; Schema: personalia; Owner: postgres
+-- Name: seq_regionarea; Type: SEQUENCE; Schema: personalia; Owner: -
 --
 
 CREATE SEQUENCE personalia.seq_regionarea
@@ -9883,10 +12403,8 @@ CREATE SEQUENCE personalia.seq_regionarea
     CACHE 1;
 
 
-ALTER SEQUENCE personalia.seq_regionarea OWNER TO postgres;
-
 --
--- Name: seq_regionrepresentation; Type: SEQUENCE; Schema: personalia; Owner: postgres
+-- Name: seq_regionrepresentation; Type: SEQUENCE; Schema: personalia; Owner: -
 --
 
 CREATE SEQUENCE personalia.seq_regionrepresentation
@@ -9897,10 +12415,8 @@ CREATE SEQUENCE personalia.seq_regionrepresentation
     CACHE 1;
 
 
-ALTER SEQUENCE personalia.seq_regionrepresentation OWNER TO postgres;
-
 --
--- Name: seq_reimbursementrealization; Type: SEQUENCE; Schema: personalia; Owner: postgres
+-- Name: seq_reimbursementrealization; Type: SEQUENCE; Schema: personalia; Owner: -
 --
 
 CREATE SEQUENCE personalia.seq_reimbursementrealization
@@ -9911,10 +12427,8 @@ CREATE SEQUENCE personalia.seq_reimbursementrealization
     CACHE 1;
 
 
-ALTER SEQUENCE personalia.seq_reimbursementrealization OWNER TO postgres;
-
 --
--- Name: seq_salaryhistory; Type: SEQUENCE; Schema: personalia; Owner: postgres
+-- Name: seq_salaryhistory; Type: SEQUENCE; Schema: personalia; Owner: -
 --
 
 CREATE SEQUENCE personalia.seq_salaryhistory
@@ -9925,10 +12439,8 @@ CREATE SEQUENCE personalia.seq_salaryhistory
     CACHE 1;
 
 
-ALTER SEQUENCE personalia.seq_salaryhistory OWNER TO postgres;
-
 --
--- Name: seq_salaryitemhistory; Type: SEQUENCE; Schema: personalia; Owner: postgres
+-- Name: seq_salaryitemhistory; Type: SEQUENCE; Schema: personalia; Owner: -
 --
 
 CREATE SEQUENCE personalia.seq_salaryitemhistory
@@ -9939,10 +12451,8 @@ CREATE SEQUENCE personalia.seq_salaryitemhistory
     CACHE 1;
 
 
-ALTER SEQUENCE personalia.seq_salaryitemhistory OWNER TO postgres;
-
 --
--- Name: seq_salaryitemparameter; Type: SEQUENCE; Schema: personalia; Owner: postgres
+-- Name: seq_salaryitemparameter; Type: SEQUENCE; Schema: personalia; Owner: -
 --
 
 CREATE SEQUENCE personalia.seq_salaryitemparameter
@@ -9953,10 +12463,8 @@ CREATE SEQUENCE personalia.seq_salaryitemparameter
     CACHE 1;
 
 
-ALTER SEQUENCE personalia.seq_salaryitemparameter OWNER TO postgres;
-
 --
--- Name: seq_salaryitemscheme; Type: SEQUENCE; Schema: personalia; Owner: postgres
+-- Name: seq_salaryitemscheme; Type: SEQUENCE; Schema: personalia; Owner: -
 --
 
 CREATE SEQUENCE personalia.seq_salaryitemscheme
@@ -9967,10 +12475,8 @@ CREATE SEQUENCE personalia.seq_salaryitemscheme
     CACHE 1;
 
 
-ALTER SEQUENCE personalia.seq_salaryitemscheme OWNER TO postgres;
-
 --
--- Name: seq_salaryscheme; Type: SEQUENCE; Schema: personalia; Owner: postgres
+-- Name: seq_salaryscheme; Type: SEQUENCE; Schema: personalia; Owner: -
 --
 
 CREATE SEQUENCE personalia.seq_salaryscheme
@@ -9981,10 +12487,8 @@ CREATE SEQUENCE personalia.seq_salaryscheme
     CACHE 1;
 
 
-ALTER SEQUENCE personalia.seq_salaryscheme OWNER TO postgres;
-
 --
--- Name: seq_targetachievement; Type: SEQUENCE; Schema: personalia; Owner: postgres
+-- Name: seq_targetachievement; Type: SEQUENCE; Schema: personalia; Owner: -
 --
 
 CREATE SEQUENCE personalia.seq_targetachievement
@@ -9995,10 +12499,8 @@ CREATE SEQUENCE personalia.seq_targetachievement
     CACHE 1;
 
 
-ALTER SEQUENCE personalia.seq_targetachievement OWNER TO postgres;
-
 --
--- Name: seq_training; Type: SEQUENCE; Schema: personalia; Owner: postgres
+-- Name: seq_training; Type: SEQUENCE; Schema: personalia; Owner: -
 --
 
 CREATE SEQUENCE personalia.seq_training
@@ -10009,10 +12511,8 @@ CREATE SEQUENCE personalia.seq_training
     CACHE 1;
 
 
-ALTER SEQUENCE personalia.seq_training OWNER TO postgres;
-
 --
--- Name: seq_transaction; Type: SEQUENCE; Schema: personalia; Owner: postgres
+-- Name: seq_transaction; Type: SEQUENCE; Schema: personalia; Owner: -
 --
 
 CREATE SEQUENCE personalia.seq_transaction
@@ -10023,10 +12523,8 @@ CREATE SEQUENCE personalia.seq_transaction
     CACHE 1;
 
 
-ALTER SEQUENCE personalia.seq_transaction OWNER TO postgres;
-
 --
--- Name: seq_transactionitem; Type: SEQUENCE; Schema: personalia; Owner: postgres
+-- Name: seq_transactionitem; Type: SEQUENCE; Schema: personalia; Owner: -
 --
 
 CREATE SEQUENCE personalia.seq_transactionitem
@@ -10037,10 +12535,8 @@ CREATE SEQUENCE personalia.seq_transactionitem
     CACHE 1;
 
 
-ALTER SEQUENCE personalia.seq_transactionitem OWNER TO postgres;
-
 --
--- Name: seq_workexperience; Type: SEQUENCE; Schema: personalia; Owner: postgres
+-- Name: seq_workexperience; Type: SEQUENCE; Schema: personalia; Owner: -
 --
 
 CREATE SEQUENCE personalia.seq_workexperience
@@ -10051,10 +12547,8 @@ CREATE SEQUENCE personalia.seq_workexperience
     CACHE 1;
 
 
-ALTER SEQUENCE personalia.seq_workexperience OWNER TO postgres;
-
 --
--- Name: sessionblob; Type: TABLE; Schema: personalia; Owner: postgres
+-- Name: sessionblob; Type: TABLE; Schema: personalia; Owner: -
 --
 
 CREATE TABLE personalia.sessionblob (
@@ -10065,10 +12559,8 @@ CREATE TABLE personalia.sessionblob (
 );
 
 
-ALTER TABLE personalia.sessionblob OWNER TO postgres;
-
 --
--- Name: targetachievement; Type: TABLE; Schema: personalia; Owner: postgres
+-- Name: targetachievement; Type: TABLE; Schema: personalia; Owner: -
 --
 
 CREATE TABLE personalia.targetachievement (
@@ -10090,14 +12582,14 @@ CREATE TABLE personalia.targetachievement (
     employeeid character varying(20),
     achievementlegalfile character varying(200),
     targetlegalfile character varying(200),
-    achievementdate timestamp(6) without time zone
+    achievementdate timestamp(6) without time zone,
+    updated_at timestamp without time zone,
+    updated_by character varying(50)
 );
 
 
-ALTER TABLE personalia.targetachievement OWNER TO postgres;
-
 --
--- Name: training; Type: TABLE; Schema: personalia; Owner: postgres
+-- Name: training; Type: TABLE; Schema: personalia; Owner: -
 --
 
 CREATE TABLE personalia.training (
@@ -10109,10 +12601,8 @@ CREATE TABLE personalia.training (
 );
 
 
-ALTER TABLE personalia.training OWNER TO postgres;
-
 --
--- Name: trainingseminar; Type: TABLE; Schema: personalia; Owner: postgres
+-- Name: trainingseminar; Type: TABLE; Schema: personalia; Owner: -
 --
 
 CREATE TABLE personalia.trainingseminar (
@@ -10122,50 +12612,8 @@ CREATE TABLE personalia.trainingseminar (
 );
 
 
-ALTER TABLE personalia.trainingseminar OWNER TO postgres;
-
 --
--- Name: transaction; Type: TABLE; Schema: personalia; Owner: postgres
---
-
-CREATE TABLE personalia.transaction (
-    transactionid integer NOT NULL,
-    transactiondate timestamp without time zone,
-    inputdate timestamp without time zone,
-    editdate timestamp without time zone,
-    inputuser character varying(30),
-    edituser character varying(30),
-    transactiontype character varying(1),
-    transactionno character varying(30),
-    description character varying(200),
-    referencenumber character varying(30),
-    branchcode character varying(10),
-    core_transactionid integer,
-    authuser character varying(50),
-    authdate timestamp(6) without time zone
-);
-
-
-ALTER TABLE personalia.transaction OWNER TO postgres;
-
---
--- Name: transactionitem; Type: TABLE; Schema: personalia; Owner: postgres
---
-
-CREATE TABLE personalia.transactionitem (
-    transactionitemid integer NOT NULL,
-    transactionitemtype character varying(1),
-    branchcode character varying(10),
-    description character varying(200),
-    transactionid integer,
-    amount numeric(30,8)
-);
-
-
-ALTER TABLE personalia.transactionitem OWNER TO postgres;
-
---
--- Name: workexperience; Type: TABLE; Schema: personalia; Owner: postgres
+-- Name: workexperience; Type: TABLE; Schema: personalia; Owner: -
 --
 
 CREATE TABLE personalia.workexperience (
@@ -10178,25 +12626,8 @@ CREATE TABLE personalia.workexperience (
 );
 
 
-ALTER TABLE personalia.workexperience OWNER TO postgres;
-
 --
--- Name: workunit; Type: TABLE; Schema: personalia; Owner: postgres
---
-
-CREATE TABLE personalia.workunit (
-    workunitid character varying(50) NOT NULL,
-    description character varying(200),
-    parentid character varying(50),
-    status character varying(1),
-    nonactivedate timestamp(6) without time zone
-);
-
-
-ALTER TABLE personalia.workunit OWNER TO postgres;
-
---
--- Name: workunitposition; Type: TABLE; Schema: personalia; Owner: postgres
+-- Name: workunitposition; Type: TABLE; Schema: personalia; Owner: -
 --
 
 CREATE TABLE personalia.workunitposition (
@@ -10206,10 +12637,62 @@ CREATE TABLE personalia.workunitposition (
 );
 
 
-ALTER TABLE personalia.workunitposition OWNER TO postgres;
+--
+-- Name: zz_bak_20261206_performanceitem; Type: TABLE; Schema: personalia; Owner: -
+--
+
+CREATE TABLE personalia.zz_bak_20261206_performanceitem (
+    performanceitemid integer,
+    parentid integer,
+    value double precision,
+    subtotalvalue double precision,
+    valueweightpercentage integer,
+    performancevaluescale character varying(2),
+    parameterid character varying(20),
+    performanceappraisalid integer
+);
+
 
 --
--- Name: account; Type: TABLE; Schema: program; Owner: postgres
+-- Name: zz_bak_20261206_performanceworkunitparameter; Type: TABLE; Schema: personalia; Owner: -
+--
+
+CREATE TABLE personalia.zz_bak_20261206_performanceworkunitparameter (
+    workunitid character varying(50),
+    parameterid character varying(20),
+    weightpercentage integer
+);
+
+
+--
+-- Name: zz_bak_20261206_targetachievement; Type: TABLE; Schema: personalia; Owner: -
+--
+
+CREATE TABLE personalia.zz_bak_20261206_targetachievement (
+    targetachievementid integer,
+    evaluatoremployee character varying(20),
+    inputdate timestamp(6) without time zone,
+    inputterminal character varying(15),
+    inputuser character varying(20),
+    targetfile character varying(200),
+    achievementfile character varying(200),
+    targetdate timestamp(6) without time zone,
+    lastsalary double precision,
+    periodyear character varying(4),
+    workunit character varying(50),
+    positionid character varying(50),
+    positioneffectivedate timestamp(6) without time zone,
+    rank integer,
+    rankeffectivedate timestamp(6) without time zone,
+    employeeid character varying(20),
+    achievementlegalfile character varying(200),
+    targetlegalfile character varying(200),
+    achievementdate timestamp(6) without time zone
+);
+
+
+--
+-- Name: account; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.account (
@@ -10220,10 +12703,8 @@ CREATE TABLE program.account (
 );
 
 
-ALTER TABLE program.account OWNER TO postgres;
-
 --
--- Name: accounttransactionitem; Type: TABLE; Schema: program; Owner: postgres
+-- Name: accounttransactionitem; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.accounttransactionitem (
@@ -10235,10 +12716,8 @@ CREATE TABLE program.accounttransactionitem (
 );
 
 
-ALTER TABLE program.accounttransactionitem OWNER TO postgres;
-
 --
--- Name: activityappraisal; Type: TABLE; Schema: program; Owner: postgres
+-- Name: activityappraisal; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.activityappraisal (
@@ -10256,10 +12735,8 @@ CREATE TABLE program.activityappraisal (
 );
 
 
-ALTER TABLE program.activityappraisal OWNER TO postgres;
-
 --
--- Name: activityappraisalitem; Type: TABLE; Schema: program; Owner: postgres
+-- Name: activityappraisalitem; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.activityappraisalitem (
@@ -10273,10 +12750,8 @@ CREATE TABLE program.activityappraisalitem (
 );
 
 
-ALTER TABLE program.activityappraisalitem OWNER TO postgres;
-
 --
--- Name: activityappraisalitemtemplate; Type: TABLE; Schema: program; Owner: postgres
+-- Name: activityappraisalitemtemplate; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.activityappraisalitemtemplate (
@@ -10297,10 +12772,8 @@ CREATE TABLE program.activityappraisalitemtemplate (
 );
 
 
-ALTER TABLE program.activityappraisalitemtemplate OWNER TO postgres;
-
 --
--- Name: agenda; Type: TABLE; Schema: program; Owner: postgres
+-- Name: agenda; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.agenda (
@@ -10312,10 +12785,8 @@ CREATE TABLE program.agenda (
 );
 
 
-ALTER TABLE program.agenda OWNER TO postgres;
-
 --
--- Name: agendaitem; Type: TABLE; Schema: program; Owner: postgres
+-- Name: agendaitem; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.agendaitem (
@@ -10326,10 +12797,8 @@ CREATE TABLE program.agendaitem (
 );
 
 
-ALTER TABLE program.agendaitem OWNER TO postgres;
-
 --
--- Name: agendaitemtemplate; Type: TABLE; Schema: program; Owner: postgres
+-- Name: agendaitemtemplate; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.agendaitemtemplate (
@@ -10341,10 +12810,8 @@ CREATE TABLE program.agendaitemtemplate (
 );
 
 
-ALTER TABLE program.agendaitemtemplate OWNER TO postgres;
-
 --
--- Name: agendatemplate; Type: TABLE; Schema: program; Owner: postgres
+-- Name: agendatemplate; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.agendatemplate (
@@ -10356,10 +12823,8 @@ CREATE TABLE program.agendatemplate (
 );
 
 
-ALTER TABLE program.agendatemplate OWNER TO postgres;
-
 --
--- Name: appraisal; Type: TABLE; Schema: program; Owner: postgres
+-- Name: appraisal; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.appraisal (
@@ -10379,10 +12844,8 @@ CREATE TABLE program.appraisal (
 );
 
 
-ALTER TABLE program.appraisal OWNER TO postgres;
-
 --
--- Name: appraisalitem; Type: TABLE; Schema: program; Owner: postgres
+-- Name: appraisalitem; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.appraisalitem (
@@ -10396,10 +12859,8 @@ CREATE TABLE program.appraisalitem (
 );
 
 
-ALTER TABLE program.appraisalitem OWNER TO postgres;
-
 --
--- Name: appraisalitemgroup; Type: TABLE; Schema: program; Owner: postgres
+-- Name: appraisalitemgroup; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.appraisalitemgroup (
@@ -10408,10 +12869,8 @@ CREATE TABLE program.appraisalitemgroup (
 );
 
 
-ALTER TABLE program.appraisalitemgroup OWNER TO postgres;
-
 --
--- Name: appraisalitemtemplate; Type: TABLE; Schema: program; Owner: postgres
+-- Name: appraisalitemtemplate; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.appraisalitemtemplate (
@@ -10432,10 +12891,8 @@ CREATE TABLE program.appraisalitemtemplate (
 );
 
 
-ALTER TABLE program.appraisalitemtemplate OWNER TO postgres;
-
 --
--- Name: appraisaltemplate; Type: TABLE; Schema: program; Owner: postgres
+-- Name: appraisaltemplate; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.appraisaltemplate (
@@ -10446,10 +12903,8 @@ CREATE TABLE program.appraisaltemplate (
 );
 
 
-ALTER TABLE program.appraisaltemplate OWNER TO postgres;
-
 --
--- Name: aqhpropose; Type: TABLE; Schema: program; Owner: postgres
+-- Name: aqhpropose; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.aqhpropose (
@@ -10467,10 +12922,8 @@ CREATE TABLE program.aqhpropose (
 );
 
 
-ALTER TABLE program.aqhpropose OWNER TO postgres;
-
 --
--- Name: assetcategory; Type: TABLE; Schema: program; Owner: postgres
+-- Name: assetcategory; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.assetcategory (
@@ -10489,10 +12942,8 @@ CREATE TABLE program.assetcategory (
 );
 
 
-ALTER TABLE program.assetcategory OWNER TO postgres;
-
 --
--- Name: balancepartition; Type: TABLE; Schema: program; Owner: postgres
+-- Name: balancepartition; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.balancepartition (
@@ -10504,10 +12955,8 @@ CREATE TABLE program.balancepartition (
 );
 
 
-ALTER TABLE program.balancepartition OWNER TO postgres;
-
 --
--- Name: bank; Type: TABLE; Schema: program; Owner: postgres
+-- Name: bank; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.bank (
@@ -10517,10 +12966,8 @@ CREATE TABLE program.bank (
 );
 
 
-ALTER TABLE program.bank OWNER TO postgres;
-
 --
--- Name: bankaccountlist; Type: TABLE; Schema: program; Owner: postgres
+-- Name: bankaccountlist; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.bankaccountlist (
@@ -10533,10 +12980,8 @@ CREATE TABLE program.bankaccountlist (
 );
 
 
-ALTER TABLE program.bankaccountlist OWNER TO postgres;
-
 --
--- Name: blobregistration; Type: TABLE; Schema: program; Owner: postgres
+-- Name: blobregistration; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.blobregistration (
@@ -10546,10 +12991,8 @@ CREATE TABLE program.blobregistration (
 );
 
 
-ALTER TABLE program.blobregistration OWNER TO postgres;
-
 --
--- Name: branch; Type: TABLE; Schema: program; Owner: postgres
+-- Name: branch; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.branch (
@@ -10561,10 +13004,8 @@ CREATE TABLE program.branch (
 );
 
 
-ALTER TABLE program.branch OWNER TO postgres;
-
 --
--- Name: branchbankpic; Type: TABLE; Schema: program; Owner: postgres
+-- Name: branchbankpic; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.branchbankpic (
@@ -10581,10 +13022,8 @@ CREATE TABLE program.branchbankpic (
 );
 
 
-ALTER TABLE program.branchbankpic OWNER TO postgres;
-
 --
--- Name: branchlocation; Type: TABLE; Schema: program; Owner: postgres
+-- Name: branchlocation; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.branchlocation (
@@ -10597,10 +13036,8 @@ CREATE TABLE program.branchlocation (
 );
 
 
-ALTER TABLE program.branchlocation OWNER TO postgres;
-
 --
--- Name: cashadvancereturninfo; Type: TABLE; Schema: program; Owner: postgres
+-- Name: cashadvancereturninfo; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.cashadvancereturninfo (
@@ -10610,10 +13047,8 @@ CREATE TABLE program.cashadvancereturninfo (
 );
 
 
-ALTER TABLE program.cashadvancereturninfo OWNER TO postgres;
-
 --
--- Name: claimitem; Type: TABLE; Schema: program; Owner: postgres
+-- Name: claimitem; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.claimitem (
@@ -10625,14 +13060,12 @@ CREATE TABLE program.claimitem (
 );
 
 
-ALTER TABLE program.claimitem OWNER TO postgres;
-
 --
--- Name: claimtransactiondetailqurban; Type: TABLE; Schema: program; Owner: postgres
+-- Name: claimtransactiondetailqurban; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.claimtransactiondetailqurban (
-    claimtransactiondetailqurbanid integer CONSTRAINT claimtransactiondetailqurba_claimtransactiondetailqurb_not_null NOT NULL,
+    claimtransactiondetailqurbanid integer NOT NULL,
     claimtransactionqurbanid integer,
     nominalklaim double precision,
     productid integer,
@@ -10641,10 +13074,8 @@ CREATE TABLE program.claimtransactiondetailqurban (
 );
 
 
-ALTER TABLE program.claimtransactiondetailqurban OWNER TO postgres;
-
 --
--- Name: claimtransactionqurban; Type: TABLE; Schema: program; Owner: postgres
+-- Name: claimtransactionqurban; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.claimtransactionqurban (
@@ -10653,10 +13084,8 @@ CREATE TABLE program.claimtransactionqurban (
 );
 
 
-ALTER TABLE program.claimtransactionqurban OWNER TO postgres;
-
 --
--- Name: companion; Type: TABLE; Schema: program; Owner: postgres
+-- Name: companion; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.companion (
@@ -10667,10 +13096,8 @@ CREATE TABLE program.companion (
 );
 
 
-ALTER TABLE program.companion OWNER TO postgres;
-
 --
--- Name: companioncontract; Type: TABLE; Schema: program; Owner: postgres
+-- Name: companioncontract; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.companioncontract (
@@ -10691,10 +13118,8 @@ CREATE TABLE program.companioncontract (
 );
 
 
-ALTER TABLE program.companioncontract OWNER TO postgres;
-
 --
--- Name: companionliabilityaccount; Type: TABLE; Schema: program; Owner: postgres
+-- Name: companionliabilityaccount; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.companionliabilityaccount (
@@ -10704,10 +13129,8 @@ CREATE TABLE program.companionliabilityaccount (
 );
 
 
-ALTER TABLE program.companionliabilityaccount OWNER TO postgres;
-
 --
--- Name: companionpersonalkum3; Type: TABLE; Schema: program; Owner: postgres
+-- Name: companionpersonalkum3; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.companionpersonalkum3 (
@@ -10718,10 +13141,8 @@ CREATE TABLE program.companionpersonalkum3 (
 );
 
 
-ALTER TABLE program.companionpersonalkum3 OWNER TO postgres;
-
 --
--- Name: companionproduct; Type: TABLE; Schema: program; Owner: postgres
+-- Name: companionproduct; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.companionproduct (
@@ -10731,10 +13152,8 @@ CREATE TABLE program.companionproduct (
 );
 
 
-ALTER TABLE program.companionproduct OWNER TO postgres;
-
 --
--- Name: companionvisit; Type: TABLE; Schema: program; Owner: postgres
+-- Name: companionvisit; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.companionvisit (
@@ -10750,10 +13169,8 @@ CREATE TABLE program.companionvisit (
 );
 
 
-ALTER TABLE program.companionvisit OWNER TO postgres;
-
 --
--- Name: companionvisititem; Type: TABLE; Schema: program; Owner: postgres
+-- Name: companionvisititem; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.companionvisititem (
@@ -10767,10 +13184,8 @@ CREATE TABLE program.companionvisititem (
 );
 
 
-ALTER TABLE program.companionvisititem OWNER TO postgres;
-
 --
--- Name: companionvisititemtemplate; Type: TABLE; Schema: program; Owner: postgres
+-- Name: companionvisititemtemplate; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.companionvisititemtemplate (
@@ -10789,10 +13204,8 @@ CREATE TABLE program.companionvisititemtemplate (
 );
 
 
-ALTER TABLE program.companionvisititemtemplate OWNER TO postgres;
-
 --
--- Name: corporatedonor; Type: TABLE; Schema: program; Owner: postgres
+-- Name: corporatedonor; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.corporatedonor (
@@ -10813,23 +13226,8 @@ CREATE TABLE program.corporatedonor (
 );
 
 
-ALTER TABLE program.corporatedonor OWNER TO postgres;
-
 --
--- Name: costitem; Type: TABLE; Schema: program; Owner: postgres
---
-
-CREATE TABLE program.costitem (
-    costitemid integer NOT NULL,
-    costitemcode character varying(3),
-    costitemdescription character varying(200)
-);
-
-
-ALTER TABLE program.costitem OWNER TO postgres;
-
---
--- Name: currency; Type: TABLE; Schema: program; Owner: postgres
+-- Name: currency; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.currency (
@@ -10840,10 +13238,8 @@ CREATE TABLE program.currency (
 );
 
 
-ALTER TABLE program.currency OWNER TO postgres;
-
 --
--- Name: custom_idgen; Type: TABLE; Schema: program; Owner: postgres
+-- Name: custom_idgen; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.custom_idgen (
@@ -10854,55 +13250,8 @@ CREATE TABLE program.custom_idgen (
 );
 
 
-ALTER TABLE program.custom_idgen OWNER TO postgres;
-
 --
--- Name: customer; Type: TABLE; Schema: program; Owner: postgres
---
-
-CREATE TABLE program.customer (
-    customerid integer NOT NULL,
-    customername character varying(50),
-    addresscity character varying(50),
-    addresskecamatan character varying(50),
-    addresskelurahan character varying(50),
-    addresspostalcode character varying(10),
-    addressstate character varying(50),
-    addressstreet character varying(200),
-    addresssubdistrict character varying(50),
-    branchcode character varying(5),
-    customerno character varying(30),
-    customerstatus character varying(1),
-    phonenumber character varying(60),
-    idpropinsi integer,
-    idnegara integer,
-    customertype character varying(2),
-    fax character varying(60),
-    email character varying(60)
-);
-
-
-ALTER TABLE program.customer OWNER TO postgres;
-
---
--- Name: customercorporate; Type: TABLE; Schema: program; Owner: postgres
---
-
-CREATE TABLE program.customercorporate (
-    customerid integer NOT NULL,
-    cpname character varying(150),
-    cpphonenumber character varying(60),
-    cpmobilenumber character varying(60),
-    corporationnumber character varying(60),
-    corporationdate timestamp(6) without time zone,
-    cctype character varying(1)
-);
-
-
-ALTER TABLE program.customercorporate OWNER TO postgres;
-
---
--- Name: customerorphan; Type: TABLE; Schema: program; Owner: postgres
+-- Name: customerorphan; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.customerorphan (
@@ -10945,10 +13294,8 @@ CREATE TABLE program.customerorphan (
 );
 
 
-ALTER TABLE program.customerorphan OWNER TO postgres;
-
 --
--- Name: customerpersonal; Type: TABLE; Schema: program; Owner: postgres
+-- Name: customerpersonal; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.customerpersonal (
@@ -10968,10 +13315,8 @@ CREATE TABLE program.customerpersonal (
 );
 
 
-ALTER TABLE program.customerpersonal OWNER TO postgres;
-
 --
--- Name: daerahdistribusi; Type: TABLE; Schema: program; Owner: postgres
+-- Name: daerahdistribusi; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.daerahdistribusi (
@@ -10985,10 +13330,8 @@ CREATE TABLE program.daerahdistribusi (
 );
 
 
-ALTER TABLE program.daerahdistribusi OWNER TO postgres;
-
 --
--- Name: transactionitem; Type: TABLE; Schema: program; Owner: postgres
+-- Name: transactionitem; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.transactionitem (
@@ -11011,10 +13354,8 @@ CREATE TABLE program.transactionitem (
 );
 
 
-ALTER TABLE program.transactionitem OWNER TO postgres;
-
 --
--- Name: dcamountpartition; Type: VIEW; Schema: program; Owner: postgres
+-- Name: dcamountpartition; Type: VIEW; Schema: program; Owner: -
 --
 
 CREATE VIEW program.dcamountpartition AS
@@ -11034,10 +13375,8 @@ CREATE VIEW program.dcamountpartition AS
      JOIN program.transactionitem i ON (((i.transactionitemid = d.transactionitemid) OR (i.transactionitemid = k.transactionitemid))));
 
 
-ALTER VIEW program.dcamountpartition OWNER TO postgres;
-
 --
--- Name: detailklaimtransaksiproject; Type: TABLE; Schema: program; Owner: postgres
+-- Name: detailklaimtransaksiproject; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.detailklaimtransaksiproject (
@@ -11047,10 +13386,8 @@ CREATE TABLE program.detailklaimtransaksiproject (
 );
 
 
-ALTER TABLE program.detailklaimtransaksiproject OWNER TO postgres;
-
 --
--- Name: disease; Type: TABLE; Schema: program; Owner: postgres
+-- Name: disease; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.disease (
@@ -11059,10 +13396,8 @@ CREATE TABLE program.disease (
 );
 
 
-ALTER TABLE program.disease OWNER TO postgres;
-
 --
--- Name: diseasediagnosed; Type: TABLE; Schema: program; Owner: postgres
+-- Name: diseasediagnosed; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.diseasediagnosed (
@@ -11073,10 +13408,8 @@ CREATE TABLE program.diseasediagnosed (
 );
 
 
-ALTER TABLE program.diseasediagnosed OWNER TO postgres;
-
 --
--- Name: donor; Type: TABLE; Schema: program; Owner: postgres
+-- Name: donor; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.donor (
@@ -11106,10 +13439,8 @@ CREATE TABLE program.donor (
 );
 
 
-ALTER TABLE program.donor OWNER TO postgres;
-
 --
--- Name: donorbankaccount; Type: TABLE; Schema: program; Owner: postgres
+-- Name: donorbankaccount; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.donorbankaccount (
@@ -11118,10 +13449,8 @@ CREATE TABLE program.donorbankaccount (
 );
 
 
-ALTER TABLE program.donorbankaccount OWNER TO postgres;
-
 --
--- Name: donorliabilityaccount; Type: TABLE; Schema: program; Owner: postgres
+-- Name: donorliabilityaccount; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.donorliabilityaccount (
@@ -11131,10 +13460,8 @@ CREATE TABLE program.donorliabilityaccount (
 );
 
 
-ALTER TABLE program.donorliabilityaccount OWNER TO postgres;
-
 --
--- Name: donormember; Type: TABLE; Schema: program; Owner: postgres
+-- Name: donormember; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.donormember (
@@ -11143,10 +13470,8 @@ CREATE TABLE program.donormember (
 );
 
 
-ALTER TABLE program.donormember OWNER TO postgres;
-
 --
--- Name: donorpersonal; Type: TABLE; Schema: program; Owner: postgres
+-- Name: donorpersonal; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.donorpersonal (
@@ -11154,10 +13479,8 @@ CREATE TABLE program.donorpersonal (
 );
 
 
-ALTER TABLE program.donorpersonal OWNER TO postgres;
-
 --
--- Name: donorproduct; Type: TABLE; Schema: program; Owner: postgres
+-- Name: donorproduct; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.donorproduct (
@@ -11167,10 +13490,8 @@ CREATE TABLE program.donorproduct (
 );
 
 
-ALTER TABLE program.donorproduct OWNER TO postgres;
-
 --
--- Name: employee; Type: TABLE; Schema: program; Owner: postgres
+-- Name: employee; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.employee (
@@ -11185,10 +13506,8 @@ CREATE TABLE program.employee (
 );
 
 
-ALTER TABLE program.employee OWNER TO postgres;
-
 --
--- Name: enum_int; Type: TABLE; Schema: program; Owner: postgres
+-- Name: enum_int; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.enum_int (
@@ -11198,10 +13517,8 @@ CREATE TABLE program.enum_int (
 );
 
 
-ALTER TABLE program.enum_int OWNER TO postgres;
-
 --
--- Name: enum_varchar; Type: TABLE; Schema: program; Owner: postgres
+-- Name: enum_varchar; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.enum_varchar (
@@ -11211,10 +13528,8 @@ CREATE TABLE program.enum_varchar (
 );
 
 
-ALTER TABLE program.enum_varchar OWNER TO postgres;
-
 --
--- Name: event; Type: TABLE; Schema: program; Owner: postgres
+-- Name: event; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.event (
@@ -11228,10 +13543,8 @@ CREATE TABLE program.event (
 );
 
 
-ALTER TABLE program.event OWNER TO postgres;
-
 --
--- Name: eventattendance; Type: TABLE; Schema: program; Owner: postgres
+-- Name: eventattendance; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.eventattendance (
@@ -11242,10 +13555,8 @@ CREATE TABLE program.eventattendance (
 );
 
 
-ALTER TABLE program.eventattendance OWNER TO postgres;
-
 --
--- Name: eventksm; Type: TABLE; Schema: program; Owner: postgres
+-- Name: eventksm; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.eventksm (
@@ -11255,10 +13566,8 @@ CREATE TABLE program.eventksm (
 );
 
 
-ALTER TABLE program.eventksm OWNER TO postgres;
-
 --
--- Name: eventplan; Type: TABLE; Schema: program; Owner: postgres
+-- Name: eventplan; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.eventplan (
@@ -11276,10 +13585,8 @@ CREATE TABLE program.eventplan (
 );
 
 
-ALTER TABLE program.eventplan OWNER TO postgres;
-
 --
--- Name: eventplanattendance; Type: TABLE; Schema: program; Owner: postgres
+-- Name: eventplanattendance; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.eventplanattendance (
@@ -11289,10 +13596,8 @@ CREATE TABLE program.eventplanattendance (
 );
 
 
-ALTER TABLE program.eventplanattendance OWNER TO postgres;
-
 --
--- Name: eventplanksm; Type: TABLE; Schema: program; Owner: postgres
+-- Name: eventplanksm; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.eventplanksm (
@@ -11307,10 +13612,8 @@ CREATE TABLE program.eventplanksm (
 );
 
 
-ALTER TABLE program.eventplanksm OWNER TO postgres;
-
 --
--- Name: externaldebtor; Type: TABLE; Schema: program; Owner: postgres
+-- Name: externaldebtor; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.externaldebtor (
@@ -11324,10 +13627,8 @@ CREATE TABLE program.externaldebtor (
 );
 
 
-ALTER TABLE program.externaldebtor OWNER TO postgres;
-
 --
--- Name: financialaccount; Type: TABLE; Schema: program; Owner: postgres
+-- Name: financialaccount; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.financialaccount (
@@ -11345,10 +13646,8 @@ CREATE TABLE program.financialaccount (
 );
 
 
-ALTER TABLE program.financialaccount OWNER TO postgres;
-
 --
--- Name: financingaccount; Type: TABLE; Schema: program; Owner: postgres
+-- Name: financingaccount; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.financingaccount (
@@ -11372,10 +13671,8 @@ CREATE TABLE program.financingaccount (
 );
 
 
-ALTER TABLE program.financingaccount OWNER TO postgres;
-
 --
--- Name: financingtransactionitem; Type: TABLE; Schema: program; Owner: postgres
+-- Name: financingtransactionitem; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.financingtransactionitem (
@@ -11384,10 +13681,8 @@ CREATE TABLE program.financingtransactionitem (
 );
 
 
-ALTER TABLE program.financingtransactionitem OWNER TO postgres;
-
 --
--- Name: glinterface; Type: TABLE; Schema: program; Owner: postgres
+-- Name: glinterface; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.glinterface (
@@ -11400,10 +13695,8 @@ CREATE TABLE program.glinterface (
 );
 
 
-ALTER TABLE program.glinterface OWNER TO postgres;
-
 --
--- Name: glinterfacecontainer; Type: TABLE; Schema: program; Owner: postgres
+-- Name: glinterfacecontainer; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.glinterfacecontainer (
@@ -11413,10 +13706,8 @@ CREATE TABLE program.glinterfacecontainer (
 );
 
 
-ALTER TABLE program.glinterfacecontainer OWNER TO postgres;
-
 --
--- Name: glinterfacemember; Type: TABLE; Schema: program; Owner: postgres
+-- Name: glinterfacemember; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.glinterfacemember (
@@ -11429,10 +13720,8 @@ CREATE TABLE program.glinterfacemember (
 );
 
 
-ALTER TABLE program.glinterfacemember OWNER TO postgres;
-
 --
--- Name: healthliabilitytransactionitem; Type: TABLE; Schema: program; Owner: postgres
+-- Name: healthliabilitytransactionitem; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.healthliabilitytransactionitem (
@@ -11445,10 +13734,8 @@ CREATE TABLE program.healthliabilitytransactionitem (
 );
 
 
-ALTER TABLE program.healthliabilitytransactionitem OWNER TO postgres;
-
 --
--- Name: historyofchanges; Type: TABLE; Schema: program; Owner: postgres
+-- Name: historyofchanges; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.historyofchanges (
@@ -11465,10 +13752,8 @@ CREATE TABLE program.historyofchanges (
 );
 
 
-ALTER TABLE program.historyofchanges OWNER TO postgres;
-
 --
--- Name: id_gen; Type: TABLE; Schema: program; Owner: postgres
+-- Name: id_gen; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.id_gen (
@@ -11478,10 +13763,8 @@ CREATE TABLE program.id_gen (
 );
 
 
-ALTER TABLE program.id_gen OWNER TO postgres;
-
 --
--- Name: inbox; Type: TABLE; Schema: program; Owner: postgres
+-- Name: inbox; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.inbox (
@@ -11498,10 +13781,8 @@ CREATE TABLE program.inbox (
 );
 
 
-ALTER TABLE program.inbox OWNER TO postgres;
-
 --
--- Name: inboxhistory; Type: TABLE; Schema: program; Owner: postgres
+-- Name: inboxhistory; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.inboxhistory (
@@ -11515,10 +13796,8 @@ CREATE TABLE program.inboxhistory (
 );
 
 
-ALTER TABLE program.inboxhistory OWNER TO postgres;
-
 --
--- Name: inboxtransaction; Type: TABLE; Schema: program; Owner: postgres
+-- Name: inboxtransaction; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.inboxtransaction (
@@ -11527,10 +13806,8 @@ CREATE TABLE program.inboxtransaction (
 );
 
 
-ALTER TABLE program.inboxtransaction OWNER TO postgres;
-
 --
--- Name: individualdonor; Type: TABLE; Schema: program; Owner: postgres
+-- Name: individualdonor; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.individualdonor (
@@ -11565,10 +13842,8 @@ CREATE TABLE program.individualdonor (
 );
 
 
-ALTER TABLE program.individualdonor OWNER TO postgres;
-
 --
--- Name: itemuploadedstatement; Type: TABLE; Schema: program; Owner: postgres
+-- Name: itemuploadedstatement; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.itemuploadedstatement (
@@ -11588,10 +13863,8 @@ CREATE TABLE program.itemuploadedstatement (
 );
 
 
-ALTER TABLE program.itemuploadedstatement OWNER TO postgres;
-
 --
--- Name: kjks; Type: TABLE; Schema: program; Owner: postgres
+-- Name: kjks; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.kjks (
@@ -11616,10 +13889,8 @@ CREATE TABLE program.kjks (
 );
 
 
-ALTER TABLE program.kjks OWNER TO postgres;
-
 --
--- Name: klaimtransaksiproject; Type: TABLE; Schema: program; Owner: postgres
+-- Name: klaimtransaksiproject; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.klaimtransaksiproject (
@@ -11636,10 +13907,8 @@ CREATE TABLE program.klaimtransaksiproject (
 );
 
 
-ALTER TABLE program.klaimtransaksiproject OWNER TO postgres;
-
 --
--- Name: konversiperolehanqurban; Type: TABLE; Schema: program; Owner: postgres
+-- Name: konversiperolehanqurban; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.konversiperolehanqurban (
@@ -11652,10 +13921,8 @@ CREATE TABLE program.konversiperolehanqurban (
 );
 
 
-ALTER TABLE program.konversiperolehanqurban OWNER TO postgres;
-
 --
--- Name: liabilityaccount; Type: TABLE; Schema: program; Owner: postgres
+-- Name: liabilityaccount; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.liabilityaccount (
@@ -11664,10 +13931,8 @@ CREATE TABLE program.liabilityaccount (
 );
 
 
-ALTER TABLE program.liabilityaccount OWNER TO postgres;
-
 --
--- Name: liabilitytransactionitem; Type: TABLE; Schema: program; Owner: postgres
+-- Name: liabilitytransactionitem; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.liabilitytransactionitem (
@@ -11677,10 +13942,8 @@ CREATE TABLE program.liabilitytransactionitem (
 );
 
 
-ALTER TABLE program.liabilitytransactionitem OWNER TO postgres;
-
 --
--- Name: linkedprograms; Type: TABLE; Schema: program; Owner: postgres
+-- Name: linkedprograms; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.linkedprograms (
@@ -11690,10 +13953,8 @@ CREATE TABLE program.linkedprograms (
 );
 
 
-ALTER TABLE program.linkedprograms OWNER TO postgres;
-
 --
--- Name: mapreconcile; Type: TABLE; Schema: program; Owner: postgres
+-- Name: mapreconcile; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.mapreconcile (
@@ -11704,10 +13965,8 @@ CREATE TABLE program.mapreconcile (
 );
 
 
-ALTER TABLE program.mapreconcile OWNER TO postgres;
-
 --
--- Name: marginitem; Type: TABLE; Schema: program; Owner: postgres
+-- Name: marginitem; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.marginitem (
@@ -11721,10 +13980,8 @@ CREATE TABLE program.marginitem (
 );
 
 
-ALTER TABLE program.marginitem OWNER TO postgres;
-
 --
--- Name: marketingqurban; Type: TABLE; Schema: program; Owner: postgres
+-- Name: marketingqurban; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.marketingqurban (
@@ -11737,10 +13994,8 @@ CREATE TABLE program.marketingqurban (
 );
 
 
-ALTER TABLE program.marketingqurban OWNER TO postgres;
-
 --
--- Name: masjidkum3; Type: TABLE; Schema: program; Owner: postgres
+-- Name: masjidkum3; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.masjidkum3 (
@@ -11769,10 +14024,8 @@ CREATE TABLE program.masjidkum3 (
 );
 
 
-ALTER TABLE program.masjidkum3 OWNER TO postgres;
-
 --
--- Name: masterjenisdonasiqurban; Type: TABLE; Schema: program; Owner: postgres
+-- Name: masterjenisdonasiqurban; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.masterjenisdonasiqurban (
@@ -11785,10 +14038,8 @@ CREATE TABLE program.masterjenisdonasiqurban (
 );
 
 
-ALTER TABLE program.masterjenisdonasiqurban OWNER TO postgres;
-
 --
--- Name: mnrtransaction; Type: VIEW; Schema: program; Owner: postgres
+-- Name: mnrtransaction; Type: VIEW; Schema: program; Owner: -
 --
 
 CREATE VIEW program.mnrtransaction AS
@@ -11827,10 +14078,8 @@ CREATE VIEW program.mnrtransaction AS
   WHERE (k.idtransaksiklaim IS NULL);
 
 
-ALTER VIEW program.mnrtransaction OWNER TO postgres;
-
 --
--- Name: mpz; Type: TABLE; Schema: program; Owner: postgres
+-- Name: mpz; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.mpz (
@@ -11845,10 +14094,8 @@ CREATE TABLE program.mpz (
 );
 
 
-ALTER TABLE program.mpz OWNER TO postgres;
-
 --
--- Name: mpzzisallocation; Type: TABLE; Schema: program; Owner: postgres
+-- Name: mpzzisallocation; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.mpzzisallocation (
@@ -11860,56 +14107,8 @@ CREATE TABLE program.mpzzisallocation (
 );
 
 
-ALTER TABLE program.mpzzisallocation OWNER TO postgres;
-
 --
--- Name: mustahiq; Type: TABLE; Schema: program; Owner: postgres
---
-
-CREATE TABLE program.mustahiq (
-    mustahiqreferenceby character varying(150),
-    mustahiqtype character varying(2),
-    mustahiqid integer NOT NULL,
-    mustahiqgroupid integer,
-    customerid integer,
-    companionid integer,
-    ashnaf character varying(1)
-);
-
-
-ALTER TABLE program.mustahiq OWNER TO postgres;
-
---
--- Name: mustahiqadditionalinfo; Type: TABLE; Schema: program; Owner: postgres
---
-
-CREATE TABLE program.mustahiqadditionalinfo (
-    mustahiqinfoid integer NOT NULL,
-    mustahiqproductid integer,
-    mustahiqid integer,
-    mustahiqinfotype character varying(1),
-    mustahiqidsupervisor integer,
-    schoolname character varying(200),
-    sd_kelas character varying(10),
-    sd_tahunawal timestamp without time zone,
-    sd_tahunakhir timestamp without time zone,
-    smp_kelas character varying(10),
-    smp_tahunawal timestamp without time zone,
-    smp_tahunakhir timestamp without time zone,
-    sma_kelas character varying(10),
-    sma_tahunawal timestamp without time zone,
-    sma_tahunakhir timestamp without time zone,
-    achievement character varying(500),
-    universitas_kelas character varying(10),
-    universitas_tahunawal timestamp without time zone,
-    universitas_tahunakhir timestamp without time zone
-);
-
-
-ALTER TABLE program.mustahiqadditionalinfo OWNER TO postgres;
-
---
--- Name: mustahiqappraisal; Type: TABLE; Schema: program; Owner: postgres
+-- Name: mustahiqappraisal; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.mustahiqappraisal (
@@ -11919,10 +14118,8 @@ CREATE TABLE program.mustahiqappraisal (
 );
 
 
-ALTER TABLE program.mustahiqappraisal OWNER TO postgres;
-
 --
--- Name: mustahiqaqh; Type: TABLE; Schema: program; Owner: postgres
+-- Name: mustahiqaqh; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.mustahiqaqh (
@@ -11936,10 +14133,8 @@ CREATE TABLE program.mustahiqaqh (
 );
 
 
-ALTER TABLE program.mustahiqaqh OWNER TO postgres;
-
 --
--- Name: mustahiqbankaccount; Type: TABLE; Schema: program; Owner: postgres
+-- Name: mustahiqbankaccount; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.mustahiqbankaccount (
@@ -11956,10 +14151,8 @@ CREATE TABLE program.mustahiqbankaccount (
 );
 
 
-ALTER TABLE program.mustahiqbankaccount OWNER TO postgres;
-
 --
--- Name: mustahiqcandidate; Type: TABLE; Schema: program; Owner: postgres
+-- Name: mustahiqcandidate; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.mustahiqcandidate (
@@ -11980,10 +14173,8 @@ CREATE TABLE program.mustahiqcandidate (
 );
 
 
-ALTER TABLE program.mustahiqcandidate OWNER TO postgres;
-
 --
--- Name: mustahiqcorporate; Type: TABLE; Schema: program; Owner: postgres
+-- Name: mustahiqcorporate; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.mustahiqcorporate (
@@ -11994,10 +14185,8 @@ CREATE TABLE program.mustahiqcorporate (
 );
 
 
-ALTER TABLE program.mustahiqcorporate OWNER TO postgres;
-
 --
--- Name: mustahiqgroup; Type: TABLE; Schema: program; Owner: postgres
+-- Name: mustahiqgroup; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.mustahiqgroup (
@@ -12013,10 +14202,8 @@ CREATE TABLE program.mustahiqgroup (
 );
 
 
-ALTER TABLE program.mustahiqgroup OWNER TO postgres;
-
 --
--- Name: mustahiqgroupdetail; Type: TABLE; Schema: program; Owner: postgres
+-- Name: mustahiqgroupdetail; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.mustahiqgroupdetail (
@@ -12028,10 +14215,8 @@ CREATE TABLE program.mustahiqgroupdetail (
 );
 
 
-ALTER TABLE program.mustahiqgroupdetail OWNER TO postgres;
-
 --
--- Name: mustahiqkum3; Type: TABLE; Schema: program; Owner: postgres
+-- Name: mustahiqkum3; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.mustahiqkum3 (
@@ -12043,10 +14228,8 @@ CREATE TABLE program.mustahiqkum3 (
 );
 
 
-ALTER TABLE program.mustahiqkum3 OWNER TO postgres;
-
 --
--- Name: mustahiqliabilityaccount; Type: TABLE; Schema: program; Owner: postgres
+-- Name: mustahiqliabilityaccount; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.mustahiqliabilityaccount (
@@ -12058,10 +14241,8 @@ CREATE TABLE program.mustahiqliabilityaccount (
 );
 
 
-ALTER TABLE program.mustahiqliabilityaccount OWNER TO postgres;
-
 --
--- Name: mustahiqpersonal; Type: TABLE; Schema: program; Owner: postgres
+-- Name: mustahiqpersonal; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.mustahiqpersonal (
@@ -12085,46 +14266,8 @@ CREATE TABLE program.mustahiqpersonal (
 );
 
 
-ALTER TABLE program.mustahiqpersonal OWNER TO postgres;
-
 --
--- Name: mustahiqproduct; Type: TABLE; Schema: program; Owner: postgres
---
-
-CREATE TABLE program.mustahiqproduct (
-    productid integer NOT NULL,
-    mustahiqid integer NOT NULL,
-    mustahiqextnumber character varying(30),
-    iseligible character varying(1),
-    noteligiblereason character varying(2),
-    mustahiqextfield character varying(50),
-    noteligibledate timestamp(6) without time zone,
-    companionid integer,
-    status character varying(1),
-    noteligiblelegal character varying(100),
-    lastfundingperiod integer,
-    pendingfund double precision,
-    mustahiqproducttype character varying(1),
-    mustahiqproductid integer NOT NULL,
-    startdate timestamp without time zone,
-    mustahiqproductname character varying(200),
-    dateend timestamp without time zone,
-    distributionamount numeric(30,2),
-    datestart timestamp without time zone,
-    proposalid integer,
-    mustahiqproductgroupid integer,
-    accountno character varying(30),
-    branchcode character varying(10),
-    ashnaf character varying(1),
-    fundproductid integer,
-    totalrecipient integer
-);
-
-
-ALTER TABLE program.mustahiqproduct OWNER TO postgres;
-
---
--- Name: mustahiqproductgroup; Type: TABLE; Schema: program; Owner: postgres
+-- Name: mustahiqproductgroup; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.mustahiqproductgroup (
@@ -12135,10 +14278,8 @@ CREATE TABLE program.mustahiqproductgroup (
 );
 
 
-ALTER TABLE program.mustahiqproductgroup OWNER TO postgres;
-
 --
--- Name: mustahiqproject; Type: TABLE; Schema: program; Owner: postgres
+-- Name: mustahiqproject; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.mustahiqproject (
@@ -12149,10 +14290,8 @@ CREATE TABLE program.mustahiqproject (
 );
 
 
-ALTER TABLE program.mustahiqproject OWNER TO postgres;
-
 --
--- Name: mustahiqqurban; Type: TABLE; Schema: program; Owner: postgres
+-- Name: mustahiqqurban; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.mustahiqqurban (
@@ -12163,10 +14302,8 @@ CREATE TABLE program.mustahiqqurban (
 );
 
 
-ALTER TABLE program.mustahiqqurban OWNER TO postgres;
-
 --
--- Name: negara; Type: TABLE; Schema: program; Owner: postgres
+-- Name: negara; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.negara (
@@ -12175,10 +14312,8 @@ CREATE TABLE program.negara (
 );
 
 
-ALTER TABLE program.negara OWNER TO postgres;
-
 --
--- Name: orphanbalancepartition; Type: TABLE; Schema: program; Owner: postgres
+-- Name: orphanbalancepartition; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.orphanbalancepartition (
@@ -12187,10 +14322,8 @@ CREATE TABLE program.orphanbalancepartition (
 );
 
 
-ALTER TABLE program.orphanbalancepartition OWNER TO postgres;
-
 --
--- Name: orphanbeasiswa; Type: TABLE; Schema: program; Owner: postgres
+-- Name: orphanbeasiswa; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.orphanbeasiswa (
@@ -12230,10 +14363,8 @@ CREATE TABLE program.orphanbeasiswa (
 );
 
 
-ALTER TABLE program.orphanbeasiswa OWNER TO postgres;
-
 --
--- Name: orphandebtlist; Type: TABLE; Schema: program; Owner: postgres
+-- Name: orphandebtlist; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.orphandebtlist (
@@ -12244,10 +14375,8 @@ CREATE TABLE program.orphandebtlist (
 );
 
 
-ALTER TABLE program.orphandebtlist OWNER TO postgres;
-
 --
--- Name: orphankafala; Type: TABLE; Schema: program; Owner: postgres
+-- Name: orphankafala; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.orphankafala (
@@ -12276,10 +14405,8 @@ CREATE TABLE program.orphankafala (
 );
 
 
-ALTER TABLE program.orphankafala OWNER TO postgres;
-
 --
--- Name: orphankafalaliability; Type: TABLE; Schema: program; Owner: postgres
+-- Name: orphankafalaliability; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.orphankafalaliability (
@@ -12287,10 +14414,8 @@ CREATE TABLE program.orphankafalaliability (
 );
 
 
-ALTER TABLE program.orphankafalaliability OWNER TO postgres;
-
 --
--- Name: orphanksm; Type: TABLE; Schema: program; Owner: postgres
+-- Name: orphanksm; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.orphanksm (
@@ -12301,10 +14426,8 @@ CREATE TABLE program.orphanksm (
 );
 
 
-ALTER TABLE program.orphanksm OWNER TO postgres;
-
 --
--- Name: orphansiblings; Type: TABLE; Schema: program; Owner: postgres
+-- Name: orphansiblings; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.orphansiblings (
@@ -12314,10 +14437,8 @@ CREATE TABLE program.orphansiblings (
 );
 
 
-ALTER TABLE program.orphansiblings OWNER TO postgres;
-
 --
--- Name: orphantertiarylist; Type: TABLE; Schema: program; Owner: postgres
+-- Name: orphantertiarylist; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.orphantertiarylist (
@@ -12328,10 +14449,8 @@ CREATE TABLE program.orphantertiarylist (
 );
 
 
-ALTER TABLE program.orphantertiarylist OWNER TO postgres;
-
 --
--- Name: parameterglobal; Type: TABLE; Schema: program; Owner: postgres
+-- Name: parameterglobal; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.parameterglobal (
@@ -12347,10 +14466,8 @@ CREATE TABLE program.parameterglobal (
 );
 
 
-ALTER TABLE program.parameterglobal OWNER TO postgres;
-
 --
--- Name: parameterinbox; Type: TABLE; Schema: program; Owner: postgres
+-- Name: parameterinbox; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.parameterinbox (
@@ -12361,10 +14478,8 @@ CREATE TABLE program.parameterinbox (
 );
 
 
-ALTER TABLE program.parameterinbox OWNER TO postgres;
-
 --
--- Name: parameterjournal; Type: TABLE; Schema: program; Owner: postgres
+-- Name: parameterjournal; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.parameterjournal (
@@ -12375,10 +14490,8 @@ CREATE TABLE program.parameterjournal (
 );
 
 
-ALTER TABLE program.parameterjournal OWNER TO postgres;
-
 --
--- Name: parameterjournalitem; Type: TABLE; Schema: program; Owner: postgres
+-- Name: parameterjournalitem; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.parameterjournalitem (
@@ -12395,10 +14508,8 @@ CREATE TABLE program.parameterjournalitem (
 );
 
 
-ALTER TABLE program.parameterjournalitem OWNER TO postgres;
-
 --
--- Name: partner; Type: TABLE; Schema: program; Owner: postgres
+-- Name: partner; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.partner (
@@ -12414,10 +14525,8 @@ CREATE TABLE program.partner (
 );
 
 
-ALTER TABLE program.partner OWNER TO postgres;
-
 --
--- Name: pequrban; Type: TABLE; Schema: program; Owner: postgres
+-- Name: pequrban; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.pequrban (
@@ -12432,10 +14541,8 @@ CREATE TABLE program.pequrban (
 );
 
 
-ALTER TABLE program.pequrban OWNER TO postgres;
-
 --
--- Name: perolehanqurban; Type: TABLE; Schema: program; Owner: postgres
+-- Name: perolehanqurban; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.perolehanqurban (
@@ -12452,10 +14559,8 @@ CREATE TABLE program.perolehanqurban (
 );
 
 
-ALTER TABLE program.perolehanqurban OWNER TO postgres;
-
 --
--- Name: picdistribusi; Type: TABLE; Schema: program; Owner: postgres
+-- Name: picdistribusi; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.picdistribusi (
@@ -12466,46 +14571,8 @@ CREATE TABLE program.picdistribusi (
 );
 
 
-ALTER TABLE program.picdistribusi OWNER TO postgres;
-
 --
--- Name: product; Type: TABLE; Schema: program; Owner: postgres
---
-
-CREATE TABLE program.product (
-    productid integer NOT NULL,
-    productname character varying(100),
-    description character varying(200),
-    accountofcollection character varying(20),
-    accountofdistribution character varying(20),
-    percentageofamilfunds double precision,
-    producttype character varying(1),
-    status character varying(1),
-    closeddate timestamp(6) without time zone,
-    fundcategory character varying(1),
-    fixedvalue character varying(1),
-    fixedvalueamount double precision,
-    parentproductid integer,
-    isdetail character varying(1),
-    level integer,
-    productcode character varying(20),
-    multipackage character varying(1),
-    nishab double precision,
-    haul integer,
-    rate double precision,
-    productgroupname character varying(50),
-    isquotafull character varying(1),
-    mustahiqquota integer,
-    currentquotaposition integer,
-    productgroupid integer,
-    transactionproductid integer
-);
-
-
-ALTER TABLE program.product OWNER TO postgres;
-
---
--- Name: productaccount; Type: TABLE; Schema: program; Owner: postgres
+-- Name: productaccount; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.productaccount (
@@ -12515,10 +14582,8 @@ CREATE TABLE program.productaccount (
 );
 
 
-ALTER TABLE program.productaccount OWNER TO postgres;
-
 --
--- Name: productdetail; Type: TABLE; Schema: program; Owner: postgres
+-- Name: productdetail; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.productdetail (
@@ -12530,26 +14595,8 @@ CREATE TABLE program.productdetail (
 );
 
 
-ALTER TABLE program.productdetail OWNER TO postgres;
-
 --
--- Name: productgroup; Type: TABLE; Schema: program; Owner: postgres
---
-
-CREATE TABLE program.productgroup (
-    productgroupid integer NOT NULL,
-    productgroupcode character varying(10),
-    productgroupname character varying(50),
-    description character varying(200),
-    statusaktif character varying(1),
-    transactionproductid integer
-);
-
-
-ALTER TABLE program.productgroup OWNER TO postgres;
-
---
--- Name: producthierarchy; Type: TABLE; Schema: program; Owner: postgres
+-- Name: producthierarchy; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.producthierarchy (
@@ -12560,10 +14607,8 @@ CREATE TABLE program.producthierarchy (
 );
 
 
-ALTER TABLE program.producthierarchy OWNER TO postgres;
-
 --
--- Name: producttarget; Type: TABLE; Schema: program; Owner: postgres
+-- Name: producttarget; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.producttarget (
@@ -12575,10 +14620,8 @@ CREATE TABLE program.producttarget (
 );
 
 
-ALTER TABLE program.producttarget OWNER TO postgres;
-
 --
--- Name: producttargetcomponent; Type: TABLE; Schema: program; Owner: postgres
+-- Name: producttargetcomponent; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.producttargetcomponent (
@@ -12591,10 +14634,8 @@ CREATE TABLE program.producttargetcomponent (
 );
 
 
-ALTER TABLE program.producttargetcomponent OWNER TO postgres;
-
 --
--- Name: producttargethistory; Type: TABLE; Schema: program; Owner: postgres
+-- Name: producttargethistory; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.producttargethistory (
@@ -12605,10 +14646,8 @@ CREATE TABLE program.producttargethistory (
 );
 
 
-ALTER TABLE program.producttargethistory OWNER TO postgres;
-
 --
--- Name: producttransactionitem; Type: TABLE; Schema: program; Owner: postgres
+-- Name: producttransactionitem; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.producttransactionitem (
@@ -12618,22 +14657,8 @@ CREATE TABLE program.producttransactionitem (
 );
 
 
-ALTER TABLE program.producttransactionitem OWNER TO postgres;
-
 --
--- Name: program; Type: TABLE; Schema: program; Owner: postgres
---
-
-CREATE TABLE program.program (
-    productid integer NOT NULL,
-    programtype character varying(1)
-);
-
-
-ALTER TABLE program.program OWNER TO postgres;
-
---
--- Name: programaqh; Type: TABLE; Schema: program; Owner: postgres
+-- Name: programaqh; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.programaqh (
@@ -12644,10 +14669,8 @@ CREATE TABLE program.programaqh (
 );
 
 
-ALTER TABLE program.programaqh OWNER TO postgres;
-
 --
--- Name: programksm; Type: TABLE; Schema: program; Owner: postgres
+-- Name: programksm; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.programksm (
@@ -12656,10 +14679,8 @@ CREATE TABLE program.programksm (
 );
 
 
-ALTER TABLE program.programksm OWNER TO postgres;
-
 --
--- Name: programqurban; Type: TABLE; Schema: program; Owner: postgres
+-- Name: programqurban; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.programqurban (
@@ -12670,10 +14691,8 @@ CREATE TABLE program.programqurban (
 );
 
 
-ALTER TABLE program.programqurban OWNER TO postgres;
-
 --
--- Name: project; Type: TABLE; Schema: program; Owner: postgres
+-- Name: project; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.project (
@@ -12684,10 +14703,8 @@ CREATE TABLE program.project (
 );
 
 
-ALTER TABLE program.project OWNER TO postgres;
-
 --
--- Name: projectaccount; Type: TABLE; Schema: program; Owner: postgres
+-- Name: projectaccount; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.projectaccount (
@@ -12698,10 +14715,8 @@ CREATE TABLE program.projectaccount (
 );
 
 
-ALTER TABLE program.projectaccount OWNER TO postgres;
-
 --
--- Name: propinsi; Type: TABLE; Schema: program; Owner: postgres
+-- Name: propinsi; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.propinsi (
@@ -12712,35 +14727,8 @@ CREATE TABLE program.propinsi (
 );
 
 
-ALTER TABLE program.propinsi OWNER TO postgres;
-
 --
--- Name: proposal; Type: TABLE; Schema: program; Owner: postgres
---
-
-CREATE TABLE program.proposal (
-    proposalid integer NOT NULL,
-    mustahiqid integer,
-    proposaldate timestamp without time zone,
-    proposaldescription character varying(200),
-    proposalno character varying(40),
-    proposalnominal double precision,
-    proposalreceivedby character varying(200),
-    proposalreceiveddate timestamp without time zone,
-    proposalreferenceby character varying(200),
-    proposalstatus character varying(1),
-    mustahiqproductid integer,
-    productid integer,
-    proposalreferenceposition integer,
-    productgroupid integer,
-    branchcode character varying(10)
-);
-
-
-ALTER TABLE program.proposal OWNER TO postgres;
-
---
--- Name: realisasidistribusi; Type: TABLE; Schema: program; Owner: postgres
+-- Name: realisasidistribusi; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.realisasidistribusi (
@@ -12755,10 +14743,8 @@ CREATE TABLE program.realisasidistribusi (
 );
 
 
-ALTER TABLE program.realisasidistribusi OWNER TO postgres;
-
 --
--- Name: realisasidistribusihewan; Type: TABLE; Schema: program; Owner: postgres
+-- Name: realisasidistribusihewan; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.realisasidistribusihewan (
@@ -12770,113 +14756,8 @@ CREATE TABLE program.realisasidistribusihewan (
 );
 
 
-ALTER TABLE program.realisasidistribusihewan OWNER TO postgres;
-
 --
--- Name: realization; Type: TABLE; Schema: program; Owner: postgres
---
-
-CREATE TABLE program.realization (
-    realizationid integer NOT NULL,
-    realizationdate timestamp without time zone,
-    realmemoid integer,
-    realizationtype character varying(1),
-    realizationdescription character varying(200),
-    realizationinputdate timestamp(6) without time zone,
-    realizationinputuser character varying(100),
-    realizationlocation character varying(200),
-    memoamount numeric(30,8),
-    transactionid integer,
-    branchcode character varying(5),
-    budgetid integer,
-    realizationamount numeric(30,8),
-    partnerid integer,
-    employeeid character varying(20),
-    statusreceivables character varying(1),
-    statusreclpj character varying(1)
-);
-
-
-ALTER TABLE program.realization OWNER TO postgres;
-
---
--- Name: realizationbudget; Type: TABLE; Schema: program; Owner: postgres
---
-
-CREATE TABLE program.realizationbudget (
-    realbudgetid integer NOT NULL,
-    realizationid integer,
-    budgetid integer,
-    productid integer
-);
-
-
-ALTER TABLE program.realizationbudget OWNER TO postgres;
-
---
--- Name: realizationcost; Type: TABLE; Schema: program; Owner: postgres
---
-
-CREATE TABLE program.realizationcost (
-    realizationcostid integer NOT NULL,
-    costitemid integer,
-    costamount numeric(30,4),
-    additionaldescription character varying(200),
-    realizationid integer,
-    realizationcosttype character varying(1),
-    returnid integer
-);
-
-
-ALTER TABLE program.realizationcost OWNER TO postgres;
-
---
--- Name: realizationdetail; Type: TABLE; Schema: program; Owner: postgres
---
-
-CREATE TABLE program.realizationdetail (
-    realizationdetailid integer NOT NULL,
-    realizationamount double precision,
-    realizationid integer,
-    mustahiqproductid integer,
-    memoamount numeric(30,8),
-    realizationdescription character varying(200),
-    detaildescription character varying(200),
-    cashaacountno character varying(30),
-    accountno character varying(30),
-    branchcode character varying(5),
-    transactionid integer,
-    ashnaf character varying(1),
-    fundproductid integer
-);
-
-
-ALTER TABLE program.realizationdetail OWNER TO postgres;
-
---
--- Name: realizationmemo; Type: TABLE; Schema: program; Owner: postgres
---
-
-CREATE TABLE program.realizationmemo (
-    realmemoid integer NOT NULL,
-    realmemonumber character varying(100),
-    realmemosubject character varying(100),
-    realmemoamount double precision,
-    realmemofrom character varying(100),
-    realmemoto character varying(100),
-    realizationmemotype character varying(1),
-    userinput character varying(30),
-    realmemodate timestamp without time zone,
-    inputdate timestamp without time zone,
-    branchcode character varying(10),
-    dokumenid integer
-);
-
-
-ALTER TABLE program.realizationmemo OWNER TO postgres;
-
---
--- Name: realizationmemodetail; Type: TABLE; Schema: program; Owner: postgres
+-- Name: realizationmemodetail; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.realizationmemodetail (
@@ -12888,10 +14769,8 @@ CREATE TABLE program.realizationmemodetail (
 );
 
 
-ALTER TABLE program.realizationmemodetail OWNER TO postgres;
-
 --
--- Name: realizationpartner; Type: TABLE; Schema: program; Owner: postgres
+-- Name: realizationpartner; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.realizationpartner (
@@ -12901,10 +14780,8 @@ CREATE TABLE program.realizationpartner (
 );
 
 
-ALTER TABLE program.realizationpartner OWNER TO postgres;
-
 --
--- Name: realizationphoto; Type: TABLE; Schema: program; Owner: postgres
+-- Name: realizationphoto; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.realizationphoto (
@@ -12915,32 +14792,8 @@ CREATE TABLE program.realizationphoto (
 );
 
 
-ALTER TABLE program.realizationphoto OWNER TO postgres;
-
 --
--- Name: realizationreturn; Type: TABLE; Schema: program; Owner: postgres
---
-
-CREATE TABLE program.realizationreturn (
-    returnid integer NOT NULL,
-    returndate timestamp without time zone,
-    returndescription character varying(200),
-    returnamount numeric(30,8),
-    realizationid integer,
-    branchcode character varying(5),
-    inputuser character varying(50),
-    inputdate timestamp without time zone,
-    authuser character varying(50),
-    authdate timestamp without time zone,
-    transactionid integer,
-    costamount numeric(30,4)
-);
-
-
-ALTER TABLE program.realizationreturn OWNER TO postgres;
-
---
--- Name: realizationreturndetail; Type: TABLE; Schema: program; Owner: postgres
+-- Name: realizationreturndetail; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.realizationreturndetail (
@@ -12956,10 +14809,8 @@ CREATE TABLE program.realizationreturndetail (
 );
 
 
-ALTER TABLE program.realizationreturndetail OWNER TO postgres;
-
 --
--- Name: realizationtransactionitem; Type: TABLE; Schema: program; Owner: postgres
+-- Name: realizationtransactionitem; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.realizationtransactionitem (
@@ -12976,10 +14827,8 @@ CREATE TABLE program.realizationtransactionitem (
 );
 
 
-ALTER TABLE program.realizationtransactionitem OWNER TO postgres;
-
 --
--- Name: reconcileprocess; Type: TABLE; Schema: program; Owner: postgres
+-- Name: reconcileprocess; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.reconcileprocess (
@@ -12997,10 +14846,8 @@ CREATE TABLE program.reconcileprocess (
 );
 
 
-ALTER TABLE program.reconcileprocess OWNER TO postgres;
-
 --
--- Name: reconciletransaction; Type: TABLE; Schema: program; Owner: postgres
+-- Name: reconciletransaction; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.reconciletransaction (
@@ -13013,14 +14860,12 @@ CREATE TABLE program.reconciletransaction (
 );
 
 
-ALTER TABLE program.reconciletransaction OWNER TO postgres;
-
 --
--- Name: reconciletransactionqurban; Type: TABLE; Schema: program; Owner: postgres
+-- Name: reconciletransactionqurban; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.reconciletransactionqurban (
-    reconciletransactionqurbanid integer CONSTRAINT reconciletransactionqurban_reconciletransactionqurbani_not_null NOT NULL,
+    reconciletransactionqurbanid integer NOT NULL,
     banktransactionid integer NOT NULL,
     reconciledate timestamp(6) without time zone,
     userreconcile character varying(80),
@@ -13028,10 +14873,8 @@ CREATE TABLE program.reconciletransactionqurban (
 );
 
 
-ALTER TABLE program.reconciletransactionqurban OWNER TO postgres;
-
 --
--- Name: region; Type: TABLE; Schema: program; Owner: postgres
+-- Name: region; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.region (
@@ -13041,24 +14884,20 @@ CREATE TABLE program.region (
 );
 
 
-ALTER TABLE program.region OWNER TO postgres;
-
 --
--- Name: rekeningpenghimpunanqurban; Type: TABLE; Schema: program; Owner: postgres
+-- Name: rekeningpenghimpunanqurban; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.rekeningpenghimpunanqurban (
-    rekeningpenghimpunanqurbanid integer CONSTRAINT rekeningpenghimpunanqurban_rekeningpenghimpunanqurbani_not_null NOT NULL,
+    rekeningpenghimpunanqurbanid integer NOT NULL,
     active character varying(1),
     nomorrekening character varying(30),
     description character varying(50)
 );
 
 
-ALTER TABLE program.rekeningpenghimpunanqurban OWNER TO postgres;
-
 --
--- Name: rencanadistribusi; Type: TABLE; Schema: program; Owner: postgres
+-- Name: rencanadistribusi; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.rencanadistribusi (
@@ -13073,10 +14912,8 @@ CREATE TABLE program.rencanadistribusi (
 );
 
 
-ALTER TABLE program.rencanadistribusi OWNER TO postgres;
-
 --
--- Name: rencanadistribusihewan; Type: TABLE; Schema: program; Owner: postgres
+-- Name: rencanadistribusihewan; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.rencanadistribusihewan (
@@ -13088,10 +14925,8 @@ CREATE TABLE program.rencanadistribusihewan (
 );
 
 
-ALTER TABLE program.rencanadistribusihewan OWNER TO postgres;
-
 --
--- Name: requestdistribusi; Type: TABLE; Schema: program; Owner: postgres
+-- Name: requestdistribusi; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.requestdistribusi (
@@ -13102,10 +14937,8 @@ CREATE TABLE program.requestdistribusi (
 );
 
 
-ALTER TABLE program.requestdistribusi OWNER TO postgres;
-
 --
--- Name: reversetransaction; Type: TABLE; Schema: program; Owner: postgres
+-- Name: reversetransaction; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.reversetransaction (
@@ -13114,10 +14947,8 @@ CREATE TABLE program.reversetransaction (
 );
 
 
-ALTER TABLE program.reversetransaction OWNER TO postgres;
-
 --
--- Name: seq_activityappraisal; Type: SEQUENCE; Schema: program; Owner: postgres
+-- Name: seq_activityappraisal; Type: SEQUENCE; Schema: program; Owner: -
 --
 
 CREATE SEQUENCE program.seq_activityappraisal
@@ -13128,10 +14959,8 @@ CREATE SEQUENCE program.seq_activityappraisal
     CACHE 1;
 
 
-ALTER SEQUENCE program.seq_activityappraisal OWNER TO postgres;
-
 --
--- Name: seq_activityappraisalitem; Type: SEQUENCE; Schema: program; Owner: postgres
+-- Name: seq_activityappraisalitem; Type: SEQUENCE; Schema: program; Owner: -
 --
 
 CREATE SEQUENCE program.seq_activityappraisalitem
@@ -13142,10 +14971,8 @@ CREATE SEQUENCE program.seq_activityappraisalitem
     CACHE 1;
 
 
-ALTER SEQUENCE program.seq_activityappraisalitem OWNER TO postgres;
-
 --
--- Name: seq_activityappraisalitemtemplate; Type: SEQUENCE; Schema: program; Owner: postgres
+-- Name: seq_activityappraisalitemtemplate; Type: SEQUENCE; Schema: program; Owner: -
 --
 
 CREATE SEQUENCE program.seq_activityappraisalitemtemplate
@@ -13156,10 +14983,8 @@ CREATE SEQUENCE program.seq_activityappraisalitemtemplate
     CACHE 1;
 
 
-ALTER SEQUENCE program.seq_activityappraisalitemtemplate OWNER TO postgres;
-
 --
--- Name: seq_agenda; Type: SEQUENCE; Schema: program; Owner: postgres
+-- Name: seq_agenda; Type: SEQUENCE; Schema: program; Owner: -
 --
 
 CREATE SEQUENCE program.seq_agenda
@@ -13170,10 +14995,8 @@ CREATE SEQUENCE program.seq_agenda
     CACHE 1;
 
 
-ALTER SEQUENCE program.seq_agenda OWNER TO postgres;
-
 --
--- Name: seq_agendaitem; Type: SEQUENCE; Schema: program; Owner: postgres
+-- Name: seq_agendaitem; Type: SEQUENCE; Schema: program; Owner: -
 --
 
 CREATE SEQUENCE program.seq_agendaitem
@@ -13184,10 +15007,8 @@ CREATE SEQUENCE program.seq_agendaitem
     CACHE 1;
 
 
-ALTER SEQUENCE program.seq_agendaitem OWNER TO postgres;
-
 --
--- Name: seq_agendaitemtemplate; Type: SEQUENCE; Schema: program; Owner: postgres
+-- Name: seq_agendaitemtemplate; Type: SEQUENCE; Schema: program; Owner: -
 --
 
 CREATE SEQUENCE program.seq_agendaitemtemplate
@@ -13198,10 +15019,8 @@ CREATE SEQUENCE program.seq_agendaitemtemplate
     CACHE 1;
 
 
-ALTER SEQUENCE program.seq_agendaitemtemplate OWNER TO postgres;
-
 --
--- Name: seq_agendatemplate; Type: SEQUENCE; Schema: program; Owner: postgres
+-- Name: seq_agendatemplate; Type: SEQUENCE; Schema: program; Owner: -
 --
 
 CREATE SEQUENCE program.seq_agendatemplate
@@ -13212,10 +15031,8 @@ CREATE SEQUENCE program.seq_agendatemplate
     CACHE 1;
 
 
-ALTER SEQUENCE program.seq_agendatemplate OWNER TO postgres;
-
 --
--- Name: seq_appraisal; Type: SEQUENCE; Schema: program; Owner: postgres
+-- Name: seq_appraisal; Type: SEQUENCE; Schema: program; Owner: -
 --
 
 CREATE SEQUENCE program.seq_appraisal
@@ -13226,10 +15043,8 @@ CREATE SEQUENCE program.seq_appraisal
     CACHE 1;
 
 
-ALTER SEQUENCE program.seq_appraisal OWNER TO postgres;
-
 --
--- Name: seq_appraisalitem; Type: SEQUENCE; Schema: program; Owner: postgres
+-- Name: seq_appraisalitem; Type: SEQUENCE; Schema: program; Owner: -
 --
 
 CREATE SEQUENCE program.seq_appraisalitem
@@ -13240,10 +15055,8 @@ CREATE SEQUENCE program.seq_appraisalitem
     CACHE 1;
 
 
-ALTER SEQUENCE program.seq_appraisalitem OWNER TO postgres;
-
 --
--- Name: seq_appraisalitemtemplate; Type: SEQUENCE; Schema: program; Owner: postgres
+-- Name: seq_appraisalitemtemplate; Type: SEQUENCE; Schema: program; Owner: -
 --
 
 CREATE SEQUENCE program.seq_appraisalitemtemplate
@@ -13254,10 +15067,8 @@ CREATE SEQUENCE program.seq_appraisalitemtemplate
     CACHE 1;
 
 
-ALTER SEQUENCE program.seq_appraisalitemtemplate OWNER TO postgres;
-
 --
--- Name: seq_aqhpropose; Type: SEQUENCE; Schema: program; Owner: postgres
+-- Name: seq_aqhpropose; Type: SEQUENCE; Schema: program; Owner: -
 --
 
 CREATE SEQUENCE program.seq_aqhpropose
@@ -13268,10 +15079,8 @@ CREATE SEQUENCE program.seq_aqhpropose
     CACHE 1;
 
 
-ALTER SEQUENCE program.seq_aqhpropose OWNER TO postgres;
-
 --
--- Name: seq_bankaccountlist; Type: SEQUENCE; Schema: program; Owner: postgres
+-- Name: seq_bankaccountlist; Type: SEQUENCE; Schema: program; Owner: -
 --
 
 CREATE SEQUENCE program.seq_bankaccountlist
@@ -13282,10 +15091,8 @@ CREATE SEQUENCE program.seq_bankaccountlist
     CACHE 1;
 
 
-ALTER SEQUENCE program.seq_bankaccountlist OWNER TO postgres;
-
 --
--- Name: seq_companion; Type: SEQUENCE; Schema: program; Owner: postgres
+-- Name: seq_companion; Type: SEQUENCE; Schema: program; Owner: -
 --
 
 CREATE SEQUENCE program.seq_companion
@@ -13296,10 +15103,8 @@ CREATE SEQUENCE program.seq_companion
     CACHE 1;
 
 
-ALTER SEQUENCE program.seq_companion OWNER TO postgres;
-
 --
--- Name: seq_companionvisit; Type: SEQUENCE; Schema: program; Owner: postgres
+-- Name: seq_companionvisit; Type: SEQUENCE; Schema: program; Owner: -
 --
 
 CREATE SEQUENCE program.seq_companionvisit
@@ -13310,10 +15115,8 @@ CREATE SEQUENCE program.seq_companionvisit
     CACHE 1;
 
 
-ALTER SEQUENCE program.seq_companionvisit OWNER TO postgres;
-
 --
--- Name: seq_companionvisititem; Type: SEQUENCE; Schema: program; Owner: postgres
+-- Name: seq_companionvisititem; Type: SEQUENCE; Schema: program; Owner: -
 --
 
 CREATE SEQUENCE program.seq_companionvisititem
@@ -13324,10 +15127,8 @@ CREATE SEQUENCE program.seq_companionvisititem
     CACHE 1;
 
 
-ALTER SEQUENCE program.seq_companionvisititem OWNER TO postgres;
-
 --
--- Name: seq_companionvisititemtemplate; Type: SEQUENCE; Schema: program; Owner: postgres
+-- Name: seq_companionvisititemtemplate; Type: SEQUENCE; Schema: program; Owner: -
 --
 
 CREATE SEQUENCE program.seq_companionvisititemtemplate
@@ -13338,10 +15139,8 @@ CREATE SEQUENCE program.seq_companionvisititemtemplate
     CACHE 1;
 
 
-ALTER SEQUENCE program.seq_companionvisititemtemplate OWNER TO postgres;
-
 --
--- Name: seq_costitem; Type: SEQUENCE; Schema: program; Owner: postgres
+-- Name: seq_costitem; Type: SEQUENCE; Schema: program; Owner: -
 --
 
 CREATE SEQUENCE program.seq_costitem
@@ -13352,10 +15151,8 @@ CREATE SEQUENCE program.seq_costitem
     CACHE 1;
 
 
-ALTER SEQUENCE program.seq_costitem OWNER TO postgres;
-
 --
--- Name: seq_customer; Type: SEQUENCE; Schema: program; Owner: postgres
+-- Name: seq_customer; Type: SEQUENCE; Schema: program; Owner: -
 --
 
 CREATE SEQUENCE program.seq_customer
@@ -13366,10 +15163,8 @@ CREATE SEQUENCE program.seq_customer
     CACHE 1;
 
 
-ALTER SEQUENCE program.seq_customer OWNER TO postgres;
-
 --
--- Name: seq_detailklaimtransaksiproject; Type: SEQUENCE; Schema: program; Owner: postgres
+-- Name: seq_detailklaimtransaksiproject; Type: SEQUENCE; Schema: program; Owner: -
 --
 
 CREATE SEQUENCE program.seq_detailklaimtransaksiproject
@@ -13380,10 +15175,8 @@ CREATE SEQUENCE program.seq_detailklaimtransaksiproject
     CACHE 1;
 
 
-ALTER SEQUENCE program.seq_detailklaimtransaksiproject OWNER TO postgres;
-
 --
--- Name: seq_donor; Type: SEQUENCE; Schema: program; Owner: postgres
+-- Name: seq_donor; Type: SEQUENCE; Schema: program; Owner: -
 --
 
 CREATE SEQUENCE program.seq_donor
@@ -13394,10 +15187,8 @@ CREATE SEQUENCE program.seq_donor
     CACHE 1;
 
 
-ALTER SEQUENCE program.seq_donor OWNER TO postgres;
-
 --
--- Name: seq_event; Type: SEQUENCE; Schema: program; Owner: postgres
+-- Name: seq_event; Type: SEQUENCE; Schema: program; Owner: -
 --
 
 CREATE SEQUENCE program.seq_event
@@ -13408,10 +15199,8 @@ CREATE SEQUENCE program.seq_event
     CACHE 1;
 
 
-ALTER SEQUENCE program.seq_event OWNER TO postgres;
-
 --
--- Name: seq_eventplan; Type: SEQUENCE; Schema: program; Owner: postgres
+-- Name: seq_eventplan; Type: SEQUENCE; Schema: program; Owner: -
 --
 
 CREATE SEQUENCE program.seq_eventplan
@@ -13422,10 +15211,8 @@ CREATE SEQUENCE program.seq_eventplan
     CACHE 1;
 
 
-ALTER SEQUENCE program.seq_eventplan OWNER TO postgres;
-
 --
--- Name: seq_itemuploadedstatement; Type: SEQUENCE; Schema: program; Owner: postgres
+-- Name: seq_itemuploadedstatement; Type: SEQUENCE; Schema: program; Owner: -
 --
 
 CREATE SEQUENCE program.seq_itemuploadedstatement
@@ -13436,10 +15223,8 @@ CREATE SEQUENCE program.seq_itemuploadedstatement
     CACHE 1;
 
 
-ALTER SEQUENCE program.seq_itemuploadedstatement OWNER TO postgres;
-
 --
--- Name: seq_klaimtransaksiproject; Type: SEQUENCE; Schema: program; Owner: postgres
+-- Name: seq_klaimtransaksiproject; Type: SEQUENCE; Schema: program; Owner: -
 --
 
 CREATE SEQUENCE program.seq_klaimtransaksiproject
@@ -13450,10 +15235,8 @@ CREATE SEQUENCE program.seq_klaimtransaksiproject
     CACHE 1;
 
 
-ALTER SEQUENCE program.seq_klaimtransaksiproject OWNER TO postgres;
-
 --
--- Name: seq_linkedprograms; Type: SEQUENCE; Schema: program; Owner: postgres
+-- Name: seq_linkedprograms; Type: SEQUENCE; Schema: program; Owner: -
 --
 
 CREATE SEQUENCE program.seq_linkedprograms
@@ -13464,10 +15247,8 @@ CREATE SEQUENCE program.seq_linkedprograms
     CACHE 1;
 
 
-ALTER SEQUENCE program.seq_linkedprograms OWNER TO postgres;
-
 --
--- Name: seq_marketingqurban; Type: SEQUENCE; Schema: program; Owner: postgres
+-- Name: seq_marketingqurban; Type: SEQUENCE; Schema: program; Owner: -
 --
 
 CREATE SEQUENCE program.seq_marketingqurban
@@ -13478,10 +15259,8 @@ CREATE SEQUENCE program.seq_marketingqurban
     CACHE 1;
 
 
-ALTER SEQUENCE program.seq_marketingqurban OWNER TO postgres;
-
 --
--- Name: seq_masterjenisdonasiqurban; Type: SEQUENCE; Schema: program; Owner: postgres
+-- Name: seq_masterjenisdonasiqurban; Type: SEQUENCE; Schema: program; Owner: -
 --
 
 CREATE SEQUENCE program.seq_masterjenisdonasiqurban
@@ -13492,10 +15271,8 @@ CREATE SEQUENCE program.seq_masterjenisdonasiqurban
     CACHE 1;
 
 
-ALTER SEQUENCE program.seq_masterjenisdonasiqurban OWNER TO postgres;
-
 --
--- Name: seq_mpzzisallocation; Type: SEQUENCE; Schema: program; Owner: postgres
+-- Name: seq_mpzzisallocation; Type: SEQUENCE; Schema: program; Owner: -
 --
 
 CREATE SEQUENCE program.seq_mpzzisallocation
@@ -13506,10 +15283,8 @@ CREATE SEQUENCE program.seq_mpzzisallocation
     CACHE 1;
 
 
-ALTER SEQUENCE program.seq_mpzzisallocation OWNER TO postgres;
-
 --
--- Name: seq_mustahiq; Type: SEQUENCE; Schema: program; Owner: postgres
+-- Name: seq_mustahiq; Type: SEQUENCE; Schema: program; Owner: -
 --
 
 CREATE SEQUENCE program.seq_mustahiq
@@ -13520,10 +15295,8 @@ CREATE SEQUENCE program.seq_mustahiq
     CACHE 1;
 
 
-ALTER SEQUENCE program.seq_mustahiq OWNER TO postgres;
-
 --
--- Name: seq_mustahiqadditionalinfo; Type: SEQUENCE; Schema: program; Owner: postgres
+-- Name: seq_mustahiqadditionalinfo; Type: SEQUENCE; Schema: program; Owner: -
 --
 
 CREATE SEQUENCE program.seq_mustahiqadditionalinfo
@@ -13534,10 +15307,8 @@ CREATE SEQUENCE program.seq_mustahiqadditionalinfo
     CACHE 1;
 
 
-ALTER SEQUENCE program.seq_mustahiqadditionalinfo OWNER TO postgres;
-
 --
--- Name: seq_mustahiqgroup; Type: SEQUENCE; Schema: program; Owner: postgres
+-- Name: seq_mustahiqgroup; Type: SEQUENCE; Schema: program; Owner: -
 --
 
 CREATE SEQUENCE program.seq_mustahiqgroup
@@ -13548,10 +15319,8 @@ CREATE SEQUENCE program.seq_mustahiqgroup
     CACHE 1;
 
 
-ALTER SEQUENCE program.seq_mustahiqgroup OWNER TO postgres;
-
 --
--- Name: seq_mustahiqproduct; Type: SEQUENCE; Schema: program; Owner: postgres
+-- Name: seq_mustahiqproduct; Type: SEQUENCE; Schema: program; Owner: -
 --
 
 CREATE SEQUENCE program.seq_mustahiqproduct
@@ -13562,10 +15331,8 @@ CREATE SEQUENCE program.seq_mustahiqproduct
     CACHE 1;
 
 
-ALTER SEQUENCE program.seq_mustahiqproduct OWNER TO postgres;
-
 --
--- Name: seq_mustahiqproductgroup; Type: SEQUENCE; Schema: program; Owner: postgres
+-- Name: seq_mustahiqproductgroup; Type: SEQUENCE; Schema: program; Owner: -
 --
 
 CREATE SEQUENCE program.seq_mustahiqproductgroup
@@ -13576,10 +15343,8 @@ CREATE SEQUENCE program.seq_mustahiqproductgroup
     CACHE 1;
 
 
-ALTER SEQUENCE program.seq_mustahiqproductgroup OWNER TO postgres;
-
 --
--- Name: seq_orphandebtlist; Type: SEQUENCE; Schema: program; Owner: postgres
+-- Name: seq_orphandebtlist; Type: SEQUENCE; Schema: program; Owner: -
 --
 
 CREATE SEQUENCE program.seq_orphandebtlist
@@ -13590,10 +15355,8 @@ CREATE SEQUENCE program.seq_orphandebtlist
     CACHE 1;
 
 
-ALTER SEQUENCE program.seq_orphandebtlist OWNER TO postgres;
-
 --
--- Name: seq_orphansiblings; Type: SEQUENCE; Schema: program; Owner: postgres
+-- Name: seq_orphansiblings; Type: SEQUENCE; Schema: program; Owner: -
 --
 
 CREATE SEQUENCE program.seq_orphansiblings
@@ -13604,10 +15367,8 @@ CREATE SEQUENCE program.seq_orphansiblings
     CACHE 1;
 
 
-ALTER SEQUENCE program.seq_orphansiblings OWNER TO postgres;
-
 --
--- Name: seq_orphantertiarylist; Type: SEQUENCE; Schema: program; Owner: postgres
+-- Name: seq_orphantertiarylist; Type: SEQUENCE; Schema: program; Owner: -
 --
 
 CREATE SEQUENCE program.seq_orphantertiarylist
@@ -13618,10 +15379,8 @@ CREATE SEQUENCE program.seq_orphantertiarylist
     CACHE 1;
 
 
-ALTER SEQUENCE program.seq_orphantertiarylist OWNER TO postgres;
-
 --
--- Name: seq_partner; Type: SEQUENCE; Schema: program; Owner: postgres
+-- Name: seq_partner; Type: SEQUENCE; Schema: program; Owner: -
 --
 
 CREATE SEQUENCE program.seq_partner
@@ -13632,10 +15391,8 @@ CREATE SEQUENCE program.seq_partner
     CACHE 1;
 
 
-ALTER SEQUENCE program.seq_partner OWNER TO postgres;
-
 --
--- Name: seq_picdistribusi; Type: SEQUENCE; Schema: program; Owner: postgres
+-- Name: seq_picdistribusi; Type: SEQUENCE; Schema: program; Owner: -
 --
 
 CREATE SEQUENCE program.seq_picdistribusi
@@ -13646,10 +15403,8 @@ CREATE SEQUENCE program.seq_picdistribusi
     CACHE 1;
 
 
-ALTER SEQUENCE program.seq_picdistribusi OWNER TO postgres;
-
 --
--- Name: seq_product; Type: SEQUENCE; Schema: program; Owner: postgres
+-- Name: seq_product; Type: SEQUENCE; Schema: program; Owner: -
 --
 
 CREATE SEQUENCE program.seq_product
@@ -13660,10 +15415,8 @@ CREATE SEQUENCE program.seq_product
     CACHE 1;
 
 
-ALTER SEQUENCE program.seq_product OWNER TO postgres;
-
 --
--- Name: seq_productdetail; Type: SEQUENCE; Schema: program; Owner: postgres
+-- Name: seq_productdetail; Type: SEQUENCE; Schema: program; Owner: -
 --
 
 CREATE SEQUENCE program.seq_productdetail
@@ -13674,10 +15427,8 @@ CREATE SEQUENCE program.seq_productdetail
     CACHE 1;
 
 
-ALTER SEQUENCE program.seq_productdetail OWNER TO postgres;
-
 --
--- Name: seq_productgroup; Type: SEQUENCE; Schema: program; Owner: postgres
+-- Name: seq_productgroup; Type: SEQUENCE; Schema: program; Owner: -
 --
 
 CREATE SEQUENCE program.seq_productgroup
@@ -13688,10 +15439,8 @@ CREATE SEQUENCE program.seq_productgroup
     CACHE 1;
 
 
-ALTER SEQUENCE program.seq_productgroup OWNER TO postgres;
-
 --
--- Name: seq_proposal; Type: SEQUENCE; Schema: program; Owner: postgres
+-- Name: seq_proposal; Type: SEQUENCE; Schema: program; Owner: -
 --
 
 CREATE SEQUENCE program.seq_proposal
@@ -13702,10 +15451,8 @@ CREATE SEQUENCE program.seq_proposal
     CACHE 1;
 
 
-ALTER SEQUENCE program.seq_proposal OWNER TO postgres;
-
 --
--- Name: seq_realization; Type: SEQUENCE; Schema: program; Owner: postgres
+-- Name: seq_realization; Type: SEQUENCE; Schema: program; Owner: -
 --
 
 CREATE SEQUENCE program.seq_realization
@@ -13716,10 +15463,8 @@ CREATE SEQUENCE program.seq_realization
     CACHE 1;
 
 
-ALTER SEQUENCE program.seq_realization OWNER TO postgres;
-
 --
--- Name: seq_realizationbudget; Type: SEQUENCE; Schema: program; Owner: postgres
+-- Name: seq_realizationbudget; Type: SEQUENCE; Schema: program; Owner: -
 --
 
 CREATE SEQUENCE program.seq_realizationbudget
@@ -13730,10 +15475,8 @@ CREATE SEQUENCE program.seq_realizationbudget
     CACHE 1;
 
 
-ALTER SEQUENCE program.seq_realizationbudget OWNER TO postgres;
-
 --
--- Name: seq_realizationcost; Type: SEQUENCE; Schema: program; Owner: postgres
+-- Name: seq_realizationcost; Type: SEQUENCE; Schema: program; Owner: -
 --
 
 CREATE SEQUENCE program.seq_realizationcost
@@ -13744,10 +15487,8 @@ CREATE SEQUENCE program.seq_realizationcost
     CACHE 1;
 
 
-ALTER SEQUENCE program.seq_realizationcost OWNER TO postgres;
-
 --
--- Name: seq_realizationdetail; Type: SEQUENCE; Schema: program; Owner: postgres
+-- Name: seq_realizationdetail; Type: SEQUENCE; Schema: program; Owner: -
 --
 
 CREATE SEQUENCE program.seq_realizationdetail
@@ -13758,10 +15499,8 @@ CREATE SEQUENCE program.seq_realizationdetail
     CACHE 1;
 
 
-ALTER SEQUENCE program.seq_realizationdetail OWNER TO postgres;
-
 --
--- Name: seq_realizationmemo; Type: SEQUENCE; Schema: program; Owner: postgres
+-- Name: seq_realizationmemo; Type: SEQUENCE; Schema: program; Owner: -
 --
 
 CREATE SEQUENCE program.seq_realizationmemo
@@ -13772,10 +15511,8 @@ CREATE SEQUENCE program.seq_realizationmemo
     CACHE 1;
 
 
-ALTER SEQUENCE program.seq_realizationmemo OWNER TO postgres;
-
 --
--- Name: seq_realizationmemodetail; Type: SEQUENCE; Schema: program; Owner: postgres
+-- Name: seq_realizationmemodetail; Type: SEQUENCE; Schema: program; Owner: -
 --
 
 CREATE SEQUENCE program.seq_realizationmemodetail
@@ -13786,10 +15523,8 @@ CREATE SEQUENCE program.seq_realizationmemodetail
     CACHE 1;
 
 
-ALTER SEQUENCE program.seq_realizationmemodetail OWNER TO postgres;
-
 --
--- Name: seq_realizationpartner; Type: SEQUENCE; Schema: program; Owner: postgres
+-- Name: seq_realizationpartner; Type: SEQUENCE; Schema: program; Owner: -
 --
 
 CREATE SEQUENCE program.seq_realizationpartner
@@ -13800,10 +15535,8 @@ CREATE SEQUENCE program.seq_realizationpartner
     CACHE 1;
 
 
-ALTER SEQUENCE program.seq_realizationpartner OWNER TO postgres;
-
 --
--- Name: seq_realizationphoto; Type: SEQUENCE; Schema: program; Owner: postgres
+-- Name: seq_realizationphoto; Type: SEQUENCE; Schema: program; Owner: -
 --
 
 CREATE SEQUENCE program.seq_realizationphoto
@@ -13814,10 +15547,8 @@ CREATE SEQUENCE program.seq_realizationphoto
     CACHE 1;
 
 
-ALTER SEQUENCE program.seq_realizationphoto OWNER TO postgres;
-
 --
--- Name: seq_realizationreturn; Type: SEQUENCE; Schema: program; Owner: postgres
+-- Name: seq_realizationreturn; Type: SEQUENCE; Schema: program; Owner: -
 --
 
 CREATE SEQUENCE program.seq_realizationreturn
@@ -13828,10 +15559,8 @@ CREATE SEQUENCE program.seq_realizationreturn
     CACHE 1;
 
 
-ALTER SEQUENCE program.seq_realizationreturn OWNER TO postgres;
-
 --
--- Name: seq_realizationreturndetail; Type: SEQUENCE; Schema: program; Owner: postgres
+-- Name: seq_realizationreturndetail; Type: SEQUENCE; Schema: program; Owner: -
 --
 
 CREATE SEQUENCE program.seq_realizationreturndetail
@@ -13842,10 +15571,8 @@ CREATE SEQUENCE program.seq_realizationreturndetail
     CACHE 1;
 
 
-ALTER SEQUENCE program.seq_realizationreturndetail OWNER TO postgres;
-
 --
--- Name: seq_reconcileprocess; Type: SEQUENCE; Schema: program; Owner: postgres
+-- Name: seq_reconcileprocess; Type: SEQUENCE; Schema: program; Owner: -
 --
 
 CREATE SEQUENCE program.seq_reconcileprocess
@@ -13856,10 +15583,8 @@ CREATE SEQUENCE program.seq_reconcileprocess
     CACHE 1;
 
 
-ALTER SEQUENCE program.seq_reconcileprocess OWNER TO postgres;
-
 --
--- Name: seq_region; Type: SEQUENCE; Schema: program; Owner: postgres
+-- Name: seq_region; Type: SEQUENCE; Schema: program; Owner: -
 --
 
 CREATE SEQUENCE program.seq_region
@@ -13870,10 +15595,8 @@ CREATE SEQUENCE program.seq_region
     CACHE 1;
 
 
-ALTER SEQUENCE program.seq_region OWNER TO postgres;
-
 --
--- Name: seq_rekeningpenghimpunanqurban; Type: SEQUENCE; Schema: program; Owner: postgres
+-- Name: seq_rekeningpenghimpunanqurban; Type: SEQUENCE; Schema: program; Owner: -
 --
 
 CREATE SEQUENCE program.seq_rekeningpenghimpunanqurban
@@ -13884,10 +15607,8 @@ CREATE SEQUENCE program.seq_rekeningpenghimpunanqurban
     CACHE 1;
 
 
-ALTER SEQUENCE program.seq_rekeningpenghimpunanqurban OWNER TO postgres;
-
 --
--- Name: seq_requestdistribusi; Type: SEQUENCE; Schema: program; Owner: postgres
+-- Name: seq_requestdistribusi; Type: SEQUENCE; Schema: program; Owner: -
 --
 
 CREATE SEQUENCE program.seq_requestdistribusi
@@ -13898,10 +15619,8 @@ CREATE SEQUENCE program.seq_requestdistribusi
     CACHE 1;
 
 
-ALTER SEQUENCE program.seq_requestdistribusi OWNER TO postgres;
-
 --
--- Name: seq_statusreceivablereport; Type: SEQUENCE; Schema: program; Owner: postgres
+-- Name: seq_statusreceivablereport; Type: SEQUENCE; Schema: program; Owner: -
 --
 
 CREATE SEQUENCE program.seq_statusreceivablereport
@@ -13912,10 +15631,8 @@ CREATE SEQUENCE program.seq_statusreceivablereport
     CACHE 1;
 
 
-ALTER SEQUENCE program.seq_statusreceivablereport OWNER TO postgres;
-
 --
--- Name: seq_statusrecrepdetail; Type: SEQUENCE; Schema: program; Owner: postgres
+-- Name: seq_statusrecrepdetail; Type: SEQUENCE; Schema: program; Owner: -
 --
 
 CREATE SEQUENCE program.seq_statusrecrepdetail
@@ -13926,10 +15643,8 @@ CREATE SEQUENCE program.seq_statusrecrepdetail
     CACHE 1;
 
 
-ALTER SEQUENCE program.seq_statusrecrepdetail OWNER TO postgres;
-
 --
--- Name: seq_transaction; Type: SEQUENCE; Schema: program; Owner: postgres
+-- Name: seq_transaction; Type: SEQUENCE; Schema: program; Owner: -
 --
 
 CREATE SEQUENCE program.seq_transaction
@@ -13940,10 +15655,8 @@ CREATE SEQUENCE program.seq_transaction
     CACHE 1;
 
 
-ALTER SEQUENCE program.seq_transaction OWNER TO postgres;
-
 --
--- Name: seq_transactionitem; Type: SEQUENCE; Schema: program; Owner: postgres
+-- Name: seq_transactionitem; Type: SEQUENCE; Schema: program; Owner: -
 --
 
 CREATE SEQUENCE program.seq_transactionitem
@@ -13954,10 +15667,8 @@ CREATE SEQUENCE program.seq_transactionitem
     CACHE 1;
 
 
-ALTER SEQUENCE program.seq_transactionitem OWNER TO postgres;
-
 --
--- Name: seq_uploadedstatement; Type: SEQUENCE; Schema: program; Owner: postgres
+-- Name: seq_uploadedstatement; Type: SEQUENCE; Schema: program; Owner: -
 --
 
 CREATE SEQUENCE program.seq_uploadedstatement
@@ -13968,10 +15679,8 @@ CREATE SEQUENCE program.seq_uploadedstatement
     CACHE 1;
 
 
-ALTER SEQUENCE program.seq_uploadedstatement OWNER TO postgres;
-
 --
--- Name: seq_visit; Type: SEQUENCE; Schema: program; Owner: postgres
+-- Name: seq_visit; Type: SEQUENCE; Schema: program; Owner: -
 --
 
 CREATE SEQUENCE program.seq_visit
@@ -13982,10 +15691,8 @@ CREATE SEQUENCE program.seq_visit
     CACHE 1;
 
 
-ALTER SEQUENCE program.seq_visit OWNER TO postgres;
-
 --
--- Name: seq_visititem; Type: SEQUENCE; Schema: program; Owner: postgres
+-- Name: seq_visititem; Type: SEQUENCE; Schema: program; Owner: -
 --
 
 CREATE SEQUENCE program.seq_visititem
@@ -13996,10 +15703,8 @@ CREATE SEQUENCE program.seq_visititem
     CACHE 1;
 
 
-ALTER SEQUENCE program.seq_visititem OWNER TO postgres;
-
 --
--- Name: seq_visitperson; Type: SEQUENCE; Schema: program; Owner: postgres
+-- Name: seq_visitperson; Type: SEQUENCE; Schema: program; Owner: -
 --
 
 CREATE SEQUENCE program.seq_visitperson
@@ -14010,10 +15715,8 @@ CREATE SEQUENCE program.seq_visitperson
     CACHE 1;
 
 
-ALTER SEQUENCE program.seq_visitperson OWNER TO postgres;
-
 --
--- Name: seq_worksector; Type: SEQUENCE; Schema: program; Owner: postgres
+-- Name: seq_worksector; Type: SEQUENCE; Schema: program; Owner: -
 --
 
 CREATE SEQUENCE program.seq_worksector
@@ -14024,10 +15727,8 @@ CREATE SEQUENCE program.seq_worksector
     CACHE 1;
 
 
-ALTER SEQUENCE program.seq_worksector OWNER TO postgres;
-
 --
--- Name: sessionblob; Type: TABLE; Schema: program; Owner: postgres
+-- Name: sessionblob; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.sessionblob (
@@ -14038,61 +15739,8 @@ CREATE TABLE program.sessionblob (
 );
 
 
-ALTER TABLE program.sessionblob OWNER TO postgres;
-
 --
--- Name: statusreceivablereport; Type: TABLE; Schema: program; Owner: postgres
---
-
-CREATE TABLE program.statusreceivablereport (
-    statusreceivableid integer NOT NULL,
-    programtype character varying(1),
-    realizationid integer,
-    realmemoid integer,
-    receivablereportamount numeric(36,10),
-    receivablereportdate timestamp without time zone,
-    receivableinputdate timestamp without time zone,
-    receivablereportdesc character varying(200),
-    receivablereportstatus character varying(10),
-    receivablereportuserauth character varying(30),
-    receivablereportuserinput character varying(30),
-    branchcode character varying(10),
-    lastupdatedate timestamp without time zone,
-    lastupdateuser character varying(30)
-);
-
-
-ALTER TABLE program.statusreceivablereport OWNER TO postgres;
-
---
--- Name: statusrecrepdetail; Type: TABLE; Schema: program; Owner: postgres
---
-
-CREATE TABLE program.statusrecrepdetail (
-    statusrecrepdetailid integer NOT NULL,
-    productid integer,
-    ashnaf character varying(1),
-    mustahiqproductid integer,
-    detaildescription character varying(200),
-    accountno character varying(30),
-    realizationamount numeric(36,10),
-    reportamount numeric(36,10),
-    statusreceivableid integer NOT NULL,
-    transactionid integer,
-    realizationdetailid integer,
-    reportdetailstatus character varying(1),
-    recipientname character varying(100),
-    recipientphonenumber character varying(30),
-    processdate timestamp without time zone,
-    updatedate timestamp without time zone,
-    updateuser character varying(30)
-);
-
-
-ALTER TABLE program.statusrecrepdetail OWNER TO postgres;
-
---
--- Name: tmp_budget; Type: TABLE; Schema: program; Owner: postgres
+-- Name: tmp_budget; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.tmp_budget (
@@ -14102,10 +15750,8 @@ CREATE TABLE program.tmp_budget (
 );
 
 
-ALTER TABLE program.tmp_budget OWNER TO postgres;
-
 --
--- Name: tmp_migmustahiqproduct; Type: TABLE; Schema: program; Owner: postgres
+-- Name: tmp_migmustahiqproduct; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.tmp_migmustahiqproduct (
@@ -14137,10 +15783,8 @@ CREATE TABLE program.tmp_migmustahiqproduct (
 );
 
 
-ALTER TABLE program.tmp_migmustahiqproduct OWNER TO postgres;
-
 --
--- Name: tmp_migrasikodepos; Type: TABLE; Schema: program; Owner: postgres
+-- Name: tmp_migrasikodepos; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.tmp_migrasikodepos (
@@ -14159,10 +15803,8 @@ CREATE TABLE program.tmp_migrasikodepos (
 );
 
 
-ALTER TABLE program.tmp_migrasikodepos OWNER TO postgres;
-
 --
--- Name: transaction; Type: TABLE; Schema: program; Owner: postgres
+-- Name: transaction; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.transaction (
@@ -14200,10 +15842,8 @@ CREATE TABLE program.transaction (
 );
 
 
-ALTER TABLE program.transaction OWNER TO postgres;
-
 --
--- Name: transactionaccount; Type: TABLE; Schema: program; Owner: postgres
+-- Name: transactionaccount; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.transactionaccount (
@@ -14226,10 +15866,8 @@ CREATE TABLE program.transactionaccount (
 );
 
 
-ALTER TABLE program.transactionaccount OWNER TO postgres;
-
 --
--- Name: transactiontype; Type: TABLE; Schema: program; Owner: postgres
+-- Name: transactiontype; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.transactiontype (
@@ -14239,10 +15877,8 @@ CREATE TABLE program.transactiontype (
 );
 
 
-ALTER TABLE program.transactiontype OWNER TO postgres;
-
 --
--- Name: uploadedstatement; Type: TABLE; Schema: program; Owner: postgres
+-- Name: uploadedstatement; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.uploadedstatement (
@@ -14263,10 +15899,8 @@ CREATE TABLE program.uploadedstatement (
 );
 
 
-ALTER TABLE program.uploadedstatement OWNER TO postgres;
-
 --
--- Name: v_mustahiq; Type: VIEW; Schema: program; Owner: postgres
+-- Name: v_mustahiq; Type: VIEW; Schema: program; Owner: -
 --
 
 CREATE VIEW program.v_mustahiq AS
@@ -14280,10 +15914,8 @@ CREATE VIEW program.v_mustahiq AS
   WHERE (m.customerid = c.customerid);
 
 
-ALTER VIEW program.v_mustahiq OWNER TO postgres;
-
 --
--- Name: v_mustahiqdata; Type: VIEW; Schema: program; Owner: postgres
+-- Name: v_mustahiqdata; Type: VIEW; Schema: program; Owner: -
 --
 
 CREATE VIEW program.v_mustahiqdata AS
@@ -14303,10 +15935,8 @@ CREATE VIEW program.v_mustahiqdata AS
   WHERE (m.customerid = c.customerid);
 
 
-ALTER VIEW program.v_mustahiqdata OWNER TO postgres;
-
 --
--- Name: reconciletransaction; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: reconciletransaction; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.reconciletransaction (
@@ -14330,10 +15960,8 @@ CREATE TABLE transaction.reconciletransaction (
 );
 
 
-ALTER TABLE transaction.reconciletransaction OWNER TO postgres;
-
 --
--- Name: v_reconcilequrban; Type: VIEW; Schema: program; Owner: postgres
+-- Name: v_reconcilequrban; Type: VIEW; Schema: program; Owner: -
 --
 
 CREATE VIEW program.v_reconcilequrban AS
@@ -14348,10 +15976,8 @@ CREATE VIEW program.v_reconcilequrban AS
    FROM transaction.reconciletransaction;
 
 
-ALTER VIEW program.v_reconcilequrban OWNER TO postgres;
-
 --
--- Name: v_reconciletransaction; Type: VIEW; Schema: program; Owner: postgres
+-- Name: v_reconciletransaction; Type: VIEW; Schema: program; Owner: -
 --
 
 CREATE VIEW program.v_reconciletransaction AS
@@ -14367,23 +15993,8 @@ CREATE VIEW program.v_reconciletransaction AS
   WHERE ((reconstatus)::text <> 'T'::text);
 
 
-ALTER VIEW program.v_reconciletransaction OWNER TO postgres;
-
 --
--- Name: vemployee; Type: VIEW; Schema: program; Owner: postgres
---
-
-CREATE VIEW program.vemployee AS
- SELECT e.employeeid,
-    i.individuname AS employeename
-   FROM (personalia.employee e
-     JOIN personalia.individu i ON ((e.individuid = i.individuid)));
-
-
-ALTER VIEW program.vemployee OWNER TO postgres;
-
---
--- Name: visit; Type: TABLE; Schema: program; Owner: postgres
+-- Name: visit; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.visit (
@@ -14399,10 +16010,8 @@ CREATE TABLE program.visit (
 );
 
 
-ALTER TABLE program.visit OWNER TO postgres;
-
 --
--- Name: visititem; Type: TABLE; Schema: program; Owner: postgres
+-- Name: visititem; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.visititem (
@@ -14413,10 +16022,8 @@ CREATE TABLE program.visititem (
 );
 
 
-ALTER TABLE program.visititem OWNER TO postgres;
-
 --
--- Name: visitperson; Type: TABLE; Schema: program; Owner: postgres
+-- Name: visitperson; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.visitperson (
@@ -14428,10 +16035,8 @@ CREATE TABLE program.visitperson (
 );
 
 
-ALTER TABLE program.visitperson OWNER TO postgres;
-
 --
--- Name: volunteer; Type: TABLE; Schema: program; Owner: postgres
+-- Name: volunteer; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.volunteer (
@@ -14446,10 +16051,8 @@ CREATE TABLE program.volunteer (
 );
 
 
-ALTER TABLE program.volunteer OWNER TO postgres;
-
 --
--- Name: volunteertransaction; Type: TABLE; Schema: program; Owner: postgres
+-- Name: volunteertransaction; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.volunteertransaction (
@@ -14458,10 +16061,8 @@ CREATE TABLE program.volunteertransaction (
 );
 
 
-ALTER TABLE program.volunteertransaction OWNER TO postgres;
-
 --
--- Name: vproduct; Type: TABLE; Schema: program; Owner: postgres
+-- Name: vproduct; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.vproduct (
@@ -14480,10 +16081,8 @@ CREATE TABLE program.vproduct (
 );
 
 
-ALTER TABLE program.vproduct OWNER TO postgres;
-
 --
--- Name: worksector; Type: TABLE; Schema: program; Owner: postgres
+-- Name: worksector; Type: TABLE; Schema: program; Owner: -
 --
 
 CREATE TABLE program.worksector (
@@ -14494,10 +16093,8 @@ CREATE TABLE program.worksector (
 );
 
 
-ALTER TABLE program.worksector OWNER TO postgres;
-
 --
--- Name: accountdetail; Type: TABLE; Schema: public; Owner: postgres
+-- Name: accountdetail; Type: TABLE; Schema: public; Owner: -
 --
 
 CREATE TABLE public.accountdetail (
@@ -14506,10 +16103,8 @@ CREATE TABLE public.accountdetail (
 );
 
 
-ALTER TABLE public.accountdetail OWNER TO postgres;
-
 --
--- Name: accountgroup; Type: TABLE; Schema: public; Owner: postgres
+-- Name: accountgroup; Type: TABLE; Schema: public; Owner: -
 --
 
 CREATE TABLE public.accountgroup (
@@ -14519,10 +16114,8 @@ CREATE TABLE public.accountgroup (
 );
 
 
-ALTER TABLE public.accountgroup OWNER TO postgres;
-
 --
--- Name: accountinterface; Type: TABLE; Schema: public; Owner: postgres
+-- Name: accountinterface; Type: TABLE; Schema: public; Owner: -
 --
 
 CREATE TABLE public.accountinterface (
@@ -14535,10 +16128,8 @@ CREATE TABLE public.accountinterface (
 );
 
 
-ALTER TABLE public.accountinterface OWNER TO postgres;
-
 --
--- Name: accountinterfacemember; Type: TABLE; Schema: public; Owner: postgres
+-- Name: accountinterfacemember; Type: TABLE; Schema: public; Owner: -
 --
 
 CREATE TABLE public.accountinterfacemember (
@@ -14548,10 +16139,8 @@ CREATE TABLE public.accountinterfacemember (
 );
 
 
-ALTER TABLE public.accountinterfacemember OWNER TO postgres;
-
 --
--- Name: accountmanager; Type: TABLE; Schema: public; Owner: postgres
+-- Name: accountmanager; Type: TABLE; Schema: public; Owner: -
 --
 
 CREATE TABLE public.accountmanager (
@@ -14563,10 +16152,8 @@ CREATE TABLE public.accountmanager (
 );
 
 
-ALTER TABLE public.accountmanager OWNER TO postgres;
-
 --
--- Name: accsubsystem; Type: TABLE; Schema: public; Owner: postgres
+-- Name: accsubsystem; Type: TABLE; Schema: public; Owner: -
 --
 
 CREATE TABLE public.accsubsystem (
@@ -14586,10 +16173,8 @@ CREATE TABLE public.accsubsystem (
 );
 
 
-ALTER TABLE public.accsubsystem OWNER TO postgres;
-
 --
--- Name: appsubsystem; Type: TABLE; Schema: public; Owner: postgres
+-- Name: appsubsystem; Type: TABLE; Schema: public; Owner: -
 --
 
 CREATE TABLE public.appsubsystem (
@@ -14605,10 +16190,8 @@ CREATE TABLE public.appsubsystem (
 );
 
 
-ALTER TABLE public.appsubsystem OWNER TO postgres;
-
 --
--- Name: blobregistration; Type: TABLE; Schema: public; Owner: postgres
+-- Name: blobregistration; Type: TABLE; Schema: public; Owner: -
 --
 
 CREATE TABLE public.blobregistration (
@@ -14617,10 +16200,8 @@ CREATE TABLE public.blobregistration (
 );
 
 
-ALTER TABLE public.blobregistration OWNER TO postgres;
-
 --
--- Name: branchlocation; Type: VIEW; Schema: public; Owner: postgres
+-- Name: branchlocation; Type: VIEW; Schema: public; Owner: -
 --
 
 CREATE VIEW public.branchlocation AS
@@ -14637,10 +16218,8 @@ CREATE VIEW public.branchlocation AS
    FROM enterprise.cabang;
 
 
-ALTER VIEW public.branchlocation OWNER TO postgres;
-
 --
--- Name: branchlocation_old; Type: TABLE; Schema: public; Owner: postgres
+-- Name: branchlocation_old; Type: TABLE; Schema: public; Owner: -
 --
 
 CREATE TABLE public.branchlocation_old (
@@ -14654,10 +16233,8 @@ CREATE TABLE public.branchlocation_old (
 );
 
 
-ALTER TABLE public.branchlocation_old OWNER TO postgres;
-
 --
--- Name: cpalpamapping; Type: TABLE; Schema: public; Owner: postgres
+-- Name: cpalpamapping; Type: TABLE; Schema: public; Owner: -
 --
 
 CREATE TABLE public.cpalpamapping (
@@ -14667,10 +16244,8 @@ CREATE TABLE public.cpalpamapping (
 );
 
 
-ALTER TABLE public.cpalpamapping OWNER TO postgres;
-
 --
--- Name: currency_pkpu; Type: TABLE; Schema: public; Owner: postgres
+-- Name: currency_pkpu; Type: TABLE; Schema: public; Owner: -
 --
 
 CREATE TABLE public.currency_pkpu (
@@ -14707,10 +16282,8 @@ CREATE TABLE public.currency_pkpu (
 );
 
 
-ALTER TABLE public.currency_pkpu OWNER TO postgres;
-
 --
--- Name: custom_idgen; Type: TABLE; Schema: public; Owner: postgres
+-- Name: custom_idgen; Type: TABLE; Schema: public; Owner: -
 --
 
 CREATE TABLE public.custom_idgen (
@@ -14721,10 +16294,8 @@ CREATE TABLE public.custom_idgen (
 );
 
 
-ALTER TABLE public.custom_idgen OWNER TO postgres;
-
 --
--- Name: daemons; Type: TABLE; Schema: public; Owner: postgres
+-- Name: daemons; Type: TABLE; Schema: public; Owner: -
 --
 
 CREATE TABLE public.daemons (
@@ -14733,10 +16304,8 @@ CREATE TABLE public.daemons (
 );
 
 
-ALTER TABLE public.daemons OWNER TO postgres;
-
 --
--- Name: mustahiqadditionalinfo; Type: TABLE; Schema: public; Owner: postgres
+-- Name: mustahiqadditionalinfo; Type: TABLE; Schema: public; Owner: -
 --
 
 CREATE TABLE public.mustahiqadditionalinfo (
@@ -14762,10 +16331,8 @@ CREATE TABLE public.mustahiqadditionalinfo (
 );
 
 
-ALTER TABLE public.mustahiqadditionalinfo OWNER TO postgres;
-
 --
--- Name: seq_menu; Type: SEQUENCE; Schema: public; Owner: postgres
+-- Name: seq_menu; Type: SEQUENCE; Schema: public; Owner: -
 --
 
 CREATE SEQUENCE public.seq_menu
@@ -14776,10 +16343,8 @@ CREATE SEQUENCE public.seq_menu
     CACHE 1;
 
 
-ALTER SEQUENCE public.seq_menu OWNER TO postgres;
-
 --
--- Name: seq_menuhierarchy; Type: SEQUENCE; Schema: public; Owner: postgres
+-- Name: seq_menuhierarchy; Type: SEQUENCE; Schema: public; Owner: -
 --
 
 CREATE SEQUENCE public.seq_menuhierarchy
@@ -14790,10 +16355,8 @@ CREATE SEQUENCE public.seq_menuhierarchy
     CACHE 1;
 
 
-ALTER SEQUENCE public.seq_menuhierarchy OWNER TO postgres;
-
 --
--- Name: seq_mustahiqadditionalinfo; Type: SEQUENCE; Schema: public; Owner: postgres
+-- Name: seq_mustahiqadditionalinfo; Type: SEQUENCE; Schema: public; Owner: -
 --
 
 CREATE SEQUENCE public.seq_mustahiqadditionalinfo
@@ -14804,10 +16367,8 @@ CREATE SEQUENCE public.seq_mustahiqadditionalinfo
     CACHE 1;
 
 
-ALTER SEQUENCE public.seq_mustahiqadditionalinfo OWNER TO postgres;
-
 --
--- Name: seq_rolemenulist; Type: SEQUENCE; Schema: public; Owner: postgres
+-- Name: seq_rolemenulist; Type: SEQUENCE; Schema: public; Owner: -
 --
 
 CREATE SEQUENCE public.seq_rolemenulist
@@ -14818,10 +16379,8 @@ CREATE SEQUENCE public.seq_rolemenulist
     CACHE 1;
 
 
-ALTER SEQUENCE public.seq_rolemenulist OWNER TO postgres;
-
 --
--- Name: seq_usermenulist; Type: SEQUENCE; Schema: public; Owner: postgres
+-- Name: seq_usermenulist; Type: SEQUENCE; Schema: public; Owner: -
 --
 
 CREATE SEQUENCE public.seq_usermenulist
@@ -14832,10 +16391,8 @@ CREATE SEQUENCE public.seq_usermenulist
     CACHE 1;
 
 
-ALTER SEQUENCE public.seq_usermenulist OWNER TO postgres;
-
 --
--- Name: tmp_migrasikodepos; Type: TABLE; Schema: public; Owner: postgres
+-- Name: tmp_migrasikodepos; Type: TABLE; Schema: public; Owner: -
 --
 
 CREATE TABLE public.tmp_migrasikodepos (
@@ -14854,10 +16411,8 @@ CREATE TABLE public.tmp_migrasikodepos (
 );
 
 
-ALTER TABLE public.tmp_migrasikodepos OWNER TO postgres;
-
 --
--- Name: academicvalue; Type: TABLE; Schema: school; Owner: postgres
+-- Name: academicvalue; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.academicvalue (
@@ -14871,10 +16426,8 @@ CREATE TABLE school.academicvalue (
 );
 
 
-ALTER TABLE school.academicvalue OWNER TO postgres;
-
 --
--- Name: academicvalueitem; Type: TABLE; Schema: school; Owner: postgres
+-- Name: academicvalueitem; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.academicvalueitem (
@@ -14891,10 +16444,8 @@ CREATE TABLE school.academicvalueitem (
 );
 
 
-ALTER TABLE school.academicvalueitem OWNER TO postgres;
-
 --
--- Name: academicvalueitemtemplate; Type: TABLE; Schema: school; Owner: postgres
+-- Name: academicvalueitemtemplate; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.academicvalueitemtemplate (
@@ -14912,10 +16463,8 @@ CREATE TABLE school.academicvalueitemtemplate (
 );
 
 
-ALTER TABLE school.academicvalueitemtemplate OWNER TO postgres;
-
 --
--- Name: academicvaluetemplate; Type: TABLE; Schema: school; Owner: postgres
+-- Name: academicvaluetemplate; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.academicvaluetemplate (
@@ -14927,10 +16476,8 @@ CREATE TABLE school.academicvaluetemplate (
 );
 
 
-ALTER TABLE school.academicvaluetemplate OWNER TO postgres;
-
 --
--- Name: achievement; Type: TABLE; Schema: school; Owner: postgres
+-- Name: achievement; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.achievement (
@@ -14942,10 +16489,8 @@ CREATE TABLE school.achievement (
 );
 
 
-ALTER TABLE school.achievement OWNER TO postgres;
-
 --
--- Name: achievementactivities; Type: TABLE; Schema: school; Owner: postgres
+-- Name: achievementactivities; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.achievementactivities (
@@ -14959,10 +16504,8 @@ CREATE TABLE school.achievementactivities (
 );
 
 
-ALTER TABLE school.achievementactivities OWNER TO postgres;
-
 --
--- Name: activityappraisal; Type: TABLE; Schema: school; Owner: postgres
+-- Name: activityappraisal; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.activityappraisal (
@@ -14980,10 +16523,8 @@ CREATE TABLE school.activityappraisal (
 );
 
 
-ALTER TABLE school.activityappraisal OWNER TO postgres;
-
 --
--- Name: activityappraisalitem; Type: TABLE; Schema: school; Owner: postgres
+-- Name: activityappraisalitem; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.activityappraisalitem (
@@ -14997,10 +16538,8 @@ CREATE TABLE school.activityappraisalitem (
 );
 
 
-ALTER TABLE school.activityappraisalitem OWNER TO postgres;
-
 --
--- Name: activityappraisalitemtemplate; Type: TABLE; Schema: school; Owner: postgres
+-- Name: activityappraisalitemtemplate; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.activityappraisalitemtemplate (
@@ -15021,10 +16560,8 @@ CREATE TABLE school.activityappraisalitemtemplate (
 );
 
 
-ALTER TABLE school.activityappraisalitemtemplate OWNER TO postgres;
-
 --
--- Name: activityschool; Type: TABLE; Schema: school; Owner: postgres
+-- Name: activityschool; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.activityschool (
@@ -15038,10 +16575,8 @@ CREATE TABLE school.activityschool (
 );
 
 
-ALTER TABLE school.activityschool OWNER TO postgres;
-
 --
--- Name: agenda; Type: TABLE; Schema: school; Owner: postgres
+-- Name: agenda; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.agenda (
@@ -15052,10 +16587,8 @@ CREATE TABLE school.agenda (
 );
 
 
-ALTER TABLE school.agenda OWNER TO postgres;
-
 --
--- Name: agendaitem; Type: TABLE; Schema: school; Owner: postgres
+-- Name: agendaitem; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.agendaitem (
@@ -15066,10 +16599,8 @@ CREATE TABLE school.agendaitem (
 );
 
 
-ALTER TABLE school.agendaitem OWNER TO postgres;
-
 --
--- Name: agendaitemtemplate; Type: TABLE; Schema: school; Owner: postgres
+-- Name: agendaitemtemplate; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.agendaitemtemplate (
@@ -15081,10 +16612,8 @@ CREATE TABLE school.agendaitemtemplate (
 );
 
 
-ALTER TABLE school.agendaitemtemplate OWNER TO postgres;
-
 --
--- Name: agendatemplate; Type: TABLE; Schema: school; Owner: postgres
+-- Name: agendatemplate; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.agendatemplate (
@@ -15096,10 +16625,8 @@ CREATE TABLE school.agendatemplate (
 );
 
 
-ALTER TABLE school.agendatemplate OWNER TO postgres;
-
 --
--- Name: appraisal; Type: TABLE; Schema: school; Owner: postgres
+-- Name: appraisal; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.appraisal (
@@ -15119,10 +16646,8 @@ CREATE TABLE school.appraisal (
 );
 
 
-ALTER TABLE school.appraisal OWNER TO postgres;
-
 --
--- Name: appraisalitem; Type: TABLE; Schema: school; Owner: postgres
+-- Name: appraisalitem; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.appraisalitem (
@@ -15136,10 +16661,8 @@ CREATE TABLE school.appraisalitem (
 );
 
 
-ALTER TABLE school.appraisalitem OWNER TO postgres;
-
 --
--- Name: appraisalitemgroup; Type: TABLE; Schema: school; Owner: postgres
+-- Name: appraisalitemgroup; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.appraisalitemgroup (
@@ -15148,10 +16671,8 @@ CREATE TABLE school.appraisalitemgroup (
 );
 
 
-ALTER TABLE school.appraisalitemgroup OWNER TO postgres;
-
 --
--- Name: appraisalitemtemplate; Type: TABLE; Schema: school; Owner: postgres
+-- Name: appraisalitemtemplate; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.appraisalitemtemplate (
@@ -15172,10 +16693,8 @@ CREATE TABLE school.appraisalitemtemplate (
 );
 
 
-ALTER TABLE school.appraisalitemtemplate OWNER TO postgres;
-
 --
--- Name: appraisaltemplate; Type: TABLE; Schema: school; Owner: postgres
+-- Name: appraisaltemplate; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.appraisaltemplate (
@@ -15186,10 +16705,8 @@ CREATE TABLE school.appraisaltemplate (
 );
 
 
-ALTER TABLE school.appraisaltemplate OWNER TO postgres;
-
 --
--- Name: attendance; Type: TABLE; Schema: school; Owner: postgres
+-- Name: attendance; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.attendance (
@@ -15216,10 +16733,8 @@ CREATE TABLE school.attendance (
 );
 
 
-ALTER TABLE school.attendance OWNER TO postgres;
-
 --
--- Name: careerhistory; Type: TABLE; Schema: school; Owner: postgres
+-- Name: careerhistory; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.careerhistory (
@@ -15231,10 +16746,8 @@ CREATE TABLE school.careerhistory (
 );
 
 
-ALTER TABLE school.careerhistory OWNER TO postgres;
-
 --
--- Name: classhistory; Type: TABLE; Schema: school; Owner: postgres
+-- Name: classhistory; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.classhistory (
@@ -15248,10 +16761,8 @@ CREATE TABLE school.classhistory (
 );
 
 
-ALTER TABLE school.classhistory OWNER TO postgres;
-
 --
--- Name: club; Type: TABLE; Schema: school; Owner: postgres
+-- Name: club; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.club (
@@ -15263,10 +16774,8 @@ CREATE TABLE school.club (
 );
 
 
-ALTER TABLE school.club OWNER TO postgres;
-
 --
--- Name: companion; Type: TABLE; Schema: school; Owner: postgres
+-- Name: companion; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.companion (
@@ -15277,10 +16786,8 @@ CREATE TABLE school.companion (
 );
 
 
-ALTER TABLE school.companion OWNER TO postgres;
-
 --
--- Name: companioncontract; Type: TABLE; Schema: school; Owner: postgres
+-- Name: companioncontract; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.companioncontract (
@@ -15301,10 +16808,8 @@ CREATE TABLE school.companioncontract (
 );
 
 
-ALTER TABLE school.companioncontract OWNER TO postgres;
-
 --
--- Name: companionproduct; Type: TABLE; Schema: school; Owner: postgres
+-- Name: companionproduct; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.companionproduct (
@@ -15314,10 +16819,8 @@ CREATE TABLE school.companionproduct (
 );
 
 
-ALTER TABLE school.companionproduct OWNER TO postgres;
-
 --
--- Name: companionvisit; Type: TABLE; Schema: school; Owner: postgres
+-- Name: companionvisit; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.companionvisit (
@@ -15333,10 +16836,8 @@ CREATE TABLE school.companionvisit (
 );
 
 
-ALTER TABLE school.companionvisit OWNER TO postgres;
-
 --
--- Name: companionvisititem; Type: TABLE; Schema: school; Owner: postgres
+-- Name: companionvisititem; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.companionvisititem (
@@ -15350,10 +16851,8 @@ CREATE TABLE school.companionvisititem (
 );
 
 
-ALTER TABLE school.companionvisititem OWNER TO postgres;
-
 --
--- Name: companionvisititemtemplate; Type: TABLE; Schema: school; Owner: postgres
+-- Name: companionvisititemtemplate; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.companionvisititemtemplate (
@@ -15372,10 +16871,8 @@ CREATE TABLE school.companionvisititemtemplate (
 );
 
 
-ALTER TABLE school.companionvisititemtemplate OWNER TO postgres;
-
 --
--- Name: contracthistory; Type: TABLE; Schema: school; Owner: postgres
+-- Name: contracthistory; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.contracthistory (
@@ -15387,10 +16884,8 @@ CREATE TABLE school.contracthistory (
 );
 
 
-ALTER TABLE school.contracthistory OWNER TO postgres;
-
 --
--- Name: custom_idgen; Type: TABLE; Schema: school; Owner: postgres
+-- Name: custom_idgen; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.custom_idgen (
@@ -15401,10 +16896,8 @@ CREATE TABLE school.custom_idgen (
 );
 
 
-ALTER TABLE school.custom_idgen OWNER TO postgres;
-
 --
--- Name: customer; Type: TABLE; Schema: school; Owner: postgres
+-- Name: customer; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.customer (
@@ -15430,10 +16923,8 @@ CREATE TABLE school.customer (
 );
 
 
-ALTER TABLE school.customer OWNER TO postgres;
-
 --
--- Name: customercorporate; Type: TABLE; Schema: school; Owner: postgres
+-- Name: customercorporate; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.customercorporate (
@@ -15447,10 +16938,8 @@ CREATE TABLE school.customercorporate (
 );
 
 
-ALTER TABLE school.customercorporate OWNER TO postgres;
-
 --
--- Name: customerpersonal; Type: TABLE; Schema: school; Owner: postgres
+-- Name: customerpersonal; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.customerpersonal (
@@ -15499,10 +16988,8 @@ CREATE TABLE school.customerpersonal (
 );
 
 
-ALTER TABLE school.customerpersonal OWNER TO postgres;
-
 --
--- Name: education; Type: TABLE; Schema: school; Owner: postgres
+-- Name: education; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.education (
@@ -15517,10 +17004,8 @@ CREATE TABLE school.education (
 );
 
 
-ALTER TABLE school.education OWNER TO postgres;
-
 --
--- Name: employee; Type: TABLE; Schema: school; Owner: postgres
+-- Name: employee; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.employee (
@@ -15546,10 +17031,8 @@ CREATE TABLE school.employee (
 );
 
 
-ALTER TABLE school.employee OWNER TO postgres;
-
 --
--- Name: employeedevelopmentprogram; Type: TABLE; Schema: school; Owner: postgres
+-- Name: employeedevelopmentprogram; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.employeedevelopmentprogram (
@@ -15565,10 +17048,8 @@ CREATE TABLE school.employeedevelopmentprogram (
 );
 
 
-ALTER TABLE school.employeedevelopmentprogram OWNER TO postgres;
-
 --
--- Name: employeetraining; Type: TABLE; Schema: school; Owner: postgres
+-- Name: employeetraining; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.employeetraining (
@@ -15582,10 +17063,8 @@ CREATE TABLE school.employeetraining (
 );
 
 
-ALTER TABLE school.employeetraining OWNER TO postgres;
-
 --
--- Name: enum_int; Type: TABLE; Schema: school; Owner: postgres
+-- Name: enum_int; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.enum_int (
@@ -15595,10 +17074,8 @@ CREATE TABLE school.enum_int (
 );
 
 
-ALTER TABLE school.enum_int OWNER TO postgres;
-
 --
--- Name: enum_varchar; Type: TABLE; Schema: school; Owner: postgres
+-- Name: enum_varchar; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.enum_varchar (
@@ -15608,10 +17085,8 @@ CREATE TABLE school.enum_varchar (
 );
 
 
-ALTER TABLE school.enum_varchar OWNER TO postgres;
-
 --
--- Name: equipment; Type: TABLE; Schema: school; Owner: postgres
+-- Name: equipment; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.equipment (
@@ -15624,10 +17099,8 @@ CREATE TABLE school.equipment (
 );
 
 
-ALTER TABLE school.equipment OWNER TO postgres;
-
 --
--- Name: family; Type: TABLE; Schema: school; Owner: postgres
+-- Name: family; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.family (
@@ -15643,10 +17116,8 @@ CREATE TABLE school.family (
 );
 
 
-ALTER TABLE school.family OWNER TO postgres;
-
 --
--- Name: formaleducation; Type: TABLE; Schema: school; Owner: postgres
+-- Name: formaleducation; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.formaleducation (
@@ -15657,10 +17128,8 @@ CREATE TABLE school.formaleducation (
 );
 
 
-ALTER TABLE school.formaleducation OWNER TO postgres;
-
 --
--- Name: healthplafond; Type: TABLE; Schema: school; Owner: postgres
+-- Name: healthplafond; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.healthplafond (
@@ -15675,10 +17144,8 @@ CREATE TABLE school.healthplafond (
 );
 
 
-ALTER TABLE school.healthplafond OWNER TO postgres;
-
 --
--- Name: healthreimbursement; Type: TABLE; Schema: school; Owner: postgres
+-- Name: healthreimbursement; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.healthreimbursement (
@@ -15690,10 +17157,8 @@ CREATE TABLE school.healthreimbursement (
 );
 
 
-ALTER TABLE school.healthreimbursement OWNER TO postgres;
-
 --
--- Name: id_gen; Type: TABLE; Schema: school; Owner: postgres
+-- Name: id_gen; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.id_gen (
@@ -15703,10 +17168,8 @@ CREATE TABLE school.id_gen (
 );
 
 
-ALTER TABLE school.id_gen OWNER TO postgres;
-
 --
--- Name: individu; Type: TABLE; Schema: school; Owner: postgres
+-- Name: individu; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.individu (
@@ -15747,10 +17210,8 @@ CREATE TABLE school.individu (
 );
 
 
-ALTER TABLE school.individu OWNER TO postgres;
-
 --
--- Name: infrastructure; Type: TABLE; Schema: school; Owner: postgres
+-- Name: infrastructure; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.infrastructure (
@@ -15761,10 +17222,8 @@ CREATE TABLE school.infrastructure (
 );
 
 
-ALTER TABLE school.infrastructure OWNER TO postgres;
-
 --
--- Name: logincorporate; Type: TABLE; Schema: school; Owner: postgres
+-- Name: logincorporate; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.logincorporate (
@@ -15773,10 +17232,8 @@ CREATE TABLE school.logincorporate (
 );
 
 
-ALTER TABLE school.logincorporate OWNER TO postgres;
-
 --
--- Name: mustahiq; Type: TABLE; Schema: school; Owner: postgres
+-- Name: mustahiq; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.mustahiq (
@@ -15787,10 +17244,8 @@ CREATE TABLE school.mustahiq (
 );
 
 
-ALTER TABLE school.mustahiq OWNER TO postgres;
-
 --
--- Name: mustahiqpersonal; Type: TABLE; Schema: school; Owner: postgres
+-- Name: mustahiqpersonal; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.mustahiqpersonal (
@@ -15798,10 +17253,8 @@ CREATE TABLE school.mustahiqpersonal (
 );
 
 
-ALTER TABLE school.mustahiqpersonal OWNER TO postgres;
-
 --
--- Name: mustahiqproduct; Type: TABLE; Schema: school; Owner: postgres
+-- Name: mustahiqproduct; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.mustahiqproduct (
@@ -15821,10 +17274,8 @@ CREATE TABLE school.mustahiqproduct (
 );
 
 
-ALTER TABLE school.mustahiqproduct OWNER TO postgres;
-
 --
--- Name: negara; Type: TABLE; Schema: school; Owner: postgres
+-- Name: negara; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.negara (
@@ -15833,10 +17284,8 @@ CREATE TABLE school.negara (
 );
 
 
-ALTER TABLE school.negara OWNER TO postgres;
-
 --
--- Name: nonformaleducation; Type: TABLE; Schema: school; Owner: postgres
+-- Name: nonformaleducation; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.nonformaleducation (
@@ -15845,10 +17294,8 @@ CREATE TABLE school.nonformaleducation (
 );
 
 
-ALTER TABLE school.nonformaleducation OWNER TO postgres;
-
 --
--- Name: officialreport; Type: TABLE; Schema: school; Owner: postgres
+-- Name: officialreport; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.officialreport (
@@ -15861,10 +17308,8 @@ CREATE TABLE school.officialreport (
 );
 
 
-ALTER TABLE school.officialreport OWNER TO postgres;
-
 --
--- Name: officialreportofdamage; Type: TABLE; Schema: school; Owner: postgres
+-- Name: officialreportofdamage; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.officialreportofdamage (
@@ -15873,10 +17318,8 @@ CREATE TABLE school.officialreportofdamage (
 );
 
 
-ALTER TABLE school.officialreportofdamage OWNER TO postgres;
-
 --
--- Name: officialreportofreplacement; Type: TABLE; Schema: school; Owner: postgres
+-- Name: officialreportofreplacement; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.officialreportofreplacement (
@@ -15885,10 +17328,8 @@ CREATE TABLE school.officialreportofreplacement (
 );
 
 
-ALTER TABLE school.officialreportofreplacement OWNER TO postgres;
-
 --
--- Name: offwork; Type: TABLE; Schema: school; Owner: postgres
+-- Name: offwork; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.offwork (
@@ -15915,10 +17356,8 @@ CREATE TABLE school.offwork (
 );
 
 
-ALTER TABLE school.offwork OWNER TO postgres;
-
 --
--- Name: offworkmaternity; Type: TABLE; Schema: school; Owner: postgres
+-- Name: offworkmaternity; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.offworkmaternity (
@@ -15929,10 +17368,8 @@ CREATE TABLE school.offworkmaternity (
 );
 
 
-ALTER TABLE school.offworkmaternity OWNER TO postgres;
-
 --
--- Name: offworkpermit; Type: TABLE; Schema: school; Owner: postgres
+-- Name: offworkpermit; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.offworkpermit (
@@ -15942,10 +17379,8 @@ CREATE TABLE school.offworkpermit (
 );
 
 
-ALTER TABLE school.offworkpermit OWNER TO postgres;
-
 --
--- Name: offworkplafond; Type: TABLE; Schema: school; Owner: postgres
+-- Name: offworkplafond; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.offworkplafond (
@@ -15964,10 +17399,8 @@ CREATE TABLE school.offworkplafond (
 );
 
 
-ALTER TABLE school.offworkplafond OWNER TO postgres;
-
 --
--- Name: offworkregular; Type: TABLE; Schema: school; Owner: postgres
+-- Name: offworkregular; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.offworkregular (
@@ -15978,10 +17411,8 @@ CREATE TABLE school.offworkregular (
 );
 
 
-ALTER TABLE school.offworkregular OWNER TO postgres;
-
 --
--- Name: organizationexperience; Type: TABLE; Schema: school; Owner: postgres
+-- Name: organizationexperience; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.organizationexperience (
@@ -15994,10 +17425,8 @@ CREATE TABLE school.organizationexperience (
 );
 
 
-ALTER TABLE school.organizationexperience OWNER TO postgres;
-
 --
--- Name: paemployee; Type: TABLE; Schema: school; Owner: postgres
+-- Name: paemployee; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.paemployee (
@@ -16017,10 +17446,8 @@ CREATE TABLE school.paemployee (
 );
 
 
-ALTER TABLE school.paemployee OWNER TO postgres;
-
 --
--- Name: parameterglobal; Type: TABLE; Schema: school; Owner: postgres
+-- Name: parameterglobal; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.parameterglobal (
@@ -16036,10 +17463,8 @@ CREATE TABLE school.parameterglobal (
 );
 
 
-ALTER TABLE school.parameterglobal OWNER TO postgres;
-
 --
--- Name: paschool; Type: TABLE; Schema: school; Owner: postgres
+-- Name: paschool; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.paschool (
@@ -16050,10 +17475,8 @@ CREATE TABLE school.paschool (
 );
 
 
-ALTER TABLE school.paschool OWNER TO postgres;
-
 --
--- Name: performanceappraisal; Type: TABLE; Schema: school; Owner: postgres
+-- Name: performanceappraisal; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.performanceappraisal (
@@ -16071,10 +17494,8 @@ CREATE TABLE school.performanceappraisal (
 );
 
 
-ALTER TABLE school.performanceappraisal OWNER TO postgres;
-
 --
--- Name: performanceitem; Type: TABLE; Schema: school; Owner: postgres
+-- Name: performanceitem; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.performanceitem (
@@ -16095,10 +17516,8 @@ CREATE TABLE school.performanceitem (
 );
 
 
-ALTER TABLE school.performanceitem OWNER TO postgres;
-
 --
--- Name: performanceparameter; Type: TABLE; Schema: school; Owner: postgres
+-- Name: performanceparameter; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.performanceparameter (
@@ -16114,10 +17533,8 @@ CREATE TABLE school.performanceparameter (
 );
 
 
-ALTER TABLE school.performanceparameter OWNER TO postgres;
-
 --
--- Name: position; Type: TABLE; Schema: school; Owner: postgres
+-- Name: position; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school."position" (
@@ -16129,10 +17546,8 @@ CREATE TABLE school."position" (
 );
 
 
-ALTER TABLE school."position" OWNER TO postgres;
-
 --
--- Name: pptemplate; Type: TABLE; Schema: school; Owner: postgres
+-- Name: pptemplate; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.pptemplate (
@@ -16144,10 +17559,8 @@ CREATE TABLE school.pptemplate (
 );
 
 
-ALTER TABLE school.pptemplate OWNER TO postgres;
-
 --
--- Name: pptemplateitem; Type: TABLE; Schema: school; Owner: postgres
+-- Name: pptemplateitem; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.pptemplateitem (
@@ -16158,10 +17571,8 @@ CREATE TABLE school.pptemplateitem (
 );
 
 
-ALTER TABLE school.pptemplateitem OWNER TO postgres;
-
 --
--- Name: product; Type: TABLE; Schema: school; Owner: postgres
+-- Name: product; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.product (
@@ -16192,10 +17603,8 @@ CREATE TABLE school.product (
 );
 
 
-ALTER TABLE school.product OWNER TO postgres;
-
 --
--- Name: productgroup; Type: TABLE; Schema: school; Owner: postgres
+-- Name: productgroup; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.productgroup (
@@ -16204,10 +17613,8 @@ CREATE TABLE school.productgroup (
 );
 
 
-ALTER TABLE school.productgroup OWNER TO postgres;
-
 --
--- Name: program; Type: TABLE; Schema: school; Owner: postgres
+-- Name: program; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.program (
@@ -16217,10 +17624,8 @@ CREATE TABLE school.program (
 );
 
 
-ALTER TABLE school.program OWNER TO postgres;
-
 --
--- Name: propinsi; Type: TABLE; Schema: school; Owner: postgres
+-- Name: propinsi; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.propinsi (
@@ -16231,10 +17636,8 @@ CREATE TABLE school.propinsi (
 );
 
 
-ALTER TABLE school.propinsi OWNER TO postgres;
-
 --
--- Name: rankhistory; Type: TABLE; Schema: school; Owner: postgres
+-- Name: rankhistory; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.rankhistory (
@@ -16245,10 +17648,8 @@ CREATE TABLE school.rankhistory (
 );
 
 
-ALTER TABLE school.rankhistory OWNER TO postgres;
-
 --
--- Name: reimbursementrealization; Type: TABLE; Schema: school; Owner: postgres
+-- Name: reimbursementrealization; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.reimbursementrealization (
@@ -16264,10 +17665,8 @@ CREATE TABLE school.reimbursementrealization (
 );
 
 
-ALTER TABLE school.reimbursementrealization OWNER TO postgres;
-
 --
--- Name: salaryhistory; Type: TABLE; Schema: school; Owner: postgres
+-- Name: salaryhistory; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.salaryhistory (
@@ -16284,10 +17683,8 @@ CREATE TABLE school.salaryhistory (
 );
 
 
-ALTER TABLE school.salaryhistory OWNER TO postgres;
-
 --
--- Name: salaryitemhistory; Type: TABLE; Schema: school; Owner: postgres
+-- Name: salaryitemhistory; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.salaryitemhistory (
@@ -16299,10 +17696,8 @@ CREATE TABLE school.salaryitemhistory (
 );
 
 
-ALTER TABLE school.salaryitemhistory OWNER TO postgres;
-
 --
--- Name: salaryitemparameter; Type: TABLE; Schema: school; Owner: postgres
+-- Name: salaryitemparameter; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.salaryitemparameter (
@@ -16318,10 +17713,8 @@ CREATE TABLE school.salaryitemparameter (
 );
 
 
-ALTER TABLE school.salaryitemparameter OWNER TO postgres;
-
 --
--- Name: salaryitemparametergroup; Type: TABLE; Schema: school; Owner: postgres
+-- Name: salaryitemparametergroup; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.salaryitemparametergroup (
@@ -16330,10 +17723,8 @@ CREATE TABLE school.salaryitemparametergroup (
 );
 
 
-ALTER TABLE school.salaryitemparametergroup OWNER TO postgres;
-
 --
--- Name: salaryitemscheme; Type: TABLE; Schema: school; Owner: postgres
+-- Name: salaryitemscheme; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.salaryitemscheme (
@@ -16348,10 +17739,8 @@ CREATE TABLE school.salaryitemscheme (
 );
 
 
-ALTER TABLE school.salaryitemscheme OWNER TO postgres;
-
 --
--- Name: salaryscheme; Type: TABLE; Schema: school; Owner: postgres
+-- Name: salaryscheme; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.salaryscheme (
@@ -16362,10 +17751,8 @@ CREATE TABLE school.salaryscheme (
 );
 
 
-ALTER TABLE school.salaryscheme OWNER TO postgres;
-
 --
--- Name: schoolyear; Type: TABLE; Schema: school; Owner: postgres
+-- Name: schoolyear; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.schoolyear (
@@ -16374,10 +17761,8 @@ CREATE TABLE school.schoolyear (
 );
 
 
-ALTER TABLE school.schoolyear OWNER TO postgres;
-
 --
--- Name: seq_transactionnumber; Type: SEQUENCE; Schema: school; Owner: postgres
+-- Name: seq_transactionnumber; Type: SEQUENCE; Schema: school; Owner: -
 --
 
 CREATE SEQUENCE school.seq_transactionnumber
@@ -16388,10 +17773,8 @@ CREATE SEQUENCE school.seq_transactionnumber
     CACHE 1;
 
 
-ALTER SEQUENCE school.seq_transactionnumber OWNER TO postgres;
-
 --
--- Name: sessionblob; Type: TABLE; Schema: school; Owner: postgres
+-- Name: sessionblob; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.sessionblob (
@@ -16402,10 +17785,8 @@ CREATE TABLE school.sessionblob (
 );
 
 
-ALTER TABLE school.sessionblob OWNER TO postgres;
-
 --
--- Name: sourcefound; Type: TABLE; Schema: school; Owner: postgres
+-- Name: sourcefound; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.sourcefound (
@@ -16415,10 +17796,8 @@ CREATE TABLE school.sourcefound (
 );
 
 
-ALTER TABLE school.sourcefound OWNER TO postgres;
-
 --
--- Name: stockopname; Type: TABLE; Schema: school; Owner: postgres
+-- Name: stockopname; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.stockopname (
@@ -16430,10 +17809,8 @@ CREATE TABLE school.stockopname (
 );
 
 
-ALTER TABLE school.stockopname OWNER TO postgres;
-
 --
--- Name: stockopnameequipment; Type: TABLE; Schema: school; Owner: postgres
+-- Name: stockopnameequipment; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.stockopnameequipment (
@@ -16446,10 +17823,8 @@ CREATE TABLE school.stockopnameequipment (
 );
 
 
-ALTER TABLE school.stockopnameequipment OWNER TO postgres;
-
 --
--- Name: stockopnametools; Type: TABLE; Schema: school; Owner: postgres
+-- Name: stockopnametools; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.stockopnametools (
@@ -16464,10 +17839,8 @@ CREATE TABLE school.stockopnametools (
 );
 
 
-ALTER TABLE school.stockopnametools OWNER TO postgres;
-
 --
--- Name: student; Type: TABLE; Schema: school; Owner: postgres
+-- Name: student; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.student (
@@ -16483,10 +17856,8 @@ CREATE TABLE school.student (
 );
 
 
-ALTER TABLE school.student OWNER TO postgres;
-
 --
--- Name: studentclass; Type: TABLE; Schema: school; Owner: postgres
+-- Name: studentclass; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.studentclass (
@@ -16496,10 +17867,8 @@ CREATE TABLE school.studentclass (
 );
 
 
-ALTER TABLE school.studentclass OWNER TO postgres;
-
 --
--- Name: studenthealth; Type: TABLE; Schema: school; Owner: postgres
+-- Name: studenthealth; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.studenthealth (
@@ -16513,10 +17882,8 @@ CREATE TABLE school.studenthealth (
 );
 
 
-ALTER TABLE school.studenthealth OWNER TO postgres;
-
 --
--- Name: subject; Type: TABLE; Schema: school; Owner: postgres
+-- Name: subject; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.subject (
@@ -16526,10 +17893,8 @@ CREATE TABLE school.subject (
 );
 
 
-ALTER TABLE school.subject OWNER TO postgres;
-
 --
--- Name: targetachievement; Type: TABLE; Schema: school; Owner: postgres
+-- Name: targetachievement; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.targetachievement (
@@ -16556,10 +17921,8 @@ CREATE TABLE school.targetachievement (
 );
 
 
-ALTER TABLE school.targetachievement OWNER TO postgres;
-
 --
--- Name: toollist; Type: TABLE; Schema: school; Owner: postgres
+-- Name: toollist; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.toollist (
@@ -16571,10 +17934,8 @@ CREATE TABLE school.toollist (
 );
 
 
-ALTER TABLE school.toollist OWNER TO postgres;
-
 --
--- Name: tools; Type: TABLE; Schema: school; Owner: postgres
+-- Name: tools; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.tools (
@@ -16591,10 +17952,8 @@ CREATE TABLE school.tools (
 );
 
 
-ALTER TABLE school.tools OWNER TO postgres;
-
 --
--- Name: training; Type: TABLE; Schema: school; Owner: postgres
+-- Name: training; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.training (
@@ -16606,10 +17965,8 @@ CREATE TABLE school.training (
 );
 
 
-ALTER TABLE school.training OWNER TO postgres;
-
 --
--- Name: trainingseminar; Type: TABLE; Schema: school; Owner: postgres
+-- Name: trainingseminar; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.trainingseminar (
@@ -16619,10 +17976,8 @@ CREATE TABLE school.trainingseminar (
 );
 
 
-ALTER TABLE school.trainingseminar OWNER TO postgres;
-
 --
--- Name: workexperience; Type: TABLE; Schema: school; Owner: postgres
+-- Name: workexperience; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.workexperience (
@@ -16635,10 +17990,8 @@ CREATE TABLE school.workexperience (
 );
 
 
-ALTER TABLE school.workexperience OWNER TO postgres;
-
 --
--- Name: workunit; Type: TABLE; Schema: school; Owner: postgres
+-- Name: workunit; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.workunit (
@@ -16650,10 +18003,8 @@ CREATE TABLE school.workunit (
 );
 
 
-ALTER TABLE school.workunit OWNER TO postgres;
-
 --
--- Name: workunitposition; Type: TABLE; Schema: school; Owner: postgres
+-- Name: workunitposition; Type: TABLE; Schema: school; Owner: -
 --
 
 CREATE TABLE school.workunitposition (
@@ -16663,37 +18014,8 @@ CREATE TABLE school.workunitposition (
 );
 
 
-ALTER TABLE school.workunitposition OWNER TO postgres;
-
 --
--- Name: account; Type: TABLE; Schema: transaction; Owner: postgres
---
-
-CREATE TABLE transaction.account (
-    account_code character varying(20) DEFAULT NULL::character varying NOT NULL,
-    account_name character varying(100) DEFAULT NULL::character varying,
-    account_level integer,
-    is_detail character varying(1) DEFAULT NULL::character varying,
-    account_type character varying(1) DEFAULT NULL::character varying,
-    is_system character varying(1) DEFAULT NULL::character varying,
-    userid_last_modified character varying(20) DEFAULT NULL::character varying,
-    time_last_modified timestamp(6) without time zone DEFAULT NULL::timestamp without time zone,
-    fl_parent_account character varying(20) DEFAULT NULL::character varying,
-    userid_create character varying(20) DEFAULT NULL::character varying,
-    time_create timestamp(6) without time zone DEFAULT NULL::timestamp without time zone,
-    balance double precision,
-    fl_cpa_accountcode character varying(20) DEFAULT NULL::character varying,
-    fl_lpa_accountcode character varying(20) DEFAULT NULL::character varying,
-    isactivaoffbalancesheet character varying(1) DEFAULT NULL::character varying,
-    isrpvrakreportshow character varying(1) DEFAULT NULL::character varying,
-    isrpvaccount character varying(1) DEFAULT NULL::character varying
-);
-
-
-ALTER TABLE transaction.account OWNER TO postgres;
-
---
--- Name: account_off_bs; Type: VIEW; Schema: transaction; Owner: postgres
+-- Name: account_off_bs; Type: VIEW; Schema: transaction; Owner: -
 --
 
 CREATE VIEW transaction.account_off_bs AS
@@ -16718,10 +18040,8 @@ CREATE VIEW transaction.account_off_bs AS
   WHERE ((account_type)::text = 'M'::text);
 
 
-ALTER VIEW transaction.account_off_bs OWNER TO postgres;
-
 --
--- Name: accountdetail; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: accountdetail; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.accountdetail (
@@ -16730,10 +18050,8 @@ CREATE TABLE transaction.accountdetail (
 );
 
 
-ALTER TABLE transaction.accountdetail OWNER TO postgres;
-
 --
--- Name: accountgroup; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: accountgroup; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.accountgroup (
@@ -16743,23 +18061,61 @@ CREATE TABLE transaction.accountgroup (
 );
 
 
-ALTER TABLE transaction.accountgroup OWNER TO postgres;
-
 --
--- Name: accounthierarchy; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: accounting_close_run; Type: TABLE; Schema: transaction; Owner: -
 --
 
-CREATE TABLE transaction.accounthierarchy (
-    accounthierarchy_id integer NOT NULL,
-    fl_parentaccountcode character varying(20) DEFAULT NULL::character varying,
-    fl_childaccountcode character varying(20) DEFAULT NULL::character varying
+CREATE TABLE transaction.accounting_close_run (
+    id bigint NOT NULL,
+    run_token uuid NOT NULL,
+    action character varying(10) NOT NULL,
+    submission_id integer,
+    from_date date NOT NULL,
+    process_date date NOT NULL,
+    last_done_date date,
+    chunks_total integer,
+    chunks_done integer DEFAULT 0 NOT NULL,
+    status character varying(10) NOT NULL,
+    error character varying(500),
+    notes character varying(200),
+    inputer_id character varying(30) NOT NULL,
+    approver_id character varying(30),
+    started_at timestamp without time zone DEFAULT now() NOT NULL,
+    heartbeat_at timestamp without time zone,
+    finished_at timestamp without time zone,
+    CONSTRAINT ck_accounting_close_run_action CHECK (((action)::text = ANY ((ARRAY['CLOSE'::character varying, 'BACKDATE'::character varying])::text[]))),
+    CONSTRAINT ck_accounting_close_run_status CHECK (((status)::text = ANY ((ARRAY['RUNNING'::character varying, 'DONE'::character varying, 'FAILED'::character varying])::text[])))
 );
 
 
-ALTER TABLE transaction.accounthierarchy OWNER TO postgres;
+--
+-- Name: TABLE accounting_close_run; Type: COMMENT; Schema: transaction; Owner: -
+--
+
+COMMENT ON TABLE transaction.accounting_close_run IS 'Riwayat & progres Tutup Buku (CLOSE) / BackDate (BACKDATE) dari isf-app (finance/closing).';
+
 
 --
--- Name: accountingday; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: accounting_close_run_id_seq; Type: SEQUENCE; Schema: transaction; Owner: -
+--
+
+CREATE SEQUENCE transaction.accounting_close_run_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: accounting_close_run_id_seq; Type: SEQUENCE OWNED BY; Schema: transaction; Owner: -
+--
+
+ALTER SEQUENCE transaction.accounting_close_run_id_seq OWNED BY transaction.accounting_close_run.id;
+
+
+--
+-- Name: accountingday; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.accountingday (
@@ -16774,10 +18130,8 @@ CREATE TABLE transaction.accountingday (
 );
 
 
-ALTER TABLE transaction.accountingday OWNER TO postgres;
-
 --
--- Name: accountingperiode; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: accountingperiode; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.accountingperiode (
@@ -16793,10 +18147,8 @@ CREATE TABLE transaction.accountingperiode (
 );
 
 
-ALTER TABLE transaction.accountingperiode OWNER TO postgres;
-
 --
--- Name: accountingyear; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: accountingyear; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.accountingyear (
@@ -16810,40 +18162,8 @@ CREATE TABLE transaction.accountingyear (
 );
 
 
-ALTER TABLE transaction.accountingyear OWNER TO postgres;
-
 --
--- Name: accountinstance; Type: TABLE; Schema: transaction; Owner: postgres
---
-
-CREATE TABLE transaction.accountinstance (
-    accountinstance_id integer NOT NULL,
-    balance numeric(36,10),
-    fl_cpa_accountinstance integer,
-    fl_lpa_accountinstance integer,
-    balance_ekuiv numeric(36,10),
-    balance_ratarata numeric(36,10),
-    balance_ratarata_ekuiv numeric(36,10),
-    trial_balance numeric(36,10),
-    trial_balance_ekuiv numeric(36,10),
-    balance_harilalu numeric(36,10),
-    balance_harilalu_ekuiv numeric(36,10),
-    isbolehinput character varying(1) DEFAULT NULL::character varying,
-    branch_code character varying(5) DEFAULT NULL::character varying,
-    account_code character varying(20) DEFAULT NULL::character varying,
-    currency_code character varying(20) DEFAULT NULL::character varying,
-    dailybalance_id integer,
-    periodebalance_id integer,
-    dailyprojectbalance_id integer,
-    periodeprojectbalance_id integer,
-    balance_sign numeric(1,0)
-);
-
-
-ALTER TABLE transaction.accountinstance OWNER TO postgres;
-
---
--- Name: accountinstance_neraca; Type: VIEW; Schema: transaction; Owner: postgres
+-- Name: accountinstance_neraca; Type: VIEW; Schema: transaction; Owner: -
 --
 
 CREATE VIEW transaction.accountinstance_neraca AS
@@ -16861,10 +18181,8 @@ CREATE VIEW transaction.accountinstance_neraca AS
   WHERE (((ai.account_code)::text = (a.account_code)::text) AND ((a.account_type)::text = ANY (ARRAY[('A'::character varying)::text, ('L'::character varying)::text, ('E'::character varying)::text])));
 
 
-ALTER VIEW transaction.accountinstance_neraca OWNER TO postgres;
-
 --
--- Name: accountinterface; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: accountinterface; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.accountinterface (
@@ -16877,10 +18195,8 @@ CREATE TABLE transaction.accountinterface (
 );
 
 
-ALTER TABLE transaction.accountinterface OWNER TO postgres;
-
 --
--- Name: accountinterfacemember; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: accountinterfacemember; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.accountinterfacemember (
@@ -16890,10 +18206,8 @@ CREATE TABLE transaction.accountinterfacemember (
 );
 
 
-ALTER TABLE transaction.accountinterfacemember OWNER TO postgres;
-
 --
--- Name: accountmanager; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: accountmanager; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.accountmanager (
@@ -16905,27 +18219,8 @@ CREATE TABLE transaction.accountmanager (
 );
 
 
-ALTER TABLE transaction.accountmanager OWNER TO postgres;
-
 --
--- Name: accountreceivable; Type: TABLE; Schema: transaction; Owner: postgres
---
-
-CREATE TABLE transaction.accountreceivable (
-    accountno character varying(30) DEFAULT NULL::character varying NOT NULL,
-    accountreceivabletype character varying(1) DEFAULT NULL::character varying,
-    employeeid character varying(20) DEFAULT NULL::character varying,
-    employeeidnumber integer,
-    externaldebtorid integer,
-    debtorid integer,
-    partnerid integer
-);
-
-
-ALTER TABLE transaction.accountreceivable OWNER TO postgres;
-
---
--- Name: accreceivabletransactitem; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: accreceivabletransactitem; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.accreceivabletransactitem (
@@ -16937,10 +18232,8 @@ CREATE TABLE transaction.accreceivabletransactitem (
 );
 
 
-ALTER TABLE transaction.accreceivabletransactitem OWNER TO postgres;
-
 --
--- Name: accsubsystem; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: accsubsystem; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.accsubsystem (
@@ -16960,10 +18253,8 @@ CREATE TABLE transaction.accsubsystem (
 );
 
 
-ALTER TABLE transaction.accsubsystem OWNER TO postgres;
-
 --
--- Name: amortizedcost; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: amortizedcost; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.amortizedcost (
@@ -16974,10 +18265,8 @@ CREATE TABLE transaction.amortizedcost (
 );
 
 
-ALTER TABLE transaction.amortizedcost OWNER TO postgres;
-
 --
--- Name: assetcategory; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: assetcategory; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.assetcategory (
@@ -16996,10 +18285,8 @@ CREATE TABLE transaction.assetcategory (
 );
 
 
-ALTER TABLE transaction.assetcategory OWNER TO postgres;
-
 --
--- Name: balancesumgroup; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: balancesumgroup; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.balancesumgroup (
@@ -17009,37 +18296,8 @@ CREATE TABLE transaction.balancesumgroup (
 );
 
 
-ALTER TABLE transaction.balancesumgroup OWNER TO postgres;
-
 --
--- Name: balancesumitem; Type: TABLE; Schema: transaction; Owner: postgres
---
-
-CREATE TABLE transaction.balancesumitem (
-    itemid integer NOT NULL,
-    itemcode character varying(30),
-    itemname character varying(100),
-    groupcode character varying(10)
-);
-
-
-ALTER TABLE transaction.balancesumitem OWNER TO postgres;
-
---
--- Name: balancesumitemmember; Type: TABLE; Schema: transaction; Owner: postgres
---
-
-CREATE TABLE transaction.balancesumitemmember (
-    memberid integer NOT NULL,
-    itemid integer,
-    account_code character varying(20)
-);
-
-
-ALTER TABLE transaction.balancesumitemmember OWNER TO postgres;
-
---
--- Name: balancesumitemtrancode; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: balancesumitemtrancode; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.balancesumitemtrancode (
@@ -17049,10 +18307,8 @@ CREATE TABLE transaction.balancesumitemtrancode (
 );
 
 
-ALTER TABLE transaction.balancesumitemtrancode OWNER TO postgres;
-
 --
--- Name: bank; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: bank; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.bank (
@@ -17062,10 +18318,8 @@ CREATE TABLE transaction.bank (
 );
 
 
-ALTER TABLE transaction.bank OWNER TO postgres;
-
 --
--- Name: bankaccountlist; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: bankaccountlist; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.bankaccountlist (
@@ -17078,10 +18332,8 @@ CREATE TABLE transaction.bankaccountlist (
 );
 
 
-ALTER TABLE transaction.bankaccountlist OWNER TO postgres;
-
 --
--- Name: batchupload; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: batchupload; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.batchupload (
@@ -17096,14 +18348,13 @@ CREATE TABLE transaction.batchupload (
     authorizeduser character varying(50),
     description character varying(200),
     totalrecord integer,
-    filename character varying(400)
+    filename character varying(400),
+    authstatus character varying(1) DEFAULT 'P'::character varying
 );
 
 
-ALTER TABLE transaction.batchupload OWNER TO postgres;
-
 --
--- Name: batchuploaditem; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: batchuploaditem; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.batchuploaditem (
@@ -17134,14 +18385,15 @@ CREATE TABLE transaction.batchuploaditem (
     amounttitipanwakaf numeric(30,6),
     amountqurban numeric(30,6),
     amountnonhalal numeric(30,6),
-    amountfidyah numeric(30,6)
+    amountfidyah numeric(30,6),
+    amountinfaqterikat numeric(30,6),
+    amounttitipanqurban numeric(30,6),
+    amountzakatperusahaan numeric(30,6) DEFAULT 0
 );
 
 
-ALTER TABLE transaction.batchuploaditem OWNER TO postgres;
-
 --
--- Name: blobregistration; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: blobregistration; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.blobregistration (
@@ -17151,10 +18403,8 @@ CREATE TABLE transaction.blobregistration (
 );
 
 
-ALTER TABLE transaction.blobregistration OWNER TO postgres;
-
 --
--- Name: bpscenario; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: bpscenario; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.bpscenario (
@@ -17164,10 +18414,8 @@ CREATE TABLE transaction.bpscenario (
 );
 
 
-ALTER TABLE transaction.bpscenario OWNER TO postgres;
-
 --
--- Name: bpscenariostep; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: bpscenariostep; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.bpscenariostep (
@@ -17179,10 +18427,8 @@ CREATE TABLE transaction.bpscenariostep (
 );
 
 
-ALTER TABLE transaction.bpscenariostep OWNER TO postgres;
-
 --
--- Name: bpscript; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: bpscript; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.bpscript (
@@ -17193,26 +18439,8 @@ CREATE TABLE transaction.bpscript (
 );
 
 
-ALTER TABLE transaction.bpscript OWNER TO postgres;
-
 --
--- Name: branchlocation; Type: VIEW; Schema: transaction; Owner: postgres
---
-
-CREATE VIEW transaction.branchlocation AS
- SELECT kode_cabang AS branch_code,
-    nama_cabang AS branchname,
-    'A'::text AS "?column?",
-    ' '::text AS user_id,
-    tanggal_input AS last_update,
-    kode_cabang_induk AS masterbranch_code
-   FROM enterprise.cabang;
-
-
-ALTER VIEW transaction.branchlocation OWNER TO postgres;
-
---
--- Name: branchlocation_old; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: branchlocation_old; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.branchlocation_old (
@@ -17226,10 +18454,8 @@ CREATE TABLE transaction.branchlocation_old (
 );
 
 
-ALTER TABLE transaction.branchlocation_old OWNER TO postgres;
-
 --
--- Name: branchlocation_oldtran; Type: VIEW; Schema: transaction; Owner: postgres
+-- Name: branchlocation_oldtran; Type: VIEW; Schema: transaction; Owner: -
 --
 
 CREATE VIEW transaction.branchlocation_oldtran AS
@@ -17246,10 +18472,8 @@ CREATE VIEW transaction.branchlocation_oldtran AS
    FROM enterprise.cabang;
 
 
-ALTER VIEW transaction.branchlocation_oldtran OWNER TO postgres;
-
 --
--- Name: branchparameter; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: branchparameter; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.branchparameter (
@@ -17260,10 +18484,8 @@ CREATE TABLE transaction.branchparameter (
 );
 
 
-ALTER TABLE transaction.branchparameter OWNER TO postgres;
-
 --
--- Name: bsz; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: bsz; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.bsz (
@@ -17274,10 +18496,8 @@ CREATE TABLE transaction.bsz (
 );
 
 
-ALTER TABLE transaction.bsz OWNER TO postgres;
-
 --
--- Name: bszdetail; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: bszdetail; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.bszdetail (
@@ -17291,10 +18511,8 @@ CREATE TABLE transaction.bszdetail (
 );
 
 
-ALTER TABLE transaction.bszdetail OWNER TO postgres;
-
 --
--- Name: bsztransaction; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: bsztransaction; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.bsztransaction (
@@ -17304,30 +18522,8 @@ CREATE TABLE transaction.bsztransaction (
 );
 
 
-ALTER TABLE transaction.bsztransaction OWNER TO postgres;
-
 --
--- Name: budgetitem; Type: TABLE; Schema: transaction; Owner: postgres
---
-
-CREATE TABLE transaction.budgetitem (
-    budgetitemcode character varying(20),
-    budgetitemdescription character varying(250),
-    ownerid integer,
-    parentbudgetitemcode character varying(20),
-    level integer,
-    is_detail character varying(1) DEFAULT NULL::character varying,
-    itemid integer NOT NULL,
-    budgetitemname character varying(200) NOT NULL,
-    parentitemid integer,
-    branchcode character varying(5)
-);
-
-
-ALTER TABLE transaction.budgetitem OWNER TO postgres;
-
---
--- Name: budgetitemhierarchy; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: budgetitemhierarchy; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.budgetitemhierarchy (
@@ -17338,10 +18534,8 @@ CREATE TABLE transaction.budgetitemhierarchy (
 );
 
 
-ALTER TABLE transaction.budgetitemhierarchy OWNER TO postgres;
-
 --
--- Name: budgetownerhierarchy; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: budgetownerhierarchy; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.budgetownerhierarchy (
@@ -17352,10 +18546,8 @@ CREATE TABLE transaction.budgetownerhierarchy (
 );
 
 
-ALTER TABLE transaction.budgetownerhierarchy OWNER TO postgres;
-
 --
--- Name: budgetrevision; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: budgetrevision; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.budgetrevision (
@@ -17366,32 +18558,8 @@ CREATE TABLE transaction.budgetrevision (
 );
 
 
-ALTER TABLE transaction.budgetrevision OWNER TO postgres;
-
 --
--- Name: cashaccountall; Type: VIEW; Schema: transaction; Owner: postgres
---
-
-CREATE VIEW transaction.cashaccountall AS
- SELECT a.accountno,
-    a.accountname,
-    a.branchcode,
-    a.currencycode,
-    a.balance,
-    b.bankaccountno,
-    a.status,
-    b.bankcode,
-    b.bankname,
-    b.cashaccounttype
-   FROM transaction.financialaccount a,
-    transaction.cashaccount b
-  WHERE ((a.accountno)::text = (b.accountno)::text);
-
-
-ALTER VIEW transaction.cashaccountall OWNER TO postgres;
-
---
--- Name: cashadvancememoinfo; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: cashadvancememoinfo; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.cashadvancememoinfo (
@@ -17401,10 +18569,8 @@ CREATE TABLE transaction.cashadvancememoinfo (
 );
 
 
-ALTER TABLE transaction.cashadvancememoinfo OWNER TO postgres;
-
 --
--- Name: cashadvanceprograminfo; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: cashadvanceprograminfo; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.cashadvanceprograminfo (
@@ -17414,25 +18580,8 @@ CREATE TABLE transaction.cashadvanceprograminfo (
 );
 
 
-ALTER TABLE transaction.cashadvanceprograminfo OWNER TO postgres;
-
 --
--- Name: cashadvancereturninfo; Type: TABLE; Schema: transaction; Owner: postgres
---
-
-CREATE TABLE transaction.cashadvancereturninfo (
-    sourcetransactionid integer NOT NULL,
-    returntransactionid integer,
-    branchcode character varying(5),
-    returnamount numeric(20,8),
-    reimburseamount numeric(20,8)
-);
-
-
-ALTER TABLE transaction.cashadvancereturninfo OWNER TO postgres;
-
---
--- Name: cashflowgroup; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: cashflowgroup; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.cashflowgroup (
@@ -17448,10 +18597,8 @@ CREATE TABLE transaction.cashflowgroup (
 );
 
 
-ALTER TABLE transaction.cashflowgroup OWNER TO postgres;
-
 --
--- Name: cashflowmember; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: cashflowmember; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.cashflowmember (
@@ -17467,10 +18614,8 @@ CREATE TABLE transaction.cashflowmember (
 );
 
 
-ALTER TABLE transaction.cashflowmember OWNER TO postgres;
-
 --
--- Name: coa_convertion; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: coa_convertion; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.coa_convertion (
@@ -17479,10 +18624,8 @@ CREATE TABLE transaction.coa_convertion (
 );
 
 
-ALTER TABLE transaction.coa_convertion OWNER TO postgres;
-
 --
--- Name: corporatedonor; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: corporatedonor; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.corporatedonor (
@@ -17503,10 +18646,8 @@ CREATE TABLE transaction.corporatedonor (
 );
 
 
-ALTER TABLE transaction.corporatedonor OWNER TO postgres;
-
 --
--- Name: costpaidinadvance; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: costpaidinadvance; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.costpaidinadvance (
@@ -17519,10 +18660,8 @@ CREATE TABLE transaction.costpaidinadvance (
 );
 
 
-ALTER TABLE transaction.costpaidinadvance OWNER TO postgres;
-
 --
--- Name: cpalpamapping; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: cpalpamapping; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.cpalpamapping (
@@ -17532,50 +18671,8 @@ CREATE TABLE transaction.cpalpamapping (
 );
 
 
-ALTER TABLE transaction.cpalpamapping OWNER TO postgres;
-
 --
--- Name: currency; Type: TABLE; Schema: transaction; Owner: postgres
---
-
-CREATE TABLE transaction.currency (
-    currency_code character varying(20) DEFAULT NULL::character varying NOT NULL,
-    description character varying(64) DEFAULT NULL::character varying,
-    currentvalue double precision,
-    isdefault character varying(1) DEFAULT NULL::character varying,
-    isstandard character varying(1) DEFAULT NULL::character varying,
-    centralbank_currency_code character varying(20) DEFAULT NULL::character varying,
-    short_name character varying(10) DEFAULT NULL::character varying,
-    full_name character varying(50) DEFAULT NULL::character varying,
-    country_owner character varying(30) DEFAULT NULL::character varying,
-    kurs_buku double precision,
-    kurs_beli_banknote double precision,
-    kurs_jual_banknote double precision,
-    kurs_beli_transfer double precision,
-    kurs_jual_transfer double precision,
-    kurs_tengah_bi double precision,
-    kurs_beli_kantor_pusat double precision,
-    kurs_jual_kantor_pusat double precision,
-    tanggal_limit timestamp(6) without time zone DEFAULT NULL::timestamp without time zone,
-    user_input character varying(20) DEFAULT NULL::character varying,
-    tanggal_input timestamp(6) without time zone DEFAULT NULL::timestamp without time zone,
-    terminal_input timestamp(6) without time zone DEFAULT NULL::timestamp without time zone,
-    user_otorisasi character varying(20) DEFAULT NULL::character varying,
-    tanggal_otorisasi timestamp(6) without time zone DEFAULT NULL::timestamp without time zone,
-    terminal_otorisasi character varying(15) DEFAULT NULL::character varying,
-    kurs_neraca double precision,
-    deviasi_maksimal double precision,
-    kurs_reval double precision,
-    kurs_remittance double precision,
-    symbol character varying(10),
-    symbol_says character varying(50)
-);
-
-
-ALTER TABLE transaction.currency OWNER TO postgres;
-
---
--- Name: currency_pkpu; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: currency_pkpu; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.currency_pkpu (
@@ -17612,10 +18709,8 @@ CREATE TABLE transaction.currency_pkpu (
 );
 
 
-ALTER TABLE transaction.currency_pkpu OWNER TO postgres;
-
 --
--- Name: custom_idgen; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: custom_idgen; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.custom_idgen (
@@ -17626,10 +18721,8 @@ CREATE TABLE transaction.custom_idgen (
 );
 
 
-ALTER TABLE transaction.custom_idgen OWNER TO postgres;
-
 --
--- Name: cutoff_dba_2017; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: cutoff_dba_2017; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.cutoff_dba_2017 (
@@ -17638,10 +18731,8 @@ CREATE TABLE transaction.cutoff_dba_2017 (
 );
 
 
-ALTER TABLE transaction.cutoff_dba_2017 OWNER TO postgres;
-
 --
--- Name: cutoff_dba_2021; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: cutoff_dba_2021; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.cutoff_dba_2021 (
@@ -17650,10 +18741,8 @@ CREATE TABLE transaction.cutoff_dba_2021 (
 );
 
 
-ALTER TABLE transaction.cutoff_dba_2021 OWNER TO postgres;
-
 --
--- Name: cutoff_dba_detail_2017; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: cutoff_dba_detail_2017; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.cutoff_dba_detail_2017 (
@@ -17680,10 +18769,8 @@ CREATE TABLE transaction.cutoff_dba_detail_2017 (
 );
 
 
-ALTER TABLE transaction.cutoff_dba_detail_2017 OWNER TO postgres;
-
 --
--- Name: cutoff_dba_detail_2021; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: cutoff_dba_detail_2021; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.cutoff_dba_detail_2021 (
@@ -17710,10 +18797,8 @@ CREATE TABLE transaction.cutoff_dba_detail_2021 (
 );
 
 
-ALTER TABLE transaction.cutoff_dba_detail_2021 OWNER TO postgres;
-
 --
--- Name: cutoff_trxitem_sum_2017; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: cutoff_trxitem_sum_2017; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.cutoff_trxitem_sum_2017 (
@@ -17727,10 +18812,8 @@ CREATE TABLE transaction.cutoff_trxitem_sum_2017 (
 );
 
 
-ALTER TABLE transaction.cutoff_trxitem_sum_2017 OWNER TO postgres;
-
 --
--- Name: daemons; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: daemons; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.daemons (
@@ -17739,40 +18822,8 @@ CREATE TABLE transaction.daemons (
 );
 
 
-ALTER TABLE transaction.daemons OWNER TO postgres;
-
 --
--- Name: dailybalance; Type: TABLE; Schema: transaction; Owner: postgres
---
-
-CREATE TABLE transaction.dailybalance (
-    dailybalance_id integer NOT NULL,
-    balance numeric(36,10),
-    balance_ekuiv numeric(36,10),
-    balance_harilalu numeric(36,10),
-    balance_harilalu_ekuiv numeric(36,10),
-    balance_ratarata numeric(36,10),
-    balance_ratarata_ekuiv numeric(36,10),
-    trial_balance numeric(36,10),
-    trial_balance_ekuiv numeric(36,10),
-    balancecumulative numeric(36,10),
-    balancecumulative_ekuiv numeric(36,10),
-    datevalue timestamp(6) without time zone DEFAULT NULL::timestamp without time zone,
-    debit numeric(36,10),
-    credit numeric(36,10),
-    debit_ekuiv numeric(36,10),
-    credit_ekuiv numeric(36,10),
-    periode_code integer,
-    fl_accountingperiode integer,
-    fl_accountingyear character varying(4) DEFAULT NULL::character varying,
-    accountinstance_id integer
-);
-
-
-ALTER TABLE transaction.dailybalance OWNER TO postgres;
-
---
--- Name: dailybalancecash; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: dailybalancecash; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.dailybalancecash (
@@ -17799,10 +18850,8 @@ CREATE TABLE transaction.dailybalancecash (
 );
 
 
-ALTER TABLE transaction.dailybalancecash OWNER TO postgres;
-
 --
--- Name: dailyprojectbalance; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: dailyprojectbalance; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.dailyprojectbalance (
@@ -17830,27 +18879,8 @@ CREATE TABLE transaction.dailyprojectbalance (
 );
 
 
-ALTER TABLE transaction.dailyprojectbalance OWNER TO postgres;
-
 --
--- Name: externaldebtor; Type: TABLE; Schema: transaction; Owner: postgres
---
-
-CREATE TABLE transaction.externaldebtor (
-    debtorid integer NOT NULL,
-    debtorname character varying(150),
-    debtorcode character varying(15),
-    debtoraddress character varying(200),
-    branchcode character varying(5),
-    description character varying(200),
-    debtorphone character varying(30)
-);
-
-
-ALTER TABLE transaction.externaldebtor OWNER TO postgres;
-
---
--- Name: debtor_all; Type: VIEW; Schema: transaction; Owner: postgres
+-- Name: debtor_all; Type: VIEW; Schema: transaction; Owner: -
 --
 
 CREATE VIEW transaction.debtor_all AS
@@ -17873,10 +18903,8 @@ UNION
    FROM transaction.externaldebtor e;
 
 
-ALTER VIEW transaction.debtor_all OWNER TO postgres;
-
 --
--- Name: depreciableasset; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: depreciableasset; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.depreciableasset (
@@ -17898,10 +18926,8 @@ CREATE TABLE transaction.depreciableasset (
 );
 
 
-ALTER TABLE transaction.depreciableasset OWNER TO postgres;
-
 --
--- Name: dinarcertificate; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: dinarcertificate; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.dinarcertificate (
@@ -17913,10 +18939,8 @@ CREATE TABLE transaction.dinarcertificate (
 );
 
 
-ALTER TABLE transaction.dinarcertificate OWNER TO postgres;
-
 --
--- Name: dinarholder; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: dinarholder; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.dinarholder (
@@ -17925,10 +18949,8 @@ CREATE TABLE transaction.dinarholder (
 );
 
 
-ALTER TABLE transaction.dinarholder OWNER TO postgres;
-
 --
--- Name: distributiontransferinfo; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: distributiontransferinfo; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.distributiontransferinfo (
@@ -17944,10 +18966,8 @@ CREATE TABLE transaction.distributiontransferinfo (
 );
 
 
-ALTER TABLE transaction.distributiontransferinfo OWNER TO postgres;
-
 --
--- Name: distributiontransferinfotemp; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: distributiontransferinfotemp; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.distributiontransferinfotemp (
@@ -17963,10 +18983,8 @@ CREATE TABLE transaction.distributiontransferinfotemp (
 );
 
 
-ALTER TABLE transaction.distributiontransferinfotemp OWNER TO postgres;
-
 --
--- Name: donorbankaccount; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: donorbankaccount; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.donorbankaccount (
@@ -17975,10 +18993,8 @@ CREATE TABLE transaction.donorbankaccount (
 );
 
 
-ALTER TABLE transaction.donorbankaccount OWNER TO postgres;
-
 --
--- Name: donorcommitment; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: donorcommitment; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.donorcommitment (
@@ -17989,10 +19005,8 @@ CREATE TABLE transaction.donorcommitment (
 );
 
 
-ALTER TABLE transaction.donorcommitment OWNER TO postgres;
-
 --
--- Name: donortotalfund; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: donortotalfund; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.donortotalfund (
@@ -18003,10 +19017,8 @@ CREATE TABLE transaction.donortotalfund (
 );
 
 
-ALTER TABLE transaction.donortotalfund OWNER TO postgres;
-
 --
--- Name: employee; Type: VIEW; Schema: transaction; Owner: postgres
+-- Name: employee; Type: VIEW; Schema: transaction; Owner: -
 --
 
 CREATE VIEW transaction.employee AS
@@ -18017,10 +19029,8 @@ CREATE VIEW transaction.employee AS
   WHERE (e.individuid = i.individuid);
 
 
-ALTER VIEW transaction.employee OWNER TO postgres;
-
 --
--- Name: enum_int; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: enum_int; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.enum_int (
@@ -18030,10 +19040,8 @@ CREATE TABLE transaction.enum_int (
 );
 
 
-ALTER TABLE transaction.enum_int OWNER TO postgres;
-
 --
--- Name: externaltransaction; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: externaltransaction; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.externaltransaction (
@@ -18043,10 +19051,8 @@ CREATE TABLE transaction.externaltransaction (
 );
 
 
-ALTER TABLE transaction.externaltransaction OWNER TO postgres;
-
 --
--- Name: fact_daily_balance; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: fact_daily_balance; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.fact_daily_balance (
@@ -18062,10 +19068,8 @@ CREATE TABLE transaction.fact_daily_balance (
 );
 
 
-ALTER TABLE transaction.fact_daily_balance OWNER TO postgres;
-
 --
--- Name: fieldofwork; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: fieldofwork; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.fieldofwork (
@@ -18076,10 +19080,8 @@ CREATE TABLE transaction.fieldofwork (
 );
 
 
-ALTER TABLE transaction.fieldofwork OWNER TO postgres;
-
 --
--- Name: fixedasset; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: fixedasset; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.fixedasset (
@@ -18092,10 +19094,8 @@ CREATE TABLE transaction.fixedasset (
 );
 
 
-ALTER TABLE transaction.fixedasset OWNER TO postgres;
-
 --
--- Name: fixedassettransactinfo; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: fixedassettransactinfo; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.fixedassettransactinfo (
@@ -18106,10 +19106,8 @@ CREATE TABLE transaction.fixedassettransactinfo (
 );
 
 
-ALTER TABLE transaction.fixedassettransactinfo OWNER TO postgres;
-
 --
--- Name: fixedassettransactitem; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: fixedassettransactitem; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.fixedassettransactitem (
@@ -18119,10 +19117,8 @@ CREATE TABLE transaction.fixedassettransactitem (
 );
 
 
-ALTER TABLE transaction.fixedassettransactitem OWNER TO postgres;
-
 --
--- Name: funddailybalance; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: funddailybalance; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.funddailybalance (
@@ -18138,10 +19134,8 @@ CREATE TABLE transaction.funddailybalance (
 );
 
 
-ALTER TABLE transaction.funddailybalance OWNER TO postgres;
-
 --
--- Name: fundproject; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: fundproject; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.fundproject (
@@ -18152,10 +19146,8 @@ CREATE TABLE transaction.fundproject (
 );
 
 
-ALTER TABLE transaction.fundproject OWNER TO postgres;
-
 --
--- Name: fundprojectaccount; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: fundprojectaccount; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.fundprojectaccount (
@@ -18166,10 +19158,8 @@ CREATE TABLE transaction.fundprojectaccount (
 );
 
 
-ALTER TABLE transaction.fundprojectaccount OWNER TO postgres;
-
 --
--- Name: fundprojectsponsor; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: fundprojectsponsor; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.fundprojectsponsor (
@@ -18185,10 +19175,8 @@ CREATE TABLE transaction.fundprojectsponsor (
 );
 
 
-ALTER TABLE transaction.fundprojectsponsor OWNER TO postgres;
-
 --
--- Name: gammu; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: gammu; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.gammu (
@@ -18196,10 +19184,8 @@ CREATE TABLE transaction.gammu (
 );
 
 
-ALTER TABLE transaction.gammu OWNER TO postgres;
-
 --
--- Name: generalclass; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: generalclass; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.generalclass (
@@ -18207,10 +19193,8 @@ CREATE TABLE transaction.generalclass (
 );
 
 
-ALTER TABLE transaction.generalclass OWNER TO postgres;
-
 --
--- Name: generatejournal_candidate; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: generatejournal_candidate; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.generatejournal_candidate (
@@ -18218,10 +19202,8 @@ CREATE TABLE transaction.generatejournal_candidate (
 );
 
 
-ALTER TABLE transaction.generatejournal_candidate OWNER TO postgres;
-
 --
--- Name: glinterface; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: glinterface; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.glinterface (
@@ -18234,10 +19216,8 @@ CREATE TABLE transaction.glinterface (
 );
 
 
-ALTER TABLE transaction.glinterface OWNER TO postgres;
-
 --
--- Name: glinterfacecontainer; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: glinterfacecontainer; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.glinterfacecontainer (
@@ -18247,10 +19227,8 @@ CREATE TABLE transaction.glinterfacecontainer (
 );
 
 
-ALTER TABLE transaction.glinterfacecontainer OWNER TO postgres;
-
 --
--- Name: glinterfaceidentifier; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: glinterfaceidentifier; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.glinterfaceidentifier (
@@ -18265,10 +19243,8 @@ CREATE TABLE transaction.glinterfaceidentifier (
 );
 
 
-ALTER TABLE transaction.glinterfaceidentifier OWNER TO postgres;
-
 --
--- Name: glinterfacemember; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: glinterfacemember; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.glinterfacemember (
@@ -18281,10 +19257,8 @@ CREATE TABLE transaction.glinterfacemember (
 );
 
 
-ALTER TABLE transaction.glinterfacemember OWNER TO postgres;
-
 --
--- Name: glintftemplate; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: glintftemplate; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.glintftemplate (
@@ -18294,10 +19268,8 @@ CREATE TABLE transaction.glintftemplate (
 );
 
 
-ALTER TABLE transaction.glintftemplate OWNER TO postgres;
-
 --
--- Name: glintftemplatedetail; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: glintftemplatedetail; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.glintftemplatedetail (
@@ -18309,10 +19281,8 @@ CREATE TABLE transaction.glintftemplatedetail (
 );
 
 
-ALTER TABLE transaction.glintftemplatedetail OWNER TO postgres;
-
 --
--- Name: globalglinterface; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: globalglinterface; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.globalglinterface (
@@ -18322,10 +19292,8 @@ CREATE TABLE transaction.globalglinterface (
 );
 
 
-ALTER TABLE transaction.globalglinterface OWNER TO postgres;
-
 --
--- Name: hi_permil; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: hi_permil; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.hi_permil (
@@ -18340,10 +19308,8 @@ CREATE TABLE transaction.hi_permil (
 );
 
 
-ALTER TABLE transaction.hi_permil OWNER TO postgres;
-
 --
--- Name: hipermildistribution; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: hipermildistribution; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.hipermildistribution (
@@ -18354,10 +19320,8 @@ CREATE TABLE transaction.hipermildistribution (
 );
 
 
-ALTER TABLE transaction.hipermildistribution OWNER TO postgres;
-
 --
--- Name: historyofchanges; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: historyofchanges; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.historyofchanges (
@@ -18374,77 +19338,8 @@ CREATE TABLE transaction.historyofchanges (
 );
 
 
-ALTER TABLE transaction.historyofchanges OWNER TO postgres;
-
 --
--- Name: humancapitalbatch; Type: TABLE; Schema: transaction; Owner: postgres
---
-
-CREATE TABLE transaction.humancapitalbatch (
-    batchid integer NOT NULL,
-    description character varying(200),
-    batchperioddesc character varying(50),
-    uploaddate timestamp without time zone,
-    uploaduserid character varying(50),
-    transactiondate timestamp(6) without time zone
-);
-
-
-ALTER TABLE transaction.humancapitalbatch OWNER TO postgres;
-
---
--- Name: humancapitalbatchitem; Type: TABLE; Schema: transaction; Owner: postgres
---
-
-CREATE TABLE transaction.humancapitalbatchitem (
-    batchitemid integer NOT NULL,
-    description character varying(200),
-    batchid integer,
-    transactionid integer,
-    businessareacode character varying(10),
-    businessareadescription character varying(200),
-    employeenumber character varying(30),
-    name character varying(200),
-    birthdate timestamp without time zone,
-    birthplace character varying(150),
-    gender character varying(10),
-    maritalstatus character varying(20),
-    "position" character varying(200),
-    organizationalunit character varying(200),
-    amountzakat numeric(30,2),
-    amountinfaq numeric(30,2),
-    amountanakyatim numeric(30,2),
-    amountanakasuh numeric(30,2),
-    iscreateemployeedata character varying(1),
-    organizationunit character varying(200),
-    donorid integer,
-    workareaname character varying(100),
-    mobilephone character varying(20),
-    amountwakaf numeric(30,2),
-    amountqurban numeric(30,2),
-    smslog_id integer,
-    smslog_time timestamp without time zone
-);
-
-
-ALTER TABLE transaction.humancapitalbatchitem OWNER TO postgres;
-
---
--- Name: humancapitalpassedreport; Type: TABLE; Schema: transaction; Owner: postgres
---
-
-CREATE TABLE transaction.humancapitalpassedreport (
-    reportid integer NOT NULL,
-    batchid integer,
-    employeenumber character varying(30),
-    donorid integer
-);
-
-
-ALTER TABLE transaction.humancapitalpassedreport OWNER TO postgres;
-
---
--- Name: id_gen; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: id_gen; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.id_gen (
@@ -18454,10 +19349,8 @@ CREATE TABLE transaction.id_gen (
 );
 
 
-ALTER TABLE transaction.id_gen OWNER TO postgres;
-
 --
--- Name: inbox; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: inbox; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.inbox (
@@ -18474,10 +19367,8 @@ CREATE TABLE transaction.inbox (
 );
 
 
-ALTER TABLE transaction.inbox OWNER TO postgres;
-
 --
--- Name: inbox_id_seq; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: inbox_id_seq; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.inbox_id_seq
@@ -18488,10 +19379,8 @@ CREATE SEQUENCE transaction.inbox_id_seq
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.inbox_id_seq OWNER TO postgres;
-
 --
--- Name: inboxhistory; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: inboxhistory; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.inboxhistory (
@@ -18505,10 +19394,8 @@ CREATE TABLE transaction.inboxhistory (
 );
 
 
-ALTER TABLE transaction.inboxhistory OWNER TO postgres;
-
 --
--- Name: inboxtransaction; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: inboxtransaction; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.inboxtransaction (
@@ -18517,10 +19404,8 @@ CREATE TABLE transaction.inboxtransaction (
 );
 
 
-ALTER TABLE transaction.inboxtransaction OWNER TO postgres;
-
 --
--- Name: individualdonor; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: individualdonor; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.individualdonor (
@@ -18560,10 +19445,8 @@ CREATE TABLE transaction.individualdonor (
 );
 
 
-ALTER TABLE transaction.individualdonor OWNER TO postgres;
-
 --
--- Name: intrnewtransaction; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: intrnewtransaction; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.intrnewtransaction (
@@ -18575,10 +19458,8 @@ CREATE TABLE transaction.intrnewtransaction (
 );
 
 
-ALTER TABLE transaction.intrnewtransaction OWNER TO postgres;
-
 --
--- Name: intrpicktransaction; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: intrpicktransaction; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.intrpicktransaction (
@@ -18588,10 +19469,8 @@ CREATE TABLE transaction.intrpicktransaction (
 );
 
 
-ALTER TABLE transaction.intrpicktransaction OWNER TO postgres;
-
 --
--- Name: inventory; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: inventory; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.inventory (
@@ -18604,10 +19483,8 @@ CREATE TABLE transaction.inventory (
 );
 
 
-ALTER TABLE transaction.inventory OWNER TO postgres;
-
 --
--- Name: inventorycategory; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: inventorycategory; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.inventorycategory (
@@ -18619,10 +19496,8 @@ CREATE TABLE transaction.inventorycategory (
 );
 
 
-ALTER TABLE transaction.inventorycategory OWNER TO postgres;
-
 --
--- Name: investee; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: investee; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.investee (
@@ -18637,10 +19512,8 @@ CREATE TABLE transaction.investee (
 );
 
 
-ALTER TABLE transaction.investee OWNER TO postgres;
-
 --
--- Name: investment; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: investment; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.investment (
@@ -18661,10 +19534,8 @@ CREATE TABLE transaction.investment (
 );
 
 
-ALTER TABLE transaction.investment OWNER TO postgres;
-
 --
--- Name: investmentcategory; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: investmentcategory; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.investmentcategory (
@@ -18676,10 +19547,8 @@ CREATE TABLE transaction.investmentcategory (
 );
 
 
-ALTER TABLE transaction.investmentcategory OWNER TO postgres;
-
 --
--- Name: investmentmanager; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: investmentmanager; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.investmentmanager (
@@ -18690,10 +19559,8 @@ CREATE TABLE transaction.investmentmanager (
 );
 
 
-ALTER TABLE transaction.investmentmanager OWNER TO postgres;
-
 --
--- Name: invoice; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: invoice; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.invoice (
@@ -18710,10 +19577,8 @@ CREATE TABLE transaction.invoice (
 );
 
 
-ALTER TABLE transaction.invoice OWNER TO postgres;
-
 --
--- Name: invoicefa; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: invoicefa; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.invoicefa (
@@ -18722,10 +19587,8 @@ CREATE TABLE transaction.invoicefa (
 );
 
 
-ALTER TABLE transaction.invoicefa OWNER TO postgres;
-
 --
--- Name: invoiceproduct; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: invoiceproduct; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.invoiceproduct (
@@ -18744,10 +19607,8 @@ CREATE TABLE transaction.invoiceproduct (
 );
 
 
-ALTER TABLE transaction.invoiceproduct OWNER TO postgres;
-
 --
--- Name: invoiceproductdefaultdata; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: invoiceproductdefaultdata; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.invoiceproductdefaultdata (
@@ -18762,10 +19623,8 @@ CREATE TABLE transaction.invoiceproductdefaultdata (
 );
 
 
-ALTER TABLE transaction.invoiceproductdefaultdata OWNER TO postgres;
-
 --
--- Name: jenis_dana; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: jenis_dana; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.jenis_dana (
@@ -18774,10 +19633,8 @@ CREATE TABLE transaction.jenis_dana (
 );
 
 
-ALTER TABLE transaction.jenis_dana OWNER TO postgres;
-
 --
--- Name: jenisrak; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: jenisrak; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.jenisrak (
@@ -18788,48 +19645,8 @@ CREATE TABLE transaction.jenisrak (
 );
 
 
-ALTER TABLE transaction.jenisrak OWNER TO postgres;
-
 --
--- Name: journal; Type: TABLE; Schema: transaction; Owner: postgres
---
-
-CREATE TABLE transaction.journal (
-    journal_no character varying(30) NOT NULL,
-    journal_date_posting timestamp(6) without time zone,
-    description character varying(200),
-    userid_create character varying(20),
-    userid_last_modified character varying(20),
-    journal_date_last_modified timestamp(6) without time zone,
-    userid_posting character varying(20),
-    is_posted character varying(1),
-    journal_type character varying(10),
-    journal_date timestamp(6) without time zone,
-    lastitemno integer,
-    status character varying(1),
-    docoprstatus character varying(1),
-    is_partlychecked character varying(1),
-    branch_code character varying(5),
-    transaction_date timestamp(6) without time zone,
-    journal_state character varying(1),
-    serial_no character varying(23),
-    event_date timestamp(6) without time zone,
-    lock_userid character varying(20),
-    fl_origin_journal character varying(30),
-    id_journalcreation integer,
-    source_app character varying(30),
-    source_app_class character varying(30),
-    source_app_ref character varying(30),
-    periode_code integer,
-    fl_accountingperiode integer,
-    fl_accountingyear character varying(4)
-);
-
-
-ALTER TABLE transaction.journal OWNER TO postgres;
-
---
--- Name: journal_bck; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: journal_bck; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.journal_bck (
@@ -18864,10 +19681,8 @@ CREATE TABLE transaction.journal_bck (
 );
 
 
-ALTER TABLE transaction.journal_bck OWNER TO postgres;
-
 --
--- Name: journal_bck20150821; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: journal_bck20150821; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.journal_bck20150821 (
@@ -18902,10 +19717,8 @@ CREATE TABLE transaction.journal_bck20150821 (
 );
 
 
-ALTER TABLE transaction.journal_bck20150821 OWNER TO postgres;
-
 --
--- Name: journal_cashflow; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: journal_cashflow; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.journal_cashflow (
@@ -18914,10 +19727,8 @@ CREATE TABLE transaction.journal_cashflow (
 );
 
 
-ALTER TABLE transaction.journal_cashflow OWNER TO postgres;
-
 --
--- Name: journal_cashflow_candidate; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: journal_cashflow_candidate; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.journal_cashflow_candidate (
@@ -18925,10 +19736,8 @@ CREATE TABLE transaction.journal_cashflow_candidate (
 );
 
 
-ALTER TABLE transaction.journal_cashflow_candidate OWNER TO postgres;
-
 --
--- Name: journalblock; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: journalblock; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.journalblock (
@@ -18944,10 +19753,8 @@ CREATE TABLE transaction.journalblock (
 );
 
 
-ALTER TABLE transaction.journalblock OWNER TO postgres;
-
 --
--- Name: journalcode; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: journalcode; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.journalcode (
@@ -18962,10 +19769,8 @@ CREATE TABLE transaction.journalcode (
 );
 
 
-ALTER TABLE transaction.journalcode OWNER TO postgres;
-
 --
--- Name: journaldeletion; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: journaldeletion; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.journaldeletion (
@@ -18976,56 +19781,8 @@ CREATE TABLE transaction.journaldeletion (
 );
 
 
-ALTER TABLE transaction.journaldeletion OWNER TO postgres;
-
 --
--- Name: journalitem; Type: TABLE; Schema: transaction; Owner: postgres
---
-
-CREATE TABLE transaction.journalitem (
-    fl_journal character varying(30) NOT NULL,
-    journalitem_no integer NOT NULL,
-    fl_account character varying(20),
-    amount_debit numeric(36,10),
-    amount_credit numeric(36,10),
-    description character varying(200),
-    branch_code character varying(20),
-    valuta_code character varying(20),
-    rc_code character varying(20),
-    generic_code character varying(20),
-    fl_posting_account character varying(20),
-    fl_project_no character varying(10),
-    docoprstatus character varying(1),
-    userid_create character varying(20),
-    userid_last_modified character varying(20),
-    journalitemstatus character varying(1),
-    userid_posting character varying(20),
-    userid_check character varying(20),
-    dateposting timestamp(6) without time zone,
-    datelastmod timestamp(6) without time zone,
-    datecreate timestamp(6) without time zone,
-    event_date timestamp(6) without time zone,
-    journalitemtype character varying(1),
-    kode_kurs character varying(20),
-    nilai_kurs numeric(36,10),
-    rpv_main integer,
-    subsystemcode character varying(20),
-    subaccountcode character varying(30),
-    id_journalcreation integer,
-    subaccountname character varying(100),
-    accountinstance_id integer,
-    id_journalblock integer,
-    transaksirak_id integer,
-    source_class_id character varying(32),
-    source_key_id integer,
-    additionaldescription character varying(200)
-);
-
-
-ALTER TABLE transaction.journalitem OWNER TO postgres;
-
---
--- Name: journalitem_cashflow; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: journalitem_cashflow; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.journalitem_cashflow (
@@ -19035,10 +19792,8 @@ CREATE TABLE transaction.journalitem_cashflow (
 );
 
 
-ALTER TABLE transaction.journalitem_cashflow OWNER TO postgres;
-
 --
--- Name: kota_kabupaten; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: kota_kabupaten; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.kota_kabupaten (
@@ -19049,10 +19804,8 @@ CREATE TABLE transaction.kota_kabupaten (
 );
 
 
-ALTER TABLE transaction.kota_kabupaten OWNER TO postgres;
-
 --
--- Name: kurshistory; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: kurshistory; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.kurshistory (
@@ -19077,10 +19830,8 @@ CREATE TABLE transaction.kurshistory (
 );
 
 
-ALTER TABLE transaction.kurshistory OWNER TO postgres;
-
 --
--- Name: mapaccount; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: mapaccount; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.mapaccount (
@@ -19089,10 +19840,8 @@ CREATE TABLE transaction.mapaccount (
 );
 
 
-ALTER TABLE transaction.mapaccount OWNER TO postgres;
-
 --
--- Name: mapping_gldetail_2014; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: mapping_gldetail_2014; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.mapping_gldetail_2014 (
@@ -19101,10 +19850,8 @@ CREATE TABLE transaction.mapping_gldetail_2014 (
 );
 
 
-ALTER TABLE transaction.mapping_gldetail_2014 OWNER TO postgres;
-
 --
--- Name: mapping_glint_asset; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: mapping_glint_asset; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.mapping_glint_asset (
@@ -19113,10 +19860,8 @@ CREATE TABLE transaction.mapping_glint_asset (
 );
 
 
-ALTER TABLE transaction.mapping_glint_asset OWNER TO postgres;
-
 --
--- Name: mapping_glinttemplate_2014; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: mapping_glinttemplate_2014; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.mapping_glinttemplate_2014 (
@@ -19125,10 +19870,8 @@ CREATE TABLE transaction.mapping_glinttemplate_2014 (
 );
 
 
-ALTER TABLE transaction.mapping_glinttemplate_2014 OWNER TO postgres;
-
 --
--- Name: mappingcoa; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: mappingcoa; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.mappingcoa (
@@ -19137,10 +19880,8 @@ CREATE TABLE transaction.mappingcoa (
 );
 
 
-ALTER TABLE transaction.mappingcoa OWNER TO postgres;
-
 --
--- Name: mapreconcile; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: mapreconcile; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.mapreconcile (
@@ -19157,10 +19898,8 @@ CREATE TABLE transaction.mapreconcile (
 );
 
 
-ALTER TABLE transaction.mapreconcile OWNER TO postgres;
-
 --
--- Name: mapreconcileaccount; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: mapreconcileaccount; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.mapreconcileaccount (
@@ -19170,10 +19909,8 @@ CREATE TABLE transaction.mapreconcileaccount (
 );
 
 
-ALTER TABLE transaction.mapreconcileaccount OWNER TO postgres;
-
 --
--- Name: marketer; Type: VIEW; Schema: transaction; Owner: postgres
+-- Name: marketer; Type: VIEW; Schema: transaction; Owner: -
 --
 
 CREATE VIEW transaction.marketer AS
@@ -19186,10 +19923,8 @@ CREATE VIEW transaction.marketer AS
    FROM fund.marketer;
 
 
-ALTER VIEW transaction.marketer OWNER TO postgres;
-
 --
--- Name: masterkurs; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: masterkurs; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.masterkurs (
@@ -19201,10 +19936,8 @@ CREATE TABLE transaction.masterkurs (
 );
 
 
-ALTER TABLE transaction.masterkurs OWNER TO postgres;
-
 --
--- Name: mustahiq; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: mustahiq; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.mustahiq (
@@ -19224,10 +19957,8 @@ CREATE TABLE transaction.mustahiq (
 );
 
 
-ALTER TABLE transaction.mustahiq OWNER TO postgres;
-
 --
--- Name: mustahiqbankaccount; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: mustahiqbankaccount; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.mustahiqbankaccount (
@@ -19236,10 +19967,8 @@ CREATE TABLE transaction.mustahiqbankaccount (
 );
 
 
-ALTER TABLE transaction.mustahiqbankaccount OWNER TO postgres;
-
 --
--- Name: mustahiqcorporate; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: mustahiqcorporate; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.mustahiqcorporate (
@@ -19250,10 +19979,8 @@ CREATE TABLE transaction.mustahiqcorporate (
 );
 
 
-ALTER TABLE transaction.mustahiqcorporate OWNER TO postgres;
-
 --
--- Name: mustahiqpersonal; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: mustahiqpersonal; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.mustahiqpersonal (
@@ -19273,10 +20000,8 @@ CREATE TABLE transaction.mustahiqpersonal (
 );
 
 
-ALTER TABLE transaction.mustahiqpersonal OWNER TO postgres;
-
 --
--- Name: negara; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: negara; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.negara (
@@ -19285,10 +20010,8 @@ CREATE TABLE transaction.negara (
 );
 
 
-ALTER TABLE transaction.negara OWNER TO postgres;
-
 --
--- Name: parameter; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: parameter; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.parameter (
@@ -19300,29 +20023,8 @@ CREATE TABLE transaction.parameter (
 );
 
 
-ALTER TABLE transaction.parameter OWNER TO postgres;
-
 --
--- Name: parameterglobal; Type: TABLE; Schema: transaction; Owner: postgres
---
-
-CREATE TABLE transaction.parameterglobal (
-    kode_parameter character varying(25) DEFAULT NULL::character varying NOT NULL,
-    tipe_parameter character varying(1) DEFAULT NULL::character varying,
-    nilai_parameter double precision,
-    deskripsi character varying(100) DEFAULT NULL::character varying,
-    is_parameter_system character varying(1) DEFAULT NULL::character varying,
-    nilai_parameter_tanggal timestamp(6) without time zone DEFAULT NULL::timestamp without time zone,
-    nilai_parameter_string character varying(30) DEFAULT NULL::character varying,
-    tag character varying(15),
-    default_code character varying(30)
-);
-
-
-ALTER TABLE transaction.parameterglobal OWNER TO postgres;
-
---
--- Name: parameterglobaltes; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: parameterglobaltes; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.parameterglobaltes (
@@ -19338,10 +20040,8 @@ CREATE TABLE transaction.parameterglobaltes (
 );
 
 
-ALTER TABLE transaction.parameterglobaltes OWNER TO postgres;
-
 --
--- Name: parameterinbox; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: parameterinbox; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.parameterinbox (
@@ -19352,10 +20052,8 @@ CREATE TABLE transaction.parameterinbox (
 );
 
 
-ALTER TABLE transaction.parameterinbox OWNER TO postgres;
-
 --
--- Name: parameterjournal; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: parameterjournal; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.parameterjournal (
@@ -19366,10 +20064,8 @@ CREATE TABLE transaction.parameterjournal (
 );
 
 
-ALTER TABLE transaction.parameterjournal OWNER TO postgres;
-
 --
--- Name: parameterjournalitem; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: parameterjournalitem; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.parameterjournalitem (
@@ -19388,10 +20084,8 @@ CREATE TABLE transaction.parameterjournalitem (
 );
 
 
-ALTER TABLE transaction.parameterjournalitem OWNER TO postgres;
-
 --
--- Name: periodebalance; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: periodebalance; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.periodebalance (
@@ -19416,10 +20110,8 @@ CREATE TABLE transaction.periodebalance (
 );
 
 
-ALTER TABLE transaction.periodebalance OWNER TO postgres;
-
 --
--- Name: periodeprojectbalance; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: periodeprojectbalance; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.periodeprojectbalance (
@@ -19445,10 +20137,8 @@ CREATE TABLE transaction.periodeprojectbalance (
 );
 
 
-ALTER TABLE transaction.periodeprojectbalance OWNER TO postgres;
-
 --
--- Name: producthierarchy; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: producthierarchy; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.producthierarchy (
@@ -19459,10 +20149,8 @@ CREATE TABLE transaction.producthierarchy (
 );
 
 
-ALTER TABLE transaction.producthierarchy OWNER TO postgres;
-
 --
--- Name: project; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: project; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.project (
@@ -19477,10 +20165,8 @@ CREATE TABLE transaction.project (
 );
 
 
-ALTER TABLE transaction.project OWNER TO postgres;
-
 --
--- Name: projectsponsordisbursement; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: projectsponsordisbursement; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.projectsponsordisbursement (
@@ -19494,10 +20180,8 @@ CREATE TABLE transaction.projectsponsordisbursement (
 );
 
 
-ALTER TABLE transaction.projectsponsordisbursement OWNER TO postgres;
-
 --
--- Name: propinsi; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: propinsi; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.propinsi (
@@ -19508,10 +20192,8 @@ CREATE TABLE transaction.propinsi (
 );
 
 
-ALTER TABLE transaction.propinsi OWNER TO postgres;
-
 --
--- Name: prospectivedonor; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: prospectivedonor; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.prospectivedonor (
@@ -19522,10 +20204,8 @@ CREATE TABLE transaction.prospectivedonor (
 );
 
 
-ALTER TABLE transaction.prospectivedonor OWNER TO postgres;
-
 --
--- Name: rakcabang; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: rakcabang; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.rakcabang (
@@ -19536,10 +20216,8 @@ CREATE TABLE transaction.rakcabang (
 );
 
 
-ALTER TABLE transaction.rakcabang OWNER TO postgres;
-
 --
--- Name: rakpusat; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: rakpusat; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.rakpusat (
@@ -19549,10 +20227,8 @@ CREATE TABLE transaction.rakpusat (
 );
 
 
-ALTER TABLE transaction.rakpusat OWNER TO postgres;
-
 --
--- Name: reconcileaccountbalance; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: reconcileaccountbalance; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.reconcileaccountbalance (
@@ -19563,10 +20239,8 @@ CREATE TABLE transaction.reconcileaccountbalance (
 );
 
 
-ALTER TABLE transaction.reconcileaccountbalance OWNER TO postgres;
-
 --
--- Name: reconciletransactionbck; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: reconciletransactionbck; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.reconciletransactionbck (
@@ -19587,10 +20261,8 @@ CREATE TABLE transaction.reconciletransactionbck (
 );
 
 
-ALTER TABLE transaction.reconciletransactionbck OWNER TO postgres;
-
 --
--- Name: registerkurs; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: registerkurs; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.registerkurs (
@@ -19614,10 +20286,8 @@ CREATE TABLE transaction.registerkurs (
 );
 
 
-ALTER TABLE transaction.registerkurs OWNER TO postgres;
-
 --
--- Name: rekeningbmm; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: rekeningbmm; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.rekeningbmm (
@@ -19625,10 +20295,8 @@ CREATE TABLE transaction.rekeningbmm (
 );
 
 
-ALTER TABLE transaction.rekeningbmm OWNER TO postgres;
-
 --
--- Name: revaluationhistory; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: revaluationhistory; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.revaluationhistory (
@@ -19641,10 +20309,8 @@ CREATE TABLE transaction.revaluationhistory (
 );
 
 
-ALTER TABLE transaction.revaluationhistory OWNER TO postgres;
-
 --
--- Name: reversetransaction; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: reversetransaction; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.reversetransaction (
@@ -19653,10 +20319,8 @@ CREATE TABLE transaction.reversetransaction (
 );
 
 
-ALTER TABLE transaction.reversetransaction OWNER TO postgres;
-
 --
--- Name: rpvaccount; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: rpvaccount; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.rpvaccount (
@@ -19667,10 +20331,8 @@ CREATE TABLE transaction.rpvaccount (
 );
 
 
-ALTER TABLE transaction.rpvaccount OWNER TO postgres;
-
 --
--- Name: rpvaccountdetail; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: rpvaccountdetail; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.rpvaccountdetail (
@@ -19683,10 +20345,8 @@ CREATE TABLE transaction.rpvaccountdetail (
 );
 
 
-ALTER TABLE transaction.rpvaccountdetail OWNER TO postgres;
-
 --
--- Name: salestransaction; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: salestransaction; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.salestransaction (
@@ -19695,10 +20355,8 @@ CREATE TABLE transaction.salestransaction (
 );
 
 
-ALTER TABLE transaction.salestransaction OWNER TO postgres;
-
 --
--- Name: script_collection; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: script_collection; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.script_collection (
@@ -19709,10 +20367,8 @@ CREATE TABLE transaction.script_collection (
 );
 
 
-ALTER TABLE transaction.script_collection OWNER TO postgres;
-
 --
--- Name: seq_200; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_200; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_200
@@ -19723,10 +20379,8 @@ CREATE SEQUENCE transaction.seq_200
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_200 OWNER TO postgres;
-
 --
--- Name: seq_accounthierarchy; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_accounthierarchy; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_accounthierarchy
@@ -19737,10 +20391,8 @@ CREATE SEQUENCE transaction.seq_accounthierarchy
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_accounthierarchy OWNER TO postgres;
-
 --
--- Name: seq_accountinstance; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_accountinstance; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_accountinstance
@@ -19751,10 +20403,8 @@ CREATE SEQUENCE transaction.seq_accountinstance
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_accountinstance OWNER TO postgres;
-
 --
--- Name: seq_assetcategory; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_assetcategory; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_assetcategory
@@ -19765,10 +20415,8 @@ CREATE SEQUENCE transaction.seq_assetcategory
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_assetcategory OWNER TO postgres;
-
 --
--- Name: seq_balancesumitem; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_balancesumitem; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_balancesumitem
@@ -19779,10 +20427,8 @@ CREATE SEQUENCE transaction.seq_balancesumitem
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_balancesumitem OWNER TO postgres;
-
 --
--- Name: seq_balancesumitemmember; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_balancesumitemmember; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_balancesumitemmember
@@ -19793,10 +20439,8 @@ CREATE SEQUENCE transaction.seq_balancesumitemmember
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_balancesumitemmember OWNER TO postgres;
-
 --
--- Name: seq_balancesumitemtrancode; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_balancesumitemtrancode; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_balancesumitemtrancode
@@ -19807,10 +20451,8 @@ CREATE SEQUENCE transaction.seq_balancesumitemtrancode
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_balancesumitemtrancode OWNER TO postgres;
-
 --
--- Name: seq_bankaccountlist; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_bankaccountlist; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_bankaccountlist
@@ -19821,10 +20463,8 @@ CREATE SEQUENCE transaction.seq_bankaccountlist
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_bankaccountlist OWNER TO postgres;
-
 --
--- Name: seq_bankcash; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_bankcash; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_bankcash
@@ -19835,10 +20475,8 @@ CREATE SEQUENCE transaction.seq_bankcash
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_bankcash OWNER TO postgres;
-
 --
--- Name: seq_bankcashid; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_bankcashid; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_bankcashid
@@ -19849,10 +20487,8 @@ CREATE SEQUENCE transaction.seq_bankcashid
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_bankcashid OWNER TO postgres;
-
 --
--- Name: seq_batchupload; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_batchupload; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_batchupload
@@ -19863,10 +20499,8 @@ CREATE SEQUENCE transaction.seq_batchupload
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_batchupload OWNER TO postgres;
-
 --
--- Name: seq_batchuploaditem; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_batchuploaditem; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_batchuploaditem
@@ -19877,10 +20511,8 @@ CREATE SEQUENCE transaction.seq_batchuploaditem
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_batchuploaditem OWNER TO postgres;
-
 --
--- Name: seq_bsz; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_bsz; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_bsz
@@ -19891,10 +20523,8 @@ CREATE SEQUENCE transaction.seq_bsz
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_bsz OWNER TO postgres;
-
 --
--- Name: seq_bszdetail; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_bszdetail; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_bszdetail
@@ -19905,10 +20535,8 @@ CREATE SEQUENCE transaction.seq_bszdetail
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_bszdetail OWNER TO postgres;
-
 --
--- Name: seq_bsznumber; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_bsznumber; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_bsznumber
@@ -19919,10 +20547,8 @@ CREATE SEQUENCE transaction.seq_bsznumber
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_bsznumber OWNER TO postgres;
-
 --
--- Name: seq_bsztransaction; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_bsztransaction; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_bsztransaction
@@ -19933,10 +20559,8 @@ CREATE SEQUENCE transaction.seq_bsztransaction
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_bsztransaction OWNER TO postgres;
-
 --
--- Name: seq_budget; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_budget; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_budget
@@ -19947,10 +20571,8 @@ CREATE SEQUENCE transaction.seq_budget
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_budget OWNER TO postgres;
-
 --
--- Name: seq_budgetitem; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_budgetitem; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_budgetitem
@@ -19961,10 +20583,8 @@ CREATE SEQUENCE transaction.seq_budgetitem
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_budgetitem OWNER TO postgres;
-
 --
--- Name: seq_budgetitemhierarchy; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_budgetitemhierarchy; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_budgetitemhierarchy
@@ -19975,10 +20595,8 @@ CREATE SEQUENCE transaction.seq_budgetitemhierarchy
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_budgetitemhierarchy OWNER TO postgres;
-
 --
--- Name: seq_budgetowner; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_budgetowner; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_budgetowner
@@ -19989,10 +20607,8 @@ CREATE SEQUENCE transaction.seq_budgetowner
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_budgetowner OWNER TO postgres;
-
 --
--- Name: seq_budgetownerhierarchy; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_budgetownerhierarchy; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_budgetownerhierarchy
@@ -20003,10 +20619,8 @@ CREATE SEQUENCE transaction.seq_budgetownerhierarchy
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_budgetownerhierarchy OWNER TO postgres;
-
 --
--- Name: seq_budgetperiod; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_budgetperiod; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_budgetperiod
@@ -20017,10 +20631,8 @@ CREATE SEQUENCE transaction.seq_budgetperiod
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_budgetperiod OWNER TO postgres;
-
 --
--- Name: seq_budgetrevision; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_budgetrevision; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_budgetrevision
@@ -20031,10 +20643,8 @@ CREATE SEQUENCE transaction.seq_budgetrevision
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_budgetrevision OWNER TO postgres;
-
 --
--- Name: seq_budgettransaction; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_budgettransaction; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_budgettransaction
@@ -20045,10 +20655,8 @@ CREATE SEQUENCE transaction.seq_budgettransaction
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_budgettransaction OWNER TO postgres;
-
 --
--- Name: seq_cashflowgroup; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_cashflowgroup; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_cashflowgroup
@@ -20059,10 +20667,8 @@ CREATE SEQUENCE transaction.seq_cashflowgroup
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_cashflowgroup OWNER TO postgres;
-
 --
--- Name: seq_cashflowmember; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_cashflowmember; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_cashflowmember
@@ -20073,10 +20679,8 @@ CREATE SEQUENCE transaction.seq_cashflowmember
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_cashflowmember OWNER TO postgres;
-
 --
--- Name: seq_custom_idgen; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_custom_idgen; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_custom_idgen
@@ -20087,10 +20691,8 @@ CREATE SEQUENCE transaction.seq_custom_idgen
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_custom_idgen OWNER TO postgres;
-
 --
--- Name: seq_dailybalance; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_dailybalance; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_dailybalance
@@ -20101,10 +20703,8 @@ CREATE SEQUENCE transaction.seq_dailybalance
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_dailybalance OWNER TO postgres;
-
 --
--- Name: seq_dailybalancecash; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_dailybalancecash; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_dailybalancecash
@@ -20115,10 +20715,8 @@ CREATE SEQUENCE transaction.seq_dailybalancecash
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_dailybalancecash OWNER TO postgres;
-
 --
--- Name: seq_dailyprojectbalance; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_dailyprojectbalance; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_dailyprojectbalance
@@ -20129,10 +20727,8 @@ CREATE SEQUENCE transaction.seq_dailyprojectbalance
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_dailyprojectbalance OWNER TO postgres;
-
 --
--- Name: seq_deprassetid; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_deprassetid; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_deprassetid
@@ -20143,10 +20739,8 @@ CREATE SEQUENCE transaction.seq_deprassetid
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_deprassetid OWNER TO postgres;
-
 --
--- Name: seq_dinarcertificate; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_dinarcertificate; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_dinarcertificate
@@ -20157,10 +20751,8 @@ CREATE SEQUENCE transaction.seq_dinarcertificate
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_dinarcertificate OWNER TO postgres;
-
 --
--- Name: seq_distributiontransferinfo; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_distributiontransferinfo; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_distributiontransferinfo
@@ -20171,10 +20763,8 @@ CREATE SEQUENCE transaction.seq_distributiontransferinfo
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_distributiontransferinfo OWNER TO postgres;
-
 --
--- Name: seq_donor; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_donor; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_donor
@@ -20185,10 +20775,8 @@ CREATE SEQUENCE transaction.seq_donor
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_donor OWNER TO postgres;
-
 --
--- Name: seq_donorcommitment; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_donorcommitment; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_donorcommitment
@@ -20199,10 +20787,8 @@ CREATE SEQUENCE transaction.seq_donorcommitment
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_donorcommitment OWNER TO postgres;
-
 --
--- Name: seq_donortotalfund; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_donortotalfund; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_donortotalfund
@@ -20213,10 +20799,8 @@ CREATE SEQUENCE transaction.seq_donortotalfund
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_donortotalfund OWNER TO postgres;
-
 --
--- Name: seq_employee; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_employee; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_employee
@@ -20227,10 +20811,8 @@ CREATE SEQUENCE transaction.seq_employee
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_employee OWNER TO postgres;
-
 --
--- Name: seq_externaldebtor; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_externaldebtor; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_externaldebtor
@@ -20241,10 +20823,8 @@ CREATE SEQUENCE transaction.seq_externaldebtor
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_externaldebtor OWNER TO postgres;
-
 --
--- Name: seq_externaltransaction; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_externaltransaction; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_externaltransaction
@@ -20255,10 +20835,8 @@ CREATE SEQUENCE transaction.seq_externaltransaction
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_externaltransaction OWNER TO postgres;
-
 --
--- Name: seq_fact_daily_balance; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_fact_daily_balance; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_fact_daily_balance
@@ -20269,10 +20847,8 @@ CREATE SEQUENCE transaction.seq_fact_daily_balance
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_fact_daily_balance OWNER TO postgres;
-
 --
--- Name: seq_fieldofwork; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_fieldofwork; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_fieldofwork
@@ -20283,10 +20859,8 @@ CREATE SEQUENCE transaction.seq_fieldofwork
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_fieldofwork OWNER TO postgres;
-
 --
--- Name: seq_glinterface; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_glinterface; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_glinterface
@@ -20297,10 +20871,8 @@ CREATE SEQUENCE transaction.seq_glinterface
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_glinterface OWNER TO postgres;
-
 --
--- Name: seq_glinterfacecontainer; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_glinterfacecontainer; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_glinterfacecontainer
@@ -20311,10 +20883,8 @@ CREATE SEQUENCE transaction.seq_glinterfacecontainer
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_glinterfacecontainer OWNER TO postgres;
-
 --
--- Name: seq_glinterfaceidentifier; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_glinterfaceidentifier; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_glinterfaceidentifier
@@ -20325,10 +20895,8 @@ CREATE SEQUENCE transaction.seq_glinterfaceidentifier
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_glinterfaceidentifier OWNER TO postgres;
-
 --
--- Name: seq_glinterfacemember; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_glinterfacemember; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_glinterfacemember
@@ -20339,10 +20907,8 @@ CREATE SEQUENCE transaction.seq_glinterfacemember
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_glinterfacemember OWNER TO postgres;
-
 --
--- Name: seq_glintftemplatedetail; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_glintftemplatedetail; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_glintftemplatedetail
@@ -20353,38 +20919,8 @@ CREATE SEQUENCE transaction.seq_glintftemplatedetail
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_glintftemplatedetail OWNER TO postgres;
-
 --
--- Name: seq_humancapitalbatch; Type: SEQUENCE; Schema: transaction; Owner: postgres
---
-
-CREATE SEQUENCE transaction.seq_humancapitalbatch
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-
-ALTER SEQUENCE transaction.seq_humancapitalbatch OWNER TO postgres;
-
---
--- Name: seq_humancapitalbatchitem; Type: SEQUENCE; Schema: transaction; Owner: postgres
---
-
-CREATE SEQUENCE transaction.seq_humancapitalbatchitem
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-
-ALTER SEQUENCE transaction.seq_humancapitalbatchitem OWNER TO postgres;
-
---
--- Name: seq_humancapitalpassedreport; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_humancapitalpassedreport; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_humancapitalpassedreport
@@ -20395,10 +20931,8 @@ CREATE SEQUENCE transaction.seq_humancapitalpassedreport
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_humancapitalpassedreport OWNER TO postgres;
-
 --
--- Name: seq_inbox; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_inbox; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_inbox
@@ -20409,10 +20943,8 @@ CREATE SEQUENCE transaction.seq_inbox
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_inbox OWNER TO postgres;
-
 --
--- Name: seq_inboxhistory; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_inboxhistory; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_inboxhistory
@@ -20423,10 +20955,8 @@ CREATE SEQUENCE transaction.seq_inboxhistory
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_inboxhistory OWNER TO postgres;
-
 --
--- Name: seq_investee; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_investee; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_investee
@@ -20437,10 +20967,8 @@ CREATE SEQUENCE transaction.seq_investee
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_investee OWNER TO postgres;
-
 --
--- Name: seq_investmentcategory; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_investmentcategory; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_investmentcategory
@@ -20451,10 +20979,8 @@ CREATE SEQUENCE transaction.seq_investmentcategory
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_investmentcategory OWNER TO postgres;
-
 --
--- Name: seq_invoice; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_invoice; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_invoice
@@ -20465,10 +20991,8 @@ CREATE SEQUENCE transaction.seq_invoice
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_invoice OWNER TO postgres;
-
 --
--- Name: seq_journalblock; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_journalblock; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_journalblock
@@ -20479,10 +21003,8 @@ CREATE SEQUENCE transaction.seq_journalblock
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_journalblock OWNER TO postgres;
-
 --
--- Name: seq_journalcreation; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_journalcreation; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_journalcreation
@@ -20493,10 +21015,8 @@ CREATE SEQUENCE transaction.seq_journalcreation
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_journalcreation OWNER TO postgres;
-
 --
--- Name: seq_kurshistory; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_kurshistory; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_kurshistory
@@ -20507,10 +21027,8 @@ CREATE SEQUENCE transaction.seq_kurshistory
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_kurshistory OWNER TO postgres;
-
 --
--- Name: seq_mapreconcile; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_mapreconcile; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_mapreconcile
@@ -20521,10 +21039,8 @@ CREATE SEQUENCE transaction.seq_mapreconcile
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_mapreconcile OWNER TO postgres;
-
 --
--- Name: seq_mapreconcileaccount; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_mapreconcileaccount; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_mapreconcileaccount
@@ -20535,10 +21051,8 @@ CREATE SEQUENCE transaction.seq_mapreconcileaccount
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_mapreconcileaccount OWNER TO postgres;
-
 --
--- Name: seq_marketer; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_marketer; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_marketer
@@ -20549,10 +21063,8 @@ CREATE SEQUENCE transaction.seq_marketer
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_marketer OWNER TO postgres;
-
 --
--- Name: seq_mustahiq; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_mustahiq; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_mustahiq
@@ -20563,10 +21075,8 @@ CREATE SEQUENCE transaction.seq_mustahiq
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_mustahiq OWNER TO postgres;
-
 --
--- Name: seq_parameterjournal; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_parameterjournal; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_parameterjournal
@@ -20577,10 +21087,8 @@ CREATE SEQUENCE transaction.seq_parameterjournal
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_parameterjournal OWNER TO postgres;
-
 --
--- Name: seq_parameterjournalitem; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_parameterjournalitem; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_parameterjournalitem
@@ -20591,10 +21099,8 @@ CREATE SEQUENCE transaction.seq_parameterjournalitem
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_parameterjournalitem OWNER TO postgres;
-
 --
--- Name: seq_pettycashid; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_pettycashid; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_pettycashid
@@ -20605,10 +21111,8 @@ CREATE SEQUENCE transaction.seq_pettycashid
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_pettycashid OWNER TO postgres;
-
 --
--- Name: seq_product; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_product; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_product
@@ -20619,10 +21123,8 @@ CREATE SEQUENCE transaction.seq_product
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_product OWNER TO postgres;
-
 --
--- Name: seq_productaccountid; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_productaccountid; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_productaccountid
@@ -20633,10 +21135,8 @@ CREATE SEQUENCE transaction.seq_productaccountid
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_productaccountid OWNER TO postgres;
-
 --
--- Name: seq_producthierarchy; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_producthierarchy; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_producthierarchy
@@ -20647,10 +21147,8 @@ CREATE SEQUENCE transaction.seq_producthierarchy
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_producthierarchy OWNER TO postgres;
-
 --
--- Name: seq_projectsponsor; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_projectsponsor; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_projectsponsor
@@ -20661,10 +21159,8 @@ CREATE SEQUENCE transaction.seq_projectsponsor
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_projectsponsor OWNER TO postgres;
-
 --
--- Name: seq_projectsponsordisbursement; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_projectsponsordisbursement; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_projectsponsordisbursement
@@ -20675,10 +21171,8 @@ CREATE SEQUENCE transaction.seq_projectsponsordisbursement
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_projectsponsordisbursement OWNER TO postgres;
-
 --
--- Name: seq_propinsi; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_propinsi; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_propinsi
@@ -20689,10 +21183,8 @@ CREATE SEQUENCE transaction.seq_propinsi
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_propinsi OWNER TO postgres;
-
 --
--- Name: seq_reconcileaccountbalance; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_reconcileaccountbalance; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_reconcileaccountbalance
@@ -20703,10 +21195,8 @@ CREATE SEQUENCE transaction.seq_reconcileaccountbalance
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_reconcileaccountbalance OWNER TO postgres;
-
 --
--- Name: seq_registerkurs; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_registerkurs; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_registerkurs
@@ -20717,10 +21207,8 @@ CREATE SEQUENCE transaction.seq_registerkurs
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_registerkurs OWNER TO postgres;
-
 --
--- Name: seq_sponsor; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_sponsor; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_sponsor
@@ -20731,10 +21219,8 @@ CREATE SEQUENCE transaction.seq_sponsor
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_sponsor OWNER TO postgres;
-
 --
--- Name: seq_test; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_test; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_test
@@ -20745,10 +21231,8 @@ CREATE SEQUENCE transaction.seq_test
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_test OWNER TO postgres;
-
 --
--- Name: seq_totalfund; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_totalfund; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_totalfund
@@ -20759,10 +21243,8 @@ CREATE SEQUENCE transaction.seq_totalfund
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_totalfund OWNER TO postgres;
-
 --
--- Name: seq_transaction; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_transaction; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_transaction
@@ -20773,10 +21255,8 @@ CREATE SEQUENCE transaction.seq_transaction
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_transaction OWNER TO postgres;
-
 --
--- Name: seq_transactionbatch; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_transactionbatch; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_transactionbatch
@@ -20787,10 +21267,8 @@ CREATE SEQUENCE transaction.seq_transactionbatch
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_transactionbatch OWNER TO postgres;
-
 --
--- Name: seq_transactionitem; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_transactionitem; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_transactionitem
@@ -20801,10 +21279,8 @@ CREATE SEQUENCE transaction.seq_transactionitem
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_transactionitem OWNER TO postgres;
-
 --
--- Name: seq_transactionnumber; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_transactionnumber; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_transactionnumber
@@ -20815,10 +21291,8 @@ CREATE SEQUENCE transaction.seq_transactionnumber
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_transactionnumber OWNER TO postgres;
-
 --
--- Name: seq_transhistoryofchanges; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_transhistoryofchanges; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_transhistoryofchanges
@@ -20829,10 +21303,8 @@ CREATE SEQUENCE transaction.seq_transhistoryofchanges
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_transhistoryofchanges OWNER TO postgres;
-
 --
--- Name: seq_transrecongenlog; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_transrecongenlog; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_transrecongenlog
@@ -20843,10 +21315,8 @@ CREATE SEQUENCE transaction.seq_transrecongenlog
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_transrecongenlog OWNER TO postgres;
-
 --
--- Name: seq_wakafcertificate; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_wakafcertificate; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_wakafcertificate
@@ -20857,10 +21327,8 @@ CREATE SEQUENCE transaction.seq_wakafcertificate
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_wakafcertificate OWNER TO postgres;
-
 --
--- Name: seq_workarea; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_workarea; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_workarea
@@ -20871,10 +21339,8 @@ CREATE SEQUENCE transaction.seq_workarea
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_workarea OWNER TO postgres;
-
 --
--- Name: seq_workunit; Type: SEQUENCE; Schema: transaction; Owner: postgres
+-- Name: seq_workunit; Type: SEQUENCE; Schema: transaction; Owner: -
 --
 
 CREATE SEQUENCE transaction.seq_workunit
@@ -20885,10 +21351,8 @@ CREATE SEQUENCE transaction.seq_workunit
     CACHE 1;
 
 
-ALTER SEQUENCE transaction.seq_workunit OWNER TO postgres;
-
 --
--- Name: sessionblob; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: sessionblob; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.sessionblob (
@@ -20899,10 +21363,8 @@ CREATE TABLE transaction.sessionblob (
 );
 
 
-ALTER TABLE transaction.sessionblob OWNER TO postgres;
-
 --
--- Name: sim_logrun; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: sim_logrun; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.sim_logrun (
@@ -20915,10 +21377,8 @@ CREATE TABLE transaction.sim_logrun (
 );
 
 
-ALTER TABLE transaction.sim_logrun OWNER TO postgres;
-
 --
--- Name: snapshot_accountinstance; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: snapshot_accountinstance; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.snapshot_accountinstance (
@@ -20946,10 +21406,8 @@ CREATE TABLE transaction.snapshot_accountinstance (
 );
 
 
-ALTER TABLE transaction.snapshot_accountinstance OWNER TO postgres;
-
 --
--- Name: sponsor; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: sponsor; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.sponsor (
@@ -20962,10 +21420,8 @@ CREATE TABLE transaction.sponsor (
 );
 
 
-ALTER TABLE transaction.sponsor OWNER TO postgres;
-
 --
--- Name: sponsortransaction; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: sponsortransaction; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.sponsortransaction (
@@ -20979,10 +21435,8 @@ CREATE TABLE transaction.sponsortransaction (
 );
 
 
-ALTER TABLE transaction.sponsortransaction OWNER TO postgres;
-
 --
--- Name: subsysteminteraction; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: subsysteminteraction; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.subsysteminteraction (
@@ -20996,10 +21450,8 @@ CREATE TABLE transaction.subsysteminteraction (
 );
 
 
-ALTER TABLE transaction.subsysteminteraction OWNER TO postgres;
-
 --
--- Name: tempcandidatejournal; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: tempcandidatejournal; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.tempcandidatejournal (
@@ -21017,10 +21469,8 @@ CREATE TABLE transaction.tempcandidatejournal (
 );
 
 
-ALTER TABLE transaction.tempcandidatejournal OWNER TO postgres;
-
 --
--- Name: temptable; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: temptable; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.temptable (
@@ -21034,10 +21484,8 @@ CREATE TABLE transaction.temptable (
 );
 
 
-ALTER TABLE transaction.temptable OWNER TO postgres;
-
 --
--- Name: temptable_ori; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: temptable_ori; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.temptable_ori (
@@ -21051,10 +21499,8 @@ CREATE TABLE transaction.temptable_ori (
 );
 
 
-ALTER TABLE transaction.temptable_ori OWNER TO postgres;
-
 --
--- Name: temptabledata; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: temptabledata; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.temptabledata (
@@ -21068,10 +21514,8 @@ CREATE TABLE transaction.temptabledata (
 );
 
 
-ALTER TABLE transaction.temptabledata OWNER TO postgres;
-
 --
--- Name: temptablenew; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: temptablenew; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.temptablenew (
@@ -21085,10 +21529,8 @@ CREATE TABLE transaction.temptablenew (
 );
 
 
-ALTER TABLE transaction.temptablenew OWNER TO postgres;
-
 --
--- Name: tmp_accounttransactionitem_bck; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: tmp_accounttransactionitem_bck; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.tmp_accounttransactionitem_bck (
@@ -21117,10 +21559,8 @@ CREATE TABLE transaction.tmp_accounttransactionitem_bck (
 );
 
 
-ALTER TABLE transaction.tmp_accounttransactionitem_bck OWNER TO postgres;
-
 --
--- Name: tmp_acctranitem_repair_zakat2; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: tmp_acctranitem_repair_zakat2; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.tmp_acctranitem_repair_zakat2 (
@@ -21149,10 +21589,8 @@ CREATE TABLE transaction.tmp_acctranitem_repair_zakat2 (
 );
 
 
-ALTER TABLE transaction.tmp_acctranitem_repair_zakat2 OWNER TO postgres;
-
 --
--- Name: tmp_deletedaccount; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: tmp_deletedaccount; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.tmp_deletedaccount (
@@ -21160,10 +21598,8 @@ CREATE TABLE transaction.tmp_deletedaccount (
 );
 
 
-ALTER TABLE transaction.tmp_deletedaccount OWNER TO postgres;
-
 --
--- Name: tmp_gen_productaccount; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: tmp_gen_productaccount; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.tmp_gen_productaccount (
@@ -21174,10 +21610,8 @@ CREATE TABLE transaction.tmp_gen_productaccount (
 );
 
 
-ALTER TABLE transaction.tmp_gen_productaccount OWNER TO postgres;
-
 --
--- Name: tmp_hctransactiongroup; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: tmp_hctransactiongroup; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.tmp_hctransactiongroup (
@@ -21193,10 +21627,8 @@ CREATE TABLE transaction.tmp_hctransactiongroup (
 );
 
 
-ALTER TABLE transaction.tmp_hctransactiongroup OWNER TO postgres;
-
 --
--- Name: tmp_journalitem_bck; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: tmp_journalitem_bck; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.tmp_journalitem_bck (
@@ -21239,10 +21671,8 @@ CREATE TABLE transaction.tmp_journalitem_bck (
 );
 
 
-ALTER TABLE transaction.tmp_journalitem_bck OWNER TO postgres;
-
 --
--- Name: tmp_mapping_repair_zakat; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: tmp_mapping_repair_zakat; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.tmp_mapping_repair_zakat (
@@ -21259,10 +21689,8 @@ CREATE TABLE transaction.tmp_mapping_repair_zakat (
 );
 
 
-ALTER TABLE transaction.tmp_mapping_repair_zakat OWNER TO postgres;
-
 --
--- Name: tmp_mappingproduct1; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: tmp_mappingproduct1; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.tmp_mappingproduct1 (
@@ -21283,10 +21711,8 @@ CREATE TABLE transaction.tmp_mappingproduct1 (
 );
 
 
-ALTER TABLE transaction.tmp_mappingproduct1 OWNER TO postgres;
-
 --
--- Name: tmp_mappingtran_accountcode; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: tmp_mappingtran_accountcode; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.tmp_mappingtran_accountcode (
@@ -21295,10 +21721,8 @@ CREATE TABLE transaction.tmp_mappingtran_accountcode (
 );
 
 
-ALTER TABLE transaction.tmp_mappingtran_accountcode OWNER TO postgres;
-
 --
--- Name: tmp_mappingtran_accountcode2; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: tmp_mappingtran_accountcode2; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.tmp_mappingtran_accountcode2 (
@@ -21307,10 +21731,8 @@ CREATE TABLE transaction.tmp_mappingtran_accountcode2 (
 );
 
 
-ALTER TABLE transaction.tmp_mappingtran_accountcode2 OWNER TO postgres;
-
 --
--- Name: tmp_newprogramname; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: tmp_newprogramname; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.tmp_newprogramname (
@@ -21320,10 +21742,8 @@ CREATE TABLE transaction.tmp_newprogramname (
 );
 
 
-ALTER TABLE transaction.tmp_newprogramname OWNER TO postgres;
-
 --
--- Name: tmp_program; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: tmp_program; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.tmp_program (
@@ -21340,10 +21760,8 @@ CREATE TABLE transaction.tmp_program (
 );
 
 
-ALTER TABLE transaction.tmp_program OWNER TO postgres;
-
 --
--- Name: tmp_repair_journalamil; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: tmp_repair_journalamil; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.tmp_repair_journalamil (
@@ -21351,10 +21769,8 @@ CREATE TABLE transaction.tmp_repair_journalamil (
 );
 
 
-ALTER TABLE transaction.tmp_repair_journalamil OWNER TO postgres;
-
 --
--- Name: tmp_repair_phpinfaq; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: tmp_repair_phpinfaq; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.tmp_repair_phpinfaq (
@@ -21365,10 +21781,8 @@ CREATE TABLE transaction.tmp_repair_phpinfaq (
 );
 
 
-ALTER TABLE transaction.tmp_repair_phpinfaq OWNER TO postgres;
-
 --
--- Name: tmp_repair_porsiamilinfaq; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: tmp_repair_porsiamilinfaq; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.tmp_repair_porsiamilinfaq (
@@ -21378,10 +21792,8 @@ CREATE TABLE transaction.tmp_repair_porsiamilinfaq (
 );
 
 
-ALTER TABLE transaction.tmp_repair_porsiamilinfaq OWNER TO postgres;
-
 --
--- Name: tmp_tranitem_repair_zakat2; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: tmp_tranitem_repair_zakat2; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.tmp_tranitem_repair_zakat2 (
@@ -21405,10 +21817,8 @@ CREATE TABLE transaction.tmp_tranitem_repair_zakat2 (
 );
 
 
-ALTER TABLE transaction.tmp_tranitem_repair_zakat2 OWNER TO postgres;
-
 --
--- Name: tmp_tranitem_repair_zakat_bck1; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: tmp_tranitem_repair_zakat_bck1; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.tmp_tranitem_repair_zakat_bck1 (
@@ -21432,10 +21842,8 @@ CREATE TABLE transaction.tmp_tranitem_repair_zakat_bck1 (
 );
 
 
-ALTER TABLE transaction.tmp_tranitem_repair_zakat_bck1 OWNER TO postgres;
-
 --
--- Name: tmp_transactiongroup; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: tmp_transactiongroup; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.tmp_transactiongroup (
@@ -21452,10 +21860,8 @@ CREATE TABLE transaction.tmp_transactiongroup (
 );
 
 
-ALTER TABLE transaction.tmp_transactiongroup OWNER TO postgres;
-
 --
--- Name: tmp_transactionitem_bck; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: tmp_transactionitem_bck; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.tmp_transactionitem_bck (
@@ -21479,10 +21885,8 @@ CREATE TABLE transaction.tmp_transactionitem_bck (
 );
 
 
-ALTER TABLE transaction.tmp_transactionitem_bck OWNER TO postgres;
-
 --
--- Name: transactionbatch; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: transactionbatch; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.transactionbatch (
@@ -21498,10 +21902,8 @@ CREATE TABLE transaction.transactionbatch (
 );
 
 
-ALTER TABLE transaction.transactionbatch OWNER TO postgres;
-
 --
--- Name: transactionitem_inject; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: transactionitem_inject; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.transactionitem_inject (
@@ -21525,23 +21927,8 @@ CREATE TABLE transaction.transactionitem_inject (
 );
 
 
-ALTER TABLE transaction.transactionitem_inject OWNER TO postgres;
-
 --
--- Name: transactiontype; Type: TABLE; Schema: transaction; Owner: postgres
---
-
-CREATE TABLE transaction.transactiontype (
-    transactioncode character varying(10) DEFAULT NULL::character varying NOT NULL,
-    description character varying(60) DEFAULT NULL::character varying,
-    vouchercode character varying(10)
-);
-
-
-ALTER TABLE transaction.transactiontype OWNER TO postgres;
-
---
--- Name: transaksirak; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: transaksirak; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.transaksirak (
@@ -21560,10 +21947,8 @@ CREATE TABLE transaction.transaksirak (
 );
 
 
-ALTER TABLE transaction.transaksirak OWNER TO postgres;
-
 --
--- Name: transhistoryofchanges; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: transhistoryofchanges; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.transhistoryofchanges (
@@ -21577,10 +21962,8 @@ CREATE TABLE transaction.transhistoryofchanges (
 );
 
 
-ALTER TABLE transaction.transhistoryofchanges OWNER TO postgres;
-
 --
--- Name: transitemglinterface; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: transitemglinterface; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.transitemglinterface (
@@ -21591,10 +21974,8 @@ CREATE TABLE transaction.transitemglinterface (
 );
 
 
-ALTER TABLE transaction.transitemglinterface OWNER TO postgres;
-
 --
--- Name: transrecongenlog; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: transrecongenlog; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.transrecongenlog (
@@ -21604,10 +21985,8 @@ CREATE TABLE transaction.transrecongenlog (
 );
 
 
-ALTER TABLE transaction.transrecongenlog OWNER TO postgres;
-
 --
--- Name: userapp; Type: VIEW; Schema: transaction; Owner: postgres
+-- Name: userapp; Type: VIEW; Schema: transaction; Owner: -
 --
 
 CREATE VIEW transaction.userapp AS
@@ -21622,10 +22001,8 @@ CREATE VIEW transaction.userapp AS
    FROM enterprise.userapp;
 
 
-ALTER VIEW transaction.userapp OWNER TO postgres;
-
 --
--- Name: userapp_; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: userapp_; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.userapp_ (
@@ -21641,10 +22018,8 @@ CREATE TABLE transaction.userapp_ (
 );
 
 
-ALTER TABLE transaction.userapp_ OWNER TO postgres;
-
 --
--- Name: userapp_old; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: userapp_old; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.userapp_old (
@@ -21660,10 +22035,8 @@ CREATE TABLE transaction.userapp_old (
 );
 
 
-ALTER TABLE transaction.userapp_old OWNER TO postgres;
-
 --
--- Name: usergroup; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: usergroup; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.usergroup (
@@ -21675,10 +22048,8 @@ CREATE TABLE transaction.usergroup (
 );
 
 
-ALTER TABLE transaction.usergroup OWNER TO postgres;
-
 --
--- Name: usergroup_; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: usergroup_; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.usergroup_ (
@@ -21690,10 +22061,8 @@ CREATE TABLE transaction.usergroup_ (
 );
 
 
-ALTER TABLE transaction.usergroup_ OWNER TO postgres;
-
 --
--- Name: usergroupapp; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: usergroupapp; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.usergroupapp (
@@ -21702,10 +22071,8 @@ CREATE TABLE transaction.usergroupapp (
 );
 
 
-ALTER TABLE transaction.usergroupapp OWNER TO postgres;
-
 --
--- Name: usergroupapp_; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: usergroupapp_; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.usergroupapp_ (
@@ -21714,10 +22081,8 @@ CREATE TABLE transaction.usergroupapp_ (
 );
 
 
-ALTER TABLE transaction.usergroupapp_ OWNER TO postgres;
-
 --
--- Name: vbatchupload; Type: VIEW; Schema: transaction; Owner: postgres
+-- Name: vbatchupload; Type: VIEW; Schema: transaction; Owner: -
 --
 
 CREATE VIEW transaction.vbatchupload AS
@@ -21743,10 +22108,8 @@ CREATE VIEW transaction.vbatchupload AS
   WHERE (((b.accountno)::text = (f.accountno)::text) AND ((f.accountno)::text = (c.accountno)::text));
 
 
-ALTER VIEW transaction.vbatchupload OWNER TO postgres;
-
 --
--- Name: vdonor; Type: VIEW; Schema: transaction; Owner: postgres
+-- Name: vdonor; Type: VIEW; Schema: transaction; Owner: -
 --
 
 CREATE VIEW transaction.vdonor AS
@@ -21776,10 +22139,8 @@ CREATE VIEW transaction.vdonor AS
    FROM fund.donor;
 
 
-ALTER VIEW transaction.vdonor OWNER TO postgres;
-
 --
--- Name: vemployee; Type: VIEW; Schema: transaction; Owner: postgres
+-- Name: vemployee; Type: VIEW; Schema: transaction; Owner: -
 --
 
 CREATE VIEW transaction.vemployee AS
@@ -21790,10 +22151,8 @@ CREATE VIEW transaction.vemployee AS
    FROM enterprise.employee emp;
 
 
-ALTER VIEW transaction.vemployee OWNER TO postgres;
-
 --
--- Name: vemployeecashadvance; Type: VIEW; Schema: transaction; Owner: postgres
+-- Name: vemployeecashadvance; Type: VIEW; Schema: transaction; Owner: -
 --
 
 CREATE VIEW transaction.vemployeecashadvance AS
@@ -21809,10 +22168,8 @@ CREATE VIEW transaction.vemployeecashadvance AS
           WHERE ((a.employeeid = b.employeeidnumber) AND ((b.accountreceivabletype)::text = 'C'::text))));
 
 
-ALTER VIEW transaction.vemployeecashadvance OWNER TO postgres;
-
 --
--- Name: vendor; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: vendor; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.vendor (
@@ -21824,10 +22181,8 @@ CREATE TABLE transaction.vendor (
 );
 
 
-ALTER TABLE transaction.vendor OWNER TO postgres;
-
 --
--- Name: volunteer; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: volunteer; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.volunteer (
@@ -21842,10 +22197,8 @@ CREATE TABLE transaction.volunteer (
 );
 
 
-ALTER TABLE transaction.volunteer OWNER TO postgres;
-
 --
--- Name: volunteertransaction; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: volunteertransaction; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.volunteertransaction (
@@ -21854,10 +22207,8 @@ CREATE TABLE transaction.volunteertransaction (
 );
 
 
-ALTER TABLE transaction.volunteertransaction OWNER TO postgres;
-
 --
--- Name: vproduct; Type: VIEW; Schema: transaction; Owner: postgres
+-- Name: vproduct; Type: VIEW; Schema: transaction; Owner: -
 --
 
 CREATE VIEW transaction.vproduct AS
@@ -21919,10 +22270,8 @@ UNION
   WHERE (((a.producttype)::text = 'J'::text) AND ((c.status)::text = 'A'::text));
 
 
-ALTER VIEW transaction.vproduct OWNER TO postgres;
-
 --
--- Name: vprogrampartner; Type: VIEW; Schema: transaction; Owner: postgres
+-- Name: vprogrampartner; Type: VIEW; Schema: transaction; Owner: -
 --
 
 CREATE VIEW transaction.vprogrampartner AS
@@ -21936,10 +22285,8 @@ CREATE VIEW transaction.vprogrampartner AS
   WHERE (p.customerid = c.customerid);
 
 
-ALTER VIEW transaction.vprogrampartner OWNER TO postgres;
-
 --
--- Name: wakafcertificate; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: wakafcertificate; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.wakafcertificate (
@@ -21952,10 +22299,8 @@ CREATE TABLE transaction.wakafcertificate (
 );
 
 
-ALTER TABLE transaction.wakafcertificate OWNER TO postgres;
-
 --
--- Name: workarea; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: workarea; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.workarea (
@@ -21965,10 +22310,8 @@ CREATE TABLE transaction.workarea (
 );
 
 
-ALTER TABLE transaction.workarea OWNER TO postgres;
-
 --
--- Name: workunit; Type: TABLE; Schema: transaction; Owner: postgres
+-- Name: workunit; Type: TABLE; Schema: transaction; Owner: -
 --
 
 CREATE TABLE transaction.workunit (
@@ -21978,10 +22321,8 @@ CREATE TABLE transaction.workunit (
 );
 
 
-ALTER TABLE transaction.workunit OWNER TO postgres;
-
 --
--- Name: zakahobject; Type: VIEW; Schema: transaction; Owner: postgres
+-- Name: zakahobject; Type: VIEW; Schema: transaction; Owner: -
 --
 
 CREATE VIEW transaction.zakahobject AS
@@ -21991,115 +22332,232 @@ CREATE VIEW transaction.zakahobject AS
    FROM fund.zakahobject;
 
 
-ALTER VIEW transaction.zakahobject OWNER TO postgres;
-
 --
--- Name: auth_group id; Type: DEFAULT; Schema: dashboard; Owner: postgres
+-- Name: auth_group id; Type: DEFAULT; Schema: dashboard; Owner: -
 --
 
 ALTER TABLE ONLY dashboard.auth_group ALTER COLUMN id SET DEFAULT nextval('dashboard.auth_group_id_seq'::regclass);
 
 
 --
--- Name: auth_group_permissions id; Type: DEFAULT; Schema: dashboard; Owner: postgres
+-- Name: auth_group_permissions id; Type: DEFAULT; Schema: dashboard; Owner: -
 --
 
 ALTER TABLE ONLY dashboard.auth_group_permissions ALTER COLUMN id SET DEFAULT nextval('dashboard.auth_group_permissions_id_seq'::regclass);
 
 
 --
--- Name: auth_permission id; Type: DEFAULT; Schema: dashboard; Owner: postgres
+-- Name: auth_permission id; Type: DEFAULT; Schema: dashboard; Owner: -
 --
 
 ALTER TABLE ONLY dashboard.auth_permission ALTER COLUMN id SET DEFAULT nextval('dashboard.auth_permission_id_seq'::regclass);
 
 
 --
--- Name: auth_user id; Type: DEFAULT; Schema: dashboard; Owner: postgres
+-- Name: auth_user id; Type: DEFAULT; Schema: dashboard; Owner: -
 --
 
 ALTER TABLE ONLY dashboard.auth_user ALTER COLUMN id SET DEFAULT nextval('dashboard.auth_user_id_seq'::regclass);
 
 
 --
--- Name: auth_user_groups id; Type: DEFAULT; Schema: dashboard; Owner: postgres
+-- Name: auth_user_groups id; Type: DEFAULT; Schema: dashboard; Owner: -
 --
 
 ALTER TABLE ONLY dashboard.auth_user_groups ALTER COLUMN id SET DEFAULT nextval('dashboard.auth_user_groups_id_seq'::regclass);
 
 
 --
--- Name: auth_user_user_permissions id; Type: DEFAULT; Schema: dashboard; Owner: postgres
+-- Name: auth_user_user_permissions id; Type: DEFAULT; Schema: dashboard; Owner: -
 --
 
 ALTER TABLE ONLY dashboard.auth_user_user_permissions ALTER COLUMN id SET DEFAULT nextval('dashboard.auth_user_user_permissions_id_seq'::regclass);
 
 
 --
--- Name: django_admin_log id; Type: DEFAULT; Schema: dashboard; Owner: postgres
+-- Name: django_admin_log id; Type: DEFAULT; Schema: dashboard; Owner: -
 --
 
 ALTER TABLE ONLY dashboard.django_admin_log ALTER COLUMN id SET DEFAULT nextval('dashboard.django_admin_log_id_seq'::regclass);
 
 
 --
--- Name: django_content_type id; Type: DEFAULT; Schema: dashboard; Owner: postgres
+-- Name: django_content_type id; Type: DEFAULT; Schema: dashboard; Owner: -
 --
 
 ALTER TABLE ONLY dashboard.django_content_type ALTER COLUMN id SET DEFAULT nextval('dashboard.django_content_type_id_seq'::regclass);
 
 
 --
--- Name: django_migrations id; Type: DEFAULT; Schema: dashboard; Owner: postgres
+-- Name: django_migrations id; Type: DEFAULT; Schema: dashboard; Owner: -
 --
 
 ALTER TABLE ONLY dashboard.django_migrations ALTER COLUMN id SET DEFAULT nextval('dashboard.django_migrations_id_seq'::regclass);
 
 
 --
--- Name: inbox ID; Type: DEFAULT; Schema: enterprise; Owner: postgres
+-- Name: dim_branch branch_key; Type: DEFAULT; Schema: dwh; Owner: -
+--
+
+ALTER TABLE ONLY dwh.dim_branch ALTER COLUMN branch_key SET DEFAULT nextval('dwh.dim_cabang_cabang_key_seq'::regclass);
+
+
+--
+-- Name: dim_donor donorkey; Type: DEFAULT; Schema: dwh; Owner: -
+--
+
+ALTER TABLE ONLY dwh.dim_donor ALTER COLUMN donorkey SET DEFAULT nextval('dwh.dim_donatur_donorkey_seq'::regclass);
+
+
+--
+-- Name: dm_account_balance id; Type: DEFAULT; Schema: dwh; Owner: -
+--
+
+ALTER TABLE ONLY dwh.dm_account_balance ALTER COLUMN id SET DEFAULT nextval('dwh.saldo_rekening_id_seq'::regclass);
+
+
+--
+-- Name: dm_asnaf_monthly id; Type: DEFAULT; Schema: dwh; Owner: -
+--
+
+ALTER TABLE ONLY dwh.dm_asnaf_monthly ALTER COLUMN id SET DEFAULT nextval('dwh.asnaf_monthly_id_seq'::regclass);
+
+
+--
+-- Name: dm_authorization_summary id; Type: DEFAULT; Schema: dwh; Owner: -
+--
+
+ALTER TABLE ONLY dwh.dm_authorization_summary ALTER COLUMN id SET DEFAULT nextval('dwh.otorisasi_summary_id_seq'::regclass);
+
+
+--
+-- Name: dm_budget_realization id; Type: DEFAULT; Schema: dwh; Owner: -
+--
+
+ALTER TABLE ONLY dwh.dm_budget_realization ALTER COLUMN id SET DEFAULT nextval('dwh.anggaran_realisasi_id_seq'::regclass);
+
+
+--
+-- Name: dm_dist_monthly id; Type: DEFAULT; Schema: dwh; Owner: -
+--
+
+ALTER TABLE ONLY dwh.dm_dist_monthly ALTER COLUMN id SET DEFAULT nextval('dwh.dist_monthly_id_seq'::regclass);
+
+
+--
+-- Name: dm_donor_monthly id; Type: DEFAULT; Schema: dwh; Owner: -
+--
+
+ALTER TABLE ONLY dwh.dm_donor_monthly ALTER COLUMN id SET DEFAULT nextval('dwh.donatur_monthly_id_seq'::regclass);
+
+
+--
+-- Name: dm_fund_monthly id; Type: DEFAULT; Schema: dwh; Owner: -
+--
+
+ALTER TABLE ONLY dwh.dm_fund_monthly ALTER COLUMN id SET DEFAULT nextval('dwh.fund_monthly_id_seq'::regclass);
+
+
+--
+-- Name: dm_program_memo id; Type: DEFAULT; Schema: dwh; Owner: -
+--
+
+ALTER TABLE ONLY dwh.dm_program_memo ALTER COLUMN id SET DEFAULT nextval('dwh.memo_realisasi_id_seq'::regclass);
+
+
+--
+-- Name: etl_log id; Type: DEFAULT; Schema: dwh; Owner: -
+--
+
+ALTER TABLE ONLY dwh.etl_log ALTER COLUMN id SET DEFAULT nextval('dwh.etl_log_id_seq'::regclass);
+
+
+--
+-- Name: fact_fundraising_monthly id; Type: DEFAULT; Schema: dwh; Owner: -
+--
+
+ALTER TABLE ONLY dwh.fact_fundraising_monthly ALTER COLUMN id SET DEFAULT nextval('dwh.fact_penerimaan_monthly_id_seq'::regclass);
+
+
+--
+-- Name: inbox ID; Type: DEFAULT; Schema: enterprise; Owner: -
 --
 
 ALTER TABLE ONLY enterprise.inbox ALTER COLUMN "ID" SET DEFAULT nextval('enterprise."inbox_ID_seq"'::regclass);
 
 
 --
--- Name: outbox ID; Type: DEFAULT; Schema: enterprise; Owner: postgres
+-- Name: outbox ID; Type: DEFAULT; Schema: enterprise; Owner: -
 --
 
 ALTER TABLE ONLY enterprise.outbox ALTER COLUMN "ID" SET DEFAULT nextval('enterprise."outbox_ID_seq"'::regclass);
 
 
 --
--- Name: outbox_multipart ID; Type: DEFAULT; Schema: enterprise; Owner: postgres
+-- Name: outbox_multipart ID; Type: DEFAULT; Schema: enterprise; Owner: -
 --
 
 ALTER TABLE ONLY enterprise.outbox_multipart ALTER COLUMN "ID" SET DEFAULT nextval('enterprise."outbox_multipart_ID_seq"'::regclass);
 
 
 --
--- Name: pbk ID; Type: DEFAULT; Schema: enterprise; Owner: postgres
+-- Name: pbk ID; Type: DEFAULT; Schema: enterprise; Owner: -
 --
 
 ALTER TABLE ONLY enterprise.pbk ALTER COLUMN "ID" SET DEFAULT nextval('enterprise."pbk_ID_seq"'::regclass);
 
 
 --
--- Name: pbk_groups ID; Type: DEFAULT; Schema: enterprise; Owner: postgres
+-- Name: pbk_groups ID; Type: DEFAULT; Schema: enterprise; Owner: -
 --
 
 ALTER TABLE ONLY enterprise.pbk_groups ALTER COLUMN "ID" SET DEFAULT nextval('enterprise."pbk_groups_ID_seq"'::regclass);
 
 
 --
--- Name: sentitems ID; Type: DEFAULT; Schema: enterprise; Owner: postgres
+-- Name: sentitems ID; Type: DEFAULT; Schema: enterprise; Owner: -
 --
 
 ALTER TABLE ONLY enterprise.sentitems ALTER COLUMN "ID" SET DEFAULT nextval('enterprise."sentitems_ID_seq"'::regclass);
 
 
 --
--- Name: account account_pkey; Type: CONSTRAINT; Schema: accounting; Owner: postgres
+-- Name: colltarget targetid; Type: DEFAULT; Schema: fund; Owner: -
+--
+
+ALTER TABLE ONLY fund.colltarget ALTER COLUMN targetid SET DEFAULT nextval('fund.colltarget_targetid_seq'::regclass);
+
+
+--
+-- Name: approval_log id; Type: DEFAULT; Schema: otorisasi; Owner: -
+--
+
+ALTER TABLE ONLY otorisasi.approval_log ALTER COLUMN id SET DEFAULT nextval('otorisasi.approval_log_id_seq'::regclass);
+
+
+--
+-- Name: submission id; Type: DEFAULT; Schema: otorisasi; Owner: -
+--
+
+ALTER TABLE ONLY otorisasi.submission ALTER COLUMN id SET DEFAULT nextval('otorisasi.submission_id_seq'::regclass);
+
+
+--
+-- Name: offwork_rollover_log id; Type: DEFAULT; Schema: personalia; Owner: -
+--
+
+ALTER TABLE ONLY personalia.offwork_rollover_log ALTER COLUMN id SET DEFAULT nextval('personalia.offwork_rollover_log_id_seq'::regclass);
+
+
+--
+-- Name: accounting_close_run id; Type: DEFAULT; Schema: transaction; Owner: -
+--
+
+ALTER TABLE ONLY transaction.accounting_close_run ALTER COLUMN id SET DEFAULT nextval('transaction.accounting_close_run_id_seq'::regclass);
+
+
+--
+-- Name: account account_pkey; Type: CONSTRAINT; Schema: accounting; Owner: -
 --
 
 ALTER TABLE ONLY accounting.account
@@ -22107,7 +22565,7 @@ ALTER TABLE ONLY accounting.account
 
 
 --
--- Name: accountdetail accountdetail_pkey; Type: CONSTRAINT; Schema: accounting; Owner: postgres
+-- Name: accountdetail accountdetail_pkey; Type: CONSTRAINT; Schema: accounting; Owner: -
 --
 
 ALTER TABLE ONLY accounting.accountdetail
@@ -22115,7 +22573,7 @@ ALTER TABLE ONLY accounting.accountdetail
 
 
 --
--- Name: accountgroup accountgroup_pkey; Type: CONSTRAINT; Schema: accounting; Owner: postgres
+-- Name: accountgroup accountgroup_pkey; Type: CONSTRAINT; Schema: accounting; Owner: -
 --
 
 ALTER TABLE ONLY accounting.accountgroup
@@ -22123,7 +22581,7 @@ ALTER TABLE ONLY accounting.accountgroup
 
 
 --
--- Name: accounthierarchy accounthierarchy_pkey; Type: CONSTRAINT; Schema: accounting; Owner: postgres
+-- Name: accounthierarchy accounthierarchy_pkey; Type: CONSTRAINT; Schema: accounting; Owner: -
 --
 
 ALTER TABLE ONLY accounting.accounthierarchy
@@ -22131,7 +22589,7 @@ ALTER TABLE ONLY accounting.accounthierarchy
 
 
 --
--- Name: accountingday accountingday_pkey; Type: CONSTRAINT; Schema: accounting; Owner: postgres
+-- Name: accountingday accountingday_pkey; Type: CONSTRAINT; Schema: accounting; Owner: -
 --
 
 ALTER TABLE ONLY accounting.accountingday
@@ -22139,7 +22597,7 @@ ALTER TABLE ONLY accounting.accountingday
 
 
 --
--- Name: accountingperiode accountingperiode_pkey; Type: CONSTRAINT; Schema: accounting; Owner: postgres
+-- Name: accountingperiode accountingperiode_pkey; Type: CONSTRAINT; Schema: accounting; Owner: -
 --
 
 ALTER TABLE ONLY accounting.accountingperiode
@@ -22147,7 +22605,7 @@ ALTER TABLE ONLY accounting.accountingperiode
 
 
 --
--- Name: accountingyear accountingyear_pkey; Type: CONSTRAINT; Schema: accounting; Owner: postgres
+-- Name: accountingyear accountingyear_pkey; Type: CONSTRAINT; Schema: accounting; Owner: -
 --
 
 ALTER TABLE ONLY accounting.accountingyear
@@ -22155,7 +22613,7 @@ ALTER TABLE ONLY accounting.accountingyear
 
 
 --
--- Name: accountinstance accountinstance_pkey; Type: CONSTRAINT; Schema: accounting; Owner: postgres
+-- Name: accountinstance accountinstance_pkey; Type: CONSTRAINT; Schema: accounting; Owner: -
 --
 
 ALTER TABLE ONLY accounting.accountinstance
@@ -22163,7 +22621,7 @@ ALTER TABLE ONLY accounting.accountinstance
 
 
 --
--- Name: accountinterface accountinterface_pkey; Type: CONSTRAINT; Schema: accounting; Owner: postgres
+-- Name: accountinterface accountinterface_pkey; Type: CONSTRAINT; Schema: accounting; Owner: -
 --
 
 ALTER TABLE ONLY accounting.accountinterface
@@ -22171,7 +22629,7 @@ ALTER TABLE ONLY accounting.accountinterface
 
 
 --
--- Name: accountinterfacemember accountinterfacemember_pkey; Type: CONSTRAINT; Schema: accounting; Owner: postgres
+-- Name: accountinterfacemember accountinterfacemember_pkey; Type: CONSTRAINT; Schema: accounting; Owner: -
 --
 
 ALTER TABLE ONLY accounting.accountinterfacemember
@@ -22179,7 +22637,7 @@ ALTER TABLE ONLY accounting.accountinterfacemember
 
 
 --
--- Name: accountmanager accountmanager_pkey; Type: CONSTRAINT; Schema: accounting; Owner: postgres
+-- Name: accountmanager accountmanager_pkey; Type: CONSTRAINT; Schema: accounting; Owner: -
 --
 
 ALTER TABLE ONLY accounting.accountmanager
@@ -22187,7 +22645,7 @@ ALTER TABLE ONLY accounting.accountmanager
 
 
 --
--- Name: accsubsystem accsubsystem_pkey; Type: CONSTRAINT; Schema: accounting; Owner: postgres
+-- Name: accsubsystem accsubsystem_pkey; Type: CONSTRAINT; Schema: accounting; Owner: -
 --
 
 ALTER TABLE ONLY accounting.accsubsystem
@@ -22195,7 +22653,7 @@ ALTER TABLE ONLY accounting.accsubsystem
 
 
 --
--- Name: blobregistration blobregistration_pkey; Type: CONSTRAINT; Schema: accounting; Owner: postgres
+-- Name: blobregistration blobregistration_pkey; Type: CONSTRAINT; Schema: accounting; Owner: -
 --
 
 ALTER TABLE ONLY accounting.blobregistration
@@ -22203,7 +22661,7 @@ ALTER TABLE ONLY accounting.blobregistration
 
 
 --
--- Name: branchlocation_old branchlocation_pkey; Type: CONSTRAINT; Schema: accounting; Owner: postgres
+-- Name: branchlocation_old branchlocation_pkey; Type: CONSTRAINT; Schema: accounting; Owner: -
 --
 
 ALTER TABLE ONLY accounting.branchlocation_old
@@ -22211,7 +22669,7 @@ ALTER TABLE ONLY accounting.branchlocation_old
 
 
 --
--- Name: cashflowgroup cashflowgroup_key; Type: CONSTRAINT; Schema: accounting; Owner: postgres
+-- Name: cashflowgroup cashflowgroup_key; Type: CONSTRAINT; Schema: accounting; Owner: -
 --
 
 ALTER TABLE ONLY accounting.cashflowgroup
@@ -22219,7 +22677,7 @@ ALTER TABLE ONLY accounting.cashflowgroup
 
 
 --
--- Name: cashflowmember cashflowmember_key; Type: CONSTRAINT; Schema: accounting; Owner: postgres
+-- Name: cashflowmember cashflowmember_key; Type: CONSTRAINT; Schema: accounting; Owner: -
 --
 
 ALTER TABLE ONLY accounting.cashflowmember
@@ -22227,7 +22685,7 @@ ALTER TABLE ONLY accounting.cashflowmember
 
 
 --
--- Name: cpalpamapping cpalpamapping_pkey; Type: CONSTRAINT; Schema: accounting; Owner: postgres
+-- Name: cpalpamapping cpalpamapping_pkey; Type: CONSTRAINT; Schema: accounting; Owner: -
 --
 
 ALTER TABLE ONLY accounting.cpalpamapping
@@ -22235,7 +22693,7 @@ ALTER TABLE ONLY accounting.cpalpamapping
 
 
 --
--- Name: currency currency_pkey; Type: CONSTRAINT; Schema: accounting; Owner: postgres
+-- Name: currency currency_pkey; Type: CONSTRAINT; Schema: accounting; Owner: -
 --
 
 ALTER TABLE ONLY accounting.currency
@@ -22243,7 +22701,7 @@ ALTER TABLE ONLY accounting.currency
 
 
 --
--- Name: currency_pkpu currencyp_pkey; Type: CONSTRAINT; Schema: accounting; Owner: postgres
+-- Name: currency_pkpu currencyp_pkey; Type: CONSTRAINT; Schema: accounting; Owner: -
 --
 
 ALTER TABLE ONLY accounting.currency_pkpu
@@ -22251,7 +22709,7 @@ ALTER TABLE ONLY accounting.currency_pkpu
 
 
 --
--- Name: custom_idgen custom_idgen_pkey; Type: CONSTRAINT; Schema: accounting; Owner: postgres
+-- Name: custom_idgen custom_idgen_pkey; Type: CONSTRAINT; Schema: accounting; Owner: -
 --
 
 ALTER TABLE ONLY accounting.custom_idgen
@@ -22259,7 +22717,7 @@ ALTER TABLE ONLY accounting.custom_idgen
 
 
 --
--- Name: dailybalance dailybalance_pkey; Type: CONSTRAINT; Schema: accounting; Owner: postgres
+-- Name: dailybalance dailybalance_pkey; Type: CONSTRAINT; Schema: accounting; Owner: -
 --
 
 ALTER TABLE ONLY accounting.dailybalance
@@ -22267,7 +22725,7 @@ ALTER TABLE ONLY accounting.dailybalance
 
 
 --
--- Name: dailyprojectbalance dailyprojectbalance_pkey; Type: CONSTRAINT; Schema: accounting; Owner: postgres
+-- Name: dailyprojectbalance dailyprojectbalance_pkey; Type: CONSTRAINT; Schema: accounting; Owner: -
 --
 
 ALTER TABLE ONLY accounting.dailyprojectbalance
@@ -22275,7 +22733,7 @@ ALTER TABLE ONLY accounting.dailyprojectbalance
 
 
 --
--- Name: enum_int enum_int_pkey; Type: CONSTRAINT; Schema: accounting; Owner: postgres
+-- Name: enum_int enum_int_pkey; Type: CONSTRAINT; Schema: accounting; Owner: -
 --
 
 ALTER TABLE ONLY accounting.enum_int
@@ -22283,7 +22741,7 @@ ALTER TABLE ONLY accounting.enum_int
 
 
 --
--- Name: enum_varchar enum_varchar_pkey; Type: CONSTRAINT; Schema: accounting; Owner: postgres
+-- Name: enum_varchar enum_varchar_pkey; Type: CONSTRAINT; Schema: accounting; Owner: -
 --
 
 ALTER TABLE ONLY accounting.enum_varchar
@@ -22291,7 +22749,7 @@ ALTER TABLE ONLY accounting.enum_varchar
 
 
 --
--- Name: fact_daily_balance fact_daily_balance_pkey; Type: CONSTRAINT; Schema: accounting; Owner: postgres
+-- Name: fact_daily_balance fact_daily_balance_pkey; Type: CONSTRAINT; Schema: accounting; Owner: -
 --
 
 ALTER TABLE ONLY accounting.fact_daily_balance
@@ -22299,7 +22757,7 @@ ALTER TABLE ONLY accounting.fact_daily_balance
 
 
 --
--- Name: hi_permil hi_permil_pkey; Type: CONSTRAINT; Schema: accounting; Owner: postgres
+-- Name: hi_permil hi_permil_pkey; Type: CONSTRAINT; Schema: accounting; Owner: -
 --
 
 ALTER TABLE ONLY accounting.hi_permil
@@ -22307,7 +22765,7 @@ ALTER TABLE ONLY accounting.hi_permil
 
 
 --
--- Name: hipermildistribution hipermildistribution_pkey; Type: CONSTRAINT; Schema: accounting; Owner: postgres
+-- Name: hipermildistribution hipermildistribution_pkey; Type: CONSTRAINT; Schema: accounting; Owner: -
 --
 
 ALTER TABLE ONLY accounting.hipermildistribution
@@ -22315,7 +22773,7 @@ ALTER TABLE ONLY accounting.hipermildistribution
 
 
 --
--- Name: id_gen id_gen_pkey; Type: CONSTRAINT; Schema: accounting; Owner: postgres
+-- Name: id_gen id_gen_pkey; Type: CONSTRAINT; Schema: accounting; Owner: -
 --
 
 ALTER TABLE ONLY accounting.id_gen
@@ -22323,7 +22781,7 @@ ALTER TABLE ONLY accounting.id_gen
 
 
 --
--- Name: intrnewtransaction intrnewtransaction_pkey; Type: CONSTRAINT; Schema: accounting; Owner: postgres
+-- Name: intrnewtransaction intrnewtransaction_pkey; Type: CONSTRAINT; Schema: accounting; Owner: -
 --
 
 ALTER TABLE ONLY accounting.intrnewtransaction
@@ -22331,7 +22789,7 @@ ALTER TABLE ONLY accounting.intrnewtransaction
 
 
 --
--- Name: intrpicktransaction intrpicktransaction_pkey; Type: CONSTRAINT; Schema: accounting; Owner: postgres
+-- Name: intrpicktransaction intrpicktransaction_pkey; Type: CONSTRAINT; Schema: accounting; Owner: -
 --
 
 ALTER TABLE ONLY accounting.intrpicktransaction
@@ -22339,7 +22797,7 @@ ALTER TABLE ONLY accounting.intrpicktransaction
 
 
 --
--- Name: jenisrak jenisrak_pkey; Type: CONSTRAINT; Schema: accounting; Owner: postgres
+-- Name: jenisrak jenisrak_pkey; Type: CONSTRAINT; Schema: accounting; Owner: -
 --
 
 ALTER TABLE ONLY accounting.jenisrak
@@ -22347,7 +22805,7 @@ ALTER TABLE ONLY accounting.jenisrak
 
 
 --
--- Name: journal journal_pkey; Type: CONSTRAINT; Schema: accounting; Owner: postgres
+-- Name: journal journal_pkey; Type: CONSTRAINT; Schema: accounting; Owner: -
 --
 
 ALTER TABLE ONLY accounting.journal
@@ -22355,7 +22813,7 @@ ALTER TABLE ONLY accounting.journal
 
 
 --
--- Name: journalblock journalblock_pkey; Type: CONSTRAINT; Schema: accounting; Owner: postgres
+-- Name: journalblock journalblock_pkey; Type: CONSTRAINT; Schema: accounting; Owner: -
 --
 
 ALTER TABLE ONLY accounting.journalblock
@@ -22363,7 +22821,7 @@ ALTER TABLE ONLY accounting.journalblock
 
 
 --
--- Name: journalcode journalcode_pkey; Type: CONSTRAINT; Schema: accounting; Owner: postgres
+-- Name: journalcode journalcode_pkey; Type: CONSTRAINT; Schema: accounting; Owner: -
 --
 
 ALTER TABLE ONLY accounting.journalcode
@@ -22371,7 +22829,7 @@ ALTER TABLE ONLY accounting.journalcode
 
 
 --
--- Name: journaldeletion journaldeletion_pkey; Type: CONSTRAINT; Schema: accounting; Owner: postgres
+-- Name: journaldeletion journaldeletion_pkey; Type: CONSTRAINT; Schema: accounting; Owner: -
 --
 
 ALTER TABLE ONLY accounting.journaldeletion
@@ -22379,7 +22837,7 @@ ALTER TABLE ONLY accounting.journaldeletion
 
 
 --
--- Name: journalitem journalitem_pkey; Type: CONSTRAINT; Schema: accounting; Owner: postgres
+-- Name: journalitem journalitem_pkey; Type: CONSTRAINT; Schema: accounting; Owner: -
 --
 
 ALTER TABLE ONLY accounting.journalitem
@@ -22387,7 +22845,7 @@ ALTER TABLE ONLY accounting.journalitem
 
 
 --
--- Name: kurshistory kurshistory_pkey; Type: CONSTRAINT; Schema: accounting; Owner: postgres
+-- Name: kurshistory kurshistory_pkey; Type: CONSTRAINT; Schema: accounting; Owner: -
 --
 
 ALTER TABLE ONLY accounting.kurshistory
@@ -22395,7 +22853,7 @@ ALTER TABLE ONLY accounting.kurshistory
 
 
 --
--- Name: masterkurs masterkurs_pkey; Type: CONSTRAINT; Schema: accounting; Owner: postgres
+-- Name: masterkurs masterkurs_pkey; Type: CONSTRAINT; Schema: accounting; Owner: -
 --
 
 ALTER TABLE ONLY accounting.masterkurs
@@ -22403,7 +22861,7 @@ ALTER TABLE ONLY accounting.masterkurs
 
 
 --
--- Name: parameter parameter_pkey; Type: CONSTRAINT; Schema: accounting; Owner: postgres
+-- Name: parameter parameter_pkey; Type: CONSTRAINT; Schema: accounting; Owner: -
 --
 
 ALTER TABLE ONLY accounting.parameter
@@ -22411,7 +22869,7 @@ ALTER TABLE ONLY accounting.parameter
 
 
 --
--- Name: periodebalance periodebalance_pkey; Type: CONSTRAINT; Schema: accounting; Owner: postgres
+-- Name: periodebalance periodebalance_pkey; Type: CONSTRAINT; Schema: accounting; Owner: -
 --
 
 ALTER TABLE ONLY accounting.periodebalance
@@ -22419,7 +22877,7 @@ ALTER TABLE ONLY accounting.periodebalance
 
 
 --
--- Name: periodeprojectbalance periodeprojectbalance_pkey; Type: CONSTRAINT; Schema: accounting; Owner: postgres
+-- Name: periodeprojectbalance periodeprojectbalance_pkey; Type: CONSTRAINT; Schema: accounting; Owner: -
 --
 
 ALTER TABLE ONLY accounting.periodeprojectbalance
@@ -22427,7 +22885,7 @@ ALTER TABLE ONLY accounting.periodeprojectbalance
 
 
 --
--- Name: temptablenew pk_temptablenew; Type: CONSTRAINT; Schema: accounting; Owner: postgres
+-- Name: temptablenew pk_temptablenew; Type: CONSTRAINT; Schema: accounting; Owner: -
 --
 
 ALTER TABLE ONLY accounting.temptablenew
@@ -22435,7 +22893,7 @@ ALTER TABLE ONLY accounting.temptablenew
 
 
 --
--- Name: project project_pkey; Type: CONSTRAINT; Schema: accounting; Owner: postgres
+-- Name: project project_pkey; Type: CONSTRAINT; Schema: accounting; Owner: -
 --
 
 ALTER TABLE ONLY accounting.project
@@ -22443,7 +22901,7 @@ ALTER TABLE ONLY accounting.project
 
 
 --
--- Name: rakcabang rakcabang_pkey; Type: CONSTRAINT; Schema: accounting; Owner: postgres
+-- Name: rakcabang rakcabang_pkey; Type: CONSTRAINT; Schema: accounting; Owner: -
 --
 
 ALTER TABLE ONLY accounting.rakcabang
@@ -22451,7 +22909,7 @@ ALTER TABLE ONLY accounting.rakcabang
 
 
 --
--- Name: rakpusat rakpusat_pkey; Type: CONSTRAINT; Schema: accounting; Owner: postgres
+-- Name: rakpusat rakpusat_pkey; Type: CONSTRAINT; Schema: accounting; Owner: -
 --
 
 ALTER TABLE ONLY accounting.rakpusat
@@ -22459,7 +22917,7 @@ ALTER TABLE ONLY accounting.rakpusat
 
 
 --
--- Name: registerkurs registerkurs_pkey; Type: CONSTRAINT; Schema: accounting; Owner: postgres
+-- Name: registerkurs registerkurs_pkey; Type: CONSTRAINT; Schema: accounting; Owner: -
 --
 
 ALTER TABLE ONLY accounting.registerkurs
@@ -22467,7 +22925,7 @@ ALTER TABLE ONLY accounting.registerkurs
 
 
 --
--- Name: revaluationhistory revaluationhistory_pkey; Type: CONSTRAINT; Schema: accounting; Owner: postgres
+-- Name: revaluationhistory revaluationhistory_pkey; Type: CONSTRAINT; Schema: accounting; Owner: -
 --
 
 ALTER TABLE ONLY accounting.revaluationhistory
@@ -22475,7 +22933,7 @@ ALTER TABLE ONLY accounting.revaluationhistory
 
 
 --
--- Name: rpvaccount rpvaccount_pkey; Type: CONSTRAINT; Schema: accounting; Owner: postgres
+-- Name: rpvaccount rpvaccount_pkey; Type: CONSTRAINT; Schema: accounting; Owner: -
 --
 
 ALTER TABLE ONLY accounting.rpvaccount
@@ -22483,7 +22941,7 @@ ALTER TABLE ONLY accounting.rpvaccount
 
 
 --
--- Name: rpvaccountdetail rpvaccountdetail_pkey; Type: CONSTRAINT; Schema: accounting; Owner: postgres
+-- Name: rpvaccountdetail rpvaccountdetail_pkey; Type: CONSTRAINT; Schema: accounting; Owner: -
 --
 
 ALTER TABLE ONLY accounting.rpvaccountdetail
@@ -22491,7 +22949,7 @@ ALTER TABLE ONLY accounting.rpvaccountdetail
 
 
 --
--- Name: sim_logrun sim_logrun_pkey; Type: CONSTRAINT; Schema: accounting; Owner: postgres
+-- Name: sim_logrun sim_logrun_pkey; Type: CONSTRAINT; Schema: accounting; Owner: -
 --
 
 ALTER TABLE ONLY accounting.sim_logrun
@@ -22499,7 +22957,7 @@ ALTER TABLE ONLY accounting.sim_logrun
 
 
 --
--- Name: subsysteminteraction subsysteminteraction_pkey; Type: CONSTRAINT; Schema: accounting; Owner: postgres
+-- Name: subsysteminteraction subsysteminteraction_pkey; Type: CONSTRAINT; Schema: accounting; Owner: -
 --
 
 ALTER TABLE ONLY accounting.subsysteminteraction
@@ -22507,7 +22965,7 @@ ALTER TABLE ONLY accounting.subsysteminteraction
 
 
 --
--- Name: tempcandidatejournal tempcandidatejournal_pkey; Type: CONSTRAINT; Schema: accounting; Owner: postgres
+-- Name: tempcandidatejournal tempcandidatejournal_pkey; Type: CONSTRAINT; Schema: accounting; Owner: -
 --
 
 ALTER TABLE ONLY accounting.tempcandidatejournal
@@ -22515,7 +22973,7 @@ ALTER TABLE ONLY accounting.tempcandidatejournal
 
 
 --
--- Name: temptable_ori temptable_pkey; Type: CONSTRAINT; Schema: accounting; Owner: postgres
+-- Name: temptable_ori temptable_pkey; Type: CONSTRAINT; Schema: accounting; Owner: -
 --
 
 ALTER TABLE ONLY accounting.temptable_ori
@@ -22523,7 +22981,7 @@ ALTER TABLE ONLY accounting.temptable_ori
 
 
 --
--- Name: transaksirak transaksirak_pkey; Type: CONSTRAINT; Schema: accounting; Owner: postgres
+-- Name: transaksirak transaksirak_pkey; Type: CONSTRAINT; Schema: accounting; Owner: -
 --
 
 ALTER TABLE ONLY accounting.transaksirak
@@ -22531,7 +22989,7 @@ ALTER TABLE ONLY accounting.transaksirak
 
 
 --
--- Name: userapp_old userapp_pkey; Type: CONSTRAINT; Schema: accounting; Owner: postgres
+-- Name: userapp_old userapp_pkey; Type: CONSTRAINT; Schema: accounting; Owner: -
 --
 
 ALTER TABLE ONLY accounting.userapp_old
@@ -22539,7 +22997,7 @@ ALTER TABLE ONLY accounting.userapp_old
 
 
 --
--- Name: usergroup usergroup_pkey; Type: CONSTRAINT; Schema: accounting; Owner: postgres
+-- Name: usergroup usergroup_pkey; Type: CONSTRAINT; Schema: accounting; Owner: -
 --
 
 ALTER TABLE ONLY accounting.usergroup
@@ -22547,7 +23005,7 @@ ALTER TABLE ONLY accounting.usergroup
 
 
 --
--- Name: usergroupapp usergroupapp_pkey; Type: CONSTRAINT; Schema: accounting; Owner: postgres
+-- Name: usergroupapp usergroupapp_pkey; Type: CONSTRAINT; Schema: accounting; Owner: -
 --
 
 ALTER TABLE ONLY accounting.usergroupapp
@@ -22555,7 +23013,7 @@ ALTER TABLE ONLY accounting.usergroupapp
 
 
 --
--- Name: vendor vendor_pkey; Type: CONSTRAINT; Schema: accounting; Owner: postgres
+-- Name: vendor vendor_pkey; Type: CONSTRAINT; Schema: accounting; Owner: -
 --
 
 ALTER TABLE ONLY accounting.vendor
@@ -22563,7 +23021,7 @@ ALTER TABLE ONLY accounting.vendor
 
 
 --
--- Name: auth_group auth_group_name_key; Type: CONSTRAINT; Schema: dashboard; Owner: postgres
+-- Name: auth_group auth_group_name_key; Type: CONSTRAINT; Schema: dashboard; Owner: -
 --
 
 ALTER TABLE ONLY dashboard.auth_group
@@ -22571,7 +23029,7 @@ ALTER TABLE ONLY dashboard.auth_group
 
 
 --
--- Name: auth_group_permissions auth_group_permissions_group_id_permission_id_0cd325b0_uniq; Type: CONSTRAINT; Schema: dashboard; Owner: postgres
+-- Name: auth_group_permissions auth_group_permissions_group_id_permission_id_0cd325b0_uniq; Type: CONSTRAINT; Schema: dashboard; Owner: -
 --
 
 ALTER TABLE ONLY dashboard.auth_group_permissions
@@ -22579,7 +23037,7 @@ ALTER TABLE ONLY dashboard.auth_group_permissions
 
 
 --
--- Name: auth_group_permissions auth_group_permissions_pkey; Type: CONSTRAINT; Schema: dashboard; Owner: postgres
+-- Name: auth_group_permissions auth_group_permissions_pkey; Type: CONSTRAINT; Schema: dashboard; Owner: -
 --
 
 ALTER TABLE ONLY dashboard.auth_group_permissions
@@ -22587,7 +23045,7 @@ ALTER TABLE ONLY dashboard.auth_group_permissions
 
 
 --
--- Name: auth_group auth_group_pkey; Type: CONSTRAINT; Schema: dashboard; Owner: postgres
+-- Name: auth_group auth_group_pkey; Type: CONSTRAINT; Schema: dashboard; Owner: -
 --
 
 ALTER TABLE ONLY dashboard.auth_group
@@ -22595,7 +23053,7 @@ ALTER TABLE ONLY dashboard.auth_group
 
 
 --
--- Name: auth_permission auth_permission_content_type_id_codename_01ab375a_uniq; Type: CONSTRAINT; Schema: dashboard; Owner: postgres
+-- Name: auth_permission auth_permission_content_type_id_codename_01ab375a_uniq; Type: CONSTRAINT; Schema: dashboard; Owner: -
 --
 
 ALTER TABLE ONLY dashboard.auth_permission
@@ -22603,7 +23061,7 @@ ALTER TABLE ONLY dashboard.auth_permission
 
 
 --
--- Name: auth_permission auth_permission_pkey; Type: CONSTRAINT; Schema: dashboard; Owner: postgres
+-- Name: auth_permission auth_permission_pkey; Type: CONSTRAINT; Schema: dashboard; Owner: -
 --
 
 ALTER TABLE ONLY dashboard.auth_permission
@@ -22611,7 +23069,7 @@ ALTER TABLE ONLY dashboard.auth_permission
 
 
 --
--- Name: auth_user_groups auth_user_groups_pkey; Type: CONSTRAINT; Schema: dashboard; Owner: postgres
+-- Name: auth_user_groups auth_user_groups_pkey; Type: CONSTRAINT; Schema: dashboard; Owner: -
 --
 
 ALTER TABLE ONLY dashboard.auth_user_groups
@@ -22619,7 +23077,7 @@ ALTER TABLE ONLY dashboard.auth_user_groups
 
 
 --
--- Name: auth_user_groups auth_user_groups_user_id_group_id_94350c0c_uniq; Type: CONSTRAINT; Schema: dashboard; Owner: postgres
+-- Name: auth_user_groups auth_user_groups_user_id_group_id_94350c0c_uniq; Type: CONSTRAINT; Schema: dashboard; Owner: -
 --
 
 ALTER TABLE ONLY dashboard.auth_user_groups
@@ -22627,7 +23085,7 @@ ALTER TABLE ONLY dashboard.auth_user_groups
 
 
 --
--- Name: auth_user auth_user_pkey; Type: CONSTRAINT; Schema: dashboard; Owner: postgres
+-- Name: auth_user auth_user_pkey; Type: CONSTRAINT; Schema: dashboard; Owner: -
 --
 
 ALTER TABLE ONLY dashboard.auth_user
@@ -22635,7 +23093,7 @@ ALTER TABLE ONLY dashboard.auth_user
 
 
 --
--- Name: auth_user_user_permissions auth_user_user_permissions_pkey; Type: CONSTRAINT; Schema: dashboard; Owner: postgres
+-- Name: auth_user_user_permissions auth_user_user_permissions_pkey; Type: CONSTRAINT; Schema: dashboard; Owner: -
 --
 
 ALTER TABLE ONLY dashboard.auth_user_user_permissions
@@ -22643,7 +23101,7 @@ ALTER TABLE ONLY dashboard.auth_user_user_permissions
 
 
 --
--- Name: auth_user_user_permissions auth_user_user_permissions_user_id_permission_id_14a6b632_uniq; Type: CONSTRAINT; Schema: dashboard; Owner: postgres
+-- Name: auth_user_user_permissions auth_user_user_permissions_user_id_permission_id_14a6b632_uniq; Type: CONSTRAINT; Schema: dashboard; Owner: -
 --
 
 ALTER TABLE ONLY dashboard.auth_user_user_permissions
@@ -22651,7 +23109,7 @@ ALTER TABLE ONLY dashboard.auth_user_user_permissions
 
 
 --
--- Name: auth_user auth_user_username_key; Type: CONSTRAINT; Schema: dashboard; Owner: postgres
+-- Name: auth_user auth_user_username_key; Type: CONSTRAINT; Schema: dashboard; Owner: -
 --
 
 ALTER TABLE ONLY dashboard.auth_user
@@ -22659,7 +23117,7 @@ ALTER TABLE ONLY dashboard.auth_user
 
 
 --
--- Name: django_admin_log django_admin_log_pkey; Type: CONSTRAINT; Schema: dashboard; Owner: postgres
+-- Name: django_admin_log django_admin_log_pkey; Type: CONSTRAINT; Schema: dashboard; Owner: -
 --
 
 ALTER TABLE ONLY dashboard.django_admin_log
@@ -22667,7 +23125,7 @@ ALTER TABLE ONLY dashboard.django_admin_log
 
 
 --
--- Name: django_content_type django_content_type_app_label_model_76bd3d3b_uniq; Type: CONSTRAINT; Schema: dashboard; Owner: postgres
+-- Name: django_content_type django_content_type_app_label_model_76bd3d3b_uniq; Type: CONSTRAINT; Schema: dashboard; Owner: -
 --
 
 ALTER TABLE ONLY dashboard.django_content_type
@@ -22675,7 +23133,7 @@ ALTER TABLE ONLY dashboard.django_content_type
 
 
 --
--- Name: django_content_type django_content_type_pkey; Type: CONSTRAINT; Schema: dashboard; Owner: postgres
+-- Name: django_content_type django_content_type_pkey; Type: CONSTRAINT; Schema: dashboard; Owner: -
 --
 
 ALTER TABLE ONLY dashboard.django_content_type
@@ -22683,7 +23141,7 @@ ALTER TABLE ONLY dashboard.django_content_type
 
 
 --
--- Name: django_migrations django_migrations_pkey; Type: CONSTRAINT; Schema: dashboard; Owner: postgres
+-- Name: django_migrations django_migrations_pkey; Type: CONSTRAINT; Schema: dashboard; Owner: -
 --
 
 ALTER TABLE ONLY dashboard.django_migrations
@@ -22691,7 +23149,167 @@ ALTER TABLE ONLY dashboard.django_migrations
 
 
 --
--- Name: aplikasi aplikasi_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: postgres
+-- Name: agg_collection_daily_meta agg_collection_daily_meta_pkey; Type: CONSTRAINT; Schema: dwh; Owner: -
+--
+
+ALTER TABLE ONLY dwh.agg_collection_daily_meta
+    ADD CONSTRAINT agg_collection_daily_meta_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: agg_collection_daily agg_collection_daily_pkey; Type: CONSTRAINT; Schema: dwh; Owner: -
+--
+
+ALTER TABLE ONLY dwh.agg_collection_daily
+    ADD CONSTRAINT agg_collection_daily_pkey PRIMARY KEY (actual_date, branch_code, fund_entity);
+
+
+--
+-- Name: dm_budget_realization anggaran_realisasi_pkey; Type: CONSTRAINT; Schema: dwh; Owner: -
+--
+
+ALTER TABLE ONLY dwh.dm_budget_realization
+    ADD CONSTRAINT anggaran_realisasi_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: dm_asnaf_monthly asnaf_monthly_pkey; Type: CONSTRAINT; Schema: dwh; Owner: -
+--
+
+ALTER TABLE ONLY dwh.dm_asnaf_monthly
+    ADD CONSTRAINT asnaf_monthly_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: dim_branch dim_cabang_kode_cabang_key; Type: CONSTRAINT; Schema: dwh; Owner: -
+--
+
+ALTER TABLE ONLY dwh.dim_branch
+    ADD CONSTRAINT dim_cabang_kode_cabang_key UNIQUE (branch_code);
+
+
+--
+-- Name: dim_branch dim_cabang_pkey; Type: CONSTRAINT; Schema: dwh; Owner: -
+--
+
+ALTER TABLE ONLY dwh.dim_branch
+    ADD CONSTRAINT dim_cabang_pkey PRIMARY KEY (branch_key);
+
+
+--
+-- Name: dim_donor dim_donatur_pkey; Type: CONSTRAINT; Schema: dwh; Owner: -
+--
+
+ALTER TABLE ONLY dwh.dim_donor
+    ADD CONSTRAINT dim_donatur_pkey PRIMARY KEY (donorkey);
+
+
+--
+-- Name: dim_fund_type dim_fund_type_pkey; Type: CONSTRAINT; Schema: dwh; Owner: -
+--
+
+ALTER TABLE ONLY dwh.dim_fund_type
+    ADD CONSTRAINT dim_fund_type_pkey PRIMARY KEY (fund_entity_code);
+
+
+--
+-- Name: dm_dist_monthly dist_monthly_pkey; Type: CONSTRAINT; Schema: dwh; Owner: -
+--
+
+ALTER TABLE ONLY dwh.dm_dist_monthly
+    ADD CONSTRAINT dist_monthly_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: dm_donor_monthly donatur_monthly_pkey; Type: CONSTRAINT; Schema: dwh; Owner: -
+--
+
+ALTER TABLE ONLY dwh.dm_donor_monthly
+    ADD CONSTRAINT donatur_monthly_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: etl_log etl_log_pkey; Type: CONSTRAINT; Schema: dwh; Owner: -
+--
+
+ALTER TABLE ONLY dwh.etl_log
+    ADD CONSTRAINT etl_log_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: etl_watermark etl_watermark_pkey; Type: CONSTRAINT; Schema: dwh; Owner: -
+--
+
+ALTER TABLE ONLY dwh.etl_watermark
+    ADD CONSTRAINT etl_watermark_pkey PRIMARY KEY (table_name);
+
+
+--
+-- Name: fact_fundraising_monthly fact_penerimaan_monthly_pkey; Type: CONSTRAINT; Schema: dwh; Owner: -
+--
+
+ALTER TABLE ONLY dwh.fact_fundraising_monthly
+    ADD CONSTRAINT fact_penerimaan_monthly_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: dm_fund_monthly fund_monthly_pkey; Type: CONSTRAINT; Schema: dwh; Owner: -
+--
+
+ALTER TABLE ONLY dwh.dm_fund_monthly
+    ADD CONSTRAINT fund_monthly_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: dm_program_memo memo_realisasi_pkey; Type: CONSTRAINT; Schema: dwh; Owner: -
+--
+
+ALTER TABLE ONLY dwh.dm_program_memo
+    ADD CONSTRAINT memo_realisasi_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: dm_authorization_summary otorisasi_summary_pkey; Type: CONSTRAINT; Schema: dwh; Owner: -
+--
+
+ALTER TABLE ONLY dwh.dm_authorization_summary
+    ADD CONSTRAINT otorisasi_summary_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: dm_account_balance saldo_rekening_pkey; Type: CONSTRAINT; Schema: dwh; Owner: -
+--
+
+ALTER TABLE ONLY dwh.dm_account_balance
+    ADD CONSTRAINT saldo_rekening_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: dim_donor uq_dim_donatur_donorid; Type: CONSTRAINT; Schema: dwh; Owner: -
+--
+
+ALTER TABLE ONLY dwh.dim_donor
+    ADD CONSTRAINT uq_dim_donatur_donorid UNIQUE (donorid);
+
+
+--
+-- Name: dm_program_memo uq_memo_realisasi_id; Type: CONSTRAINT; Schema: dwh; Owner: -
+--
+
+ALTER TABLE ONLY dwh.dm_program_memo
+    ADD CONSTRAINT uq_memo_realisasi_id UNIQUE (realmemoid);
+
+
+--
+-- Name: dm_account_balance uq_saldo_rekening_accountno; Type: CONSTRAINT; Schema: dwh; Owner: -
+--
+
+ALTER TABLE ONLY dwh.dm_account_balance
+    ADD CONSTRAINT uq_saldo_rekening_accountno UNIQUE (accountno);
+
+
+--
+-- Name: aplikasi aplikasi_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: -
 --
 
 ALTER TABLE ONLY enterprise.aplikasi
@@ -22699,7 +23317,7 @@ ALTER TABLE ONLY enterprise.aplikasi
 
 
 --
--- Name: appsubsystem appsubsystem_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: postgres
+-- Name: appsubsystem appsubsystem_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: -
 --
 
 ALTER TABLE ONLY enterprise.appsubsystem
@@ -22707,7 +23325,7 @@ ALTER TABLE ONLY enterprise.appsubsystem
 
 
 --
--- Name: areacabang areacabang_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: postgres
+-- Name: areacabang areacabang_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: -
 --
 
 ALTER TABLE ONLY enterprise.areacabang
@@ -22715,7 +23333,7 @@ ALTER TABLE ONLY enterprise.areacabang
 
 
 --
--- Name: bpparallelstep bpparallelstep_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: postgres
+-- Name: bpparallelstep bpparallelstep_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: -
 --
 
 ALTER TABLE ONLY enterprise.bpparallelstep
@@ -22723,7 +23341,7 @@ ALTER TABLE ONLY enterprise.bpparallelstep
 
 
 --
--- Name: bpparallelstepdetail bpparallelstepdetail_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: postgres
+-- Name: bpparallelstepdetail bpparallelstepdetail_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: -
 --
 
 ALTER TABLE ONLY enterprise.bpparallelstepdetail
@@ -22731,7 +23349,7 @@ ALTER TABLE ONLY enterprise.bpparallelstepdetail
 
 
 --
--- Name: bpparallelstepinstance bpparallelstepinstance_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: postgres
+-- Name: bpparallelstepinstance bpparallelstepinstance_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: -
 --
 
 ALTER TABLE ONLY enterprise.bpparallelstepinstance
@@ -22739,7 +23357,7 @@ ALTER TABLE ONLY enterprise.bpparallelstepinstance
 
 
 --
--- Name: bpprocess bpprocess_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: postgres
+-- Name: bpprocess bpprocess_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: -
 --
 
 ALTER TABLE ONLY enterprise.bpprocess
@@ -22747,7 +23365,7 @@ ALTER TABLE ONLY enterprise.bpprocess
 
 
 --
--- Name: bpscenario bpscenario_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: postgres
+-- Name: bpscenario bpscenario_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: -
 --
 
 ALTER TABLE ONLY enterprise.bpscenario
@@ -22755,7 +23373,7 @@ ALTER TABLE ONLY enterprise.bpscenario
 
 
 --
--- Name: bpscenarioinstance bpscenarioinstance_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: postgres
+-- Name: bpscenarioinstance bpscenarioinstance_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: -
 --
 
 ALTER TABLE ONLY enterprise.bpscenarioinstance
@@ -22763,7 +23381,7 @@ ALTER TABLE ONLY enterprise.bpscenarioinstance
 
 
 --
--- Name: bpscript bpscript_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: postgres
+-- Name: bpscript bpscript_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: -
 --
 
 ALTER TABLE ONLY enterprise.bpscript
@@ -22771,7 +23389,7 @@ ALTER TABLE ONLY enterprise.bpscript
 
 
 --
--- Name: bpstep bpstep_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: postgres
+-- Name: bpstep bpstep_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: -
 --
 
 ALTER TABLE ONLY enterprise.bpstep
@@ -22779,7 +23397,7 @@ ALTER TABLE ONLY enterprise.bpstep
 
 
 --
--- Name: bpstepinstance bpstepinstance_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: postgres
+-- Name: bpstepinstance bpstepinstance_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: -
 --
 
 ALTER TABLE ONLY enterprise.bpstepinstance
@@ -22787,7 +23405,7 @@ ALTER TABLE ONLY enterprise.bpstepinstance
 
 
 --
--- Name: cabang cabang_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: postgres
+-- Name: cabang cabang_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: -
 --
 
 ALTER TABLE ONLY enterprise.cabang
@@ -22795,7 +23413,7 @@ ALTER TABLE ONLY enterprise.cabang
 
 
 --
--- Name: cabangbmi cabangbmi_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: postgres
+-- Name: cabangbmi cabangbmi_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: -
 --
 
 ALTER TABLE ONLY enterprise.cabangbmi
@@ -22803,7 +23421,7 @@ ALTER TABLE ONLY enterprise.cabangbmi
 
 
 --
--- Name: custom_idgen custom_idgen_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: postgres
+-- Name: custom_idgen custom_idgen_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: -
 --
 
 ALTER TABLE ONLY enterprise.custom_idgen
@@ -22811,7 +23429,7 @@ ALTER TABLE ONLY enterprise.custom_idgen
 
 
 --
--- Name: departemen departemen_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: postgres
+-- Name: departemen departemen_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: -
 --
 
 ALTER TABLE ONLY enterprise.departemen
@@ -22819,7 +23437,7 @@ ALTER TABLE ONLY enterprise.departemen
 
 
 --
--- Name: enum_int enum_int_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: postgres
+-- Name: enum_int enum_int_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: -
 --
 
 ALTER TABLE ONLY enterprise.enum_int
@@ -22827,7 +23445,7 @@ ALTER TABLE ONLY enterprise.enum_int
 
 
 --
--- Name: enum_varchar enum_varchar_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: postgres
+-- Name: enum_varchar enum_varchar_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: -
 --
 
 ALTER TABLE ONLY enterprise.enum_varchar
@@ -22835,7 +23453,7 @@ ALTER TABLE ONLY enterprise.enum_varchar
 
 
 --
--- Name: executablefungsi executablefungsi_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: postgres
+-- Name: executablefungsi executablefungsi_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: -
 --
 
 ALTER TABLE ONLY enterprise.executablefungsi
@@ -22843,7 +23461,7 @@ ALTER TABLE ONLY enterprise.executablefungsi
 
 
 --
--- Name: fungsi fungsi_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: postgres
+-- Name: fungsi fungsi_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: -
 --
 
 ALTER TABLE ONLY enterprise.fungsi
@@ -22851,7 +23469,7 @@ ALTER TABLE ONLY enterprise.fungsi
 
 
 --
--- Name: glinterface glinterface_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: postgres
+-- Name: glinterface glinterface_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: -
 --
 
 ALTER TABLE ONLY enterprise.glinterface
@@ -22859,7 +23477,7 @@ ALTER TABLE ONLY enterprise.glinterface
 
 
 --
--- Name: historikehadiran historikehadiran_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: postgres
+-- Name: historikehadiran historikehadiran_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: -
 --
 
 ALTER TABLE ONLY enterprise.historikehadiran
@@ -22867,7 +23485,7 @@ ALTER TABLE ONLY enterprise.historikehadiran
 
 
 --
--- Name: id_gen id_gen_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: postgres
+-- Name: id_gen id_gen_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: -
 --
 
 ALTER TABLE ONLY enterprise.id_gen
@@ -22875,7 +23493,7 @@ ALTER TABLE ONLY enterprise.id_gen
 
 
 --
--- Name: inbox inbox_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: postgres
+-- Name: inbox inbox_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: -
 --
 
 ALTER TABLE ONLY enterprise.inbox
@@ -22883,7 +23501,7 @@ ALTER TABLE ONLY enterprise.inbox
 
 
 --
--- Name: inboxdeletedsms inboxdeletedsms_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: postgres
+-- Name: inboxdeletedsms inboxdeletedsms_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: -
 --
 
 ALTER TABLE ONLY enterprise.inboxdeletedsms
@@ -22891,7 +23509,7 @@ ALTER TABLE ONLY enterprise.inboxdeletedsms
 
 
 --
--- Name: inboxparameter inboxparameter_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: postgres
+-- Name: inboxparameter inboxparameter_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: -
 --
 
 ALTER TABLE ONLY enterprise.inboxparameter
@@ -22899,7 +23517,7 @@ ALTER TABLE ONLY enterprise.inboxparameter
 
 
 --
--- Name: jabatan jabatan_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: postgres
+-- Name: jabatan jabatan_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: -
 --
 
 ALTER TABLE ONLY enterprise.jabatan
@@ -22907,7 +23525,7 @@ ALTER TABLE ONLY enterprise.jabatan
 
 
 --
--- Name: kantor kantor_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: postgres
+-- Name: kantor kantor_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: -
 --
 
 ALTER TABLE ONLY enterprise.kantor
@@ -22915,7 +23533,7 @@ ALTER TABLE ONLY enterprise.kantor
 
 
 --
--- Name: limitoperasi limitoperasi_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: postgres
+-- Name: limitoperasi limitoperasi_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: -
 --
 
 ALTER TABLE ONLY enterprise.limitoperasi
@@ -22923,7 +23541,7 @@ ALTER TABLE ONLY enterprise.limitoperasi
 
 
 --
--- Name: limittransaksi limittransaksi_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: postgres
+-- Name: limittransaksi limittransaksi_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: -
 --
 
 ALTER TABLE ONLY enterprise.limittransaksi
@@ -22931,7 +23549,7 @@ ALTER TABLE ONLY enterprise.limittransaksi
 
 
 --
--- Name: listaplikasiperan listaplikasiperan_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: postgres
+-- Name: listaplikasiperan listaplikasiperan_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: -
 --
 
 ALTER TABLE ONLY enterprise.listaplikasiperan
@@ -22939,7 +23557,7 @@ ALTER TABLE ONLY enterprise.listaplikasiperan
 
 
 --
--- Name: listaplikasiuser listaplikasiuser_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: postgres
+-- Name: listaplikasiuser listaplikasiuser_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: -
 --
 
 ALTER TABLE ONLY enterprise.listaplikasiuser
@@ -22947,7 +23565,7 @@ ALTER TABLE ONLY enterprise.listaplikasiuser
 
 
 --
--- Name: listcabangdiizinkan listcabangdiizinkan_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: postgres
+-- Name: listcabangdiizinkan listcabangdiizinkan_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: -
 --
 
 ALTER TABLE ONLY enterprise.listcabangdiizinkan
@@ -22955,7 +23573,7 @@ ALTER TABLE ONLY enterprise.listcabangdiizinkan
 
 
 --
--- Name: listfungsiaplikasiperan listfungsiaplikasiperan_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: postgres
+-- Name: listfungsiaplikasiperan listfungsiaplikasiperan_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: -
 --
 
 ALTER TABLE ONLY enterprise.listfungsiaplikasiperan
@@ -22963,7 +23581,7 @@ ALTER TABLE ONLY enterprise.listfungsiaplikasiperan
 
 
 --
--- Name: listfungsiaplikasiuser listfungsiaplikasiuser_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: postgres
+-- Name: listfungsiaplikasiuser listfungsiaplikasiuser_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: -
 --
 
 ALTER TABLE ONLY enterprise.listfungsiaplikasiuser
@@ -22971,7 +23589,7 @@ ALTER TABLE ONLY enterprise.listfungsiaplikasiuser
 
 
 --
--- Name: listperanuser listperanuser_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: postgres
+-- Name: listperanuser listperanuser_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: -
 --
 
 ALTER TABLE ONLY enterprise.listperanuser
@@ -22979,7 +23597,7 @@ ALTER TABLE ONLY enterprise.listperanuser
 
 
 --
--- Name: listterminaldiizinkan listterminaldiizinkan_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: postgres
+-- Name: listterminaldiizinkan listterminaldiizinkan_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: -
 --
 
 ALTER TABLE ONLY enterprise.listterminaldiizinkan
@@ -22987,7 +23605,7 @@ ALTER TABLE ONLY enterprise.listterminaldiizinkan
 
 
 --
--- Name: loginsession loginsession_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: postgres
+-- Name: loginsession loginsession_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: -
 --
 
 ALTER TABLE ONLY enterprise.loginsession
@@ -22995,7 +23613,7 @@ ALTER TABLE ONLY enterprise.loginsession
 
 
 --
--- Name: menu menu_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: postgres
+-- Name: menu menu_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: -
 --
 
 ALTER TABLE ONLY enterprise.menu
@@ -23003,7 +23621,7 @@ ALTER TABLE ONLY enterprise.menu
 
 
 --
--- Name: menuhierarchy menuhierarchy_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: postgres
+-- Name: menuhierarchy menuhierarchy_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: -
 --
 
 ALTER TABLE ONLY enterprise.menuhierarchy
@@ -23011,7 +23629,7 @@ ALTER TABLE ONLY enterprise.menuhierarchy
 
 
 --
--- Name: otordata otordata_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: postgres
+-- Name: otordata otordata_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: -
 --
 
 ALTER TABLE ONLY enterprise.otordata
@@ -23019,7 +23637,7 @@ ALTER TABLE ONLY enterprise.otordata
 
 
 --
--- Name: otorentri otorentri_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: postgres
+-- Name: otorentri otorentri_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: -
 --
 
 ALTER TABLE ONLY enterprise.otorentri
@@ -23027,7 +23645,7 @@ ALTER TABLE ONLY enterprise.otorentri
 
 
 --
--- Name: otorentrihistori otorentrihistori_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: postgres
+-- Name: otorentrihistori otorentrihistori_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: -
 --
 
 ALTER TABLE ONLY enterprise.otorentrihistori
@@ -23035,7 +23653,7 @@ ALTER TABLE ONLY enterprise.otorentrihistori
 
 
 --
--- Name: otorparameter otorparameter_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: postgres
+-- Name: otorparameter otorparameter_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: -
 --
 
 ALTER TABLE ONLY enterprise.otorparameter
@@ -23043,7 +23661,7 @@ ALTER TABLE ONLY enterprise.otorparameter
 
 
 --
--- Name: otpkey otpkey_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: postgres
+-- Name: otpkey otpkey_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: -
 --
 
 ALTER TABLE ONLY enterprise.otpkey
@@ -23051,7 +23669,7 @@ ALTER TABLE ONLY enterprise.otpkey
 
 
 --
--- Name: outbox_multipart outbox_multipart_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: postgres
+-- Name: outbox_multipart outbox_multipart_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: -
 --
 
 ALTER TABLE ONLY enterprise.outbox_multipart
@@ -23059,7 +23677,7 @@ ALTER TABLE ONLY enterprise.outbox_multipart
 
 
 --
--- Name: outbox outbox_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: postgres
+-- Name: outbox outbox_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: -
 --
 
 ALTER TABLE ONLY enterprise.outbox
@@ -23067,7 +23685,7 @@ ALTER TABLE ONLY enterprise.outbox
 
 
 --
--- Name: outboxdeleted outboxdeleted_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: postgres
+-- Name: outboxdeleted outboxdeleted_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: -
 --
 
 ALTER TABLE ONLY enterprise.outboxdeleted
@@ -23075,7 +23693,7 @@ ALTER TABLE ONLY enterprise.outboxdeleted
 
 
 --
--- Name: parameterglobal parameterglobal_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: postgres
+-- Name: parameterglobal parameterglobal_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: -
 --
 
 ALTER TABLE ONLY enterprise.parameterglobal
@@ -23083,7 +23701,7 @@ ALTER TABLE ONLY enterprise.parameterglobal
 
 
 --
--- Name: pbk_groups pbk_groups_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: postgres
+-- Name: pbk_groups pbk_groups_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: -
 --
 
 ALTER TABLE ONLY enterprise.pbk_groups
@@ -23091,7 +23709,7 @@ ALTER TABLE ONLY enterprise.pbk_groups
 
 
 --
--- Name: pbk pbk_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: postgres
+-- Name: pbk pbk_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: -
 --
 
 ALTER TABLE ONLY enterprise.pbk
@@ -23099,7 +23717,7 @@ ALTER TABLE ONLY enterprise.pbk
 
 
 --
--- Name: peran peran_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: postgres
+-- Name: peran peran_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: -
 --
 
 ALTER TABLE ONLY enterprise.peran
@@ -23107,7 +23725,7 @@ ALTER TABLE ONLY enterprise.peran
 
 
 --
--- Name: phones phones_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: postgres
+-- Name: phones phones_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: -
 --
 
 ALTER TABLE ONLY enterprise.phones
@@ -23115,7 +23733,7 @@ ALTER TABLE ONLY enterprise.phones
 
 
 --
--- Name: employee pk_empoyee; Type: CONSTRAINT; Schema: enterprise; Owner: postgres
+-- Name: employee pk_empoyee; Type: CONSTRAINT; Schema: enterprise; Owner: -
 --
 
 ALTER TABLE ONLY enterprise.employee
@@ -23123,7 +23741,7 @@ ALTER TABLE ONLY enterprise.employee
 
 
 --
--- Name: publication publication_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: postgres
+-- Name: publication publication_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: -
 --
 
 ALTER TABLE ONLY enterprise.publication
@@ -23131,7 +23749,7 @@ ALTER TABLE ONLY enterprise.publication
 
 
 --
--- Name: rolemenulist rolemenulist_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: postgres
+-- Name: rolemenulist rolemenulist_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: -
 --
 
 ALTER TABLE ONLY enterprise.rolemenulist
@@ -23139,7 +23757,7 @@ ALTER TABLE ONLY enterprise.rolemenulist
 
 
 --
--- Name: sentitems sentitems_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: postgres
+-- Name: sentitems sentitems_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: -
 --
 
 ALTER TABLE ONLY enterprise.sentitems
@@ -23147,7 +23765,7 @@ ALTER TABLE ONLY enterprise.sentitems
 
 
 --
--- Name: subscribeitem subscribeitem_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: postgres
+-- Name: subscribeitem subscribeitem_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: -
 --
 
 ALTER TABLE ONLY enterprise.subscribeitem
@@ -23155,7 +23773,7 @@ ALTER TABLE ONLY enterprise.subscribeitem
 
 
 --
--- Name: teller teller_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: postgres
+-- Name: teller teller_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: -
 --
 
 ALTER TABLE ONLY enterprise.teller
@@ -23163,7 +23781,7 @@ ALTER TABLE ONLY enterprise.teller
 
 
 --
--- Name: terminal terminal_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: postgres
+-- Name: terminal terminal_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: -
 --
 
 ALTER TABLE ONLY enterprise.terminal
@@ -23171,7 +23789,7 @@ ALTER TABLE ONLY enterprise.terminal
 
 
 --
--- Name: userapp userapp_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: postgres
+-- Name: userapp userapp_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: -
 --
 
 ALTER TABLE ONLY enterprise.userapp
@@ -23179,7 +23797,7 @@ ALTER TABLE ONLY enterprise.userapp
 
 
 --
--- Name: useraudit useraudit_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: postgres
+-- Name: useraudit useraudit_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: -
 --
 
 ALTER TABLE ONLY enterprise.useraudit
@@ -23187,7 +23805,7 @@ ALTER TABLE ONLY enterprise.useraudit
 
 
 --
--- Name: usermenulist usermenulist_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: postgres
+-- Name: usermenulist usermenulist_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: -
 --
 
 ALTER TABLE ONLY enterprise.usermenulist
@@ -23195,7 +23813,7 @@ ALTER TABLE ONLY enterprise.usermenulist
 
 
 --
--- Name: usertbl usertbl_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: postgres
+-- Name: usertbl usertbl_pkey; Type: CONSTRAINT; Schema: enterprise; Owner: -
 --
 
 ALTER TABLE ONLY enterprise.usertbl
@@ -23203,7 +23821,7 @@ ALTER TABLE ONLY enterprise.usertbl
 
 
 --
--- Name: bankaccountlist bankaccountlist_pk; Type: CONSTRAINT; Schema: fund; Owner: postgres
+-- Name: bankaccountlist bankaccountlist_pk; Type: CONSTRAINT; Schema: fund; Owner: -
 --
 
 ALTER TABLE ONLY fund.bankaccountlist
@@ -23211,7 +23829,7 @@ ALTER TABLE ONLY fund.bankaccountlist
 
 
 --
--- Name: batchuploadphone batchuploadphone_pkey; Type: CONSTRAINT; Schema: fund; Owner: postgres
+-- Name: batchuploadphone batchuploadphone_pkey; Type: CONSTRAINT; Schema: fund; Owner: -
 --
 
 ALTER TABLE ONLY fund.batchuploadphone
@@ -23219,7 +23837,7 @@ ALTER TABLE ONLY fund.batchuploadphone
 
 
 --
--- Name: batchuploadphoneitem batchuploadphoneitem_pkey; Type: CONSTRAINT; Schema: fund; Owner: postgres
+-- Name: batchuploadphoneitem batchuploadphoneitem_pkey; Type: CONSTRAINT; Schema: fund; Owner: -
 --
 
 ALTER TABLE ONLY fund.batchuploadphoneitem
@@ -23227,7 +23845,7 @@ ALTER TABLE ONLY fund.batchuploadphoneitem
 
 
 --
--- Name: bsz bsz_pk; Type: CONSTRAINT; Schema: fund; Owner: postgres
+-- Name: bsz bsz_pk; Type: CONSTRAINT; Schema: fund; Owner: -
 --
 
 ALTER TABLE ONLY fund.bsz
@@ -23235,7 +23853,7 @@ ALTER TABLE ONLY fund.bsz
 
 
 --
--- Name: bszdetail bszdetail_pk; Type: CONSTRAINT; Schema: fund; Owner: postgres
+-- Name: bszdetail bszdetail_pk; Type: CONSTRAINT; Schema: fund; Owner: -
 --
 
 ALTER TABLE ONLY fund.bszdetail
@@ -23243,7 +23861,7 @@ ALTER TABLE ONLY fund.bszdetail
 
 
 --
--- Name: bsztransaction bsztransaction_pk; Type: CONSTRAINT; Schema: fund; Owner: postgres
+-- Name: bsztransaction bsztransaction_pk; Type: CONSTRAINT; Schema: fund; Owner: -
 --
 
 ALTER TABLE ONLY fund.bsztransaction
@@ -23251,7 +23869,15 @@ ALTER TABLE ONLY fund.bsztransaction
 
 
 --
--- Name: colltarget colltarget_pkey; Type: CONSTRAINT; Schema: fund; Owner: postgres
+-- Name: colltarget colltarget_periodid_productid_key; Type: CONSTRAINT; Schema: fund; Owner: -
+--
+
+ALTER TABLE ONLY fund.colltarget
+    ADD CONSTRAINT colltarget_periodid_productid_key UNIQUE (periodid, productid);
+
+
+--
+-- Name: colltarget colltarget_pkey; Type: CONSTRAINT; Schema: fund; Owner: -
 --
 
 ALTER TABLE ONLY fund.colltarget
@@ -23259,7 +23885,7 @@ ALTER TABLE ONLY fund.colltarget
 
 
 --
--- Name: colltargetperiod colltargetperiod_pkey; Type: CONSTRAINT; Schema: fund; Owner: postgres
+-- Name: colltargetperiod colltargetperiod_pkey; Type: CONSTRAINT; Schema: fund; Owner: -
 --
 
 ALTER TABLE ONLY fund.colltargetperiod
@@ -23267,7 +23893,7 @@ ALTER TABLE ONLY fund.colltargetperiod
 
 
 --
--- Name: custom_idgen custom_idgen_pkey; Type: CONSTRAINT; Schema: fund; Owner: postgres
+-- Name: custom_idgen custom_idgen_pkey; Type: CONSTRAINT; Schema: fund; Owner: -
 --
 
 ALTER TABLE ONLY fund.custom_idgen
@@ -23275,7 +23901,7 @@ ALTER TABLE ONLY fund.custom_idgen
 
 
 --
--- Name: donorbankaccount donorbankaccount_pk; Type: CONSTRAINT; Schema: fund; Owner: postgres
+-- Name: donorbankaccount donorbankaccount_pk; Type: CONSTRAINT; Schema: fund; Owner: -
 --
 
 ALTER TABLE ONLY fund.donorbankaccount
@@ -23283,7 +23909,7 @@ ALTER TABLE ONLY fund.donorbankaccount
 
 
 --
--- Name: donorcommitment donorcommitment_pkey; Type: CONSTRAINT; Schema: fund; Owner: postgres
+-- Name: donorcommitment donorcommitment_pkey; Type: CONSTRAINT; Schema: fund; Owner: -
 --
 
 ALTER TABLE ONLY fund.donorcommitment
@@ -23291,7 +23917,7 @@ ALTER TABLE ONLY fund.donorcommitment
 
 
 --
--- Name: donorcommitmenthistory donorcommitmenthistory_pkey; Type: CONSTRAINT; Schema: fund; Owner: postgres
+-- Name: donorcommitmenthistory donorcommitmenthistory_pkey; Type: CONSTRAINT; Schema: fund; Owner: -
 --
 
 ALTER TABLE ONLY fund.donorcommitmenthistory
@@ -23299,7 +23925,7 @@ ALTER TABLE ONLY fund.donorcommitmenthistory
 
 
 --
--- Name: donorfieldhistory donorfieldhistory_pkey; Type: CONSTRAINT; Schema: fund; Owner: postgres
+-- Name: donorfieldhistory donorfieldhistory_pkey; Type: CONSTRAINT; Schema: fund; Owner: -
 --
 
 ALTER TABLE ONLY fund.donorfieldhistory
@@ -23307,7 +23933,7 @@ ALTER TABLE ONLY fund.donorfieldhistory
 
 
 --
--- Name: donorlevel donorlevel_pkey; Type: CONSTRAINT; Schema: fund; Owner: postgres
+-- Name: donorlevel donorlevel_pkey; Type: CONSTRAINT; Schema: fund; Owner: -
 --
 
 ALTER TABLE ONLY fund.donorlevel
@@ -23315,7 +23941,7 @@ ALTER TABLE ONLY fund.donorlevel
 
 
 --
--- Name: donortotalfund donortotalfund_pkey; Type: CONSTRAINT; Schema: fund; Owner: postgres
+-- Name: donortotalfund donortotalfund_pkey; Type: CONSTRAINT; Schema: fund; Owner: -
 --
 
 ALTER TABLE ONLY fund.donortotalfund
@@ -23323,7 +23949,7 @@ ALTER TABLE ONLY fund.donortotalfund
 
 
 --
--- Name: emailbody emailbody_pkey; Type: CONSTRAINT; Schema: fund; Owner: postgres
+-- Name: emailbody emailbody_pkey; Type: CONSTRAINT; Schema: fund; Owner: -
 --
 
 ALTER TABLE ONLY fund.emailbody
@@ -23331,7 +23957,7 @@ ALTER TABLE ONLY fund.emailbody
 
 
 --
--- Name: enum_int enum_int_pkey; Type: CONSTRAINT; Schema: fund; Owner: postgres
+-- Name: enum_int enum_int_pkey; Type: CONSTRAINT; Schema: fund; Owner: -
 --
 
 ALTER TABLE ONLY fund.enum_int
@@ -23339,7 +23965,7 @@ ALTER TABLE ONLY fund.enum_int
 
 
 --
--- Name: enum_varchar enum_varchar_pkey; Type: CONSTRAINT; Schema: fund; Owner: postgres
+-- Name: enum_varchar enum_varchar_pkey; Type: CONSTRAINT; Schema: fund; Owner: -
 --
 
 ALTER TABLE ONLY fund.enum_varchar
@@ -23347,7 +23973,7 @@ ALTER TABLE ONLY fund.enum_varchar
 
 
 --
--- Name: fieldofwork fwork_pkey; Type: CONSTRAINT; Schema: fund; Owner: postgres
+-- Name: fieldofwork fwork_pkey; Type: CONSTRAINT; Schema: fund; Owner: -
 --
 
 ALTER TABLE ONLY fund.fieldofwork
@@ -23355,7 +23981,7 @@ ALTER TABLE ONLY fund.fieldofwork
 
 
 --
--- Name: id_gen id_gen_pkey; Type: CONSTRAINT; Schema: fund; Owner: postgres
+-- Name: id_gen id_gen_pkey; Type: CONSTRAINT; Schema: fund; Owner: -
 --
 
 ALTER TABLE ONLY fund.id_gen
@@ -23363,7 +23989,7 @@ ALTER TABLE ONLY fund.id_gen
 
 
 --
--- Name: senderemail key_senderemail; Type: CONSTRAINT; Schema: fund; Owner: postgres
+-- Name: senderemail key_senderemail; Type: CONSTRAINT; Schema: fund; Owner: -
 --
 
 ALTER TABLE ONLY fund.senderemail
@@ -23371,7 +23997,7 @@ ALTER TABLE ONLY fund.senderemail
 
 
 --
--- Name: propinsi kode_unik; Type: CONSTRAINT; Schema: fund; Owner: postgres
+-- Name: propinsi kode_unik; Type: CONSTRAINT; Schema: fund; Owner: -
 --
 
 ALTER TABLE ONLY fund.propinsi
@@ -23379,7 +24005,7 @@ ALTER TABLE ONLY fund.propinsi
 
 
 --
--- Name: marketertarget marketertarget_pkey; Type: CONSTRAINT; Schema: fund; Owner: postgres
+-- Name: marketertarget marketertarget_pkey; Type: CONSTRAINT; Schema: fund; Owner: -
 --
 
 ALTER TABLE ONLY fund.marketertarget
@@ -23387,7 +24013,7 @@ ALTER TABLE ONLY fund.marketertarget
 
 
 --
--- Name: negara negara_pkey; Type: CONSTRAINT; Schema: fund; Owner: postgres
+-- Name: negara negara_pkey; Type: CONSTRAINT; Schema: fund; Owner: -
 --
 
 ALTER TABLE ONLY fund.negara
@@ -23395,7 +24021,7 @@ ALTER TABLE ONLY fund.negara
 
 
 --
--- Name: parameter parameter_pkey; Type: CONSTRAINT; Schema: fund; Owner: postgres
+-- Name: parameter parameter_pkey; Type: CONSTRAINT; Schema: fund; Owner: -
 --
 
 ALTER TABLE ONLY fund.parameter
@@ -23403,7 +24029,7 @@ ALTER TABLE ONLY fund.parameter
 
 
 --
--- Name: parameterglobal parameterglobal_pkey; Type: CONSTRAINT; Schema: fund; Owner: postgres
+-- Name: parameterglobal parameterglobal_pkey; Type: CONSTRAINT; Schema: fund; Owner: -
 --
 
 ALTER TABLE ONLY fund.parameterglobal
@@ -23411,7 +24037,7 @@ ALTER TABLE ONLY fund.parameterglobal
 
 
 --
--- Name: corporatedonor pk_corporatedonor; Type: CONSTRAINT; Schema: fund; Owner: postgres
+-- Name: corporatedonor pk_corporatedonor; Type: CONSTRAINT; Schema: fund; Owner: -
 --
 
 ALTER TABLE ONLY fund.corporatedonor
@@ -23419,7 +24045,7 @@ ALTER TABLE ONLY fund.corporatedonor
 
 
 --
--- Name: donor pk_donor; Type: CONSTRAINT; Schema: fund; Owner: postgres
+-- Name: donor pk_donor; Type: CONSTRAINT; Schema: fund; Owner: -
 --
 
 ALTER TABLE ONLY fund.donor
@@ -23427,7 +24053,7 @@ ALTER TABLE ONLY fund.donor
 
 
 --
--- Name: individualdonor pk_individualdonor; Type: CONSTRAINT; Schema: fund; Owner: postgres
+-- Name: individualdonor pk_individualdonor; Type: CONSTRAINT; Schema: fund; Owner: -
 --
 
 ALTER TABLE ONLY fund.individualdonor
@@ -23435,7 +24061,7 @@ ALTER TABLE ONLY fund.individualdonor
 
 
 --
--- Name: marketer pk_marketer; Type: CONSTRAINT; Schema: fund; Owner: postgres
+-- Name: marketer pk_marketer; Type: CONSTRAINT; Schema: fund; Owner: -
 --
 
 ALTER TABLE ONLY fund.marketer
@@ -23443,7 +24069,7 @@ ALTER TABLE ONLY fund.marketer
 
 
 --
--- Name: propinsi propinsi_pkey; Type: CONSTRAINT; Schema: fund; Owner: postgres
+-- Name: propinsi propinsi_pkey; Type: CONSTRAINT; Schema: fund; Owner: -
 --
 
 ALTER TABLE ONLY fund.propinsi
@@ -23451,7 +24077,7 @@ ALTER TABLE ONLY fund.propinsi
 
 
 --
--- Name: smslog smslog_pkey; Type: CONSTRAINT; Schema: fund; Owner: postgres
+-- Name: smslog smslog_pkey; Type: CONSTRAINT; Schema: fund; Owner: -
 --
 
 ALTER TABLE ONLY fund.smslog
@@ -23459,7 +24085,7 @@ ALTER TABLE ONLY fund.smslog
 
 
 --
--- Name: smslogdeleted smslogdeleted_pkey; Type: CONSTRAINT; Schema: fund; Owner: postgres
+-- Name: smslogdeleted smslogdeleted_pkey; Type: CONSTRAINT; Schema: fund; Owner: -
 --
 
 ALTER TABLE ONLY fund.smslogdeleted
@@ -23467,7 +24093,7 @@ ALTER TABLE ONLY fund.smslogdeleted
 
 
 --
--- Name: workarea workarea_pkey; Type: CONSTRAINT; Schema: fund; Owner: postgres
+-- Name: workarea workarea_pkey; Type: CONSTRAINT; Schema: fund; Owner: -
 --
 
 ALTER TABLE ONLY fund.workarea
@@ -23475,7 +24101,7 @@ ALTER TABLE ONLY fund.workarea
 
 
 --
--- Name: workbusinessarea workbusinessarea_pkey; Type: CONSTRAINT; Schema: fund; Owner: postgres
+-- Name: workbusinessarea workbusinessarea_pkey; Type: CONSTRAINT; Schema: fund; Owner: -
 --
 
 ALTER TABLE ONLY fund.workbusinessarea
@@ -23483,7 +24109,7 @@ ALTER TABLE ONLY fund.workbusinessarea
 
 
 --
--- Name: workposition workposition_pkey; Type: CONSTRAINT; Schema: fund; Owner: postgres
+-- Name: workposition workposition_pkey; Type: CONSTRAINT; Schema: fund; Owner: -
 --
 
 ALTER TABLE ONLY fund.workposition
@@ -23491,7 +24117,7 @@ ALTER TABLE ONLY fund.workposition
 
 
 --
--- Name: workunit workunit_pkey; Type: CONSTRAINT; Schema: fund; Owner: postgres
+-- Name: workunit workunit_pkey; Type: CONSTRAINT; Schema: fund; Owner: -
 --
 
 ALTER TABLE ONLY fund.workunit
@@ -23499,7 +24125,7 @@ ALTER TABLE ONLY fund.workunit
 
 
 --
--- Name: zakahobject zakahobject_pkey; Type: CONSTRAINT; Schema: fund; Owner: postgres
+-- Name: zakahobject zakahobject_pkey; Type: CONSTRAINT; Schema: fund; Owner: -
 --
 
 ALTER TABLE ONLY fund.zakahobject
@@ -23507,7 +24133,7 @@ ALTER TABLE ONLY fund.zakahobject
 
 
 --
--- Name: bankaccount_convert bankaccount_convert_pkey; Type: CONSTRAINT; Schema: migration; Owner: postgres
+-- Name: bankaccount_convert bankaccount_convert_pkey; Type: CONSTRAINT; Schema: migration; Owner: -
 --
 
 ALTER TABLE ONLY migration.bankaccount_convert
@@ -23515,7 +24141,7 @@ ALTER TABLE ONLY migration.bankaccount_convert
 
 
 --
--- Name: coaconv_assetwakaf coaconv_assetwakaf_pkey; Type: CONSTRAINT; Schema: migration; Owner: postgres
+-- Name: coaconv_assetwakaf coaconv_assetwakaf_pkey; Type: CONSTRAINT; Schema: migration; Owner: -
 --
 
 ALTER TABLE ONLY migration.coaconv_assetwakaf
@@ -23523,7 +24149,7 @@ ALTER TABLE ONLY migration.coaconv_assetwakaf
 
 
 --
--- Name: coaconv_bankremove coaconv_bankremove_pkey; Type: CONSTRAINT; Schema: migration; Owner: postgres
+-- Name: coaconv_bankremove coaconv_bankremove_pkey; Type: CONSTRAINT; Schema: migration; Owner: -
 --
 
 ALTER TABLE ONLY migration.coaconv_bankremove
@@ -23531,7 +24157,7 @@ ALTER TABLE ONLY migration.coaconv_bankremove
 
 
 --
--- Name: coaconv_bankwakaf coaconv_bankwakaf_pkey; Type: CONSTRAINT; Schema: migration; Owner: postgres
+-- Name: coaconv_bankwakaf coaconv_bankwakaf_pkey; Type: CONSTRAINT; Schema: migration; Owner: -
 --
 
 ALTER TABLE ONLY migration.coaconv_bankwakaf
@@ -23539,7 +24165,7 @@ ALTER TABLE ONLY migration.coaconv_bankwakaf
 
 
 --
--- Name: enum_varchar enum_varchar_pkey; Type: CONSTRAINT; Schema: migration; Owner: postgres
+-- Name: enum_varchar enum_varchar_pkey; Type: CONSTRAINT; Schema: migration; Owner: -
 --
 
 ALTER TABLE ONLY migration.enum_varchar
@@ -23547,7 +24173,7 @@ ALTER TABLE ONLY migration.enum_varchar
 
 
 --
--- Name: financialaccount_migbalance financialaccount_migbalance_pkey; Type: CONSTRAINT; Schema: migration; Owner: postgres
+-- Name: financialaccount_migbalance financialaccount_migbalance_pkey; Type: CONSTRAINT; Schema: migration; Owner: -
 --
 
 ALTER TABLE ONLY migration.financialaccount_migbalance
@@ -23555,7 +24181,7 @@ ALTER TABLE ONLY migration.financialaccount_migbalance
 
 
 --
--- Name: script_collection script_collection_pkey; Type: CONSTRAINT; Schema: migration; Owner: postgres
+-- Name: script_collection script_collection_pkey; Type: CONSTRAINT; Schema: migration; Owner: -
 --
 
 ALTER TABLE ONLY migration.script_collection
@@ -23563,7 +24189,7 @@ ALTER TABLE ONLY migration.script_collection
 
 
 --
--- Name: tmp_bankcash tmp_bankcash_pkey; Type: CONSTRAINT; Schema: migration; Owner: postgres
+-- Name: tmp_bankcash tmp_bankcash_pkey; Type: CONSTRAINT; Schema: migration; Owner: -
 --
 
 ALTER TABLE ONLY migration.tmp_bankcash
@@ -23571,7 +24197,7 @@ ALTER TABLE ONLY migration.tmp_bankcash
 
 
 --
--- Name: tmp_donorinactivated tmp_donorinactivated_pkey; Type: CONSTRAINT; Schema: migration; Owner: postgres
+-- Name: tmp_donorinactivated tmp_donorinactivated_pkey; Type: CONSTRAINT; Schema: migration; Owner: -
 --
 
 ALTER TABLE ONLY migration.tmp_donorinactivated
@@ -23579,7 +24205,7 @@ ALTER TABLE ONLY migration.tmp_donorinactivated
 
 
 --
--- Name: tmp_journal_candidate tmp_journal_candidate_pkey; Type: CONSTRAINT; Schema: migration; Owner: postgres
+-- Name: tmp_journal_candidate tmp_journal_candidate_pkey; Type: CONSTRAINT; Schema: migration; Owner: -
 --
 
 ALTER TABLE ONLY migration.tmp_journal_candidate
@@ -23587,7 +24213,7 @@ ALTER TABLE ONLY migration.tmp_journal_candidate
 
 
 --
--- Name: tmp_journalitem_history tmp_journalitem_history_pkey; Type: CONSTRAINT; Schema: migration; Owner: postgres
+-- Name: tmp_journalitem_history tmp_journalitem_history_pkey; Type: CONSTRAINT; Schema: migration; Owner: -
 --
 
 ALTER TABLE ONLY migration.tmp_journalitem_history
@@ -23595,7 +24221,7 @@ ALTER TABLE ONLY migration.tmp_journalitem_history
 
 
 --
--- Name: tmp_neracasaldo_nonmapping tmp_neracasaldo_nonmapping_pkey; Type: CONSTRAINT; Schema: migration; Owner: postgres
+-- Name: tmp_neracasaldo_nonmapping tmp_neracasaldo_nonmapping_pkey; Type: CONSTRAINT; Schema: migration; Owner: -
 --
 
 ALTER TABLE ONLY migration.tmp_neracasaldo_nonmapping
@@ -23603,7 +24229,39 @@ ALTER TABLE ONLY migration.tmp_neracasaldo_nonmapping
 
 
 --
--- Name: inventorytransactionitem Invtransitem_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: approval_log approval_log_pkey; Type: CONSTRAINT; Schema: otorisasi; Owner: -
+--
+
+ALTER TABLE ONLY otorisasi.approval_log
+    ADD CONSTRAINT approval_log_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: batch_processing batch_processing_pkey; Type: CONSTRAINT; Schema: otorisasi; Owner: -
+--
+
+ALTER TABLE ONLY otorisasi.batch_processing
+    ADD CONSTRAINT batch_processing_pkey PRIMARY KEY (batchid);
+
+
+--
+-- Name: entity_config entity_config_pkey; Type: CONSTRAINT; Schema: otorisasi; Owner: -
+--
+
+ALTER TABLE ONLY otorisasi.entity_config
+    ADD CONSTRAINT entity_config_pkey PRIMARY KEY (entity_type);
+
+
+--
+-- Name: submission submission_pkey; Type: CONSTRAINT; Schema: otorisasi; Owner: -
+--
+
+ALTER TABLE ONLY otorisasi.submission
+    ADD CONSTRAINT submission_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: inventorytransactionitem Invtransitem_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.inventorytransactionitem
@@ -23611,7 +24269,7 @@ ALTER TABLE ONLY personalia.inventorytransactionitem
 
 
 --
--- Name: achievement achievement_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: achievement achievement_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.achievement
@@ -23619,7 +24277,7 @@ ALTER TABLE ONLY personalia.achievement
 
 
 --
--- Name: assettransaction assettransaction_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: assettransaction assettransaction_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.assettransaction
@@ -23627,7 +24285,7 @@ ALTER TABLE ONLY personalia.assettransaction
 
 
 --
--- Name: assettransactionitem assettransactionitem_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: assettransactionitem assettransactionitem_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.assettransactionitem
@@ -23635,7 +24293,15 @@ ALTER TABLE ONLY personalia.assettransactionitem
 
 
 --
--- Name: attendance attendance_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: attendance_import_preview attendance_import_preview_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
+--
+
+ALTER TABLE ONLY personalia.attendance_import_preview
+    ADD CONSTRAINT attendance_import_preview_pkey PRIMARY KEY (preview_token);
+
+
+--
+-- Name: attendance attendance_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.attendance
@@ -23643,7 +24309,7 @@ ALTER TABLE ONLY personalia.attendance
 
 
 --
--- Name: attendancesymbols attendancesymbols_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: attendancesymbols attendancesymbols_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.attendancesymbols
@@ -23651,7 +24317,7 @@ ALTER TABLE ONLY personalia.attendancesymbols
 
 
 --
--- Name: blobregistration blobregistration_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: blobregistration blobregistration_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.blobregistration
@@ -23659,7 +24325,7 @@ ALTER TABLE ONLY personalia.blobregistration
 
 
 --
--- Name: branch branch_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: branch branch_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.branch
@@ -23667,7 +24333,7 @@ ALTER TABLE ONLY personalia.branch
 
 
 --
--- Name: branchlocation branchlocation_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: branchlocation branchlocation_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.branchlocation
@@ -23675,7 +24341,7 @@ ALTER TABLE ONLY personalia.branchlocation
 
 
 --
--- Name: careerhistory careerhistory_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: careerhistory careerhistory_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.careerhistory
@@ -23683,7 +24349,7 @@ ALTER TABLE ONLY personalia.careerhistory
 
 
 --
--- Name: contracthistory contracthistory_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: contracthistory contracthistory_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.contracthistory
@@ -23691,7 +24357,7 @@ ALTER TABLE ONLY personalia.contracthistory
 
 
 --
--- Name: custom_idgen custom_idgen_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: custom_idgen custom_idgen_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.custom_idgen
@@ -23699,7 +24365,7 @@ ALTER TABLE ONLY personalia.custom_idgen
 
 
 --
--- Name: depreciationprocesslog depreciationprocesslog_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: depreciationprocesslog depreciationprocesslog_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.depreciationprocesslog
@@ -23707,7 +24373,7 @@ ALTER TABLE ONLY personalia.depreciationprocesslog
 
 
 --
--- Name: disposisi disposisi_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: disposisi disposisi_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.disposisi
@@ -23715,7 +24381,7 @@ ALTER TABLE ONLY personalia.disposisi
 
 
 --
--- Name: dokumen dokumen_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: dokumen dokumen_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.dokumen
@@ -23723,7 +24389,7 @@ ALTER TABLE ONLY personalia.dokumen
 
 
 --
--- Name: dokumenkeluar dokumenkeluar_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: dokumenkeluar dokumenkeluar_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.dokumenkeluar
@@ -23731,7 +24397,7 @@ ALTER TABLE ONLY personalia.dokumenkeluar
 
 
 --
--- Name: dokumenmasuk dokumenmasuk_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: dokumenmasuk dokumenmasuk_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.dokumenmasuk
@@ -23739,7 +24405,7 @@ ALTER TABLE ONLY personalia.dokumenmasuk
 
 
 --
--- Name: education education_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: education education_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.education
@@ -23747,7 +24413,7 @@ ALTER TABLE ONLY personalia.education
 
 
 --
--- Name: employee employee_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: employee employee_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.employee
@@ -23755,7 +24421,7 @@ ALTER TABLE ONLY personalia.employee
 
 
 --
--- Name: employeeactivehistory employeeactivehistory_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: employeeactivehistory employeeactivehistory_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.employeeactivehistory
@@ -23763,7 +24429,7 @@ ALTER TABLE ONLY personalia.employeeactivehistory
 
 
 --
--- Name: employeedevelopmentprogram employeedevelopmentprogram_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: employeedevelopmentprogram employeedevelopmentprogram_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.employeedevelopmentprogram
@@ -23771,7 +24437,7 @@ ALTER TABLE ONLY personalia.employeedevelopmentprogram
 
 
 --
--- Name: employeetraining employeetraining_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: employeetraining employeetraining_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.employeetraining
@@ -23779,7 +24445,7 @@ ALTER TABLE ONLY personalia.employeetraining
 
 
 --
--- Name: enum_int enum_int_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: enum_int enum_int_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.enum_int
@@ -23787,7 +24453,7 @@ ALTER TABLE ONLY personalia.enum_int
 
 
 --
--- Name: enum_varchar enum_varchar_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: enum_varchar enum_varchar_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.enum_varchar
@@ -23795,7 +24461,7 @@ ALTER TABLE ONLY personalia.enum_varchar
 
 
 --
--- Name: externalcontact externalcontact_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: externalcontact externalcontact_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.externalcontact
@@ -23803,7 +24469,7 @@ ALTER TABLE ONLY personalia.externalcontact
 
 
 --
--- Name: externalorganization externalorganization_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: externalorganization externalorganization_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.externalorganization
@@ -23811,7 +24477,7 @@ ALTER TABLE ONLY personalia.externalorganization
 
 
 --
--- Name: family family_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: family family_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.family
@@ -23819,7 +24485,7 @@ ALTER TABLE ONLY personalia.family
 
 
 --
--- Name: fixedasset fixedasset_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: fixedasset fixedasset_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.fixedasset
@@ -23827,7 +24493,7 @@ ALTER TABLE ONLY personalia.fixedasset
 
 
 --
--- Name: fixedassettype fixedassettype_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: fixedassettype fixedassettype_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.fixedassettype
@@ -23835,7 +24501,7 @@ ALTER TABLE ONLY personalia.fixedassettype
 
 
 --
--- Name: formaleducation formaleducation_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: formaleducation formaleducation_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.formaleducation
@@ -23843,7 +24509,7 @@ ALTER TABLE ONLY personalia.formaleducation
 
 
 --
--- Name: glinterfacecontainer glinterfacecontainer_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: glinterfacecontainer glinterfacecontainer_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.glinterfacecontainer
@@ -23851,7 +24517,7 @@ ALTER TABLE ONLY personalia.glinterfacecontainer
 
 
 --
--- Name: glinterfacemember glinterfacemember_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: glinterfacemember glinterfacemember_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.glinterfacemember
@@ -23859,7 +24525,7 @@ ALTER TABLE ONLY personalia.glinterfacemember
 
 
 --
--- Name: healthplafond healthplafond_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: healthplafond healthplafond_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.healthplafond
@@ -23867,7 +24533,7 @@ ALTER TABLE ONLY personalia.healthplafond
 
 
 --
--- Name: healthreimbursement healthreimbursement_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: healthreimbursement healthreimbursement_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.healthreimbursement
@@ -23875,7 +24541,7 @@ ALTER TABLE ONLY personalia.healthreimbursement
 
 
 --
--- Name: id_gen id_gen_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: id_gen id_gen_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.id_gen
@@ -23883,7 +24549,7 @@ ALTER TABLE ONLY personalia.id_gen
 
 
 --
--- Name: individu individu_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: individu individu_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.individu
@@ -23891,7 +24557,7 @@ ALTER TABLE ONLY personalia.individu
 
 
 --
--- Name: innormalinvtransactitem innormalinvtransactitem_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: innormalinvtransactitem innormalinvtransactitem_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.innormalinvtransactitem
@@ -23899,7 +24565,7 @@ ALTER TABLE ONLY personalia.innormalinvtransactitem
 
 
 --
--- Name: inventory inventory_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: inventory inventory_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.inventory
@@ -23907,7 +24573,7 @@ ALTER TABLE ONLY personalia.inventory
 
 
 --
--- Name: inventorystock inventorystock_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: inventorystock inventorystock_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.inventorystock
@@ -23915,7 +24581,7 @@ ALTER TABLE ONLY personalia.inventorystock
 
 
 --
--- Name: inventorytransaction inventorytransaction_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: inventorytransaction inventorytransaction_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.inventorytransaction
@@ -23923,7 +24589,7 @@ ALTER TABLE ONLY personalia.inventorytransaction
 
 
 --
--- Name: normalinvtransactitem inventorytransactionitem_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: normalinvtransactitem inventorytransactionitem_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.normalinvtransactitem
@@ -23931,7 +24597,7 @@ ALTER TABLE ONLY personalia.normalinvtransactitem
 
 
 --
--- Name: inventoryunit inventoryunit_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: inventoryunit inventoryunit_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.inventoryunit
@@ -23939,7 +24605,7 @@ ALTER TABLE ONLY personalia.inventoryunit
 
 
 --
--- Name: invreceivetransaction invreceivetransaction_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: invreceivetransaction invreceivetransaction_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.invreceivetransaction
@@ -23947,7 +24613,7 @@ ALTER TABLE ONLY personalia.invreceivetransaction
 
 
 --
--- Name: islamorganization islamorganization_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: islamorganization islamorganization_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.islamorganization
@@ -23955,7 +24621,7 @@ ALTER TABLE ONLY personalia.islamorganization
 
 
 --
--- Name: islamorgcontactperson islamorgcontactperson_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: islamorgcontactperson islamorgcontactperson_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.islamorgcontactperson
@@ -23963,7 +24629,7 @@ ALTER TABLE ONLY personalia.islamorgcontactperson
 
 
 --
--- Name: jenisdokumen jenisdokumen_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: jenisdokumen jenisdokumen_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.jenisdokumen
@@ -23971,7 +24637,7 @@ ALTER TABLE ONLY personalia.jenisdokumen
 
 
 --
--- Name: journalist journalist_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: journalist journalist_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.journalist
@@ -23979,7 +24645,7 @@ ALTER TABLE ONLY personalia.journalist
 
 
 --
--- Name: regionarea key_regionarea; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: regionarea key_regionarea; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.regionarea
@@ -23987,7 +24653,7 @@ ALTER TABLE ONLY personalia.regionarea
 
 
 --
--- Name: logincorporate logincorporate_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: logincorporate logincorporate_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.logincorporate
@@ -23995,7 +24661,7 @@ ALTER TABLE ONLY personalia.logincorporate
 
 
 --
--- Name: newsagency newsagency_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: newsagency newsagency_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.newsagency
@@ -24003,7 +24669,7 @@ ALTER TABLE ONLY personalia.newsagency
 
 
 --
--- Name: nonformaleducation nonformaleducation_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: nonformaleducation nonformaleducation_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.nonformaleducation
@@ -24011,7 +24677,7 @@ ALTER TABLE ONLY personalia.nonformaleducation
 
 
 --
--- Name: normalinventory normalinventory_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: normalinventory normalinventory_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.normalinventory
@@ -24019,7 +24685,7 @@ ALTER TABLE ONLY personalia.normalinventory
 
 
 --
--- Name: normalinvreceive normalinvreceive_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: normalinvreceive normalinvreceive_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.normalinvreceive
@@ -24027,7 +24693,7 @@ ALTER TABLE ONLY personalia.normalinvreceive
 
 
 --
--- Name: normalinvretur normalinvretur_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: normalinvretur normalinvretur_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.normalinvretur
@@ -24035,7 +24701,7 @@ ALTER TABLE ONLY personalia.normalinvretur
 
 
 --
--- Name: offwork offwork_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: offwork offwork_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.offwork
@@ -24043,7 +24709,15 @@ ALTER TABLE ONLY personalia.offwork
 
 
 --
--- Name: offworkmaternity offworkmaternity_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: offwork_rollover_log offwork_rollover_log_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
+--
+
+ALTER TABLE ONLY personalia.offwork_rollover_log
+    ADD CONSTRAINT offwork_rollover_log_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: offworkmaternity offworkmaternity_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.offworkmaternity
@@ -24051,7 +24725,7 @@ ALTER TABLE ONLY personalia.offworkmaternity
 
 
 --
--- Name: offworkpermit offworkpermit_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: offworkpermit offworkpermit_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.offworkpermit
@@ -24059,7 +24733,7 @@ ALTER TABLE ONLY personalia.offworkpermit
 
 
 --
--- Name: offworkplafond offworkplafond_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: offworkplafond offworkplafond_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.offworkplafond
@@ -24067,7 +24741,7 @@ ALTER TABLE ONLY personalia.offworkplafond
 
 
 --
--- Name: offworkregular offworkregular_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: offworkregular offworkregular_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.offworkregular
@@ -24075,7 +24749,7 @@ ALTER TABLE ONLY personalia.offworkregular
 
 
 --
--- Name: organizationexperience organizationexperience_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: organizationexperience organizationexperience_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.organizationexperience
@@ -24083,7 +24757,7 @@ ALTER TABLE ONLY personalia.organizationexperience
 
 
 --
--- Name: outnormalinvtransactitem outnormalinvtransactitem_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: outnormalinvtransactitem outnormalinvtransactitem_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.outnormalinvtransactitem
@@ -24091,7 +24765,7 @@ ALTER TABLE ONLY personalia.outnormalinvtransactitem
 
 
 --
--- Name: regionrepresentation p_keyregionrepresentation; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: regionrepresentation p_keyregionrepresentation; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.regionrepresentation
@@ -24099,7 +24773,7 @@ ALTER TABLE ONLY personalia.regionrepresentation
 
 
 --
--- Name: parameterglobal parameterglobal_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: parameterglobal parameterglobal_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.parameterglobal
@@ -24107,7 +24781,7 @@ ALTER TABLE ONLY personalia.parameterglobal
 
 
 --
--- Name: parameterjournal parameterjournal_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: parameterjournal parameterjournal_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.parameterjournal
@@ -24115,7 +24789,7 @@ ALTER TABLE ONLY personalia.parameterjournal
 
 
 --
--- Name: parameterjournalitem parameterjournalitem_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: parameterjournalitem parameterjournalitem_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.parameterjournalitem
@@ -24123,7 +24797,7 @@ ALTER TABLE ONLY personalia.parameterjournalitem
 
 
 --
--- Name: performanceappraisal performanceappraisal_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: performanceappraisal performanceappraisal_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.performanceappraisal
@@ -24131,7 +24805,7 @@ ALTER TABLE ONLY personalia.performanceappraisal
 
 
 --
--- Name: performanceitem performanceitem_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: performanceitem performanceitem_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.performanceitem
@@ -24139,7 +24813,7 @@ ALTER TABLE ONLY personalia.performanceitem
 
 
 --
--- Name: performanceparameter performanceparameter_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: performanceparameter performanceparameter_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.performanceparameter
@@ -24147,7 +24821,7 @@ ALTER TABLE ONLY personalia.performanceparameter
 
 
 --
--- Name: performanceworkunitparameter performanceworkunitparameter_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: performanceworkunitparameter performanceworkunitparameter_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.performanceworkunitparameter
@@ -24155,7 +24829,7 @@ ALTER TABLE ONLY personalia.performanceworkunitparameter
 
 
 --
--- Name: position position_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: position position_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia."position"
@@ -24163,7 +24837,7 @@ ALTER TABLE ONLY personalia."position"
 
 
 --
--- Name: rankhistory rankhistory_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: rankhistory rankhistory_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.rankhistory
@@ -24171,7 +24845,7 @@ ALTER TABLE ONLY personalia.rankhistory
 
 
 --
--- Name: reimbursementrealization reimbursementrealization_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: reimbursementrealization reimbursementrealization_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.reimbursementrealization
@@ -24179,7 +24853,7 @@ ALTER TABLE ONLY personalia.reimbursementrealization
 
 
 --
--- Name: salaryhistory salaryhistory_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: salaryhistory salaryhistory_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.salaryhistory
@@ -24187,7 +24861,7 @@ ALTER TABLE ONLY personalia.salaryhistory
 
 
 --
--- Name: salaryitemhistory salaryitemhistory_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: salaryitemhistory salaryitemhistory_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.salaryitemhistory
@@ -24195,7 +24869,7 @@ ALTER TABLE ONLY personalia.salaryitemhistory
 
 
 --
--- Name: salaryitemparameter salaryitemparameter_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: salaryitemparameter salaryitemparameter_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.salaryitemparameter
@@ -24203,7 +24877,7 @@ ALTER TABLE ONLY personalia.salaryitemparameter
 
 
 --
--- Name: salaryitemparametergroup salaryitemparametergroup_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: salaryitemparametergroup salaryitemparametergroup_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.salaryitemparametergroup
@@ -24211,7 +24885,7 @@ ALTER TABLE ONLY personalia.salaryitemparametergroup
 
 
 --
--- Name: salaryitemscheme salaryitemscheme_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: salaryitemscheme salaryitemscheme_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.salaryitemscheme
@@ -24219,7 +24893,7 @@ ALTER TABLE ONLY personalia.salaryitemscheme
 
 
 --
--- Name: salaryscheme salaryscheme_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: salaryscheme salaryscheme_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.salaryscheme
@@ -24227,7 +24901,7 @@ ALTER TABLE ONLY personalia.salaryscheme
 
 
 --
--- Name: sessionblob sessionblob_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: sessionblob sessionblob_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.sessionblob
@@ -24235,7 +24909,7 @@ ALTER TABLE ONLY personalia.sessionblob
 
 
 --
--- Name: targetachievement targetachievement_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: targetachievement targetachievement_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.targetachievement
@@ -24243,7 +24917,7 @@ ALTER TABLE ONLY personalia.targetachievement
 
 
 --
--- Name: training training_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: training training_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.training
@@ -24251,7 +24925,7 @@ ALTER TABLE ONLY personalia.training
 
 
 --
--- Name: trainingseminar trainingseminar_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: trainingseminar trainingseminar_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.trainingseminar
@@ -24259,7 +24933,7 @@ ALTER TABLE ONLY personalia.trainingseminar
 
 
 --
--- Name: transaction transaction_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: transaction transaction_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.transaction
@@ -24267,7 +24941,7 @@ ALTER TABLE ONLY personalia.transaction
 
 
 --
--- Name: transactionitem transactionitem_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: transactionitem transactionitem_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.transactionitem
@@ -24275,7 +24949,47 @@ ALTER TABLE ONLY personalia.transactionitem
 
 
 --
--- Name: workexperience workexperience_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: employeedevelopmentprogram uq_edp_employee_period; Type: CONSTRAINT; Schema: personalia; Owner: -
+--
+
+ALTER TABLE ONLY personalia.employeedevelopmentprogram
+    ADD CONSTRAINT uq_edp_employee_period UNIQUE (employeeid, periodyear);
+
+
+--
+-- Name: inventorystock uq_inventorystock_invid_branchcode; Type: CONSTRAINT; Schema: personalia; Owner: -
+--
+
+ALTER TABLE ONLY personalia.inventorystock
+    ADD CONSTRAINT uq_inventorystock_invid_branchcode UNIQUE (invid, branchcode);
+
+
+--
+-- Name: offwork_rollover_log uq_offwork_rollover_year_scope; Type: CONSTRAINT; Schema: personalia; Owner: -
+--
+
+ALTER TABLE ONLY personalia.offwork_rollover_log
+    ADD CONSTRAINT uq_offwork_rollover_year_scope UNIQUE (rollover_year, scope_branch);
+
+
+--
+-- Name: performanceappraisal uq_performanceappraisal_employee_year; Type: CONSTRAINT; Schema: personalia; Owner: -
+--
+
+ALTER TABLE ONLY personalia.performanceappraisal
+    ADD CONSTRAINT uq_performanceappraisal_employee_year UNIQUE (employeeid, yearperiod);
+
+
+--
+-- Name: targetachievement uq_targetachievement_employee_period; Type: CONSTRAINT; Schema: personalia; Owner: -
+--
+
+ALTER TABLE ONLY personalia.targetachievement
+    ADD CONSTRAINT uq_targetachievement_employee_period UNIQUE (employeeid, periodyear);
+
+
+--
+-- Name: workexperience workexperience_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.workexperience
@@ -24283,7 +24997,7 @@ ALTER TABLE ONLY personalia.workexperience
 
 
 --
--- Name: workunit workunit_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: workunit workunit_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.workunit
@@ -24291,7 +25005,7 @@ ALTER TABLE ONLY personalia.workunit
 
 
 --
--- Name: workunitposition workunitposition_pkey; Type: CONSTRAINT; Schema: personalia; Owner: postgres
+-- Name: workunitposition workunitposition_pkey; Type: CONSTRAINT; Schema: personalia; Owner: -
 --
 
 ALTER TABLE ONLY personalia.workunitposition
@@ -24299,7 +25013,7 @@ ALTER TABLE ONLY personalia.workunitposition
 
 
 --
--- Name: account account_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: account account_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.account
@@ -24307,7 +25021,7 @@ ALTER TABLE ONLY program.account
 
 
 --
--- Name: accounttransactionitem accounttransactionitem_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: accounttransactionitem accounttransactionitem_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.accounttransactionitem
@@ -24315,7 +25029,7 @@ ALTER TABLE ONLY program.accounttransactionitem
 
 
 --
--- Name: activityappraisal activityappraisal_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: activityappraisal activityappraisal_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.activityappraisal
@@ -24323,7 +25037,7 @@ ALTER TABLE ONLY program.activityappraisal
 
 
 --
--- Name: activityappraisalitem activityappraisalitem_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: activityappraisalitem activityappraisalitem_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.activityappraisalitem
@@ -24331,7 +25045,7 @@ ALTER TABLE ONLY program.activityappraisalitem
 
 
 --
--- Name: activityappraisalitemtemplate activityappraisalitemtemplate_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: activityappraisalitemtemplate activityappraisalitemtemplate_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.activityappraisalitemtemplate
@@ -24339,7 +25053,7 @@ ALTER TABLE ONLY program.activityappraisalitemtemplate
 
 
 --
--- Name: agenda agenda_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: agenda agenda_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.agenda
@@ -24347,7 +25061,7 @@ ALTER TABLE ONLY program.agenda
 
 
 --
--- Name: agendaitem agendaitem_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: agendaitem agendaitem_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.agendaitem
@@ -24355,7 +25069,7 @@ ALTER TABLE ONLY program.agendaitem
 
 
 --
--- Name: agendaitemtemplate agendaitemtemplate_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: agendaitemtemplate agendaitemtemplate_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.agendaitemtemplate
@@ -24363,7 +25077,7 @@ ALTER TABLE ONLY program.agendaitemtemplate
 
 
 --
--- Name: agendatemplate agendatemplate_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: agendatemplate agendatemplate_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.agendatemplate
@@ -24371,7 +25085,7 @@ ALTER TABLE ONLY program.agendatemplate
 
 
 --
--- Name: appraisal appraisal_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: appraisal appraisal_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.appraisal
@@ -24379,7 +25093,7 @@ ALTER TABLE ONLY program.appraisal
 
 
 --
--- Name: appraisalitem appraisalitem_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: appraisalitem appraisalitem_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.appraisalitem
@@ -24387,7 +25101,7 @@ ALTER TABLE ONLY program.appraisalitem
 
 
 --
--- Name: appraisalitemgroup appraisalitemgroup_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: appraisalitemgroup appraisalitemgroup_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.appraisalitemgroup
@@ -24395,7 +25109,7 @@ ALTER TABLE ONLY program.appraisalitemgroup
 
 
 --
--- Name: appraisalitemtemplate appraisalitemtemplate_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: appraisalitemtemplate appraisalitemtemplate_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.appraisalitemtemplate
@@ -24403,7 +25117,7 @@ ALTER TABLE ONLY program.appraisalitemtemplate
 
 
 --
--- Name: appraisaltemplate appraisaltemplate_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: appraisaltemplate appraisaltemplate_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.appraisaltemplate
@@ -24411,7 +25125,7 @@ ALTER TABLE ONLY program.appraisaltemplate
 
 
 --
--- Name: aqhpropose aqhpropose_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: aqhpropose aqhpropose_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.aqhpropose
@@ -24419,7 +25133,7 @@ ALTER TABLE ONLY program.aqhpropose
 
 
 --
--- Name: assetcategory assetcategory_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: assetcategory assetcategory_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.assetcategory
@@ -24427,7 +25141,7 @@ ALTER TABLE ONLY program.assetcategory
 
 
 --
--- Name: balancepartition balancepartition_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: balancepartition balancepartition_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.balancepartition
@@ -24435,7 +25149,7 @@ ALTER TABLE ONLY program.balancepartition
 
 
 --
--- Name: bank bank_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: bank bank_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.bank
@@ -24443,7 +25157,7 @@ ALTER TABLE ONLY program.bank
 
 
 --
--- Name: bankaccountlist bankaccountlist_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: bankaccountlist bankaccountlist_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.bankaccountlist
@@ -24451,7 +25165,7 @@ ALTER TABLE ONLY program.bankaccountlist
 
 
 --
--- Name: blobregistration blobregistration_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: blobregistration blobregistration_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.blobregistration
@@ -24459,7 +25173,7 @@ ALTER TABLE ONLY program.blobregistration
 
 
 --
--- Name: branch branch_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: branch branch_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.branch
@@ -24467,7 +25181,7 @@ ALTER TABLE ONLY program.branch
 
 
 --
--- Name: branchbankpic branchbankpic_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: branchbankpic branchbankpic_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.branchbankpic
@@ -24475,7 +25189,7 @@ ALTER TABLE ONLY program.branchbankpic
 
 
 --
--- Name: branchlocation branchlocation_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: branchlocation branchlocation_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.branchlocation
@@ -24483,7 +25197,7 @@ ALTER TABLE ONLY program.branchlocation
 
 
 --
--- Name: cashadvancereturninfo cashadvancereturninfo_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: cashadvancereturninfo cashadvancereturninfo_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.cashadvancereturninfo
@@ -24491,7 +25205,7 @@ ALTER TABLE ONLY program.cashadvancereturninfo
 
 
 --
--- Name: claimitem claimitem_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: claimitem claimitem_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.claimitem
@@ -24499,7 +25213,7 @@ ALTER TABLE ONLY program.claimitem
 
 
 --
--- Name: claimtransactiondetailqurban claimtransactiondetailqurban_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: claimtransactiondetailqurban claimtransactiondetailqurban_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.claimtransactiondetailqurban
@@ -24507,7 +25221,7 @@ ALTER TABLE ONLY program.claimtransactiondetailqurban
 
 
 --
--- Name: claimtransactionqurban claimtransactionqurban_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: claimtransactionqurban claimtransactionqurban_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.claimtransactionqurban
@@ -24515,7 +25229,7 @@ ALTER TABLE ONLY program.claimtransactionqurban
 
 
 --
--- Name: companion companion_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: companion companion_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.companion
@@ -24523,7 +25237,7 @@ ALTER TABLE ONLY program.companion
 
 
 --
--- Name: companioncontract companioncontract_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: companioncontract companioncontract_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.companioncontract
@@ -24531,7 +25245,7 @@ ALTER TABLE ONLY program.companioncontract
 
 
 --
--- Name: companionliabilityaccount companionliabilityaccount_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: companionliabilityaccount companionliabilityaccount_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.companionliabilityaccount
@@ -24539,7 +25253,7 @@ ALTER TABLE ONLY program.companionliabilityaccount
 
 
 --
--- Name: companionpersonalkum3 companionpersonalkum3_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: companionpersonalkum3 companionpersonalkum3_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.companionpersonalkum3
@@ -24547,7 +25261,7 @@ ALTER TABLE ONLY program.companionpersonalkum3
 
 
 --
--- Name: companionproduct companionproduct_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: companionproduct companionproduct_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.companionproduct
@@ -24555,7 +25269,7 @@ ALTER TABLE ONLY program.companionproduct
 
 
 --
--- Name: companionvisit companionvisit_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: companionvisit companionvisit_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.companionvisit
@@ -24563,7 +25277,7 @@ ALTER TABLE ONLY program.companionvisit
 
 
 --
--- Name: companionvisititem companionvisititem_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: companionvisititem companionvisititem_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.companionvisititem
@@ -24571,7 +25285,7 @@ ALTER TABLE ONLY program.companionvisititem
 
 
 --
--- Name: companionvisititemtemplate companionvisititemtemplate_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: companionvisititemtemplate companionvisititemtemplate_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.companionvisititemtemplate
@@ -24579,7 +25293,7 @@ ALTER TABLE ONLY program.companionvisititemtemplate
 
 
 --
--- Name: corporatedonor corporatedonor_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: corporatedonor corporatedonor_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.corporatedonor
@@ -24587,7 +25301,7 @@ ALTER TABLE ONLY program.corporatedonor
 
 
 --
--- Name: costitem costitem_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: costitem costitem_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.costitem
@@ -24595,7 +25309,7 @@ ALTER TABLE ONLY program.costitem
 
 
 --
--- Name: currency currency_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: currency currency_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.currency
@@ -24603,7 +25317,7 @@ ALTER TABLE ONLY program.currency
 
 
 --
--- Name: custom_idgen custom_idgen_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: custom_idgen custom_idgen_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.custom_idgen
@@ -24611,7 +25325,7 @@ ALTER TABLE ONLY program.custom_idgen
 
 
 --
--- Name: customer customer_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: customer customer_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.customer
@@ -24619,7 +25333,7 @@ ALTER TABLE ONLY program.customer
 
 
 --
--- Name: customercorporate customercorporate_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: customercorporate customercorporate_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.customercorporate
@@ -24627,7 +25341,7 @@ ALTER TABLE ONLY program.customercorporate
 
 
 --
--- Name: customerorphan customerorphan_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: customerorphan customerorphan_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.customerorphan
@@ -24635,7 +25349,7 @@ ALTER TABLE ONLY program.customerorphan
 
 
 --
--- Name: customerpersonal customerpersonal_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: customerpersonal customerpersonal_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.customerpersonal
@@ -24643,7 +25357,7 @@ ALTER TABLE ONLY program.customerpersonal
 
 
 --
--- Name: daerahdistribusi daerahdistribusi_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: daerahdistribusi daerahdistribusi_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.daerahdistribusi
@@ -24651,7 +25365,7 @@ ALTER TABLE ONLY program.daerahdistribusi
 
 
 --
--- Name: detailklaimtransaksiproject detailklaimtransaksiproject_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: detailklaimtransaksiproject detailklaimtransaksiproject_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.detailklaimtransaksiproject
@@ -24659,7 +25373,7 @@ ALTER TABLE ONLY program.detailklaimtransaksiproject
 
 
 --
--- Name: disease disease_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: disease disease_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.disease
@@ -24667,7 +25381,7 @@ ALTER TABLE ONLY program.disease
 
 
 --
--- Name: diseasediagnosed diseasediagnosed_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: diseasediagnosed diseasediagnosed_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.diseasediagnosed
@@ -24675,7 +25389,7 @@ ALTER TABLE ONLY program.diseasediagnosed
 
 
 --
--- Name: donor donor_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: donor donor_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.donor
@@ -24683,7 +25397,7 @@ ALTER TABLE ONLY program.donor
 
 
 --
--- Name: donorbankaccount donorbankaccount_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: donorbankaccount donorbankaccount_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.donorbankaccount
@@ -24691,7 +25405,7 @@ ALTER TABLE ONLY program.donorbankaccount
 
 
 --
--- Name: donorliabilityaccount donorliabilityaccount_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: donorliabilityaccount donorliabilityaccount_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.donorliabilityaccount
@@ -24699,7 +25413,7 @@ ALTER TABLE ONLY program.donorliabilityaccount
 
 
 --
--- Name: donormember donormember_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: donormember donormember_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.donormember
@@ -24707,7 +25421,7 @@ ALTER TABLE ONLY program.donormember
 
 
 --
--- Name: donorpersonal donorpersonal_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: donorpersonal donorpersonal_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.donorpersonal
@@ -24715,7 +25429,7 @@ ALTER TABLE ONLY program.donorpersonal
 
 
 --
--- Name: donorproduct donorproduct_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: donorproduct donorproduct_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.donorproduct
@@ -24723,7 +25437,7 @@ ALTER TABLE ONLY program.donorproduct
 
 
 --
--- Name: employee employee_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: employee employee_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.employee
@@ -24731,7 +25445,7 @@ ALTER TABLE ONLY program.employee
 
 
 --
--- Name: enum_int enum_int_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: enum_int enum_int_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.enum_int
@@ -24739,7 +25453,7 @@ ALTER TABLE ONLY program.enum_int
 
 
 --
--- Name: enum_varchar enum_varchar_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: enum_varchar enum_varchar_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.enum_varchar
@@ -24747,7 +25461,7 @@ ALTER TABLE ONLY program.enum_varchar
 
 
 --
--- Name: event event_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: event event_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.event
@@ -24755,7 +25469,7 @@ ALTER TABLE ONLY program.event
 
 
 --
--- Name: eventattendance eventattendance_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: eventattendance eventattendance_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.eventattendance
@@ -24763,7 +25477,7 @@ ALTER TABLE ONLY program.eventattendance
 
 
 --
--- Name: eventksm eventksm_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: eventksm eventksm_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.eventksm
@@ -24771,7 +25485,7 @@ ALTER TABLE ONLY program.eventksm
 
 
 --
--- Name: eventplan eventplan_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: eventplan eventplan_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.eventplan
@@ -24779,7 +25493,7 @@ ALTER TABLE ONLY program.eventplan
 
 
 --
--- Name: eventplanattendance eventplanattendance_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: eventplanattendance eventplanattendance_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.eventplanattendance
@@ -24787,7 +25501,7 @@ ALTER TABLE ONLY program.eventplanattendance
 
 
 --
--- Name: eventplanksm eventplanksm_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: eventplanksm eventplanksm_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.eventplanksm
@@ -24795,7 +25509,7 @@ ALTER TABLE ONLY program.eventplanksm
 
 
 --
--- Name: externaldebtor externaldebtor_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: externaldebtor externaldebtor_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.externaldebtor
@@ -24803,7 +25517,7 @@ ALTER TABLE ONLY program.externaldebtor
 
 
 --
--- Name: financialaccount financialaccount_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: financialaccount financialaccount_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.financialaccount
@@ -24811,7 +25525,7 @@ ALTER TABLE ONLY program.financialaccount
 
 
 --
--- Name: financingaccount financingaccount_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: financingaccount financingaccount_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.financingaccount
@@ -24819,7 +25533,7 @@ ALTER TABLE ONLY program.financingaccount
 
 
 --
--- Name: financingtransactionitem financingtransactionitem_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: financingtransactionitem financingtransactionitem_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.financingtransactionitem
@@ -24827,7 +25541,7 @@ ALTER TABLE ONLY program.financingtransactionitem
 
 
 --
--- Name: glinterface glinterface_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: glinterface glinterface_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.glinterface
@@ -24835,7 +25549,7 @@ ALTER TABLE ONLY program.glinterface
 
 
 --
--- Name: glinterfacecontainer glinterfacecontainer_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: glinterfacecontainer glinterfacecontainer_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.glinterfacecontainer
@@ -24843,7 +25557,7 @@ ALTER TABLE ONLY program.glinterfacecontainer
 
 
 --
--- Name: glinterfacemember glinterfacemember_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: glinterfacemember glinterfacemember_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.glinterfacemember
@@ -24851,7 +25565,7 @@ ALTER TABLE ONLY program.glinterfacemember
 
 
 --
--- Name: healthliabilitytransactionitem healthliabilitytransactionitem_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: healthliabilitytransactionitem healthliabilitytransactionitem_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.healthliabilitytransactionitem
@@ -24859,7 +25573,7 @@ ALTER TABLE ONLY program.healthliabilitytransactionitem
 
 
 --
--- Name: historyofchanges historyofchanges_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: historyofchanges historyofchanges_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.historyofchanges
@@ -24867,7 +25581,7 @@ ALTER TABLE ONLY program.historyofchanges
 
 
 --
--- Name: id_gen id_gen_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: id_gen id_gen_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.id_gen
@@ -24875,7 +25589,7 @@ ALTER TABLE ONLY program.id_gen
 
 
 --
--- Name: inbox inbox_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: inbox inbox_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.inbox
@@ -24883,7 +25597,7 @@ ALTER TABLE ONLY program.inbox
 
 
 --
--- Name: inboxhistory inboxhistory_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: inboxhistory inboxhistory_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.inboxhistory
@@ -24891,7 +25605,7 @@ ALTER TABLE ONLY program.inboxhistory
 
 
 --
--- Name: inboxtransaction inboxtransaction_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: inboxtransaction inboxtransaction_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.inboxtransaction
@@ -24899,7 +25613,7 @@ ALTER TABLE ONLY program.inboxtransaction
 
 
 --
--- Name: individualdonor individualdonor_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: individualdonor individualdonor_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.individualdonor
@@ -24907,7 +25621,7 @@ ALTER TABLE ONLY program.individualdonor
 
 
 --
--- Name: itemuploadedstatement itemuploadedstatement_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: itemuploadedstatement itemuploadedstatement_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.itemuploadedstatement
@@ -24915,7 +25629,7 @@ ALTER TABLE ONLY program.itemuploadedstatement
 
 
 --
--- Name: kjks kjks_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: kjks kjks_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.kjks
@@ -24923,7 +25637,7 @@ ALTER TABLE ONLY program.kjks
 
 
 --
--- Name: klaimtransaksiproject klaimtransaksiproject_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: klaimtransaksiproject klaimtransaksiproject_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.klaimtransaksiproject
@@ -24931,7 +25645,7 @@ ALTER TABLE ONLY program.klaimtransaksiproject
 
 
 --
--- Name: konversiperolehanqurban konversiperolehanqurban_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: konversiperolehanqurban konversiperolehanqurban_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.konversiperolehanqurban
@@ -24939,7 +25653,7 @@ ALTER TABLE ONLY program.konversiperolehanqurban
 
 
 --
--- Name: liabilityaccount liabilityaccount_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: liabilityaccount liabilityaccount_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.liabilityaccount
@@ -24947,7 +25661,7 @@ ALTER TABLE ONLY program.liabilityaccount
 
 
 --
--- Name: liabilitytransactionitem liabilitytransactionitem_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: liabilitytransactionitem liabilitytransactionitem_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.liabilitytransactionitem
@@ -24955,7 +25669,7 @@ ALTER TABLE ONLY program.liabilitytransactionitem
 
 
 --
--- Name: linkedprograms linkedprograms_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: linkedprograms linkedprograms_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.linkedprograms
@@ -24963,7 +25677,7 @@ ALTER TABLE ONLY program.linkedprograms
 
 
 --
--- Name: mapreconcile mapreconcile_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: mapreconcile mapreconcile_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.mapreconcile
@@ -24971,7 +25685,7 @@ ALTER TABLE ONLY program.mapreconcile
 
 
 --
--- Name: marginitem marginitem_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: marginitem marginitem_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.marginitem
@@ -24979,7 +25693,7 @@ ALTER TABLE ONLY program.marginitem
 
 
 --
--- Name: marketingqurban marketingqurban_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: marketingqurban marketingqurban_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.marketingqurban
@@ -24987,7 +25701,7 @@ ALTER TABLE ONLY program.marketingqurban
 
 
 --
--- Name: masjidkum3 masjidkum3_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: masjidkum3 masjidkum3_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.masjidkum3
@@ -24995,7 +25709,7 @@ ALTER TABLE ONLY program.masjidkum3
 
 
 --
--- Name: masterjenisdonasiqurban masterjenisdonasiqurban_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: masterjenisdonasiqurban masterjenisdonasiqurban_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.masterjenisdonasiqurban
@@ -25003,7 +25717,7 @@ ALTER TABLE ONLY program.masterjenisdonasiqurban
 
 
 --
--- Name: mpz mpz_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: mpz mpz_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.mpz
@@ -25011,7 +25725,7 @@ ALTER TABLE ONLY program.mpz
 
 
 --
--- Name: mpzzisallocation mpzzisallocation_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: mpzzisallocation mpzzisallocation_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.mpzzisallocation
@@ -25019,7 +25733,7 @@ ALTER TABLE ONLY program.mpzzisallocation
 
 
 --
--- Name: mustahiq mustahiq_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: mustahiq mustahiq_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.mustahiq
@@ -25027,7 +25741,7 @@ ALTER TABLE ONLY program.mustahiq
 
 
 --
--- Name: mustahiqadditionalinfo mustahiqadditionalinfo_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: mustahiqadditionalinfo mustahiqadditionalinfo_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.mustahiqadditionalinfo
@@ -25035,7 +25749,7 @@ ALTER TABLE ONLY program.mustahiqadditionalinfo
 
 
 --
--- Name: mustahiqappraisal mustahiqappraisal_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: mustahiqappraisal mustahiqappraisal_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.mustahiqappraisal
@@ -25043,7 +25757,7 @@ ALTER TABLE ONLY program.mustahiqappraisal
 
 
 --
--- Name: mustahiqaqh mustahiqaqh_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: mustahiqaqh mustahiqaqh_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.mustahiqaqh
@@ -25051,7 +25765,7 @@ ALTER TABLE ONLY program.mustahiqaqh
 
 
 --
--- Name: mustahiqbankaccount mustahiqbankaccount_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: mustahiqbankaccount mustahiqbankaccount_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.mustahiqbankaccount
@@ -25059,7 +25773,7 @@ ALTER TABLE ONLY program.mustahiqbankaccount
 
 
 --
--- Name: mustahiqcandidate mustahiqcandidate_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: mustahiqcandidate mustahiqcandidate_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.mustahiqcandidate
@@ -25067,7 +25781,7 @@ ALTER TABLE ONLY program.mustahiqcandidate
 
 
 --
--- Name: mustahiqcorporate mustahiqcorporate_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: mustahiqcorporate mustahiqcorporate_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.mustahiqcorporate
@@ -25075,7 +25789,7 @@ ALTER TABLE ONLY program.mustahiqcorporate
 
 
 --
--- Name: mustahiqgroup mustahiqgroup_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: mustahiqgroup mustahiqgroup_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.mustahiqgroup
@@ -25083,7 +25797,7 @@ ALTER TABLE ONLY program.mustahiqgroup
 
 
 --
--- Name: mustahiqgroupdetail mustahiqgroupdetail_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: mustahiqgroupdetail mustahiqgroupdetail_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.mustahiqgroupdetail
@@ -25091,7 +25805,7 @@ ALTER TABLE ONLY program.mustahiqgroupdetail
 
 
 --
--- Name: mustahiqkum3 mustahiqkum3_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: mustahiqkum3 mustahiqkum3_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.mustahiqkum3
@@ -25099,7 +25813,7 @@ ALTER TABLE ONLY program.mustahiqkum3
 
 
 --
--- Name: mustahiqliabilityaccount mustahiqliabilityaccount_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: mustahiqliabilityaccount mustahiqliabilityaccount_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.mustahiqliabilityaccount
@@ -25107,7 +25821,7 @@ ALTER TABLE ONLY program.mustahiqliabilityaccount
 
 
 --
--- Name: mustahiqpersonal mustahiqpersonal_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: mustahiqpersonal mustahiqpersonal_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.mustahiqpersonal
@@ -25115,7 +25829,7 @@ ALTER TABLE ONLY program.mustahiqpersonal
 
 
 --
--- Name: mustahiqproduct mustahiqproduct_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: mustahiqproduct mustahiqproduct_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.mustahiqproduct
@@ -25123,7 +25837,7 @@ ALTER TABLE ONLY program.mustahiqproduct
 
 
 --
--- Name: mustahiqproductgroup mustahiqproductgroup_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: mustahiqproductgroup mustahiqproductgroup_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.mustahiqproductgroup
@@ -25131,7 +25845,7 @@ ALTER TABLE ONLY program.mustahiqproductgroup
 
 
 --
--- Name: mustahiqproject mustahiqproject_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: mustahiqproject mustahiqproject_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.mustahiqproject
@@ -25139,7 +25853,7 @@ ALTER TABLE ONLY program.mustahiqproject
 
 
 --
--- Name: mustahiqqurban mustahiqqurban_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: mustahiqqurban mustahiqqurban_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.mustahiqqurban
@@ -25147,7 +25861,7 @@ ALTER TABLE ONLY program.mustahiqqurban
 
 
 --
--- Name: negara negara_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: negara negara_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.negara
@@ -25155,7 +25869,7 @@ ALTER TABLE ONLY program.negara
 
 
 --
--- Name: orphanbalancepartition orphanbalancepartition_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: orphanbalancepartition orphanbalancepartition_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.orphanbalancepartition
@@ -25163,7 +25877,7 @@ ALTER TABLE ONLY program.orphanbalancepartition
 
 
 --
--- Name: orphanbeasiswa orphanbeasiswa_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: orphanbeasiswa orphanbeasiswa_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.orphanbeasiswa
@@ -25171,7 +25885,7 @@ ALTER TABLE ONLY program.orphanbeasiswa
 
 
 --
--- Name: orphandebtlist orphandebtlist_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: orphandebtlist orphandebtlist_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.orphandebtlist
@@ -25179,7 +25893,7 @@ ALTER TABLE ONLY program.orphandebtlist
 
 
 --
--- Name: orphankafala orphankafala_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: orphankafala orphankafala_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.orphankafala
@@ -25187,7 +25901,7 @@ ALTER TABLE ONLY program.orphankafala
 
 
 --
--- Name: orphankafalaliability orphankafalaliability_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: orphankafalaliability orphankafalaliability_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.orphankafalaliability
@@ -25195,7 +25909,7 @@ ALTER TABLE ONLY program.orphankafalaliability
 
 
 --
--- Name: orphanksm orphanksm_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: orphanksm orphanksm_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.orphanksm
@@ -25203,7 +25917,7 @@ ALTER TABLE ONLY program.orphanksm
 
 
 --
--- Name: orphansiblings orphansiblings_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: orphansiblings orphansiblings_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.orphansiblings
@@ -25211,7 +25925,7 @@ ALTER TABLE ONLY program.orphansiblings
 
 
 --
--- Name: orphantertiarylist orphantertiarylist_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: orphantertiarylist orphantertiarylist_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.orphantertiarylist
@@ -25219,7 +25933,7 @@ ALTER TABLE ONLY program.orphantertiarylist
 
 
 --
--- Name: parameterglobal parameterglobal_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: parameterglobal parameterglobal_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.parameterglobal
@@ -25227,7 +25941,7 @@ ALTER TABLE ONLY program.parameterglobal
 
 
 --
--- Name: parameterinbox parameterinbox_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: parameterinbox parameterinbox_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.parameterinbox
@@ -25235,7 +25949,7 @@ ALTER TABLE ONLY program.parameterinbox
 
 
 --
--- Name: parameterjournal parameterjournal_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: parameterjournal parameterjournal_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.parameterjournal
@@ -25243,7 +25957,7 @@ ALTER TABLE ONLY program.parameterjournal
 
 
 --
--- Name: parameterjournalitem parameterjournalitem_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: parameterjournalitem parameterjournalitem_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.parameterjournalitem
@@ -25251,7 +25965,7 @@ ALTER TABLE ONLY program.parameterjournalitem
 
 
 --
--- Name: partner partner_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: partner partner_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.partner
@@ -25259,7 +25973,7 @@ ALTER TABLE ONLY program.partner
 
 
 --
--- Name: pequrban pequrban_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: pequrban pequrban_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.pequrban
@@ -25267,7 +25981,7 @@ ALTER TABLE ONLY program.pequrban
 
 
 --
--- Name: perolehanqurban perolehanqurban_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: perolehanqurban perolehanqurban_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.perolehanqurban
@@ -25275,7 +25989,7 @@ ALTER TABLE ONLY program.perolehanqurban
 
 
 --
--- Name: picdistribusi picdistribusi_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: picdistribusi picdistribusi_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.picdistribusi
@@ -25283,7 +25997,7 @@ ALTER TABLE ONLY program.picdistribusi
 
 
 --
--- Name: product product_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: product product_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.product
@@ -25291,7 +26005,7 @@ ALTER TABLE ONLY program.product
 
 
 --
--- Name: productaccount productaccount_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: productaccount productaccount_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.productaccount
@@ -25299,7 +26013,7 @@ ALTER TABLE ONLY program.productaccount
 
 
 --
--- Name: productdetail productdetail_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: productdetail productdetail_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.productdetail
@@ -25307,7 +26021,7 @@ ALTER TABLE ONLY program.productdetail
 
 
 --
--- Name: productgroup productgroup_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: productgroup productgroup_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.productgroup
@@ -25315,7 +26029,7 @@ ALTER TABLE ONLY program.productgroup
 
 
 --
--- Name: producthierarchy producthierarchy_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: producthierarchy producthierarchy_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.producthierarchy
@@ -25323,7 +26037,7 @@ ALTER TABLE ONLY program.producthierarchy
 
 
 --
--- Name: producttarget producttarget_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: producttarget producttarget_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.producttarget
@@ -25331,7 +26045,7 @@ ALTER TABLE ONLY program.producttarget
 
 
 --
--- Name: producttargetcomponent producttargetcomponent_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: producttargetcomponent producttargetcomponent_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.producttargetcomponent
@@ -25339,7 +26053,7 @@ ALTER TABLE ONLY program.producttargetcomponent
 
 
 --
--- Name: producttargethistory producttargethistory_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: producttargethistory producttargethistory_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.producttargethistory
@@ -25347,7 +26061,7 @@ ALTER TABLE ONLY program.producttargethistory
 
 
 --
--- Name: producttransactionitem producttransactionitem_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: producttransactionitem producttransactionitem_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.producttransactionitem
@@ -25355,7 +26069,7 @@ ALTER TABLE ONLY program.producttransactionitem
 
 
 --
--- Name: program program_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: program program_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.program
@@ -25363,7 +26077,7 @@ ALTER TABLE ONLY program.program
 
 
 --
--- Name: programaqh programaqh_branchcode_key; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: programaqh programaqh_branchcode_key; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.programaqh
@@ -25371,7 +26085,7 @@ ALTER TABLE ONLY program.programaqh
 
 
 --
--- Name: programaqh programaqh_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: programaqh programaqh_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.programaqh
@@ -25379,7 +26093,7 @@ ALTER TABLE ONLY program.programaqh
 
 
 --
--- Name: programksm programksm_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: programksm programksm_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.programksm
@@ -25387,7 +26101,7 @@ ALTER TABLE ONLY program.programksm
 
 
 --
--- Name: programqurban programqurban_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: programqurban programqurban_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.programqurban
@@ -25395,7 +26109,7 @@ ALTER TABLE ONLY program.programqurban
 
 
 --
--- Name: project project_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: project project_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.project
@@ -25403,7 +26117,7 @@ ALTER TABLE ONLY program.project
 
 
 --
--- Name: projectaccount projectaccount_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: projectaccount projectaccount_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.projectaccount
@@ -25411,7 +26125,7 @@ ALTER TABLE ONLY program.projectaccount
 
 
 --
--- Name: propinsi propinsi_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: propinsi propinsi_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.propinsi
@@ -25419,7 +26133,7 @@ ALTER TABLE ONLY program.propinsi
 
 
 --
--- Name: proposal proposal_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: proposal proposal_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.proposal
@@ -25427,7 +26141,7 @@ ALTER TABLE ONLY program.proposal
 
 
 --
--- Name: realisasidistribusi realisasidistribusi_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: realisasidistribusi realisasidistribusi_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.realisasidistribusi
@@ -25435,7 +26149,7 @@ ALTER TABLE ONLY program.realisasidistribusi
 
 
 --
--- Name: realisasidistribusihewan realisasidistribusihewan_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: realisasidistribusihewan realisasidistribusihewan_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.realisasidistribusihewan
@@ -25443,7 +26157,7 @@ ALTER TABLE ONLY program.realisasidistribusihewan
 
 
 --
--- Name: realization realization_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: realization realization_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.realization
@@ -25451,7 +26165,7 @@ ALTER TABLE ONLY program.realization
 
 
 --
--- Name: realizationbudget realizationbudget_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: realizationbudget realizationbudget_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.realizationbudget
@@ -25459,7 +26173,7 @@ ALTER TABLE ONLY program.realizationbudget
 
 
 --
--- Name: realizationcost realizationcost_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: realizationcost realizationcost_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.realizationcost
@@ -25467,7 +26181,7 @@ ALTER TABLE ONLY program.realizationcost
 
 
 --
--- Name: realizationdetail realizationdetail_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: realizationdetail realizationdetail_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.realizationdetail
@@ -25475,7 +26189,7 @@ ALTER TABLE ONLY program.realizationdetail
 
 
 --
--- Name: realizationmemo realizationmemo_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: realizationmemo realizationmemo_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.realizationmemo
@@ -25483,7 +26197,7 @@ ALTER TABLE ONLY program.realizationmemo
 
 
 --
--- Name: realizationmemodetail realizationmemodetail_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: realizationmemodetail realizationmemodetail_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.realizationmemodetail
@@ -25491,7 +26205,7 @@ ALTER TABLE ONLY program.realizationmemodetail
 
 
 --
--- Name: realizationpartner realizationpartner_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: realizationpartner realizationpartner_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.realizationpartner
@@ -25499,7 +26213,7 @@ ALTER TABLE ONLY program.realizationpartner
 
 
 --
--- Name: realizationphoto realizationphoto_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: realizationphoto realizationphoto_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.realizationphoto
@@ -25507,7 +26221,7 @@ ALTER TABLE ONLY program.realizationphoto
 
 
 --
--- Name: realizationreturn realizationreturn_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: realizationreturn realizationreturn_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.realizationreturn
@@ -25515,7 +26229,7 @@ ALTER TABLE ONLY program.realizationreturn
 
 
 --
--- Name: realizationreturndetail realizationreturndetail_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: realizationreturndetail realizationreturndetail_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.realizationreturndetail
@@ -25523,7 +26237,7 @@ ALTER TABLE ONLY program.realizationreturndetail
 
 
 --
--- Name: realizationtransactionitem realizationtransactionitem_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: realizationtransactionitem realizationtransactionitem_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.realizationtransactionitem
@@ -25531,7 +26245,7 @@ ALTER TABLE ONLY program.realizationtransactionitem
 
 
 --
--- Name: reconcileprocess reconcileprocess_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: reconcileprocess reconcileprocess_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.reconcileprocess
@@ -25539,7 +26253,7 @@ ALTER TABLE ONLY program.reconcileprocess
 
 
 --
--- Name: reconciletransaction reconciletransaction_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: reconciletransaction reconciletransaction_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.reconciletransaction
@@ -25547,7 +26261,7 @@ ALTER TABLE ONLY program.reconciletransaction
 
 
 --
--- Name: reconciletransactionqurban reconciletransactionqurban_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: reconciletransactionqurban reconciletransactionqurban_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.reconciletransactionqurban
@@ -25555,7 +26269,7 @@ ALTER TABLE ONLY program.reconciletransactionqurban
 
 
 --
--- Name: region region_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: region region_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.region
@@ -25563,7 +26277,7 @@ ALTER TABLE ONLY program.region
 
 
 --
--- Name: rekeningpenghimpunanqurban rekeningpenghimpunanqurban_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: rekeningpenghimpunanqurban rekeningpenghimpunanqurban_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.rekeningpenghimpunanqurban
@@ -25571,7 +26285,7 @@ ALTER TABLE ONLY program.rekeningpenghimpunanqurban
 
 
 --
--- Name: rencanadistribusi rencanadistribusi_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: rencanadistribusi rencanadistribusi_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.rencanadistribusi
@@ -25579,7 +26293,7 @@ ALTER TABLE ONLY program.rencanadistribusi
 
 
 --
--- Name: rencanadistribusihewan rencanadistribusihewan_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: rencanadistribusihewan rencanadistribusihewan_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.rencanadistribusihewan
@@ -25587,7 +26301,7 @@ ALTER TABLE ONLY program.rencanadistribusihewan
 
 
 --
--- Name: requestdistribusi requestdistribusi_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: requestdistribusi requestdistribusi_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.requestdistribusi
@@ -25595,7 +26309,7 @@ ALTER TABLE ONLY program.requestdistribusi
 
 
 --
--- Name: reversetransaction reversetransaction_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: reversetransaction reversetransaction_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.reversetransaction
@@ -25603,7 +26317,7 @@ ALTER TABLE ONLY program.reversetransaction
 
 
 --
--- Name: sessionblob sessionblob_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: sessionblob sessionblob_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.sessionblob
@@ -25611,7 +26325,7 @@ ALTER TABLE ONLY program.sessionblob
 
 
 --
--- Name: statusreceivablereport statusreceivablereport_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: statusreceivablereport statusreceivablereport_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.statusreceivablereport
@@ -25619,7 +26333,7 @@ ALTER TABLE ONLY program.statusreceivablereport
 
 
 --
--- Name: statusrecrepdetail statusrecrepdetail_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: statusrecrepdetail statusrecrepdetail_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.statusrecrepdetail
@@ -25627,7 +26341,7 @@ ALTER TABLE ONLY program.statusrecrepdetail
 
 
 --
--- Name: transaction transaction_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: transaction transaction_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.transaction
@@ -25635,7 +26349,7 @@ ALTER TABLE ONLY program.transaction
 
 
 --
--- Name: transactionaccount transactionaccount_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: transactionaccount transactionaccount_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.transactionaccount
@@ -25643,7 +26357,7 @@ ALTER TABLE ONLY program.transactionaccount
 
 
 --
--- Name: transactionitem transactionitem_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: transactionitem transactionitem_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.transactionitem
@@ -25651,7 +26365,7 @@ ALTER TABLE ONLY program.transactionitem
 
 
 --
--- Name: transactiontype transactiontype_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: transactiontype transactiontype_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.transactiontype
@@ -25659,7 +26373,7 @@ ALTER TABLE ONLY program.transactiontype
 
 
 --
--- Name: uploadedstatement uploadedstatement_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: uploadedstatement uploadedstatement_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.uploadedstatement
@@ -25667,7 +26381,7 @@ ALTER TABLE ONLY program.uploadedstatement
 
 
 --
--- Name: visit visit_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: visit visit_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.visit
@@ -25675,7 +26389,7 @@ ALTER TABLE ONLY program.visit
 
 
 --
--- Name: visititem visititem_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: visititem visititem_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.visititem
@@ -25683,7 +26397,7 @@ ALTER TABLE ONLY program.visititem
 
 
 --
--- Name: visitperson visitperson_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: visitperson visitperson_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.visitperson
@@ -25691,7 +26405,7 @@ ALTER TABLE ONLY program.visitperson
 
 
 --
--- Name: volunteer volunteer_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: volunteer volunteer_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.volunteer
@@ -25699,7 +26413,7 @@ ALTER TABLE ONLY program.volunteer
 
 
 --
--- Name: volunteertransaction volunteertransaction_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: volunteertransaction volunteertransaction_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.volunteertransaction
@@ -25707,7 +26421,7 @@ ALTER TABLE ONLY program.volunteertransaction
 
 
 --
--- Name: vproduct vproduct_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: vproduct vproduct_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.vproduct
@@ -25715,7 +26429,7 @@ ALTER TABLE ONLY program.vproduct
 
 
 --
--- Name: worksector worksector_pkey; Type: CONSTRAINT; Schema: program; Owner: postgres
+-- Name: worksector worksector_pkey; Type: CONSTRAINT; Schema: program; Owner: -
 --
 
 ALTER TABLE ONLY program.worksector
@@ -25723,7 +26437,7 @@ ALTER TABLE ONLY program.worksector
 
 
 --
--- Name: appsubsystem appsubsystem_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+-- Name: appsubsystem appsubsystem_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.appsubsystem
@@ -25731,7 +26445,7 @@ ALTER TABLE ONLY public.appsubsystem
 
 
 --
--- Name: mustahiqadditionalinfo mustahiqadditionalinfo_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+-- Name: mustahiqadditionalinfo mustahiqadditionalinfo_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.mustahiqadditionalinfo
@@ -25739,7 +26453,7 @@ ALTER TABLE ONLY public.mustahiqadditionalinfo
 
 
 --
--- Name: academicvalue academicvalue_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: academicvalue academicvalue_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.academicvalue
@@ -25747,7 +26461,7 @@ ALTER TABLE ONLY school.academicvalue
 
 
 --
--- Name: academicvalueitem academicvalueitem_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: academicvalueitem academicvalueitem_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.academicvalueitem
@@ -25755,7 +26469,7 @@ ALTER TABLE ONLY school.academicvalueitem
 
 
 --
--- Name: academicvalueitemtemplate academicvalueitemtemplate_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: academicvalueitemtemplate academicvalueitemtemplate_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.academicvalueitemtemplate
@@ -25763,7 +26477,7 @@ ALTER TABLE ONLY school.academicvalueitemtemplate
 
 
 --
--- Name: academicvaluetemplate academicvaluetemplate_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: academicvaluetemplate academicvaluetemplate_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.academicvaluetemplate
@@ -25771,7 +26485,7 @@ ALTER TABLE ONLY school.academicvaluetemplate
 
 
 --
--- Name: achievement achievement_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: achievement achievement_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.achievement
@@ -25779,7 +26493,7 @@ ALTER TABLE ONLY school.achievement
 
 
 --
--- Name: achievementactivities achievementactivities_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: achievementactivities achievementactivities_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.achievementactivities
@@ -25787,7 +26501,7 @@ ALTER TABLE ONLY school.achievementactivities
 
 
 --
--- Name: activityappraisal activityappraisal_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: activityappraisal activityappraisal_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.activityappraisal
@@ -25795,7 +26509,7 @@ ALTER TABLE ONLY school.activityappraisal
 
 
 --
--- Name: activityappraisalitem activityappraisalitem_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: activityappraisalitem activityappraisalitem_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.activityappraisalitem
@@ -25803,7 +26517,7 @@ ALTER TABLE ONLY school.activityappraisalitem
 
 
 --
--- Name: activityappraisalitemtemplate activityappraisalitemtemplate_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: activityappraisalitemtemplate activityappraisalitemtemplate_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.activityappraisalitemtemplate
@@ -25811,7 +26525,7 @@ ALTER TABLE ONLY school.activityappraisalitemtemplate
 
 
 --
--- Name: activityschool activityschool_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: activityschool activityschool_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.activityschool
@@ -25819,7 +26533,7 @@ ALTER TABLE ONLY school.activityschool
 
 
 --
--- Name: agenda agenda_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: agenda agenda_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.agenda
@@ -25827,7 +26541,7 @@ ALTER TABLE ONLY school.agenda
 
 
 --
--- Name: agendaitem agendaitem_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: agendaitem agendaitem_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.agendaitem
@@ -25835,7 +26549,7 @@ ALTER TABLE ONLY school.agendaitem
 
 
 --
--- Name: agendaitemtemplate agendaitemtemplate_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: agendaitemtemplate agendaitemtemplate_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.agendaitemtemplate
@@ -25843,7 +26557,7 @@ ALTER TABLE ONLY school.agendaitemtemplate
 
 
 --
--- Name: agendatemplate agendatemplate_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: agendatemplate agendatemplate_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.agendatemplate
@@ -25851,7 +26565,7 @@ ALTER TABLE ONLY school.agendatemplate
 
 
 --
--- Name: appraisal appraisal_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: appraisal appraisal_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.appraisal
@@ -25859,7 +26573,7 @@ ALTER TABLE ONLY school.appraisal
 
 
 --
--- Name: appraisalitem appraisalitem_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: appraisalitem appraisalitem_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.appraisalitem
@@ -25867,7 +26581,7 @@ ALTER TABLE ONLY school.appraisalitem
 
 
 --
--- Name: appraisalitemgroup appraisalitemgroup_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: appraisalitemgroup appraisalitemgroup_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.appraisalitemgroup
@@ -25875,7 +26589,7 @@ ALTER TABLE ONLY school.appraisalitemgroup
 
 
 --
--- Name: appraisalitemtemplate appraisalitemtemplate_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: appraisalitemtemplate appraisalitemtemplate_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.appraisalitemtemplate
@@ -25883,7 +26597,7 @@ ALTER TABLE ONLY school.appraisalitemtemplate
 
 
 --
--- Name: appraisaltemplate appraisaltemplate_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: appraisaltemplate appraisaltemplate_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.appraisaltemplate
@@ -25891,7 +26605,7 @@ ALTER TABLE ONLY school.appraisaltemplate
 
 
 --
--- Name: attendance attendance_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: attendance attendance_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.attendance
@@ -25899,7 +26613,7 @@ ALTER TABLE ONLY school.attendance
 
 
 --
--- Name: careerhistory careerhistory_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: careerhistory careerhistory_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.careerhistory
@@ -25907,7 +26621,7 @@ ALTER TABLE ONLY school.careerhistory
 
 
 --
--- Name: classhistory classhistory_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: classhistory classhistory_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.classhistory
@@ -25915,7 +26629,7 @@ ALTER TABLE ONLY school.classhistory
 
 
 --
--- Name: club club_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: club club_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.club
@@ -25923,7 +26637,7 @@ ALTER TABLE ONLY school.club
 
 
 --
--- Name: companion companion_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: companion companion_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.companion
@@ -25931,7 +26645,7 @@ ALTER TABLE ONLY school.companion
 
 
 --
--- Name: companioncontract companioncontract_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: companioncontract companioncontract_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.companioncontract
@@ -25939,7 +26653,7 @@ ALTER TABLE ONLY school.companioncontract
 
 
 --
--- Name: companionproduct companionproduct_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: companionproduct companionproduct_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.companionproduct
@@ -25947,7 +26661,7 @@ ALTER TABLE ONLY school.companionproduct
 
 
 --
--- Name: companionvisit companionvisit_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: companionvisit companionvisit_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.companionvisit
@@ -25955,7 +26669,7 @@ ALTER TABLE ONLY school.companionvisit
 
 
 --
--- Name: companionvisititem companionvisititem_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: companionvisititem companionvisititem_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.companionvisititem
@@ -25963,7 +26677,7 @@ ALTER TABLE ONLY school.companionvisititem
 
 
 --
--- Name: companionvisititemtemplate companionvisititemtemplate_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: companionvisititemtemplate companionvisititemtemplate_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.companionvisititemtemplate
@@ -25971,7 +26685,7 @@ ALTER TABLE ONLY school.companionvisititemtemplate
 
 
 --
--- Name: contracthistory contracthistory_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: contracthistory contracthistory_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.contracthistory
@@ -25979,7 +26693,7 @@ ALTER TABLE ONLY school.contracthistory
 
 
 --
--- Name: custom_idgen custom_idgen_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: custom_idgen custom_idgen_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.custom_idgen
@@ -25987,7 +26701,7 @@ ALTER TABLE ONLY school.custom_idgen
 
 
 --
--- Name: customer customer_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: customer customer_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.customer
@@ -25995,7 +26709,7 @@ ALTER TABLE ONLY school.customer
 
 
 --
--- Name: customercorporate customercorporate_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: customercorporate customercorporate_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.customercorporate
@@ -26003,7 +26717,7 @@ ALTER TABLE ONLY school.customercorporate
 
 
 --
--- Name: customerpersonal customerpersonal_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: customerpersonal customerpersonal_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.customerpersonal
@@ -26011,7 +26725,7 @@ ALTER TABLE ONLY school.customerpersonal
 
 
 --
--- Name: education education_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: education education_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.education
@@ -26019,7 +26733,7 @@ ALTER TABLE ONLY school.education
 
 
 --
--- Name: employee employee_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: employee employee_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.employee
@@ -26027,7 +26741,7 @@ ALTER TABLE ONLY school.employee
 
 
 --
--- Name: employeedevelopmentprogram employeedevelopmentprogram_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: employeedevelopmentprogram employeedevelopmentprogram_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.employeedevelopmentprogram
@@ -26035,7 +26749,7 @@ ALTER TABLE ONLY school.employeedevelopmentprogram
 
 
 --
--- Name: employeetraining employeetraining_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: employeetraining employeetraining_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.employeetraining
@@ -26043,7 +26757,7 @@ ALTER TABLE ONLY school.employeetraining
 
 
 --
--- Name: enum_int enum_int_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: enum_int enum_int_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.enum_int
@@ -26051,7 +26765,7 @@ ALTER TABLE ONLY school.enum_int
 
 
 --
--- Name: enum_varchar enum_varchar_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: enum_varchar enum_varchar_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.enum_varchar
@@ -26059,7 +26773,7 @@ ALTER TABLE ONLY school.enum_varchar
 
 
 --
--- Name: equipment equipment_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: equipment equipment_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.equipment
@@ -26067,7 +26781,7 @@ ALTER TABLE ONLY school.equipment
 
 
 --
--- Name: family family_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: family family_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.family
@@ -26075,7 +26789,7 @@ ALTER TABLE ONLY school.family
 
 
 --
--- Name: formaleducation formaleducation_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: formaleducation formaleducation_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.formaleducation
@@ -26083,7 +26797,7 @@ ALTER TABLE ONLY school.formaleducation
 
 
 --
--- Name: healthplafond healthplafond_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: healthplafond healthplafond_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.healthplafond
@@ -26091,7 +26805,7 @@ ALTER TABLE ONLY school.healthplafond
 
 
 --
--- Name: healthreimbursement healthreimbursement_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: healthreimbursement healthreimbursement_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.healthreimbursement
@@ -26099,7 +26813,7 @@ ALTER TABLE ONLY school.healthreimbursement
 
 
 --
--- Name: id_gen id_gen_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: id_gen id_gen_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.id_gen
@@ -26107,7 +26821,7 @@ ALTER TABLE ONLY school.id_gen
 
 
 --
--- Name: individu individu_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: individu individu_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.individu
@@ -26115,7 +26829,7 @@ ALTER TABLE ONLY school.individu
 
 
 --
--- Name: infrastructure infrastructure_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: infrastructure infrastructure_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.infrastructure
@@ -26123,7 +26837,7 @@ ALTER TABLE ONLY school.infrastructure
 
 
 --
--- Name: logincorporate logincorporate_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: logincorporate logincorporate_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.logincorporate
@@ -26131,7 +26845,7 @@ ALTER TABLE ONLY school.logincorporate
 
 
 --
--- Name: mustahiq mustahiq_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: mustahiq mustahiq_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.mustahiq
@@ -26139,7 +26853,7 @@ ALTER TABLE ONLY school.mustahiq
 
 
 --
--- Name: mustahiqpersonal mustahiqpersonal_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: mustahiqpersonal mustahiqpersonal_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.mustahiqpersonal
@@ -26147,7 +26861,7 @@ ALTER TABLE ONLY school.mustahiqpersonal
 
 
 --
--- Name: mustahiqproduct mustahiqproduct_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: mustahiqproduct mustahiqproduct_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.mustahiqproduct
@@ -26155,7 +26869,7 @@ ALTER TABLE ONLY school.mustahiqproduct
 
 
 --
--- Name: negara negara_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: negara negara_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.negara
@@ -26163,7 +26877,7 @@ ALTER TABLE ONLY school.negara
 
 
 --
--- Name: nonformaleducation nonformaleducation_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: nonformaleducation nonformaleducation_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.nonformaleducation
@@ -26171,7 +26885,7 @@ ALTER TABLE ONLY school.nonformaleducation
 
 
 --
--- Name: officialreport officialreport_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: officialreport officialreport_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.officialreport
@@ -26179,7 +26893,7 @@ ALTER TABLE ONLY school.officialreport
 
 
 --
--- Name: officialreportofdamage officialreportofdamage_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: officialreportofdamage officialreportofdamage_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.officialreportofdamage
@@ -26187,7 +26901,7 @@ ALTER TABLE ONLY school.officialreportofdamage
 
 
 --
--- Name: officialreportofreplacement officialreportofreplacement_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: officialreportofreplacement officialreportofreplacement_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.officialreportofreplacement
@@ -26195,7 +26909,7 @@ ALTER TABLE ONLY school.officialreportofreplacement
 
 
 --
--- Name: offwork offwork_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: offwork offwork_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.offwork
@@ -26203,7 +26917,7 @@ ALTER TABLE ONLY school.offwork
 
 
 --
--- Name: offworkmaternity offworkmaternity_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: offworkmaternity offworkmaternity_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.offworkmaternity
@@ -26211,7 +26925,7 @@ ALTER TABLE ONLY school.offworkmaternity
 
 
 --
--- Name: offworkpermit offworkpermit_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: offworkpermit offworkpermit_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.offworkpermit
@@ -26219,7 +26933,7 @@ ALTER TABLE ONLY school.offworkpermit
 
 
 --
--- Name: offworkplafond offworkplafond_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: offworkplafond offworkplafond_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.offworkplafond
@@ -26227,7 +26941,7 @@ ALTER TABLE ONLY school.offworkplafond
 
 
 --
--- Name: offworkregular offworkregular_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: offworkregular offworkregular_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.offworkregular
@@ -26235,7 +26949,7 @@ ALTER TABLE ONLY school.offworkregular
 
 
 --
--- Name: organizationexperience organizationexperience_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: organizationexperience organizationexperience_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.organizationexperience
@@ -26243,7 +26957,7 @@ ALTER TABLE ONLY school.organizationexperience
 
 
 --
--- Name: paemployee paemployee_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: paemployee paemployee_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.paemployee
@@ -26251,7 +26965,7 @@ ALTER TABLE ONLY school.paemployee
 
 
 --
--- Name: parameterglobal parameterglobal_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: parameterglobal parameterglobal_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.parameterglobal
@@ -26259,7 +26973,7 @@ ALTER TABLE ONLY school.parameterglobal
 
 
 --
--- Name: paschool paschool_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: paschool paschool_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.paschool
@@ -26267,7 +26981,7 @@ ALTER TABLE ONLY school.paschool
 
 
 --
--- Name: performanceappraisal performanceappraisal_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: performanceappraisal performanceappraisal_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.performanceappraisal
@@ -26275,7 +26989,7 @@ ALTER TABLE ONLY school.performanceappraisal
 
 
 --
--- Name: performanceitem performanceitem_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: performanceitem performanceitem_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.performanceitem
@@ -26283,7 +26997,7 @@ ALTER TABLE ONLY school.performanceitem
 
 
 --
--- Name: performanceparameter performanceparameter_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: performanceparameter performanceparameter_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.performanceparameter
@@ -26291,7 +27005,7 @@ ALTER TABLE ONLY school.performanceparameter
 
 
 --
--- Name: position position_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: position position_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school."position"
@@ -26299,7 +27013,7 @@ ALTER TABLE ONLY school."position"
 
 
 --
--- Name: pptemplate pptemplate_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: pptemplate pptemplate_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.pptemplate
@@ -26307,7 +27021,7 @@ ALTER TABLE ONLY school.pptemplate
 
 
 --
--- Name: pptemplate pptemplate_pptemplatecode_key; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: pptemplate pptemplate_pptemplatecode_key; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.pptemplate
@@ -26315,7 +27029,7 @@ ALTER TABLE ONLY school.pptemplate
 
 
 --
--- Name: pptemplateitem pptemplateitem_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: pptemplateitem pptemplateitem_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.pptemplateitem
@@ -26323,7 +27037,7 @@ ALTER TABLE ONLY school.pptemplateitem
 
 
 --
--- Name: product product_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: product product_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.product
@@ -26331,7 +27045,7 @@ ALTER TABLE ONLY school.product
 
 
 --
--- Name: productgroup productgroup_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: productgroup productgroup_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.productgroup
@@ -26339,7 +27053,7 @@ ALTER TABLE ONLY school.productgroup
 
 
 --
--- Name: program program_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: program program_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.program
@@ -26347,7 +27061,7 @@ ALTER TABLE ONLY school.program
 
 
 --
--- Name: propinsi propinsi_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: propinsi propinsi_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.propinsi
@@ -26355,7 +27069,7 @@ ALTER TABLE ONLY school.propinsi
 
 
 --
--- Name: rankhistory rankhistory_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: rankhistory rankhistory_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.rankhistory
@@ -26363,7 +27077,7 @@ ALTER TABLE ONLY school.rankhistory
 
 
 --
--- Name: reimbursementrealization reimbursementrealization_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: reimbursementrealization reimbursementrealization_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.reimbursementrealization
@@ -26371,7 +27085,7 @@ ALTER TABLE ONLY school.reimbursementrealization
 
 
 --
--- Name: salaryhistory salaryhistory_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: salaryhistory salaryhistory_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.salaryhistory
@@ -26379,7 +27093,7 @@ ALTER TABLE ONLY school.salaryhistory
 
 
 --
--- Name: salaryitemhistory salaryitemhistory_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: salaryitemhistory salaryitemhistory_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.salaryitemhistory
@@ -26387,7 +27101,7 @@ ALTER TABLE ONLY school.salaryitemhistory
 
 
 --
--- Name: salaryitemparameter salaryitemparameter_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: salaryitemparameter salaryitemparameter_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.salaryitemparameter
@@ -26395,7 +27109,7 @@ ALTER TABLE ONLY school.salaryitemparameter
 
 
 --
--- Name: salaryitemparametergroup salaryitemparametergroup_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: salaryitemparametergroup salaryitemparametergroup_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.salaryitemparametergroup
@@ -26403,7 +27117,7 @@ ALTER TABLE ONLY school.salaryitemparametergroup
 
 
 --
--- Name: salaryitemscheme salaryitemscheme_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: salaryitemscheme salaryitemscheme_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.salaryitemscheme
@@ -26411,7 +27125,7 @@ ALTER TABLE ONLY school.salaryitemscheme
 
 
 --
--- Name: salaryscheme salaryscheme_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: salaryscheme salaryscheme_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.salaryscheme
@@ -26419,7 +27133,7 @@ ALTER TABLE ONLY school.salaryscheme
 
 
 --
--- Name: schoolyear schoolyear_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: schoolyear schoolyear_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.schoolyear
@@ -26427,7 +27141,7 @@ ALTER TABLE ONLY school.schoolyear
 
 
 --
--- Name: sessionblob sessionblob_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: sessionblob sessionblob_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.sessionblob
@@ -26435,7 +27149,7 @@ ALTER TABLE ONLY school.sessionblob
 
 
 --
--- Name: sourcefound sourcefound_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: sourcefound sourcefound_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.sourcefound
@@ -26443,7 +27157,7 @@ ALTER TABLE ONLY school.sourcefound
 
 
 --
--- Name: stockopname stockopname_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: stockopname stockopname_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.stockopname
@@ -26451,7 +27165,7 @@ ALTER TABLE ONLY school.stockopname
 
 
 --
--- Name: stockopnameequipment stockopnameequipment_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: stockopnameequipment stockopnameequipment_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.stockopnameequipment
@@ -26459,7 +27173,7 @@ ALTER TABLE ONLY school.stockopnameequipment
 
 
 --
--- Name: stockopnametools stockopnametools_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: stockopnametools stockopnametools_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.stockopnametools
@@ -26467,7 +27181,7 @@ ALTER TABLE ONLY school.stockopnametools
 
 
 --
--- Name: student student_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: student student_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.student
@@ -26475,7 +27189,7 @@ ALTER TABLE ONLY school.student
 
 
 --
--- Name: studentclass studentclass_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: studentclass studentclass_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.studentclass
@@ -26483,7 +27197,7 @@ ALTER TABLE ONLY school.studentclass
 
 
 --
--- Name: studenthealth studenthealth_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: studenthealth studenthealth_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.studenthealth
@@ -26491,7 +27205,7 @@ ALTER TABLE ONLY school.studenthealth
 
 
 --
--- Name: subject subject_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: subject subject_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.subject
@@ -26499,7 +27213,7 @@ ALTER TABLE ONLY school.subject
 
 
 --
--- Name: targetachievement targetachievement_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: targetachievement targetachievement_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.targetachievement
@@ -26507,7 +27221,7 @@ ALTER TABLE ONLY school.targetachievement
 
 
 --
--- Name: toollist toollist_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: toollist toollist_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.toollist
@@ -26515,7 +27229,7 @@ ALTER TABLE ONLY school.toollist
 
 
 --
--- Name: tools tools_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: tools tools_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.tools
@@ -26523,7 +27237,7 @@ ALTER TABLE ONLY school.tools
 
 
 --
--- Name: training training_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: training training_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.training
@@ -26531,7 +27245,7 @@ ALTER TABLE ONLY school.training
 
 
 --
--- Name: trainingseminar trainingseminar_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: trainingseminar trainingseminar_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.trainingseminar
@@ -26539,7 +27253,7 @@ ALTER TABLE ONLY school.trainingseminar
 
 
 --
--- Name: workexperience workexperience_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: workexperience workexperience_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.workexperience
@@ -26547,7 +27261,7 @@ ALTER TABLE ONLY school.workexperience
 
 
 --
--- Name: workunit workunit_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: workunit workunit_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.workunit
@@ -26555,7 +27269,7 @@ ALTER TABLE ONLY school.workunit
 
 
 --
--- Name: workunitposition workunitposition_pkey; Type: CONSTRAINT; Schema: school; Owner: postgres
+-- Name: workunitposition workunitposition_pkey; Type: CONSTRAINT; Schema: school; Owner: -
 --
 
 ALTER TABLE ONLY school.workunitposition
@@ -26563,7 +27277,7 @@ ALTER TABLE ONLY school.workunitposition
 
 
 --
--- Name: account account_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: account account_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.account
@@ -26571,7 +27285,7 @@ ALTER TABLE ONLY transaction.account
 
 
 --
--- Name: accountdetail accountdetail_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: accountdetail accountdetail_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.accountdetail
@@ -26579,7 +27293,7 @@ ALTER TABLE ONLY transaction.accountdetail
 
 
 --
--- Name: accountgroup accountgroup_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: accountgroup accountgroup_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.accountgroup
@@ -26587,7 +27301,7 @@ ALTER TABLE ONLY transaction.accountgroup
 
 
 --
--- Name: accounthierarchy accounthierarchy_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: accounthierarchy accounthierarchy_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.accounthierarchy
@@ -26595,7 +27309,15 @@ ALTER TABLE ONLY transaction.accounthierarchy
 
 
 --
--- Name: accountingday accountingday_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: accounting_close_run accounting_close_run_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
+--
+
+ALTER TABLE ONLY transaction.accounting_close_run
+    ADD CONSTRAINT accounting_close_run_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: accountingday accountingday_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.accountingday
@@ -26603,7 +27325,7 @@ ALTER TABLE ONLY transaction.accountingday
 
 
 --
--- Name: accountingperiode accountingperiode_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: accountingperiode accountingperiode_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.accountingperiode
@@ -26611,7 +27333,7 @@ ALTER TABLE ONLY transaction.accountingperiode
 
 
 --
--- Name: accountingyear accountingyear_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: accountingyear accountingyear_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.accountingyear
@@ -26619,7 +27341,7 @@ ALTER TABLE ONLY transaction.accountingyear
 
 
 --
--- Name: accountinstance accountinstance_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: accountinstance accountinstance_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.accountinstance
@@ -26627,7 +27349,7 @@ ALTER TABLE ONLY transaction.accountinstance
 
 
 --
--- Name: accountinterface accountinterface_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: accountinterface accountinterface_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.accountinterface
@@ -26635,7 +27357,7 @@ ALTER TABLE ONLY transaction.accountinterface
 
 
 --
--- Name: accountinterfacemember accountinterfacemember_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: accountinterfacemember accountinterfacemember_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.accountinterfacemember
@@ -26643,7 +27365,7 @@ ALTER TABLE ONLY transaction.accountinterfacemember
 
 
 --
--- Name: accountmanager accountmanager_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: accountmanager accountmanager_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.accountmanager
@@ -26651,7 +27373,7 @@ ALTER TABLE ONLY transaction.accountmanager
 
 
 --
--- Name: accountreceivable accountreceivable_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: accountreceivable accountreceivable_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.accountreceivable
@@ -26659,7 +27381,7 @@ ALTER TABLE ONLY transaction.accountreceivable
 
 
 --
--- Name: accounttransactionitem accounttransactionitem_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: accounttransactionitem accounttransactionitem_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.accounttransactionitem
@@ -26667,7 +27389,7 @@ ALTER TABLE ONLY transaction.accounttransactionitem
 
 
 --
--- Name: accreceivabletransactitem accreceivabletransactitem_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: accreceivabletransactitem accreceivabletransactitem_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.accreceivabletransactitem
@@ -26675,7 +27397,7 @@ ALTER TABLE ONLY transaction.accreceivabletransactitem
 
 
 --
--- Name: accsubsystem accsubsystem_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: accsubsystem accsubsystem_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.accsubsystem
@@ -26683,7 +27405,7 @@ ALTER TABLE ONLY transaction.accsubsystem
 
 
 --
--- Name: balancesumgroup balancesumgroup_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: balancesumgroup balancesumgroup_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.balancesumgroup
@@ -26691,7 +27413,7 @@ ALTER TABLE ONLY transaction.balancesumgroup
 
 
 --
--- Name: balancesumitem balancesumitem_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: balancesumitem balancesumitem_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.balancesumitem
@@ -26699,7 +27421,7 @@ ALTER TABLE ONLY transaction.balancesumitem
 
 
 --
--- Name: balancesumitemmember balancesumitemmember_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: balancesumitemmember balancesumitemmember_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.balancesumitemmember
@@ -26707,7 +27429,7 @@ ALTER TABLE ONLY transaction.balancesumitemmember
 
 
 --
--- Name: balancesumitemtrancode balancesumitemtrancode_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: balancesumitemtrancode balancesumitemtrancode_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.balancesumitemtrancode
@@ -26715,7 +27437,7 @@ ALTER TABLE ONLY transaction.balancesumitemtrancode
 
 
 --
--- Name: bank bank_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: bank bank_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.bank
@@ -26723,7 +27445,7 @@ ALTER TABLE ONLY transaction.bank
 
 
 --
--- Name: bankaccountlist bankaccountlist_pk; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: bankaccountlist bankaccountlist_pk; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.bankaccountlist
@@ -26731,7 +27453,7 @@ ALTER TABLE ONLY transaction.bankaccountlist
 
 
 --
--- Name: batchupload batchupload_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: batchupload batchupload_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.batchupload
@@ -26739,7 +27461,7 @@ ALTER TABLE ONLY transaction.batchupload
 
 
 --
--- Name: batchuploaditem batchuploaditem_pk; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: batchuploaditem batchuploaditem_pk; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.batchuploaditem
@@ -26747,7 +27469,7 @@ ALTER TABLE ONLY transaction.batchuploaditem
 
 
 --
--- Name: blobregistration blobregistration_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: blobregistration blobregistration_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.blobregistration
@@ -26755,7 +27477,7 @@ ALTER TABLE ONLY transaction.blobregistration
 
 
 --
--- Name: bpscenario bpscenario_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: bpscenario bpscenario_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.bpscenario
@@ -26763,7 +27485,7 @@ ALTER TABLE ONLY transaction.bpscenario
 
 
 --
--- Name: bpscenariostep bpscenariostep_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: bpscenariostep bpscenariostep_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.bpscenariostep
@@ -26771,7 +27493,7 @@ ALTER TABLE ONLY transaction.bpscenariostep
 
 
 --
--- Name: bpscript bpscript_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: bpscript bpscript_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.bpscript
@@ -26779,7 +27501,7 @@ ALTER TABLE ONLY transaction.bpscript
 
 
 --
--- Name: bsz bsz_pk; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: bsz bsz_pk; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.bsz
@@ -26787,7 +27509,7 @@ ALTER TABLE ONLY transaction.bsz
 
 
 --
--- Name: bszdetail bszdetail_pk; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: bszdetail bszdetail_pk; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.bszdetail
@@ -26795,7 +27517,7 @@ ALTER TABLE ONLY transaction.bszdetail
 
 
 --
--- Name: bsztransaction bsztransaction_pk; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: bsztransaction bsztransaction_pk; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.bsztransaction
@@ -26803,7 +27525,7 @@ ALTER TABLE ONLY transaction.bsztransaction
 
 
 --
--- Name: cashaccount cashaccount_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: cashaccount cashaccount_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.cashaccount
@@ -26811,7 +27533,7 @@ ALTER TABLE ONLY transaction.cashaccount
 
 
 --
--- Name: cashadvancememoinfo cashadvancememoinfo_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: cashadvancememoinfo cashadvancememoinfo_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.cashadvancememoinfo
@@ -26819,7 +27541,7 @@ ALTER TABLE ONLY transaction.cashadvancememoinfo
 
 
 --
--- Name: cashadvanceprograminfo cashadvanceprograminfo_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: cashadvanceprograminfo cashadvanceprograminfo_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.cashadvanceprograminfo
@@ -26827,7 +27549,7 @@ ALTER TABLE ONLY transaction.cashadvanceprograminfo
 
 
 --
--- Name: cashflowgroup cashflowgroup_key; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: cashflowgroup cashflowgroup_key; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.cashflowgroup
@@ -26835,7 +27557,7 @@ ALTER TABLE ONLY transaction.cashflowgroup
 
 
 --
--- Name: cashflowmember cashflowmember_key; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: cashflowmember cashflowmember_key; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.cashflowmember
@@ -26843,7 +27565,7 @@ ALTER TABLE ONLY transaction.cashflowmember
 
 
 --
--- Name: wakafcertificate cerificated_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: wakafcertificate cerificated_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.wakafcertificate
@@ -26851,7 +27573,7 @@ ALTER TABLE ONLY transaction.wakafcertificate
 
 
 --
--- Name: coa_convertion coa_convertion_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: coa_convertion coa_convertion_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.coa_convertion
@@ -26859,7 +27581,7 @@ ALTER TABLE ONLY transaction.coa_convertion
 
 
 --
--- Name: cpalpamapping cpalpamapping_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: cpalpamapping cpalpamapping_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.cpalpamapping
@@ -26867,7 +27589,7 @@ ALTER TABLE ONLY transaction.cpalpamapping
 
 
 --
--- Name: currency currency_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: currency currency_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.currency
@@ -26875,7 +27597,7 @@ ALTER TABLE ONLY transaction.currency
 
 
 --
--- Name: currency_pkpu currencyp_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: currency_pkpu currencyp_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.currency_pkpu
@@ -26883,7 +27605,7 @@ ALTER TABLE ONLY transaction.currency_pkpu
 
 
 --
--- Name: custom_idgen custom_idgen_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: custom_idgen custom_idgen_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.custom_idgen
@@ -26891,7 +27613,7 @@ ALTER TABLE ONLY transaction.custom_idgen
 
 
 --
--- Name: dailybalance dailybalance_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: dailybalance dailybalance_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.dailybalance
@@ -26899,7 +27621,7 @@ ALTER TABLE ONLY transaction.dailybalance
 
 
 --
--- Name: dailybalancecash dailybalancecash_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: dailybalancecash dailybalancecash_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.dailybalancecash
@@ -26907,7 +27629,7 @@ ALTER TABLE ONLY transaction.dailybalancecash
 
 
 --
--- Name: dailyprojectbalance dailyprojectbalance_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: dailyprojectbalance dailyprojectbalance_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.dailyprojectbalance
@@ -26915,7 +27637,7 @@ ALTER TABLE ONLY transaction.dailyprojectbalance
 
 
 --
--- Name: dinarcertificate dinarcertificate_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: dinarcertificate dinarcertificate_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.dinarcertificate
@@ -26923,7 +27645,7 @@ ALTER TABLE ONLY transaction.dinarcertificate
 
 
 --
--- Name: distributiontransferinfo distributiontransferinfo_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: distributiontransferinfo distributiontransferinfo_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.distributiontransferinfo
@@ -26931,7 +27653,7 @@ ALTER TABLE ONLY transaction.distributiontransferinfo
 
 
 --
--- Name: donorbankaccount donorbankaccount_pk; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: donorbankaccount donorbankaccount_pk; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.donorbankaccount
@@ -26939,7 +27661,7 @@ ALTER TABLE ONLY transaction.donorbankaccount
 
 
 --
--- Name: donorcommitment donorcommitment_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: donorcommitment donorcommitment_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.donorcommitment
@@ -26947,7 +27669,7 @@ ALTER TABLE ONLY transaction.donorcommitment
 
 
 --
--- Name: donortotalfund donortotalfund_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: donortotalfund donortotalfund_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.donortotalfund
@@ -26955,7 +27677,7 @@ ALTER TABLE ONLY transaction.donortotalfund
 
 
 --
--- Name: enum_int enum_int_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: enum_int enum_int_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.enum_int
@@ -26963,7 +27685,7 @@ ALTER TABLE ONLY transaction.enum_int
 
 
 --
--- Name: enum_varchar enum_varchar_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: enum_varchar enum_varchar_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.enum_varchar
@@ -26971,7 +27693,7 @@ ALTER TABLE ONLY transaction.enum_varchar
 
 
 --
--- Name: externaltransaction externaltransaction_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: externaltransaction externaltransaction_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.externaltransaction
@@ -26979,7 +27701,7 @@ ALTER TABLE ONLY transaction.externaltransaction
 
 
 --
--- Name: fact_daily_balance fact_daily_balance_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: fact_daily_balance fact_daily_balance_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.fact_daily_balance
@@ -26987,7 +27709,7 @@ ALTER TABLE ONLY transaction.fact_daily_balance
 
 
 --
--- Name: financialaccount financialaccount_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: financialaccount financialaccount_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.financialaccount
@@ -26995,7 +27717,7 @@ ALTER TABLE ONLY transaction.financialaccount
 
 
 --
--- Name: fieldofwork fwork_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: fieldofwork fwork_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.fieldofwork
@@ -27003,7 +27725,7 @@ ALTER TABLE ONLY transaction.fieldofwork
 
 
 --
--- Name: generalclass generalclass_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: generalclass generalclass_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.generalclass
@@ -27011,7 +27733,7 @@ ALTER TABLE ONLY transaction.generalclass
 
 
 --
--- Name: generatejournal_candidate generatejournal_candidate_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: generatejournal_candidate generatejournal_candidate_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.generatejournal_candidate
@@ -27019,7 +27741,7 @@ ALTER TABLE ONLY transaction.generatejournal_candidate
 
 
 --
--- Name: glinterfaceidentifier glinterfaceidentifier_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: glinterfaceidentifier glinterfaceidentifier_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.glinterfaceidentifier
@@ -27027,7 +27749,7 @@ ALTER TABLE ONLY transaction.glinterfaceidentifier
 
 
 --
--- Name: glintftemplate glintftemplate_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: glintftemplate glintftemplate_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.glintftemplate
@@ -27035,7 +27757,7 @@ ALTER TABLE ONLY transaction.glintftemplate
 
 
 --
--- Name: glintftemplatedetail glintftemplatedetail_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: glintftemplatedetail glintftemplatedetail_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.glintftemplatedetail
@@ -27043,7 +27765,7 @@ ALTER TABLE ONLY transaction.glintftemplatedetail
 
 
 --
--- Name: globalglinterface globalglinterface_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: globalglinterface globalglinterface_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.globalglinterface
@@ -27051,7 +27773,7 @@ ALTER TABLE ONLY transaction.globalglinterface
 
 
 --
--- Name: hi_permil hi_permil_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: hi_permil hi_permil_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.hi_permil
@@ -27059,7 +27781,7 @@ ALTER TABLE ONLY transaction.hi_permil
 
 
 --
--- Name: hipermildistribution hipermildistribution_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: hipermildistribution hipermildistribution_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.hipermildistribution
@@ -27067,7 +27789,7 @@ ALTER TABLE ONLY transaction.hipermildistribution
 
 
 --
--- Name: historyofchanges historyofchanges_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: historyofchanges historyofchanges_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.historyofchanges
@@ -27075,7 +27797,7 @@ ALTER TABLE ONLY transaction.historyofchanges
 
 
 --
--- Name: humancapitalbatch humancapitalbatch_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: humancapitalbatch humancapitalbatch_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.humancapitalbatch
@@ -27083,7 +27805,7 @@ ALTER TABLE ONLY transaction.humancapitalbatch
 
 
 --
--- Name: humancapitalbatchitem humancapitalbatchitem_pkey2; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: humancapitalbatchitem humancapitalbatchitem_pkey2; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.humancapitalbatchitem
@@ -27091,7 +27813,7 @@ ALTER TABLE ONLY transaction.humancapitalbatchitem
 
 
 --
--- Name: humancapitalpassedreport humancapitalpassedreport_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: humancapitalpassedreport humancapitalpassedreport_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.humancapitalpassedreport
@@ -27099,7 +27821,7 @@ ALTER TABLE ONLY transaction.humancapitalpassedreport
 
 
 --
--- Name: id_gen id_gen_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: id_gen id_gen_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.id_gen
@@ -27107,7 +27829,7 @@ ALTER TABLE ONLY transaction.id_gen
 
 
 --
--- Name: inbox inbox_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: inbox inbox_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.inbox
@@ -27115,7 +27837,7 @@ ALTER TABLE ONLY transaction.inbox
 
 
 --
--- Name: inboxhistory inboxhistory_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: inboxhistory inboxhistory_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.inboxhistory
@@ -27123,7 +27845,7 @@ ALTER TABLE ONLY transaction.inboxhistory
 
 
 --
--- Name: inboxtransaction inboxtransaction_pk; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: inboxtransaction inboxtransaction_pk; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.inboxtransaction
@@ -27131,7 +27853,7 @@ ALTER TABLE ONLY transaction.inboxtransaction
 
 
 --
--- Name: intrnewtransaction intrnewtransaction_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: intrnewtransaction intrnewtransaction_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.intrnewtransaction
@@ -27139,7 +27861,7 @@ ALTER TABLE ONLY transaction.intrnewtransaction
 
 
 --
--- Name: intrpicktransaction intrpicktransaction_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: intrpicktransaction intrpicktransaction_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.intrpicktransaction
@@ -27147,7 +27869,7 @@ ALTER TABLE ONLY transaction.intrpicktransaction
 
 
 --
--- Name: invoiceproduct invoice_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: invoiceproduct invoice_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.invoiceproduct
@@ -27155,7 +27877,7 @@ ALTER TABLE ONLY transaction.invoiceproduct
 
 
 --
--- Name: jenis_dana jenis_dana_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: jenis_dana jenis_dana_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.jenis_dana
@@ -27163,7 +27885,7 @@ ALTER TABLE ONLY transaction.jenis_dana
 
 
 --
--- Name: jenisrak jenisrak_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: jenisrak jenisrak_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.jenisrak
@@ -27171,7 +27893,7 @@ ALTER TABLE ONLY transaction.jenisrak
 
 
 --
--- Name: journal_cashflow_candidate journal_cashflow_candidate_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: journal_cashflow_candidate journal_cashflow_candidate_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.journal_cashflow_candidate
@@ -27179,7 +27901,7 @@ ALTER TABLE ONLY transaction.journal_cashflow_candidate
 
 
 --
--- Name: journal_cashflow journal_cashflow_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: journal_cashflow journal_cashflow_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.journal_cashflow
@@ -27187,7 +27909,7 @@ ALTER TABLE ONLY transaction.journal_cashflow
 
 
 --
--- Name: journal journal_pk; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: journal journal_pk; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.journal
@@ -27195,7 +27917,7 @@ ALTER TABLE ONLY transaction.journal
 
 
 --
--- Name: journalblock journalblock_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: journalblock journalblock_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.journalblock
@@ -27203,7 +27925,7 @@ ALTER TABLE ONLY transaction.journalblock
 
 
 --
--- Name: journalcode journalcode_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: journalcode journalcode_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.journalcode
@@ -27211,7 +27933,7 @@ ALTER TABLE ONLY transaction.journalcode
 
 
 --
--- Name: journaldeletion journaldeletion_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: journaldeletion journaldeletion_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.journaldeletion
@@ -27219,7 +27941,7 @@ ALTER TABLE ONLY transaction.journaldeletion
 
 
 --
--- Name: journalitem_cashflow journalitem_cashflow_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: journalitem_cashflow journalitem_cashflow_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.journalitem_cashflow
@@ -27227,7 +27949,7 @@ ALTER TABLE ONLY transaction.journalitem_cashflow
 
 
 --
--- Name: journalitem journalitem_pk; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: journalitem journalitem_pk; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.journalitem
@@ -27235,7 +27957,7 @@ ALTER TABLE ONLY transaction.journalitem
 
 
 --
--- Name: propinsi kode_unik; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: propinsi kode_unik; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.propinsi
@@ -27243,7 +27965,7 @@ ALTER TABLE ONLY transaction.propinsi
 
 
 --
--- Name: kota_kabupaten kota_kabupaten_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: kota_kabupaten kota_kabupaten_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.kota_kabupaten
@@ -27251,7 +27973,7 @@ ALTER TABLE ONLY transaction.kota_kabupaten
 
 
 --
--- Name: kurshistory kurshistory_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: kurshistory kurshistory_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.kurshistory
@@ -27259,7 +27981,7 @@ ALTER TABLE ONLY transaction.kurshistory
 
 
 --
--- Name: mapping_gldetail_2014 mapping_gldetail_2014_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: mapping_gldetail_2014 mapping_gldetail_2014_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.mapping_gldetail_2014
@@ -27267,7 +27989,7 @@ ALTER TABLE ONLY transaction.mapping_gldetail_2014
 
 
 --
--- Name: mapping_glint_asset mapping_glint_asset_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: mapping_glint_asset mapping_glint_asset_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.mapping_glint_asset
@@ -27275,7 +27997,7 @@ ALTER TABLE ONLY transaction.mapping_glint_asset
 
 
 --
--- Name: mapping_glinttemplate_2014 mapping_glinttemplate_2014_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: mapping_glinttemplate_2014 mapping_glinttemplate_2014_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.mapping_glinttemplate_2014
@@ -27283,7 +28005,7 @@ ALTER TABLE ONLY transaction.mapping_glinttemplate_2014
 
 
 --
--- Name: mappingcoa mappingcoa_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: mappingcoa mappingcoa_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.mappingcoa
@@ -27291,7 +28013,7 @@ ALTER TABLE ONLY transaction.mappingcoa
 
 
 --
--- Name: mapreconcile mapreconcile_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: mapreconcile mapreconcile_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.mapreconcile
@@ -27299,7 +28021,7 @@ ALTER TABLE ONLY transaction.mapreconcile
 
 
 --
--- Name: mapreconcileaccount mapreconcileaccount_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: mapreconcileaccount mapreconcileaccount_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.mapreconcileaccount
@@ -27307,7 +28029,7 @@ ALTER TABLE ONLY transaction.mapreconcileaccount
 
 
 --
--- Name: masterkurs masterkurs_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: masterkurs masterkurs_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.masterkurs
@@ -27315,7 +28037,7 @@ ALTER TABLE ONLY transaction.masterkurs
 
 
 --
--- Name: mustahiqbankaccount mustahiqbankaccount_pk; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: mustahiqbankaccount mustahiqbankaccount_pk; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.mustahiqbankaccount
@@ -27323,7 +28045,7 @@ ALTER TABLE ONLY transaction.mustahiqbankaccount
 
 
 --
--- Name: negara negara_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: negara negara_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.negara
@@ -27331,7 +28053,7 @@ ALTER TABLE ONLY transaction.negara
 
 
 --
--- Name: parameter parameter_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: parameter parameter_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.parameter
@@ -27339,7 +28061,7 @@ ALTER TABLE ONLY transaction.parameter
 
 
 --
--- Name: parameterglobal parameterglobal_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: parameterglobal parameterglobal_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.parameterglobal
@@ -27347,7 +28069,7 @@ ALTER TABLE ONLY transaction.parameterglobal
 
 
 --
--- Name: parameterinbox parameterinbox_key; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: parameterinbox parameterinbox_key; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.parameterinbox
@@ -27355,7 +28077,7 @@ ALTER TABLE ONLY transaction.parameterinbox
 
 
 --
--- Name: parameterjournal parameterjournal_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: parameterjournal parameterjournal_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.parameterjournal
@@ -27363,7 +28085,7 @@ ALTER TABLE ONLY transaction.parameterjournal
 
 
 --
--- Name: parameterjournalitem parameterjournalitem_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: parameterjournalitem parameterjournalitem_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.parameterjournalitem
@@ -27371,7 +28093,7 @@ ALTER TABLE ONLY transaction.parameterjournalitem
 
 
 --
--- Name: periodebalance periodebalance_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: periodebalance periodebalance_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.periodebalance
@@ -27379,7 +28101,7 @@ ALTER TABLE ONLY transaction.periodebalance
 
 
 --
--- Name: periodeprojectbalance periodeprojectbalance_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: periodeprojectbalance periodeprojectbalance_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.periodeprojectbalance
@@ -27387,7 +28109,7 @@ ALTER TABLE ONLY transaction.periodeprojectbalance
 
 
 --
--- Name: amortizedcost pk_amortizedcost; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: amortizedcost pk_amortizedcost; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.amortizedcost
@@ -27395,7 +28117,7 @@ ALTER TABLE ONLY transaction.amortizedcost
 
 
 --
--- Name: assetcategory pk_assetcategory; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: assetcategory pk_assetcategory; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.assetcategory
@@ -27403,7 +28125,7 @@ ALTER TABLE ONLY transaction.assetcategory
 
 
 --
--- Name: branchparameter pk_branchparameter; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: branchparameter pk_branchparameter; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.branchparameter
@@ -27411,7 +28133,7 @@ ALTER TABLE ONLY transaction.branchparameter
 
 
 --
--- Name: budget pk_budget; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: budget pk_budget; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.budget
@@ -27419,7 +28141,7 @@ ALTER TABLE ONLY transaction.budget
 
 
 --
--- Name: budgetitem pk_budgetitem; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: budgetitem pk_budgetitem; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.budgetitem
@@ -27427,7 +28149,7 @@ ALTER TABLE ONLY transaction.budgetitem
 
 
 --
--- Name: budgetitemhierarchy pk_budgetitemhierarchy; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: budgetitemhierarchy pk_budgetitemhierarchy; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.budgetitemhierarchy
@@ -27435,7 +28157,7 @@ ALTER TABLE ONLY transaction.budgetitemhierarchy
 
 
 --
--- Name: budgetowner pk_budgetowner; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: budgetowner pk_budgetowner; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.budgetowner
@@ -27443,7 +28165,7 @@ ALTER TABLE ONLY transaction.budgetowner
 
 
 --
--- Name: budgetownerhierarchy pk_budgetownerhierarchy; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: budgetownerhierarchy pk_budgetownerhierarchy; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.budgetownerhierarchy
@@ -27451,7 +28173,7 @@ ALTER TABLE ONLY transaction.budgetownerhierarchy
 
 
 --
--- Name: budgetperiod pk_budgetperiod; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: budgetperiod pk_budgetperiod; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.budgetperiod
@@ -27459,7 +28181,7 @@ ALTER TABLE ONLY transaction.budgetperiod
 
 
 --
--- Name: budgetrevision pk_budgetrevision; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: budgetrevision pk_budgetrevision; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.budgetrevision
@@ -27467,7 +28189,7 @@ ALTER TABLE ONLY transaction.budgetrevision
 
 
 --
--- Name: budgettransaction pk_budgettransaction; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: budgettransaction pk_budgettransaction; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.budgettransaction
@@ -27475,7 +28197,7 @@ ALTER TABLE ONLY transaction.budgettransaction
 
 
 --
--- Name: cashadvancereturninfo pk_cashadvancereturninfo; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: cashadvancereturninfo pk_cashadvancereturninfo; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.cashadvancereturninfo
@@ -27483,7 +28205,7 @@ ALTER TABLE ONLY transaction.cashadvancereturninfo
 
 
 --
--- Name: corporatedonor pk_corporatedonor; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: corporatedonor pk_corporatedonor; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.corporatedonor
@@ -27491,7 +28213,7 @@ ALTER TABLE ONLY transaction.corporatedonor
 
 
 --
--- Name: costpaidinadvance pk_costpaidinadvance; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: costpaidinadvance pk_costpaidinadvance; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.costpaidinadvance
@@ -27499,7 +28221,7 @@ ALTER TABLE ONLY transaction.costpaidinadvance
 
 
 --
--- Name: funddailybalance pk_dailybalance; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: funddailybalance pk_dailybalance; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.funddailybalance
@@ -27507,7 +28229,7 @@ ALTER TABLE ONLY transaction.funddailybalance
 
 
 --
--- Name: externaldebtor pk_debtor; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: externaldebtor pk_debtor; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.externaldebtor
@@ -27515,7 +28237,7 @@ ALTER TABLE ONLY transaction.externaldebtor
 
 
 --
--- Name: depreciableasset pk_depreciableasset; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: depreciableasset pk_depreciableasset; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.depreciableasset
@@ -27523,7 +28245,7 @@ ALTER TABLE ONLY transaction.depreciableasset
 
 
 --
--- Name: dinarholder pk_dinarholder; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: dinarholder pk_dinarholder; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.dinarholder
@@ -27531,7 +28253,7 @@ ALTER TABLE ONLY transaction.dinarholder
 
 
 --
--- Name: fixedasset pk_fixedasset; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: fixedasset pk_fixedasset; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.fixedasset
@@ -27539,7 +28261,7 @@ ALTER TABLE ONLY transaction.fixedasset
 
 
 --
--- Name: fixedassettransactinfo pk_fixedassettransactinfo; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: fixedassettransactinfo pk_fixedassettransactinfo; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.fixedassettransactinfo
@@ -27547,7 +28269,7 @@ ALTER TABLE ONLY transaction.fixedassettransactinfo
 
 
 --
--- Name: fixedassettransactitem pk_fixedassettransactitem; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: fixedassettransactitem pk_fixedassettransactitem; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.fixedassettransactitem
@@ -27555,7 +28277,7 @@ ALTER TABLE ONLY transaction.fixedassettransactitem
 
 
 --
--- Name: glinterface pk_glinterface; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: glinterface pk_glinterface; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.glinterface
@@ -27563,7 +28285,7 @@ ALTER TABLE ONLY transaction.glinterface
 
 
 --
--- Name: glinterfacecontainer pk_glinterfacecontaider; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: glinterfacecontainer pk_glinterfacecontaider; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.glinterfacecontainer
@@ -27571,7 +28293,7 @@ ALTER TABLE ONLY transaction.glinterfacecontainer
 
 
 --
--- Name: glinterfacemember pk_glinterfacemember; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: glinterfacemember pk_glinterfacemember; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.glinterfacemember
@@ -27579,7 +28301,7 @@ ALTER TABLE ONLY transaction.glinterfacemember
 
 
 --
--- Name: individualdonor pk_individualdonor; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: individualdonor pk_individualdonor; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.individualdonor
@@ -27587,7 +28309,7 @@ ALTER TABLE ONLY transaction.individualdonor
 
 
 --
--- Name: inventory pk_inventory; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: inventory pk_inventory; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.inventory
@@ -27595,7 +28317,7 @@ ALTER TABLE ONLY transaction.inventory
 
 
 --
--- Name: inventorycategory pk_inventorycategory; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: inventorycategory pk_inventorycategory; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.inventorycategory
@@ -27603,7 +28325,7 @@ ALTER TABLE ONLY transaction.inventorycategory
 
 
 --
--- Name: investee pk_investee; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: investee pk_investee; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.investee
@@ -27611,7 +28333,7 @@ ALTER TABLE ONLY transaction.investee
 
 
 --
--- Name: investment pk_investment; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: investment pk_investment; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.investment
@@ -27619,7 +28341,7 @@ ALTER TABLE ONLY transaction.investment
 
 
 --
--- Name: investmentcategory pk_investmentcategory; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: investmentcategory pk_investmentcategory; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.investmentcategory
@@ -27627,7 +28349,7 @@ ALTER TABLE ONLY transaction.investmentcategory
 
 
 --
--- Name: investmentmanager pk_investmentmanager; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: investmentmanager pk_investmentmanager; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.investmentmanager
@@ -27635,7 +28357,7 @@ ALTER TABLE ONLY transaction.investmentmanager
 
 
 --
--- Name: invoicefa pk_invoicefa; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: invoicefa pk_invoicefa; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.invoicefa
@@ -27643,7 +28365,7 @@ ALTER TABLE ONLY transaction.invoicefa
 
 
 --
--- Name: invoice pk_invoiceid; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: invoice pk_invoiceid; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.invoice
@@ -27651,7 +28373,7 @@ ALTER TABLE ONLY transaction.invoice
 
 
 --
--- Name: invoiceproductdefaultdata pk_invoicepdefaultdata; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: invoiceproductdefaultdata pk_invoicepdefaultdata; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.invoiceproductdefaultdata
@@ -27659,7 +28381,7 @@ ALTER TABLE ONLY transaction.invoiceproductdefaultdata
 
 
 --
--- Name: temptablenew pk_temptablenew; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: temptablenew pk_temptablenew; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.temptablenew
@@ -27667,7 +28389,7 @@ ALTER TABLE ONLY transaction.temptablenew
 
 
 --
--- Name: transactionbatch pk_transactionbatch; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: transactionbatch pk_transactionbatch; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.transactionbatch
@@ -27675,7 +28397,7 @@ ALTER TABLE ONLY transaction.transactionbatch
 
 
 --
--- Name: product product_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: product product_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.product
@@ -27683,7 +28405,7 @@ ALTER TABLE ONLY transaction.product
 
 
 --
--- Name: productaccount productaccount_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: productaccount productaccount_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.productaccount
@@ -27691,7 +28413,7 @@ ALTER TABLE ONLY transaction.productaccount
 
 
 --
--- Name: producthierarchy producthierarchy_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: producthierarchy producthierarchy_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.producthierarchy
@@ -27699,7 +28421,7 @@ ALTER TABLE ONLY transaction.producthierarchy
 
 
 --
--- Name: fundproject project_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: fundproject project_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.fundproject
@@ -27707,7 +28429,7 @@ ALTER TABLE ONLY transaction.fundproject
 
 
 --
--- Name: fundprojectaccount projectaccount_pk; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: fundprojectaccount projectaccount_pk; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.fundprojectaccount
@@ -27715,7 +28437,7 @@ ALTER TABLE ONLY transaction.fundprojectaccount
 
 
 --
--- Name: fundprojectsponsor projectsponsor_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: fundprojectsponsor projectsponsor_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.fundprojectsponsor
@@ -27723,7 +28445,7 @@ ALTER TABLE ONLY transaction.fundprojectsponsor
 
 
 --
--- Name: projectsponsordisbursement projectsponsordisbursement_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: projectsponsordisbursement projectsponsordisbursement_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.projectsponsordisbursement
@@ -27731,7 +28453,7 @@ ALTER TABLE ONLY transaction.projectsponsordisbursement
 
 
 --
--- Name: propinsi propinsi_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: propinsi propinsi_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.propinsi
@@ -27739,7 +28461,7 @@ ALTER TABLE ONLY transaction.propinsi
 
 
 --
--- Name: prospectivedonor prospectivedonor_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: prospectivedonor prospectivedonor_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.prospectivedonor
@@ -27747,7 +28469,7 @@ ALTER TABLE ONLY transaction.prospectivedonor
 
 
 --
--- Name: rakcabang rakcabang_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: rakcabang rakcabang_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.rakcabang
@@ -27755,7 +28477,7 @@ ALTER TABLE ONLY transaction.rakcabang
 
 
 --
--- Name: rakpusat rakpusat_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: rakpusat rakpusat_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.rakpusat
@@ -27763,7 +28485,7 @@ ALTER TABLE ONLY transaction.rakpusat
 
 
 --
--- Name: reconciletransaction recon_pk; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: reconciletransaction recon_pk; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.reconciletransaction
@@ -27771,7 +28493,7 @@ ALTER TABLE ONLY transaction.reconciletransaction
 
 
 --
--- Name: reconcileaccountbalance reconcileaccountbalance_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: reconcileaccountbalance reconcileaccountbalance_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.reconcileaccountbalance
@@ -27779,7 +28501,7 @@ ALTER TABLE ONLY transaction.reconcileaccountbalance
 
 
 --
--- Name: registerkurs registerkurs_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: registerkurs registerkurs_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.registerkurs
@@ -27787,7 +28509,7 @@ ALTER TABLE ONLY transaction.registerkurs
 
 
 --
--- Name: rekeningbmm rekeningbmm_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: rekeningbmm rekeningbmm_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.rekeningbmm
@@ -27795,7 +28517,7 @@ ALTER TABLE ONLY transaction.rekeningbmm
 
 
 --
--- Name: revaluationhistory revaluationhistory_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: revaluationhistory revaluationhistory_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.revaluationhistory
@@ -27803,7 +28525,7 @@ ALTER TABLE ONLY transaction.revaluationhistory
 
 
 --
--- Name: reversetransaction reversetransaction_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: reversetransaction reversetransaction_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.reversetransaction
@@ -27811,7 +28533,7 @@ ALTER TABLE ONLY transaction.reversetransaction
 
 
 --
--- Name: rpvaccount rpvaccount_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: rpvaccount rpvaccount_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.rpvaccount
@@ -27819,7 +28541,7 @@ ALTER TABLE ONLY transaction.rpvaccount
 
 
 --
--- Name: rpvaccountdetail rpvaccountdetail_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: rpvaccountdetail rpvaccountdetail_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.rpvaccountdetail
@@ -27827,7 +28549,7 @@ ALTER TABLE ONLY transaction.rpvaccountdetail
 
 
 --
--- Name: salestransaction salestransaction_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: salestransaction salestransaction_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.salestransaction
@@ -27835,7 +28557,7 @@ ALTER TABLE ONLY transaction.salestransaction
 
 
 --
--- Name: script_collection script_collection_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: script_collection script_collection_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.script_collection
@@ -27843,7 +28565,7 @@ ALTER TABLE ONLY transaction.script_collection
 
 
 --
--- Name: sessionblob sessionblob_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: sessionblob sessionblob_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.sessionblob
@@ -27851,7 +28573,7 @@ ALTER TABLE ONLY transaction.sessionblob
 
 
 --
--- Name: sim_logrun sim_logrun_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: sim_logrun sim_logrun_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.sim_logrun
@@ -27859,7 +28581,7 @@ ALTER TABLE ONLY transaction.sim_logrun
 
 
 --
--- Name: sponsor sponsor_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: sponsor sponsor_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.sponsor
@@ -27867,7 +28589,7 @@ ALTER TABLE ONLY transaction.sponsor
 
 
 --
--- Name: sponsortransaction sponsortransaction_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: sponsortransaction sponsortransaction_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.sponsortransaction
@@ -27875,7 +28597,7 @@ ALTER TABLE ONLY transaction.sponsortransaction
 
 
 --
--- Name: subsysteminteraction subsysteminteraction_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: subsysteminteraction subsysteminteraction_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.subsysteminteraction
@@ -27883,7 +28605,7 @@ ALTER TABLE ONLY transaction.subsysteminteraction
 
 
 --
--- Name: tempcandidatejournal tempcandidatejournal_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: tempcandidatejournal tempcandidatejournal_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.tempcandidatejournal
@@ -27891,7 +28613,7 @@ ALTER TABLE ONLY transaction.tempcandidatejournal
 
 
 --
--- Name: temptable_ori temptable_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: temptable_ori temptable_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.temptable_ori
@@ -27899,7 +28621,7 @@ ALTER TABLE ONLY transaction.temptable_ori
 
 
 --
--- Name: tmp_deletedaccount tmp_deletedaccount_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: tmp_deletedaccount tmp_deletedaccount_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.tmp_deletedaccount
@@ -27907,7 +28629,7 @@ ALTER TABLE ONLY transaction.tmp_deletedaccount
 
 
 --
--- Name: tmp_gen_productaccount tmp_gen_productaccount_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: tmp_gen_productaccount tmp_gen_productaccount_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.tmp_gen_productaccount
@@ -27915,7 +28637,7 @@ ALTER TABLE ONLY transaction.tmp_gen_productaccount
 
 
 --
--- Name: tmp_hctransactiongroup tmp_hctransactiongroup_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: tmp_hctransactiongroup tmp_hctransactiongroup_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.tmp_hctransactiongroup
@@ -27923,7 +28645,7 @@ ALTER TABLE ONLY transaction.tmp_hctransactiongroup
 
 
 --
--- Name: tmp_mapping_repair_zakat tmp_mapping_repair_zakat_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: tmp_mapping_repair_zakat tmp_mapping_repair_zakat_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.tmp_mapping_repair_zakat
@@ -27931,7 +28653,7 @@ ALTER TABLE ONLY transaction.tmp_mapping_repair_zakat
 
 
 --
--- Name: tmp_mappingproduct1 tmp_mappingproduct1_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: tmp_mappingproduct1 tmp_mappingproduct1_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.tmp_mappingproduct1
@@ -27939,7 +28661,7 @@ ALTER TABLE ONLY transaction.tmp_mappingproduct1
 
 
 --
--- Name: tmp_mappingtran_accountcode2 tmp_mappingtran_accountcode2_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: tmp_mappingtran_accountcode2 tmp_mappingtran_accountcode2_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.tmp_mappingtran_accountcode2
@@ -27947,7 +28669,7 @@ ALTER TABLE ONLY transaction.tmp_mappingtran_accountcode2
 
 
 --
--- Name: tmp_mappingtran_accountcode tmp_mappingtran_accountcode_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: tmp_mappingtran_accountcode tmp_mappingtran_accountcode_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.tmp_mappingtran_accountcode
@@ -27955,7 +28677,7 @@ ALTER TABLE ONLY transaction.tmp_mappingtran_accountcode
 
 
 --
--- Name: transactionitem transactionitem_pkey; Type: CONSTRAINT; Schema: transaction; Owner: postgres
+-- Name: transactionitem transactionitem_pkey; Type: CONSTRAINT; Schema: transaction; Owner: -
 --
 
 ALTER TABLE ONLY transaction.transactionitem
@@ -27963,22 +28685,550 @@ ALTER TABLE ONLY transaction.transactionitem
 
 
 --
--- Name: idx_tmp_transactiongroup1; Type: INDEX; Schema: transaction; Owner: postgres
+-- Name: accounting_close_run uq_accounting_close_run_token; Type: CONSTRAINT; Schema: transaction; Owner: -
+--
+
+ALTER TABLE ONLY transaction.accounting_close_run
+    ADD CONSTRAINT uq_accounting_close_run_token UNIQUE (run_token);
+
+
+--
+-- Name: ix_anggaran_realisasi_cabang; Type: INDEX; Schema: dwh; Owner: -
+--
+
+CREATE INDEX ix_anggaran_realisasi_cabang ON dwh.dm_budget_realization USING btree (branch_key, budget_year);
+
+
+--
+-- Name: ix_asnaf_monthly_cabang; Type: INDEX; Schema: dwh; Owner: -
+--
+
+CREATE INDEX ix_asnaf_monthly_cabang ON dwh.dm_asnaf_monthly USING btree (branch_key, realization_year, realization_month);
+
+
+--
+-- Name: ix_dist_monthly_cabang; Type: INDEX; Schema: dwh; Owner: -
+--
+
+CREATE INDEX ix_dist_monthly_cabang ON dwh.dm_dist_monthly USING btree (branch_key, dist_year, dist_month);
+
+
+--
+-- Name: ix_dm_dist_monthly_fund_entity; Type: INDEX; Schema: dwh; Owner: -
+--
+
+CREATE INDEX ix_dm_dist_monthly_fund_entity ON dwh.dm_dist_monthly USING btree (fund_entity, dist_year, dist_month);
+
+
+--
+-- Name: ix_dm_fund_monthly_fund_entity; Type: INDEX; Schema: dwh; Owner: -
+--
+
+CREATE INDEX ix_dm_fund_monthly_fund_entity ON dwh.dm_fund_monthly USING btree (fund_entity, fund_year, fund_month);
+
+
+--
+-- Name: ix_donatur_monthly_cabang; Type: INDEX; Schema: dwh; Owner: -
+--
+
+CREATE INDEX ix_donatur_monthly_cabang ON dwh.dm_donor_monthly USING btree (branch_key, fund_year, fund_month);
+
+
+--
+-- Name: ix_etl_log_run_at; Type: INDEX; Schema: dwh; Owner: -
+--
+
+CREATE INDEX ix_etl_log_run_at ON dwh.etl_log USING btree (run_at DESC);
+
+
+--
+-- Name: ix_etl_log_table; Type: INDEX; Schema: dwh; Owner: -
+--
+
+CREATE INDEX ix_etl_log_table ON dwh.etl_log USING btree (table_name, run_at DESC);
+
+
+--
+-- Name: ix_fact_fundraising_fund_entity; Type: INDEX; Schema: dwh; Owner: -
+--
+
+CREATE INDEX ix_fact_fundraising_fund_entity ON dwh.fact_fundraising_monthly USING btree (fund_entity, fund_year, fund_month);
+
+
+--
+-- Name: ix_fact_penerimaan_donorkey; Type: INDEX; Schema: dwh; Owner: -
+--
+
+CREATE INDEX ix_fact_penerimaan_donorkey ON dwh.fact_fundraising_monthly USING btree (donorkey);
+
+
+--
+-- Name: ix_fact_penerimaan_monthly_cabang; Type: INDEX; Schema: dwh; Owner: -
+--
+
+CREATE INDEX ix_fact_penerimaan_monthly_cabang ON dwh.fact_fundraising_monthly USING btree (branch_key, fund_year, fund_month);
+
+
+--
+-- Name: ix_fund_monthly_cabang; Type: INDEX; Schema: dwh; Owner: -
+--
+
+CREATE INDEX ix_fund_monthly_cabang ON dwh.dm_fund_monthly USING btree (branch_key, fund_year, fund_month);
+
+
+--
+-- Name: uix_anggaran_realisasi; Type: INDEX; Schema: dwh; Owner: -
+--
+
+CREATE UNIQUE INDEX uix_anggaran_realisasi ON dwh.dm_budget_realization USING btree (budget_year, ownerid, COALESCE(branch_key, 0));
+
+
+--
+-- Name: uix_asnaf_monthly; Type: INDEX; Schema: dwh; Owner: -
+--
+
+CREATE UNIQUE INDEX uix_asnaf_monthly ON dwh.dm_asnaf_monthly USING btree (realization_year, realization_month, ashnaf_code, COALESCE(branch_key, 0));
+
+
+--
+-- Name: uix_dm_dist_monthly; Type: INDEX; Schema: dwh; Owner: -
+--
+
+CREATE UNIQUE INDEX uix_dm_dist_monthly ON dwh.dm_dist_monthly USING btree (dist_year, dist_month, COALESCE(accountno, ''::character varying), COALESCE(productname, ''::character varying), COALESCE((fund_entity)::integer, 0), COALESCE(branch_key, 0));
+
+
+--
+-- Name: uix_dm_fund_monthly; Type: INDEX; Schema: dwh; Owner: -
+--
+
+CREATE UNIQUE INDEX uix_dm_fund_monthly ON dwh.dm_fund_monthly USING btree (fund_year, fund_month, accountno, fund_entity, COALESCE(branch_key, 0));
+
+
+--
+-- Name: uix_donatur_monthly; Type: INDEX; Schema: dwh; Owner: -
+--
+
+CREATE UNIQUE INDEX uix_donatur_monthly ON dwh.dm_donor_monthly USING btree (fund_year, fund_month, COALESCE(branch_key, 0));
+
+
+--
+-- Name: uix_fact_fundraising_monthly; Type: INDEX; Schema: dwh; Owner: -
+--
+
+CREATE UNIQUE INDEX uix_fact_fundraising_monthly ON dwh.fact_fundraising_monthly USING btree (fund_year, fund_month, donorkey, COALESCE(channel_accountno, ''::character varying), COALESCE(productname, ''::character varying), COALESCE((fund_entity)::integer, 0));
+
+
+--
+-- Name: idx_donorcommitment_donorid_accountno; Type: INDEX; Schema: fund; Owner: -
+--
+
+CREATE INDEX idx_donorcommitment_donorid_accountno ON fund.donorcommitment USING btree (donorid, accountno);
+
+
+--
+-- Name: idx_otorisasi_approval_log_submission; Type: INDEX; Schema: otorisasi; Owner: -
+--
+
+CREATE INDEX idx_otorisasi_approval_log_submission ON otorisasi.approval_log USING btree (submission_id);
+
+
+--
+-- Name: idx_otorisasi_submission_branch; Type: INDEX; Schema: otorisasi; Owner: -
+--
+
+CREATE INDEX idx_otorisasi_submission_branch ON otorisasi.submission USING btree (branch_code);
+
+
+--
+-- Name: idx_otorisasi_submission_entity_type; Type: INDEX; Schema: otorisasi; Owner: -
+--
+
+CREATE INDEX idx_otorisasi_submission_entity_type ON otorisasi.submission USING btree (entity_type);
+
+
+--
+-- Name: idx_otorisasi_submission_status; Type: INDEX; Schema: otorisasi; Owner: -
+--
+
+CREATE INDEX idx_otorisasi_submission_status ON otorisasi.submission USING btree (status);
+
+
+--
+-- Name: idx_otorisasi_submission_status_entity; Type: INDEX; Schema: otorisasi; Owner: -
+--
+
+CREATE INDEX idx_otorisasi_submission_status_entity ON otorisasi.submission USING btree (status, entity_type);
+
+
+--
+-- Name: idx_otorisasi_submission_submitted_by; Type: INDEX; Schema: otorisasi; Owner: -
+--
+
+CREATE INDEX idx_otorisasi_submission_submitted_by ON otorisasi.submission USING btree (submitted_by);
+
+
+--
+-- Name: idx_attendance_import_preview_expires; Type: INDEX; Schema: personalia; Owner: -
+--
+
+CREATE INDEX idx_attendance_import_preview_expires ON personalia.attendance_import_preview USING btree (expires_at);
+
+
+--
+-- Name: idx_attendance_symbol; Type: INDEX; Schema: personalia; Owner: -
+--
+
+CREATE INDEX idx_attendance_symbol ON personalia.attendance USING btree (attendancesymbol);
+
+
+--
+-- Name: idx_offwork_employee; Type: INDEX; Schema: personalia; Owner: -
+--
+
+CREATE INDEX idx_offwork_employee ON personalia.offwork USING btree (employeeid);
+
+
+--
+-- Name: idx_offwork_status_pair; Type: INDEX; Schema: personalia; Owner: -
+--
+
+CREATE INDEX idx_offwork_status_pair ON personalia.offwork USING btree (applicationstatus, offworkstatus);
+
+
+--
+-- Name: idx_pa_yearperiod; Type: INDEX; Schema: personalia; Owner: -
+--
+
+CREATE INDEX idx_pa_yearperiod ON personalia.performanceappraisal USING btree (yearperiod);
+
+
+--
+-- Name: idx_perf_param_parent; Type: INDEX; Schema: personalia; Owner: -
+--
+
+CREATE INDEX idx_perf_param_parent ON personalia.performanceparameter USING btree (parentid);
+
+
+--
+-- Name: idx_perf_wup_wu; Type: INDEX; Schema: personalia; Owner: -
+--
+
+CREATE INDEX idx_perf_wup_wu ON personalia.performanceworkunitparameter USING btree (parameterid, workunitid);
+
+
+--
+-- Name: idx_pi_pa_id; Type: INDEX; Schema: personalia; Owner: -
+--
+
+CREATE INDEX idx_pi_pa_id ON personalia.performanceitem USING btree (performanceappraisalid);
+
+
+--
+-- Name: idx_salaryhistory_employeeid; Type: INDEX; Schema: personalia; Owner: -
+--
+
+CREATE INDEX idx_salaryhistory_employeeid ON personalia.salaryhistory USING btree (employeeid);
+
+
+--
+-- Name: idx_salaryhistory_period; Type: INDEX; Schema: personalia; Owner: -
+--
+
+CREATE INDEX idx_salaryhistory_period ON personalia.salaryhistory USING btree (yearperiod, monthperiod);
+
+
+--
+-- Name: idx_salaryitemhistory_salaryhistoryid; Type: INDEX; Schema: personalia; Owner: -
+--
+
+CREATE INDEX idx_salaryitemhistory_salaryhistoryid ON personalia.salaryitemhistory USING btree (salaryhistoryid);
+
+
+--
+-- Name: idx_salaryitemscheme_salaryschemeid; Type: INDEX; Schema: personalia; Owner: -
+--
+
+CREATE INDEX idx_salaryitemscheme_salaryschemeid ON personalia.salaryitemscheme USING btree (salaryschemeid);
+
+
+--
+-- Name: idx_transaction_type_branch_date; Type: INDEX; Schema: personalia; Owner: -
+--
+
+CREATE INDEX idx_transaction_type_branch_date ON personalia.transaction USING btree (transactiontype, branchcode, transactiondate);
+
+
+--
+-- Name: idx_transactionitem_transactionid; Type: INDEX; Schema: personalia; Owner: -
+--
+
+CREATE INDEX idx_transactionitem_transactionid ON personalia.transactionitem USING btree (transactionid);
+
+
+--
+-- Name: idx_workunit_parent_status; Type: INDEX; Schema: personalia; Owner: -
+--
+
+CREATE INDEX idx_workunit_parent_status ON personalia.workunit USING btree (parentid, status);
+
+
+--
+-- Name: idx_wup_position; Type: INDEX; Schema: personalia; Owner: -
+--
+
+CREATE INDEX idx_wup_position ON personalia.workunitposition USING btree (positionid);
+
+
+--
+-- Name: uq_asset_tx_item_depr_period; Type: INDEX; Schema: personalia; Owner: -
+--
+
+CREATE UNIQUE INDEX uq_asset_tx_item_depr_period ON personalia.assettransactionitem USING btree (deprassetid, ((deprperiode)::date)) WHERE ((assettransitemtype)::text = 'D'::text);
+
+
+--
+-- Name: uq_attendance_employee_date; Type: INDEX; Schema: personalia; Owner: -
+--
+
+CREATE UNIQUE INDEX uq_attendance_employee_date ON personalia.attendance USING btree (employeeid, ((attendancedate)::date));
+
+
+--
+-- Name: uq_logincorporate_employeeid; Type: INDEX; Schema: personalia; Owner: -
+--
+
+CREATE UNIQUE INDEX uq_logincorporate_employeeid ON personalia.logincorporate USING btree (employeeid) WHERE (employeeid IS NOT NULL);
+
+
+--
+-- Name: uq_personalia_salaryhistory_emp_period; Type: INDEX; Schema: personalia; Owner: -
+--
+
+CREATE UNIQUE INDEX uq_personalia_salaryhistory_emp_period ON personalia.salaryhistory USING btree (employeeid, monthperiod, yearperiod);
+
+
+--
+-- Name: uq_salaryhistory_submission_id; Type: INDEX; Schema: personalia; Owner: -
+--
+
+CREATE UNIQUE INDEX uq_salaryhistory_submission_id ON personalia.salaryhistory USING btree (submission_id) WHERE (submission_id IS NOT NULL);
+
+
+--
+-- Name: idx_mustahiqproduct_productid; Type: INDEX; Schema: program; Owner: -
+--
+
+CREATE INDEX idx_mustahiqproduct_productid ON program.mustahiqproduct USING btree (productid);
+
+
+--
+-- Name: idx_realizationbudget_realizationid; Type: INDEX; Schema: program; Owner: -
+--
+
+CREATE INDEX idx_realizationbudget_realizationid ON program.realizationbudget USING btree (realizationid);
+
+
+--
+-- Name: idx_realizationdetail_mustahiqproductid; Type: INDEX; Schema: program; Owner: -
+--
+
+CREATE INDEX idx_realizationdetail_mustahiqproductid ON program.realizationdetail USING btree (mustahiqproductid);
+
+
+--
+-- Name: idx_realizationdetail_realizationid; Type: INDEX; Schema: program; Owner: -
+--
+
+CREATE INDEX idx_realizationdetail_realizationid ON program.realizationdetail USING btree (realizationid);
+
+
+--
+-- Name: idx_accounting_close_run_started; Type: INDEX; Schema: transaction; Owner: -
+--
+
+CREATE INDEX idx_accounting_close_run_started ON transaction.accounting_close_run USING btree (started_at DESC);
+
+
+--
+-- Name: idx_accounting_close_run_submission; Type: INDEX; Schema: transaction; Owner: -
+--
+
+CREATE INDEX idx_accounting_close_run_submission ON transaction.accounting_close_run USING btree (submission_id);
+
+
+--
+-- Name: idx_accountingday_datevalue; Type: INDEX; Schema: transaction; Owner: -
+--
+
+CREATE INDEX idx_accountingday_datevalue ON transaction.accountingday USING btree (datevalue);
+
+
+--
+-- Name: idx_accountingday_periode_status; Type: INDEX; Schema: transaction; Owner: -
+--
+
+CREATE INDEX idx_accountingday_periode_status ON transaction.accountingday USING btree (periode_status);
+
+
+--
+-- Name: idx_accounttransactionitem_accountno; Type: INDEX; Schema: transaction; Owner: -
+--
+
+CREATE INDEX idx_accounttransactionitem_accountno ON transaction.accounttransactionitem USING btree (accountno);
+
+
+--
+-- Name: idx_accounttransactionitem_donorid_d; Type: INDEX; Schema: transaction; Owner: -
+--
+
+CREATE INDEX idx_accounttransactionitem_donorid_d ON transaction.accounttransactionitem USING btree (donorid) WHERE ((accounttitype)::text = 'D'::text);
+
+
+--
+-- Name: idx_batchupload_type_date; Type: INDEX; Schema: transaction; Owner: -
+--
+
+CREATE INDEX idx_batchupload_type_date ON transaction.batchupload USING btree (batchuploadtype, uploaddate);
+
+
+--
+-- Name: idx_dailybalance_datevalue; Type: INDEX; Schema: transaction; Owner: -
+--
+
+CREATE INDEX idx_dailybalance_datevalue ON transaction.dailybalance USING btree (datevalue);
+
+
+--
+-- Name: idx_dailybalance_instance_date; Type: INDEX; Schema: transaction; Owner: -
+--
+
+CREATE INDEX idx_dailybalance_instance_date ON transaction.dailybalance USING btree (accountinstance_id, datevalue);
+
+
+--
+-- Name: idx_humancapitalbatch_batchperioddesc; Type: INDEX; Schema: transaction; Owner: -
+--
+
+CREATE INDEX idx_humancapitalbatch_batchperioddesc ON transaction.humancapitalbatch USING btree (batchperioddesc);
+
+
+--
+-- Name: idx_humancapitalbatch_transactiondate; Type: INDEX; Schema: transaction; Owner: -
+--
+
+CREATE INDEX idx_humancapitalbatch_transactiondate ON transaction.humancapitalbatch USING btree (transactiondate);
+
+
+--
+-- Name: idx_humancapitalbatch_uploaduserid; Type: INDEX; Schema: transaction; Owner: -
+--
+
+CREATE INDEX idx_humancapitalbatch_uploaduserid ON transaction.humancapitalbatch USING btree (uploaduserid);
+
+
+--
+-- Name: idx_humancapitalbatchitem_batchid; Type: INDEX; Schema: transaction; Owner: -
+--
+
+CREATE INDEX idx_humancapitalbatchitem_batchid ON transaction.humancapitalbatchitem USING btree (batchid);
+
+
+--
+-- Name: idx_humancapitalbatchitem_donorid; Type: INDEX; Schema: transaction; Owner: -
+--
+
+CREATE INDEX idx_humancapitalbatchitem_donorid ON transaction.humancapitalbatchitem USING btree (donorid);
+
+
+--
+-- Name: idx_humancapitalbatchitem_employeenumber; Type: INDEX; Schema: transaction; Owner: -
+--
+
+CREATE INDEX idx_humancapitalbatchitem_employeenumber ON transaction.humancapitalbatchitem USING btree (employeenumber);
+
+
+--
+-- Name: idx_humancapitalbatchitem_transactionid; Type: INDEX; Schema: transaction; Owner: -
+--
+
+CREATE INDEX idx_humancapitalbatchitem_transactionid ON transaction.humancapitalbatchitem USING btree (transactionid);
+
+
+--
+-- Name: idx_humancapitalpassedreport_batchid; Type: INDEX; Schema: transaction; Owner: -
+--
+
+CREATE INDEX idx_humancapitalpassedreport_batchid ON transaction.humancapitalpassedreport USING btree (batchid);
+
+
+--
+-- Name: idx_humancapitalpassedreport_donorid; Type: INDEX; Schema: transaction; Owner: -
+--
+
+CREATE INDEX idx_humancapitalpassedreport_donorid ON transaction.humancapitalpassedreport USING btree (donorid);
+
+
+--
+-- Name: idx_journal_journal_date; Type: INDEX; Schema: transaction; Owner: -
+--
+
+CREATE INDEX idx_journal_journal_date ON transaction.journal USING btree (journal_date);
+
+
+--
+-- Name: idx_journalitem_accountinstance_id; Type: INDEX; Schema: transaction; Owner: -
+--
+
+CREATE INDEX idx_journalitem_accountinstance_id ON transaction.journalitem USING btree (accountinstance_id);
+
+
+--
+-- Name: idx_tmp_transactiongroup1; Type: INDEX; Schema: transaction; Owner: -
 --
 
 CREATE INDEX idx_tmp_transactiongroup1 ON transaction.tmp_transactiongroup USING btree (donorid, fundentity, channelaccountno);
 
 
 --
--- Name: SCHEMA public; Type: ACL; Schema: -; Owner: postgres
+-- Name: idx_transaction_actualdate; Type: INDEX; Schema: transaction; Owner: -
 --
 
-REVOKE USAGE ON SCHEMA public FROM PUBLIC;
+CREATE INDEX idx_transaction_actualdate ON transaction.transaction USING btree (actualdate);
+
+
+--
+-- Name: idx_transactionitem_transactionid; Type: INDEX; Schema: transaction; Owner: -
+--
+
+CREATE INDEX idx_transactionitem_transactionid ON transaction.transactionitem USING btree (transactionid);
+
+
+--
+-- Name: uq_transaction_transactionid; Type: INDEX; Schema: transaction; Owner: -
+--
+
+CREATE UNIQUE INDEX uq_transaction_transactionid ON transaction.transaction USING btree (transactionid);
+
+
+--
+-- Name: fact_fundraising_monthly fact_penerimaan_monthly_donorkey_fkey; Type: FK CONSTRAINT; Schema: dwh; Owner: -
+--
+
+ALTER TABLE ONLY dwh.fact_fundraising_monthly
+    ADD CONSTRAINT fact_penerimaan_monthly_donorkey_fkey FOREIGN KEY (donorkey) REFERENCES dwh.dim_donor(donorkey);
+
+
+--
+-- Name: approval_log approval_log_submission_id_fkey; Type: FK CONSTRAINT; Schema: otorisasi; Owner: -
+--
+
+ALTER TABLE ONLY otorisasi.approval_log
+    ADD CONSTRAINT approval_log_submission_id_fkey FOREIGN KEY (submission_id) REFERENCES otorisasi.submission(id) ON DELETE CASCADE;
 
 
 --
 -- PostgreSQL database dump complete
 --
 
-\unrestrict V5aqvig4dGypZstXReMn6jJFynAlG1jjSttvgqFcFCyepbweLHeUKnQrjsrchN3
+\unrestrict 8H9njLya5VtbXvAZUJKbGOhjIjHQuaErnLcjOg8bqjxxjAF98cmZzNnQniPCGSC
 

@@ -64,10 +64,11 @@ class FakeDB:
         self.logs.append((sid, level, who, status))
         return len(self.logs)
 
-    async def has_approved_in_current_round_tx(self, conn, sid, who):
+    async def has_approved_in_current_round_tx(self, conn, sid, who, *, before_level):
         norm = (who or '').strip().upper()
         return any(
             l[0] == sid and l[3] == 'APPROVED' and (l[2] or '').strip().upper() == norm
+            and l[1] < before_level
             for l in self.logs
         )
 
@@ -337,9 +338,11 @@ async def test_execute_dispatch_failure_reverts_to_pending():
          patch(f'{SVC}.repo.revert_processing', revert), \
          patch.dict(f'{SVC}._DISPATCHERS', {'penghimpunan': AsyncMock(side_effect=RuntimeError('boom'))}):
         await service.execute_dispatch(1, 'penghimpunan', {}, 'RAIS', '001')
-    # S8: exception non-bisnis tidak bocor ke dispatch_error (ditampilkan di UI).
-    from app.shared.errors import GENERIC_ERROR_MESSAGE
-    revert.assert_awaited_once_with(1, 'PENDING', GENERIC_ERROR_MESSAGE)
+    # S8: pesan exception non-bisnis tidak bocor ke dispatch_error (ditampilkan di UI),
+    # tapi alasan tetap informatif: jenis error + no. submission.
+    sid, status, msg = revert.await_args.args
+    assert (sid, status) == (1, 'PENDING')
+    assert 'boom' not in msg and 'RuntimeError' in msg and '#1' in msg
 
 
 @pytest.mark.asyncio
@@ -446,3 +449,32 @@ async def test_batch_approve_endpoint_409_when_claim_lost():
          patch.object(r.txrepo, 'claim_batch_processing', AsyncMock(return_value=True)):
         resp = await r.approve_endpoint(1, req, bg)
     assert len(tasks) == 1
+
+
+_SQLSTATE = {'UniqueViolationError': '23505', 'ForeignKeyViolationError': '23503',
+             'NotNullViolationError': '23502', 'CheckViolationError': '23514'}
+
+
+def _pg(cls, **fields):
+    import asyncpg
+    exc = getattr(asyncpg, cls).new({'C': _SQLSTATE[cls], 'M': 'SECRET value=123', 'D': 'Key (x)=(SECRET)', **fields})
+    assert type(exc).__name__ == cls
+    return exc
+
+
+@pytest.mark.parametrize('exc,expect', [
+    (lambda: _pg('UniqueViolationError', n='uq_transaction_transactionid'), 'duplikat pada uq_transaction_transactionid'),
+    (lambda: _pg('ForeignKeyViolationError', n='fk_item_account'), 'referensi tidak ditemukan (fk_item_account)'),
+    (lambda: _pg('NotNullViolationError', t='transaction', c='actualdate'), 'transaction.actualdate kosong'),
+    (lambda: _pg('CheckViolationError', n='ck_amount'), 'aturan validasi database (ck_amount)'),
+    (lambda: KeyError('cash_account_no'), "field 'cash_account_no' tidak ada"),
+    (lambda: ConnectionError('db host 10.0.0.1 down'), 'aman diotorisasi ulang'),
+])
+def test_dispatch_failure_message_informative_without_leaking(exc, expect):
+    msg = service.dispatch_failure_message(exc(), 7)
+    assert expect in msg
+    assert 'SECRET' not in msg and '10.0.0.1' not in msg and len(msg) <= 500
+
+
+def test_dispatch_failure_message_business_error_kept():
+    assert service.dispatch_failure_message(ValueError('Saldo tidak cukup'), 7) == 'Saldo tidak cukup'

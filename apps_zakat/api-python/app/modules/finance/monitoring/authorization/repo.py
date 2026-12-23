@@ -291,12 +291,16 @@ async def insert_approval_log_tx(
 
 
 async def has_approved_in_current_round_tx(
-    conn: Any, submission_id: int, authorizer_id: str,
+    conn: Any, submission_id: int, authorizer_id: str, *, before_level: int,
 ) -> bool:
-    """True jika `authorizer_id` sudah APPROVED (level mana pun) pada putaran submit
-    yang sedang berjalan. Putaran = sejak `submitted_at` terakhir, sehingga approval
-    sebelum submission ditolak & disubmit ulang tidak dihitung. Dipanggil di dalam
-    transaksi yang sama dengan lock_submission."""
+    """True jika `authorizer_id` sudah APPROVED pada LEVEL SEBELUMNYA (< before_level)
+    di putaran submit yang sedang berjalan. Putaran = sejak `submitted_at` terakhir, sehingga
+    approval sebelum submission ditolak & disubmit ulang tidak dihitung.
+
+    Approval pada level yang sama tidak dihitung: bila dispatcher gagal, submission kembali
+    PENDING di level yang sama dan approver level itu boleh mengotorisasi ulang (tanpa ini
+    approver tunggal terkunci oleh approval-nya sendiri yang tidak pernah terposting).
+    Dipanggil di dalam transaksi yang sama dengan lock_submission."""
     row = await conn.fetchrow(
         """SELECT 1
            FROM otorisasi.approval_log l
@@ -305,8 +309,9 @@ async def has_approved_in_current_round_tx(
              AND l.status = 'APPROVED'
              AND UPPER(TRIM(l.authorizer_id)) = UPPER(TRIM($2))
              AND l.logged_at >= COALESCE(s.submitted_at, CAST('-infinity' AS timestamptz))
+             AND l.level < $3
            LIMIT 1""",
-        submission_id, authorizer_id,
+        submission_id, authorizer_id, before_level,
     )
     return row is not None
 

@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { Download, Search } from 'lucide-vue-next'
-import { computed, onMounted, ref, shallowRef } from 'vue'
+import { CircleCheck, Clock, Download, Hourglass, Search } from 'lucide-vue-next'
+import { computed, onMounted, ref, shallowRef, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import Column from 'primevue/column'
-import DataTable from 'primevue/datatable'
 
 import Alert from '@/shared/components/Alert.vue'
+import AppDataTable from '@/shared/components/AppDataTable.vue'
 import Button from '@/shared/components/Button.vue'
 import DateField from '@/shared/components/DateField.vue'
 import Select from '@/shared/components/Select.vue'
@@ -33,6 +34,14 @@ interface HistoryRow {
   transaction_no: string | null
   inputer: string | null
   auth_status: string
+  settlement_transaction_no: string | null
+  settlement_date: string | null
+  settlement_amount: number | null
+  source_transaction_no: string | null
+  source_date: string | null
+  pending_settlement_status: 'PENDING' | 'PROCESSING' | null
+  pending_settlement_submitted_at: string | null
+  pending_settlement_submitted_by: string | null
 }
 
 interface HistoryResult {
@@ -47,6 +56,7 @@ interface HistoryResult {
 }
 
 const auth = useAuthStore()
+const route = useRoute()
 const today = todayIso()
 const p = (n: number) => String(n).padStart(2, '0')
 const thisYearStart = `${new Date().getFullYear()}-01-01`
@@ -62,29 +72,115 @@ const exporting = shallowRef(false)
 const errorMsg = shallowRef<string | null>(null)
 const hasLoaded = shallowRef(false)
 
+// ── Tampilan: mutasi (flat, saldo berjalan) atau pasangan UM ↔ LPJ ──────────
+type ViewMode = 'mutation' | 'pair'
+const viewMode = shallowRef<ViewMode>('pair')
+
+type PairStatus = 'settled' | 'pending' | 'open' | 'other'
+type PairFilter = 'all' | 'open' | 'pending' | 'settled'
+interface PairRow {
+  key: string
+  status: PairStatus
+  // Sisi UM (CA). outOfPeriod = UM di luar rentang tanggal (hanya LPJ-nya yang tampil di periode).
+  ca: { date: string | null; no: string | null; amount: number | null; description: string | null; reference_no: string | null; outOfPeriod: boolean } | null
+  lpj: { date: string | null; no: string | null; amount: number | null; description: string | null } | null
+  pending: { status: string; submitted_at: string | null; submitted_by: string | null } | null
+  other: HistoryRow | null  // mutasi selain CA/CAR (mis. saldo migrasi)
+  ageDays: number | null    // umur UM yang belum LPJ (hari)
+}
+
+const daysSince = (iso: string | null) =>
+  iso ? Math.max(0, Math.floor((Date.parse(today) - Date.parse(iso)) / 86_400_000)) : null
+
+const pairs = computed<PairRow[]>(() => {
+  const rows = result.value?.rows ?? []
+  const caNos = new Set(rows.filter(r => r.transaction_code === 'CA').map(r => r.transaction_no))
+  const carByNo = new Map(rows.filter(r => r.transaction_code === 'CAR').map(r => [r.transaction_no, r]))
+  const out: PairRow[] = []
+  for (const r of rows) {
+    if (r.transaction_code === 'CA') {
+      const car = r.settlement_transaction_no ? carByNo.get(r.settlement_transaction_no) : undefined
+      const status: PairStatus = r.settlement_transaction_no ? 'settled' : r.pending_settlement_status ? 'pending' : 'open'
+      out.push({
+        key: `ca-${r.transaction_item_id}`,
+        status,
+        ca: { date: r.actual_date, no: r.transaction_no, amount: r.amount, description: r.description, reference_no: r.reference_no, outOfPeriod: false },
+        lpj: r.settlement_transaction_no
+          ? { date: r.settlement_date, no: r.settlement_transaction_no, amount: r.settlement_amount, description: car?.description ?? null }
+          : null,
+        pending: status === 'pending'
+          ? { status: r.pending_settlement_status!, submitted_at: r.pending_settlement_submitted_at, submitted_by: r.pending_settlement_submitted_by }
+          : null,
+        other: null,
+        ageDays: status === 'settled' ? null : daysSince(r.actual_date),
+      })
+    } else if (r.transaction_code === 'CAR') {
+      // LPJ yang UM-nya ada di periode sudah tampil di baris UM tsb.
+      if (r.source_transaction_no && caNos.has(r.source_transaction_no)) continue
+      out.push({
+        key: `car-${r.transaction_item_id}`,
+        status: 'settled',
+        ca: r.source_transaction_no
+          ? { date: r.source_date, no: r.source_transaction_no, amount: null, description: null, reference_no: null, outOfPeriod: true }
+          : null,
+        lpj: { date: r.actual_date, no: r.transaction_no, amount: r.amount, description: r.description },
+        pending: null,
+        other: null,
+        ageDays: null,
+      })
+    } else {
+      out.push({ key: `x-${r.transaction_item_id}`, status: 'other', ca: null, lpj: null, pending: null, other: r, ageDays: null })
+    }
+  }
+  return out
+})
+
+const pairFilter = shallowRef<PairFilter>('all')
+const pairFilters: { value: PairFilter; label: string }[] = [
+  { value: 'all', label: 'Semua' },
+  { value: 'open', label: 'Belum LPJ' },
+  { value: 'pending', label: 'Menunggu otorisasi' },
+  { value: 'settled', label: 'Sudah LPJ' },
+]
+const filteredPairs = computed(() =>
+  pairFilter.value === 'all' ? pairs.value : pairs.value.filter(p => p.status === pairFilter.value),
+)
+
 // API mengembalikan seluruh mutasi (saldo berjalan dihitung server) → paginasi sisi klien.
 const page = shallowRef(1)
 const pageSize = shallowRef(25)
-const totalRows = computed(() => result.value?.rows.length ?? 0)
+const activeList = computed<unknown[]>(() =>
+  viewMode.value === 'pair' ? filteredPairs.value : (result.value?.rows ?? []),
+)
+const totalRows = computed(() => activeList.value.length)
 const totalPages = computed(() => Math.max(1, Math.ceil(totalRows.value / pageSize.value)))
-const pagedRows = computed(() => {
-  const rows = result.value?.rows ?? []
-  const start = (page.value - 1) * pageSize.value
-  return rows.slice(start, start + pageSize.value)
-})
+const pageSlice = <T,>(list: T[]) => list.slice((page.value - 1) * pageSize.value, page.value * pageSize.value)
+const pagedRows = computed(() => pageSlice(result.value?.rows ?? []))
+const pagedPairs = computed(() => pageSlice(filteredPairs.value))
 const showCount = computed(() => {
   const total = totalRows.value
-  if (!total) return '0 transaksi'
+  const unit = viewMode.value === 'pair' ? 'uang muka' : 'transaksi'
+  if (!total) return `0 ${unit}`
   const from = (page.value - 1) * pageSize.value + 1
   const to = Math.min(page.value * pageSize.value, total)
-  return `Menampilkan ${from.toLocaleString('id-ID')}–${to.toLocaleString('id-ID')} dari ${total.toLocaleString('id-ID')} transaksi`
+  return `Menampilkan ${from.toLocaleString('id-ID')}–${to.toLocaleString('id-ID')} dari ${total.toLocaleString('id-ID')} ${unit}`
 })
+watch([viewMode, pairFilter], () => { page.value = 1 })
 function goto(pp: number) {
   page.value = Math.min(Math.max(1, pp), totalPages.value)
 }
 
 const idr = new Intl.NumberFormat('id-ID', { minimumFractionDigits: 0 })
 const fmt = (n: number | null | undefined) => idr.format(Math.round(n ?? 0))
+
+// Ringkasan status LPJ per uang muka (termasuk UM di luar periode yang LPJ-nya ada di periode).
+const lpjSummary = computed(() => {
+  const um = pairs.value.filter(p => p.status !== 'other')
+  const count = (st: PairStatus) => um.filter(p => p.status === st).length
+  return { total: um.length, settled: count('settled'), pending: count('pending'), open: count('open') }
+})
+
+const th = (extra = '') => ({ headerCell: { class: `whitespace-nowrap ${extra}` } })
 
 const canExport = computed(() => hasLoaded.value && result.value !== null)
 
@@ -136,7 +232,17 @@ async function exportXlsx() {
   }
 }
 
-onMounted(() => loadAccounts())
+// Deep-link dari Monitoring Uang Muka: ?account_no= hanya prefill; harus ada di daftar rekening
+// (sudah ter-scope cabang oleh BFF), param tak dikenal diabaikan.
+onMounted(async () => {
+  await loadAccounts()
+  const q = route.query.account_no
+  const accountNo = typeof q === 'string' ? q : ''
+  if (accountNo && accounts.value.some(a => a.account_no === accountNo)) {
+    selectedAccount.value = accountNo
+    await load()
+  }
+})
 </script>
 
 <template>
@@ -218,61 +324,245 @@ onMounted(() => loadAccounts())
         </div>
       </div>
 
-      <!-- Account info -->
-      <div class="text-sm text-muted">
-        Rekening: <strong>{{ result.account_no }}</strong> — {{ result.account_name }}
-        <span class="ml-2 text-xs">({{ result.rows.length }} transaksi)</span>
+      <!-- Account info + ringkasan LPJ -->
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted">
+        <span>
+          Rekening: <strong class="text-foreground">{{ result.account_no }}</strong> — {{ result.account_name }}
+          <span class="ml-1 text-xs">({{ result.rows.length }} transaksi)</span>
+        </span>
+        <span v-if="lpjSummary.total" class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="inline-flex items-center gap-1 rounded-full border border-positive/30 bg-positive/10 px-2 py-0.5 font-medium text-positive">
+            <CircleCheck class="w-3.5 h-3.5" /> {{ lpjSummary.settled }} sudah LPJ
+          </span>
+          <span class="inline-flex items-center gap-1 rounded-full border border-warning/30 bg-warning/10 px-2 py-0.5 font-medium text-warning">
+            <Clock class="w-3.5 h-3.5" /> {{ lpjSummary.open }} belum LPJ
+          </span>
+          <span
+            v-if="lpjSummary.pending"
+            class="inline-flex items-center gap-1 rounded-full border border-blue-600/30 bg-blue-600/10 px-2 py-0.5 font-medium text-blue-600 dark:text-blue-400"
+          >
+            <Hourglass class="w-3.5 h-3.5" /> {{ lpjSummary.pending }} LPJ menunggu otorisasi
+          </span>
+        </span>
       </div>
 
-      <!-- Paginator TOP -->
-      <div class="flex items-center justify-between rounded-t-xl border border-b-0 border-border bg-surface px-4 py-2 flex-wrap gap-x-3 gap-y-2">
-        <span class="text-xs text-muted">{{ showCount }}</span>
-        <TablePagination
-          :page="page"
-          :total-pages="totalPages"
-          :page-size="pageSize"
-          @prev="goto(page - 1)"
-          @next="goto(page + 1)"
-          @update:page-size="pageSize = $event; goto(1)"
-        />
-      </div>
+      <div>
+        <!-- Toolbar: bentuk tampilan + filter status (mode pasangan) -->
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-t-xl border border-b-0 border-border bg-surface px-4 py-2">
+          <div class="inline-flex rounded-lg border border-border p-0.5 text-xs" role="group" aria-label="Bentuk tampilan">
+            <button
+              v-for="m in ([['pair', 'UM ↔ LPJ'], ['mutation', 'Mutasi']] as const)"
+              :key="m[0]"
+              type="button"
+              class="rounded-md px-3 py-1 font-medium transition-colors cursor-pointer"
+              :class="viewMode === m[0] ? 'bg-primary text-primary-foreground' : 'text-muted hover:text-foreground'"
+              :aria-pressed="viewMode === m[0]"
+              @click="viewMode = m[0]"
+            >
+              {{ m[1] }}
+            </button>
+          </div>
+          <div v-if="viewMode === 'pair'" class="flex flex-wrap items-center gap-1.5 text-xs" role="group" aria-label="Filter status LPJ">
+            <button
+              v-for="f in pairFilters"
+              :key="f.value"
+              type="button"
+              class="rounded-full border px-2.5 py-0.5 transition-colors cursor-pointer"
+              :class="pairFilter === f.value ? 'border-primary bg-primary/10 font-medium text-primary' : 'border-border text-muted hover:text-foreground'"
+              :aria-pressed="pairFilter === f.value"
+              @click="pairFilter = f.value"
+            >
+              {{ f.label }}
+            </button>
+          </div>
+        </div>
 
-      <!-- Transaction table -->
-      <div class="rounded-b-xl border border-border overflow-hidden">
-        <DataTable
-          :value="pagedRows"
-          size="small"
-          striped-rows
-          class="w-full"
-        >
-          <Column class="min-w-[9rem]" field="actual_date" header="Tanggal">
-            <template #body="{ data }">{{ dmy(data.actual_date) }}</template>
-          </Column>
-          <Column class="min-w-[7rem]" field="transaction_code" header="Kode" />
-          <Column class="min-w-[11rem]" field="transaction_no" header="No. Transaksi" />
-          <Column class="min-w-[10rem] text-right" field="debet" header="Debet">
-            <template #body="{ data }">
-              <span v-if="data.debet" class="text-blue-600 dark:text-blue-400 tabular-nums">{{ fmt(data.debet) }}</span>
-            </template>
-          </Column>
-          <Column class="min-w-[10rem] text-right" field="kredit" header="Kredit">
-            <template #body="{ data }">
-              <span v-if="data.kredit" class="text-orange-600 dark:text-orange-400 tabular-nums">{{ fmt(data.kredit) }}</span>
-            </template>
-          </Column>
-          <Column class="min-w-[10rem] text-right" field="running_balance" header="Saldo">
-            <template #body="{ data }">
-              <span class="font-medium tabular-nums">{{ fmt(data.running_balance) }}</span>
-            </template>
-          </Column>
-          <Column class="min-w-[14rem]" field="description" header="Keterangan" />
-          <Column class="min-w-[9rem]" field="reference_no" header="Ref" />
-          <Column class="min-w-[8rem]" field="inputer" header="Inputer" />
-          <Column class="min-w-[10rem]" field="auth_status" header="Status" />
-        </DataTable>
+        <!-- Paginator TOP -->
+        <div class="flex items-center justify-between border border-b-0 border-border bg-surface px-4 py-2 flex-wrap gap-x-3 gap-y-2">
+          <span class="text-xs text-muted">{{ showCount }}</span>
+          <TablePagination
+            :page="page"
+            :total-pages="totalPages"
+            :page-size="pageSize"
+            @prev="goto(page - 1)"
+            @next="goto(page + 1)"
+            @update:page-size="pageSize = $event; goto(1)"
+          />
+        </div>
 
-        <div v-if="result.rows.length === 0" class="p-8 text-center text-muted">
-          Tidak ada transaksi dalam periode ini.
+        <!-- Transaction table -->
+        <div class="rounded-b-xl border border-border bg-surface overflow-hidden">
+          <AppDataTable v-if="viewMode === 'mutation'" :value="pagedRows" data-key="transaction_item_id">
+            <Column field="actual_date" header="Tanggal" :pt="th()">
+              <template #body="{ data }">
+                <span class="whitespace-nowrap tabular-nums">{{ dmy(data.actual_date) }}</span>
+              </template>
+            </Column>
+            <Column header="No. Transaksi" :pt="th()">
+              <template #body="{ data }">
+                <div class="whitespace-nowrap font-mono text-xs">{{ data.transaction_no || '—' }}</div>
+                <div class="mt-0.5 flex items-center gap-1.5 text-2xs text-muted">
+                  <span class="rounded bg-surface-muted px-1.5 py-px font-semibold">{{ data.transaction_code || '—' }}</span>
+                  <span v-if="data.reference_no">Ref {{ data.reference_no }}</span>
+                </div>
+              </template>
+            </Column>
+            <Column header="Keterangan" class="min-w-[14rem] max-w-[22rem]" :pt="th()">
+              <template #body="{ data }">
+                <div class="line-clamp-2 whitespace-normal break-words" :title="data.description ?? ''">{{ data.description || '—' }}</div>
+              </template>
+            </Column>
+            <Column header="Debet" class="text-right" :pt="th('text-right')">
+              <template #body="{ data }">
+                <span v-if="data.debet" class="whitespace-nowrap tabular-nums text-blue-600 dark:text-blue-400">{{ fmt(data.debet) }}</span>
+              </template>
+            </Column>
+            <Column header="Kredit" class="text-right" :pt="th('text-right')">
+              <template #body="{ data }">
+                <span v-if="data.kredit" class="whitespace-nowrap tabular-nums text-orange-600 dark:text-orange-400">{{ fmt(data.kredit) }}</span>
+              </template>
+            </Column>
+            <Column header="Saldo" class="text-right" :pt="th('text-right')">
+              <template #body="{ data }">
+                <span class="whitespace-nowrap font-medium tabular-nums">{{ fmt(data.running_balance) }}</span>
+              </template>
+            </Column>
+            <Column header="LPJ" class="min-w-[12rem]" :pt="th()">
+              <template #body="{ data }">
+                <template v-if="data.transaction_code === 'CA'">
+                  <template v-if="data.settlement_transaction_no">
+                    <span class="inline-flex items-center gap-1 rounded-full border border-positive/30 bg-positive/10 px-2 py-0.5 text-2xs font-medium text-positive">
+                      <CircleCheck class="w-3 h-3" /> Sudah LPJ
+                    </span>
+                    <div class="mt-0.5 whitespace-nowrap text-2xs text-muted">
+                      <span class="font-mono">{{ data.settlement_transaction_no }}</span>
+                      <span v-if="data.settlement_date"> · {{ dmy(data.settlement_date) }}</span>
+                    </div>
+                  </template>
+                  <template v-else-if="data.pending_settlement_status">
+                    <span class="inline-flex items-center gap-1 rounded-full border border-blue-600/30 bg-blue-600/10 px-2 py-0.5 text-2xs font-medium text-blue-600 dark:text-blue-400">
+                      <Hourglass class="w-3 h-3" />
+                      {{ data.pending_settlement_status === 'PROCESSING' ? 'LPJ diproses' : 'LPJ menunggu otorisasi' }}
+                    </span>
+                    <div v-if="data.pending_settlement_submitted_at" class="mt-0.5 whitespace-nowrap text-2xs text-muted">
+                      Diajukan {{ dmy(data.pending_settlement_submitted_at) }}
+                      <span v-if="data.pending_settlement_submitted_by"> · {{ data.pending_settlement_submitted_by }}</span>
+                    </div>
+                  </template>
+                  <span
+                    v-else
+                    class="inline-flex items-center gap-1 rounded-full border border-warning/30 bg-warning/10 px-2 py-0.5 text-2xs font-medium text-warning"
+                  >
+                    <Clock class="w-3 h-3" /> Belum LPJ
+                  </span>
+                </template>
+                <div v-else-if="data.source_transaction_no" class="whitespace-nowrap text-2xs text-muted">
+                  LPJ atas <span class="font-mono">{{ data.source_transaction_no }}</span>
+                </div>
+              </template>
+            </Column>
+            <Column header="Inputer / Status" :pt="th()">
+              <template #body="{ data }">
+                <div class="whitespace-nowrap">{{ data.inputer || '—' }}</div>
+                <div
+                  class="whitespace-nowrap text-2xs"
+                  :class="data.auth_status === 'Sudah Otorisasi' ? 'text-muted' : 'text-warning font-medium'"
+                >
+                  {{ data.auth_status }}
+                </div>
+              </template>
+            </Column>
+            <template #empty>Tidak ada transaksi dalam periode ini.</template>
+          </AppDataTable>
+
+          <!-- Pasangan UM ↔ LPJ: satu baris per uang muka -->
+          <AppDataTable v-else :value="pagedPairs" data-key="key">
+            <Column header="Uang Muka" :pt="th()">
+              <template #body="{ data }">
+                <template v-if="data.ca">
+                  <div class="whitespace-nowrap font-mono text-xs">{{ data.ca.no || '—' }}</div>
+                  <div class="mt-0.5 whitespace-nowrap text-2xs text-muted">
+                    {{ dmy(data.ca.date) }}
+                    <span v-if="data.ca.reference_no"> · Ref {{ data.ca.reference_no }}</span>
+                    <span v-if="data.ca.outOfPeriod" class="italic"> · di luar periode</span>
+                  </div>
+                </template>
+                <template v-else-if="data.other">
+                  <div class="whitespace-nowrap font-mono text-xs">{{ data.other.transaction_no || '—' }}</div>
+                  <div class="mt-0.5 whitespace-nowrap text-2xs text-muted">
+                    {{ dmy(data.other.actual_date) }} · {{ data.other.transaction_code || '—' }}
+                  </div>
+                </template>
+              </template>
+            </Column>
+            <Column header="Keterangan" class="min-w-[14rem] max-w-[24rem]" :pt="th()">
+              <template #body="{ data }">
+                <div
+                  class="line-clamp-2 whitespace-normal break-words"
+                  :title="data.ca?.description ?? data.lpj?.description ?? data.other?.description ?? ''"
+                >
+                  {{ data.ca?.description || data.lpj?.description || data.other?.description || '—' }}
+                </div>
+              </template>
+            </Column>
+            <Column header="Nominal UM" class="text-right" :pt="th('text-right')">
+              <template #body="{ data }">
+                <span v-if="data.ca?.amount != null" class="whitespace-nowrap tabular-nums text-blue-600 dark:text-blue-400">{{ fmt(data.ca.amount) }}</span>
+                <span v-else-if="data.other" class="whitespace-nowrap tabular-nums">
+                  {{ data.other.debet ? fmt(data.other.debet) : `(${fmt(data.other.kredit)})` }}
+                </span>
+                <span v-else class="text-muted">—</span>
+              </template>
+            </Column>
+            <Column header="LPJ" class="border-l border-border" :pt="th('border-l border-border')">
+              <template #body="{ data }">
+                <template v-if="data.lpj">
+                  <div class="whitespace-nowrap font-mono text-xs">{{ data.lpj.no }}</div>
+                  <div class="mt-0.5 whitespace-nowrap text-2xs text-muted">{{ dmy(data.lpj.date) }}</div>
+                </template>
+                <div v-else-if="data.pending" class="whitespace-nowrap text-2xs text-muted">
+                  Diajukan {{ dmy(data.pending.submitted_at) }}
+                  <span v-if="data.pending.submitted_by"> · {{ data.pending.submitted_by }}</span>
+                </div>
+                <span v-else-if="data.status !== 'other'" class="text-muted">—</span>
+              </template>
+            </Column>
+            <Column header="Nominal LPJ" class="text-right" :pt="th('text-right')">
+              <template #body="{ data }">
+                <span v-if="data.lpj?.amount != null" class="whitespace-nowrap tabular-nums text-orange-600 dark:text-orange-400">{{ fmt(data.lpj.amount) }}</span>
+              </template>
+            </Column>
+            <Column header="Status" :pt="th()">
+              <template #body="{ data }">
+                <span
+                  v-if="data.status === 'settled'"
+                  class="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-positive/30 bg-positive/10 px-2 py-0.5 text-2xs font-medium text-positive"
+                >
+                  <CircleCheck class="w-3 h-3" /> Sudah LPJ
+                </span>
+                <span
+                  v-else-if="data.status === 'pending'"
+                  class="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-blue-600/30 bg-blue-600/10 px-2 py-0.5 text-2xs font-medium text-blue-600 dark:text-blue-400"
+                >
+                  <Hourglass class="w-3 h-3" />
+                  {{ data.pending?.status === 'PROCESSING' ? 'LPJ diproses' : 'Menunggu otorisasi' }}
+                </span>
+                <span
+                  v-else-if="data.status === 'open'"
+                  class="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-warning/30 bg-warning/10 px-2 py-0.5 text-2xs font-medium text-warning"
+                >
+                  <Clock class="w-3 h-3" /> Belum LPJ
+                </span>
+                <span v-else class="text-2xs text-muted">Mutasi lain</span>
+                <div v-if="data.ageDays != null" class="mt-0.5 whitespace-nowrap text-2xs text-muted tabular-nums">
+                  {{ data.ageDays.toLocaleString('id-ID') }} hari
+                </div>
+              </template>
+            </Column>
+            <template #empty>
+              {{ pairFilter === 'all' ? 'Tidak ada uang muka dalam periode ini.' : 'Tidak ada uang muka dengan status ini.' }}
+            </template>
+          </AppDataTable>
         </div>
       </div>
     </template>

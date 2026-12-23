@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, shallowRef, useId, watch } from 'vue'
 import { AlertTriangle, CheckCircle, XCircle, X } from 'lucide-vue-next'
-import { api } from '@/shared/api/client'
+import { api, ApiError } from '@/shared/api/client'
 import { dmyt } from '@/shared/utils/date'
 import { useToast } from '@/shared/composables/useToast'
 import StatusBadge from '@/modules/finance/components/authorization/StatusBadge.vue'
@@ -9,7 +9,7 @@ import Alert from '@/shared/components/Alert.vue'
 import { useAuthStore } from '@/app/stores/auth.store'
 import GenericPayload from '@/modules/finance/components/authorization/payload/GenericPayload.vue'
 import { PAYLOAD_RENDERERS, WIDE_PAYLOAD_ENTITIES } from '@/modules/finance/components/authorization/payload'
-import { canDecideEntity, needsManualCheck } from '@/types/authorization'
+import { OWN_SUBMISSION_HINT, canDecideEntity, isOwnSubmission, needsManualCheck } from '@/types/authorization'
 import type { SubmissionItem, SubmissionRow } from '@/types/authorization'
 
 const dialogTitleId1 = useId()
@@ -29,6 +29,11 @@ const wide = computed(() => WIDE_PAYLOAD_ENTITIES.has(props.submission?.entity_t
 // Entity bergate: aksi otorisasi/tolak hanya untuk pemegang menu approver-nya.
 const canDecide = computed(() => canDecideEntity(props.submission?.entity_type, auth.menuActions))
 const manualCheck = computed(() => needsManualCheck(props.submission))
+// Maker-checker: pembuat tidak boleh mengotorisasi submission sendiri (menolak tetap boleh).
+const isOwn = computed(() => isOwnSubmission(props.submission, auth.user?.username))
+// Alasan penolakan terakhir dari server (guard 403/409 dsb.), tampil di area aksi.
+const actionError = ref<string | null>(null)
+const errMsg = (e: unknown, fallback: string) => (e instanceof ApiError && e.message ? e.message : fallback)
 const rejectNotes = ref('')
 const showRejectForm = ref(false)
 const rejectTextarea = ref<HTMLTextAreaElement | null>(null)
@@ -36,6 +41,7 @@ const loading = shallowRef(false)
 
 watch(() => props.open, (val) => {
   if (!val) { rejectNotes.value = ''; showRejectForm.value = false }
+  actionError.value = null
 })
 
 watch(showRejectForm, async (show) => {
@@ -48,13 +54,15 @@ watch(showRejectForm, async (show) => {
 async function approve() {
   if (!props.submission) return
   loading.value = true
+  actionError.value = null
   try {
     await api.post(`/api/finance/monitoring/authorization/submission/${props.submission.id}/approve`, { notes: null })
     toast.success('Submission diotorisasi')
     emit('approved', props.submission.id)
     emit('close')
-  } catch {
-    toast.error('Otorisasi gagal')
+  } catch (e) {
+    actionError.value = errMsg(e, 'Otorisasi gagal')
+    toast.error(`Otorisasi ditolak: ${actionError.value}`)
   } finally {
     loading.value = false
   }
@@ -63,13 +71,15 @@ async function approve() {
 async function reject() {
   if (!props.submission || !rejectNotes.value.trim()) return
   loading.value = true
+  actionError.value = null
   try {
     await api.post(`/api/finance/monitoring/authorization/submission/${props.submission.id}/reject`, { notes: rejectNotes.value })
     toast.warning('Submission ditolak')
     emit('rejected', props.submission.id)
     emit('close')
-  } catch {
-    toast.error('Penolakan gagal')
+  } catch (e) {
+    actionError.value = errMsg(e, 'Penolakan gagal')
+    toast.error(`Penolakan gagal: ${actionError.value}`)
   } finally {
     loading.value = false
   }
@@ -198,13 +208,18 @@ const hasDesc   = computed(() => items.value.some(i => i.description))
                 <AlertTriangle class="mt-0.5 w-4 h-4 shrink-0" />
                 <div class="min-w-0 space-y-1">
                   <p class="font-semibold">
-                    {{ manualCheck ? 'Perlu cek manual' : 'Dispatcher gagal' }}
+                    {{ manualCheck ? 'Perlu cek manual' : 'Proses otorisasi sebelumnya gagal' }}
                   </p>
                   <p v-if="manualCheck" class="text-xs">
                     Dispatcher sudah dimulai tetapi tidak tercatat selesai. Status tidak akan berubah
                     otomatis — periksa apakah transaksi sudah terposting sebelum tindakan lanjutan.
                   </p>
-                  <p class="text-xs break-words font-mono">{{ submission.dispatch_error }}</p>
+                  <p v-else-if="submission.status === 'PENDING'" class="text-xs">
+                    Submission sudah disetujui, tetapi pencatatan transaksi ditolak sistem sehingga
+                    dikembalikan ke status menunggu. Tidak ada transaksi yang terposting. Atasi penyebab
+                    di bawah lalu otorisasi ulang, atau tolak agar inputer merevisi.
+                  </p>
+                  <p class="text-xs break-words"><span class="font-semibold">Penyebab:</span> {{ submission.dispatch_error }}</p>
                   <p v-if="submission.dispatch_started_at || submission.dispatched_at" class="text-xs opacity-80">
                     <span v-if="submission.dispatch_started_at">Dispatch dimulai: {{ dmyt(submission.dispatch_started_at) }}</span>
                     <span v-if="submission.dispatch_started_at && submission.dispatched_at"> · </span>
@@ -332,9 +347,15 @@ const hasDesc   = computed(() => items.value.some(i => i.description))
             <p class="text-xs text-subtle">Anda tidak berwenang mengotorisasi jenis submission ini (hanya melihat).</p>
           </div>
           <div v-else-if="submission.status === 'PENDING' && !props.readonly" class="shrink-0 border-t bg-surface px-4 lg:px-6 py-4 max-lg:pb-[calc(1rem+env(safe-area-inset-bottom))]">
+            <p v-if="isOwn" class="mb-3 rounded-md border border-warning/30 bg-warning/10 px-3 py-2 text-xs text-warning">
+              {{ OWN_SUBMISSION_HINT }}. Anda masih bisa menolaknya.
+            </p>
+            <p v-if="actionError" role="alert" class="mb-3 rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+              <span class="font-semibold">Ditolak sistem:</span> {{ actionError }}
+            </p>
             <div v-if="!showRejectForm" class="flex gap-3">
-              <button @click="approve" :disabled="loading"
-                      class="flex-1 rounded-lg bg-green-600 max-lg:min-h-11 py-2.5 text-sm font-semibold text-white hover:bg-green-700 disabled:opacity-50 transition">
+              <button @click="approve" :disabled="loading || isOwn" :title="isOwn ? OWN_SUBMISSION_HINT : undefined"
+                      class="flex-1 rounded-lg bg-green-600 max-lg:min-h-11 py-2.5 text-sm font-semibold text-white hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50 transition">
                 Otorisasi
               </button>
               <button @click="showRejectForm = true"

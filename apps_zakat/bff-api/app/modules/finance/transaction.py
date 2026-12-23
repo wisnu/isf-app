@@ -550,9 +550,10 @@ async def lookup_employee(
     request: Request,
     _: str = Depends(require_menu(_MENU)),
     search: str = Query(default=''),
+    active_only: bool = Query(default=True),
 ):
     s = _session(request)
-    params: dict = {'search': search}
+    params: dict = {'search': search, 'active_only': str(active_only).lower()}
     if s['branch']:
         params['branch_code'] = s['branch']
     downstream = await get_api_python('/api/transaction/cash-advance/lookup/employee', params=params)
@@ -591,7 +592,7 @@ async def list_cash_advance(
     limit: int = Query(default=25, ge=1, le=200),
     date_from: str | None = Query(default=None),
     date_to: str | None = Query(default=None),
-    employee_id: int | None = Query(default=None),
+    employee_id: str | None = Query(default=None),
     authstatus: str | None = Query(default=None),
 ):
     s = _session(request)
@@ -623,6 +624,8 @@ async def detail_cash_advance(
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
+# Tanpa slash = path yang dipakai web-vue/E2E (hindari 307 redirect pada POST).
+@cash_advance_router.post('', include_in_schema=False)
 @cash_advance_router.post('/')
 async def create_cash_advance(
     request: Request,
@@ -653,7 +656,7 @@ def _session(request: Request) -> dict:
 async def lookup_open_cash_advance(
     request: Request,
     _: str = Depends(require_menu(_MENU)),
-    employee_id: int = Query(...),
+    employee_id: str = Query(...),
 ):
     s = _session(request)
     params: dict = {'employee_id': employee_id}
@@ -671,7 +674,7 @@ async def list_pengembalian(
     limit: int = Query(default=25, ge=1, le=200),
     date_from: str | None = Query(default=None),
     date_to: str | None = Query(default=None),
-    employee_id: int | None = Query(default=None),
+    employee_id: str | None = Query(default=None),
 ):
     s = _session(request)
     params: dict = {'page': page, 'limit': limit}
@@ -687,6 +690,8 @@ async def list_pengembalian(
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
+# Tanpa slash = path yang dipakai web-vue/E2E (hindari 307 redirect pada POST).
+@cash_advance_settlement_router.post('', include_in_schema=False)
 @cash_advance_settlement_router.post('/')
 async def create_pengembalian(
     request: Request,

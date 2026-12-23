@@ -11,12 +11,16 @@ export async function discoverScenarios() {
   const out = []
   for (const f of files) {
     const mod = await import(pathToFileURL(path.join(DIR, f)).href)
-    const m = mod.meta
-    if (!m?.id || !m.title || !Array.isArray(m.tags) || typeof mod.run !== 'function') {
-      throw new Error(`scenarios/${f}: wajib mengekspor meta {id,title,tags,user,description} dan fungsi run()`)
+    const entries = mod.scenarios === undefined ? [mod] : mod.scenarios
+    if (!Array.isArray(entries)) throw new Error(`scenarios/${f}: scenarios harus berupa array`)
+    for (const entry of entries) {
+      const m = entry?.meta
+      if (!m?.id || !m.title || !Array.isArray(m.tags) || typeof entry.run !== 'function') {
+        throw new Error(`scenarios/${f}: wajib mengekspor meta {id,title,tags,user,description} dan fungsi run()`)
+      }
+      const users = [m.user].flat().filter(Boolean)
+      out.push({ file: f, meta: { ...m, users }, run: entry.run })
     }
-    const users = [m.user].flat().filter(Boolean)
-    out.push({ file: f, meta: { ...m, users }, run: mod.run })
   }
   const ids = out.map((s) => s.meta.id)
   const dup = ids.find((id, i) => ids.indexOf(id) !== i)

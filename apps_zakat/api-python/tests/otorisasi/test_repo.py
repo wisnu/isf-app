@@ -86,10 +86,12 @@ async def test_s3_has_approved_in_current_round():
     sub_id = await _new_submission('PENDING')
     async with repo.transaction() as conn:
         assert await repo.lock_submission(conn, sub_id) is not None
-        assert not await repo.has_approved_in_current_round_tx(conn, sub_id, 'PYTEST_SPV1')
+        assert not await repo.has_approved_in_current_round_tx(conn, sub_id, 'PYTEST_SPV1', before_level=2)
         await repo.insert_approval_log_tx(conn, sub_id, 1, 'PYTEST_SPV1', 'APPROVED', None)
-        assert await repo.has_approved_in_current_round_tx(conn, sub_id, ' pytest_spv1 ')
-        assert not await repo.has_approved_in_current_round_tx(conn, sub_id, 'PYTEST_SPV2')
+        assert await repo.has_approved_in_current_round_tx(conn, sub_id, ' pytest_spv1 ', before_level=2)
+        assert not await repo.has_approved_in_current_round_tx(conn, sub_id, 'PYTEST_SPV2', before_level=2)
+        # Level yang sama (approve ulang setelah dispatcher gagal) tidak dihitung.
+        assert not await repo.has_approved_in_current_round_tx(conn, sub_id, 'PYTEST_SPV1', before_level=1)
 
 
 async def test_s3_previous_round_not_counted():
@@ -101,7 +103,7 @@ async def test_s3_previous_round_not_counted():
     )
     await repo.submit_submission(sub_id)  # submit ulang → putaran baru (submitted_at = NOW())
     async with repo.transaction() as conn:
-        assert not await repo.has_approved_in_current_round_tx(conn, sub_id, 'PYTEST_SPV1')
+        assert not await repo.has_approved_in_current_round_tx(conn, sub_id, 'PYTEST_SPV1', before_level=2)
 
 
 # ── S14 ──────────────────────────────────────────────────────────────────────

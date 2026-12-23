@@ -22,6 +22,14 @@ class HistoryRow(BaseModel):
     transaction_no: str | None
     inputer: str | None
     auth_status: str
+    settlement_transaction_no: str | None = None
+    settlement_date: str | None = None
+    settlement_amount: float | None = None
+    source_transaction_no: str | None = None
+    source_date: str | None = None
+    pending_settlement_status: str | None = None  # PENDING | PROCESSING
+    pending_settlement_submitted_at: str | None = None
+    pending_settlement_submitted_by: str | None = None
 
 
 class HistoryResult(BaseModel):

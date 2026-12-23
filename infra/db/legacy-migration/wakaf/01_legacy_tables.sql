@@ -9,3 +9,9 @@ ALTER TABLE transaction.budgetowner
   ADD COLUMN IF NOT EXISTS tglubah      TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   ADD COLUMN IF NOT EXISTS userpengubah VARCHAR(30),
   ADD COLUMN IF NOT EXISTS terminalubah VARCHAR(30);
+
+-- ── transaction.accounttransactionitem ── (asal: transaction/019_accounttransactionitem_accountno_index.sql)
+-- Legacy hanya punya PK; isf-app membaca mutasi per rekening (Inquiry Uang Muka/Piutang, saldo awal).
+-- Tanpa CONCURRENTLY karena runner menjalankan 00–05 dalam satu transaksi (saat cut-over, ±beberapa detik).
+CREATE INDEX IF NOT EXISTS idx_accounttransactionitem_accountno
+    ON transaction.accounttransactionitem (accountno);

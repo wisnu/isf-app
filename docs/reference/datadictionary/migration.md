@@ -1,13 +1,13 @@
 # Data Dictionary — Schema `migration`
 
-Format mengikuti `docs/panduan_format_data_dictionary_corebanking.md`. Field heuristik (`Domain`, `Table Type`, `PII`, `Masking`, `Seed`, `Description`, `Catatan`) ditandai `needs_review` bila tidak dapat ditebak otomatis — silakan tune manual.
+Di-generate oleh `build_datadict.py` dari DB `mziss_laz_dev` pada 2026-12-23. Field heuristik (`Domain`, `Table Type`, `PII`, `Masking`, `Seed`) wajib diverifikasi manual; `Description` / `Catatan` diambil dari `COMMENT ON` bila ada, selain itu `needs_review`. Perubahan manual di file ini akan tertimpa saat regenerasi: simpan deskripsi sebagai `COMMENT ON` di DB.
 
 ## Sequences: `migration`
 
-| Nama | Schema | Owned By | Used By | Start | Last Value | Increment | Cache | Cycle | Baseline | Catatan |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `seq_errorbatch` | `migration` |  | needs_review | 852558 | 852558 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
-| `seq_uploadbatch` | `migration` |  | needs_review | 4050 | 4050 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
+| Nama | Schema | Owned By | Used By | Start | Last Value | Increment | Cache | Cycle | Catatan |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `seq_errorbatch` | `migration` |  | needs_review | 852558 | 873389 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
+| `seq_uploadbatch` | `migration` |  | needs_review | 4050 | 4200 | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
 
 ## Tables
 
@@ -116,8 +116,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 32 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -128,9 +127,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (accountno_bank)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `bankaccount_convert_pkey` | PRIMARY KEY | `PRIMARY KEY (accountno_bank)` |
 
 ### Table `migration.cabang_reset_candidate` <a id="table-migration-cabang-reset-candidate"></a>
 
@@ -142,8 +141,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -160,14 +158,13 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 590 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `account_code` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
-| 2 | `account_name` | `character varying(100)` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
+| 2 | `account_name` | `character varying(100)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 3 | `account_level` | `integer` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 4 | `is_detail` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 5 | `account_type` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
@@ -194,8 +191,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 2.821 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -214,8 +210,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 930 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -251,8 +246,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 1 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -261,9 +255,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (assetregnumber)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `coaconv_assetwakaf_pkey` | PRIMARY KEY | `PRIMARY KEY (assetregnumber)` |
 
 ### Table `migration.coaconv_balancesumitemmember_bck` <a id="table-migration-coaconv-balancesumitemmember-bck"></a>
 
@@ -275,8 +269,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 299 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -295,8 +288,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 5 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -305,9 +297,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (accountno_bank)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `coaconv_bankremove_pkey` | PRIMARY KEY | `PRIMARY KEY (accountno_bank)` |
 
 ### Table `migration.coaconv_bankwakaf` <a id="table-migration-coaconv-bankwakaf"></a>
 
@@ -319,8 +311,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 3 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -329,9 +320,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (accountno_bank)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `coaconv_bankwakaf_pkey` | PRIMARY KEY | `PRIMARY KEY (accountno_bank)` |
 
 ### Table `migration.coaconv_cashaccount_remove` <a id="table-migration-coaconv-cashaccount-remove"></a>
 
@@ -343,8 +334,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 5 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -372,8 +362,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 3 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -401,8 +390,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 307 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -427,8 +415,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 14.577 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -464,8 +451,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 1 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -492,8 +478,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 5 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -521,8 +506,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 3 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -550,8 +534,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 1 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -587,8 +570,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 1.928 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -610,8 +592,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 171 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -633,8 +614,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 7 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -653,8 +633,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 208.220 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -698,8 +677,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -716,8 +694,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 6.489 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -761,8 +738,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 6.489 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -779,8 +755,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 417.777 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -832,8 +807,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 151.940 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -885,8 +859,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 12.979 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -938,8 +911,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 722.388 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -961,12 +933,12 @@ Daftar table:
 | 15 | `journalblockid` | `integer` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 16 | `channelcode` | `character varying` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 17 | `sponsorid` | `integer` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
-| 18 | `donorid` | `integer` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
+| 18 | `donorid` | `integer` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 19 | `volunteerid` | `character varying(10)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 20 | `actualdate` | `timestamp(6) without time zone` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 21 | `transactionno` | `character varying(30)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 22 | `paidto` | `character varying(30)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
-| 23 | `donorno` | `character varying(20)` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
+| 23 | `donorno` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 24 | `donorname` | `character varying(150)` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
 | 25 | `amount` | `numeric(38,2)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 26 | `currencycode` | `character varying(5)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
@@ -991,8 +963,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1014,12 +985,12 @@ Daftar table:
 | 15 | `journalblockid` | `integer` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 16 | `channelcode` | `character varying` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 17 | `sponsorid` | `integer` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
-| 18 | `donorid` | `integer` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
+| 18 | `donorid` | `integer` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 19 | `volunteerid` | `character varying(10)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 20 | `actualdate` | `timestamp(6) without time zone` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 21 | `transactionno` | `character varying(30)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 22 | `paidto` | `character varying(30)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
-| 23 | `donorno` | `character varying(20)` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
+| 23 | `donorno` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 24 | `donorname` | `character varying(150)` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
 | 25 | `amount` | `numeric(38,2)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 26 | `currencycode` | `character varying(5)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
@@ -1044,8 +1015,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1062,8 +1032,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 6.489 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1085,12 +1054,12 @@ Daftar table:
 | 15 | `journalblockid` | `integer` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 16 | `channelcode` | `character varying` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 17 | `sponsorid` | `integer` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
-| 18 | `donorid` | `integer` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
+| 18 | `donorid` | `integer` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 19 | `volunteerid` | `character varying(10)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 20 | `actualdate` | `timestamp(6) without time zone` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 21 | `transactionno` | `character varying(30)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 22 | `paidto` | `character varying(30)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
-| 23 | `donorno` | `character varying(20)` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
+| 23 | `donorno` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 24 | `donorname` | `character varying(150)` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
 | 25 | `amount` | `numeric(38,2)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 26 | `currencycode` | `character varying(5)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
@@ -1115,8 +1084,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 18.393 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1133,8 +1101,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 1.441.264 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1167,8 +1134,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 393.750 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1201,8 +1167,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1235,8 +1200,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 25.010 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1269,8 +1233,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1292,8 +1255,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 98 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1315,8 +1277,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 98 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1338,21 +1299,20 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 4 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `enum_name` | `character varying(32)` | NO | NULL::character varying | PK | YES | partial | synthetic_only | NO | needs_review |
-| 2 | `enum_value` | `character varying(3)` | NO | NULL::character varying | PK | NO | none | reference_allowed | NO | needs_review |
-| 3 | `enum_description` | `character varying(50)` | YES | NULL::character varying |  | NO | none | reference_allowed | NO | needs_review |
+| 1 | `enum_name` | `character varying(32)` | NO | `NULL::character varying` | PK | NO | none | reference_allowed | NO | needs_review |
+| 2 | `enum_value` | `character varying(3)` | NO | `NULL::character varying` | PK | NO | none | reference_allowed | NO | needs_review |
+| 3 | `enum_description` | `character varying(50)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | NO | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (enum_name, enum_value)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `enum_varchar_pkey` | PRIMARY KEY | `PRIMARY KEY (enum_name, enum_value)` |
 
 ### Table `migration.errorbatch` <a id="table-migration-errorbatch"></a>
 
@@ -1364,8 +1324,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1387,8 +1346,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 5 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1406,8 +1364,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 10 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1417,9 +1374,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (accountno)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `financialaccount_migbalance_pkey` | PRIMARY KEY | `PRIMARY KEY (accountno)` |
 
 ### Table `migration.glinterface_fidyah` <a id="table-migration-glinterface-fidyah"></a>
 
@@ -1431,8 +1388,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 133 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1454,8 +1410,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 179 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1475,8 +1430,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1497,8 +1451,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1519,8 +1472,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1539,8 +1491,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1559,8 +1510,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1579,8 +1529,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 6 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1602,14 +1551,13 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `kode_produk` | `character varying(10)` | NO |  |  | NO | none | reference_allowed | NO | needs_review |
-| 2 | `nama_produk` | `character varying(30)` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
+| 2 | `nama_produk` | `character varying(30)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 3 | `kode_valuta` | `character varying(5)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 4 | `saldo_minimum` | `numeric(38,16)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 5 | `masa_perjanjian` | `numeric` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
@@ -1652,14 +1600,13 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `kode_produk` | `character varying(10)` | NO |  |  | NO | none | reference_allowed | NO | needs_review |
-| 2 | `nama_produk` | `character varying(30)` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
+| 2 | `nama_produk` | `character varying(30)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 3 | `kode_valuta` | `character varying(5)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 4 | `jenis_akad` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 5 | `setoran_awal_minimum` | `numeric(36,10)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
@@ -1716,14 +1663,13 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `kode_produk` | `character varying(10)` | NO |  |  | NO | none | reference_allowed | NO | needs_review |
-| 2 | `nama_produk` | `character varying(30)` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
+| 2 | `nama_produk` | `character varying(30)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 3 | `kode_valuta` | `character varying(5)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 4 | `jenis_akad` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 5 | `setoran_awal_minimum` | `numeric(36,10)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
@@ -1777,8 +1723,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 75 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1803,8 +1748,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 150 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1856,8 +1800,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 75 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1901,8 +1844,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 75 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1924,12 +1866,12 @@ Daftar table:
 | 15 | `journalblockid` | `integer` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 16 | `channelcode` | `character varying` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 17 | `sponsorid` | `integer` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
-| 18 | `donorid` | `integer` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
+| 18 | `donorid` | `integer` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 19 | `volunteerid` | `character varying(10)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 20 | `actualdate` | `timestamp(6) without time zone` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 21 | `transactionno` | `character varying(30)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 22 | `paidto` | `character varying(30)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
-| 23 | `donorno` | `character varying(20)` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
+| 23 | `donorno` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 24 | `donorname` | `character varying(150)` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
 | 25 | `amount` | `numeric(38,2)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 26 | `currencycode` | `character varying(5)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
@@ -1954,22 +1896,21 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 9 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `script_code` | `character varying(15)` | NO |  | PK | NO | none | reference_allowed | NO | needs_review |
-| 2 | `script_name` | `character varying(100)` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
+| 2 | `script_name` | `character varying(100)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 3 | `script_description` | `character varying(200)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 4 | `script_path` | `character varying(200)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (script_code)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `script_collection_pkey` | PRIMARY KEY | `PRIMARY KEY (script_code)` |
 
 ### Table `migration.templatemigration` <a id="table-migration-templatemigration"></a>
 
@@ -1981,8 +1922,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 8 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2007,14 +1947,13 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `kode_ao` | `character varying(20)` | NO |  |  | NO | none | reference_allowed | NO | needs_review |
-| 2 | `nama_ao` | `character varying(100)` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
+| 2 | `nama_ao` | `character varying(100)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 3 | `baris` | `numeric` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 4 | `id_batch` | `numeric` | NO |  |  | NO | none | reference_allowed | NO | needs_review |
 
@@ -2028,8 +1967,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2053,9 +1991,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (accountno, id_batch)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `tmp_bankcash_pkey` | PRIMARY KEY | `PRIMARY KEY (accountno, id_batch)` |
 
 ### Table `migration.tmp_coa` <a id="table-migration-tmp-coa"></a>
 
@@ -2067,8 +2005,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 760 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2094,8 +2031,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2117,8 +2053,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2129,7 +2064,7 @@ Daftar table:
 | 4 | `kode_cabang` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 5 | `kode_valuta` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 6 | `keterangan` | `character varying(50)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
-| 7 | `nomor_nasabah` | `character varying(30)` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
+| 7 | `nomor_nasabah` | `character varying(30)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 8 | `status_rekening` | `numeric(22,0)` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
 | 9 | `kode_produk` | `character varying(10)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 10 | `saldo` | `numeric(22,8)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
@@ -2201,22 +2136,21 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 35.665 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `donorid` | `integer` | NO |  | PK | YES | partial | synthetic_only | NO | needs_review |
+| 1 | `donorid` | `integer` | NO |  | PK | NO | none | reference_allowed | NO | needs_review |
 | 2 | `donorname` | `character varying(200)` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
 | 3 | `lasttrxdate` | `timestamp without time zone` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 4 | `id_batch` | `integer` | NO |  | PK | NO | none | reference_allowed | NO | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (id_batch, donorid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `tmp_donorinactivated_pkey` | PRIMARY KEY | `PRIMARY KEY (id_batch, donorid)` |
 
 ### Table `migration.tmp_glinterface` <a id="table-migration-tmp-glinterface"></a>
 
@@ -2228,8 +2162,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2252,8 +2185,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2284,8 +2216,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2312,8 +2243,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2340,8 +2270,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2354,9 +2283,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (id_batch, journal_no)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `tmp_journal_candidate_pkey` | PRIMARY KEY | `PRIMARY KEY (id_batch, journal_no)` |
 
 ### Table `migration.tmp_journalitem_history` <a id="table-migration-tmp-journalitem-history"></a>
 
@@ -2368,8 +2297,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2388,9 +2316,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (id_batch, baris)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `tmp_journalitem_history_pkey` | PRIMARY KEY | `PRIMARY KEY (id_batch, baris)` |
 
 ### Table `migration.tmp_kasteller` <a id="table-migration-tmp-kasteller"></a>
 
@@ -2402,8 +2330,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2426,8 +2353,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2448,14 +2374,13 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `nomor_rekening` | `character varying(20)` | NO |  |  | YES | partial | synthetic_only | NO | needs_review |
-| 2 | `nomor_nasabah` | `character varying(20)` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
+| 2 | `nomor_nasabah` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 3 | `kode_produk` | `character varying(10)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 4 | `saldo` | `numeric(36,10)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 5 | `id_batch` | `numeric` | NO |  |  | NO | none | reference_allowed | NO | needs_review |
@@ -2470,8 +2395,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 589 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2491,8 +2415,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2511,22 +2434,21 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `nomor_nasabah` | `character varying(30)` | NO |  |  | YES | partial | synthetic_only | NO | needs_review |
-| 2 | `nama_nasabah` | `character varying(100)` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
-| 3 | `nama_singkat` | `character varying(50)` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
+| 1 | `nomor_nasabah` | `character varying(30)` | NO |  |  | NO | none | reference_allowed | NO | needs_review |
+| 2 | `nama_nasabah` | `character varying(100)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 3 | `nama_singkat` | `character varying(50)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 4 | `nama_lengkap_tanpa_gelar` | `character varying(100)` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
 | 5 | `nama_ibu_kandung` | `character varying(100)` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
 | 6 | `nama_gadis_ibu_kandung` | `character varying(100)` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
 | 7 | `gelar_depan` | `character varying(50)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 8 | `gelar_belakang` | `character varying(50)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
-| 9 | `tempat_lahir` | `character varying(30)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
-| 10 | `tanggal_lahir` | `timestamp(6) without time zone` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 9 | `tempat_lahir` | `character varying(30)` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
+| 10 | `tanggal_lahir` | `timestamp(6) without time zone` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
 | 11 | `tanggal_buka` | `timestamp(6) without time zone` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 12 | `alamat_email` | `character varying(100)` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
 | 13 | `alamat_rumah_jalan` | `character varying(150)` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
@@ -2545,9 +2467,9 @@ Daftar table:
 | 26 | `alamat_surat_kode_pos` | `character varying(5)` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
 | 27 | `alamat_surat_kota_kabupaten` | `character varying(30)` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
 | 28 | `alamat_surat_provinsi` | `character varying(30)` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
-| 29 | `telepon_rumah_kode_negara` | `character varying(5)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
-| 30 | `telepon_rumah_kode_area` | `character varying(5)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
-| 31 | `telepon_rumah_nomor` | `character varying(15)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 29 | `telepon_rumah_kode_negara` | `character varying(5)` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
+| 30 | `telepon_rumah_kode_area` | `character varying(5)` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
+| 31 | `telepon_rumah_nomor` | `character varying(15)` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
 | 32 | `telepon_hp_kode_negara` | `character varying(5)` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
 | 33 | `telepon_hp_nomor` | `character varying(15)` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
 | 34 | `fax_kode_negara` | `character varying(5)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
@@ -2565,14 +2487,14 @@ Daftar table:
 | 46 | `is_external` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 47 | `id_external` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 48 | `kode_lembaga_external` | `character varying(10)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
-| 49 | `nama_grup` | `character varying(20)` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
+| 49 | `nama_grup` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 50 | `kewarganegaraan` | `character varying(5)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 51 | `pekerjaan` | `character varying(5)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 52 | `jabatan_pekerjaan` | `character varying(100)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 53 | `badan_hukum_pekerjaan` | `character varying(5)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 54 | `bidang_usaha_pekerjaan` | `character varying(5)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 55 | `sektor_ekonomi` | `character varying(5)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
-| 56 | `nama_perusahaan_kerja` | `character varying(32)` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
+| 56 | `nama_perusahaan_kerja` | `character varying(32)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 57 | `alamat_kerja_jalan` | `character varying(100)` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
 | 58 | `alamat_kerja_rt` | `character varying(10)` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
 | 59 | `alamat_kerja_rw` | `character varying(10)` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
@@ -2582,9 +2504,9 @@ Daftar table:
 | 63 | `alamat_kerja_kota_kabupaten` | `character varying(30)` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
 | 64 | `alamat_kerja_provinsi` | `character varying(30)` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
 | 65 | `pendidikan` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
-| 66 | `telepon_kerja_kode_negara` | `character varying(5)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
-| 67 | `telepon_kerja_kode_area` | `character varying(5)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
-| 68 | `telepon_kerja_nomor` | `character varying(15)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 66 | `telepon_kerja_kode_negara` | `character varying(5)` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
+| 67 | `telepon_kerja_kode_area` | `character varying(5)` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
+| 68 | `telepon_kerja_nomor` | `character varying(15)` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
 | 69 | `fax_kerja_kode_negara` | `character varying(5)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 70 | `fax_kerja_kode_area` | `character varying(5)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 71 | `fax_kerja_nomor` | `character varying(15)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
@@ -2608,7 +2530,7 @@ Daftar table:
 | 89 | `faktor_resiko` | `character varying(6)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 90 | `resiko_identitas_nasabah` | `character varying(1)` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
 | 91 | `resiko_lokasi_usaha` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
-| 92 | `resiko_profil_nasabah` | `character varying(1)` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
+| 92 | `resiko_profil_nasabah` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 93 | `resiko_jumlah_transaksi` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 94 | `resiko_kegiatan_usaha` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 95 | `resiko_struktur_kepemilikan` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
@@ -2619,8 +2541,8 @@ Daftar table:
 | 100 | `sumber_dana_lainnya` | `character varying(100)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 101 | `penghasilan_utama_per_tahun` | `character varying(2)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 102 | `kode_ao` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
-| 103 | `nama_keluarga_dihubungi` | `character varying(100)` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
-| 104 | `telepon_keluarga_dihubungi` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 103 | `nama_keluarga_dihubungi` | `character varying(100)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 104 | `telepon_keluarga_dihubungi` | `character varying(20)` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
 | 105 | `dati_ii_domisili` | `character varying(4)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 106 | `keterangan` | `character varying(200)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 107 | `keterangan_tambahan` | `character varying(200)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
@@ -2643,13 +2565,13 @@ Daftar table:
 | 124 | `user_otorisasi` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 125 | `tanggal_ubah` | `timestamp(6) without time zone` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 126 | `jam_ubah` | `timestamp(6) without time zone` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
-| 127 | `st_nasabah_induk` | `character varying(1)` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
-| 128 | `telepon_rumah_kode_area2` | `character varying(5)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
-| 129 | `telepon_rumah_nomor2` | `character varying(15)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
-| 130 | `telepon_kerja_kode_area2` | `character varying(5)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
-| 131 | `telepon_kerja_nomor2` | `character varying(15)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
-| 132 | `telepon_kerja_ext` | `character varying(10)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
-| 133 | `telepon_kerja_ext2` | `character varying(5)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 127 | `st_nasabah_induk` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
+| 128 | `telepon_rumah_kode_area2` | `character varying(5)` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
+| 129 | `telepon_rumah_nomor2` | `character varying(15)` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
+| 130 | `telepon_kerja_kode_area2` | `character varying(5)` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
+| 131 | `telepon_kerja_nomor2` | `character varying(15)` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
+| 132 | `telepon_kerja_ext` | `character varying(10)` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
+| 133 | `telepon_kerja_ext2` | `character varying(5)` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
 | 134 | `user_update` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 135 | `tanggal_update` | `timestamp(6) without time zone` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 136 | `baris` | `numeric` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
@@ -2666,8 +2588,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 109 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2689,8 +2610,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2712,8 +2632,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 145 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2727,9 +2646,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (account_code, branch_code, id_batch)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `tmp_neracasaldo_nonmapping_pkey` | PRIMARY KEY | `PRIMARY KEY (account_code, branch_code, id_batch)` |
 
 ### Table `migration.tmp_rekeningliabilitas_update` <a id="table-migration-tmp-rekeningliabilitas-update"></a>
 
@@ -2741,8 +2660,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2764,8 +2682,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2789,8 +2706,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2810,8 +2726,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2831,8 +2746,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2842,10 +2756,10 @@ Daftar table:
 | 3 | `kode_cabang` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 4 | `kode_valuta` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 5 | `keterangan` | `character varying(50)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
-| 6 | `nomor_nasabah` | `character varying(30)` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
+| 6 | `nomor_nasabah` | `character varying(30)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 7 | `jenis_rekening` | `character varying(1)` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
 | 8 | `join_account` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
-| 9 | `nomor_nasabah_joinaccount` | `character varying(30)` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
+| 9 | `nomor_nasabah_joinaccount` | `character varying(30)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 10 | `status_rekening` | `numeric` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
 | 11 | `kode_produk` | `character varying(10)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 12 | `saldo` | `numeric(22,8)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
@@ -2903,8 +2817,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2914,10 +2827,10 @@ Daftar table:
 | 3 | `kode_cabang` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 4 | `kode_valuta` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 5 | `keterangan` | `character varying(50)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
-| 6 | `nomor_nasabah` | `character varying(30)` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
+| 6 | `nomor_nasabah` | `character varying(30)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 7 | `jenis_rekening` | `character varying(1)` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
 | 8 | `join_account` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
-| 9 | `nomor_nasabah_joinaccount` | `character varying(30)` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
+| 9 | `nomor_nasabah_joinaccount` | `character varying(30)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 10 | `status_rekening` | `numeric` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
 | 11 | `kode_produk` | `character varying(10)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 12 | `saldo` | `numeric(22,8)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
@@ -2980,8 +2893,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2999,17 +2911,16 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `nomor_rekening` | `character varying(20)` | NO |  |  | YES | partial | synthetic_only | NO | needs_review |
-| 2 | `nama` | `character varying(100)` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
+| 2 | `nama` | `character varying(100)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 3 | `alamat` | `character varying(200)` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
 | 4 | `id_individu` | `numeric` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
-| 5 | `nomor_nasabah` | `character varying(20)` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
+| 5 | `nomor_nasabah` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 
 ### Table `migration.tmp_userapp` <a id="table-migration-tmp-userapp"></a>
 
@@ -3021,8 +2932,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -3046,8 +2956,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -3068,8 +2977,7 @@ Daftar table:
 | Table Type | `temporary` |
 | Classification | `internal` |
 | Source of Truth | NO |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 12 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -3077,7 +2985,7 @@ Daftar table:
 | 1 | `id_batch` | `numeric` | NO |  |  | NO | none | reference_allowed | NO | needs_review |
 | 2 | `upload_date` | `timestamp(6) without time zone` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 3 | `tplcode` | `character varying(10)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
-| 4 | `upload_file_name` | `character varying(100)` | YES |  |  | YES | partial | synthetic_only | NO | needs_review |
+| 4 | `upload_file_name` | `character varying(100)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 5 | `user_input` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 6 | `user_auth` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |
 | 7 | `upload_state` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | NO | needs_review |

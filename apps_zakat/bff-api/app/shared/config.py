@@ -1,5 +1,25 @@
-from pydantic import Field
+import logging
+
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+logger = logging.getLogger(__name__)
+
+DEFAULT_EXPORT_RETENTION_HOURS = 24
+DEFAULT_EXPORT_MAX_ACTIVE = 2
+
+
+def _bounded_int(name: str, value, low: int, high: int, default: int) -> int:
+    """Env bilangan bulat dengan rentang; nilai invalid → default + warning (tidak menggagalkan startup)."""
+    try:
+        number = int(str(value).strip())
+    except (TypeError, ValueError):
+        number = None
+    if number is None or not low <= number <= high:
+        logger.warning("%s tidak valid (harus %d-%d), memakai default %d", name, low, high, default)
+        return default
+    return number
 
 
 class Settings(BaseSettings):
@@ -71,6 +91,23 @@ class Settings(BaseSettings):
         return all(value.strip() for value in (
             self.vapid_public_key, self.vapid_private_key, self.vapid_subject,
         ))
+
+    # Export laporan di belakang layar (#52 Fase 2) — file di volume container bff-api.
+    export_dir: str = "/data/exports"
+    # Masa simpan file export (jam) — env EXPORT_RETENTION_HOURS, valid 1–168; di luar itu → 24.
+    export_retention_hours: int = DEFAULT_EXPORT_RETENTION_HOURS
+    # Maks job aktif (QUEUED/RUNNING) per user — env EXPORT_MAX_ACTIVE_PER_USER, valid 1–20; di luar itu → 2.
+    export_max_active_per_user: int = DEFAULT_EXPORT_MAX_ACTIVE
+
+    @field_validator("export_retention_hours", mode="before")
+    @classmethod
+    def _valid_retention(cls, value):
+        return _bounded_int("EXPORT_RETENTION_HOURS", value, 1, 168, DEFAULT_EXPORT_RETENTION_HOURS)
+
+    @field_validator("export_max_active_per_user", mode="before")
+    @classmethod
+    def _valid_max_active(cls, value):
+        return _bounded_int("EXPORT_MAX_ACTIVE_PER_USER", value, 1, 20, DEFAULT_EXPORT_MAX_ACTIVE)
 
     # Frontend
     frontend_base_url: str = "http://localhost:5173"

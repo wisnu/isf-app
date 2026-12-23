@@ -62,3 +62,15 @@ SELECT setval(
   ),
   true
 );
+
+-- ── transaction.accounttransactionitem ── (asal: transaction/019_accounttransactionitem_accountno_index.sql)
+-- Legacy hanya punya PK; isf-app membaca mutasi per rekening (Inquiry Uang Muka/Piutang, saldo awal).
+-- Tanpa CONCURRENTLY karena runner menjalankan 00–05 dalam satu transaksi (saat cut-over, ±beberapa detik).
+CREATE INDEX IF NOT EXISTS idx_accounttransactionitem_accountno
+    ON transaction.accounttransactionitem (accountno);
+
+-- ── transaction.transaction ── (asal: transaction/020_transaction_transactionid_unique_index.sql)
+-- Legacy zakat tidak punya PK/index pada transactionid (wakaf punya transaction_pkey) → semua join
+-- transaksi seq scan. UNIQUE: gagal (dan seluruh migrasi rollback) bila ada transactionid ganda.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_transaction_transactionid
+    ON transaction.transaction (transactionid);

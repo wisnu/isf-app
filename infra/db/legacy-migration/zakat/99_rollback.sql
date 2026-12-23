@@ -34,4 +34,7 @@ DROP INDEX IF EXISTS transaction.idx_humancapitalpassedreport_donorid;
 -- ALTER TABLE transaction.humancapitalbatch DROP COLUMN IF EXISTS namafile;
 -- ALTER TABLE transaction.transactiontype DROP COLUMN IF EXISTS jenis_limit;
 
+DROP INDEX IF EXISTS transaction.idx_accounttransactionitem_accountno;  -- index tambahan (murah, aman di-drop)
+DROP INDEX IF EXISTS transaction.uq_transaction_transactionid;
+
 COMMIT;

@@ -1,12 +1,12 @@
 # Data Dictionary — Schema `school`
 
-Format mengikuti `docs/panduan_format_data_dictionary_corebanking.md`. Field heuristik (`Domain`, `Table Type`, `PII`, `Masking`, `Seed`, `Description`, `Catatan`) ditandai `needs_review` bila tidak dapat ditebak otomatis — silakan tune manual.
+Di-generate oleh `build_datadict.py` dari DB `mziss_laz_dev` pada 2026-12-23. Field heuristik (`Domain`, `Table Type`, `PII`, `Masking`, `Seed`) wajib diverifikasi manual; `Description` / `Catatan` diambil dari `COMMENT ON` bila ada, selain itu `needs_review`. Perubahan manual di file ini akan tertimpa saat regenerasi: simpan deskripsi sebagai `COMMENT ON` di DB.
 
 ## Sequences: `school`
 
-| Nama | Schema | Owned By | Used By | Start | Last Value | Increment | Cache | Cycle | Baseline | Catatan |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `seq_transactionnumber` | `school` |  | needs_review | 1 | 1 | 1 | 1 | NO | YES | Baseline existing, perlu mapping ke table.column |
+| Nama | Schema | Owned By | Used By | Start | Last Value | Increment | Cache | Cycle | Catatan |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `seq_transactionnumber` | `school` |  | needs_review | 1 |  | 1 | 1 | NO | Dipakai via kode (nextval eksplisit) / perlu mapping |
 
 ## Tables
 
@@ -125,8 +125,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -141,9 +140,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (academicvalueid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `academicvalue_pkey` | PRIMARY KEY | `PRIMARY KEY (academicvalueid)` |
 
 ### Table `school.academicvalueitem` <a id="table-school-academicvalueitem"></a>
 
@@ -155,8 +154,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -174,9 +172,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (academicvalueitemid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `academicvalueitem_pkey` | PRIMARY KEY | `PRIMARY KEY (academicvalueitemid)` |
 
 ### Table `school.academicvalueitemtemplate` <a id="table-school-academicvalueitemtemplate"></a>
 
@@ -188,8 +186,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -208,9 +205,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (academicvalueitemtemplateid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `academicvalueitemtemplate_pkey` | PRIMARY KEY | `PRIMARY KEY (academicvalueitemtemplateid)` |
 
 ### Table `school.academicvaluetemplate` <a id="table-school-academicvaluetemplate"></a>
 
@@ -222,8 +219,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -236,9 +232,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (academicvaluetemplateid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `academicvaluetemplate_pkey` | PRIMARY KEY | `PRIMARY KEY (academicvaluetemplateid)` |
 
 ### Table `school.achievement` <a id="table-school-achievement"></a>
 
@@ -250,23 +246,22 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `employeeid` | `character varying(20)` | NO | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 2 | `achievementname` | `character varying(100)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 1 | `employeeid` | `character varying(20)` | NO | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 2 | `achievementname` | `character varying(100)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 3 | `achievementid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
-| 4 | `institution` | `character varying(100)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 5 | `achievementdate` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
+| 4 | `institution` | `character varying(100)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 5 | `achievementdate` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (achievementid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `achievement_pkey` | PRIMARY KEY | `PRIMARY KEY (achievementid)` |
 
 ### Table `school.achievementactivities` <a id="table-school-achievementactivities"></a>
 
@@ -278,8 +273,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -288,15 +282,15 @@ Daftar table:
 | 2 | `mustahiqid` | `integer` | NO |  |  | NO | none | reference_allowed | YES | needs_review |
 | 3 | `productid` | `integer` | NO |  |  | NO | none | reference_allowed | YES | needs_review |
 | 4 | `activityschoolid` | `integer` | NO |  |  | NO | none | reference_allowed | YES | needs_review |
-| 5 | `achievementname` | `character varying(100)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 6 | `institution` | `character varying(100)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 7 | `achievementdate` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
+| 5 | `achievementname` | `character varying(100)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 6 | `institution` | `character varying(100)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 7 | `achievementdate` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (achievementactivitiesid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `achievementactivities_pkey` | PRIMARY KEY | `PRIMARY KEY (achievementactivitiesid)` |
 
 ### Table `school.activityappraisal` <a id="table-school-activityappraisal"></a>
 
@@ -308,8 +302,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -328,9 +321,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (activityappraisalid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `activityappraisal_pkey` | PRIMARY KEY | `PRIMARY KEY (activityappraisalid)` |
 
 ### Table `school.activityappraisalitem` <a id="table-school-activityappraisalitem"></a>
 
@@ -342,8 +335,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -358,9 +350,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (itemid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `activityappraisalitem_pkey` | PRIMARY KEY | `PRIMARY KEY (itemid)` |
 
 ### Table `school.activityappraisalitemtemplate` <a id="table-school-activityappraisalitemtemplate"></a>
 
@@ -372,8 +364,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -395,9 +386,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (itemtemplateid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `activityappraisalitemtemplate_pkey` | PRIMARY KEY | `PRIMARY KEY (itemtemplateid)` |
 
 ### Table `school.activityschool` <a id="table-school-activityschool"></a>
 
@@ -409,8 +400,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -425,9 +415,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (activityschoolid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `activityschool_pkey` | PRIMARY KEY | `PRIMARY KEY (activityschoolid)` |
 
 ### Table `school.agenda` <a id="table-school-agenda"></a>
 
@@ -439,8 +429,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -452,9 +441,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (agendaid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `agenda_pkey` | PRIMARY KEY | `PRIMARY KEY (agendaid)` |
 
 ### Table `school.agendaitem` <a id="table-school-agendaitem"></a>
 
@@ -466,8 +455,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -479,9 +467,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (agendaitemid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `agendaitem_pkey` | PRIMARY KEY | `PRIMARY KEY (agendaitemid)` |
 
 ### Table `school.agendaitemtemplate` <a id="table-school-agendaitemtemplate"></a>
 
@@ -493,8 +481,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -507,9 +494,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (agendaitemtemplateid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `agendaitemtemplate_pkey` | PRIMARY KEY | `PRIMARY KEY (agendaitemtemplateid)` |
 
 ### Table `school.agendatemplate` <a id="table-school-agendatemplate"></a>
 
@@ -521,8 +508,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -535,9 +521,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (agendatemplateid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `agendatemplate_pkey` | PRIMARY KEY | `PRIMARY KEY (agendatemplateid)` |
 
 ### Table `school.appraisal` <a id="table-school-appraisal"></a>
 
@@ -549,8 +535,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -558,22 +543,22 @@ Daftar table:
 | 1 | `annualperiod` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 2 | `appraisaldate` | `timestamp(6) without time zone` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 3 | `appraisalid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
-| 4 | `appraisaltemplateid` | `integer` | YES |  |  | YES | full | synthetic_only | YES | needs_review |
+| 4 | `appraisaltemplateid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 5 | `appraisalyear` | `character varying(4)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 6 | `approvalstatus` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 7 | `monthperiod` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 8 | `weekperiod` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 9 | `appraisalsubject` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 10 | `subjectkeycount` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 11 | `customerid` | `integer` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
+| 11 | `customerid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 12 | `subjectkey1` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 13 | `subjectkey2` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (appraisalid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `appraisal_pkey` | PRIMARY KEY | `PRIMARY KEY (appraisalid)` |
 
 ### Table `school.appraisalitem` <a id="table-school-appraisalitem"></a>
 
@@ -585,8 +570,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -601,9 +585,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (itemid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `appraisalitem_pkey` | PRIMARY KEY | `PRIMARY KEY (itemid)` |
 
 ### Table `school.appraisalitemgroup` <a id="table-school-appraisalitemgroup"></a>
 
@@ -615,8 +599,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -626,9 +609,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (groupname)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `appraisalitemgroup_pkey` | PRIMARY KEY | `PRIMARY KEY (groupname)` |
 
 ### Table `school.appraisalitemtemplate` <a id="table-school-appraisalitemtemplate"></a>
 
@@ -640,13 +623,12 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `appraisaltemplateid` | `integer` | YES |  |  | YES | full | synthetic_only | YES | needs_review |
+| 1 | `appraisaltemplateid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 2 | `boolvaluestandard` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 3 | `description` | `character varying(200)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 4 | `floatvaluestandard` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
@@ -663,9 +645,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (itemtemplateid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `appraisalitemtemplate_pkey` | PRIMARY KEY | `PRIMARY KEY (itemtemplateid)` |
 
 ### Table `school.appraisaltemplate` <a id="table-school-appraisaltemplate"></a>
 
@@ -677,22 +659,21 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `appraisalname` | `character varying(50)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 2 | `appraisaltemplateid` | `integer` | NO |  | PK | YES | full | synthetic_only | YES | needs_review |
+| 2 | `appraisaltemplateid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 | 3 | `description` | `character varying(200)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 4 | `formula` | `character varying(285)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (appraisaltemplateid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `appraisaltemplate_pkey` | PRIMARY KEY | `PRIMARY KEY (appraisaltemplateid)` |
 
 ### Table `school.attendance` <a id="table-school-attendance"></a>
 
@@ -704,38 +685,37 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `attendanceid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `attendancedate` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `attendancestatus` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `arrivalstatus` | `character varying(2)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 5 | `description` | `character varying(100)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 6 | `returntime` | `time(6) without time zone` | YES | NULL::time without time zone |  | NO | none | reference_allowed | YES | needs_review |
+| 2 | `attendancedate` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
+| 3 | `attendancestatus` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 4 | `arrivalstatus` | `character varying(2)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 5 | `description` | `character varying(100)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 6 | `returntime` | `time(6) without time zone` | YES | `NULL::time without time zone` |  | NO | none | reference_allowed | YES | needs_review |
 | 7 | `overtime1` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 8 | `overtime2` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 9 | `overtime3` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 10 | `overtime4` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 11 | `totalovertime` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 12 | `arrivaluserinput` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 13 | `arrivalterminalinput` | `character varying(15)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 14 | `returnuserinput` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 15 | `returnterminalinput` | `character varying(15)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 16 | `employeeid` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 12 | `arrivaluserinput` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 13 | `arrivalterminalinput` | `character varying(15)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 14 | `returnuserinput` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 15 | `returnterminalinput` | `character varying(15)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 16 | `employeeid` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 17 | `arriveovertime` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 18 | `returnovertime` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 19 | `arrivetime` | `time(6) without time zone` | YES | NULL::time without time zone |  | NO | none | reference_allowed | YES | needs_review |
+| 19 | `arrivetime` | `time(6) without time zone` | YES | `NULL::time without time zone` |  | NO | none | reference_allowed | YES | needs_review |
 | 20 | `overtime5` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (attendanceid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `attendance_pkey` | PRIMARY KEY | `PRIMARY KEY (attendanceid)` |
 
 ### Table `school.careerhistory` <a id="table-school-careerhistory"></a>
 
@@ -747,23 +727,22 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `careerhistoryid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `employeeid` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `workunitid` | `character varying(50)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `positionid` | `character varying(50)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 5 | `effectivedate` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
+| 2 | `employeeid` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 3 | `workunitid` | `character varying(50)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 4 | `positionid` | `character varying(50)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 5 | `effectivedate` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (careerhistoryid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `careerhistory_pkey` | PRIMARY KEY | `PRIMARY KEY (careerhistoryid)` |
 
 ### Table `school.classhistory` <a id="table-school-classhistory"></a>
 
@@ -775,8 +754,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -791,9 +769,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (classhistoryid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `classhistory_pkey` | PRIMARY KEY | `PRIMARY KEY (classhistoryid)` |
 
 ### Table `school.club` <a id="table-school-club"></a>
 
@@ -805,8 +783,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -819,9 +796,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (clubid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `club_pkey` | PRIMARY KEY | `PRIMARY KEY (clubid)` |
 
 ### Table `school.companion` <a id="table-school-companion"></a>
 
@@ -833,22 +810,21 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `customerid` | `integer` | NO |  |  | YES | partial | synthetic_only | YES | needs_review |
+| 1 | `customerid` | `integer` | NO |  |  | NO | none | reference_allowed | YES | needs_review |
 | 2 | `companionid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 | 3 | `parentid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 4 | `companionextnumber` | `character varying(60)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (companionid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `companion_pkey` | PRIMARY KEY | `PRIMARY KEY (companionid)` |
 
 ### Table `school.companioncontract` <a id="table-school-companioncontract"></a>
 
@@ -860,8 +836,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -883,9 +858,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (contractno)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `companioncontract_pkey` | PRIMARY KEY | `PRIMARY KEY (contractno)` |
 
 ### Table `school.companionproduct` <a id="table-school-companionproduct"></a>
 
@@ -897,8 +872,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -909,9 +883,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (productid, companionid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `companionproduct_pkey` | PRIMARY KEY | `PRIMARY KEY (productid, companionid)` |
 
 ### Table `school.companionvisit` <a id="table-school-companionvisit"></a>
 
@@ -923,8 +897,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -941,9 +914,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (companionvisitid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `companionvisit_pkey` | PRIMARY KEY | `PRIMARY KEY (companionvisitid)` |
 
 ### Table `school.companionvisititem` <a id="table-school-companionvisititem"></a>
 
@@ -955,8 +928,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -971,9 +943,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (itemid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `companionvisititem_pkey` | PRIMARY KEY | `PRIMARY KEY (itemid)` |
 
 ### Table `school.companionvisititemtemplate` <a id="table-school-companionvisititemtemplate"></a>
 
@@ -985,8 +957,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1006,9 +977,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (itemtemplateid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `companionvisititemtemplate_pkey` | PRIMARY KEY | `PRIMARY KEY (itemtemplateid)` |
 
 ### Table `school.contracthistory` <a id="table-school-contracthistory"></a>
 
@@ -1020,23 +991,22 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `employeeid` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 2 | `contractno` | `character varying(100)` | NO | NULL::character varying | PK | NO | none | reference_allowed | YES | needs_review |
-| 3 | `initialcontractperiod` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `endcontractperiod` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
-| 5 | `description` | `character varying(100)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 1 | `employeeid` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 2 | `contractno` | `character varying(100)` | NO | `NULL::character varying` | PK | NO | none | reference_allowed | YES | needs_review |
+| 3 | `initialcontractperiod` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
+| 4 | `endcontractperiod` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
+| 5 | `description` | `character varying(100)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (contractno)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `contracthistory_pkey` | PRIMARY KEY | `PRIMARY KEY (contractno)` |
 
 ### Table `school.custom_idgen` <a id="table-school-custom-idgen"></a>
 
@@ -1048,8 +1018,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 26 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1061,9 +1030,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (idname, idcode)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `custom_idgen_pkey` | PRIMARY KEY | `PRIMARY KEY (idname, idcode)` |
 
 ### Table `school.customer` <a id="table-school-customer"></a>
 
@@ -1075,13 +1044,12 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 1 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `customerid` | `integer` | NO |  | PK | YES | partial | synthetic_only | YES | needs_review |
+| 1 | `customerid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 | 2 | `customername` | `character varying(50)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 3 | `addresscity` | `character varying(50)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 4 | `addresskecamatan` | `character varying(50)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
@@ -1091,21 +1059,21 @@ Daftar table:
 | 8 | `addressstreet` | `character varying(200)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 9 | `addresssubdistrict` | `character varying(50)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 10 | `branchcode` | `character varying(5)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 11 | `customerno` | `character varying(30)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
-| 12 | `customerstatus` | `character varying(1)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
+| 11 | `customerno` | `character varying(30)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 12 | `customerstatus` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 13 | `phonenumber` | `character varying(60)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 14 | `idpropinsi` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 15 | `idnegara` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 16 | `customertype` | `character varying(2)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
+| 16 | `customertype` | `character varying(2)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 17 | `fax` | `character varying(60)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 18 | `email` | `character varying(60)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
-| 19 | `customernickname` | `character varying(30)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
+| 19 | `customernickname` | `character varying(30)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (customerid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `customer_pkey` | PRIMARY KEY | `PRIMARY KEY (customerid)` |
 
 ### Table `school.customercorporate` <a id="table-school-customercorporate"></a>
 
@@ -1117,14 +1085,13 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `customerid` | `integer` | NO |  | PK | YES | partial | synthetic_only | YES | needs_review |
-| 2 | `cpname` | `character varying(150)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 1 | `customerid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
+| 2 | `cpname` | `character varying(150)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 3 | `cpphonenumber` | `character varying(60)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 4 | `cpmobilenumber` | `character varying(60)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 5 | `corporationnumber` | `character varying(60)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
@@ -1133,9 +1100,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (customerid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `customercorporate_pkey` | PRIMARY KEY | `PRIMARY KEY (customerid)` |
 
 ### Table `school.customerpersonal` <a id="table-school-customerpersonal"></a>
 
@@ -1147,35 +1114,34 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 1 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `customerid` | `integer` | NO |  | PK | YES | partial | synthetic_only | YES | needs_review |
+| 1 | `customerid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 | 2 | `birthdate` | `timestamp(6) without time zone` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 3 | `birthplace` | `character varying(50)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
-| 4 | `identitytype` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 5 | `identitynumber` | `character varying(30)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 4 | `identitytype` | `character varying(1)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
+| 5 | `identitynumber` | `character varying(30)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 6 | `formaleducation` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 7 | `gender` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 8 | `marital` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 9 | `religion` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 10 | `totalfamily` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 11 | `worksector` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 12 | `customerpersonaltype` | `character varying(1)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
-| 13 | `fathername` | `character varying(200)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 12 | `customerpersonaltype` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
+| 13 | `fathername` | `character varying(200)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 14 | `fatheroccupation` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 15 | `fatherbirthdate` | `timestamp(6) without time zone` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 16 | `fatherbirthplace` | `character varying(50)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 17 | `fathereducation` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 18 | `fatherphonenumber` | `character varying(50)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 19 | `mothername` | `character varying(200)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
-| 20 | `motheroccupation` | `integer` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
+| 20 | `motheroccupation` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 21 | `motherbirthdate` | `timestamp(6) without time zone` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 22 | `motherbirthplace` | `character varying(50)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
-| 23 | `mothereducation` | `integer` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
+| 23 | `mothereducation` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 24 | `motherphonenumber` | `character varying(50)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 | 25 | `guardianname` | `character varying(200)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 26 | `guardianoccupation` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
@@ -1198,9 +1164,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (customerid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `customerpersonal_pkey` | PRIMARY KEY | `PRIMARY KEY (customerid)` |
 
 ### Table `school.education` <a id="table-school-education"></a>
 
@@ -1212,26 +1178,25 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `educationid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 | 2 | `individuid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `eduyear` | `character varying(4)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `eduinstitution` | `character varying(100)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 5 | `educationtype` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 3 | `eduyear` | `character varying(4)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 4 | `eduinstitution` | `character varying(100)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 5 | `educationtype` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 6 | `nilai` | `character varying(10)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 7 | `description` | `character varying(50)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 8 | `alamat` | `character varying(100)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (educationid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `education_pkey` | PRIMARY KEY | `PRIMARY KEY (educationid)` |
 
 ### Table `school.employee` <a id="table-school-employee"></a>
 
@@ -1243,37 +1208,36 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `employeeid` | `character varying(20)` | NO | NULL::character varying | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `supervisorid` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 1 | `employeeid` | `character varying(20)` | NO | `NULL::character varying` | PK | NO | none | reference_allowed | YES | needs_review |
+| 2 | `supervisorid` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 3 | `individuid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 4 | `performanceappraisalid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 5 | `targetachievementid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 6 | `workunitid` | `character varying(50)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 7 | `positionid` | `character varying(50)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 8 | `employeestatus` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 9 | `employeeentrydate` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
+| 6 | `workunitid` | `character varying(50)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 7 | `positionid` | `character varying(50)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 8 | `employeestatus` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 9 | `employeeentrydate` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
 | 10 | `rank` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 11 | `salaryhistoryid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 12 | `careerhistoryid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 13 | `rankhistoryid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 14 | `edpid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 15 | `isactive` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 16 | `nonactivedescription` | `character varying(100)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 17 | `nonactivedate` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
+| 15 | `isactive` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 16 | `nonactivedescription` | `character varying(100)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 17 | `nonactivedate` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
 | 18 | `basicsalary` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 19 | `productid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (employeeid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `employee_pkey` | PRIMARY KEY | `PRIMARY KEY (employeeid)` |
 
 ### Table `school.employeedevelopmentprogram` <a id="table-school-employeedevelopmentprogram"></a>
 
@@ -1285,27 +1249,26 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `edpid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `employeeid` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `edpfile` | `character varying(200)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `edplegalfile` | `character varying(200)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 5 | `evaluatoremployee` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 6 | `periodyear` | `character varying(4)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 7 | `edpdate` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
-| 8 | `inputdate` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
+| 2 | `employeeid` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 3 | `edpfile` | `character varying(200)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 4 | `edplegalfile` | `character varying(200)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 5 | `evaluatoremployee` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 6 | `periodyear` | `character varying(4)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 7 | `edpdate` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
+| 8 | `inputdate` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
 | 9 | `schoolyearcode` | `character varying(5)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (edpid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `employeedevelopmentprogram_pkey` | PRIMARY KEY | `PRIMARY KEY (edpid)` |
 
 ### Table `school.employeetraining` <a id="table-school-employeetraining"></a>
 
@@ -1317,25 +1280,24 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `trainingid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `trainingdate` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `trainingvalue` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `certificate` | `character varying(30)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 5 | `traininglocation` | `character varying(100)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 6 | `employeeid` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 7 | `trainingdateend` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
+| 2 | `trainingdate` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
+| 3 | `trainingvalue` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 4 | `certificate` | `character varying(30)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 5 | `traininglocation` | `character varying(100)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 6 | `employeeid` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 7 | `trainingdateend` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (trainingid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `employeetraining_pkey` | PRIMARY KEY | `PRIMARY KEY (trainingid)` |
 
 ### Table `school.enum_int` <a id="table-school-enum-int"></a>
 
@@ -1347,21 +1309,20 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 79 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `enum_name` | `character varying(32)` | NO |  | PK | YES | partial | synthetic_only | YES | needs_review |
+| 1 | `enum_name` | `character varying(32)` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 | 2 | `enum_value` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 | 3 | `enum_description` | `character varying(50)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (enum_name, enum_value)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `enum_int_pkey` | PRIMARY KEY | `PRIMARY KEY (enum_name, enum_value)` |
 
 ### Table `school.enum_varchar` <a id="table-school-enum-varchar"></a>
 
@@ -1373,21 +1334,20 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 208 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `enum_name` | `character varying(32)` | NO |  | PK | YES | partial | synthetic_only | YES | needs_review |
+| 1 | `enum_name` | `character varying(32)` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 | 2 | `enum_value` | `character varying(2)` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 | 3 | `enum_description` | `character varying(50)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (enum_name, enum_value)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `enum_varchar_pkey` | PRIMARY KEY | `PRIMARY KEY (enum_name, enum_value)` |
 
 ### Table `school.equipment` <a id="table-school-equipment"></a>
 
@@ -1399,8 +1359,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1414,9 +1373,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (equipmentid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `equipment_pkey` | PRIMARY KEY | `PRIMARY KEY (equipmentid)` |
 
 ### Table `school.family` <a id="table-school-family"></a>
 
@@ -1428,27 +1387,26 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `familyid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 | 2 | `individuid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `gender` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `familyname` | `character varying(100)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 5 | `birthdate` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | YES | partial | synthetic_only | YES | needs_review |
-| 6 | `birthplace` | `character varying(60)` | YES | NULL::character varying |  | YES | partial | synthetic_only | YES | needs_review |
+| 3 | `gender` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 4 | `familyname` | `character varying(100)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 5 | `birthdate` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | YES | partial | synthetic_only | YES | needs_review |
+| 6 | `birthplace` | `character varying(60)` | YES | `NULL::character varying` |  | YES | partial | synthetic_only | YES | needs_review |
 | 7 | `relationships` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 8 | `education` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 9 | `worksector` | `character varying(100)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 9 | `worksector` | `character varying(100)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (familyid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `family_pkey` | PRIMARY KEY | `PRIMARY KEY (familyid)` |
 
 ### Table `school.formaleducation` <a id="table-school-formaleducation"></a>
 
@@ -1460,8 +1418,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1473,9 +1430,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (educationid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `formaleducation_pkey` | PRIMARY KEY | `PRIMARY KEY (educationid)` |
 
 ### Table `school.healthplafond` <a id="table-school-healthplafond"></a>
 
@@ -1487,26 +1444,25 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 1 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `employeeid` | `character varying(20)` | NO | NULL::character varying | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `empid` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 1 | `employeeid` | `character varying(20)` | NO | `NULL::character varying` | PK | NO | none | reference_allowed | YES | needs_review |
+| 2 | `empid` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 3 | `outpatientplafond` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 4 | `inpatientplafond` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 5 | `totalplafond` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 6 | `realization` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 7 | `finalbalance` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 8 | `currentyear` | `character varying(4)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 8 | `currentyear` | `character varying(4)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (employeeid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `healthplafond_pkey` | PRIMARY KEY | `PRIMARY KEY (employeeid)` |
 
 ### Table `school.healthreimbursement` <a id="table-school-healthreimbursement"></a>
 
@@ -1518,23 +1474,22 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 48 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `rank` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `reimbursementtype` | `character varying(2)` | NO | NULL::character varying | PK | NO | none | reference_allowed | YES | needs_review |
-| 3 | `maritalstatus` | `character varying(2)` | NO | NULL::character varying | PK | NO | none | reference_allowed | YES | needs_review |
+| 2 | `reimbursementtype` | `character varying(2)` | NO | `NULL::character varying` | PK | NO | none | reference_allowed | YES | needs_review |
+| 3 | `maritalstatus` | `character varying(2)` | NO | `NULL::character varying` | PK | NO | none | reference_allowed | YES | needs_review |
 | 4 | `reimbursementvalue` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 5 | `description` | `character varying(100)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 5 | `description` | `character varying(100)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (rank, reimbursementtype, maritalstatus)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `healthreimbursement_pkey` | PRIMARY KEY | `PRIMARY KEY (rank, reimbursementtype, maritalstatus)` |
 
 ### Table `school.id_gen` <a id="table-school-id-gen"></a>
 
@@ -1546,8 +1501,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 20 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1558,9 +1512,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (id_code)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `id_gen_pkey` | PRIMARY KEY | `PRIMARY KEY (id_code)` |
 
 ### Table `school.individu` <a id="table-school-individu"></a>
 
@@ -1572,52 +1526,51 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `individuid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `individuname` | `character varying(50)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `addresscity` | `character varying(50)` | YES | NULL::character varying |  | YES | partial | synthetic_only | YES | needs_review |
-| 4 | `addresskecamatan` | `character varying(50)` | YES | NULL::character varying |  | YES | partial | synthetic_only | YES | needs_review |
-| 5 | `addresskelurahan` | `character varying(50)` | YES | NULL::character varying |  | YES | partial | synthetic_only | YES | needs_review |
-| 6 | `addresspostalcode` | `character varying(10)` | YES | NULL::character varying |  | YES | partial | synthetic_only | YES | needs_review |
-| 7 | `addressstate` | `character varying(50)` | YES | NULL::character varying |  | YES | partial | synthetic_only | YES | needs_review |
-| 8 | `addressstreet` | `character varying(200)` | YES | NULL::character varying |  | YES | partial | synthetic_only | YES | needs_review |
-| 9 | `addresssubdistrict` | `character varying(50)` | YES | NULL::character varying |  | YES | partial | synthetic_only | YES | needs_review |
-| 10 | `branchcode` | `character varying(5)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 11 | `individuno` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 12 | `individutype` | `character varying(2)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 13 | `individustatus` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 14 | `birthdate` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | YES | partial | synthetic_only | YES | needs_review |
-| 15 | `birthplace` | `character varying(50)` | YES | NULL::character varying |  | YES | partial | synthetic_only | YES | needs_review |
-| 16 | `gender` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 2 | `individuname` | `character varying(50)` | YES | `NULL::character varying` |  | YES | partial | synthetic_only | YES | needs_review |
+| 3 | `addresscity` | `character varying(50)` | YES | `NULL::character varying` |  | YES | partial | synthetic_only | YES | needs_review |
+| 4 | `addresskecamatan` | `character varying(50)` | YES | `NULL::character varying` |  | YES | partial | synthetic_only | YES | needs_review |
+| 5 | `addresskelurahan` | `character varying(50)` | YES | `NULL::character varying` |  | YES | partial | synthetic_only | YES | needs_review |
+| 6 | `addresspostalcode` | `character varying(10)` | YES | `NULL::character varying` |  | YES | partial | synthetic_only | YES | needs_review |
+| 7 | `addressstate` | `character varying(50)` | YES | `NULL::character varying` |  | YES | partial | synthetic_only | YES | needs_review |
+| 8 | `addressstreet` | `character varying(200)` | YES | `NULL::character varying` |  | YES | partial | synthetic_only | YES | needs_review |
+| 9 | `addresssubdistrict` | `character varying(50)` | YES | `NULL::character varying` |  | YES | partial | synthetic_only | YES | needs_review |
+| 10 | `branchcode` | `character varying(5)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 11 | `individuno` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 12 | `individutype` | `character varying(2)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 13 | `individustatus` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 14 | `birthdate` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | YES | partial | synthetic_only | YES | needs_review |
+| 15 | `birthplace` | `character varying(50)` | YES | `NULL::character varying` |  | YES | partial | synthetic_only | YES | needs_review |
+| 16 | `gender` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 17 | `formaleducation` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 18 | `marital` | `character varying(2)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 18 | `marital` | `character varying(2)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 19 | `religion` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 20 | `identitytype` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 21 | `identitynumber` | `character varying(30)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 22 | `phonenumber` | `character varying(20)` | YES | NULL::character varying |  | YES | partial | synthetic_only | YES | needs_review |
-| 23 | `initialname` | `character varying(3)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 24 | `mobilenumberpersonal` | `character varying(40)` | YES | NULL::character varying |  | YES | partial | synthetic_only | YES | needs_review |
-| 25 | `mobilenumbercorporate` | `character varying(40)` | YES | NULL::character varying |  | YES | partial | synthetic_only | YES | needs_review |
-| 26 | `emailpersonal` | `character varying(60)` | YES | NULL::character varying |  | YES | partial | synthetic_only | YES | needs_review |
-| 27 | `emailcorporate` | `character varying(60)` | YES | NULL::character varying |  | YES | partial | synthetic_only | YES | needs_review |
-| 28 | `photo1` | `character varying(200)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 29 | `photo2` | `character varying(200)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 30 | `photo3` | `character varying(200)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 20 | `identitytype` | `character varying(1)` | YES | `NULL::character varying` |  | YES | partial | synthetic_only | YES | needs_review |
+| 21 | `identitynumber` | `character varying(30)` | YES | `NULL::character varying` |  | YES | partial | synthetic_only | YES | needs_review |
+| 22 | `phonenumber` | `character varying(20)` | YES | `NULL::character varying` |  | YES | partial | synthetic_only | YES | needs_review |
+| 23 | `initialname` | `character varying(3)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 24 | `mobilenumberpersonal` | `character varying(40)` | YES | `NULL::character varying` |  | YES | partial | synthetic_only | YES | needs_review |
+| 25 | `mobilenumbercorporate` | `character varying(40)` | YES | `NULL::character varying` |  | YES | partial | synthetic_only | YES | needs_review |
+| 26 | `emailpersonal` | `character varying(60)` | YES | `NULL::character varying` |  | YES | partial | synthetic_only | YES | needs_review |
+| 27 | `emailcorporate` | `character varying(60)` | YES | `NULL::character varying` |  | YES | partial | synthetic_only | YES | needs_review |
+| 28 | `photo1` | `character varying(200)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 29 | `photo2` | `character varying(200)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 30 | `photo3` | `character varying(200)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 31 | `dependent` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 32 | `accountno` | `character varying(20)` | YES | NULL::character varying |  | YES | partial | synthetic_only | YES | needs_review |
+| 32 | `accountno` | `character varying(20)` | YES | `NULL::character varying` |  | YES | partial | synthetic_only | YES | needs_review |
 | 33 | `idpropinsi` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 34 | `alamattinggal` | `character varying(200)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (individuid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `individu_pkey` | PRIMARY KEY | `PRIMARY KEY (individuid)` |
 
 ### Table `school.infrastructure` <a id="table-school-infrastructure"></a>
 
@@ -1629,8 +1582,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 1 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1642,9 +1594,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (infrastructureid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `infrastructure_pkey` | PRIMARY KEY | `PRIMARY KEY (infrastructureid)` |
 
 ### Table `school.logincorporate` <a id="table-school-logincorporate"></a>
 
@@ -1656,20 +1608,19 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 1 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `login` | `character varying(20)` | NO | NULL::character varying | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `employeeid` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 1 | `login` | `character varying(20)` | NO | `NULL::character varying` | PK | NO | none | reference_allowed | YES | needs_review |
+| 2 | `employeeid` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (login)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `logincorporate_pkey` | PRIMARY KEY | `PRIMARY KEY (login)` |
 
 ### Table `school.mustahiq` <a id="table-school-mustahiq"></a>
 
@@ -1681,22 +1632,21 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 1 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `mustahiqtype` | `character varying(2)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 2 | `mustahiqid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
-| 3 | `customerid` | `integer` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
+| 3 | `customerid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 4 | `companionid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (mustahiqid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `mustahiq_pkey` | PRIMARY KEY | `PRIMARY KEY (mustahiqid)` |
 
 ### Table `school.mustahiqpersonal` <a id="table-school-mustahiqpersonal"></a>
 
@@ -1708,8 +1658,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 1 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1718,9 +1667,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (mustahiqid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `mustahiqpersonal_pkey` | PRIMARY KEY | `PRIMARY KEY (mustahiqid)` |
 
 ### Table `school.mustahiqproduct` <a id="table-school-mustahiqproduct"></a>
 
@@ -1732,8 +1681,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 1 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1754,9 +1702,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (productid, mustahiqid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `mustahiqproduct_pkey` | PRIMARY KEY | `PRIMARY KEY (productid, mustahiqid)` |
 
 ### Table `school.negara` <a id="table-school-negara"></a>
 
@@ -1768,20 +1716,19 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 1 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `idnegara` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `nama_negara` | `character varying(20)` | YES |  |  | YES | partial | synthetic_only | YES | needs_review |
+| 2 | `nama_negara` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (idnegara)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `negara_pkey` | PRIMARY KEY | `PRIMARY KEY (idnegara)` |
 
 ### Table `school.nonformaleducation` <a id="table-school-nonformaleducation"></a>
 
@@ -1793,20 +1740,19 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `educationid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `educationname` | `character varying(100)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 2 | `educationname` | `character varying(100)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (educationid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `nonformaleducation_pkey` | PRIMARY KEY | `PRIMARY KEY (educationid)` |
 
 ### Table `school.officialreport` <a id="table-school-officialreport"></a>
 
@@ -1818,8 +1764,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1833,9 +1778,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (officialreportid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `officialreport_pkey` | PRIMARY KEY | `PRIMARY KEY (officialreportid)` |
 
 ### Table `school.officialreportofdamage` <a id="table-school-officialreportofdamage"></a>
 
@@ -1847,8 +1792,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1858,9 +1802,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (officialreportid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `officialreportofdamage_pkey` | PRIMARY KEY | `PRIMARY KEY (officialreportid)` |
 
 ### Table `school.officialreportofreplacement` <a id="table-school-officialreportofreplacement"></a>
 
@@ -1872,8 +1816,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -1883,9 +1826,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (officialreportid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `officialreportofreplacement_pkey` | PRIMARY KEY | `PRIMARY KEY (officialreportid)` |
 
 ### Table `school.offwork` <a id="table-school-offwork"></a>
 
@@ -1897,38 +1840,37 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `offworkid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `applicationdate` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `offworkbegin` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `offworkend` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
+| 2 | `applicationdate` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
+| 3 | `offworkbegin` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
+| 4 | `offworkend` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
 | 5 | `intervalday` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 6 | `applicationstatus` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 7 | `offworkstatus` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 8 | `userinput` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 9 | `dateinput` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
-| 10 | `terminalinput` | `character varying(15)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 11 | `userapprover` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 12 | `dateapprover` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
-| 13 | `terminalapprover` | `character varying(15)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 14 | `userproceed` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 15 | `dateproceed` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
-| 16 | `terminalproceed` | `character varying(15)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 17 | `employeeid` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 18 | `comebackworkdate` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
-| 19 | `offworktype` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 20 | `offworkaddress` | `character varying(200)` | YES | NULL::character varying |  | YES | partial | synthetic_only | YES | needs_review |
+| 6 | `applicationstatus` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 7 | `offworkstatus` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 8 | `userinput` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 9 | `dateinput` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
+| 10 | `terminalinput` | `character varying(15)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 11 | `userapprover` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 12 | `dateapprover` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
+| 13 | `terminalapprover` | `character varying(15)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 14 | `userproceed` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 15 | `dateproceed` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
+| 16 | `terminalproceed` | `character varying(15)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 17 | `employeeid` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 18 | `comebackworkdate` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
+| 19 | `offworktype` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 20 | `offworkaddress` | `character varying(200)` | YES | `NULL::character varying` |  | YES | partial | synthetic_only | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (offworkid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `offwork_pkey` | PRIMARY KEY | `PRIMARY KEY (offworkid)` |
 
 ### Table `school.offworkmaternity` <a id="table-school-offworkmaternity"></a>
 
@@ -1940,22 +1882,21 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `offworkid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `maternitytype` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 2 | `maternitytype` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 3 | `children` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `maternityestimatedate` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
+| 4 | `maternityestimatedate` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (offworkid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `offworkmaternity_pkey` | PRIMARY KEY | `PRIMARY KEY (offworkid)` |
 
 ### Table `school.offworkpermit` <a id="table-school-offworkpermit"></a>
 
@@ -1967,21 +1908,20 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `offworkid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 | 2 | `permitdescription` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `description` | `character varying(100)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 3 | `description` | `character varying(100)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (offworkid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `offworkpermit_pkey` | PRIMARY KEY | `PRIMARY KEY (offworkid)` |
 
 ### Table `school.offworkplafond` <a id="table-school-offworkplafond"></a>
 
@@ -1993,30 +1933,29 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `employeeid` | `character varying(20)` | NO | NULL::character varying | PK | NO | none | reference_allowed | YES | needs_review |
+| 1 | `employeeid` | `character varying(20)` | NO | `NULL::character varying` | PK | NO | none | reference_allowed | YES | needs_review |
 | 2 | `previousyearplafond` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 3 | `currentyearplafond` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `cutibesarbegin` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
-| 5 | `currentyear` | `character varying(4)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 6 | `iscurrentallowancetaken` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 7 | `ispreviousallowancetaken` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 8 | `empid` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 9 | `iscutibesar` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 10 | `allowance` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 11 | `currentallowancedate` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
-| 12 | `previousallowancedate` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
+| 4 | `cutibesarbegin` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
+| 5 | `currentyear` | `character varying(4)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 6 | `iscurrentallowancetaken` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 7 | `ispreviousallowancetaken` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 8 | `empid` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 9 | `iscutibesar` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 10 | `allowance` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 11 | `currentallowancedate` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
+| 12 | `previousallowancedate` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (employeeid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `offworkplafond_pkey` | PRIMARY KEY | `PRIMARY KEY (employeeid)` |
 
 ### Table `school.offworkregular` <a id="table-school-offworkregular"></a>
 
@@ -2028,22 +1967,21 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `offworkid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `isallowancetaken` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `offworkyear` | `character varying(4)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `note` | `character varying(200)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 2 | `isallowancetaken` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 3 | `offworkyear` | `character varying(4)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 4 | `note` | `character varying(200)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (offworkid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `offworkregular_pkey` | PRIMARY KEY | `PRIMARY KEY (offworkid)` |
 
 ### Table `school.organizationexperience` <a id="table-school-organizationexperience"></a>
 
@@ -2055,24 +1993,23 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `organizationexperienceid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 | 2 | `individuid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `orgyear` | `character varying(4)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `orginstitution` | `character varying(100)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 5 | `orgposition` | `character varying(100)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 6 | `orgjobdesk` | `character varying(200)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 3 | `orgyear` | `character varying(4)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 4 | `orginstitution` | `character varying(100)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 5 | `orgposition` | `character varying(100)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 6 | `orgjobdesk` | `character varying(200)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (organizationexperienceid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `organizationexperience_pkey` | PRIMARY KEY | `PRIMARY KEY (organizationexperienceid)` |
 
 ### Table `school.paemployee` <a id="table-school-paemployee"></a>
 
@@ -2084,8 +2021,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2106,9 +2042,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (performanceappraisalid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `paemployee_pkey` | PRIMARY KEY | `PRIMARY KEY (performanceappraisalid)` |
 
 ### Table `school.parameterglobal` <a id="table-school-parameterglobal"></a>
 
@@ -2120,8 +2056,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 9 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2138,9 +2073,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (kode_parameter)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `parameterglobal_pkey` | PRIMARY KEY | `PRIMARY KEY (kode_parameter)` |
 
 ### Table `school.paschool` <a id="table-school-paschool"></a>
 
@@ -2152,8 +2087,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2165,9 +2099,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (performanceappraisalid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `paschool_pkey` | PRIMARY KEY | `PRIMARY KEY (performanceappraisalid)` |
 
 ### Table `school.performanceappraisal` <a id="table-school-performanceappraisal"></a>
 
@@ -2179,29 +2113,28 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `performanceappraisalid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `appraisaldate` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
+| 2 | `appraisaldate` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
 | 3 | `totalvalue` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `inputuser` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 5 | `inputterminal` | `character varying(15)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 6 | `inputdate` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
-| 7 | `generalvaluescale` | `character varying(2)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 8 | `filelegalpa` | `character varying(200)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 4 | `inputuser` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 5 | `inputterminal` | `character varying(15)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 6 | `inputdate` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
+| 7 | `generalvaluescale` | `character varying(2)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 8 | `filelegalpa` | `character varying(200)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 9 | `schoolyearcode` | `character varying(5)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 10 | `pptemplateid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 11 | `patype` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (performanceappraisalid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `performanceappraisal_pkey` | PRIMARY KEY | `PRIMARY KEY (performanceappraisalid)` |
 
 ### Table `school.performanceitem` <a id="table-school-performanceitem"></a>
 
@@ -2213,8 +2146,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2223,7 +2155,7 @@ Daftar table:
 | 2 | `parentid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 3 | `value` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 4 | `subtotal` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 5 | `performancevaluescale` | `character varying(2)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 5 | `performancevaluescale` | `character varying(2)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 6 | `performanceappraisalid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 7 | `parameterid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 8 | `itemcode` | `character varying(20)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
@@ -2236,9 +2168,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (performanceitemid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `performanceitem_pkey` | PRIMARY KEY | `PRIMARY KEY (performanceitemid)` |
 
 ### Table `school.performanceparameter` <a id="table-school-performanceparameter"></a>
 
@@ -2250,17 +2182,16 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 136 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `parametername` | `character varying(100)` | NO | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 2 | `description` | `character varying(500)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `isactive` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 1 | `parametername` | `character varying(100)` | NO | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 2 | `description` | `character varying(500)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 3 | `isactive` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 4 | `level` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 5 | `isdetaillevel` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 5 | `isdetaillevel` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 6 | `parameterid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 | 7 | `parametercode` | `character varying(40)` | NO |  |  | NO | none | reference_allowed | YES | needs_review |
 | 8 | `parentid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
@@ -2268,9 +2199,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (parameterid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `performanceparameter_pkey` | PRIMARY KEY | `PRIMARY KEY (parameterid)` |
 
 ### Table `school.position` <a id="table-school-position"></a>
 
@@ -2282,23 +2213,22 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 14 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `positionid` | `character varying(50)` | NO | NULL::character varying | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `description` | `character varying(200)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `jobdescription` | `character varying(500)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `status` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 5 | `nonactivedate` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
+| 1 | `positionid` | `character varying(50)` | NO | `NULL::character varying` | PK | NO | none | reference_allowed | YES | needs_review |
+| 2 | `description` | `character varying(200)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 3 | `jobdescription` | `character varying(500)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 4 | `status` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 5 | `nonactivedate` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (positionid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `position_pkey` | PRIMARY KEY | `PRIMARY KEY (positionid)` |
 
 ### Table `school.pptemplate` <a id="table-school-pptemplate"></a>
 
@@ -2310,8 +2240,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 3 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2324,10 +2253,10 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (pptemplateid)` |  |
-| `pptemplate_pptemplatecode_key` | UNIQUE | `UNIQUE (pptemplatecode)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `pptemplate_pkey` | PRIMARY KEY | `PRIMARY KEY (pptemplateid)` |
+| `pptemplate_pptemplatecode_key` | UNIQUE | `UNIQUE (pptemplatecode)` |
 
 ### Table `school.pptemplateitem` <a id="table-school-pptemplateitem"></a>
 
@@ -2339,8 +2268,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 138 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2352,9 +2280,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (pptemplateid, parameterid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `pptemplateitem_pkey` | PRIMARY KEY | `PRIMARY KEY (pptemplateid, parameterid)` |
 
 ### Table `school.product` <a id="table-school-product"></a>
 
@@ -2366,8 +2294,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 2 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2399,9 +2326,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (productid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `product_pkey` | PRIMARY KEY | `PRIMARY KEY (productid)` |
 
 ### Table `school.productgroup` <a id="table-school-productgroup"></a>
 
@@ -2413,8 +2340,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2424,9 +2350,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (productgroupname)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `productgroup_pkey` | PRIMARY KEY | `PRIMARY KEY (productgroupname)` |
 
 ### Table `school.program` <a id="table-school-program"></a>
 
@@ -2438,8 +2364,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 2 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2450,9 +2375,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (productid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `program_pkey` | PRIMARY KEY | `PRIMARY KEY (productid)` |
 
 ### Table `school.propinsi` <a id="table-school-propinsi"></a>
 
@@ -2464,8 +2389,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 33 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2477,9 +2401,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (idpropinsi)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `propinsi_pkey` | PRIMARY KEY | `PRIMARY KEY (idpropinsi)` |
 
 ### Table `school.rankhistory` <a id="table-school-rankhistory"></a>
 
@@ -2491,22 +2415,21 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `rankhistoryid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `employeeid` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 2 | `employeeid` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 3 | `rank` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `rankeffectivedate` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
+| 4 | `rankeffectivedate` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (rankhistoryid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `rankhistory_pkey` | PRIMARY KEY | `PRIMARY KEY (rankhistoryid)` |
 
 ### Table `school.reimbursementrealization` <a id="table-school-reimbursementrealization"></a>
 
@@ -2518,27 +2441,26 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `reimbursementrealizationid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `reimbursementdate` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
+| 2 | `reimbursementdate` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
 | 3 | `realizationvalue` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 4 | `nominal` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 5 | `finalbalance` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 6 | `employeeid` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 6 | `employeeid` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 7 | `beginbalance` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 8 | `isauthorized` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 9 | `islast` | `character varying(1)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (reimbursementrealizationid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `reimbursementrealization_pkey` | PRIMARY KEY | `PRIMARY KEY (reimbursementrealizationid)` |
 
 ### Table `school.salaryhistory` <a id="table-school-salaryhistory"></a>
 
@@ -2550,28 +2472,27 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `salaryhistoryid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `salaryreceiveddate` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `workunit` | `character varying(50)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `position` | `character varying(50)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 5 | `description` | `character varying(200)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 2 | `salaryreceiveddate` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
+| 3 | `workunit` | `character varying(50)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 4 | `position` | `character varying(50)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 5 | `description` | `character varying(200)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 6 | `salaryvalue` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 7 | `employeeid` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 7 | `employeeid` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 8 | `salaryschemeid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 9 | `monthperiod` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 10 | `yearperiod` | `character varying(4)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 10 | `yearperiod` | `character varying(4)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (salaryhistoryid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `salaryhistory_pkey` | PRIMARY KEY | `PRIMARY KEY (salaryhistoryid)` |
 
 ### Table `school.salaryitemhistory` <a id="table-school-salaryitemhistory"></a>
 
@@ -2583,8 +2504,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2593,13 +2513,13 @@ Daftar table:
 | 2 | `salaryitemvalue` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 3 | `salaryhistoryid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 | 4 | `salaryitemschemeid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 5 | `description` | `character varying(10)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 5 | `description` | `character varying(10)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (salaryitemid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `salaryitemhistory_pkey` | PRIMARY KEY | `PRIMARY KEY (salaryitemid)` |
 
 ### Table `school.salaryitemparameter` <a id="table-school-salaryitemparameter"></a>
 
@@ -2611,27 +2531,26 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 7 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `salaryitemparameterid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `parametername` | `character varying(100)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `isactive` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `description` | `character varying(200)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 2 | `parametername` | `character varying(100)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 3 | `isactive` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 4 | `description` | `character varying(200)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 5 | `itemvaluedefault` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 6 | `formuladefault` | `character varying(100)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 7 | `salaryitemperiod` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 8 | `salaryitemtypedefault` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 9 | `parametergroupid` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 6 | `formuladefault` | `character varying(100)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 7 | `salaryitemperiod` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 8 | `salaryitemtypedefault` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 9 | `parametergroupid` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (salaryitemparameterid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `salaryitemparameter_pkey` | PRIMARY KEY | `PRIMARY KEY (salaryitemparameterid)` |
 
 ### Table `school.salaryitemparametergroup` <a id="table-school-salaryitemparametergroup"></a>
 
@@ -2643,20 +2562,19 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 1 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `parametergroupid` | `character varying(20)` | NO | NULL::character varying | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `description` | `character varying(200)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 1 | `parametergroupid` | `character varying(20)` | NO | `NULL::character varying` | PK | NO | none | reference_allowed | YES | needs_review |
+| 2 | `description` | `character varying(200)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (parametergroupid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `salaryitemparametergroup_pkey` | PRIMARY KEY | `PRIMARY KEY (parametergroupid)` |
 
 ### Table `school.salaryitemscheme` <a id="table-school-salaryitemscheme"></a>
 
@@ -2668,26 +2586,25 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `salaryitemschemeid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `salaryitemschemename` | `character varying(50)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `description` | `character varying(200)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `isactive` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 2 | `salaryitemschemename` | `character varying(50)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 3 | `description` | `character varying(200)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 4 | `isactive` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 5 | `itemvalue` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 6 | `formula` | `character varying(100)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 7 | `salaryitemtype` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 6 | `formula` | `character varying(100)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 7 | `salaryitemtype` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 | 8 | `salaryschemeid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (salaryitemschemeid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `salaryitemscheme_pkey` | PRIMARY KEY | `PRIMARY KEY (salaryitemschemeid)` |
 
 ### Table `school.salaryscheme` <a id="table-school-salaryscheme"></a>
 
@@ -2699,22 +2616,21 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `salaryschemeid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `salaryschemename` | `character varying(50)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `isactive` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `positionid` | `character varying(50)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 2 | `salaryschemename` | `character varying(50)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 3 | `isactive` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 4 | `positionid` | `character varying(50)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (salaryschemeid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `salaryscheme_pkey` | PRIMARY KEY | `PRIMARY KEY (salaryschemeid)` |
 
 ### Table `school.schoolyear` <a id="table-school-schoolyear"></a>
 
@@ -2726,8 +2642,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 1 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2737,9 +2652,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (schoolyearcode)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `schoolyear_pkey` | PRIMARY KEY | `PRIMARY KEY (schoolyearcode)` |
 
 ### Table `school.sessionblob` <a id="table-school-sessionblob"></a>
 
@@ -2751,8 +2666,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2764,9 +2678,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (id)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `sessionblob_pkey` | PRIMARY KEY | `PRIMARY KEY (id)` |
 
 ### Table `school.sourcefound` <a id="table-school-sourcefound"></a>
 
@@ -2778,8 +2692,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 1 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2790,9 +2703,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (sourcefoundid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `sourcefound_pkey` | PRIMARY KEY | `PRIMARY KEY (sourcefoundid)` |
 
 ### Table `school.stockopname` <a id="table-school-stockopname"></a>
 
@@ -2804,8 +2717,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2818,9 +2730,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (stockopnameid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `stockopname_pkey` | PRIMARY KEY | `PRIMARY KEY (stockopnameid)` |
 
 ### Table `school.stockopnameequipment` <a id="table-school-stockopnameequipment"></a>
 
@@ -2832,8 +2744,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2847,9 +2758,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (stockopnameid, equipmentid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `stockopnameequipment_pkey` | PRIMARY KEY | `PRIMARY KEY (stockopnameid, equipmentid)` |
 
 ### Table `school.stockopnametools` <a id="table-school-stockopnametools"></a>
 
@@ -2861,8 +2772,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2878,9 +2788,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (stockopnameid, toolsid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `stockopnametools_pkey` | PRIMARY KEY | `PRIMARY KEY (stockopnameid, toolsid)` |
 
 ### Table `school.student` <a id="table-school-student"></a>
 
@@ -2892,8 +2802,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 1 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2910,9 +2819,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (productid, mustahiqid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `student_pkey` | PRIMARY KEY | `PRIMARY KEY (productid, mustahiqid)` |
 
 ### Table `school.studentclass` <a id="table-school-studentclass"></a>
 
@@ -2924,8 +2833,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2936,9 +2844,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (studentclasscode)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `studentclass_pkey` | PRIMARY KEY | `PRIMARY KEY (studentclasscode)` |
 
 ### Table `school.studenthealth` <a id="table-school-studenthealth"></a>
 
@@ -2950,8 +2858,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2966,9 +2873,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (studenthealthid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `studenthealth_pkey` | PRIMARY KEY | `PRIMARY KEY (studenthealthid)` |
 
 ### Table `school.subject` <a id="table-school-subject"></a>
 
@@ -2980,8 +2887,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -2992,9 +2898,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (subjectid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `subject_pkey` | PRIMARY KEY | `PRIMARY KEY (subjectid)` |
 
 ### Table `school.targetachievement` <a id="table-school-targetachievement"></a>
 
@@ -3006,38 +2912,37 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `targetachievementid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `evaluatoremployee` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `inputdate` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `inputterminal` | `character varying(15)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 5 | `inputuser` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 6 | `targetfile` | `character varying(200)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 7 | `achievementfile` | `character varying(200)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 8 | `targetdate` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
+| 2 | `evaluatoremployee` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 3 | `inputdate` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
+| 4 | `inputterminal` | `character varying(15)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 5 | `inputuser` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 6 | `targetfile` | `character varying(200)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 7 | `achievementfile` | `character varying(200)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 8 | `targetdate` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
 | 9 | `lastsalary` | `double precision` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 10 | `periodyear` | `character varying(4)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 11 | `workunit` | `character varying(50)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 12 | `positionid` | `character varying(50)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 13 | `positioneffectivedate` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
+| 10 | `periodyear` | `character varying(4)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 11 | `workunit` | `character varying(50)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 12 | `positionid` | `character varying(50)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 13 | `positioneffectivedate` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
 | 14 | `rank` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 15 | `rankeffectivedate` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
-| 16 | `employeeid` | `character varying(20)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 17 | `achievementlegalfile` | `character varying(200)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 18 | `targetlegalfile` | `character varying(200)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 19 | `achievementdate` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
+| 15 | `rankeffectivedate` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
+| 16 | `employeeid` | `character varying(20)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 17 | `achievementlegalfile` | `character varying(200)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 18 | `targetlegalfile` | `character varying(200)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 19 | `achievementdate` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
 | 20 | `schoolyearcode` | `character varying(5)` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (targetachievementid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `targetachievement_pkey` | PRIMARY KEY | `PRIMARY KEY (targetachievementid)` |
 
 ### Table `school.toollist` <a id="table-school-toollist"></a>
 
@@ -3049,8 +2954,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -3063,9 +2967,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (toollistid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `toollist_pkey` | PRIMARY KEY | `PRIMARY KEY (toollistid)` |
 
 ### Table `school.tools` <a id="table-school-tools"></a>
 
@@ -3077,8 +2981,7 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
@@ -3096,9 +2999,9 @@ Daftar table:
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (toolsid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `tools_pkey` | PRIMARY KEY | `PRIMARY KEY (toolsid)` |
 
 ### Table `school.training` <a id="table-school-training"></a>
 
@@ -3110,23 +3013,22 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `trainingid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 | 2 | `individuid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `materi` | `character varying(100)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `institution` | `character varying(100)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 5 | `trainingtype` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 3 | `materi` | `character varying(100)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 4 | `institution` | `character varying(100)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 5 | `trainingtype` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (trainingid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `training_pkey` | PRIMARY KEY | `PRIMARY KEY (trainingid)` |
 
 ### Table `school.trainingseminar` <a id="table-school-trainingseminar"></a>
 
@@ -3138,21 +3040,20 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `trainingid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `status` | `character varying(100)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `year` | `character varying(4)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 2 | `status` | `character varying(100)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 3 | `year` | `character varying(4)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (trainingid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `trainingseminar_pkey` | PRIMARY KEY | `PRIMARY KEY (trainingid)` |
 
 ### Table `school.workexperience` <a id="table-school-workexperience"></a>
 
@@ -3164,24 +3065,23 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 0 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `workexperienceid` | `integer` | NO |  | PK | NO | none | reference_allowed | YES | needs_review |
 | 2 | `individuid` | `integer` | YES |  |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `workyear` | `character varying(4)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `workinstitution` | `character varying(100)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 5 | `workposition` | `character varying(100)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 6 | `workjobdesk` | `character varying(200)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 3 | `workyear` | `character varying(4)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 4 | `workinstitution` | `character varying(100)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 5 | `workposition` | `character varying(100)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 6 | `workjobdesk` | `character varying(200)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (workexperienceid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `workexperience_pkey` | PRIMARY KEY | `PRIMARY KEY (workexperienceid)` |
 
 ### Table `school.workunit` <a id="table-school-workunit"></a>
 
@@ -3193,23 +3093,22 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 4 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `workunitid` | `character varying(50)` | NO | NULL::character varying | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `description` | `character varying(200)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 3 | `parentid` | `character varying(50)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 4 | `status` | `character varying(1)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
-| 5 | `nonactivedate` | `timestamp(6) without time zone` | YES | NULL::timestamp without time zone |  | NO | none | reference_allowed | YES | needs_review |
+| 1 | `workunitid` | `character varying(50)` | NO | `NULL::character varying` | PK | NO | none | reference_allowed | YES | needs_review |
+| 2 | `description` | `character varying(200)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 3 | `parentid` | `character varying(50)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 4 | `status` | `character varying(1)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
+| 5 | `nonactivedate` | `timestamp(6) without time zone` | YES | `NULL::timestamp without time zone` |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (workunitid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `workunit_pkey` | PRIMARY KEY | `PRIMARY KEY (workunitid)` |
 
 ### Table `school.workunitposition` <a id="table-school-workunitposition"></a>
 
@@ -3221,18 +3120,17 @@ Daftar table:
 | Table Type | `master` |
 | Classification | `internal` |
 | Source of Truth | YES |
-| Legacy Combined Schema | NO |
-| Future Schema Candidate |  |
+| Estimasi Baris | 11 |
 | Description | needs_review |
 
 | # | Kolom | Tipe | Nullable | Default | Key | PII | Masking | Seed | Source of Truth | Catatan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `workunitid` | `character varying(50)` | NO | NULL::character varying | PK | NO | none | reference_allowed | YES | needs_review |
-| 2 | `positionid` | `character varying(50)` | NO | NULL::character varying | PK | NO | none | reference_allowed | YES | needs_review |
-| 3 | `jobdeskfile` | `character varying(100)` | YES | NULL::character varying |  | NO | none | reference_allowed | YES | needs_review |
+| 1 | `workunitid` | `character varying(50)` | NO | `NULL::character varying` | PK | NO | none | reference_allowed | YES | needs_review |
+| 2 | `positionid` | `character varying(50)` | NO | `NULL::character varying` | PK | NO | none | reference_allowed | YES | needs_review |
+| 3 | `jobdeskfile` | `character varying(100)` | YES | `NULL::character varying` |  | NO | none | reference_allowed | YES | needs_review |
 
 #### Constraints
 
-| Nama | Tipe | Definisi | Catatan |
-| --- | --- | --- | --- |
-| (primary key) | PRIMARY KEY | `PRIMARY KEY (workunitid, positionid)` |  |
+| Nama | Tipe | Definisi |
+| --- | --- | --- |
+| `workunitposition_pkey` | PRIMARY KEY | `PRIMARY KEY (workunitid, positionid)` |

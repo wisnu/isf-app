@@ -18,7 +18,7 @@ import httpx
 from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import JSONResponse
 
-from app.services.auth import AppHTTPError, current_user_id_or_401, has_menu, require_menu
+from app.services.auth import AppHTTPError, current_user_id_or_401, has_menu, menus_allow, require_menu
 from app.services.proxy import get_api_python, internal_client
 from app.services.session_ctx import (
     IDENTITY_FIELDS,
@@ -48,6 +48,21 @@ _ENTITY_MENU: dict[str, dict[str, tuple[str, str]]] = {
 _PENDING_LIST_STATUSES = "PENDING,PROCESSING"
 _MAX_NOTES = 500
 _MAX_BULK_IDS = 100
+
+
+def can_approve_pending(menus: list[dict]) -> bool:
+    """Checker memakai menu monitoring; registry entity dipakai untuk jenis submission."""
+    return bool(_ENTITY_MENU) and menus_allow(menus, _MENU_MONITORING, "edit")
+
+
+def pending_scope(menus: list[dict], fields: dict) -> dict | None:
+    if not can_approve_pending(menus):
+        return None
+    access = fields.get("branch_access", "single")
+    branch = fields.get("primary_branch")
+    if access != "all" and not branch:
+        return None
+    return {"branch_access": access, **({"branch": branch} if access != "all" else {})}
 
 
 # ── Helper umum ───────────────────────────────────────────────────────────────

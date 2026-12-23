@@ -118,7 +118,7 @@ services:
       - "7000:7000"
     volumes:
       - ../apps_zakat/bff-api:/app
-      - bff-data:/data
+      - bff-data:/data   # juga menyimpan file export di /data/exports (#52 Fase 2)
     depends_on:
       api-python:
         condition: service_healthy

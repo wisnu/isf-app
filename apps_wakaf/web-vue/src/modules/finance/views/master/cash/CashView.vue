@@ -126,14 +126,14 @@ const stats = computed(() => ({
     <Card>
       <CardContent class="p-0">
         <div class="overflow-x-auto">
-          <table class="data-table">
+          <table v-stack-mobile class="data-table">
             <thead>
               <tr>
                 <th class="w-24">Kode</th>
                 <th>Nama Kas</th>
-                <th class="max-md:hidden">Pemegang</th>
+                <th class="">Pemegang</th>
                 <th class="text-right">Saldo</th>
-                <th class="max-md:hidden">Update Terakhir</th>
+                <th class="">Update Terakhir</th>
                 <th class="text-center w-20">Status</th>
               </tr>
             </thead>
@@ -145,11 +145,11 @@ const stats = computed(() => ({
               >
                 <td class="font-mono tabular-nums whitespace-nowrap">{{ a.code }}</td>
                 <td class="font-medium">{{ a.name }}</td>
-                <td class="text-muted max-md:hidden">{{ a.holder }}</td>
+                <td class="text-muted ">{{ a.holder }}</td>
                 <td class="text-right font-medium tabular-nums whitespace-nowrap">
                   {{ formatIdr(a.balance) }}
                 </td>
-                <td class="text-muted max-md:hidden whitespace-nowrap">
+                <td class="text-muted  whitespace-nowrap">
                   {{ formatDate(a.updatedAt) }}
                 </td>
                 <td class="text-center">

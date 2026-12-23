@@ -19,6 +19,14 @@ BEGIN
   SELECT count(*) INTO n FROM information_schema.views WHERE table_schema='dwh';
   IF n <> 29 THEN RAISE EXCEPTION 'POSTCHECK: dwh views = % (expected 29)', n; END IF;
 
+  -- Index tambahan di tabel legacy (lihat 01, accounttransactionitem)
+  IF to_regclass('transaction.idx_accounttransactionitem_accountno') IS NULL THEN
+    RAISE EXCEPTION 'POSTCHECK: index transaction.idx_accounttransactionitem_accountno belum ada';
+  END IF;
+  IF to_regclass('transaction.uq_transaction_transactionid') IS NULL THEN
+    RAISE EXCEPTION 'POSTCHECK: index transaction.uq_transaction_transactionid belum ada';
+  END IF;
+
   -- Kolom baru di tabel legacy
   SELECT string_agg(x, ', ') INTO v FROM (VALUES
       ('fund','individualdonor','donorgroup'),

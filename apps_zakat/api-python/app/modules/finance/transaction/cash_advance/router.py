@@ -29,7 +29,7 @@ async def list_uang_muka(
     limit: int = 25,
     date_from: str = "",
     date_to: str = "",
-    employee_id: int = 0,
+    employee_id: str = "",
     authstatus: str = "",
     branch_code: str = "",
 ):
@@ -61,9 +61,12 @@ async def list_uang_muka(
 async def lookup_employee(
     search: str = "",
     branch_code: str = "",
+    active_only: bool = True,
 ):
-    """Lookup employee by name/number."""
-    rows = await cash_advance_service.lookup_employee(search=search, branch_code=branch_code)
+    """Lookup karyawan (personalia). `active_only=false` untuk LPJ: pemegang UM yang sudah nonaktif tetap bisa di-LPJ."""
+    rows = await cash_advance_service.lookup_employee(
+        search=search, branch_code=branch_code, active_only=active_only,
+    )
     return ok({"rows": rows})
 
 

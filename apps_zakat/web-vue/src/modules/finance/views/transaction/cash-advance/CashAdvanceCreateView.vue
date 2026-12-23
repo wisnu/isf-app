@@ -13,7 +13,7 @@ import { useToast } from '@/shared/composables/useToast'
 import { todayIso } from '@/shared/utils/date'
 
 interface EmployeeLookup {
-  employee_id: number
+  employee_id: string
   employee_name: string
   employee_number: string
 }
@@ -29,7 +29,7 @@ const today = todayIso()
 
 const form = ref({
   actual_date: today,
-  employee_id: null as number | null,
+  employee_id: null as string | null,
   employee_name: '',
   cash_account_no: '',
   amount: null as number | null,

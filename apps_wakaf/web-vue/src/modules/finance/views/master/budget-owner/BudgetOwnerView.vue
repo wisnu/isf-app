@@ -106,8 +106,8 @@ onMounted(loadData)
     <div class="rounded-xl border border-border bg-surface overflow-hidden">
 
       <!-- Toolbar -->
-      <div class="px-4 py-2.5 border-b border-border flex items-center gap-3">
-        <div class="relative flex-1 max-w-xs">
+      <div class="px-4 py-2.5 border-b border-border flex flex-wrap items-center gap-3">
+        <div class="relative flex-1 min-w-[140px] max-w-xs">
           <Search class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
           <input
             v-model="searchInput"
@@ -122,7 +122,7 @@ onMounted(loadData)
       </div>
 
       <!-- Pagination (SELALU di atas tabel) -->
-      <div class="px-4 py-2 border-b border-border flex items-center justify-between">
+      <div class="px-4 py-2 border-b border-border flex flex-wrap gap-y-2 items-center justify-between">
         <span class="text-xs text-muted tabular-nums">
           <template v-if="loading">Memuat...</template>
           <template v-else-if="totalRec > 0">
@@ -143,7 +143,7 @@ onMounted(loadData)
 
       <!-- Table -->
       <div class="overflow-x-auto">
-        <table class="data-table">
+        <table v-stack-mobile class="data-table">
           <thead>
             <tr>
               <th>Kode</th>

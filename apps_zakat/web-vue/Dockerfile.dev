@@ -1,7 +1,9 @@
 FROM node:20-alpine
 WORKDIR /app
-COPY package.json ./
-RUN npm install
+# Dependensi dikunci lockfile (npm ci), bukan `npm install` yang mengambil versi terbaru
+# saat build — lihat insiden 2026-12-23 (dev Wakaf disusupi setelah build tanpa lockfile).
+COPY package.json package-lock.json ./
+RUN npm ci --no-audit --no-fund
 COPY . .
 EXPOSE 5173
 CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0"]

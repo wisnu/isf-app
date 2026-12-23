@@ -28,12 +28,14 @@ legacy-migration/
 │       ├── 10_preflight.sql         guard (auth DB kosong & bukan business DB)
 │       ├── 11_schema_isf_auth.sql   GENERATED
 │       ├── 12_reference_data.sql    GENERATED — tenants, menu (105), role_menu_permission (377)
-│       ├── 13_postcheck.sql         assert (user aktif punya password + tenant, akun demo tidak aktif)
+│       ├── 13_postcheck.sql         assert (user aktif punya password + tenant, akun demo tidak aktif, tabel 14 ada)
+│       ├── 14_isf_auth_incremental.sql  \ir migrasi infra/db/migrations/isf_auth/* setelah snapshot 11
+│       │                                (push_subscription, user_session+passkey, export_job)
 │       └── 99_rollback.sql
 └── wakaf/                     struktur sama, lebih kecil: tanpa otorisasi (02) & data referensi (04)
     ├── 00_preflight.sql  01_legacy_tables.sql (3 kolom budgetowner)  03_schema_dwh.sql (13 tabel + 4 view)
     ├── 05_postcheck.sql  90_grants_optional.sql  99_rollback.sql  run_migration.sh  run_auth_migration.sh
-    └── auth/  10–13, 99   (12: menu 18, role_menu_permission 109)
+    └── auth/  10–14, 99   (12: menu 18, role_menu_permission 109; 14: push + session/passkey)
 ```
 
 Kedua portal saling menjaga: skrip zakat menolak DB wakaf dan sebaliknya (pembeda COA:

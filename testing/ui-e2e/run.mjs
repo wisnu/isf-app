@@ -1,12 +1,14 @@
 #!/usr/bin/env node
 // CLI QA browser isf-app. Contoh: node run.mjs --list | --tag smoke | --scenario login-logout --headed
 // Cross-platform (Windows/Linux/macOS): tanpa shell, semua lewat Node.
+import fs from 'node:fs'
 import { spawn } from 'node:child_process'
 import { createRequire } from 'node:module'
 import path from 'node:path'
 import readline from 'node:readline'
 import { ROOT, launchOptions, loadConfig, loadEnvLocal, redact, credentialsFor } from './lib/config.mjs'
 import { discoverScenarios, formatList, selectScenarios } from './lib/scenarios.mjs'
+import { finishRun, startRun } from './lib/db-changes.mjs'
 
 const HELP = `QA browser isf-app (Playwright)
 
@@ -35,10 +37,11 @@ Konfigurasi (prioritas CLI > env QA_* > qa.config.json):
   --config FILE            file config lain
   --dry-run                cetak config & launch options, tanpa menjalankan browser
   --show-report            buka laporan HTML terakhir
+  --open-dashboard         buka dashboard setelah run (tanpa seleksi: dashboard terakhir)
   -h, --help
 `
 
-const BOOL = new Set(['list', 'all', 'headed', 'headless', 'allow-write', 'dry-run', 'show-report', 'help', 'interactive'])
+const BOOL = new Set(['list', 'all', 'headed', 'headless', 'allow-write', 'dry-run', 'show-report', 'open-dashboard', 'help', 'interactive'])
 const VALUE = new Set(['scenario', 'tag', 'base-url', 'slowmo', 'browser', 'viewport', 'retries', 'workers', 'timeout',
   'screenshot', 'video', 'trace', 'output-dir', 'user', 'config'])
 const SHORT = { s: 'scenario', t: 'tag', h: 'help', i: 'interactive' }
@@ -115,6 +118,22 @@ function runPlaywright(args, env) {
   })
 }
 
+function openDashboard(file) {
+  if (!fs.existsSync(file)) {
+    console.error(`Dashboard belum tersedia: ${file}`)
+    return
+  }
+  const windows = process.platform === 'win32'
+  const command = windows ? 'cmd.exe' : process.platform === 'darwin' ? 'open' : 'xdg-open'
+  const args = windows ? ['/d', '/c', 'start', '""', '"%QA_DASHBOARD_FILE%"'] : [file]
+  const child = spawn(command, args, {
+    detached: true, stdio: 'ignore', windowsVerbatimArguments: windows,
+    env: { ...process.env, QA_DASHBOARD_FILE: file },
+  })
+  child.on('error', (e) => console.error(`Gagal membuka dashboard: ${e.message}`))
+  child.unref()
+}
+
 async function main() {
   const o = parseArgs(process.argv.slice(2))
   if (o.help) { console.log(HELP); return 0 }
@@ -135,6 +154,11 @@ async function main() {
 
   let ids
   const wanted = { all: o.all, scenario: csv(o.scenario), tag: csv(o.tag) }
+  const dashboard = path.join(cfg.outputDirAbs, 'dashboard', 'index.html')
+  if (o['open-dashboard'] && !o.interactive && !wanted.all && !wanted.scenario.length && !wanted.tag.length && !o['dry-run']) {
+    openDashboard(dashboard)
+    return fs.existsSync(dashboard) ? 0 : 1
+  }
   if (wanted.all || wanted.scenario.length || wanted.tag.length) {
     const { selected, unknown } = selectScenarios(all, wanted)
     if (unknown.length) throw new Error(`Tidak ditemukan: ${unknown.join(', ')}. Cek dengan --list`)
@@ -159,10 +183,15 @@ async function main() {
     return 0
   }
 
-  console.log(summary + '\n')
+  console.log(summary)
+  console.log(await startRun(cfg) + '\n')
   const env = { ...process.env, QA_RUN: JSON.stringify({ cfg, ids }) }
   const code = await runPlaywright(['test', '--config', path.join(ROOT, 'playwright.config.mjs')], env)
+  const dbFile = await finishRun(cfg).catch((e) => { console.error(`Rekam perubahan DB gagal: ${e.message}`); return null })
+  if (dbFile) console.log(`Perubahan data DB: ${dbFile}`)
   console.log(`\nLaporan HTML: ${path.join(cfg.outputDirAbs, 'html', 'index.html')}  (buka: npm run qa -- --show-report)`)
+  console.log(`Dashboard: ${dashboard}  (buka: npm run qa:dashboard)`)
+  if (o['open-dashboard']) openDashboard(dashboard)
   return code
 }
 

@@ -54,6 +54,22 @@ export function needsManualCheck(row: ManualCheckRow | null | undefined): boolea
     && row.dispatch_error.startsWith(MANUAL_CHECK_MARKER)
 }
 
+/**
+ * Maker-checker: pembuat submission tidak boleh mengotorisasinya sendiri (guard api-python
+ * `start_approve` → 403). Dipakai UI untuk memberi tahu lebih awal; backend tetap sumber kebenaran.
+ * Menolak submission sendiri tetap diizinkan backend.
+ */
+export function isOwnSubmission(
+  row: { submitted_by?: string | null } | null | undefined,
+  username: string | null | undefined,
+): boolean {
+  const norm = (u: string | null | undefined) => (u ?? '').trim().toUpperCase()
+  return !!row && !!norm(username) && norm(row.submitted_by) === norm(username)
+}
+
+export const OWN_SUBMISSION_HINT =
+  'Anda pembuat submission ini — otorisasi harus dilakukan user yang berbeda (maker-checker)'
+
 /** PROCESSING yang masih mungkin selesai sendiri (dispatcher/sweeper) → layak di-auto-refresh. */
 export function isActivelyProcessing(row: ManualCheckRow | null | undefined): boolean {
   return !!row && row.status === 'PROCESSING' && !needsManualCheck(row)

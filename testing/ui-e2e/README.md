@@ -39,7 +39,7 @@ $env:QA_PASS_HADI='xxxx'; $env:QA_PASS_RAIS='xxxx'; $env:QA_PASS_ADM='xxxx'   # 
 set QA_PASS_HADI=xxxx                                                  :: cmd
 ```
 
-Profil tanpa password → skenarionya **SKIP** dengan pesan jelas (bukan crash). Profil: `hadi` (DIST/SPVDIST, semua cabang), `rais` (ACC/KEU, cabang tunggal 001), `adm` (semua role; dipakai skenario yang butuh menu `dashboard.collection`, yang tidak dimiliki HADI).
+Profil tanpa password → skenarionya **SKIP** dengan pesan jelas (bukan crash). Profil: `hadi` (DIST/SPVDIST, semua cabang), `rais` (ACC/KEU, cabang tunggal 001), `adm` (semua role; dipakai skenario yang butuh menu `dashboard.collection`, yang tidak dimiliki HADI; cabang tunggal), `admall` (ADMALLTEST: salinan ADM dengan akses semua cabang, hanya DB dev; dipakai Dashboard Konsolidasi).
 
 ## Perintah
 
@@ -72,6 +72,7 @@ Opsi konfigurasi (prioritas **CLI > env `QA_*` > `qa.config.json`**):
 | `--user PROFIL=USERNAME` | `QA_USER_<PROFIL>` | ganti username profil (password tetap `QA_PASS_<PROFIL>`) |
 | `--allow-write` | `QA_ALLOW_WRITE` | izinkan skenario ber-tag `write` |
 | `--dry-run` | – | cetak config efektif + launch options, tanpa menjalankan browser |
+| `--open-dashboard` | – | buka dashboard setelah run, atau dashboard terakhir bila tanpa seleksi |
 | `--show-report` | – | buka laporan HTML terakhir |
 
 ### Contoh
@@ -103,8 +104,20 @@ Remove-Item Env:QA_BASE_URL            # kembalikan ke default
 ## Laporan
 
 - Terminal: PASS/FAIL/SKIP per skenario + durasi + ringkasan; **exit code ≠ 0** bila ada FAIL (2 = salah argumen/config).
-- HTML: `report/html/index.html` (`node run.mjs --show-report`); artefak (screenshot/video/trace) di `report/artifacts/`.
+- Dashboard: `report/dashboard/index.html` (buka langsung lewat file:// di Windows/Linux, tanpa server). Ringkasan PASS/FAIL/SKIP dan persentase PASS dari total, matriks modul/grup, filter dan pencarian skenario. Klik baris untuk langkah, error, alasan skip, screenshot, video dan trace. Skenario lama masuk modul `lainnya`. Artefak disalin ke `report/dashboard/assets/`; salin seluruh folder dashboard bila ingin memindahkannya.
+- Buka dashboard setelah run: `node run.mjs --tag smoke --open-dashboard`. Buka dashboard terakhir: `npm run qa:dashboard`. Untuk output khusus gunakan `--output-dir` yang sama. Trace dapat dibuka dengan `npx playwright show-trace report/dashboard/assets/<file>.zip` (sesuaikan lokasi output).
+- HTML Playwright: `report/html/index.html` (`node run.mjs --show-report`); artefak (screenshot/video/trace) di `report/artifacts/`.
 - Setiap skenario otomatis gagal bila ada **console error**, `pageerror`, atau **response HTTP 5xx** (`lib/console-guard.mjs`). Pola yang diabaikan: `ignoreConsole` di config atau `guard.allow(/regex/)` di skenario.
+
+### Perubahan data DB (satu file Excel per run)
+
+Setiap run menghasilkan **satu** file `report/db-changes/db-changes-<YYYYMMDD-HHMMSS>.xlsx` yang berisi semua baris yang di-INSERT/UPDATE di DB selama run, dari semua skenario sekaligus. Gunanya untuk mengecek apakah data yang tersimpan sudah benar.
+
+- Sheet **Ringkasan** berisi daftar skenario (status, jam, tabel yang berubah, jumlah baris) dan daftar tabel dengan jumlah INSERT/UPDATE/DELETE dari statistik PostgreSQL. Nama sheet bisa diklik.
+- Ada **satu sheet per tabel**. Kolom `skenario` menunjukkan skenario yang menulis baris itu (berdasarkan jendela xid), `operasi` berisi `INSERT`/`UPDATE` yang ditebak dari kolom waktu buat (`created_at`, `inputdate`, …) atau `INSERT/UPDATE` bila tidak bisa ditebak. Setelah itu menyusul semua kolom tabel apa adanya. Kolom rahasia (password/token/hash/sesi) ditampilkan `***`.
+- Login di awal run masuk ke baris `(di luar skenario: login/setup/proses lain)`.
+- Koneksi DB **hanya membaca**. Atur `QA_DB_<LABEL>` di `.env.local` (lihat `.env.example`). Di host dev, bila tidak diset, koneksi otomatis diambil dari `infra/.env`. Tanpa koneksi DB, fitur ini nonaktif dan run tetap berjalan normal.
+- Keterbatasan: nilai sebelum UPDATE tidak tersedia (yang tampil adalah versi terakhir baris), DELETE hanya berupa jumlah, dan aktivitas user atau proses lain di DB dev pada jam yang sama ikut tercatat. Dispatcher background yang selesai setelah skenario berakhir akan masuk ke skenario berikutnya atau ke "di luar skenario". Akhir run menunggu ±11 detik agar statistik PostgreSQL ter-flush.
 
 ## Skenario awal
 
@@ -146,6 +159,44 @@ Host tanpa xlwt bisa menjalankannya lewat container api-python:
 
 Untuk memakai file hasil generator di skenario, arahkan `setInputFiles` ke `fixtures/generated/...`, atau ke env seperti `ZNR_FIXTURE` untuk Non Rutin.
 
+## Menguji semua menu modul
+
+Satu skenario read-only untuk setiap menu Keuangan (62 menu sidebar + 14 halaman tambah). Gunakan CLI yang sama di Linux dan Windows.
+
+bash / zsh:
+
+```bash
+node run.mjs --tag finance
+node run.mjs --tag finance-report
+node run.mjs -s finance-coa,finance-report-trial-balance
+node run.mjs -s finance-coa --headed --slowmo 300
+node tools/check-menu-coverage.mjs finance
+```
+
+PowerShell:
+
+```powershell
+node run.mjs --tag finance
+node run.mjs --tag finance-report
+node run.mjs -s 'finance-coa,finance-report-trial-balance'
+node run.mjs -s finance-coa --headed --slowmo 300
+node tools/check-menu-coverage.mjs finance
+```
+
+Untuk memilih secara interaktif, jalankan `node run.mjs`, lalu ketik `t:finance-report` atau nomor skenario. Tag grup mengikuti ID grup (`finance-dashboard`, `finance-master`, `finance-budget`, `finance-transaction`, `finance-inquiry`, `finance-upload`, `finance-report`, `finance-monitoring`). Tag tipe seperti `list` berlaku lintas modul.
+
+Data menu ada di `scenarios/finance-menus.mjs`. Tambahkan satu baris `{ group, menu, path, key, type }` per menu dan baris untuk route `/create` jika ada. ID diturunkan dari path, misalnya `/finance/reports/trial-balance` → `finance-report-trial-balance`. Override opsional `user` (default `adm`), `heading` (regex), `skip` (alasan), `allow` (regex pengecualian guard), `pagination: false` (daftar pendek tanpa paginator, hanya tipe `list`), dan `extra(page, { expect, test })` untuk cek tambahan atau mengisi filter laporan sebelum Tampilkan. Beri alasan pada pengecualian agar dapat ditinjau.
+
+| Tipe | Pemeriksaan |
+|---|---|
+| `dashboard` | Kartu KPI atau grafik tampil dan widget bebas error. |
+| `list` | Daftar atau kondisi kosong tampil, serta teks Showing dan kontrol paginator berada di atas tabel berisi data. |
+| `form` | Heading dan field formulir tampil tanpa submit. |
+| `report` | Prompt awal dan Export nonaktif, request data hanya setelah Tampilkan. |
+| `upload` | Input file dan kontrol upload tampil, proses/simpan belum dapat dijalankan. |
+
+Untuk modul lain, buat `scenarios/<modul>-menus.mjs` dengan `export const menus = [...]`, pemetaan label grup ke slug, dan `export const scenarios = menuScenarios('<modul>', groups, menus)` (impor dari `../lib/page-checks.mjs`). Helper menambahkan tag dan annotation `module`, `group`, `menu`, `path`, `menu_key` untuk laporan HTML. Cek cakupan dengan `node tools/check-menu-coverage.mjs <modul>` dan pastikan hasil `--list` benar sebelum run.
+
 ## Menambah skenario
 
 1. Salin `scenarios/_template.mjs` → `scenarios/<id>.mjs` (berawalan `_` diabaikan).
@@ -169,7 +220,7 @@ Error context (snapshot halaman saat gagal): `report/artifacts/<folder>/error-co
 ```
 run.mjs               CLI (pilih skenario, config, jalankan Playwright)
 qa.config.json        config (tanpa secret)       .env.example → .env.local (password, gitignored)
-playwright.config.mjs lib/{config,scenarios,auth,console-guard,fixtures,global-setup,helpers,run-context,runner.spec,summary-reporter}.mjs
+playwright.config.mjs lib/{config,scenarios,auth,console-guard,fixtures,global-setup,helpers,run-context,runner.spec,summary-reporter,dashboard-reporter}.mjs
 scenarios/            satu file per skenario      fixtures/  file uji teracak (generated/ = hasil generator, gitignored)
 tools/                scramble_fixtures.py (acak data sensitif) · generate_fixtures.py (variasi tanggal & nominal)
 ```

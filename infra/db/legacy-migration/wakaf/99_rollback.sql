@@ -12,4 +12,6 @@ DROP SCHEMA IF EXISTS dwh CASCADE;
 --                                     DROP COLUMN IF EXISTS userpengubah,
 --                                     DROP COLUMN IF EXISTS terminalubah;
 
+DROP INDEX IF EXISTS transaction.idx_accounttransactionitem_accountno;  -- index tambahan (murah, aman di-drop)
+
 COMMIT;

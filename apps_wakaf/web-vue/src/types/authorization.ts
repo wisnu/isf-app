@@ -6,6 +6,11 @@ export interface ApprovalLogEntry {
   logged_at: string
 }
 
+/** BFF Wakaf mensyaratkan aksi edit pada menu monitoring untuk semua checker. */
+export function canDecideSubmission(menuActions: Record<string, string[]>): boolean {
+  return (menuActions['finance.monitoring.authorization'] ?? []).includes('edit')
+}
+
 export type SubmissionStatus = 'DRAFT' | 'PENDING' | 'PROCESSING' | 'AUTHORIZED' | 'REJECTED'
 
 export interface SubmissionRow {
@@ -88,5 +93,5 @@ export function summaryText(row: Pick<SubmissionRow, 'entity_type' | 'payload'>)
     const text = [code, name].filter((x) => x !== null && x !== undefined && x !== '').join(' — ')
     return text || '—'
   }
-  return '—'
+  return String(p.description ?? p.filename ?? p.period_name ?? '—')
 }

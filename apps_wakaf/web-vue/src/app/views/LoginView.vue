@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Eye, EyeOff, Globe, Info } from 'lucide-vue-next'
+import { Eye, EyeOff, Fingerprint, Globe, Info } from 'lucide-vue-next'
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
@@ -17,6 +17,8 @@ import { ApiError } from '@/shared/api/client'
 import { portalLabel } from '@/shared/utils/portal'
 import { safeRedirect } from '@/shared/utils/safe-redirect'
 import { useAuthStore } from '@/app/stores/auth.store'
+import { isPasskeyCancelled, usePasskey } from '@/shared/composables/usePasskey'
+import { useToast } from '@/shared/composables/useToast'
 
 const username = ref('')
 const password = ref('')
@@ -25,6 +27,9 @@ const errorMsg = ref<string | null>(null)
 const submitting = ref(false)
 const demoOpen = ref(false)
 
+const passkey = usePasskey()
+const toast = useToast()
+const canUsePasskey = computed(() => passkey.supported.value && passkey.config.value.enabled)
 const auth = useAuthStore()
 const router = useRouter()
 const route = useRoute()
@@ -68,16 +73,22 @@ const passwordChangedNotice = computed(() => route.query.changed === '1')
 
 onMounted(() => {
   auth.loadProviders()
+  void passkey.loadConfig().catch(() => {})
 })
 
-async function submit() {
+async function submit(withPasskey = false) {
+  if (submitting.value) return
   errorMsg.value = null
   submitting.value = true
   try {
-    await auth.login(username.value.trim().toUpperCase(), password.value)
+    if (withPasskey) {
+      auth.establishLogin(await passkey.loginWithPasskey())
+      toast.success('Berhasil masuk dengan passkey.')
+    } else await auth.login(username.value.trim().toUpperCase(), password.value)
     const target = safeRedirect(route.query.redirect)
     router.replace(target)
   } catch (e) {
+    if (withPasskey && isPasskeyCancelled(e)) return
     if (e instanceof ApiError) {
       if (e.code === 'IDENTITY_UNAVAILABLE' || e.code === 'IDENTITY_TIMEOUT') {
         errorMsg.value = 'Layanan identitas sedang tidak tersedia. Coba beberapa saat lagi.'
@@ -128,7 +139,7 @@ function loginWithGoogle() {
           {{ ssoError }}
         </Alert>
 
-        <form class="space-y-4" @submit.prevent="submit">
+        <form class="space-y-4" @submit.prevent="submit()">
           <div class="space-y-1.5">
             <Label for="username">Username</Label>
             <Input
@@ -183,11 +194,17 @@ function loginWithGoogle() {
             </div>
           </div>
 
+          <Button v-if="canUsePasskey" type="button" variant="outline" class="w-full"
+            :disabled="submitting" @click="submit(true)">
+            <Fingerprint class="w-4 h-4" />
+            Masuk dengan passkey
+          </Button>
+
           <Button
             type="button"
             variant="outline"
             class="w-full"
-            :disabled="!auth.providers.google"
+            :disabled="submitting || !auth.providers.google"
             :title="auth.providers.google ? '' : 'Google SSO belum dikonfigurasi'"
             @click="loginWithGoogle"
           >
