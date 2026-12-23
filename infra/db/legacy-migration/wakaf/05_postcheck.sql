@@ -9,6 +9,11 @@ DECLARE
   n int;
   v text;
 BEGIN
+  -- Index tambahan di tabel legacy (lihat 01, accounttransactionitem)
+  IF to_regclass('transaction.idx_accounttransactionitem_accountno') IS NULL THEN
+    RAISE EXCEPTION 'POSTCHECK: index transaction.idx_accounttransactionitem_accountno belum ada';
+  END IF;
+
   SELECT count(*) INTO n FROM information_schema.tables WHERE table_schema='dwh' AND table_type='BASE TABLE';
   IF n <> 13 THEN RAISE EXCEPTION 'POSTCHECK: dwh tables = % (expected 13)', n; END IF;
 
