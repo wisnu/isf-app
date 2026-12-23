@@ -68,7 +68,7 @@ export function isOwnSubmission(
 }
 
 export const OWN_SUBMISSION_HINT =
-  'Anda pembuat submission ini — otorisasi harus oleh user lain (maker-checker)'
+  'Anda pembuat submission ini — otorisasi harus dilakukan user yang berbeda (maker-checker)'
 
 /** PROCESSING yang masih mungkin selesai sendiri (dispatcher/sweeper) → layak di-auto-refresh. */
 export function isActivelyProcessing(row: ManualCheckRow | null | undefined): boolean {

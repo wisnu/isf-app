@@ -442,7 +442,7 @@ async def post_receivable(
            (transactionitemid, transactionid, branchcode, currencycode,
             mutationtype, amount, rate, ekuivalenamount, transactionitemtype,
             description, refaccountno, refaccountname, accountcode, parameterjournalid)
-           VALUES ($1, $2, $3, 'IDR', $4, $5, 1.0, $5, 'A', $6, $7, $8, $9, $10)""",
+           VALUES ($1, $2, $3, 'IDR', $4, CAST($5 AS NUMERIC), 1.0, CAST($5 AS NUMERIC), 'A', $6, $7, $8, $9, $10)""",
         ar_item_id,
         transaction_id,
         branch,
@@ -487,7 +487,7 @@ async def post_receivable(
                (transactionitemid, transactionid, branchcode, currencycode,
                 mutationtype, amount, rate, ekuivalenamount, transactionitemtype,
                 description, refaccountno, refaccountname, accountcode, parameterjournalid)
-               VALUES ($1, $2, $3, 'IDR', $4, $5, 1.0, $5, 'A', $6, $7, $8, $9, $10)""",
+               VALUES ($1, $2, $3, 'IDR', $4, CAST($5 AS NUMERIC), 1.0, CAST($5 AS NUMERIC), 'A', $6, $7, $8, $9, $10)""",
             counter_item_id,
             transaction_id,
             counter_branch,
@@ -522,7 +522,7 @@ async def post_receivable(
                 mutationtype, amount, rate, ekuivalenamount, transactionitemtype,
                 description, refaccountno, refaccountname, accountcode,
                 parameterjournalid, glnumber, glname)
-               VALUES ($1, $2, $3, 'IDR', $4, $5, 1.0, $5, 'G', $6, $7, $8, $7, $9, $7, $8)""",
+               VALUES ($1, $2, $3, 'IDR', $4, CAST($5 AS NUMERIC), 1.0, CAST($5 AS NUMERIC), 'G', $6, $7, $8, $7, $9, $7, $8)""",
             counter_item_id,
             transaction_id,
             branch,
