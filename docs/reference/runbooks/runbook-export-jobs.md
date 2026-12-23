@@ -19,7 +19,8 @@ Frontend membaca nilai efektif lewat `GET /api/exports/config` (`retention_hours
 
 1. Terapkan migrasi ke auth DB dev (bukan `isf_auth_zakat` produksi):
    `psql "<DSN isf_auth_zakat_dev>" -f infra/db/migrations/isf_auth/add-export-job.sql` (idempoten).
-2. Recreate bff-api agar named volume `isf-zakat-exports → /data/exports` terpasang:
+2. Tidak perlu volume baru: `/data/exports` berada di volume `bff-data` (`isf-zakat-bff-data → /data`) yang sudah
+   ada. Restart bff-api agar sweeper & runner aktif:
    `cd infra && sudo -n docker compose -f docker-compose.zakat.yml -f docker-compose.zakat.easypanel.yml up -d bff-api`.
 3. Uji: `E2E_PASSWORD=... bash testing/api-e2e/e2e-export-jobs.sh`.
 
@@ -29,8 +30,9 @@ Urutan (kode baru tanpa tabel → POST `/api/exports` gagal 500; sweeper hanya m
 
 1. **Migrasi dulu**: jalankan `infra/db/migrations/isf_auth/add-export-job.sql` ke `isf_auth_zakat`
    (idempoten, hanya `CREATE TABLE/INDEX IF NOT EXISTS`). Backup auth DB sebelumnya sesuai prosedur.
-2. **Mounts** → Add Volume: nama mis. `exports`, mount path `/data/exports`. Tanpa volume, file
-   hilang saat container di-recreate (job DONE → download 410).
+2. **Mounts**: pastikan `/data/exports` berada di volume persisten. Bila service bff-api sudah punya
+   volume di `/data`, tidak perlu tambahan; bila belum, Add Volume dengan mount path `/data/exports`.
+   Tanpa volume, file hilang saat container di-recreate (job DONE → download 410).
 3. **Environment** (opsional, bila ingin selain default): `EXPORT_RETENTION_HOURS=24`,
    `EXPORT_MAX_ACTIVE_PER_USER=2`. `EXPORT_DIR` biarkan default.
 4. Deploy kode bff-api + web-vue (halaman `/exports`), lalu cek log bff-api tidak ada
@@ -47,3 +49,10 @@ Urutan (kode baru tanpa tabel → POST `/api/exports` gagal 500; sweeper hanya m
 - Maks 3 job berjalan paralel per proses bff-api (sisanya QUEUED, heartbeat tetap diperbarui).
 - Restart bff-api saat job berjalan → job ditandai `FAILED`, user mengulang dari UI.
 - Notifikasi web push saat DONE/FAILED ke perangkat user yang berlangganan (bila VAPID aktif).
+
+## Mengubah retensi / batas export
+
+Set `EXPORT_RETENTION_HOURS` (1–168 jam, default 24) dan/atau `EXPORT_MAX_ACTIVE_PER_USER` (1–20, default 2):
+dev di `infra/.env` lalu `up -d bff-api`; prod di EasyPanel → bff-api → Environment lalu Deploy.
+Nilai di luar rentang → default + warning di log startup. Retensi baru hanya berlaku untuk export yang
+selesai setelahnya (`expires_at` job lama tidak berubah). UI membaca nilai efektif dari `GET /api/exports/config`.
