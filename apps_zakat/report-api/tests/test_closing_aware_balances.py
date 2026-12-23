@@ -193,12 +193,4 @@ def test_balancesum_balance_sebelum_L_tanpa_jurnal_efektif():
     _, *args = many.call_args.args
     assert args == [date(2025, 11, 30), "PD_BAL", L, date(2025, 11, 30)]  # jurnal (L, at] kosong
 
-
-def test_gl_opening_jurnal_dari_L_sampai_begin_minus_1():
-    many, ps = _patch_db()
-    _run_with(ps, lambda: svc._gl_opening("001", date(2026, 2, 1), "5100", L))
-    sql, *args = many.call_args.args
-    assert args == [L, L, date(2026, 1, 31), "001", "5100"]
-    assert "ai.branch_code = $4" in sql and "ai.account_code = $5" in sql
-
-
+# Buku Besar (saldo awal + agregat): lihat tests/test_general_ledger.py
