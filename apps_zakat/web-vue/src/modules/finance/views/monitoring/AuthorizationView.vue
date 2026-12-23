@@ -536,6 +536,14 @@ async function bulkReject() {
   }
 }
 
+// Double-click baris (desktop) = "Lihat Detail". Abaikan bila asalnya kontrol (checkbox/tombol/link)
+// agar centang cepat tidak ikut membuka drawer; bersihkan seleksi teks akibat double-click.
+function onRowDblClick(e: MouseEvent, id: number) {
+  if ((e.target as HTMLElement | null)?.closest('input, button, a, label, select, textarea')) return
+  window.getSelection()?.removeAllRanges()
+  void openDetail(id)
+}
+
 function onApproved() { void closeDetail(); load() }
 function onRejected() { void closeDetail(); load() }
 </script>
@@ -660,6 +668,9 @@ function onRejected() { void closeDetail(); load() }
           <tr
             v-for="row in parsedRows"
             :key="row.id"
+            class="cursor-pointer"
+            title="Klik dua kali untuk melihat detail"
+            @dblclick="onRowDblClick($event, row.id)"
           >
             <td>
               <input
