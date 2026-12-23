@@ -219,3 +219,9 @@ Endpoint user (`/api/announcements/*`) sengaja **tanpa menu key** — semua user
 - `role_menu_permission` baru berlaku setelah **logout + login** (snapshot `menus[]`; cache menu BFF — bump versi via mekanisme existing bila perlu).
 - Tidak ada notifikasi push/e-mail, lampiran, penjadwalan jam, atau markdown; tidak ada "baca ulang" per user.
 - Pengumuman untuk role yang dihapus/dinonaktifkan di kemudian hari tetap tersimpan di `announcement_role` (tak terlihat user mana pun).
+
+## Pertanyaan terbuka → Keputusan final (user, 2026-12-24)
+
+1. **Periode** memakai `DATE` (`start_date`/`end_date`, `end_date` inklusif) — disetujui.
+2. **Urutan dialog**: modal pengumuman MENUNGGU penawaran passkey selesai dan TIDAK PERNAH tampil bersamaan dengan dialog Notifikasi Otorisasi (push). Gate di `App.vue`: `showShell && !passkeyOffer && !pushPrompt.open`; fetch pengumuman baru dipicu setelah passkey selesai; bila dialog push terbuka (prompt/settings) modal ditahan dan tampil setelah ditutup. Perilaku dialog lama tidak diubah.
+3. **Seed menu**: hanya role `ADM` (`view, tambah, edit, hapus`); role lain ditambah admin via Role & Menu.
