@@ -12,6 +12,9 @@ networks:
 volumes:
   bff-data:
     name: isf-zakat-bff-data
+  # Export laporan di belakang layar (#52 Fase 2) — file hasil, retensi EXPORT_RETENTION_HOURS.
+  bff-exports:
+    name: isf-zakat-exports
   # File HR (Job Desk, K8) — persisten; container api-python perlu di-recreate saat aktivasi.
   hr-files:
     name: isf-zakat-hr-files
@@ -119,6 +122,7 @@ services:
     volumes:
       - ../apps_zakat/bff-api:/app
       - bff-data:/data
+      - bff-exports:/data/exports
     depends_on:
       api-python:
         condition: service_healthy
