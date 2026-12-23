@@ -67,6 +67,7 @@ export default defineConfig(({ mode }) => {
     resolve: {
       alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
     },
-    server: { host: true, port: 5173, allowedHosts: true },
+    // allowedHosts eksplisit (bukan true): cegah DNS rebinding ke dev server (insiden 2026-12-23)
+    server: { host: true, port: 5173, allowedHosts: ['isf-zakat.ekyqmp.easypanel.host'] },
   }
 })

@@ -118,7 +118,7 @@ services:
       WEBAUTHN_ORIGINS: ${WEBAUTHN_ORIGINS_WAKAF:-http://localhost:5174}
       WEBAUTHN_RP_NAME: ${WEBAUTHN_RP_NAME_WAKAF:-ISF Wakaf}
     ports:
-      - "7001:7000"
+      - "127.0.0.1:7001:7000"
     volumes:
       - ../apps_wakaf/bff-api:/app
       - bff-data:/data
@@ -148,7 +148,7 @@ services:
       VITE_PORTAL_DOMAIN: wakaf
       CHOKIDAR_USEPOLLING: "true"
     ports:
-      - "5174:5173"
+      - "127.0.0.1:5174:5173"
     volumes:
       - ../apps_wakaf/web-vue:/app
       - /app/node_modules

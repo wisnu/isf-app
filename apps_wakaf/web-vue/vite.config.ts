@@ -58,6 +58,7 @@ export default defineConfig(() => {
     resolve: {
       alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
     },
-    server: { host: true, port: 5173, allowedHosts: true },  // port container; host memetakan 5174:5173
+    // port container (host 5174:5173); allowedHosts default Vite (localhost/IP) — jangan true (insiden 2026-12-23)
+    server: { host: true, port: 5173 },
   }
 })
