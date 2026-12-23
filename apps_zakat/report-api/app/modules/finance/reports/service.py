@@ -1047,9 +1047,16 @@ async def cash_flow(branch: str | None, begin: str, end: str, today: date) -> di
 
 # ── Buku Besar (fGeneralLedger) — per akun detail + saldo awal/akhir ──────────
 #
-# Posting langsung (journalitem.fl_account) per akun detail; saldo awal =
-# rolled balancecumulative_ekuiv pada max(datevalue < begin); net per akun
-# (A/X → debit-credit, else credit-debit); saldo akhir = awal + net.
+# Basis = accountinstance (sama dengan Trial Balance, #35):
+#   baris  = journalitem langsung + cermin CPA (fl_cpa_accountinstance) — akun
+#            Dana (E) menerima baris dari akun I/X pasangannya, seperti legacy
+#            fGeneralLedger_data.py:190-213;
+#   opening = cum balancecumulative_ekuiv dailybalance(min(begin-1, L))
+#             + net jurnal (L+1 .. begin-1)   (lihat "Saldo sadar-penutupan");
+#   net     = A/X → debit-credit, else credit-debit; closing = opening + net.
+# Nilai ekuivalen (× nilai_kurs) seperti legacy GL; = Trial Balance selama
+# nilai_kurs = 1 (zakat: single currency). Total per akun dari agregat
+# (gl_account_balances), bukan dari baris preview yang bisa terpotong CAP.
 
 
 async def list_detail_accounts(branch: str | None) -> list[dict] | None:
@@ -1070,13 +1077,22 @@ async def list_detail_accounts(branch: str | None) -> list[dict] | None:
     )
 
 
-async def _gl_opening(
-    branch: str | None, begin: date, account: str | None, last_closed: date | None
-) -> dict:
-    """Saldo awal per akun = cum dailybalance_ekuiv(min(begin-1, L)) +
-    Δjurnal_ekuiv(L+1 .. begin-1)."""
-    sp = _split_range(begin, begin, last_closed)
-    args: list = [sp.open_db_at, sp.last_closed, begin - timedelta(days=1)]
+def _gl_parse_dates(begin: str, end: str) -> tuple[date, date]:
+    """Tanggal ISO wajib valid dan begin <= end → selain itu ReportValidationError
+    (router → 422 INVALID_PARAM, bukan 500)."""
+    try:
+        b = date.fromisoformat(begin)
+        e = date.fromisoformat(end)
+    except (TypeError, ValueError):
+        raise ReportValidationError("Format tanggal tidak valid (YYYY-MM-DD).") from None
+    if b > e:
+        raise ReportValidationError("Rentang tanggal filter salah (awal > akhir).")
+    return b, e
+
+
+def _gl_inst_cte(args: list, branch: str | None, account: str | None) -> str:
+    """CTE `inst`: accountinstance akun detail dalam scope (cabang = ai.branch_code,
+    akun = ai.account_code). Menambah bind ke `args`."""
     clause = ""
     if branch:
         args.append(branch)
@@ -1084,89 +1100,212 @@ async def _gl_opening(
     if account:
         args.append(account)
         clause += f" AND ai.account_code = ${len(args)}"
+    return f"""
+        inst AS (
+            SELECT ai.accountinstance_id, ai.account_code
+            FROM transaction.accountinstance ai
+            JOIN transaction.account a ON a.account_code = ai.account_code
+            WHERE a.is_detail = 'T'{clause}
+        )"""
+
+
+def _gl_lines_sql(lo: str, hi: str, detail: bool) -> str:
+    """Baris jurnal ekuivalen per akun dalam scope `inst`, tanggal [$lo, $hi]:
+    posting langsung (journalitem.accountinstance_id) + **cermin CPA** (item milik
+    instance yang `fl_cpa_accountinstance`-nya = instance dalam scope; debit/kredit
+    disalin apa adanya). Basis sama dengan Trial Balance (H.3) & dailybalance,
+    dan setara legacy fGeneralLedger_data.py:190-213 (baris akun CPA ikut tampil).
+    detail=True → kolom untuk tampilan baris."""
+    extra = (
+        ", j.journal_no, ji.journalitem_no, ji.id_journalblock, ji.description,"
+        " ji.additionaldescription, ji.subaccountcode, ji.subaccountname"
+    )
+    cols = extra if detail else ""
+    rng = (
+        f"j.journal_date >= CAST(${lo} AS DATE) "
+        f"AND j.journal_date < CAST(${hi} AS DATE) + INTERVAL '1 day'"
+    )
+    return f"""
+            SELECT i.account_code, j.journal_date{cols}, tgt.is_mirror,
+                   ji.amount_debit * ji.nilai_kurs AS debit,
+                   ji.amount_credit * ji.nilai_kurs AS credit
+            FROM transaction.journal j
+            JOIN transaction.journalitem ji ON ji.fl_journal = j.journal_no
+            JOIN transaction.accountinstance src ON src.accountinstance_id = ji.accountinstance_id
+            CROSS JOIN LATERAL (
+                VALUES (src.accountinstance_id, 0), (src.fl_cpa_accountinstance, 1)
+            ) AS tgt(accountinstance_id, is_mirror)
+            JOIN inst i ON i.accountinstance_id = tgt.accountinstance_id
+            WHERE {rng}"""
+
+
+def _gl_balances_sql(branch: str | None, account: str | None) -> tuple[str, list]:
+    """Agregat per akun. Bind: $1 = tanggal cum dailybalance (min(begin-1, L)),
+    $2 = awal baca jurnal (L+1 bila begin-1 > L, else begin), $3 = begin,
+    $4 = end, [$5 branch], [$n account]. Return (sql, bind tambahan setelah $4)."""
+    args: list = [None, None, None, None]
+    inst = _gl_inst_cte(args, branch, account)
     sql = f"""
-        WITH cum AS (
-            SELECT DISTINCT ON (d.accountinstance_id) d.accountinstance_id, d.balancecumulative_ekuiv AS bal
-            FROM transaction.dailybalance d
-            WHERE d.datevalue <= $1::date
-            ORDER BY d.accountinstance_id, d.datevalue DESC
+        WITH {inst},
+        opening AS (
+            -- cum dailybalance terakhir <= $1 hanya untuk instance DALAM SCOPE
+            -- (LATERAL + idx_dailybalance_instance_date; tidak men-sort seluruh
+            -- dailybalance seperti DISTINCT ON lama — temuan #7)
+            SELECT i.account_code, SUM(COALESCE(c.bal, 0)) AS cum_bal
+            FROM inst i
+            LEFT JOIN LATERAL (
+                SELECT d.balancecumulative_ekuiv AS bal
+                FROM transaction.dailybalance d
+                WHERE d.accountinstance_id = i.accountinstance_id
+                  AND d.datevalue <= CAST($1 AS DATE)
+                ORDER BY d.datevalue DESC
+                LIMIT 1
+            ) c ON TRUE
+            GROUP BY i.account_code
         ),
-        jd AS (
-            SELECT accountinstance_id, SUM(bal) AS bal
-            FROM ({_journal_delta_sql('2', '3', True)}
-            ) u
-            GROUP BY accountinstance_id
+        lines AS ({_gl_lines_sql('2', '4', False)}
+        ),
+        mov AS (
+            SELECT account_code,
+                   SUM(CASE WHEN journal_date <  CAST($3 AS DATE) THEN debit  ELSE 0 END) AS pre_debit,
+                   SUM(CASE WHEN journal_date <  CAST($3 AS DATE) THEN credit ELSE 0 END) AS pre_credit,
+                   SUM(CASE WHEN journal_date >= CAST($3 AS DATE) THEN debit  ELSE 0 END) AS debit,
+                   SUM(CASE WHEN journal_date >= CAST($3 AS DATE) THEN credit ELSE 0 END) AS credit,
+                   COUNT(*) FILTER (WHERE journal_date >= CAST($3 AS DATE)) AS row_count
+            FROM lines
+            GROUP BY account_code
         )
-        SELECT ai.account_code,
-               COALESCE(SUM(COALESCE(c.bal, 0) + COALESCE(jd.bal, 0)), 0)::float8 AS bal
-        FROM transaction.accountinstance ai
-        LEFT JOIN cum c ON c.accountinstance_id = ai.accountinstance_id
-        LEFT JOIN jd ON jd.accountinstance_id = ai.accountinstance_id
-        WHERE 1=1 {clause}
-        GROUP BY ai.account_code
+        SELECT a.account_code, a.account_name, a.account_type,
+               CAST(COALESCE(o.cum_bal, 0) AS float8)     AS cum_balance,
+               CAST(COALESCE(m.pre_debit, 0) AS float8)   AS pre_debit,
+               CAST(COALESCE(m.pre_credit, 0) AS float8)  AS pre_credit,
+               CAST(COALESCE(m.debit, 0) AS float8)       AS debit,
+               CAST(COALESCE(m.credit, 0) AS float8)      AS credit,
+               CAST(COALESCE(m.row_count, 0) AS integer)  AS row_count
+        FROM opening o
+        JOIN transaction.account a ON a.account_code = o.account_code
+        LEFT JOIN mov m ON m.account_code = o.account_code
+        ORDER BY a.account_code
     """
-    rows = await fetch_all_dwh(sql, *args)
-    return {r["account_code"]: r["bal"] for r in rows}
+    return sql, args[4:]
 
 
-async def general_ledger(
-    branch: str | None, begin: str, end: str, account: str | None
-) -> dict | None:
-    b = date.fromisoformat(begin)
-    e = date.fromisoformat(end)
-    if b > e:
-        raise ReportValidationError("Rentang tanggal filter salah (awal > akhir).")
-    if not await ping_dwh():
-        return None
+def _gl_net(account_type: str | None, debit: float, credit: float) -> float:
+    """Mutasi bersih sesuai saldo normal: A/X debit-normal, selain itu kredit-normal
+    (legacy fGeneralLedger_data.py:244-247, S_InfoLedger.py:445-448)."""
+    return debit - credit if account_type in ("A", "X") else credit - debit
 
-    opening = await _gl_opening(branch, b, account, await _last_closed_date())
 
-    args: list = [b, e]
-    clause = ""
-    if branch:
-        args.append(branch)
-        clause += f" AND branch_code = ${len(args)}"
-    if account:
-        args.append(account)
-        clause += f" AND account_code = ${len(args)}"
-    sql = f"""
-        SELECT account_code, account_type, account_name,
-               to_char(journal_date, 'YYYY-MM-DD') AS journal_date,
-               transactionno, additionaldescription, description,
-               subaccountcode, subaccountname,
-               COALESCE(debit_ekuiv, 0)::float8  AS debit_ekuiv,
-               COALESCE(credit_ekuiv, 0)::float8 AS credit_ekuiv,
-               lawan_code, lawan_name
-        FROM dwh.v_general_ledger
-        WHERE journal_date >= $1::date AND journal_date < ($2::date + INTERVAL '1 day')
-          {clause}
-        ORDER BY account_code, journal_date, transactionno, journal_no
-        LIMIT {CAP + 1}
-    """
-    rows = await fetch_all_dwh(sql, *args)
-    capped = len(rows) > CAP
-    rows = rows[:CAP]
+_GL_EPS = 0.005
 
-    accounts: list[dict] = []
-    cur: dict | None = None
+
+def _gl_assemble_balances(rows: list[dict], include_idle: bool) -> list[dict]:
+    """Fungsi murni: baris SQL agregat → saldo per akun.
+    opening = cum dailybalance + net jurnal (L, begin-1]; closing = opening + net.
+    include_idle=False → sembunyikan akun tanpa mutasi pada periode. Akun dengan
+    saldo awal 0 dan tanpa mutasi selalu dilewati."""
+    out: list[dict] = []
     for r in rows:
-        if cur is None or cur["account_code"] != r["account_code"]:
-            awal = opening.get(r["account_code"], 0.0)
-            cur = {
+        atype = r["account_type"]
+        opening = r["cum_balance"] + _gl_net(atype, r["pre_debit"], r["pre_credit"])
+        net = _gl_net(atype, r["debit"], r["credit"])
+        row_count = int(r["row_count"] or 0)
+        if row_count == 0:
+            if not include_idle or abs(opening) < _GL_EPS:
+                continue
+        out.append(
+            {
                 "account_code": r["account_code"],
                 "account_name": r["account_name"],
-                "account_type": r["account_type"],
-                "opening_balance": awal,
-                "total_debit": 0.0,
-                "total_credit": 0.0,
-                "rows": [],
+                "account_type": atype,
+                "opening_balance": opening,
+                "total_debit": r["debit"],
+                "total_credit": r["credit"],
+                "net": net,
+                "closing_balance": opening + net,
+                "row_count": row_count,
             }
-            accounts.append(cur)
+        )
+    return out
+
+
+async def _gl_balances(
+    branch: str | None,
+    b: date,
+    e: date,
+    account: str | None,
+    last_closed: date | None,
+    include_idle: bool = True,
+) -> list[dict]:
+    sp = _split_range(b, e, last_closed)
+    journal_from = sp.open_journal[0] if sp.open_journal else b
+    sql, extra = _gl_balances_sql(branch, account)
+    rows = await fetch_all_dwh(sql, sp.open_db_at, journal_from, b, e, *extra)
+    return _gl_assemble_balances(rows, include_idle)
+
+
+async def gl_account_balances(
+    branch: str | None,
+    begin: str,
+    end: str,
+    account: str | None = None,
+    include_idle: bool = True,
+) -> list[dict] | None:
+    """Saldo Buku Besar per akun detail — dasar ringkasan (#52) & total GL.
+
+    Return per akun: account_code, account_name, account_type, opening_balance,
+    total_debit, total_credit, net, closing_balance, row_count (baris jurnal
+    langsung + cermin CPA pada periode). Basis = accountinstance (sama dengan Trial
+    Balance): closing_balance == saldo TB pada `end`. Nilai ekuivalen (× nilai_kurs,
+    legacy GL). None bila DB tidak tersedia; ReportValidationError bila tanggal salah.
+    """
+    b, e = _gl_parse_dates(begin, end)
+    if not await ping_dwh():
+        return None
+    return await _gl_balances(branch, b, e, account, await _last_closed_date(), include_idle)
+
+
+def _gl_rows_sql(branch: str | None, account: str | None) -> tuple[str, list]:
+    """Baris detail (preview, dibatasi CAP). Bind: $1 = begin, $2 = end, [branch], [account]."""
+    args: list = [None, None]
+    inst = _gl_inst_cte(args, branch, account)
+    sql = f"""
+        WITH {inst},
+        lines AS ({_gl_lines_sql('1', '2', True)}
+        )
+        SELECT x.account_code,
+               to_char(x.journal_date, 'YYYY-MM-DD') AS journal_date,
+               t.transactionno, x.additionaldescription, x.description,
+               x.subaccountcode, x.subaccountname,
+               CAST(COALESCE(x.debit, 0) AS float8)  AS debit_ekuiv,
+               CAST(COALESCE(x.credit, 0) AS float8) AS credit_ekuiv,
+               a.fl_cpa_accountcode AS lawan_code, acpa.account_name AS lawan_name
+        FROM lines x
+        JOIN transaction.account a ON a.account_code = x.account_code
+        LEFT JOIN transaction.transaction t ON t.journalblockid = x.id_journalblock
+        LEFT JOIN transaction.account acpa ON acpa.account_code = a.fl_cpa_accountcode
+        ORDER BY x.account_code, CAST(x.journal_date AS DATE), t.transactionno,
+                 x.journal_no, x.journalitem_no, x.is_mirror
+        LIMIT {CAP + 1}
+    """
+    return sql, args[2:]
+
+
+def _gl_attach_rows(accounts: list[dict], rows: list[dict]) -> None:
+    """Tempel baris detail ke akun (mutasi `accounts`). Total/saldo TIDAK dihitung
+    dari baris (baris bisa terpotong CAP) — sudah dari agregat."""
+    by_code = {a["account_code"]: a for a in accounts}
+    for a in accounts:
+        a["rows"] = []
+    for r in rows:
+        acc = by_code.get(r["account_code"])
+        if acc is None:
+            continue
         desc = r["description"] or ""
         if r["additionaldescription"]:
             desc = f"{desc} ({r['additionaldescription']})"
         sub = " - ".join(p for p in [r["subaccountcode"], r["subaccountname"]] if p)
-        cur["rows"].append(
+        acc["rows"].append(
             {
                 "journal_date": r["journal_date"],
                 "transactionno": r["transactionno"],
@@ -1177,17 +1316,21 @@ async def general_ledger(
                 "lawan": " - ".join(p for p in [r["lawan_code"], r["lawan_name"]] if p),
             }
         )
-        cur["total_debit"] += r["debit_ekuiv"]
-        cur["total_credit"] += r["credit_ekuiv"]
 
-    for a in accounts:
-        net = (
-            a["total_debit"] - a["total_credit"]
-            if a["account_type"] in ("A", "X")
-            else a["total_credit"] - a["total_debit"]
-        )
-        a["net"] = net
-        a["closing_balance"] = a["opening_balance"] + net
+
+async def general_ledger(
+    branch: str | None, begin: str, end: str, account: str | None
+) -> dict | None:
+    b, e = _gl_parse_dates(begin, end)
+    if not await ping_dwh():
+        return None
+
+    accounts = await _gl_balances(branch, b, e, account, await _last_closed_date())
+
+    sql, extra = _gl_rows_sql(branch, account)
+    rows = await fetch_all_dwh(sql, b, e, *extra)
+    capped = len(rows) > CAP
+    _gl_attach_rows(accounts, rows[:CAP])
 
     return {
         "accounts": accounts,
