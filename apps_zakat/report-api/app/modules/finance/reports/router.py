@@ -1,8 +1,10 @@
 import asyncio
+import os
 from datetime import date as _date, datetime
 
 from fastapi import APIRouter, Query, Response
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
+from starlette.background import BackgroundTask
 
 from app.modules.finance.reports.export import (
     build_cash_flow_xlsx,
@@ -15,7 +17,6 @@ from app.modules.finance.reports.export import (
     build_realization_memo_xlsx,
     build_upz_xlsx,
     build_cash_monthly_xlsx,
-    build_general_ledger_xlsx,
     build_fund_changes_xlsx,
     build_fund_changes_detail_xlsx,
     build_cash_mutation_xlsx,
@@ -25,7 +26,9 @@ from app.modules.finance.reports.export import (
     build_balance_sheet_xlsx,
     build_trial_balance_xlsx,
 )
+from app.modules.finance.reports import general_ledger as gl, gl_export
 from app.modules.finance.reports.service import (
+    _gl_parse_dates,
     CAP,
     ReportValidationError,
     cash_flow,
@@ -488,31 +491,147 @@ async def general_ledger_ep(
     return ok(data)
 
 
+@router.get("/general-ledger/summary")
+async def general_ledger_summary_ep(
+    begin: str = Query(...),
+    end: str = Query(...),
+    branch: str | None = Query(default=None),
+    include_idle: bool = Query(default=True),
+):
+    try:
+        data = await gl.gl_summary(_tb_branch(branch), begin, end, include_idle)
+    except ReportValidationError as ex:
+        return JSONResponse(status_code=422, content=err("INVALID_PARAM", str(ex)))
+    if data is None:
+        return JSONResponse(status_code=503, content=_DB_UNAVAILABLE)
+    return ok(data)
+
+
+@router.get("/general-ledger/detail")
+async def general_ledger_detail_ep(
+    begin: str = Query(...),
+    end: str = Query(...),
+    account: str | None = Query(default=None),
+    branch: str | None = Query(default=None),
+    page: str | None = Query(default=None),
+    page_size: str | None = Query(default=None),
+    q: str | None = Query(default=None),
+    month: str | None = Query(default=None),
+):
+    try:
+        data = await gl.gl_detail(
+            _tb_branch(branch), begin, end, account, page, page_size, q, month
+        )
+    except ReportValidationError as ex:
+        return JSONResponse(status_code=422, content=err("INVALID_PARAM", str(ex)))
+    if data is None:
+        return JSONResponse(status_code=503, content=_DB_UNAVAILABLE)
+    return ok(data)
+
+
+async def _gl_export_prepare(branch: str | None, begin: str, end: str, account: str | None):
+    """Validasi + buka sesi snapshot. Return (session, b, label) atau JSONResponse."""
+    try:
+        b, e = _gl_parse_dates(begin, end)
+    except ReportValidationError as ex:
+        return JSONResponse(status_code=422, content=err("INVALID_PARAM", str(ex)))
+    if not await dwh_health():
+        return JSONResponse(status_code=503, content=_DB_UNAVAILABLE)
+    if branch:
+        binfo = await list_branches(branch)
+        label = f"{branch} - {binfo[0]['name']}" if binfo else branch
+    else:
+        label = "KONSOLIDASI"
+    session = await gl.ExportSession.open(branch, b, e, account)
+    return session, label
+
+
+async def _remove(path: str) -> None:
+    try:
+        os.unlink(path)
+    except FileNotFoundError:
+        pass
+
+
 @router.get("/general-ledger/export.xlsx")
 async def general_ledger_xlsx(
     begin: str = Query(...),
     end: str = Query(...),
     branch: str | None = Query(default=None),
     account: str | None = Query(default=None),
+    scope: str = Query(default="detail"),
 ):
+    """scope=summary → sheet Ringkasan; scope=detail + account → blok satu akun;
+    scope=detail tanpa account → Ringkasan + Detail datar (tanpa CAP, multi-sheet)."""
+    if scope not in ("detail", "summary"):
+        return JSONResponse(
+            status_code=422, content=err("INVALID_PARAM", "scope harus detail atau summary.")
+        )
     b = _tb_branch(branch)
+    acc = (account or "").strip() or None
+    prep = await _gl_export_prepare(b, begin, end, acc)
+    if isinstance(prep, JSONResponse):
+        return prep
+    session, label = prep
+    mode = "summary" if scope == "summary" else ("block" if acc else "flat")
     try:
-        data = await general_ledger(b, begin, end, account or None)
-    except ReportValidationError as ex:
-        return JSONResponse(status_code=422, content=err("INVALID_PARAM", str(ex)))
-    if data is None:
-        return JSONResponse(status_code=503, content=_DB_UNAVAILABLE)
-    if b:
-        binfo = await list_branches(b)
-        label = f"{b} - {binfo[0]['name']}" if binfo else b
-    else:
-        label = "KONSOLIDASI"
-    xlsx = await asyncio.to_thread(build_general_ledger_xlsx, data, label)
-    filename = f"bukubesar-{datetime.now():%Y%m%d-%H%M%S}.xlsx"
-    return Response(
-        content=xlsx,
+        writer = gl_export.GlXlsxWriter(mode, session.accounts, label, begin, end)
+        await asyncio.to_thread(writer.start)
+        if mode != "summary":
+            async for batch in session.rows():
+                await asyncio.to_thread(writer.write_rows, batch)
+    finally:
+        await session.close()
+    path = await asyncio.to_thread(writer.finish)
+    if mode != "summary" and writer.rows_written != writer.expected_rows:
+        await _remove(path)
+        raise RuntimeError(
+            f"GL export rows mismatch: {writer.rows_written} != {writer.expected_rows}"
+        )
+    filename = gl_export.gl_filename(b, begin, end, acc, "xlsx", summary=mode == "summary")
+    return FileResponse(
+        path,
         media_type=_XLSX_MIME,
-        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        headers={
+            "Content-Disposition": f'attachment; filename="{filename}"',
+            "X-Row-Count": str(writer.rows_written),
+        },
+        background=BackgroundTask(_remove, path),
+    )
+
+
+@router.get("/general-ledger/export.csv")
+async def general_ledger_csv(
+    begin: str = Query(...),
+    end: str = Query(...),
+    branch: str | None = Query(default=None),
+    account: str | None = Query(default=None),
+):
+    """Detail datar CSV (UTF-8 BOM, ';'), streaming langsung dari cursor."""
+    b = _tb_branch(branch)
+    acc = (account or "").strip() or None
+    prep = await _gl_export_prepare(b, begin, end, acc)
+    if isinstance(prep, JSONResponse):
+        return prep
+    session, _label = prep
+
+    async def _body():
+        try:
+            yield gl_export.csv_header().encode("utf-8")
+            async for batch in session.rows():
+                yield (await asyncio.to_thread(gl_export.csv_rows, batch)).encode("utf-8")
+        finally:
+            await session.close()
+
+    filename = gl_export.gl_filename(b, begin, end, acc, "csv")
+    return StreamingResponse(
+        _body(),
+        media_type="text/csv; charset=utf-8",
+        headers={
+            "Content-Disposition": f'attachment; filename="{filename}"',
+            "X-Row-Count": str(session.expected_rows),
+        },
+        background=BackgroundTask(session.close),
     )
 
 
