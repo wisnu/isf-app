@@ -23,7 +23,7 @@ interface PengembalianRow {
   transaction_no: string | null
   actual_date: string
   employee_name: string
-  employee_id: number
+  employee_id: string
   amount: number
   auth_status: string
   branch_code: string
@@ -33,7 +33,7 @@ interface PengembalianRow {
 }
 
 interface EmployeeLookup {
-  employee_id: number
+  employee_id: string
   employee_name: string
   employee_number: string
 }
@@ -81,7 +81,7 @@ async function searchEmployees(query: string) {
   if (!query.trim()) { employeeOptions.value = []; return }
   try {
     const res = await api.get<{ rows: EmployeeLookup[] }>(
-      `/api/finance/transaction/cash-advance/lookup/employee?search=${encodeURIComponent(query.trim())}`
+      `/api/finance/transaction/cash-advance/lookup/employee?search=${encodeURIComponent(query.trim())}&active_only=false`
     )
     employeeOptions.value = res.rows ?? []
   } catch { employeeOptions.value = [] }

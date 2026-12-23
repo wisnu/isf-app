@@ -13,7 +13,7 @@ import { useToast } from '@/shared/composables/useToast'
 import { todayIso } from '@/shared/utils/date'
 
 interface EmployeeLookup {
-  employee_id: number
+  employee_id: string
   employee_name: string
   employee_number: string
 }
@@ -25,7 +25,7 @@ interface CashAccountLookup {
 
 interface FormData {
   actual_date: string
-  employee_id: number | null
+  employee_id: string | null
   employee_name: string
   cash_account_no: string
   amount: number | null

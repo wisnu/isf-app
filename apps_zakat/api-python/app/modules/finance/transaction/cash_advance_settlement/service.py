@@ -20,7 +20,7 @@ async def list_pengembalian(
     limit: int = 25,
     date_from: str = "",
     date_to: str = "",
-    employee_id: int = 0,
+    employee_id: str = "",
 ) -> tuple[list[dict], int]:
     offset = (page - 1) * limit
 
@@ -45,7 +45,7 @@ async def list_pengembalian(
         where_parts.append(f"CAST(t.actualdate AS DATE) <= ${idx}")
         params.append(date.fromisoformat(date_to))
         idx += 1
-    if employee_id > 0:
+    if employee_id:
         where_parts.append(f"ar.employeeid = ${idx}")
         params.append(employee_id)
         idx += 1
@@ -76,7 +76,7 @@ async def list_pengembalian(
                 t.description,
                 t.referenceno AS reference_no,
                 fa.accountname AS employee_name,
-                ar.employeeid
+                ar.employeeid AS employee_id
             FROM transaction.transaction t
             JOIN transaction.transactionitem ti ON ti.transactionid = t.transactionid
             JOIN transaction.accounttransactionitem ati ON ati.transactionitemid = ti.transactionitemid
@@ -92,7 +92,7 @@ async def list_pengembalian(
 
 
 async def lookup_open_cash_advance(
-    employee_id: int,
+    employee_id: str,
     branch_code: str = "",
 ) -> list[dict]:
     """Return open (belum di-LPJ) CA transactions for this employee."""
