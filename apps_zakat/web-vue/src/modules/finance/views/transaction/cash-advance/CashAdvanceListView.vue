@@ -24,7 +24,7 @@ interface UangMukaRow {
   transaction_no: string | null
   actual_date: string       // ISO YYYY-MM-DD
   employee_name: string
-  employee_id: number
+  employee_id: string
   amount: number
   auth_status: string        // 'T'=Authorized, 'F'=Pending
   branch_code: string
@@ -33,7 +33,7 @@ interface UangMukaRow {
 }
 
 interface EmployeeLookup {
-  employee_id: number
+  employee_id: string
   employee_name: string
   employee_number: string
 }
@@ -88,7 +88,7 @@ async function searchEmployees(query: string) {
   }
   try {
     const res = await api.get<{ rows: EmployeeLookup[] }>(
-      `/api/finance/transaction/cash-advance/lookup/employee?search=${encodeURIComponent(query.trim())}`
+      `/api/finance/transaction/cash-advance/lookup/employee?search=${encodeURIComponent(query.trim())}&active_only=false`
     )
     employeeOptions.value = res.rows ?? []
   } catch (e) {

@@ -83,7 +83,7 @@ export function codeWithLabel(
 
 /** Namespace yang kuncinya ID internal (serial DB), bukan kode bisnis yang dikenal pengguna. */
 const ID_KEYED: ReadonlySet<DisplayNamespace> = new Set<DisplayNamespace>([
-  'product', 'donor', 'employee', 'debtor', 'budget', 'budget_owner', 'budget_period',
+  'product', 'donor', 'debtor', 'budget', 'budget_owner', 'budget_period',
 ])
 
 /** True bila nama kiriman klien berbeda dari nama hasil resolve server (indikasi data tidak konsisten). */

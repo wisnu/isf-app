@@ -13,7 +13,7 @@ import { dmy, todayIso } from '@/shared/utils/date'
 import { useToast } from '@/shared/composables/useToast'
 
 interface EmployeeLookup {
-  employee_id: number
+  employee_id: string
   employee_name: string
   employee_number: string
 }
@@ -56,7 +56,7 @@ async function searchEmployees(query: string) {
   if (!query.trim()) { employeeOptions.value = []; return }
   try {
     const res = await api.get<{ rows: EmployeeLookup[] }>(
-      `/api/finance/transaction/cash-advance/lookup/employee?search=${encodeURIComponent(query.trim())}`
+      `/api/finance/transaction/cash-advance/lookup/employee?search=${encodeURIComponent(query.trim())}&active_only=false`
     )
     employeeOptions.value = res.rows ?? []
   } catch { employeeOptions.value = [] }
@@ -68,7 +68,7 @@ async function loadOpenCA(emp: EmployeeLookup, preselectTransactionNo?: string) 
   selectedOpenCA.value = null
   try {
     const res = await api.get<{ rows: OpenUangMuka[] }>(
-      `/api/finance/transaction/cash-advance-settlement/lookup/open-cash-advance?employee_id=${emp.employee_id}`
+      `/api/finance/transaction/cash-advance-settlement/lookup/open-cash-advance?employee_id=${encodeURIComponent(emp.employee_id)}`
     )
     openCAOptions.value = res.rows ?? []
     if (!openCAOptions.value.length) toast.error('Tidak ada uang muka yang belum di-LPJ untuk karyawan ini')
