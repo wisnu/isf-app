@@ -27,7 +27,7 @@ const widths = [
   <button type="button" class="w-full text-left rounded-lg border border-border bg-surface p-2.5 space-y-1.5 hover:border-blue-300 dark:hover:border-blue-500/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
     :aria-label="`Lihat detail memo ${card.memo_number}`" @click="emit('select', card)">
     <div class="flex flex-wrap items-start justify-between gap-1">
-      <span class="min-w-0 text-xs font-semibold text-foreground break-all">{{ card.memo_number }}</span>
+      <span class="max-w-full truncate whitespace-nowrap text-xs font-semibold text-foreground" :title="card.memo_number">{{ card.memo_number }}</span>
       <span class="px-1.5 py-px text-2xs font-semibold rounded"
         :class="card.memo_type === 'R' ? 'bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300' : 'bg-surface-muted text-muted'">
         {{ card.memo_type === 'R' ? 'Rutin' : 'Non Rutin' }}

@@ -143,7 +143,7 @@ onMounted(() => void load())
     </div>
     <div v-else-if="columns.length" ref="board" class="flex gap-3 overflow-x-auto max-lg:w-full max-lg:max-w-full pb-1 lg:grid lg:overflow-visible transition-opacity"
       :aria-busy="loading" 
-      :class="[doneCollapsed ? 'lg:grid-cols-[repeat(3,minmax(0,1fr))_minmax(0,0.65fr)]' : 'lg:grid-cols-4', loading ? 'opacity-60' : '']">
+      :class="[doneCollapsed ? 'lg:grid-cols-[repeat(3,minmax(0,1fr))_minmax(0,0.75fr)]' : 'lg:grid-cols-4', loading ? 'opacity-60' : '']">
       <section v-for="col in columns" :key="col.stage" :data-stage="col.stage" tabindex="-1"
         :aria-label="col.label"
         class="min-w-[260px] lg:min-w-0 flex-1 max-lg:shrink-0 rounded-xl border border-border bg-surface-muted flex flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
