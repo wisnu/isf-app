@@ -118,6 +118,16 @@ Setiap run menghasilkan **satu** file `report/db-changes/<YYYYMMDD-HHMMSS>_<sken
 - Login di awal run masuk ke bagian `(di luar skenario: login/setup/proses lain)`.
 - **Statistik tabel** berisi jumlah INSERT/UPDATE/DELETE dari PostgreSQL untuk seluruh run.
 - Koneksi DB **hanya membaca**. Atur `QA_DB_<LABEL>` di `.env.local` (lihat `.env.example`). Di host dev, bila tidak diset, koneksi otomatis diambil dari `infra/.env`. Tanpa koneksi DB, fitur ini nonaktif dan run tetap berjalan normal.
+- **Dari laptop client** (Windows/macOS/Linux): laptop tidak punya `infra/.env`, sehingga perekaman DB otomatis nonaktif. Test UI tetap berjalan, hanya file MD yang tidak dibuat. Supaya MD tetap terbentuk, buat tunnel SSH ke server dev (jangan membuka port DB ke internet), lalu isi `.env.local` di laptop:
+
+  ```bash
+  ssh -N -L 15432:localhost:5432 ubuntu@<host-server-dev>     # biarkan terbuka selama test; PowerShell pun bisa (OpenSSH bawaan)
+  ```
+  ```
+  QA_DB_BUSINESS=postgresql://<user>:<password>@localhost:15432/mziss_laz_dev
+  QA_DB_AUTH=postgresql://<user>:<password>@localhost:15432/isf_auth_zakat_dev
+  ```
+  User dan password DB sama dengan yang ada di `infra/.env` server. Saat berhasil, terminal menampilkan `Rekam perubahan DB: aktif → business=mziss_laz_dev, auth=isf_auth_zakat_dev`.
 - Keterbatasan: nilai sebelum UPDATE tidak tersedia (yang tampil adalah versi terakhir baris), DELETE hanya berupa jumlah, dan aktivitas user atau proses lain di DB dev pada jam yang sama ikut tercatat. Dispatcher background yang selesai setelah skenario berakhir akan masuk ke skenario berikutnya atau ke "di luar skenario". Akhir run menunggu ±11 detik agar statistik PostgreSQL ter-flush.
 
 ## Skenario awal
