@@ -80,11 +80,13 @@ case "$MODE" in
   init)
     if [[ -n "$DRY" ]]; then
       psql_auth -c 'BEGIN' -f "$SQL/10_preflight.sql" -f "$SQL/11_schema_isf_auth.sql" \
-                -f "$SQL/12_reference_data.sql" -c 'ROLLBACK'
+                -f "$SQL/12_reference_data.sql" \
+                -f "$SQL/14_isf_auth_incremental.sql" -c 'ROLLBACK'
       echo ">> dry-run: SQL init valid, di-ROLLBACK (provisioning dilewati)"; exit 0
     fi
     psql_auth --single-transaction -f "$SQL/10_preflight.sql" \
-              -f "$SQL/11_schema_isf_auth.sql" -f "$SQL/12_reference_data.sql" >/dev/null
+              -f "$SQL/11_schema_isf_auth.sql" -f "$SQL/12_reference_data.sql" \
+              -f "$SQL/14_isf_auth_incremental.sql" >/dev/null
     echo ">> schema + data referensi isf_auth OK"
     provision
     ;;
