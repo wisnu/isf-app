@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Download, Search } from 'lucide-vue-next'
 import { computed, onMounted, ref, shallowRef } from 'vue'
+import { useRoute } from 'vue-router'
 import Column from 'primevue/column'
 import DataTable from 'primevue/datatable'
 
@@ -47,6 +48,7 @@ interface HistoryResult {
 }
 
 const auth = useAuthStore()
+const route = useRoute()
 const today = todayIso()
 const p = (n: number) => String(n).padStart(2, '0')
 const thisYearStart = `${new Date().getFullYear()}-01-01`
@@ -136,7 +138,17 @@ async function exportXlsx() {
   }
 }
 
-onMounted(() => loadAccounts())
+// Deep-link dari Monitoring Uang Muka: ?account_no= hanya prefill; harus ada di daftar rekening
+// (sudah ter-scope cabang oleh BFF), param tak dikenal diabaikan.
+onMounted(async () => {
+  await loadAccounts()
+  const q = route.query.account_no
+  const accountNo = typeof q === 'string' ? q : ''
+  if (accountNo && accounts.value.some(a => a.account_no === accountNo)) {
+    selectedAccount.value = accountNo
+    await load()
+  }
+})
 </script>
 
 <template>

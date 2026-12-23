@@ -4,10 +4,11 @@ from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import JSONResponse, Response
 
 from app.services.auth import require_menu
-from app.services.proxy import get_api_python, stream_api_python
+from app.services.proxy import get_api_python, get_report_api, stream_api_python
 from app.services.session_ctx import branch_scope, resolve_branch, session_user_id
 from app.shared.response import err
 from app.modules.finance._forward import forward_scoped
+from app.modules.finance.reports import _branches_for_session, _resolve_branch
 
 router = APIRouter(prefix='/api/finance/inquiry/transaction-history', tags=['transaction-history'])
 
@@ -248,6 +249,35 @@ async def ca_history_export(
         media_type=_XLSX_MIME,
         headers={'Content-Disposition': f'attachment; filename="{fname}"'},
     )
+
+
+# ── Monitoring Uang Muka (outstanding / belum LPJ) — read-only via report-api ──
+
+cam_router = APIRouter(prefix='/api/finance/inquiry/cash-advance-monitor', tags=['cash-advance-monitor'])
+
+_CAM_MENU = 'finance.inquiry.cash_advance_monitor'
+
+
+# Scope cabang (SECURITY): `_resolve_branch` — single → paksa primary_branch (cabang lain 403
+# BRANCH_DENIED); konsolidasi (None) hanya untuk branch_access='all'.
+@cam_router.get('/branches')
+async def cam_branches(request: Request, _: str = Depends(require_menu(_CAM_MENU))):
+    downstream = await _branches_for_session(request)
+    return JSONResponse(status_code=downstream.status_code, content=downstream.json())
+
+
+@cam_router.get('')
+async def cam_monitor(
+    request: Request,
+    _: str = Depends(require_menu(_CAM_MENU)),
+    branch: str | None = Query(default=None),
+):
+    resolved, error = _resolve_branch(request, branch)
+    if error is not None:
+        return error
+    params = {'branch': resolved} if resolved else None
+    downstream = await get_report_api('/api/finance/report/cash-advance-monitor', params=params)
+    return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
 # ── Receivable Inquiry (Piutang Karyawan / Non Karyawan) ─────────────────────

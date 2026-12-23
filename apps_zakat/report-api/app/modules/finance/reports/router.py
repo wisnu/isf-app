@@ -40,6 +40,7 @@ from app.modules.finance.reports.service import (
     collection_rows,
     collection_rekap,
     ar_summary,
+    cash_advance_monitor,
     cashadvance_count,
     cashadvance_page,
     cashadvance_rows,
@@ -794,6 +795,14 @@ async def cashadvance_list(
     page: int = Query(default=1, ge=1), page_size: int = Query(default=50, ge=1, le=200),
 ):
     data = await cashadvance_page(_tb_branch(branch), begin, end, employee or None, lpj or None, page, page_size)
+    if data is None:
+        return JSONResponse(status_code=503, content=_DB_UNAVAILABLE)
+    return ok(data)
+
+
+@router.get("/cash-advance-monitor")
+async def cash_advance_monitor_ep(branch: str | None = Query(default=None)):
+    data = await cash_advance_monitor(_tb_branch(branch))
     if data is None:
         return JSONResponse(status_code=503, content=_DB_UNAVAILABLE)
     return ok(data)

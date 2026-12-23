@@ -1924,6 +1924,101 @@ async def cashadvance_rows(branch, begin, end, employee, lpj) -> list[dict] | No
     return [_ca_decorate(r) for r in rows]
 
 
+# ── Monitoring Uang Muka (outstanding / belum LPJ) ────────────────────────────
+
+_MONITOR_CAP = 5000
+_MONITOR_BUCKETS = (
+    ("d0_30", "0–30 hari", 0, 30),
+    ("d31_60", "31–60 hari", 31, 60),
+    ("d60_plus", "> 60 hari", 61, None),
+)
+
+
+def _monitor_bucket(age: int) -> str:
+    for key, _label, lo, hi in _MONITOR_BUCKETS:
+        if age >= lo and (hi is None or age <= hi):
+            return key
+    return _MONITOR_BUCKETS[0][0]
+
+
+def build_monitor(rows: list[dict], as_of: str, branch: str | None, truncated: bool = False) -> dict:
+    """Fungsi murni: ringkasan + bucket umur + item dari baris outstanding (tanpa DB).
+
+    `follow_up` = UM dengan umur > 30 hari. Field `inputer` sengaja tidak disertakan.
+    """
+    items: list[dict] = []
+    for r in rows:
+        age = max(int(r.get("age_days") or 0), 0)
+        ekuiv = float(r.get("ekuiv") or 0)
+        items.append({
+            "transaction_item_id": r.get("transactionitemid"),
+            "transaction_no": r.get("transactionno"),
+            "reference_no": r.get("referenceno"),
+            "actual_date": r.get("actual_date"),
+            "age_days": age,
+            "bucket": _monitor_bucket(age),
+            "branch_code": r.get("branch_code"),
+            "account_no": r.get("accountno"),
+            "employee_id": r.get("employee_id"),
+            "employee_name": r.get("accountname"),
+            "description": r.get("description"),
+            "amount": float(r.get("amount") or 0),
+            "amount_idr": ekuiv,
+            "currency": r.get("currency_name"),
+        })
+    items.sort(key=lambda i: (i["employee_name"] or "", i["actual_date"] or "", i["transaction_item_id"] or 0))
+
+    total = sum(i["amount_idr"] for i in items)
+    buckets = []
+    for key, label, _lo, _hi in _MONITOR_BUCKETS:
+        sel = [i for i in items if i["bucket"] == key]
+        amt = sum(i["amount_idr"] for i in sel)
+        buckets.append({
+            "key": key, "label": label, "count": len(sel), "amount": amt,
+            "percent": round(amt * 100.0 / total, 1) if total else 0.0,
+        })
+    fu = [i for i in items if i["bucket"] != "d0_30"]
+    return {
+        "as_of": as_of,
+        "branch": branch,
+        "summary": {
+            "outstanding_count": len(items),
+            "outstanding_amount": total,
+            "employee_count": len({i["account_no"] for i in items}),
+            "follow_up": {
+                "count": len(fu),
+                "amount": sum(i["amount_idr"] for i in fu),
+                "employee_count": len({i["account_no"] for i in fu}),
+            },
+        },
+        "buckets": buckets,
+        "items": items,
+        "truncated": truncated,
+    }
+
+
+async def cash_advance_monitor(branch: str | None) -> dict | None:
+    """UM sudah diserahkan & terotorisasi ('T') tetapi belum di-LPJ. Umur dihitung di SQL (date − date)."""
+    if not await ping_dwh():
+        return None
+    args: list = []
+    clause = "has_lpj = false AND authstatus = 'T'"
+    if branch:
+        args.append(branch)
+        clause += " AND branch_code = $1"
+    rows = await fetch_all_dwh(
+        "SELECT to_char(actualdate,'YYYY-MM-DD') AS actual_date, "
+        "GREATEST(CURRENT_DATE - CAST(actualdate AS date), 0) AS age_days, "
+        "transactionitemid, transactionno, referenceno, description, branch_code, "
+        "accountno, accountname, employee_id, amount, ekuiv, currency_name "
+        f"FROM dwh.v_cashadvance_trx WHERE {clause} "
+        f"ORDER BY accountname, actualdate, transactionitemid LIMIT {_MONITOR_CAP + 1}",
+        *args,
+    )
+    truncated = len(rows) > _MONITOR_CAP
+    return build_monitor(rows[:_MONITOR_CAP], date.today().isoformat(), branch, truncated)
+
+
 _REALTYPE = {"R": "Rutin", "N": "Non Rutin"}
 
 

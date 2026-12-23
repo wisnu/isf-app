@@ -45,6 +45,7 @@ export const menus = [
   { group: 'Inquiry', menu: 'Histori Transaksi', path: '/finance/transactions/history', key: 'finance.transactions.history', type: 'list' },
   { group: 'Inquiry', menu: 'Inquiry Anggaran', path: '/finance/budget/inquiry', key: 'finance.budget.inquiry', type: 'list' },
   { group: 'Inquiry', menu: 'Uang Muka Kegiatan', path: '/finance/inquiry/cash-advance', key: 'finance.inquiry.cash_advance', type: 'list' },
+  { group: 'Inquiry', menu: 'Monitoring Uang Muka', path: '/finance/inquiry/cash-advance-monitor', key: 'finance.inquiry.cash_advance_monitor', type: 'dashboard', heading: /Monitoring Uang Muka/i },
   { group: 'Inquiry', menu: 'Piutang Karyawan/Non Karyawan', path: '/finance/inquiry/receivable', key: 'finance.inquiry.receivable', type: 'list', heading: /Piutang Karyawan \/ Non Karyawan/i },
   { group: 'Inquiry', menu: 'Daftar Debitur Non Karyawan', path: '/finance/receivable/external-debtors', key: 'finance.receivable.external_debtors', type: 'list' },
   { group: 'Upload', menu: 'Upload Penghimpunan', path: '/finance/upload/collection', key: 'finance.upload.collection', type: 'upload' },
