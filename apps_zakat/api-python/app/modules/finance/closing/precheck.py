@@ -113,6 +113,7 @@ POSTING_ENTITY_DATE: dict[str, Callable[[dict, date], date | None]] = {
     'penghimpunan': _actual_date,
     'penyaluran': _actual_date,
     'transaksi_umum': _actual_date,
+    'uang_muka': _actual_date,
     'uang_muka_pengembalian': _actual_date,
     'transfer_antar_rekening': _actual_date,
     'amil_income': _actual_date,
@@ -129,7 +130,6 @@ POSTING_ENTITY_DATE: dict[str, Callable[[dict, date], date | None]] = {
     'zis_non_routine_upload': _zis_multi_bank_upload,
     'zis_non_routine_delete': _journal_dates_only,
     'ga_asset_depreciation': _ga_depreciation,
-    # 'uang_muka' tidak membuat jurnal (temuan #5) → tidak dicek.
 }
 
 

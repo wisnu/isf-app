@@ -2,8 +2,14 @@
 from __future__ import annotations
 
 from datetime import date, datetime, timezone
+from decimal import Decimal
+
 from asyncpg import Connection
 
+from app.shared.accounting import (
+    PostingItem, account_info, assert_posting_date_open, build_lines, gl_for_cash_account,
+    gl_for_receivable, to_posting_date, write_journal,
+)
 from app.shared.db import get_pool
 from app.shared.scope import add_branch_filter
 from .schema import CashAdvanceCreate, CashAdvanceUpdate
@@ -163,32 +169,48 @@ async def create_from_payload(
     user_id: str,
     branch_code: str,
 ) -> int:
-    """Create Uang Muka transaction from otorisasi payload.
+    """Otorisasi dispatcher entity `uang_muka` — buat transaksi CA setelah AUTHORIZED.
 
-    This is called by otorisasi dispatcher when submission is AUTHORIZED.
-    Returns transactionid for result_entity_id.
+    Port legacy CashAdvanceTransaction (data 2026: mis. KK-2026-001-LAZ-0001874 / CA.2026.11.0016091):
+    - D rekening uang muka karyawan `CA.{branch}.IDR.{employeeid}` (GL GlobalGLInterface GLICASHADV),
+      ATI accounttitype 'C' / cattype 'D' / fundentity 4, sumber jurnal `CATransactItem`
+    - C rekening kas/bank (GL cashaccount.accountinterface)
+    - parameterjournal '10', journal_type/transaction_tag 'CA', nomor jurnal CA.YYYY.MM.SEQ7
+    - saldo kedua rekening di-update (piutang naik, kas turun)
+    Idempotensi dispatch (klaim dispatch_started_at) ditangani core otorisasi (otorisasi/006).
+    Returns transactionid (result_entity_id).
     """
     pool = get_pool()
 
-    # Extract payload
-    actual_date = date.fromisoformat(payload['actual_date'])
-    employee_id = str(payload['employee_id'] or '').strip()
+    actual_date = to_posting_date(payload['actual_date'])
+    employee_id = str(payload.get('employee_id') or '').strip()
     if not employee_id:
         raise ValueError('Karyawan wajib diisi')
-    cash_account_no = payload['cash_account_no']
-    amount = float(payload['amount'])
-    reference_no = payload.get('reference_no', '')
-    description = payload.get('description', '')
-    budget_id = payload.get('budget_id', 0)
-    real_memo_id = payload.get('real_memo_id', 0)
+    cash_account_no = str(payload.get('cash_account_no') or '').strip()  # = cashaccount.accountno
+    if not cash_account_no:
+        raise ValueError('Rekening kas wajib diisi')
+    amount = Decimal(str(payload['amount']))
+    if amount <= 0:
+        raise ValueError('Nominal uang muka harus lebih dari 0')
+    reference_no = payload.get('reference_no', '') or ''
+    description = payload.get('description', '') or ''
+    received_from = payload.get('received_from', '') or user_id.upper()
+    fund_entity = 4  # Amil (hardcoded legacy)
+    if int(payload.get('budget_id') or 0) > 0:
+        # Legacy BudgetTransaction + UpdateRealization belum di-port → tolak, jangan diam-diam diabaikan.
+        raise ValueError('Uang muka dengan anggaran belum didukung')
+    real_memo_id = int(payload.get('real_memo_id') or 0)
 
-    now = datetime.now(timezone.utc)
-    now_naive = now.replace(tzinfo=None)
     year = actual_date.year
+    now_naive = datetime.now(timezone.utc).replace(tzinfo=None)
+    journal_code = '10'
 
     async with pool.acquire() as conn:
         async with conn.transaction():
-            # Step 0: karyawan harus ada di personalia (varchar id); nama diambil dari DB, bukan dari client
+            # Cek periode akuntansi + kunci posting (shared) SEBELUM menulis apa pun
+            period = await assert_posting_date_open(conn, actual_date)
+
+            # 1. Karyawan harus ada di personalia (varchar id); nama dari DB, bukan dari client
             employee_name = await conn.fetchval(
                 """
                 SELECT i.individuname FROM personalia.employee e
@@ -200,161 +222,170 @@ async def create_from_payload(
             if not employee_name:
                 raise ValueError('Karyawan tidak ditemukan')
 
-            # Step 1: Check/create EmployeeCashAdvance account (accountreceivabletype='C')
-            employee_ca_account = await conn.fetchval(
-                """
-                SELECT accountno FROM transaction.accountreceivable
-                WHERE employeeid = $1
-                  AND accountreceivabletype = 'C'
-                LIMIT 1
-                """,
-                employee_id
+            # 2. Rekening kas/bank
+            cash_row = await conn.fetchrow(
+                """SELECT ca.accountno, NULLIF(TRIM(ca.cashcode), '') AS cashcode
+                   FROM transaction.cashaccount ca WHERE ca.accountno = $1""",
+                cash_account_no,
             )
+            if not cash_row:
+                raise ValueError(f'Rekening kas {cash_account_no} tidak ditemukan')
+            # Legacy GenerateTransactionNumber (Transaction.py:214): cashcode kosong → 'LAZ'
+            cash_code = cash_row['cashcode'] or 'LAZ'
 
+            # 3. Rekening uang muka karyawan (EmployeeCashAdvance, accountreceivabletype 'C')
+            employee_ca_account = await conn.fetchval(
+                """SELECT accountno FROM transaction.accountreceivable
+                   WHERE employeeid = $1 AND accountreceivabletype = 'C'
+                   ORDER BY (accountno = $2) DESC, accountno
+                   LIMIT 1""",
+                employee_id, f"CA.{branch_code}.IDR.{employee_id}",
+            )
             if not employee_ca_account:
-                # Legacy EmployeeCashAdvance: CA.{branch}.IDR.{employeeid}, nama rekening = nama karyawan
-                # (rekening piutang: financialaccounttype 'R'; kode GL di-resolve saat posting via GLICASHADV).
+                # Legacy: CA.{branch}.IDR.{employeeid}, nama rekening = nama karyawan
+                # (financialaccounttype 'R'; kode GL di-resolve saat posting via GLICASHADV).
                 employee_ca_account = f"CA.{branch_code}.IDR.{employee_id}"
                 await conn.execute(
-                    """
-                    INSERT INTO transaction.financialaccount
-                    (accountno, accountname, branchcode, currencycode, financialaccounttype,
-                     status, balance, openingdate)
-                    VALUES ($1, $2, $3, 'IDR', 'R', 'A', 0, $4)
-                    """,
-                    employee_ca_account,
-                    employee_name[:50],
-                    branch_code,
-                    actual_date,
+                    """INSERT INTO transaction.financialaccount
+                       (accountno, accountname, branchcode, currencycode, financialaccounttype,
+                        status, balance, openingdate)
+                       VALUES ($1, $2, $3, 'IDR', 'R', 'A', 0, $4)""",
+                    employee_ca_account, employee_name[:50], branch_code, actual_date,
                 )
                 await conn.execute(
-                    """
-                    INSERT INTO transaction.accountreceivable
-                    (accountno, accountreceivabletype, employeeid)
-                    VALUES ($1, 'C', $2)
-                    """,
-                    employee_ca_account,
-                    employee_id,
+                    """INSERT INTO transaction.accountreceivable
+                       (accountno, accountreceivabletype, employeeid)
+                       VALUES ($1, 'C', $2)""",
+                    employee_ca_account, employee_id,
                 )
 
-            # Step 2: Generate transaction number
+            # GL: uang muka = GLICASHADV; kas = cashaccount.accountinterface (tanpa fallback)
+            employee_gl = await gl_for_receivable(conn, employee_ca_account)
+            cash_gl = await gl_for_cash_account(conn, cash_account_no)
+            emp_info = await account_info(conn, employee_ca_account)
+            cash_info = await account_info(conn, cash_account_no)
+            emp_branch = emp_info['branch_code'] or branch_code
+            cash_branch = cash_info['branch_code'] or branch_code
+
+            # 4. Nomor: KK-YYYY-BRANCH-CASHCODE-SEQ7 ; jurnal CA.YYYY.MM.SEQ7 (format legacy)
+            voucher_code = await conn.fetchval(
+                "SELECT NULLIF(TRIM(vouchercode), '') FROM transaction.transactiontype WHERE transactioncode = 'CA'"
+            ) or 'KK'
             seq = await conn.fetchval("SELECT nextval('transaction.seq_transactionnumber')")
-            # Get cash code from cash account
-            cash_code = await conn.fetchval(
-                "SELECT cashcode FROM transaction.cashaccount WHERE accountno = $1",
-                cash_account_no
-            )
-            if not cash_code:
-                cash_code = 'KAS'
-
-            transaction_no = f"KK-{year}-{branch_code}-{cash_code}-{int(seq):07d}"
-
-            # Step 3: Generate journal number
+            transaction_no = f"{voucher_code}-{year}-{branch_code}-{cash_code}-{int(seq):07d}"
             jseq = await conn.fetchval("SELECT nextval('transaction.seq_transactionnumber')")
-            journal_no = f"KK001.{year}.{actual_date.month:02d}.{int(jseq):07d}"
+            journal_no = f"CA.{year}.{actual_date.month:02d}.{int(jseq):07d}"
+            desc = description or f"Uang muka {employee_name}"
 
-            # Step 4: Insert transaction
+            # 5. Header transaksi
             transaction_id = int(await conn.fetchval("SELECT nextval('transaction.seq_transaction')"))
             await conn.execute(
-                """
-                INSERT INTO transaction.transaction
-                (transactionid, transactiondate, transactiontime, actualdate,
-                 referenceno, description, inputer, transactioncode, channelcode,
-                 branchcode, authstatus, isposted, journalno, amount, currencycode)
-                VALUES ($1, $2, $3, $4, $5, $6, $7, 'CA', '10', $8, 'T', false, $9, $10, 'IDR')
-                """,
-                transaction_id,
-                now_naive.date(),
-                now_naive.time(),
-                actual_date,
-                reference_no,
-                description,
-                user_id.upper(),
-                branch_code,
-                journal_no,
-                amount,
+                """INSERT INTO transaction.transaction
+                   (transactionid, transactiondate, transactiontime, actualdate,
+                    referenceno, description, inputer, transactioncode, channelcode,
+                    branchcode, authstatus, isposted, journalno, amount, currencycode,
+                    transactionno, receivedfrom, rate)
+                   VALUES ($1,$2,$3,$4,$5,$6,$7,'CA','10',$8,'T','F',$9,$10,'IDR',$11,$12,1.0)""",
+                transaction_id, now_naive, now_naive, actual_date,
+                reference_no, desc, user_id.upper(), branch_code,
+                journal_no, amount, transaction_no, received_from,
             )
 
-            # Step 5: Create transactionitem & accounttransactionitem
-            # Row 1: Employee CA account (DEBIT, accounttitype='C', cattype='D')
-            item_id_1 = int(await conn.fetchval("SELECT nextval('transaction.seq_transactionitem')"))
+            # 6. Journal block
+            block_id = int(await conn.fetchval("SELECT nextval('transaction.seq_journalblock')"))
             await conn.execute(
-                """
-                INSERT INTO transaction.transactionitem
-                (transactionitemid, transactionid, sequenceno, accountno, debitamount, creditamount)
-                VALUES ($1, $2, 1, $3, $4, 0)
-                """,
-                item_id_1,
-                transaction_id,
-                employee_ca_account,
-                amount,
+                """INSERT INTO transaction.journalblock
+                   (id_journalblock, class_id, key_id, journal_no, subsystemcode, transaction_tag)
+                   VALUES ($1,'Transaction',$2,$3,'CORE','CA')""",
+                block_id, transaction_id, journal_no,
             )
 
+            # 7. DEBIT rekening uang muka karyawan (piutang naik)
+            ca_item_id = int(await conn.fetchval("SELECT nextval('transaction.seq_transactionitem')"))
             await conn.execute(
-                """
-                INSERT INTO transaction.accounttransactionitem
-                (transactionitemid, accountno, accounttitype, cattype, amount, basecurrencyamount, exchangerate)
-                VALUES ($1, $2, 'C', 'D', $3, $3, 1.0)
-                """,
-                item_id_1,
-                employee_ca_account,
-                amount,
-            )
-
-            # Row 2: Cash account (CREDIT, accounttitype='A', cattype default)
-            item_id_2 = int(await conn.fetchval("SELECT nextval('transaction.seq_transactionitem')"))
-            ca_account = await conn.fetchval(
-                "SELECT accountno FROM transaction.cashaccount WHERE accountno = $1",
-                cash_account_no
+                """INSERT INTO transaction.transactionitem
+                   (transactionitemid, transactionid, branchcode, currencycode,
+                    mutationtype, amount, rate, ekuivalenamount, transactionitemtype,
+                    description, refaccountno, refaccountname, accountcode, parameterjournalid)
+                   VALUES ($1,$2,$3,'IDR','D',$4,1.0,$10,'A',$5,$6,$7,$8,$9)""",
+                ca_item_id, transaction_id, emp_branch, amount, desc,
+                employee_ca_account, emp_info['account_name'], employee_gl, journal_code,
+                float(amount),  # ekuivalenamount = double precision (amount = numeric)
             )
             await conn.execute(
-                """
-                INSERT INTO transaction.transactionitem
-                (transactionitemid, transactionid, sequenceno, accountno, debitamount, creditamount)
-                VALUES ($1, $2, 2, $3, 0, $4)
-                """,
-                item_id_2,
-                transaction_id,
-                ca_account,
-                amount,
+                """INSERT INTO transaction.accounttransactionitem
+                   (transactionitemid, accounttitype, accountno, cattype, fundentity, isupdatebalance)
+                   VALUES ($1,'C',$2,'D',$3,'T')""",
+                ca_item_id, employee_ca_account, fund_entity,
             )
-
             await conn.execute(
-                """
-                INSERT INTO transaction.accounttransactionitem
-                (transactionitemid, accountno, accounttitype, cattype, amount, basecurrencyamount, exchangerate)
-                VALUES ($1, $2, 'A', '', $3, $3, 1.0)
-                """,
-                item_id_2,
-                ca_account,
-                amount,
+                "UPDATE transaction.financialaccount SET balance = COALESCE(balance, 0) + $2 WHERE accountno = $1",
+                employee_ca_account, amount,
             )
 
-            # Step 6: Link to budget if provided
-            if budget_id > 0:
-                await conn.execute(
-                    """
-                    INSERT INTO transaction.transactionbudget
-                    (transactionid, budgetid)
-                    VALUES ($1, $2)
-                    ON CONFLICT DO NOTHING
-                    """,
-                    transaction_id,
-                    budget_id,
-                )
+            # 8. CREDIT rekening kas/bank (uang keluar)
+            cash_item_id = int(await conn.fetchval("SELECT nextval('transaction.seq_transactionitem')"))
+            await conn.execute(
+                """INSERT INTO transaction.transactionitem
+                   (transactionitemid, transactionid, branchcode, currencycode,
+                    mutationtype, amount, rate, ekuivalenamount, transactionitemtype,
+                    description, refaccountno, refaccountname, accountcode, parameterjournalid)
+                   VALUES ($1,$2,$3,'IDR','C',$4,1.0,$10,'A',$5,$6,$7,$8,$9)""",
+                cash_item_id, transaction_id, cash_branch, amount, desc,
+                cash_account_no, cash_info['account_name'], cash_gl, journal_code,
+                float(amount),
+            )
+            await conn.execute(
+                """INSERT INTO transaction.accounttransactionitem
+                   (transactionitemid, accountno, isupdatebalance)
+                   VALUES ($1,$2,'T')""",
+                cash_item_id, cash_account_no,
+            )
+            await conn.execute(
+                "UPDATE transaction.financialaccount SET balance = COALESCE(balance, 0) - $2 WHERE accountno = $1",
+                cash_account_no, amount,
+            )
 
-            # Step 7: Link to cash advance memo if provided
+            # 9. Jurnal
+            posting_items = [
+                PostingItem(
+                    transaction_item_id=ca_item_id, journal_code=journal_code, account_code=employee_gl,
+                    branch_code=emp_branch, mutation_type='D', amount=amount,
+                    ref_account_no=employee_ca_account, ref_account_name=emp_info['account_name'],
+                    description=desc, source_class_id='CATransactItem',
+                ),
+                PostingItem(
+                    transaction_item_id=cash_item_id, journal_code=journal_code, account_code=cash_gl,
+                    branch_code=cash_branch, mutation_type='C', amount=amount,
+                    ref_account_no=cash_account_no, ref_account_name=cash_info['account_name'],
+                    description=desc, source_class_id='AccountTransactionItem',
+                ),
+            ]
+            lines = await build_lines(conn, posting_items, tx_branch_code=branch_code)
+            await write_journal(
+                conn, journal_no=journal_no, journal_type='CA', tx_date=actual_date,
+                period=period, description=desc, userid=user_id.upper(),
+                branch_code=branch_code, source_app_ref=str(transaction_id),
+                block_id=block_id, lines=lines, now=now_naive,
+            )
+
+            # 10. Tautan memo realisasi (legacy CashAdvanceMemoInfo per item uang muka)
             if real_memo_id > 0:
                 await conn.execute(
-                    """
-                    INSERT INTO transaction.cashadvancememoinfo
-                    (transactionid, memoid)
-                    VALUES ($1, $2)
-                    ON CONFLICT DO NOTHING
-                    """,
-                    transaction_id,
-                    real_memo_id,
+                    """INSERT INTO transaction.cashadvancememoinfo
+                       (transactionid, transactionitemid, realmemoid)
+                       VALUES ($1, $2, $3)""",
+                    transaction_id, ca_item_id, real_memo_id,
                 )
+
+            # 11. History
+            hist_id = int(await conn.fetchval("SELECT nextval('transaction.seq_transhistoryofchanges')"))
+            await conn.execute(
+                """INSERT INTO transaction.transhistoryofchanges
+                   (historyid, transactionid, transactionno, userid, processtime, changetype)
+                   VALUES ($1,$2,$3,$4,$5,'I')""",
+                hist_id, transaction_id, transaction_no, user_id.upper(), now_naive,
+            )
 
     return transaction_id
 

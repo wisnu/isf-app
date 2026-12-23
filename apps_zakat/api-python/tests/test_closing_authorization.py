@@ -572,7 +572,8 @@ PD = date(2026, 1, 31)
      {'preview_rows': [{'process_date': '2026-01-15'}, {'process_date': '2026-02-15'}]},
      (True, date(2026, 1, 15))),
     ('ga_asset_depreciation', 'PENDING', {'preview_rows': [{'process_date': 'x'}]}, (True, None)),
-    ('uang_muka', 'PENDING', {'actual_date': '2026-01-01'}, (False, None)),
+    ('uang_muka', 'PENDING', {'actual_date': '2026-01-01'}, (True, date(2026, 1, 1))),
+    ('uang_muka', 'PENDING', {'actual_date': '2026-02-01'}, (False, date(2026, 2, 1))),
     ('donor_corporate', 'PENDING', {}, (False, None)),
 ])
 def test_blocking_submission(entity, status, payload, expected):

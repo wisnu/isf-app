@@ -145,7 +145,7 @@ async def create_from_payload(
     ref_item_id = int(payload['ref_transaction_item_id'])
     ref_amount = float(payload['ref_amount'])
     amount = float(payload['amount'])
-    cash_account_no = payload['cash_account_no']  # = cashaccount.cashaccountno
+    cash_account_no = payload['cash_account_no']  # = cashaccount.accountno (lookup/cash-account)
     reference_no = payload.get('reference_no', '')
     description = payload.get('description', '')
     fund_entity = int(payload.get('fund_entity', 4))
@@ -193,12 +193,11 @@ async def create_from_payload(
             ca_transaction_id = int(ca_item['ca_transactionid'])
             ca_transactionno = ca_item['ca_transactionno'] or ''
 
-            # 2. Look up cash account (cashaccountno → financial accountno)
+            # 2. Look up cash account (cashaccount.accountno = financial accountno)
             cash_acct = await conn.fetchrow(
-                """SELECT ca.accountno, ca.cashcode,
-                          COALESCE(ca.accountinterface, ca.accountno) AS interface_accountno
+                """SELECT ca.accountno, NULLIF(TRIM(ca.cashcode), '') AS cashcode
                    FROM transaction.cashaccount ca
-                   WHERE ca.cashaccountno = $1""",
+                   WHERE ca.accountno = $1""",
                 cash_account_no,
             )
             if not cash_acct:
@@ -234,8 +233,8 @@ async def create_from_payload(
                     referenceno, description, inputer, transactioncode, channelcode,
                     branchcode, authstatus, isposted, journalno, amount, currencycode,
                     transactionno)
-                   VALUES ($1,$2,$3,$4,$5,$6,$7,'CAR','10',$8,'T',false,$9,$10,'IDR',$11)""",
-                transaction_id, actual_date, now_naive.time(), actual_date,
+                   VALUES ($1,$2,$3,$4,$5,$6,$7,'CAR','10',$8,'T','F',$9,$10,'IDR',$11)""",
+                transaction_id, now_naive, now_naive, actual_date,
                 reference_no, desc, user_id.upper(),
                 branch_code, journal_no, amount, transaction_no,
             )
@@ -256,9 +255,10 @@ async def create_from_payload(
                    (transactionitemid, transactionid, branchcode, currencycode,
                     mutationtype, amount, rate, ekuivalenamount, transactionitemtype,
                     description, refaccountno, accountcode, parameterjournalid)
-                   VALUES ($1,$2,$3,'IDR','C',$4,1.0,$4,'A',$5,$6,$7,$8)""",
+                   VALUES ($1,$2,$3,'IDR','C',$4,1.0,$9,'A',$5,$6,$7,$8)""",
                 car_item_id, transaction_id, emp_branch,
                 ref_amount, desc, employee_accountno, employee_gl, journal_code,
+                ref_amount,  # ekuivalenamount (double) terpisah dari amount (numeric)
             )
             await conn.execute(
                 """INSERT INTO transaction.accounttransactionitem
@@ -278,9 +278,10 @@ async def create_from_payload(
                    (transactionitemid, transactionid, branchcode, currencycode,
                     mutationtype, amount, rate, ekuivalenamount, transactionitemtype,
                     description, refaccountno, accountcode, parameterjournalid)
-                   VALUES ($1,$2,$3,'IDR','D',$4,1.0,$4,'A',$5,$6,$7,$8)""",
+                   VALUES ($1,$2,$3,'IDR','D',$4,1.0,$9,'A',$5,$6,$7,$8)""",
                 cash_item_id, transaction_id, cash_branch,
                 amount, desc, cash_financial_accountno, cash_gl, journal_code,
+                amount,
             )
             await conn.execute(
                 """INSERT INTO transaction.accounttransactionitem
