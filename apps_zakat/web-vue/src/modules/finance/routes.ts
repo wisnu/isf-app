@@ -190,6 +190,12 @@ export const financeRoutes: RouteRecordRaw[] = [
     meta: { title: 'Uang Muka Kegiatan', menu_key: 'finance.inquiry.cash_advance', domain: 'finance' },
   },
   {
+    path: '/finance/inquiry/cash-advance-monitor',
+    name: 'finance-inquiry-cash-advance-monitor',
+    component: () => import('./views/inquiry/cash-advance-monitor/CashAdvanceMonitorView.vue'),
+    meta: { title: 'Monitoring Uang Muka', menu_key: 'finance.inquiry.cash_advance_monitor', domain: 'finance' },
+  },
+  {
     path: '/finance/inquiry/receivable',
     name: 'finance-inquiry-receivable',
     component: () => import('./views/inquiry/receivable/ReceivableInquiryView.vue'),

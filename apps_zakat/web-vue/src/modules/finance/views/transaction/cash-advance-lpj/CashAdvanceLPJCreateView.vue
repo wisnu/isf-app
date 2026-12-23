@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ArrowLeft } from 'lucide-vue-next'
 import { onMounted, ref, shallowRef, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 
 import DateField from '@/shared/components/DateField.vue'
 import SearchSelect from '@/shared/components/SearchSelect.vue'
@@ -33,6 +33,7 @@ interface CashAccountLookup {
 }
 
 const router = useRouter()
+const route = useRoute()
 const toast = useToast()
 const today = todayIso()
 
@@ -61,7 +62,7 @@ async function searchEmployees(query: string) {
   } catch { employeeOptions.value = [] }
 }
 
-async function loadOpenCA(emp: EmployeeLookup) {
+async function loadOpenCA(emp: EmployeeLookup, preselectTransactionNo?: string) {
   loadingCA.value = true
   openCAOptions.value = []
   selectedOpenCA.value = null
@@ -71,6 +72,9 @@ async function loadOpenCA(emp: EmployeeLookup) {
     )
     openCAOptions.value = res.rows ?? []
     if (!openCAOptions.value.length) toast.error('Tidak ada uang muka yang belum di-LPJ untuk karyawan ini')
+    else if (preselectTransactionNo) {
+      selectedOpenCA.value = openCAOptions.value.find(o => o.transaction_no === preselectTransactionNo) ?? null
+    }
   } catch { toast.error('Gagal memuat daftar uang muka') }
   finally { loadingCA.value = false }
 }
@@ -87,8 +91,13 @@ async function loadCashAccounts() {
   } catch { /* silent */ }
 }
 
+// Query deep-link (dari Monitoring Uang Muka) hanya prefill UI; validasi tetap di server saat submit.
+let pendingPreselect: string | undefined
+
 watch(selectedEmployee, (emp) => {
-  if (emp) void loadOpenCA(emp)
+  const preselect = pendingPreselect
+  pendingPreselect = undefined
+  if (emp) void loadOpenCA(emp, preselect)
   else { openCAOptions.value = []; selectedOpenCA.value = null }
 })
 
@@ -132,7 +141,25 @@ async function submit() {
   }
 }
 
-onMounted(loadCashAccounts)
+async function prefillFromQuery() {
+  const str = (v: unknown) => (typeof v === 'string' ? v : '')
+  const empId = str(route.query.employee_id)
+  const empName = str(route.query.employee_name)
+  if (!empId || !empName) return
+  await searchEmployees(empName)
+  const emp = employeeOptions.value.find(e => String(e.employee_id) === empId)
+  if (!emp) {
+    toast.info('Karyawan dari tautan tidak ditemukan; pilih manual.')
+    return
+  }
+  pendingPreselect = str(route.query.ref_transaction_no) || undefined
+  selectedEmployee.value = emp
+}
+
+onMounted(() => {
+  void loadCashAccounts()
+  void prefillFromQuery()
+})
 </script>
 
 <template>

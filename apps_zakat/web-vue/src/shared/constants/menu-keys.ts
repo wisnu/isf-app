@@ -34,6 +34,7 @@ export const MENU_KEYS = [
   'finance.reports.receivable_realization',
   'finance.reports.upz',
   'finance.inquiry.cash_advance',
+  'finance.inquiry.cash_advance_monitor',
   'finance.inquiry.receivable',
   'finance.receivable.external_debtors',
   'finance.transactions.history',
