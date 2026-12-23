@@ -25,7 +25,8 @@ SELECT
     EXISTS (SELECT 1 FROM transaction.cashadvancereturninfo cr
             WHERE cr.sourcetransactionid = c.transactionid) AS has_lpj,
     rtt.transactionno                         AS return_transactionno,
-    a.transactionitemid                       AS transactionitemid
+    a.transactionitemid                       AS transactionitemid,
+    f.employeeid                              AS employee_id
 FROM transaction.accounttransactionitem a
 JOIN transaction.transactionitem b   ON a.transactionitemid = b.transactionitemid
 JOIN transaction.transaction c        ON b.transactionid = c.transactionid
