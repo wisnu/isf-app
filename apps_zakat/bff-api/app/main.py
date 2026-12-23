@@ -105,6 +105,8 @@ from app.modules.fundraising.parameter import (
 
 # ── Administration ────────────────────────────────────────────────────────────
 from app.modules.appadmin.admin import router as admin_router
+from app.modules.appadmin.announcement import router as announcement_admin_router
+from app.modules.announcement.router import router as announcement_user_router
 
 # ── General Affair ─────────────────────────────────────────────────────────────
 from app.modules.generalaffair.document import router as ga_document_router
@@ -329,6 +331,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     # Appadmin — router carries full /api/appadmin/... prefix
     app.include_router(admin_router)
+    app.include_router(announcement_admin_router)
+    app.include_router(announcement_user_router)
 
     # General Affair — router carries full /api/generalaffair/... prefix
     app.include_router(ga_document_router)
