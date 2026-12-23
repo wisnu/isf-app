@@ -566,8 +566,81 @@ async def general_ledger(
     return JSONResponse(status_code=downstream.status_code, content=downstream.json())
 
 
+@router.get("/general-ledger/summary")
+async def general_ledger_summary(
+    request: Request,
+    _: str = Depends(require_menu(_GL_MENU)),
+    begin: str = Query(...),
+    end: str = Query(...),
+    branch: str | None = Query(default=None),
+    include_idle: str | None = Query(default=None),
+):
+    resolved, error = _resolve_branch(request, branch)
+    if error is not None:
+        return error
+    params = _gl_params(resolved, begin, end, None)
+    if include_idle is not None:
+        params["include_idle"] = include_idle
+    downstream = await get_report_api("/api/finance/report/general-ledger/summary", params=params)
+    return JSONResponse(status_code=downstream.status_code, content=downstream.json())
+
+
+@router.get("/general-ledger/detail")
+async def general_ledger_detail(
+    request: Request,
+    _: str = Depends(require_menu(_GL_MENU)),
+    begin: str = Query(...),
+    end: str = Query(...),
+    account: str | None = Query(default=None),
+    branch: str | None = Query(default=None),
+    page: str | None = Query(default=None),
+    page_size: str | None = Query(default=None),
+    q: str | None = Query(default=None),
+    month: str | None = Query(default=None),
+):
+    resolved, error = _resolve_branch(request, branch)
+    if error is not None:
+        return error
+    params = _gl_params(resolved, begin, end, account)
+    # account kosong tetap diteruskan → report-api 422 INVALID_PARAM
+    params.setdefault("account", account or "")
+    for key, val in (("page", page), ("page_size", page_size), ("q", q), ("month", month)):
+        if val is not None and val != "":
+            params[key] = val
+    downstream = await get_report_api("/api/finance/report/general-ledger/detail", params=params)
+    return JSONResponse(status_code=downstream.status_code, content=downstream.json())
+
+
+# Export Buku Besar 1 tahun penuh (±255 rb baris) > 60 dtk default — khusus GL.
+_GL_EXPORT_TIMEOUT = 300.0
+
+
 @router.get("/general-ledger/export.xlsx")
 async def general_ledger_export(
+    request: Request,
+    _: str = Depends(require_menu(_GL_MENU)),
+    begin: str = Query(...),
+    end: str = Query(...),
+    branch: str | None = Query(default=None),
+    account: str | None = Query(default=None),
+    scope: str | None = Query(default=None),
+):
+    resolved, error = _resolve_branch(request, branch)
+    if error is not None:
+        return error
+    params = _gl_params(resolved, begin, end, account)
+    if scope:
+        params["scope"] = scope
+    return await stream_report_export(
+        "/api/finance/report/general-ledger/export.xlsx",
+        params=params,
+        default_disposition='attachment; filename="bukubesar.xlsx"',
+        timeout=_GL_EXPORT_TIMEOUT,
+    )
+
+
+@router.get("/general-ledger/export.csv")
+async def general_ledger_export_csv(
     request: Request,
     _: str = Depends(require_menu(_GL_MENU)),
     begin: str = Query(...),
@@ -579,9 +652,11 @@ async def general_ledger_export(
     if error is not None:
         return error
     return await stream_report_export(
-        "/api/finance/report/general-ledger/export.xlsx",
+        "/api/finance/report/general-ledger/export.csv",
         params=_gl_params(resolved, begin, end, account),
-        default_disposition='attachment; filename="bukubesar.xlsx"',
+        default_disposition='attachment; filename="bukubesar.csv"',
+        media_type="text/csv; charset=utf-8",
+        timeout=_GL_EXPORT_TIMEOUT,
     )
 
 
