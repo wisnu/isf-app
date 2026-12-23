@@ -154,9 +154,10 @@ export function monthOptions(begin: string, end: string): { value: string; label
   return out
 }
 
-/** Perkiraan kasar waktu export: ±1 dtk per 10 rb baris (minimal 1 dtk). */
-export function estimateExportSeconds(rows: number): number {
-  return Math.max(1, Math.ceil(rows / 10_000))
+/** Perkiraan kasar waktu export (ukur dev 2026-12-23, ±255 rb baris: CSV 13–29 dtk,
+ *  xlsx 80–167 dtk): CSV ±1 dtk per 10 rb baris, xlsx ±1 dtk per 2 rb baris (minimal 1 dtk). */
+export function estimateExportSeconds(rows: number, kind: 'xlsx' | 'csv' = 'csv'): number {
+  return Math.max(1, Math.ceil(rows / (kind === 'xlsx' ? 2_000 : 10_000)))
 }
 
 export function formatDuration(seconds: number): string {
@@ -170,7 +171,8 @@ export function formatDuration(seconds: number): string {
 export const CSV_SUGGEST_ROWS = 100_000
 
 const idr = new Intl.NumberFormat('id-ID', { minimumFractionDigits: 0, maximumFractionDigits: 0 })
-export const fmtAmount = (n: number | null | undefined): string => idr.format(Math.round(n ?? 0))
+// `|| 0` membuang -0 (mis. -0,4 dibulatkan) agar tidak tampil "-0".
+export const fmtAmount = (n: number | null | undefined): string => idr.format(Math.round(n ?? 0) || 0)
 export const fmtCount = (n: number | null | undefined): string => idr.format(n ?? 0)
 
 /** Nama file fallback (dipakai bila server tidak mengirim Content-Disposition). */

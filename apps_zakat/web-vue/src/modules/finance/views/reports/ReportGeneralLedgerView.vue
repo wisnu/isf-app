@@ -439,7 +439,7 @@ onMounted(async () => {
           periode {{ dmy(confirm.filters.begin) }} s/d {{ dmy(confirm.filters.end) }}.
         </p>
         <p class="text-muted">
-          Perkiraan waktu ±{{ formatDuration(estimateExportSeconds(confirm.rows)) }}. Anda tetap bisa
+          Perkiraan waktu ±{{ formatDuration(estimateExportSeconds(confirm.rows, confirm.kind)) }}. Anda tetap bisa
           berpindah halaman selama file disiapkan.
         </p>
         <Alert v-if="confirm.kind === 'xlsx' && confirm.rows > CSV_SUGGEST_ROWS" variant="default" class="text-xs">
