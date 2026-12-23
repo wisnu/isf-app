@@ -90,6 +90,7 @@ from app.modules.fundraising.parameter.field_of_work.router import router as fun
 # ── Administration ────────────────────────────────────────────────────────────
 from app.modules.appadmin.router import router as admin_router
 from app.modules.appadmin.identity.router import router as identity_router
+from app.modules.appadmin.announcement.router import user_router as announcement_user_router
 
 # ── General Affair ────────────────────────────────────────────────────────────
 from app.modules.generalaffair.document.router import router as ga_document_router
@@ -278,6 +279,7 @@ app.include_router(fundraising_param_field_of_work_router, prefix="/api")
 # ── Administration ────────────────────────────────────────────────────────────
 app.include_router(admin_router,    prefix="/api")
 app.include_router(identity_router, prefix="/api")
+app.include_router(announcement_user_router, prefix="/api")
 
 # ── General Affair ────────────────────────────────────────────────────────────
 app.include_router(ga_document_router, prefix="/api")
