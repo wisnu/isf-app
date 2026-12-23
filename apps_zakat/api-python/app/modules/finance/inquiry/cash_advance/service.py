@@ -76,8 +76,10 @@ async def get_history(
             -- Baris UM (CA): LPJ/pengembalian yang menutupnya (returntransactionitemid → item CAR)
             st.transactionno                                                               AS settlement_transaction_no,
             CAST(st.actualdate AS VARCHAR)                                                 AS settlement_date,
+            sti.ekuivalenamount                                                            AS settlement_amount,
             -- Baris LPJ (CAR): UM asal yang ditutup (item UM ada di rekening yang sama)
             src_t.transactionno                                                            AS source_transaction_no,
+            CAST(src_t.actualdate AS VARCHAR)                                              AS source_date,
             -- Baris UM (CA) yang LPJ-nya sudah diajukan tapi belum diotorisasi (maker-checker)
             ps.status                                                                      AS pending_settlement_status,
             CAST(ps.submitted_at AS VARCHAR)                                               AS pending_settlement_submitted_at,
@@ -151,7 +153,9 @@ async def get_history(
             auth_status=r['auth_status'],
             settlement_transaction_no=r['settlement_transaction_no'],
             settlement_date=str(r['settlement_date'])[:10] if r['settlement_date'] else None,
+            settlement_amount=float(r['settlement_amount']) if r['settlement_amount'] is not None else None,
             source_transaction_no=r['source_transaction_no'],
+            source_date=str(r['source_date'])[:10] if r['source_date'] else None,
             pending_settlement_status=r['pending_settlement_status'],
             pending_settlement_submitted_at=(
                 str(r['pending_settlement_submitted_at'])[:10] if r['pending_settlement_submitted_at'] else None
