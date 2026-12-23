@@ -250,6 +250,8 @@ _HOLD_GUARD_PROVIDERS: dict[str, str] = {
     # [COA-KAS] cash_branch / petty_cash: satu pengajuan tertunda per rekening + pra-validasi integritas
     'cash_branch':            'app.modules.finance.master.cash_branch.service:submit_guard',
     'petty_cash':             'app.modules.finance.master.petty_cash.service:submit_guard',
+    # [CASH-ADVANCE-LPJ] satu pengajuan LPJ per item uang muka + pra-validasi (cabang, nominal, kas amil)
+    'uang_muka_pengembalian': 'app.modules.finance.transaction.cash_advance_settlement.service:hold_guard',
 }
 HOLD_GUARDED_ENTITIES = frozenset(_HOLD_GUARD_PROVIDERS)
 

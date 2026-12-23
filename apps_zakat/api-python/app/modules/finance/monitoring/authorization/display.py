@@ -110,6 +110,10 @@ def _w_uang_muka(p: dict, w: Wants) -> None:
 def _w_uang_muka_pengembalian(p: dict, w: Wants) -> None:
     w.add('employee', p.get('employee_id'))
     w.add('cash_account', p.get('cash_account_no'))
+    w.add('account', p.get('fund_account_no'))
+    for it in _items(p):
+        w.add('account', it.get('gl_code'))
+        w.add('account', it.get('product_account_no'))
 
 
 def _w_piutang(p: dict, w: Wants) -> None:
