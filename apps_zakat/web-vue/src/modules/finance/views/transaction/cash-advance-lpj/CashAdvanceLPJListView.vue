@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Plus, Search } from 'lucide-vue-next'
+import { Plus, Printer, Search } from 'lucide-vue-next'
 import { computed, onMounted, ref, shallowRef } from 'vue'
 import { useRouter } from 'vue-router'
 
@@ -188,18 +188,19 @@ onMounted(load)
           <th class="text-right">Nominal</th>
           <th class="text-center">Status</th>
           <th>Input Oleh</th>
+          <th class="text-right w-16">Aksi</th>
         </tr>
       </template>
       <tr v-if="!hasLoaded">
-        <td colspan="6" class="py-8 text-center text-subtle">
+        <td colspan="7" class="py-8 text-center text-subtle">
           Pilih tanggal dan klik Tampilkan untuk melihat data.
         </td>
       </tr>
       <tr v-else-if="loading">
-        <td colspan="6" class="py-8 text-center text-subtle">Memuat...</td>
+        <td colspan="7" class="py-8 text-center text-subtle">Memuat...</td>
       </tr>
       <tr v-else-if="!rows.length">
-        <td colspan="6" class="py-8 text-center text-subtle">
+        <td colspan="7" class="py-8 text-center text-subtle">
           Tidak ada transaksi pengembalian dalam periode ini.
         </td>
       </tr>
@@ -215,6 +216,18 @@ onMounted(load)
           <StatusBadge :status="row.auth_status === 'T' ? 'AUTHORIZED' : 'PENDING'" />
         </td>
         <td>{{ row.inputer }}</td>
+        <td class="text-right">
+          <button
+            v-if="row.auth_status === 'T'"
+            type="button"
+            aria-label="Cetak Kwitansi"
+            title="Cetak Kwitansi"
+            class="p-1.5 rounded text-indigo-500 hover:bg-indigo-50 dark:hover:bg-indigo-500/15 transition-colors"
+            @click="router.push({ name: 'finance-transactions-cash-advance-lpj-receipt', params: { id: row.transaction_id } })"
+          >
+            <Printer class="w-3.5 h-3.5" aria-hidden="true" />
+          </button>
+        </td>
       </tr>
     </AppTable>
 
