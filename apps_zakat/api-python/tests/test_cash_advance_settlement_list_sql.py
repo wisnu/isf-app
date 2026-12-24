@@ -39,3 +39,11 @@ def test_list_order_by_uses_selected_columns():
     for expr in (e.strip().split()[0] for e in order_by.split(",")):
         assert re.search(rf"(AS\s+{re.escape(expr)}\b|\b{re.escape(expr)}\s*,|\.{re.escape(expr)}\b)", select_list), expr
     assert "t.actualdate DESC" not in order_by
+
+
+def test_list_exposes_transaction_id_for_receipt_link():
+    """Parity GAP-2: list view membaca `transaction_id` untuk tombol Cetak Kwitansi."""
+    db = _FakeDb()
+    asyncio.run(service.list_pengembalian(db, "001"))
+    select_list = db.sql[-1].split("FROM", 1)[0]
+    assert "t.transactionid AS transaction_id" in select_list

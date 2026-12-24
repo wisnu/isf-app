@@ -114,3 +114,23 @@ def test_all_sql_literals_use_placeholders_not_fstring_user_input():
     for m in re.finditer(r'f"""[^"]*?"""', src, re.S):
         for expr in re.findall(r'\{([^}]+)\}', m.group(0)):
             assert expr.strip() in allowed, expr
+
+
+def test_cash_fund_category_comes_from_cash_product(captured):
+    """Parity GAP-1: legacy `LCashAccount.FundCategory` = `P.FundCategory` (produk kas);
+    cashaccount.fundcategory hampir selalu NULL, jadi kategori produk didahulukan."""
+    asyncio.run(service.lookup_cash_account('001', ''))
+    sql, _ = captured[0]
+    assert 'LEFT JOIN transaction.product cp ON cp.productid = ca.productid' in sql
+    assert "COALESCE(NULLIF(TRIM(cp.fundcategory), ''), NULLIF(TRIM(ca.fundcategory), '')) AS fund_category" in sql
+
+    captured.clear()
+    asyncio.run(service.lookup_fund_product_account('001', 'KAS'))
+    cash_sql = captured[0][0]
+    assert 'LEFT JOIN transaction.product cp ON cp.productid = ca.productid' in cash_sql
+    assert 'AS fundcategory' in cash_sql
+
+
+def test_validate_cash_query_uses_product_category():
+    src = inspect.getsource(service._validate)
+    assert 'LEFT JOIN transaction.product cp ON cp.productid = ca.productid' in src

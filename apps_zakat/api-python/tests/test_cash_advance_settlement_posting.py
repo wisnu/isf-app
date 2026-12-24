@@ -169,3 +169,15 @@ def test_requires_actor_and_branch(monkeypatch):
 def test_transaction_number_uses_cashcode_even_without_cash_item(monkeypatch):
     conn, _, _ = run(monkeypatch, base_payload(items=[item_g(6000000)]), cash=cash_row(cashcode='BSI'))
     assert inserts(conn, 'transaction')[0][1][10].startswith('KK-2026-001-BSI-')
+
+
+def test_distribution_item_sets_legacy_rc_code(monkeypatch):
+    """Parity GAP-3: legacy ZakahDistTransactItem mengisi RC_Code per ashnaf (S → ASH006)."""
+    conn, _, _ = run(monkeypatch, base_payload(items=[item_d(1000, ashnaf='S', fund_entity=1)]))
+    rc = [a for s, a in conn.executed if 'SET rc_code' in s]
+    assert len(rc) == 1 and rc[0][1] == 'ASH006'
+
+
+def test_distribution_non_zakat_has_no_rc_code(monkeypatch):
+    conn, _, _ = run(monkeypatch, base_payload(items=[item_d(1000, ashnaf='F', fund_entity=2)]))
+    assert not any('SET rc_code' in s for s, _ in conn.executed)

@@ -25,6 +25,13 @@ from app.shared.terbilang import terbilang
 from .schema import MAX_ITEMS, SETTLEMENT_ASHNAF, SettlementItem
 
 
+# Legacy `ZakahDistTransactItem` RC_Code per ashnaf (Transaction.py:316-328); 'L' tanpa rc_code.
+ASHNAF_RC_CODE = {
+    'F': 'ASH001', 'M': 'ASH002', 'H': 'ASH003', 'G': 'ASH004',
+    'U': 'ASH005', 'S': 'ASH006', 'I': 'ASH007', 'A': 'ASH008',
+}
+
+
 async def list_pengembalian(
     db: Connection,
     branch_code: str,
@@ -78,7 +85,7 @@ async def list_pengembalian(
     params_page = params + [limit, offset]
     rows = await db.fetch(
         f"""SELECT DISTINCT
-                t.transactionid,
+                t.transactionid AS transaction_id,
                 t.transactionno AS transaction_no,
                 CAST(t.actualdate AS VARCHAR) AS actual_date,
                 t.amount,
@@ -96,7 +103,7 @@ async def list_pengembalian(
             JOIN transaction.accountreceivable ar ON ar.accountno = ati.accountno
             WHERE {where}
             -- SELECT DISTINCT: ORDER BY wajib memakai kolom di select list (#46).
-            ORDER BY actual_date DESC, transactionid DESC
+            ORDER BY actual_date DESC, transaction_id DESC
             LIMIT ${idx} OFFSET ${idx + 1}""",
         *params_page,
     )
@@ -236,10 +243,14 @@ async def _validate(
     # Kas — cabang sesi, aktif, IDR (V5)
     cash = await conn.fetchrow(
         """SELECT ca.accountno, NULLIF(TRIM(ca.cashcode), '') AS cashcode,
-                  ca.isamilaccount, ca.fundcategory, ca.productid,
+                  ca.isamilaccount, ca.productid,
+                  -- Kategori dana kas = kategori produk kas (legacy `P.FundCategory`);
+                  -- cashaccount.fundcategory hampir selalu NULL di data nyata.
+                  COALESCE(NULLIF(TRIM(cp.fundcategory), ''), NULLIF(TRIM(ca.fundcategory), '')) AS fundcategory,
                   fa.branchcode, fa.currencycode, fa.status, fa.accountname
            FROM transaction.cashaccount ca
            JOIN transaction.financialaccount fa ON fa.accountno = ca.accountno
+           LEFT JOIN transaction.product cp ON cp.productid = ca.productid
            WHERE ca.accountno = $1""",
         cash_account_no,
     )
@@ -486,12 +497,13 @@ async def lookup_cash_account(branch_code: str, search: str = '') -> list[dict]:
     rows = await fetch_all(
         f"""SELECT ca.accountno AS cash_account_no,
                    fa.accountname AS cash_account_name,
-                   NULLIF(TRIM(ca.fundcategory), '') AS fund_category,
+                   COALESCE(NULLIF(TRIM(cp.fundcategory), ''), NULLIF(TRIM(ca.fundcategory), '')) AS fund_category,
                    COALESCE(UPPER(TRIM(ca.isamilaccount)) = 'T', FALSE) AS is_amil_account,
                    fp.accountno AS fund_account_no,
                    fp.accountname AS fund_account_name
             FROM transaction.cashaccount ca
             JOIN transaction.financialaccount fa ON fa.accountno = ca.accountno
+            LEFT JOIN transaction.product cp ON cp.productid = ca.productid
             LEFT JOIN LATERAL (
                 SELECT pa.accountno, pfa.accountname
                 FROM transaction.productaccount pa
@@ -512,8 +524,10 @@ async def lookup_fund_product_account(branch_code: str, cash_account_no: str) ->
     """Sumber Dana (legacy `lookupFundProductAccount`). Kategori diturunkan dari kas di server."""
     branch = _require_branch(branch_code)
     cash = await fetch_one(
-        """SELECT ca.fundcategory, ca.productid FROM transaction.cashaccount ca
+        """SELECT COALESCE(NULLIF(TRIM(cp.fundcategory), ''), NULLIF(TRIM(ca.fundcategory), '')) AS fundcategory, ca.productid
+           FROM transaction.cashaccount ca
            JOIN transaction.financialaccount fa ON fa.accountno = ca.accountno
+           LEFT JOIN transaction.product cp ON cp.productid = ca.productid
            WHERE ca.accountno = $1 AND fa.branchcode = $2""",
         (cash_account_no or '').strip(), branch,
     )
@@ -735,6 +749,12 @@ async def create_from_payload(payload: dict, user_id: str, branch_code: str) -> 
                         item_sql, item_id, transaction_id, item_branch, 'D', amt, float(amt),
                         'A', item_desc, acct, info['account_name'], item_gl, journal_code,
                     )
+                    rc_code = ASHNAF_RC_CODE.get(it['ashnaf'])
+                    if rc_code:
+                        await conn.execute(
+                            "UPDATE transaction.transactionitem SET rc_code = $2 WHERE transactionitemid = $1",
+                            item_id, rc_code,
+                        )
                     await conn.execute(
                         """INSERT INTO transaction.accounttransactionitem
                            (transactionitemid, accounttitype, accountno, ashnaf, fundentity,

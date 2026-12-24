@@ -203,7 +203,6 @@ function validate(): boolean {
   if (!selectedOpenCA.value) { toast.error('Pilih transaksi uang muka yang akan di-LPJ'); return false }
   if (!selectedCash.value) { toast.error('Kas/Bank harus dipilih'); return false }
   if (hasDistribution.value && !selectedFund.value) { toast.error('Sumber Dana harus dipilih bila ada item penyaluran'); return false }
-  if (!paidTo.value.trim()) { toast.error('Diterima Oleh harus diisi'); return false }
   if (blockers.value.length) { toast.error(blockers.value[0]); return false }
   return true
 }
@@ -361,8 +360,8 @@ onMounted(() => {
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label class="mb-1 block text-xs font-medium text-muted">Diterima Oleh <span class="text-red-500">*</span></label>
-              <Input v-model="paidTo" maxlength="30" />
+              <label class="mb-1 block text-xs font-medium text-muted">Diterima Oleh</label>
+              <Input v-model="paidTo" maxlength="30" placeholder="Default: user login" />
             </div>
             <div>
               <label class="mb-1 block text-xs font-medium text-muted">Keterangan</label>
