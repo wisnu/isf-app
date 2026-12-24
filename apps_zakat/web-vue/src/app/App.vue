@@ -82,11 +82,12 @@ function finishPasskeyOffer() {
 </script>
 
 <template>
-  <div class="h-screen flex overflow-hidden">
+  <!-- print:* — halaman cetak (kwitansi) hanya mencetak konten; chrome & batas tinggi layar dilepas -->
+  <div class="h-screen flex overflow-hidden print:block print:h-auto print:overflow-visible">
     <!-- Desktop: domain rail + sidebar berdampingan -->
     <template v-if="showShell && isDesktop">
-      <AppDomainRail />
-      <AppSidebar />
+      <AppDomainRail class="print:hidden" />
+      <AppSidebar class="print:hidden" />
     </template>
 
     <!-- HP: rail + sidebar di dalam drawer kiri -->
@@ -106,18 +107,18 @@ function finishPasskeyOffer() {
     </DialogRoot>
 
     <!-- Main content column -->
-    <div class="flex flex-col flex-1 min-w-0 overflow-hidden">
-      <AppHeader v-if="auth.user" />
+    <div class="flex flex-col flex-1 min-w-0 overflow-hidden print:block print:overflow-visible">
+      <AppHeader v-if="auth.user" class="print:hidden" />
       <div
         v-if="!isOnline"
         role="status"
-        class="px-4 py-1.5 text-center text-xs font-medium bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-200"
+        class="px-4 py-1.5 text-center text-xs font-medium bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-200 print:hidden"
       >
         Tidak ada koneksi — data dan aksi memerlukan internet.
       </div>
       <main
         :class="[
-          'flex-1 overflow-y-auto px-4 sm:px-6 lg:px-8 py-6 bg-background',
+          'flex-1 overflow-y-auto px-4 sm:px-6 lg:px-8 py-6 bg-background print:overflow-visible print:p-0 print:bg-white',
           showShell && !isDesktop ? 'pb-[calc(3.5rem+env(safe-area-inset-bottom)+1.5rem)]' : '',
         ]"
       >
@@ -127,7 +128,7 @@ function finishPasskeyOffer() {
       </main>
     </div>
 
-    <AppBottomNav v-if="showShell && !isDesktop" />
+    <AppBottomNav v-if="showShell && !isDesktop" class="print:hidden" />
   </div>
   <Toast />
   <PwaUpdatePrompt />
