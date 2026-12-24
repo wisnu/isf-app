@@ -28,9 +28,10 @@ legacy-migration/
 │       ├── 10_preflight.sql         guard (auth DB kosong & bukan business DB)
 │       ├── 11_schema_isf_auth.sql   GENERATED
 │       ├── 12_reference_data.sql    GENERATED — tenants, menu (105), role_menu_permission (377)
-│       ├── 13_postcheck.sql         assert (user aktif punya password + tenant, akun demo tidak aktif, tabel 14 ada)
+│       ├── 13_postcheck.sql         assert (user aktif punya password + tenant, akun demo tidak aktif, tabel & menu 14 ada)
 │       ├── 14_isf_auth_incremental.sql  \ir migrasi infra/db/migrations/isf_auth/* setelah snapshot 11
-│       │                                (push_subscription, user_session+passkey, export_job)
+│       │                                (push_subscription, user_session+passkey, export_job,
+│       │                                announcement + menu appadmin.announcement)
 │       └── 99_rollback.sql
 └── wakaf/                     struktur sama, lebih kecil: tanpa otorisasi (02) & data referensi (04)
     ├── 00_preflight.sql  01_legacy_tables.sql (3 kolom budgetowner)  03_schema_dwh.sql (13 tabel + 4 view)

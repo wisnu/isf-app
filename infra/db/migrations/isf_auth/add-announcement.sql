@@ -2,8 +2,9 @@
 -- Fitur: docs/todos/2026-12-24-001-announcement
 -- Idempoten. Terapkan ke isf_auth_*_dev dahulu; prod lewat prosedur deploy terpisah.
 -- Catatan: pakai CAST(), bukan operator '::'.
+-- Tanpa BEGIN/COMMIT: di-\ir oleh legacy-migration/zakat/auth/14 yang berjalan dalam satu transaksi.
+-- Apply manual: psql --single-transaction -f add-announcement.sql
 
-BEGIN;
 
 CREATE TABLE IF NOT EXISTS isf_auth.announcement (
     id          BIGSERIAL PRIMARY KEY,
@@ -43,4 +44,3 @@ CREATE TABLE IF NOT EXISTS isf_auth.announcement_read (
 CREATE INDEX IF NOT EXISTS ix_announcement_read_user
     ON isf_auth.announcement_read (user_id);
 
-COMMIT;
