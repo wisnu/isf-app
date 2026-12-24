@@ -238,7 +238,7 @@ else
     local row; row=$(echo "$BODY" | jq -c --arg t "$TAG $1" '[.data.rows[]|select(.description|tostring|contains($t))][0] // empty')
     [[ -n "$row" ]] || { fail "UM $1 tidak muncul di lookup open-cash-advance"; return 1; }
     UM_TX=$(echo "$row" | jq -r '.transactionid'); UM_NO=$(echo "$row" | jq -r '.transaction_no')
-    UM_ITEM=$(echo "$row" | jq -r '.transactionitemid'); UM_AMT=$(echo "$row" | jq -r '.amount')
+    UM_ITEM=$(echo "$row" | jq -r '.transactionitemid'); UM_AMT=$(echo "$row" | jq -r '.amount'); UM_AMT=${UM_AMT%%.*}  # bilangan bulat utk aritmatika bash
     pass "UM $1 dibuat: $UM_NO (amount=$UM_AMT)"
   }
   lpj_body() { # <um_no> <item> <kas> <items-json> [extra-json] → body
@@ -247,6 +247,8 @@ else
       '{actual_date:$d,employee_id:$e,employee_name:$n,ref_transaction_no:$no,ref_transaction_item_id:$it,cash_account_no:$k,reference_no:"E2E",description:$t,items:$items} + $x'
   }
   jd() { local f="${*: -1}"; echo "$BODY" | jq -r "${@:1:$#-1}" "$f"; }
+  # angka dari API bisa berbentuk 100000.0 → normalkan ke bilangan bulat bila pecahan nol
+  jn() { jd "$@" | sed -E 's/^(-?[0-9]+)\.0+$/\1/'; }
   # cek jurnal seimbang utk transaksi (butuh DB)
   check_journal() { # <transactionid> <label>
     [[ -n "$DSN" ]] || { skip "$2: cek jurnal butuh DB"; return; }
@@ -262,21 +264,21 @@ else
   make_um A 100000 && {
     post_lpj "$(lpj_body "$UM_NO" "$UM_ITEM" "$KAS_OK" '[]')"; expect 200 "A submit"
     [[ "$(jd '.data.status')" == PENDING ]] && pass "A: status PENDING (tidak auto-AUTHORIZED)" || fail "A: status $(jd '.data.status')"
-    [[ "$(jd '.data.preview.cash_amount')" == "$UM_AMT" ]] && pass "A: preview cash = UM" || fail "A: preview cash $(jd '.data.preview.cash_amount')"
+    [[ "$(jn '.data.preview.cash_amount')" == "$UM_AMT" ]] && pass "A: preview cash = UM" || fail "A: preview cash $(jd '.data.preview.cash_amount')"
     SA=$(sid)
     req "$CK_S" POST "$AUTHZ/submission/$SA/approve" '{}'
     [[ "$CODE" == 403 ]] && pass "maker approve sendiri → 403" || fail "maker approve sendiri HTTP $CODE (harus 403)"
     if approve_wait "$SA"; then
       TXA="$RESULT"; REPORT_TX+=("A:$TXA")
       req "$CK_S" GET "$LPJ/$TXA"; expect 200 "A detail"
-      [[ "$(jd '.data.cash_amount')" == "$UM_AMT" && "$(jd '.data.amount')" == "$UM_AMT" ]] && pass "A: amount = cash = UM" || fail "A: nilai detail salah"
+      [[ "$(jn '.data.cash_amount')" == "$UM_AMT" && "$(jn '.data.amount')" == "$UM_AMT" ]] && pass "A: amount = cash = UM" || fail "A: nilai detail salah"
       [[ "$(jd '.data.paid_to')" == "${E2E_USER^^}" ]] && pass "K: paid_to default = user login" || fail "K: paid_to=$(jd '.data.paid_to')"
       [[ -n "$(jd '.data.received_from // empty')" ]] && pass "K: received_from terisi" || fail "K: received_from kosong"
       [[ "$(jd '[.data.items[]|select(.item_type=="UM")]|length')" == 1 && "$(jd '[.data.items[]|select(.item_type=="CASH")]|length')" == 1 ]] \
         && pass "A: item UM(kredit) + kas" || fail "A: komposisi item salah"
       check_journal "$TXA" "A"
       req "$CK_S" GET "$LPJ/$TXA/receipt"; expect 200 "L: kwitansi authorized"
-      [[ "$(jd '.data.total')" == "$UM_AMT" ]] && pass "L: total kwitansi = nilai UM" || fail "L: total=$(jd '.data.total')"
+      [[ "$(jn '.data.total')" == "$UM_AMT" ]] && pass "L: total kwitansi = nilai UM" || fail "L: total=$(jd '.data.total')"
       [[ -n "$(jd '.data.amount_in_words // empty')" ]] && pass "L: terbilang terisi" || fail "L: terbilang kosong"
       [[ "$(jd '.data.printed_by')" == "${E2E_USER^^}" ]] && pass "L: printed_by dari sesi" || fail "L: printed_by=$(jd '.data.printed_by')"
       req "$CK_S" GET "$LPJ/$TXA/receipt?printed_by=HACKER"
@@ -295,14 +297,14 @@ else
     # F: field palsu di body diabaikan
     post_lpj "$(lpj_body "$UM_NO" "$UM_ITEM" "$KAS_OK" "$ITB" '{"ref_amount":1,"amount":1,"total_amount":1,"fund_entity":9,"user_id":"HACKER","inputer":"HACKER"}')"
     expect 200 "B submit (+ body palsu)"
-    [[ "$(jd '.data.preview.ref_amount')" == "$UM_AMT" && "$(jd '.data.preview.cash_amount')" == "$(( UM_AMT - 20000 ))" && "$(jd '.data.preview.total_items')" == 20000 ]] \
+    [[ "$(jn '.data.preview.ref_amount')" == "$UM_AMT" && "$(jn '.data.preview.cash_amount')" == "$(( UM_AMT - 20000 ))" && "$(jn '.data.preview.total_items')" == 20000 ]] \
       && pass "F: preview memakai nilai DB (ref=$UM_AMT, cash=$((UM_AMT-20000)))" || fail "F: preview ikut nilai klien: $(jd '.data.preview')"
     SB=$(sid)
     post_lpj "$(lpj_body "$UM_NO" "$UM_ITEM" "$KAS_OK" '[]')"; expect 409 "H: pengajuan ganda UM sama → 409"
     if approve_wait "$SB"; then
       TXB="$RESULT"; REPORT_TX+=("B:$TXB")
       req "$CK_S" GET "$LPJ/$TXB"
-      [[ "$(jd '.data.amount')" == "$UM_AMT" && "$(jd '.data.cash_amount')" == "$(( UM_AMT - 20000 ))" ]] && pass "B: amount=ref, kas=selisih" || fail "B: nilai salah ($(jd '[.data.amount,.data.cash_amount]'))"
+      [[ "$(jn '.data.amount')" == "$UM_AMT" && "$(jn '.data.cash_amount')" == "$(( UM_AMT - 20000 ))" ]] && pass "B: amount=ref, kas=selisih" || fail "B: nilai salah ($(jd '[.data.amount,.data.cash_amount]'))"
       [[ "$(jd '.data.inputer')" != HACKER ]] && pass "F: inputer dari sesi (bukan body)" || fail "F: inputer dipalsukan"
       [[ "$(jd '[.data.items[]|select(.item_type=="G" and .account_no=="530310")]|length')" == 1 ]] && pass "B: item G tercatat" || fail "B: item G tidak ada"
       check_journal "$TXB" "B"
@@ -319,12 +321,12 @@ else
   echo "-- C habis dibelanjakan"
   make_um C 50000 && {
     post_lpj "$(lpj_body "$UM_NO" "$UM_ITEM" "$KAS_OK" '[{"item_type":"G","gl_code":"530310","amount":50000}]')"; expect 200 "C submit"
-    [[ "$(jd '.data.preview.cash_amount')" == 0 ]] && pass "C: preview cash = 0" || fail "C: preview cash $(jd '.data.preview.cash_amount')"
+    [[ "$(jn '.data.preview.cash_amount')" == 0 ]] && pass "C: preview cash = 0" || fail "C: preview cash $(jd '.data.preview.cash_amount')"
     if approve_wait "$(sid)"; then
       TXC="$RESULT"; REPORT_TX+=("C:$TXC")
       req "$CK_S" GET "$LPJ/$TXC"
       [[ "$(jd '[.data.items[]|select(.item_type=="CASH")]|length')" == 0 ]] && pass "C: tanpa item kas" || fail "C: ada item kas"
-      [[ "$(jd '.data.cash_amount')" == 0 ]] && pass "C: returnamount = 0" || fail "C: cash_amount=$(jd '.data.cash_amount')"
+      [[ "$(jn '.data.cash_amount')" == 0 ]] && pass "C: returnamount = 0" || fail "C: cash_amount=$(jd '.data.cash_amount')"
       check_journal "$TXC" "C"
       if [[ -n "$DSN" ]]; then
         N=$(db "SELECT COUNT(*) FROM transaction.budgettransaction bt JOIN transaction.transactionitem ti ON ti.transactionitemid=bt.transactionitemid WHERE ti.transactionid=$TXC")
@@ -360,7 +362,7 @@ else
       if approve_wait "$(sid)"; then
         TXD="$RESULT"; REPORT_TX+=("D:$TXD")
         req "$CK_S" GET "$LPJ/$TXD"
-        [[ "$(jd '.data.cash_amount')" == "$(( UM_AMT - 30000 ))" ]] && pass "D: kas = ref − ΣD" || fail "D: kas=$(jd '.data.cash_amount')"
+        [[ "$(jn '.data.cash_amount')" == "$(( UM_AMT - 30000 ))" ]] && pass "D: kas = ref − ΣD" || fail "D: kas=$(jd '.data.cash_amount')"
         [[ "$(jd '[.data.items[]|select(.item_type=="D")|.ashnaf]|sort|join(",")')" == "L,S" ]] && pass "D: ashnaf S (fund_entity 1) & L (fund_entity ≠ 1)" || fail "D: ashnaf=$(jd '[.data.items[]|select(.item_type=="D")|.ashnaf]')"
         check_journal "$TXD" "D"
         if [[ -n "$DSN" ]]; then
