@@ -122,6 +122,8 @@ function rowTotal(row: SubmissionRow & { _parsed?: Record<string, any> }): strin
     const t = Number(getBefore(p)?.total_amount)
     return t > 0 ? fmt(t) : '—'
   }
+  // LPJ uang muka: nilai transaksi = nominal uang muka (server, = transaction.amount), bukan Σ item / kas.
+  if (row.entity_type === 'uang_muka_pengembalian' && Number(p.ref_amount) > 0) return fmt(Number(p.ref_amount))
   const items: any[] = Array.isArray(p.items) ? p.items : []
   // Jurnal transaksi umum: nilai transaksi = total sisi debit (debit + kredit akan terhitung ganda).
   const journal = row.entity_type === 'transaksi_umum'
@@ -237,6 +239,13 @@ function summaryFor(row: SubmissionRow & { _parsed?: Record<string, any> }): Sum
       items.push(
         p.action ? { label: 'Aksi', value: String(p.action).toUpperCase(), isAction: true } : null,
         (p.account_name ?? p.name ?? p.code) ? { label: 'Nama', value: p.account_name ?? p.name ?? p.code } : null,
+      )
+      break
+    case 'uang_muka_pengembalian':
+      items.push(
+        (p.employee_name_db ?? p.employee_name) ? { label: 'Karyawan', value: p.employee_name_db ?? p.employee_name } : null,
+        p.ref_transaction_no ? { label: 'UM', value: p.ref_transaction_no } : null,
+        Array.isArray(p.items) && p.items.length ? { label: 'Detail', value: `${p.items.length} item` } : null,
       )
       break
     // [COA-KAS]
