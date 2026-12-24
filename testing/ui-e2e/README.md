@@ -109,14 +109,25 @@ Remove-Item Env:QA_BASE_URL            # kembalikan ke default
 - HTML Playwright: `report/html/index.html` (`node run.mjs --show-report`); artefak (screenshot/video/trace) di `report/artifacts/`.
 - Setiap skenario otomatis gagal bila ada **console error**, `pageerror`, atau **response HTTP 5xx** (`lib/console-guard.mjs`). Pola yang diabaikan: `ignoreConsole` di config atau `guard.allow(/regex/)` di skenario.
 
-### Perubahan data DB (satu file Excel per run)
+### Perubahan data DB (satu file Markdown per run)
 
-Setiap run menghasilkan **satu** file `report/db-changes/db-changes-<YYYYMMDD-HHMMSS>.xlsx` yang berisi semua baris yang di-INSERT/UPDATE di DB selama run, dari semua skenario sekaligus. Gunanya untuk mengecek apakah data yang tersimpan sudah benar.
+Setiap run menghasilkan **satu** file `report/db-changes/<YYYYMMDD-HHMMSS>_<skenario>.md` yang berisi semua baris yang di-INSERT/UPDATE di DB selama run, dari semua skenario sekaligus. Gunanya untuk mengecek apakah data yang tersimpan sudah benar. Nama file mengikuti skenario yang dijalankan, misalnya `20261223-223208_finance-cash-advance-approve.md`, `…_a+b+c.md` untuk 2–3 skenario, atau `…_a+12-lainnya.md` untuk banyak skenario. Waktu memakai `timezoneId` dari config.
 
-- Sheet **Ringkasan** berisi daftar skenario (status, jam, tabel yang berubah, jumlah baris) dan daftar tabel dengan jumlah INSERT/UPDATE/DELETE dari statistik PostgreSQL. Nama sheet bisa diklik.
-- Ada **satu sheet per tabel**. Kolom `skenario` menunjukkan skenario yang menulis baris itu (berdasarkan jendela xid), `operasi` berisi `INSERT`/`UPDATE` yang ditebak dari kolom waktu buat (`created_at`, `inputdate`, …) atau `INSERT/UPDATE` bila tidak bisa ditebak. Setelah itu menyusul semua kolom tabel apa adanya. Kolom rahasia (password/token/hash/sesi) ditampilkan `***`.
-- Login di awal run masuk ke baris `(di luar skenario: login/setup/proses lain)`.
+- **Ringkasan** berisi skenario, status, jam, dan tabel yang berubah beserta jumlah barisnya.
+- Ada satu bagian **per skenario** yang berisi satu tabel per tabel DB. Kolom `operasi` berisi `INSERT`/`UPDATE` yang ditebak dari kolom waktu buat (`created_at`, `inputdate`, `datecreate`, …), atau `INSERT/UPDATE` bila tidak bisa ditebak. Tabel dengan ≤5 baris ditampilkan terbalik (satu baris per kolom) agar tetap mudah dibaca. Kolom yang kosong di semua baris disembunyikan, dan kolom rahasia (password/token/hash/sesi) ditampilkan `***`. Nilai yang panjang (mis. `payload` JSON) dipotong di tabel, lalu ditampilkan lengkap di bagian **Nilai lengkap**.
+- Login di awal run masuk ke bagian `(di luar skenario: login/setup/proses lain)`.
+- **Statistik tabel** berisi jumlah INSERT/UPDATE/DELETE dari PostgreSQL untuk seluruh run.
 - Koneksi DB **hanya membaca**. Atur `QA_DB_<LABEL>` di `.env.local` (lihat `.env.example`). Di host dev, bila tidak diset, koneksi otomatis diambil dari `infra/.env`. Tanpa koneksi DB, fitur ini nonaktif dan run tetap berjalan normal.
+- **Dari laptop client** (Windows/macOS/Linux): laptop tidak punya `infra/.env`, sehingga perekaman DB otomatis nonaktif. Test UI tetap berjalan, hanya file MD yang tidak dibuat. Supaya MD tetap terbentuk, buat tunnel SSH ke server dev (jangan membuka port DB ke internet), lalu isi `.env.local` di laptop:
+
+  ```bash
+  ssh -N -L 15432:localhost:5432 ubuntu@<host-server-dev>     # biarkan terbuka selama test; PowerShell pun bisa (OpenSSH bawaan)
+  ```
+  ```
+  QA_DB_BUSINESS=postgresql://<user>:<password>@localhost:15432/mziss_laz_dev
+  QA_DB_AUTH=postgresql://<user>:<password>@localhost:15432/isf_auth_zakat_dev
+  ```
+  User dan password DB sama dengan yang ada di `infra/.env` server. Saat berhasil, terminal menampilkan `Rekam perubahan DB: aktif → business=mziss_laz_dev, auth=isf_auth_zakat_dev`.
 - Keterbatasan: nilai sebelum UPDATE tidak tersedia (yang tampil adalah versi terakhir baris), DELETE hanya berupa jumlah, dan aktivitas user atau proses lain di DB dev pada jam yang sama ikut tercatat. Dispatcher background yang selesai setelah skenario berakhir akan masuk ke skenario berikutnya atau ke "di luar skenario". Akhir run menunggu ±11 detik agar statistik PostgreSQL ter-flush.
 
 ## Skenario awal
@@ -134,6 +145,7 @@ Setiap run menghasilkan **satu** file `report/db-changes/db-changes-<YYYYMMDD-HH
 | `authorization-hc-zis` | upload, authorization, **write**, needs-fixture | adm | Submit `fixtures/zis-hc-qa.xls` (periode `PERIODE QA E2E OTORISASI`) → buka drawer di Otorisasi → info batch + rekap dana + tabel **sama persis** dengan halaman input → **tolak** (tidak pernah di-approve, tidak ada posting). Bisa diulang |
 | `authorization-zis-multi-bank` | upload, authorization, **write**, needs-fixture | adm | Submit `fixtures/zis-multi-bank.xls` → drawer Otorisasi = tampilan input (+ Keterangan Batch) → **tolak**. Bisa diulang |
 | `upload-zis-non-routine` | upload, needs-fixture | adm | Upload ZIS Non Rutin: pilih bank + file (env `ZNR_FIXTURE`, `ZNR_BANK_QUERY`) → info batch, grand total, tabel; proses aktif hanya setelah Keterangan diisi (tidak disubmit); tanpa fixture → SKIP |
+| `finance-cash-advance-approve` | cash-advance, authorization, **write** | adm + admall | Input Penyerahan Uang Muka Rp 10.000 (karyawan & rekening kas opsi pertama, `CA_EMPLOYEE_QUERY`) → PENDING → ADMALLTEST otorisasi → tunggu AUTHORIZED. **Memposting** transaksi + jurnal di DB dev (tidak dibatalkan). `CA_SUBMISSION_ID=<id>` melanjutkan submission PENDING |
 
 Catatan: logout membatalkan sesi server user tsb, jadi skenario yang logout/login ulang diberi `endsSession: true` di `meta` dan selalu dijalankan **paling akhir**.
 

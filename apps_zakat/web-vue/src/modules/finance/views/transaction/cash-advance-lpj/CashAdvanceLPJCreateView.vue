@@ -103,6 +103,7 @@ watch(selectedEmployee, (emp) => {
 
 watch(selectedOpenCA, (ca) => {
   if (ca) { amount.value = ca.amount; description.value = ca.description ?? '' }
+  else amount.value = null
 })
 
 function validate(): boolean {
@@ -243,9 +244,9 @@ onMounted(() => {
             <label class="mb-1 block text-xs font-medium text-muted">
               Nominal Pengembalian <span class="text-red-500">*</span>
             </label>
-            <AmountInput v-model="amount" placeholder="Masukkan nominal..." />
-            <p v-if="selectedOpenCA && amount !== selectedOpenCA.amount" class="mt-1 text-2xs text-amber-600 dark:text-amber-400">
-              Partial LPJ — berbeda dari nominal CA
+            <AmountInput v-model="amount" disabled placeholder="Otomatis dari uang muka" />
+            <p class="mt-1 text-2xs text-subtle">
+              Nominal pengembalian mengikuti nominal uang muka (LPJ dengan rincian biaya belum didukung).
             </p>
           </div>
           <div>
