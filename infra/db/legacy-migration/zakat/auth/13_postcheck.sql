@@ -15,9 +15,12 @@ BEGIN
   IF n > 0 THEN RAISE EXCEPTION 'POSTCHECK(auth): % role_menu_permission merujuk menu yang tidak ada', n; END IF;
 
   -- Tabel dari 14_isf_auth_incremental.sql (dipakai bff-api; tanpa ini fitur terkait error 500)
-  SELECT string_agg(t, ', ') INTO v FROM unnest(ARRAY['push_subscription', 'user_session', 'webauthn_credential', 'export_job']) t
+  SELECT string_agg(t, ', ') INTO v FROM unnest(ARRAY['push_subscription', 'user_session', 'webauthn_credential', 'export_job', 'announcement', 'announcement_role', 'announcement_read']) t
    WHERE to_regclass('isf_auth.' || t) IS NULL;
   IF v IS NOT NULL THEN RAISE EXCEPTION 'POSTCHECK(auth): tabel hilang: %', v; END IF;
+
+  SELECT count(*) INTO n FROM isf_auth.menu WHERE menu_key = 'appadmin.announcement';
+  IF n = 0 THEN RAISE EXCEPTION 'POSTCHECK(auth): menu appadmin.announcement belum di-seed'; END IF;
 
   -- Mencegah BFF menjalankan seed_defaults() (ADMIN/admin123) saat start: users tidak boleh kosong
   SELECT count(*) INTO n FROM isf_auth.users WHERE status = 'active';

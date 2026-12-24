@@ -6,3 +6,6 @@
 \ir ../../../migrations/isf_auth/add-push-subscription.sql
 \ir ../../../migrations/isf_auth/add-user-session-and-passkey.sql
 \ir ../../../migrations/isf_auth/add-export-job.sql
+\ir ../../../migrations/isf_auth/add-announcement.sql
+-- Menu seed fitur baru (setelah 12 snapshot); idempoten (ON CONFLICT).
+\ir ../../../migrations/seed/seed-menu-announcement.sql

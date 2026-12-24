@@ -18,6 +18,8 @@ import { shouldOfferPasskey, usePasskey } from '@/shared/composables/usePasskey'
 import PushNotificationsDialog from '@/shared/components/PushNotificationsDialog.vue'
 import { checkPushOnLogin } from '@/shared/composables/usePushNotifications'
 import { usePushPromptStore } from '@/app/stores/push-prompt.store'
+import { useAnnouncementStore } from '@/app/stores/announcement.store'
+import AnnouncementModal from '@/shared/components/AnnouncementModal.vue'
 
 const auth = useAuthStore()
 const sidebar = useSidebarStore()
@@ -29,16 +31,30 @@ const showShell = computed(() => Boolean(auth.user) && Boolean(auth.activeTenant
 // Drawer HP tertutup otomatis saat route berubah atau layar melebar ke desktop.
 watch(() => route.fullPath, () => sidebar.closeMobile())
 watch(isDesktop, (v) => { if (v) sidebar.closeMobile() })
-// Tawarkan passkey terlebih dahulu, lalu notifikasi otorisasi.
+// Tawarkan passkey terlebih dahulu, lalu notifikasi otorisasi, lalu pengumuman.
 const pushPrompt = usePushPromptStore()
+const announcements = useAnnouncementStore()
 const passkey = usePasskey()
 const passkeyOffer = ref(false)
+
+// Pengumuman baru diambil setelah alur dialog login (passkey → push) selesai. Dibatasi 8 dtk agar
+// service worker yang tak kunjung siap tidak menahan pengumuman selamanya; kalau dialog push
+// terbuka belakangan, modal pengumuman tetap ditahan lewat gate di template (tidak pernah bersamaan).
+const PUSH_STEP_TIMEOUT_MS = 8000
+async function pushStepThenAnnouncements(username: string, isCurrent: () => boolean) {
+  await Promise.race([
+    checkPushOnLogin(username, isCurrent),
+    new Promise<void>((resolve) => setTimeout(resolve, PUSH_STEP_TIMEOUT_MS)),
+  ])
+  if (isCurrent()) await announcements.fetchActive()
+}
 
 watch(() => auth.user?.username, async (username, _, onCleanup) => {
   let cancelled = false
   onCleanup(() => { cancelled = true })
   passkeyOffer.value = false
   pushPrompt.reset()
+  announcements.reset()
   if (!username) return
 
   try {
@@ -53,13 +69,15 @@ watch(() => auth.user?.username, async (username, _, onCleanup) => {
   } catch {
     // Tawaran opsional; kegagalan konfigurasi tidak menghalangi login.
   }
-  if (!cancelled) await checkPushOnLogin(username, () => !cancelled)
+  if (!cancelled) {
+    await pushStepThenAnnouncements(username, () => !cancelled)
+  }
 }, { immediate: true })
 
 function finishPasskeyOffer() {
   passkeyOffer.value = false
   const username = auth.user?.username
-  if (username) void checkPushOnLogin(username, () => auth.user?.username === username)
+  if (username) void pushStepThenAnnouncements(username, () => auth.user?.username === username)
 }
 </script>
 
@@ -115,4 +133,6 @@ function finishPasskeyOffer() {
   <PwaUpdatePrompt />
   <PasskeyRegistrationDialog v-if="showShell && passkeyOffer" offer @close="finishPasskeyOffer" />
   <PushNotificationsDialog v-if="showShell && !passkeyOffer" />
+  <!-- Gate: tidak tampil selama penawaran passkey atau dialog push terbuka. -->
+  <AnnouncementModal v-if="showShell && !passkeyOffer && !pushPrompt.open" />
 </template>
