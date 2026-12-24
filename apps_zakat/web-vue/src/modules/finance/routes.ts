@@ -270,6 +270,12 @@ export const financeRoutes: RouteRecordRaw[] = [
     meta: { title: 'Input LPJ Uang Muka', menu_key: 'finance.transactions.cash_advance_lpj', domain: 'finance' },
   },
   {
+    path: '/finance/transactions/cash-advance-lpj/:id/receipt',
+    name: 'finance-transactions-cash-advance-lpj-receipt',
+    component: () => import('./views/transaction/cash-advance-lpj/CashAdvanceLPJReceiptView.vue'),
+    meta: { title: 'Kwitansi LPJ Uang Muka', menu_key: 'finance.transactions.cash_advance_lpj', domain: 'finance' },
+  },
+  {
     path: '/finance/transactions/fund-transfer',
     name: 'finance-transactions-fund-transfer',
     component: () => import('./views/transaction/fund-transfer/FundTransferListView.vue'),
