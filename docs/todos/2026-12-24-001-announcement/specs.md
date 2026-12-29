@@ -212,6 +212,45 @@ Endpoint user (`/api/announcements/*`) sengaja **tanpa menu key** — semua user
   11. Cleanup: hapus semua pengumuman uji (judul berprefiks `E2E-`).
 - UI manual/Playwright (login via URL https easypanel; lihat memory): modal muncul, stepper, "Mengerti", tidak muncul setelah reload, `critical` tak bisa di-Esc.
 
+## Pengingat rotasi password
+
+Perluasan (Portal Zakat): item sistem di AWAL antrean modal pengumuman yang mengingatkan user mengganti password sebelum kedaluwarsa.
+
+### Keputusan (final dari user)
+
+1. **Sumber**: kolom `isf_auth.user_credentials.password_changed_at TIMESTAMPTZ NOT NULL DEFAULT NOW()` (migrasi `infra/db/migrations/isf_auth/add-password-changed-at.sql`, di-`\ir` oleh `legacy-migration/zakat/auth/14`). Masa berlaku & jendela peringatan dari `enterprise.parameterglobal` (business DB): `PWD_EXP` (bawaan 90 hari) dan `WAR_PWD` (bawaan 10 hari); fallback bawaan bila baris tidak ada / NULL / NaN / negatif / `PWD_EXP`=0. `tanggal_password_kadaluarsa` legacy **tidak dipakai** (basi).
+2. **Reminder only**: sudah kedaluwarsa pun hanya level `critical`; login tetap jalan, tanpa paksa ganti.
+3. **Baseline**: migrasi mengisi baris lama dengan `NOW()` → tidak ada yang langsung diperingatkan setelah deploy.
+
+### Perhitungan
+
+`expires_at = tanggal(password_changed_at, WIB) + PWD_EXP hari`; `days_left = expires_at − hari_ini(WIB)`. Item muncul bila `days_left <= WAR_PWD`.
+`days_left > 0` → `warning`; `days_left <= 0` (hari ini / lewat) → `critical`. Teks Bahasa Indonesia, tanggal `DD-MM-YYYY`. User tanpa baris `user_credentials` (mis. login SSO saja) → tanpa item. Gagal membaca kebijakan/kredensial → dilog, antrean pengumuman tetap dikembalikan.
+
+### Penulis password (semua mengisi `password_changed_at = NOW()`)
+
+BFF `auth_db.set_password` (ganti password sendiri), api-python `appadmin/user/service.py` (create & reset oleh admin), `provision_auth_users.py`.
+
+### Kontrak `GET /api/announcements/active`
+
+Setiap item kini punya `kind`:
+- `announcement`: `{kind, id:int, title, body, level, start_date, end_date}` (perilaku lama).
+- `password_expiry`: `{kind, id:null, level, title, body, days_left:int, expires_at:'YYYY-MM-DD'}`; selalu di posisi pertama, maksimal satu; tidak disimpan → **tidak bisa di-mark-read** (tidak ada rute) dan muncul di setiap login selama dalam jendela.
+
+BFF meneruskan apa adanya (`user_id` tetap dari session).
+
+### UI
+
+Untuk `password_expiry` footer modal: **Ganti Password** (route `profile-password`) dan **Nanti** (buang dari antrean lokal, tanpa POST read). Level `critical` pun boleh ditutup/"Nanti". `markRead` tidak pernah dipanggil dengan id null.
+
+### Uji
+
+Pytest `tests/appadmin/test_announcement.py` (batas tepat `WAR_PWD`, 0, negatif, batas hari WIB, parameter hilang/invalid). E2E `testing/api-e2e/e2e-password-expiry-reminder.sh` (shape `kind`; `E2E_EXPECT_PWD=none|warning|critical` opsional setelah operator mengatur `password_changed_at` user uji di DB dev).
+
+### Gap
+
+Wakaf belum dicakup (mirror: migrasi sama, penulis password wakaf `auth_db.py`/`user/service.py`, modul announcement wakaf belum ada).
+
 ## Batasan & gap (dicatat, bukan bug)
 
 - **Wakaf belum dicakup**: mirror menyusul — migrasi `add-announcement.sql` (file sama, apply ke `isf_auth_wakaf_dev`), seed `appadmin.announcement` wakaf (terpisah, jangan cross-apply seed zakat), modul api-python/BFF/UI wakaf (salin pola; BFF `appadmin/admin.py` wakaf berbeda), E2E `wakaf`. Pola bersama BFF/Modal harus identik agar tidak drift.

@@ -113,10 +113,11 @@ async def main() -> int:
             if active and (a.reset_passwords or r["id"] not in has_cred):
                 pw = temp_password()
                 await auth.execute("""
-                    INSERT INTO isf_auth.user_credentials (user_id, password_hash)
-                    VALUES ($1, $2)
+                    INSERT INTO isf_auth.user_credentials (user_id, password_hash, password_changed_at)
+                    VALUES ($1, $2, now())
                     ON CONFLICT (user_id) DO UPDATE
-                      SET password_hash = EXCLUDED.password_hash, updated_at = now()""",
+                      SET password_hash = EXCLUDED.password_hash,
+                          password_changed_at = now(), updated_at = now()""",
                     r["id"], bcrypt_hash(pw))
                 issued.append((r["id"], r["display_name"], pw))
 

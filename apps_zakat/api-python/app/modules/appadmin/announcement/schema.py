@@ -111,9 +111,19 @@ class AnnouncementDetail(AnnouncementListItem):
 
 
 class ActiveAnnouncementOut(BaseModel):
-    id: int
+    """Item antrean modal post-login.
+
+    `kind='announcement'`: pengumuman biasa (id terisi, bisa di-mark-read).
+    `kind='password_expiry'`: item sistem pengingat rotasi password (id None, tidak disimpan,
+    tidak bisa di-mark-read; days_left/expires_at terisi).
+    """
+
+    kind: Literal["announcement", "password_expiry"] = "announcement"
+    id: int | None = None
     title: str
     body: str
     level: str
-    start_date: date
-    end_date: date | None
+    start_date: date | None = None
+    end_date: date | None = None
+    days_left: int | None = None
+    expires_at: date | None = None

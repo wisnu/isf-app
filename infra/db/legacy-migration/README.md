@@ -31,7 +31,8 @@ legacy-migration/
 │       ├── 13_postcheck.sql         assert (user aktif punya password + tenant, akun demo tidak aktif, tabel & menu 14 ada)
 │       ├── 14_isf_auth_incremental.sql  \ir migrasi infra/db/migrations/isf_auth/* setelah snapshot 11
 │       │                                (push_subscription, user_session+passkey, export_job,
-│       │                                announcement + menu appadmin.announcement)
+│       │                                announcement + menu appadmin.announcement,
+│       │                                kolom user_credentials.password_changed_at)
 │       └── 99_rollback.sql
 └── wakaf/                     struktur sama, lebih kecil: tanpa otorisasi (02) & data referensi (04)
     ├── 00_preflight.sql  01_legacy_tables.sql (3 kolom budgetowner)  03_schema_dwh.sql (13 tabel + 4 view)

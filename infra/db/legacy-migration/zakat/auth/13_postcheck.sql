@@ -22,6 +22,12 @@ BEGIN
   SELECT count(*) INTO n FROM isf_auth.menu WHERE menu_key = 'appadmin.announcement';
   IF n = 0 THEN RAISE EXCEPTION 'POSTCHECK(auth): menu appadmin.announcement belum di-seed'; END IF;
 
+  IF NOT EXISTS (SELECT 1 FROM information_schema.columns
+                  WHERE table_schema = 'isf_auth' AND table_name = 'user_credentials'
+                    AND column_name = 'password_changed_at') THEN
+    RAISE EXCEPTION 'POSTCHECK(auth): kolom user_credentials.password_changed_at hilang';
+  END IF;
+
   -- Mencegah BFF menjalankan seed_defaults() (ADMIN/admin123) saat start: users tidak boleh kosong
   SELECT count(*) INTO n FROM isf_auth.users WHERE status = 'active';
   IF n = 0 THEN RAISE EXCEPTION 'POSTCHECK(auth): tidak ada user aktif — BFF akan men-seed akun demo ADMIN/admin123!'; END IF;
