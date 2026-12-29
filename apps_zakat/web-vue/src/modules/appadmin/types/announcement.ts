@@ -43,8 +43,13 @@ export interface RoleOption {
   role_name: string
 }
 
-/** Item antrean modal post-login (`GET /api/announcements/active`). */
-export interface ActiveAnnouncement {
+/**
+ * Item antrean modal post-login (`GET /api/announcements/active`).
+ * `kind='announcement'`: pengumuman biasa (id number, dicatat baca di server).
+ * `kind='password_expiry'`: pengingat rotasi password dari sistem (id null, tidak pernah di-mark-read).
+ */
+export interface ActiveAnnouncementItem {
+  kind: 'announcement'
   id: number
   title: string
   body: string
@@ -52,6 +57,18 @@ export interface ActiveAnnouncement {
   start_date: string
   end_date: string | null
 }
+
+export interface PasswordExpiryItem {
+  kind: 'password_expiry'
+  id: null
+  title: string
+  body: string
+  level: AnnouncementLevel
+  days_left: number
+  expires_at: string
+}
+
+export type ActiveAnnouncement = ActiveAnnouncementItem | PasswordExpiryItem
 
 export const LEVEL_LABEL: Record<AnnouncementLevel, string> = {
   info: 'Info',

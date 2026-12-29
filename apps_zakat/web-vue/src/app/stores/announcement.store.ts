@@ -30,7 +30,12 @@ export const useAnnouncementStore = defineStore('announcement', () => {
   }
 
   function drop(id: number): void {
-    queue.value = queue.value.filter((a) => a.id !== id)
+    queue.value = queue.value.filter((a) => a.kind !== 'announcement' || a.id !== id)
+  }
+
+  /** Buang item sistem `password_expiry` dari antrean lokal (tanpa panggilan server). */
+  function skipSystem(): void {
+    queue.value = queue.value.filter((a) => a.kind !== 'password_expiry')
   }
 
   /**
@@ -63,5 +68,5 @@ export const useAnnouncementStore = defineStore('announcement', () => {
     total.value = 0
   }
 
-  return { queue, total, current, position, fetchActive, markRead, dismiss, reset }
+  return { queue, total, current, position, fetchActive, markRead, skipSystem, dismiss, reset }
 })

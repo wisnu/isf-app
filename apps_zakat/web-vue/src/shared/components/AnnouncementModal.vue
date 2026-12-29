@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { AlertOctagon, AlertTriangle, Info } from 'lucide-vue-next'
 import { computed, shallowRef } from 'vue'
+import { useRouter } from 'vue-router'
 
 import { useAnnouncementStore } from '@/app/stores/announcement.store'
 import type { AnnouncementLevel } from '@/modules/appadmin/types/announcement'
@@ -12,6 +13,7 @@ import { useToast } from '@/shared/composables/useToast'
 
 const store = useAnnouncementStore()
 const toast = useToast()
+const router = useRouter()
 const loading = shallowRef(false)
 
 const item = computed(() => store.current)
@@ -19,7 +21,15 @@ const item = computed(() => store.current)
 // tombol X muncul walau `critical`; pengumuman tetap belum dibaca → muncul lagi di login berikutnya.
 const failedId = shallowRef<number | null>(null)
 // `critical` hanya bisa ditutup lewat "Mengerti" (tanpa tombol X), kecuali pencatatan gagal.
-const closable = computed(() => item.value?.level !== 'critical' || failedId.value === item.value?.id)
+// Pengingat password (`password_expiry`) hanya pengingat → selalu boleh ditutup/"Nanti".
+const isPasswordExpiry = computed(() => item.value?.kind === 'password_expiry')
+const closable = computed(
+  () =>
+    isPasswordExpiry.value ||
+    item.value?.level !== 'critical' ||
+    (item.value?.id != null && failedId.value === item.value.id),
+)
+const itemKey = computed(() => (item.value?.kind === 'password_expiry' ? 'password_expiry' : item.value?.id))
 
 const ICONS = { info: Info, warning: AlertTriangle, critical: AlertOctagon } as const
 const TONE: Record<AnnouncementLevel, string> = {
@@ -30,6 +40,8 @@ const TONE: Record<AnnouncementLevel, string> = {
 
 async function acknowledge() {
   if (!item.value || loading.value) return
+  // Item sistem tidak punya id & tidak disimpan di server — jangan pernah markRead(null).
+  if (item.value.kind !== 'announcement') return
   loading.value = true
   const id = item.value.id
   try {
@@ -42,11 +54,21 @@ async function acknowledge() {
     loading.value = false
   }
 }
+
+/** "Nanti": buang pengingat dari antrean lokal saja (tanpa POST read); muncul lagi di login berikutnya. */
+function later() {
+  store.skipSystem()
+}
+
+function changePassword() {
+  store.skipSystem()
+  void router.push({ name: 'profile-password' })
+}
 </script>
 
 <template>
   <!-- :key → modal dibangun ulang per item agar scroll/fokus kembali ke awal. -->
-  <Modal v-if="item" :key="item.id" size="md" :closable="closable" @close="store.dismiss()">
+  <Modal v-if="item" :key="itemKey" size="md" :closable="closable" @close="store.dismiss()">
     <template #header>
       <div class="flex items-start gap-3">
         <component :is="ICONS[item.level]" aria-hidden="true" :class="['mt-0.5 h-5 w-5 shrink-0', TONE[item.level]]" />
@@ -64,7 +86,11 @@ async function acknowledge() {
     <p class="whitespace-pre-line break-words text-sm text-foreground">{{ item.body }}</p>
 
     <template #footer>
-      <div class="flex justify-end">
+      <div v-if="item.kind === 'password_expiry'" class="flex justify-end gap-2">
+        <Button variant="outline" @click="later">Nanti</Button>
+        <Button @click="changePassword">Ganti Password</Button>
+      </div>
+      <div v-else class="flex justify-end">
         <Button :disabled="loading" @click="acknowledge">
           {{ loading ? 'Menyimpan...' : 'Mengerti' }}
         </Button>
