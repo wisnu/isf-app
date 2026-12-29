@@ -9,6 +9,8 @@ Aturan:
 
 from __future__ import annotations
 
+import logging
+import math
 from datetime import date, datetime, timedelta, timezone
 
 from app.modules.appadmin.announcement.schema import (
@@ -20,8 +22,15 @@ from app.modules.appadmin.announcement.schema import (
 )
 from app.shared.db import fetch_all, get_isf_auth_pool
 
+logger = logging.getLogger(__name__)
+
 _WIB = timezone(timedelta(hours=7))
 ACTIVE_LIMIT = 20
+
+# Kebijakan rotasi password: nilai bawaan bila `enterprise.parameterglobal` tidak punya /
+# berisi nilai tak valid untuk PWD_EXP (masa berlaku, hari) dan WAR_PWD (jendela peringatan, hari).
+DEFAULT_PWD_EXP_DAYS = 90
+DEFAULT_PWD_WARN_DAYS = 10
 
 LEVEL_ORDER = {"critical": 0, "warning": 1, "info": 2}
 
@@ -263,8 +272,92 @@ async def delete_announcement(tenant_id: str, ann_id: int) -> bool:
 
 # ── Jalur user ───────────────────────────────────────────────────────────────
 
+def _valid_days(value, default: int, *, allow_zero: bool) -> int:
+    """Nilai parameter (double precision, bisa NULL/NaN/negatif) → int hari; tak valid → default."""
+    try:
+        f = float(value)
+    except (TypeError, ValueError):
+        return default
+    if not math.isfinite(f) or f < 0 or (f == 0 and not allow_zero) or f > 36500:
+        return default
+    return int(f)
+
+
+def _fmt_dmy(d: date) -> str:
+    return d.strftime("%d-%m-%Y")
+
+
+def compute_password_expiry(
+    changed_at: datetime | None, today: date, exp_days: int, warn_days: int
+) -> ActiveAnnouncementOut | None:
+    """Item pengingat rotasi password bila sisa hari <= `warn_days`; selain itu None.
+
+    Tanggal kedaluwarsa = tanggal ganti password (WIB) + `exp_days`; sisa = expires − today.
+    sisa > 0 → warning; sisa <= 0 (hari ini / sudah lewat) → critical. Hanya pengingat (tidak memblokir login).
+    """
+    if changed_at is None:
+        return None
+    if changed_at.tzinfo is None:
+        changed_at = changed_at.replace(tzinfo=timezone.utc)
+    expires = changed_at.astimezone(_WIB).date() + timedelta(days=exp_days)
+    left = (expires - today).days
+    if left > warn_days:
+        return None
+    if left > 0:
+        level, title = "warning", "Password segera kedaluwarsa"
+        body = (
+            f"Password Anda akan kedaluwarsa pada {_fmt_dmy(expires)} (sisa {left} hari lagi). "
+            "Harap segera ganti password."
+        )
+    elif left == 0:
+        level, title = "critical", "Password kedaluwarsa hari ini"
+        body = (
+            f"Password Anda kedaluwarsa hari ini ({_fmt_dmy(expires)}). "
+            "Harap segera ganti password."
+        )
+    else:
+        level, title = "critical", "Password sudah kedaluwarsa"
+        body = (
+            f"Password Anda sudah kedaluwarsa sejak {_fmt_dmy(expires)} "
+            f"({-left} hari yang lalu). Harap segera ganti password."
+        )
+    return ActiveAnnouncementOut(
+        kind="password_expiry", id=None, title=title, body=body, level=level,
+        days_left=left, expires_at=expires,
+    )
+
+
+async def _password_policy() -> tuple[int, int]:
+    rows = await fetch_all(
+        "SELECT kode_parameter, nilai_parameter FROM enterprise.parameterglobal "
+        "WHERE kode_parameter IN ('PWD_EXP', 'WAR_PWD')"
+    )
+    vals = {r["kode_parameter"]: r["nilai_parameter"] for r in rows}
+    return (
+        _valid_days(vals.get("PWD_EXP"), DEFAULT_PWD_EXP_DAYS, allow_zero=False),
+        _valid_days(vals.get("WAR_PWD"), DEFAULT_PWD_WARN_DAYS, allow_zero=True),
+    )
+
+
+async def password_expiry_item(user_id: str, today: date) -> ActiveAnnouncementOut | None:
+    """Gagal membaca kebijakan/kredensial tidak boleh menggagalkan antrean pengumuman."""
+    try:
+        exp_days, warn_days = await _password_policy()
+        async with get_isf_auth_pool().acquire() as conn:
+            changed_at = await conn.fetchval(
+                "SELECT password_changed_at FROM isf_auth.user_credentials WHERE user_id = $1",
+                user_id,
+            )
+        return compute_password_expiry(changed_at, today, exp_days, warn_days)
+    except Exception:  # noqa: BLE001 — pengingat bersifat best-effort
+        logger.warning("password_expiry_item gagal untuk user_id=%s", user_id, exc_info=True)
+        return None
+
+
 async def list_active(user_id: str, tenant_id: str, roles: list[str]) -> list[ActiveAnnouncementOut]:
-    """Pengumuman terlihat & belum dibaca user, urut critical→warning→info."""
+    """Antrean modal: pengingat rotasi password (bila di jendela peringatan) lalu pengumuman
+    terlihat & belum dibaca user, urut critical→warning→info."""
+    today = jakarta_today()
     async with get_isf_auth_pool().acquire() as conn:
         rows = await conn.fetch(
             "SELECT a.id, a.title, a.body, a.level, a.start_date, a.end_date "
@@ -274,9 +367,11 @@ async def list_active(user_id: str, tenant_id: str, roles: list[str]) -> list[Ac
             "ORDER BY CASE a.level WHEN 'critical' THEN 0 WHEN 'warning' THEN 1 ELSE 2 END, "
             "a.start_date DESC, a.id DESC "
             f"LIMIT {ACTIVE_LIMIT}",
-            tenant_id, jakarta_today(), _norm_roles(roles), user_id,
+            tenant_id, today, _norm_roles(roles), user_id,
         )
-    return [ActiveAnnouncementOut(**dict(r)) for r in rows]
+    items = [ActiveAnnouncementOut(kind="announcement", **dict(r)) for r in rows]
+    system = await password_expiry_item(user_id, today)
+    return ([system] if system else []) + items
 
 
 async def _visible_to(conn, ann_id: int, tenant_id: str, roles: list[str]) -> bool:

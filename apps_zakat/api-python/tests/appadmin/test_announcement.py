@@ -1,11 +1,16 @@
 """Unit test pengumuman: state turunan, urutan prioritas, validasi skema."""
-from datetime import date
+from datetime import date, datetime, timezone
 
 import pytest
 from pydantic import ValidationError
 
 from app.modules.appadmin.announcement.schema import AnnouncementCreate
-from app.modules.appadmin.announcement.service import derive_state, priority_key
+from app.modules.appadmin.announcement.service import (
+    _valid_days,
+    compute_password_expiry,
+    derive_state,
+    priority_key,
+)
 
 TODAY = date(2026, 12, 24)
 
@@ -94,3 +99,60 @@ def test_invalid_level():
 def test_too_many_roles():
     with pytest.raises(ValidationError):
         _make(target_type="roles", role_ids=[f"R{i}" for i in range(51)])
+
+
+# ── Pengingat rotasi password ────────────────────────────────────────────────
+# Diubah 2026-10-01 10:00 WIB (03:00 UTC) + 90 hari → kedaluwarsa 2026-12-30.
+CHANGED = datetime(2026, 10, 1, 3, 0, tzinfo=timezone.utc)
+
+
+def _pwd(today: date, exp=90, warn=10, changed=CHANGED):
+    return compute_password_expiry(changed, today, exp, warn)
+
+
+def test_pwd_outside_window_none():
+    assert _pwd(date(2026, 12, 19)) is None  # sisa 11 > 10
+
+
+def test_pwd_exactly_warn_days_is_warning():
+    r = _pwd(date(2026, 12, 20))  # sisa tepat 10
+    assert r is not None and r.days_left == 10 and r.level == "warning"
+    assert r.kind == "password_expiry" and r.id is None
+    assert r.expires_at == date(2026, 12, 30)
+    assert "30-12-2026" in r.body and "10 hari" in r.body
+
+
+def test_pwd_zero_days_critical_today():
+    r = _pwd(date(2026, 12, 30))
+    assert r is not None and r.days_left == 0 and r.level == "critical"
+    assert "hari ini" in r.body
+
+
+def test_pwd_negative_critical_expired():
+    r = _pwd(date(2027, 1, 2))
+    assert r is not None and r.days_left == -3 and r.level == "critical"
+    assert "30-12-2026" in r.body and "3 hari yang lalu" in r.body
+
+
+def test_pwd_uses_wib_date_boundary():
+    # 2026-10-01 20:00 UTC = 2026-10-02 03:00 WIB → kedaluwarsa 2026-12-31 (bukan 30)
+    r = _pwd(date(2026, 12, 31), changed=datetime(2026, 10, 1, 20, 0, tzinfo=timezone.utc))
+    assert r is not None and r.days_left == 0
+
+
+def test_pwd_missing_changed_at_none():
+    assert compute_password_expiry(None, date(2026, 12, 30), 90, 10) is None
+
+
+def test_pwd_naive_datetime_treated_as_utc():
+    r = compute_password_expiry(datetime(2026, 10, 1, 3, 0), date(2026, 12, 30), 90, 10)
+    assert r is not None and r.days_left == 0
+
+
+def test_valid_days_fallback_on_missing_or_invalid():
+    assert _valid_days(None, 90, allow_zero=False) == 90
+    assert _valid_days(float("nan"), 90, allow_zero=False) == 90
+    assert _valid_days(-5, 90, allow_zero=False) == 90
+    assert _valid_days(0, 90, allow_zero=False) == 90
+    assert _valid_days(0, 10, allow_zero=True) == 0
+    assert _valid_days(45.0, 90, allow_zero=False) == 45
