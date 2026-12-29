@@ -42,6 +42,17 @@ class UserUpdateRequest(BaseModel):
     updated_by: str | None = None  # wajib — dicek require_actor di router
 
 
+class UserProfileUpdateRequest(BaseModel):
+    """Koreksi user dalam SATU transaksi: data user + role (ganti penuh).
+
+    Cabang diizinkan tidak diganti; cabang utama hanya dipastikan ada di daftarnya."""
+    display_name: str
+    primary_branch: str
+    branch_access: str = "single"  # 'all'=S, 'single'=T
+    roles: list[str]
+    updated_by: str | None = None  # wajib — dicek require_actor di router
+
+
 class UserPasswordRequest(BaseModel):
     password_hash: str    # bcrypt hash from BFF
 

@@ -4,11 +4,11 @@ import logging
 
 import bcrypt
 
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Path, Request
 from fastapi.responses import JSONResponse, Response
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app.services.auth import bump_menu_cache_version, invalidate_profile_cache, require_menu
 from app.services.server_session import purge_user_sessions
@@ -419,6 +419,14 @@ class UserUpdateIn(BaseModel):
     branch_access: str = "single"
 
 
+class UserProfileIn(BaseModel):
+    """Koreksi user (data + role) dalam satu request — lihat `update_user_profile`."""
+    display_name: str = Field(min_length=1, max_length=100)
+    primary_branch: str = Field(pattern=r"^[A-Za-z0-9_-]{1,10}$")
+    branch_access: Literal["single", "all"] = "single"
+    roles: list[str] = Field(default_factory=list, max_length=100)
+
+
 class UserPasswordIn(BaseModel):
     new_password: str
 
@@ -530,6 +538,50 @@ async def update_user(
                 "target_user_id": _norm(target_user_id),
                 "primary_branch": payload.primary_branch,
                 "branch_access": payload.branch_access,
+            },
+        )
+    return resp
+
+
+@router.put("/users/{target_user_id}/profile")
+async def update_user_profile(
+    target_user_id: str,
+    payload: UserProfileIn,
+    request: Request,
+    user_id: str = Depends(require_menu("appadmin.users.edit")),
+):
+    """Koreksi data user + role sekaligus. Semua guard dijalankan SEBELUM menulis, lalu
+    api-python menyimpan dalam satu transaksi → tidak ada simpan sebagian; session target
+    dicabut sekali dan audit dicatat sekali."""
+    denied, current_roles = await _guard_target(request, user_id, target_user_id)
+    if denied is not None:
+        return denied
+    requested = {_norm(r) for r in payload.roles if _norm(r)}
+    before = current_roles or set()
+    if ADMIN_ROLE in (requested ^ before) and not _actor_is_admin(request):
+        await _audit_blocked(request, user_id, "grant_or_revoke_admin_role", target_user_id)
+        return _forbidden(
+            "FORBIDDEN_ADMIN_ROLE",
+            f"Hanya role {ADMIN_ROLE} yang boleh memberi atau mencabut role {ADMIN_ROLE}.",
+        )
+    body = {
+        "display_name": payload.display_name.strip(),
+        "primary_branch": payload.primary_branch,
+        "branch_access": payload.branch_access,
+        "roles": sorted(requested),
+        "updated_by": user_id,
+    }
+    resp = await _proxy_and_revoke(
+        request, target_user_id, f"/api/appadmin/users/{seg(target_user_id.upper())}/profile", body, "PUT"
+    )
+    if resp.status_code < 400:
+        await _audit_admin(
+            request, "user_profile_updated", user_id,
+            {
+                "target_user_id": _norm(target_user_id),
+                "primary_branch": payload.primary_branch,
+                "branch_access": payload.branch_access,
+                "roles": sorted(requested),
             },
         )
     return resp

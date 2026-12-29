@@ -32,7 +32,6 @@ const form = reactive({
   primary_branch: props.detail?.primary_branch ?? '',
   branch_access: props.detail?.branch_access ?? 'single',
   selected_roles: props.detail ? props.detail.roles.map(r => r.role_id) : ([] as string[]),
-  selected_branches: props.detail ? [...props.detail.allowed_branches] : ([] as string[]),
 })
 /** Role saat modal dibuka (mode koreksi) — untuk penanda tambah/cabut. */
 const initialRoles = props.detail ? props.detail.roles.map(r => r.role_id) : undefined
@@ -60,13 +59,13 @@ async function saveUser() {
   saving.value = true
   try {
     if (isEdit) {
-      await api.put(`/api/appadmin/users/${form.user_id}`, {
-        display_name: form.display_name,
+      // Satu request atomik: data user + role tersimpan bersama atau tidak sama sekali.
+      await api.put(`/api/appadmin/users/${encodeURIComponent(form.user_id)}/profile`, {
+        display_name: form.display_name.trim(),
         primary_branch: form.primary_branch,
         branch_access: form.branch_access,
+        roles: form.selected_roles,
       })
-      await api.put(`/api/appadmin/users/${form.user_id}/roles`, { roles: form.selected_roles })
-      await api.put(`/api/appadmin/users/${form.user_id}/branches`, { branches: Array.from(new Set([form.primary_branch, ...form.selected_branches])) })
       toast.success('Data user berhasil diperbarui')
     } else {
       await api.post('/api/appadmin/users', {
@@ -76,7 +75,6 @@ async function saveUser() {
         primary_branch: form.primary_branch,
         branch_access: form.branch_access,
         roles: form.selected_roles,
-        branches: Array.from(new Set([form.primary_branch, ...form.selected_branches])),
       })
       toast.success('User berhasil dibuat')
     }

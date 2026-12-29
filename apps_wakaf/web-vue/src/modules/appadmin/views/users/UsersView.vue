@@ -70,7 +70,6 @@ const form = reactive({
   primary_branch: '',
   branch_access: 'single',
   selected_roles: [] as string[],
-  selected_branches: [] as string[],
 })
 const formErrors = reactive<Record<string, string>>({})
 
@@ -146,7 +145,7 @@ const initialRoles = shallowRef<string[] | undefined>(undefined)
 function openCreate() {
   isEdit.value = false
   initialRoles.value = undefined
-  Object.assign(form, { user_id: '', display_name: '', password: '', confirm_password: '', primary_branch: '', branch_access: 'single', selected_roles: [], selected_branches: [] })
+  Object.assign(form, { user_id: '', display_name: '', password: '', confirm_password: '', primary_branch: '', branch_access: 'single', selected_roles: [] })
   Object.keys(formErrors).forEach(k => delete formErrors[k])
   showModal.value = true
 }
@@ -169,7 +168,6 @@ async function openEdit(row: UserListItem) {
     primary_branch: detail.primary_branch ?? '',
     branch_access: detail.branch_access,
     selected_roles: detail.roles.map(r => r.role_id),
-    selected_branches: detail.allowed_branches,
   })
   Object.keys(formErrors).forEach(k => delete formErrors[k])
   showModal.value = true
@@ -193,13 +191,13 @@ async function saveUser() {
   saving.value = true
   try {
     if (isEdit.value) {
-      await api.put(`/api/appadmin/users/${form.user_id}`, {
-        display_name: form.display_name,
+      // Satu request atomik: data user + role tersimpan bersama atau tidak sama sekali.
+      await api.put(`/api/appadmin/users/${encodeURIComponent(form.user_id)}/profile`, {
+        display_name: form.display_name.trim(),
         primary_branch: form.primary_branch,
         branch_access: form.branch_access,
+        roles: form.selected_roles,
       })
-      await api.put(`/api/appadmin/users/${form.user_id}/roles`, { roles: form.selected_roles })
-      await api.put(`/api/appadmin/users/${form.user_id}/branches`, { branches: Array.from(new Set([form.primary_branch, ...form.selected_branches])) })
       toast.success('Data user berhasil diperbarui')
     } else {
       await api.post('/api/appadmin/users', {
@@ -209,7 +207,6 @@ async function saveUser() {
         primary_branch: form.primary_branch,
         branch_access: form.branch_access,
         roles: form.selected_roles,
-        branches: Array.from(new Set([form.primary_branch, ...form.selected_branches])),
       })
       toast.success('User berhasil dibuat')
     }
@@ -291,13 +288,6 @@ async function confirmForceLogout() {
     forcingLogout.value = false
   }
 }
-
-function toggleBranch(code: string) {
-  const idx = form.selected_branches.indexOf(code)
-  if (idx === -1) form.selected_branches.push(code)
-  else form.selected_branches.splice(idx, 1)
-}
-
 
 onMounted(async () => {
   await Promise.all([loadData(), loadRolesAndBranches()])

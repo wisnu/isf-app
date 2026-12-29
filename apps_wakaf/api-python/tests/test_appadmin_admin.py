@@ -437,6 +437,7 @@ def _user_detail(uid="BUDI") -> UserDetail:
         ("patch", "/api/appadmin/users/BUDI/status", {"status": "inactive"}),
         ("put", "/api/appadmin/users/BUDI/password", {"password_hash": "h"}),
         ("put", "/api/appadmin/users/BUDI/roles", {"roles": []}),
+        ("put", "/api/appadmin/users/BUDI/profile", {"display_name": "x", "primary_branch": "001", "roles": []}),
         ("put", "/api/appadmin/users/BUDI/branches", {"branches": []}),
         ("put", "/api/appadmin/users/BUDI/limits", {"limits": []}),
         ("post", "/api/appadmin/roles", {"role_id": "R", "role_name": "r"}),
