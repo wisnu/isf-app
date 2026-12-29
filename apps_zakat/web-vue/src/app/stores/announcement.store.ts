@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 import { computed, shallowRef } from 'vue'
 
 import type { ActiveAnnouncement } from '@/modules/appadmin/types/announcement'
-import { api } from '@/shared/api/client'
+import { api, ApiError } from '@/shared/api/client'
 
 /**
  * Antrean pengumuman post-login. Server sudah mengurutkan (critical → warning → info).
@@ -29,10 +29,27 @@ export const useAnnouncementStore = defineStore('announcement', () => {
     }
   }
 
-  /** Catat baca di server lalu maju ke item berikutnya. Melempar bila gagal (pemanggil menampilkan toast). */
-  async function markRead(id: number): Promise<void> {
-    await api.post(`/api/announcements/${id}/read`)
+  function drop(id: number): void {
     queue.value = queue.value.filter((a) => a.id !== id)
+  }
+
+  /**
+   * Catat baca di server lalu maju ke item berikutnya.
+   * 404 = pengumuman sudah tidak berlaku (dihapus/dinonaktifkan/lewat periode setelah modal dimuat)
+   * → item dibuang dari antrean dan mengembalikan `'gone'`. Error lain dilempar (pemanggil menampilkan toast).
+   */
+  async function markRead(id: number): Promise<'read' | 'gone'> {
+    try {
+      await api.post(`/api/announcements/${id}/read`)
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 404) {
+        drop(id)
+        return 'gone'
+      }
+      throw e
+    }
+    drop(id)
+    return 'read'
   }
 
   /** Tutup tanpa "Mengerti": tidak dicatat baca; muncul lagi di login berikutnya. */

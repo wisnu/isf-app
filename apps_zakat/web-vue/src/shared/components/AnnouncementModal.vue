@@ -15,8 +15,11 @@ const toast = useToast()
 const loading = shallowRef(false)
 
 const item = computed(() => store.current)
-// `critical` hanya bisa ditutup lewat "Mengerti" (tanpa tombol X).
-const closable = computed(() => item.value?.level !== 'critical')
+// Id item yang gagal dicatat baca (error selain 404). Jalan keluar agar user tidak terkunci:
+// tombol X muncul walau `critical`; pengumuman tetap belum dibaca → muncul lagi di login berikutnya.
+const failedId = shallowRef<number | null>(null)
+// `critical` hanya bisa ditutup lewat "Mengerti" (tanpa tombol X), kecuali pencatatan gagal.
+const closable = computed(() => item.value?.level !== 'critical' || failedId.value === item.value?.id)
 
 const ICONS = { info: Info, warning: AlertTriangle, critical: AlertOctagon } as const
 const TONE: Record<AnnouncementLevel, string> = {
@@ -28,9 +31,12 @@ const TONE: Record<AnnouncementLevel, string> = {
 async function acknowledge() {
   if (!item.value || loading.value) return
   loading.value = true
+  const id = item.value.id
   try {
-    await store.markRead(item.value.id)
+    const result = await store.markRead(id)
+    if (result === 'gone') toast.info('Pengumuman ini sudah tidak berlaku')
   } catch (e) {
+    failedId.value = id
     toast.error(e instanceof ApiError ? e.message : 'Gagal menandai pengumuman sebagai dibaca')
   } finally {
     loading.value = false
