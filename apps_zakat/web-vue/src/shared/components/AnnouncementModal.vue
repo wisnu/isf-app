@@ -60,15 +60,22 @@ function later() {
   store.skipSystem()
 }
 
+/** Tutup (X): pengingat password → buang item itu saja; pengumuman → tutup antrean (perilaku lama). */
+function close() {
+  if (isPasswordExpiry.value) store.skipSystem()
+  else store.dismiss()
+}
+
+/** Ganti password akan me-logout user; pengumuman lain belum dibaca → tampil lagi di login berikutnya. */
 function changePassword() {
-  store.skipSystem()
+  store.dismiss()
   void router.push({ name: 'profile-password' })
 }
 </script>
 
 <template>
   <!-- :key → modal dibangun ulang per item agar scroll/fokus kembali ke awal. -->
-  <Modal v-if="item" :key="itemKey" size="md" :closable="closable" @close="store.dismiss()">
+  <Modal v-if="item" :key="itemKey" size="md" :closable="closable" @close="close">
     <template #header>
       <div class="flex items-start gap-3">
         <component :is="ICONS[item.level]" aria-hidden="true" :class="['mt-0.5 h-5 w-5 shrink-0', TONE[item.level]]" />
