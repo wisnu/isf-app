@@ -207,8 +207,9 @@ async def create_user(payload: UserCreateRequest) -> UserDetail:
         async with conn.transaction():
             auth_id = await _ensure_auth_user(conn, user_id, payload.display_name)
             await conn.execute(
-                "INSERT INTO isf_auth.user_credentials (user_id, password_hash) "
-                "VALUES ($1, $2) ON CONFLICT (user_id) DO UPDATE SET password_hash = EXCLUDED.password_hash",
+                "INSERT INTO isf_auth.user_credentials (user_id, password_hash, password_changed_at) "
+                "VALUES ($1, $2, NOW()) ON CONFLICT (user_id) DO UPDATE SET "
+                "password_hash = EXCLUDED.password_hash, password_changed_at = NOW()",
                 auth_id, payload.password_hash,
             )
 
@@ -312,9 +313,9 @@ async def reset_user_password(user_id: str, payload: UserPasswordRequest) -> Non
             # User legacy tanpa baris isf_auth dibuatkan; user seed ber-id `usr_…` dipakai id-nya.
             auth_id = await _ensure_auth_user(conn, username, username)
             await conn.execute(
-                "INSERT INTO isf_auth.user_credentials (user_id, password_hash) "
-                "VALUES ($1, $2) ON CONFLICT (user_id) DO UPDATE SET "
-                "password_hash=EXCLUDED.password_hash, updated_at=NOW()",
+                "INSERT INTO isf_auth.user_credentials (user_id, password_hash, password_changed_at) "
+                "VALUES ($1, $2, NOW()) ON CONFLICT (user_id) DO UPDATE SET "
+                "password_hash=EXCLUDED.password_hash, password_changed_at=NOW(), updated_at=NOW()",
                 auth_id, payload.password_hash,
             )
 
