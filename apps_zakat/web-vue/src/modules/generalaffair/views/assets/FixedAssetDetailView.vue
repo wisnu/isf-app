@@ -77,6 +77,7 @@ onMounted(loadDetail)
       <Button
         v-if="canEdit && asset"
         size="sm"
+        data-guide="asset-detail.edit"
         @click="router.push({ name: 'generalaffair-asset-edit', params: { id: assetId } })"
       >
         <Pencil class="h-3.5 w-3.5 mr-1" aria-hidden="true" /> Ubah Asset
@@ -89,7 +90,7 @@ onMounted(loadDetail)
 
     <template v-else-if="asset">
       <!-- Tabs -->
-      <div class="flex gap-1 border-b border-border">
+      <div class="flex gap-1 border-b border-border" data-guide="asset-detail.tabs">
         <button
           type="button"
           class="px-4 py-2 text-xs font-semibold border-b-2 transition-colors"
@@ -110,7 +111,7 @@ onMounted(loadDetail)
 
       <!-- Tab 1: Data -->
       <div v-if="activeTab === 'data'" class="space-y-3">
-        <div class="rounded-lg border border-border bg-surface p-4">
+        <div class="rounded-lg border border-border bg-surface p-4" data-guide="asset-detail.data">
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
             <div>
               <p class="text-muted mb-0.5">Nomor Register</p>

@@ -124,7 +124,7 @@ loadJenisDokumen()
     <PageHeader title="Laporan Dokumen Masuk" subtitle="Laporan dokumen yang masuk ke organisasi" />
 
     <!-- Filter Card -->
-    <div class="rounded-xl border border-border bg-surface p-4 flex flex-wrap items-end gap-4">
+    <div class="rounded-xl border border-border bg-surface p-4 flex flex-wrap items-end gap-4" data-guide="incoming-doc-report.filters">
       <div class="flex flex-col gap-1">
         <label class="text-xs font-medium text-muted">Tanggal Dari</label>
         <DateField v-model="dateFrom" />
@@ -142,11 +142,11 @@ loadJenisDokumen()
           @update:model-value="jenisDokumenId = $event"
         />
       </div>
-      <Button size="sm" class="gap-1.5 h-9" :disabled="loading" @click="tampilkan">
+      <Button size="sm" class="gap-1.5 h-9" :disabled="loading" data-guide="incoming-doc-report.show" @click="tampilkan">
         <FileText class="w-4 h-4" :class="{ 'animate-pulse': loading }" />
         {{ loading ? 'Memuat...' : 'Tampilkan' }}
       </Button>
-      <Button variant="outline" size="sm" class="gap-1.5 h-9" :disabled="exporting || loading || !hasData" @click="exportExcel">
+      <Button variant="outline" size="sm" class="gap-1.5 h-9" data-guide="incoming-doc-report.export" :disabled="exporting || loading || !hasData" @click="exportExcel">
         <Download class="w-4 h-4" :class="{ 'animate-pulse': exporting }" />
         {{ exporting ? 'Mengekspor…' : 'Export Excel' }}
       </Button>
@@ -159,7 +159,7 @@ loadJenisDokumen()
     </div>
 
     <!-- Empty State (before Tampilkan) -->
-    <div v-if="!hasData && !loading" class="flex flex-col items-center justify-center py-16 text-subtle">
+    <div v-if="!hasData && !loading" class="flex flex-col items-center justify-center py-16 text-subtle" data-guide="incoming-doc-report.empty">
       <FileText class="w-12 h-12 mb-3 opacity-40" />
       <p class="text-sm">Isi filter dan klik <strong>Tampilkan</strong> untuk melihat laporan</p>
     </div>

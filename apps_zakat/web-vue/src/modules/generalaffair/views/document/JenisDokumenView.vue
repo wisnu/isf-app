@@ -198,7 +198,7 @@ function resetForm() {
     <div class="rounded-xl border border-border bg-surface overflow-hidden">
 
       <!-- Toolbar -->
-      <div class="px-4 py-2.5 border-b border-border flex items-center justify-between gap-3">
+      <div class="px-4 py-2.5 border-b border-border flex items-center justify-between gap-3" data-guide="document-type.toolbar">
         <div class="relative flex-1 max-w-xs">
           <Search class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
           <Input size="sm" class="w-full pl-8"
@@ -209,6 +209,7 @@ function resetForm() {
         <Button
           v-if="auth.menus.includes('generalaffair.parameter.document-type')"
           size="sm"
+          data-guide="document-type.add"
           @click="openAdd"
         >
           <Plus class="w-3.5 h-3.5 mr-1" /> Tambah
@@ -216,7 +217,7 @@ function resetForm() {
       </div>
 
       <!-- Pagination (SELALU di atas tabel) -->
-      <div class="px-4 py-2 border-b border-border flex items-center justify-between flex-wrap gap-x-3 gap-y-2">
+      <div class="px-4 py-2 border-b border-border flex items-center justify-between flex-wrap gap-x-3 gap-y-2" data-guide="document-type.pagination">
         <span class="text-xs text-muted tabular-nums">
           <template v-if="loading">Memuat...</template>
           <template v-else-if="totalRec > 0">
@@ -236,7 +237,7 @@ function resetForm() {
       </div>
 
       <!-- Table -->
-      <div class="overflow-x-auto">
+      <div class="overflow-x-auto" data-guide="document-type.table">
         <table v-stack-mobile class="data-table">
           <thead>
             <tr>
@@ -255,13 +256,13 @@ function resetForm() {
               </td>
             </tr>
             <tr
-              v-for="row in rows"
+              v-for="(row, idx) in rows"
               :key="row.id_jenis_dokumen"
             >
               <td>{{ row.kode_jenis_dokumen }}</td>
               <td>{{ row.nama_jenis_dokumen }}</td>
               <td class="text-right">
-                <div class="flex items-center justify-end gap-1">
+                <div class="flex items-center justify-end gap-1" :data-guide="idx === 0 ? 'document-type.row-actions' : undefined">
                   <button aria-label="Edit"
                     v-if="auth.menus.includes('generalaffair.parameter.document-type')"
                     class="p-1 rounded hover:bg-muted transition-colors"
