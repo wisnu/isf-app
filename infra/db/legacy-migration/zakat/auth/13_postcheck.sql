@@ -15,7 +15,7 @@ BEGIN
   IF n > 0 THEN RAISE EXCEPTION 'POSTCHECK(auth): % role_menu_permission merujuk menu yang tidak ada', n; END IF;
 
   -- Tabel dari 14_isf_auth_incremental.sql (dipakai bff-api; tanpa ini fitur terkait error 500)
-  SELECT string_agg(t, ', ') INTO v FROM unnest(ARRAY['push_subscription', 'user_session', 'webauthn_credential', 'export_job', 'announcement', 'announcement_role', 'announcement_read']) t
+  SELECT string_agg(t, ', ') INTO v FROM unnest(ARRAY['push_subscription', 'user_session', 'webauthn_credential', 'export_job', 'announcement', 'announcement_role', 'announcement_read', 'login_failure']) t
    WHERE to_regclass('isf_auth.' || t) IS NULL;
   IF v IS NOT NULL THEN RAISE EXCEPTION 'POSTCHECK(auth): tabel hilang: %', v; END IF;
 
@@ -26,6 +26,12 @@ BEGIN
                   WHERE table_schema = 'isf_auth' AND table_name = 'user_credentials'
                     AND column_name = 'password_changed_at') THEN
     RAISE EXCEPTION 'POSTCHECK(auth): kolom user_credentials.password_changed_at hilang';
+  END IF;
+
+  -- Kolom dari 14 (dibaca bff-api saat login & pencabutan sesi)
+  IF NOT EXISTS (SELECT 1 FROM information_schema.columns
+                 WHERE table_schema = 'isf_auth' AND table_name = 'users' AND column_name = 'session_version') THEN
+    RAISE EXCEPTION 'POSTCHECK(auth): kolom isf_auth.users.session_version hilang';
   END IF;
 
   -- Mencegah BFF menjalankan seed_defaults() (ADMIN/admin123) saat start: users tidak boleh kosong
