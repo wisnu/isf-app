@@ -35,7 +35,7 @@ export default {
       target: 'leave-request.submit',
       placement: 'top',
       title: 'Ajukan Cuti',
-      body: 'Pengajuan dikirim ke Tinjauan Pengajuan Cuti. Bila disetujui, cuti masih perlu diaktifkan di Aktivasi Cuti Kerja. Saldo baru dipotong saat aktivasi, kecuali Cuti Melahirkan dan izin Ibadah Umroh.',
+      body: 'Pengajuan dikirim ke Tinjauan Pengajuan. Bila disetujui, cuti masih perlu diaktifkan di Aktivasi Cuti. Saldo baru dipotong saat aktivasi, kecuali Cuti Melahirkan dan izin Ibadah Umroh.',
       audience: { actions: ['tambah'] },
     },
   ],
