@@ -126,14 +126,14 @@ onMounted(async () => {
   <div class="space-y-4">
     <PageHeader title="Daftar Asset" subtitle="Kelola data registrasi aset tetap dan aset kelolaan.">
       <template #actions>
-        <Button v-if="canAdd" size="sm" @click="router.push({ name: 'generalaffair-asset-create' })">
+        <Button v-if="canAdd" size="sm" data-guide="asset-list.add" @click="router.push({ name: 'generalaffair-asset-create' })">
           <Plus class="w-3.5 h-3.5 mr-1" aria-hidden="true" /> Tambah Asset
         </Button>
       </template>
     </PageHeader>
     <div class="rounded-xl border border-border bg-surface overflow-hidden">
       <!-- Toolbar -->
-      <div class="px-4 py-2.5 border-b border-border flex flex-wrap items-center justify-between gap-2">
+      <div class="px-4 py-2.5 border-b border-border flex flex-wrap items-center justify-between gap-2" data-guide="asset-list.filters">
         <div class="flex flex-wrap items-center gap-2 flex-1">
           <div class="relative min-w-[200px] flex-1 max-w-xs">
             <Search class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted" aria-hidden="true" />
@@ -180,7 +180,7 @@ onMounted(async () => {
       </div>
 
       <!-- Pagination ON TOP -->
-      <div class="px-4 py-2 border-b border-border flex flex-wrap items-center justify-between gap-2 gap-y-2">
+      <div class="px-4 py-2 border-b border-border flex flex-wrap items-center justify-between gap-2 gap-y-2" data-guide="asset-list.pagination">
         <span class="text-xs text-muted tabular-nums">
           <template v-if="loading">Memuat...</template>
           <template v-else-if="total > 0">
@@ -201,7 +201,7 @@ onMounted(async () => {
       </div>
 
       <!-- Table -->
-      <div class="overflow-x-auto">
+      <div class="overflow-x-auto" data-guide="asset-list.table">
         <table v-stack-mobile class="data-table">
           <thead>
             <tr>
@@ -225,7 +225,7 @@ onMounted(async () => {
                 Tidak ada data aset tetap yang ditemukan.
               </td>
             </tr>
-            <tr v-for="row in rows" :key="row.asset_id">
+            <tr v-for="(row, idx) in rows" :key="row.asset_id">
               <td class="font-mono text-secondary">{{ row.register_number }}</td>
               <td class="font-medium text-foreground">
                 {{ row.name }}
@@ -254,7 +254,7 @@ onMounted(async () => {
                 </span>
               </td>
               <td class="text-right">
-                <div class="inline-flex items-center justify-end gap-1">
+                <div class="inline-flex items-center justify-end gap-1" :data-guide="idx === 0 ? 'asset-list.row-actions' : undefined">
                   <button
                     v-if="canDetail"
                     aria-label="Lihat detail asset"

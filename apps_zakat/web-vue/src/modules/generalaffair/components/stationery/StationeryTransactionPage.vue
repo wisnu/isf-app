@@ -237,7 +237,7 @@ onMounted(() => { void loadData() })
   <div class="space-y-4">
     <PageHeader :title="cfg.title" :subtitle="SUBTITLE[txType]">
       <template #actions>
-        <Button v-if="canAdd" size="sm" @click="openCreate">
+        <Button v-if="canAdd" size="sm" data-guide="stationery-tx.add" @click="openCreate">
           <Plus aria-hidden="true" class="w-3.5 h-3.5 mr-1" /> Tambah
         </Button>
       </template>
@@ -251,7 +251,7 @@ onMounted(() => { void loadData() })
 
     <div class="rounded-xl border border-border bg-surface overflow-hidden">
       <!-- Toolbar -->
-      <div class="px-4 py-2.5 border-b border-border flex flex-wrap items-end justify-between gap-3">
+      <div class="px-4 py-2.5 border-b border-border flex flex-wrap items-end justify-between gap-3" data-guide="stationery-tx.filters">
         <div class="flex flex-wrap items-end gap-3">
           <div class="relative w-56">
             <Search aria-hidden="true" class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted" />
@@ -266,7 +266,7 @@ onMounted(() => { void loadData() })
       </div>
 
       <!-- Pagination (di atas tabel) -->
-      <div class="px-4 py-2 border-b border-border flex flex-wrap items-center justify-between gap-2 gap-y-2">
+      <div class="px-4 py-2 border-b border-border flex flex-wrap items-center justify-between gap-2 gap-y-2" data-guide="stationery-tx.pagination">
         <span class="text-xs text-muted tabular-nums">
           <template v-if="loading">Memuat...</template>
           <template v-else-if="totalRec > 0">
@@ -286,7 +286,7 @@ onMounted(() => { void loadData() })
         />
       </div>
 
-      <div class="overflow-x-auto">
+      <div class="overflow-x-auto" data-guide="stationery-tx.table">
         <table v-stack-mobile class="data-table">
           <thead>
             <tr>
@@ -310,7 +310,7 @@ onMounted(() => { void loadData() })
                 Tidak ada data yang ditemukan.
               </td>
             </tr>
-            <tr v-for="row in rows" :key="row.transaction_id">
+            <tr v-for="(row, idx) in rows" :key="row.transaction_id">
               <td class="font-mono text-secondary">{{ row.transaction_no }}</td>
               <td class="whitespace-nowrap">{{ dmy(row.transaction_date) }}</td>
               <td v-if="cfg.isReceipt" class="text-secondary">{{ row.po_number || '—' }}</td>
@@ -324,6 +324,7 @@ onMounted(() => { void loadData() })
                   type="button"
                   aria-label="Lihat detail"
                   title="Lihat detail"
+                  :data-guide="idx === 0 ? 'stationery-tx.detail' : undefined"
                   class="p-1.5 rounded text-indigo-500 hover:bg-indigo-50 dark:hover:bg-indigo-500/15 transition-colors"
                   @click="openDetail(row)"
                 >

@@ -128,6 +128,7 @@ onMounted(async () => {
       <template #actions>
         <Button
           v-if="auth.hasMenu('appadmin.users.create')"
+          data-guide="users.add"
           size="sm"
           @click="openCreate"
         >
@@ -144,7 +145,7 @@ onMounted(async () => {
     <!-- Table container -->
     <div class="rounded border border-border overflow-hidden bg-surface">
       <!-- Toolbar -->
-      <div class="flex flex-wrap items-center gap-2 rounded-t border-b border-border bg-surface px-4 py-3">
+      <div class="flex flex-wrap items-center gap-2 rounded-t border-b border-border bg-surface px-4 py-3" data-guide="users.filters">
         <div class="relative flex-1 min-w-[180px]">
           <Search class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted" />
           <Input size="sm" class="w-full pl-8"

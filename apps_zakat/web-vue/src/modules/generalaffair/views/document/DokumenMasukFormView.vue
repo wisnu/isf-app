@@ -205,7 +205,7 @@ onMounted(() => {
     <!-- Form -->
     <div v-else class="grid gap-6">
       <!-- Main card -->
-      <div class="rounded-xl border border-border bg-surface p-6">
+      <div class="rounded-xl border border-border bg-surface p-6" data-guide="incoming-doc-form.main">
         <div class="space-y-4">
           <!-- Row 1: Jenis Dokumen & Nomor -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -295,7 +295,7 @@ onMounted(() => {
       </div>
 
       <!-- Disposisi Section -->
-      <div class="rounded-xl border border-border bg-surface p-6">
+      <div class="rounded-xl border border-border bg-surface p-6" data-guide="incoming-doc-form.disposition">
         <div class="flex items-center justify-between mb-4">
           <h3 class="text-sm font-semibold">Disposisi</h3>
           <Button size="sm" variant="outline" @click="addDisposisi" class="gap-1">
@@ -347,7 +347,7 @@ onMounted(() => {
       </div>
 
       <!-- Action buttons -->
-      <div class="flex items-center justify-between">
+      <div class="flex items-center justify-between" data-guide="incoming-doc-form.actions">
         <Button
           variant="outline"
           @click="() => router.push({ name: 'generalaffair-incoming-document-list' })"
