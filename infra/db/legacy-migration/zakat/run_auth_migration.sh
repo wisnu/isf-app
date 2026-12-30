@@ -2,6 +2,7 @@
 # Migrasi auth DB isf_auth_zakat (portal ZAKAT) — wrapper untuk tools/run_auth_migration.sh.
 #
 #   PGPASSWORD=... ./run_auth_migration.sh init       <business_db> <auth_db> [--dry-run] [--out FILE]
+#   PGPASSWORD=... ./run_auth_migration.sh upgrade    <business_db> <auth_db> [--dry-run]
 #   PGPASSWORD=... ./run_auth_migration.sh sync-users <business_db> <auth_db> [--dry-run] [--out FILE]
 #
 # Detail mode/opsi: lihat header tools/run_auth_migration.sh.

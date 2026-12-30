@@ -9,13 +9,16 @@
 #
 # Pemakaian (via wrapper):
 #   PGPASSWORD=... <portal>/run_auth_migration.sh init       <business_db> <auth_db> [--dry-run] [--out FILE]
+#   PGPASSWORD=... <portal>/run_auth_migration.sh upgrade    <business_db> <auth_db> [--dry-run]
 #   PGPASSWORD=... <portal>/run_auth_migration.sh sync-users <business_db> <auth_db> [--dry-run] [--out FILE]
 #
-#   init        auth DB baru/kosong: 10 preflight → 11 schema → 12 menu/RBAC/tenant (satu transaksi),
-#               lalu provisioning user dari enterprise.userapp, lalu 13 postcheck.
+#   init        auth DB baru/kosong: 10 preflight → 11 schema → 12 menu/RBAC/tenant → 14/15 tambahan
+#               (satu transaksi), lalu provisioning user dari enterprise.userapp, lalu 13/16 postcheck.
+#   upgrade     auth DB sudah di-init tools versi sebelumnya: 14/15 + 13/16 postcheck (satu transaksi, aman
+#               diulang). User & password tidak disentuh.
 #   sync-users  auth DB sudah di-init: hanya provisioning user + postcheck (ulangi sebelum cut-over
 #               untuk menangkap user baru legacy). Password yang sudah ada TIDAK diubah.
-#   --dry-run   init: validasi SQL lalu ROLLBACK (provisioning dilewati);
+#   --dry-run   init/upgrade: jalankan SQL lalu ROLLBACK (init: provisioning & postcheck dilewati);
 #               sync-users: provisioning lalu ROLLBACK.
 #   --out FILE  CSV password sementara (default: ./out/initial-passwords-<auth_db>-<ts>.csv, mode 0600)
 #
@@ -27,7 +30,7 @@
 #    kosong, BFF otomatis men-seed akun demo ADMIN/admin123 (app/services/auth_seed.py).
 set -euo pipefail
 
-MODE="${1:?Usage: $0 init|sync-users <business_db> <auth_db> [--dry-run] [--out FILE]}"
+MODE="${1:?Usage: $0 init|upgrade|sync-users <business_db> <auth_db> [--dry-run] [--out FILE]}"
 BIZ_DB="${2:?business_db wajib}"
 AUTH_DB="${3:?auth_db wajib}"
 shift 3
@@ -47,7 +50,16 @@ PORTAL_CHECK_SQL="${PORTAL_CHECK_SQL:?PORTAL_CHECK_SQL wajib}"
 export PGHOST="${PGHOST:-localhost}" PGPORT="${PGPORT:-5432}" PGUSER="${PGUSER:-transaction}"
 BFF_IMAGE="${BFF_IMAGE:?BFF_IMAGE wajib}"
 OUT="${OUT:-$PWD/out/initial-passwords-$AUTH_DB-$(date +%Y%m%d-%H%M%S).csv}"
-mkdir -p "$(dirname "$OUT")"; OUT="$(cd "$(dirname "$OUT")" && pwd)/$(basename "$OUT")"
+[[ "$MODE" == upgrade ]] || mkdir -p "$(dirname "$OUT")"
+[[ "$MODE" == upgrade ]] || OUT="$(cd "$(dirname "$OUT")" && pwd)/$(basename "$OUT")"
+
+# shellcheck source=lib_migration.sh
+source "$TOOLS/lib_migration.sh"
+INCREMENTAL=("$SQL/14_isf_auth_incremental.sql")
+[[ -f "$SQL/15_menu_incremental.sql" ]] && INCREMENTAL+=("$SQL/15_menu_incremental.sql")
+POSTCHECK=("$SQL/13_postcheck.sql")
+[[ -f "$SQL/16_postcheck_incremental.sql" ]] && POSTCHECK+=("$SQL/16_postcheck_incremental.sql")
+TX=commit; [[ -n "$DRY" ]] && TX=rollback
 
 psql_auth() { psql -X -v ON_ERROR_STOP=1 -d "$AUTH_DB" "$@"; }
 
@@ -76,19 +88,19 @@ psql -X -At -d "$BIZ_DB" -c "SELECT 1 FROM pg_namespace WHERE nspname='$MIGRATED
 psql -X -At -d "$BIZ_DB" -c "$PORTAL_CHECK_SQL" | grep -q 1 \
   || { echo "ERROR: $BIZ_DB bukan business DB portal ini (PORTAL_CHECK_SQL gagal)" >&2; exit 1; }
 
+# Registry baru ada di zakat; portal tanpa daftar pengecualian dilewati.
+if [[ -f "$SQL/../migrations_excluded.tsv" ]]; then check_registry "$SQL/.."; fi
+
 case "$MODE" in
   init)
-    if [[ -n "$DRY" ]]; then
-      psql_auth -c 'BEGIN' -f "$SQL/10_preflight.sql" -f "$SQL/11_schema_isf_auth.sql" \
-                -f "$SQL/12_reference_data.sql" \
-                -f "$SQL/14_isf_auth_incremental.sql" -c 'ROLLBACK'
-      echo ">> dry-run: SQL init valid, di-ROLLBACK (provisioning dilewati)"; exit 0
-    fi
-    psql_auth --single-transaction -f "$SQL/10_preflight.sql" \
-              -f "$SQL/11_schema_isf_auth.sql" -f "$SQL/12_reference_data.sql" \
-              -f "$SQL/14_isf_auth_incremental.sql" >/dev/null
+    run_tx "$AUTH_DB" "$TX" "$SQL/10_preflight.sql" "$SQL/11_schema_isf_auth.sql" "$SQL/12_reference_data.sql" "${INCREMENTAL[@]}"
+    [[ -n "$DRY" ]] && { echo ">> dry-run: SQL init valid (provisioning dilewati)"; exit 0; }
     echo ">> schema + data referensi isf_auth OK"
     provision
+    ;;
+  upgrade)
+    run_tx "$AUTH_DB" "$TX" "$TOOLS/sql/auth_preflight_upgrade.sql" "${INCREMENTAL[@]}" "${POSTCHECK[@]}"
+    exit 0
     ;;
   sync-users)
     provision
@@ -97,5 +109,8 @@ case "$MODE" in
   *) echo "mode tidak dikenal: $MODE" >&2; exit 1 ;;
 esac
 
-psql_auth -f "$SQL/13_postcheck.sql"
-[[ -f "$OUT" ]] && echo ">> ⚠️  $OUT berisi password sementara (plaintext): bagikan lewat jalur aman lalu HAPUS file ini."
+LUNAK=""; [[ "$MODE" == sync-users ]] && LUNAK=1  # izin boleh sudah diubah admin → peringatan saja
+for f in "${POSTCHECK[@]}"; do psql_auth -c "SET isf.izin_lunak = '$LUNAK'" -f "$f"; done
+if [[ -f "$OUT" ]]; then
+  echo ">> ⚠️  $OUT berisi password sementara (plaintext): bagikan lewat jalur aman lalu HAPUS file ini."
+fi  # bukan `[[ ]] &&`: tanpa user baru tidak ada CSV, dan itu bukan kegagalan
