@@ -155,6 +155,7 @@ onBeforeUnmount(() => {
           size="sm"
           :disabled="!!closeDisabledReason"
           :title="closeDisabledReason"
+          data-guide="closing.close-day"
           @click="showCloseDay = true"
         >
           <Lock aria-hidden="true" class="w-3.5 h-3.5" />
@@ -166,12 +167,13 @@ onBeforeUnmount(() => {
           variant="outline"
           :disabled="!!backdateDisabledReason"
           :title="backdateDisabledReason"
+          data-guide="closing.backdate"
           @click="showBackdate = true"
         >
           <Undo2 aria-hidden="true" class="w-3.5 h-3.5" />
           BackDate
         </Button>
-        <Button size="sm" variant="outline" :disabled="loading" @click="load()">
+        <Button size="sm" variant="outline" :disabled="loading" data-guide="closing.refresh" @click="load()">
           <RefreshCw aria-hidden="true" class="w-3.5 h-3.5" :class="loading ? 'animate-spin' : ''" />
           Refresh
         </Button>
@@ -192,7 +194,7 @@ onBeforeUnmount(() => {
     </Alert>
 
     <!-- Kartu status -->
-    <div class="rounded-xl border border-border bg-surface px-4 py-3 grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <div class="rounded-xl border border-border bg-surface px-4 py-3 grid grid-cols-1 sm:grid-cols-3 gap-4" data-guide="closing.status">
       <div class="flex items-center gap-3">
         <span class="w-9 h-9 rounded-xl grid place-items-center shrink-0 bg-primary/10 text-primary">
           <CalendarCheck2 class="w-4.5 h-4.5" aria-hidden="true" />
@@ -218,7 +220,7 @@ onBeforeUnmount(() => {
     </div>
 
     <!-- Pengajuan berjalan -->
-    <section v-if="hasPending" class="rounded-xl border border-border bg-surface overflow-hidden" aria-label="Pengajuan berjalan">
+    <section v-if="hasPending" class="rounded-xl border border-border bg-surface overflow-hidden" aria-label="Pengajuan berjalan" data-guide="closing.pending">
       <div class="px-4 py-2 border-b border-border text-xs text-muted">
         Pengajuan yang belum selesai
         <span v-if="hasProcessing" class="ml-1">· diperbarui otomatis tiap 5 detik</span>
@@ -257,7 +259,7 @@ onBeforeUnmount(() => {
     </section>
 
     <!-- Riwayat eksekusi -->
-    <section class="rounded-xl border border-border bg-surface overflow-hidden" aria-label="Riwayat Tutup Buku">
+    <section class="rounded-xl border border-border bg-surface overflow-hidden" aria-label="Riwayat Tutup Buku" data-guide="closing.history">
       <div class="px-4 py-2 border-b border-border flex items-center gap-2 text-xs text-muted">
         <History class="w-3.5 h-3.5" aria-hidden="true" />
         <template v-if="loading && !status">Memuat...</template>

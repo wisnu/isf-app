@@ -95,7 +95,7 @@ async function tampilkan() {
     </div>
 
     <!-- Info header (read-only) -->
-    <div class="rounded-xl border border-border bg-surface p-5">
+    <div data-guide="budget-transactions.info" class="rounded-xl border border-border bg-surface p-5">
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-2 text-sm">
         <div class="flex gap-2">
           <span class="w-40 text-muted shrink-0">Nama Pemilik Budget</span>
@@ -120,7 +120,7 @@ async function tampilkan() {
       </div>
 
       <!-- Filter periode -->
-      <div class="mt-4 pt-4 border-t border-border flex flex-wrap items-end gap-3">
+      <div data-guide="budget-transactions.period" class="mt-4 pt-4 border-t border-border flex flex-wrap items-end gap-3">
         <div>
           <label class="mb-1 block text-xs text-muted">Periode Tgl</label>
           <DateField v-model="beginDate" />
@@ -130,7 +130,7 @@ async function tampilkan() {
           <label class="mb-1 block text-xs text-muted">&nbsp;</label>
           <DateField v-model="endDate" />
         </div>
-        <Button :loading="loading" @click="tampilkan">Tampilkan Transaksi</Button>
+        <Button data-guide="budget-transactions.show" :loading="loading" @click="tampilkan">Tampilkan Transaksi</Button>
       </div>
     </div>
 
@@ -147,7 +147,7 @@ async function tampilkan() {
         </div>
 
         <div class="overflow-x-auto">
-          <table class="data-table">
+          <table data-guide="budget-transactions.table" class="data-table">
             <thead>
               <tr>
                 <th class="text-center w-8">No</th>

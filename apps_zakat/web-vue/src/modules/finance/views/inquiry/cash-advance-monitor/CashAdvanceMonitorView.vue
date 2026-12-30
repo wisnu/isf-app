@@ -191,7 +191,7 @@ onMounted(async () => {
           <span v-if="data"> Per {{ dmy(data.as_of) }}.</span>
         </p>
       </div>
-      <div class="flex items-center gap-2">
+      <div data-guide="cash-advance-monitor.branch" class="flex items-center gap-2">
         <div v-if="isAllAccess" class="flex items-center gap-2">
           <label class="text-xs font-medium text-muted" for="cam-branch">Cabang</label>
           <Select id="cam-branch" v-model="branch" size="sm" :disabled="loading" @update:model-value="load">
@@ -200,7 +200,7 @@ onMounted(async () => {
           </Select>
         </div>
         <span v-else class="text-xs text-muted">Cabang <strong class="text-foreground">{{ branchLabel }}</strong></span>
-        <Button size="sm" variant="outline" class="gap-1.5 h-9" :disabled="loading" @click="load">
+        <Button size="sm" variant="outline" data-guide="cash-advance-monitor.refresh" class="gap-1.5 h-9" :disabled="loading" @click="load">
           <RefreshCw class="w-4 h-4" :class="{ 'animate-spin': loading }" aria-hidden="true" />
           Muat ulang
         </Button>
@@ -229,7 +229,7 @@ onMounted(async () => {
     <template v-if="data">
       <!-- Ringkasan -->
       <div class="grid gap-4 lg:grid-cols-[minmax(0,22rem)_1fr]">
-        <div class="rounded-xl bg-slate-800 p-5 text-white">
+        <div data-guide="cash-advance-monitor.follow-up" class="rounded-xl bg-slate-800 p-5 text-white">
           <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-white/70">
             <AlertTriangle class="w-4 h-4" aria-hidden="true" />
             Perlu ditindaklanjuti
@@ -245,7 +245,7 @@ onMounted(async () => {
           </div>
         </div>
 
-        <div class="rounded-xl border border-border bg-surface p-5">
+        <div data-guide="cash-advance-monitor.aging" class="rounded-xl border border-border bg-surface p-5">
           <h2 class="text-sm font-semibold">Komposisi umur uang muka</h2>
           <div
             class="mt-3 flex h-3 w-full overflow-hidden rounded-full bg-surface-muted"
@@ -271,7 +271,7 @@ onMounted(async () => {
       </div>
 
       <!-- Tab -->
-      <div class="flex flex-wrap gap-2" role="tablist" aria-label="Filter umur">
+      <div data-guide="cash-advance-monitor.tabs" class="flex flex-wrap gap-2" role="tablist" aria-label="Filter umur">
         <button
           v-for="t in tabs"
           :key="t.key"
@@ -310,7 +310,8 @@ onMounted(async () => {
         </div>
 
         <section
-          v-for="g in pagedGroups"
+          v-for="(g, gi) in pagedGroups"
+          :data-guide="gi === 0 ? 'cash-advance-monitor.employee' : undefined"
           :key="g.key"
           class="rounded-xl border border-border bg-surface overflow-hidden"
         >

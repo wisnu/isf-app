@@ -97,7 +97,7 @@ onMounted(load)
     <div class="rounded-xl border border-border bg-surface overflow-hidden">
       <!-- Toolbar -->
       <div class="px-4 py-2.5 border-b border-border flex flex-wrap items-center gap-3">
-        <div class="relative flex-1 min-w-[220px] max-w-sm">
+        <div data-guide="external-debtor.search" class="relative flex-1 min-w-[220px] max-w-sm">
           <Search class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted" />
           <Input
             size="sm"
@@ -108,7 +108,7 @@ onMounted(load)
             @keydown.enter="onSearch"
           />
         </div>
-        <Button size="sm" class="gap-1.5 h-8 text-xs" :disabled="loading" @click="onSearch">
+        <Button size="sm" data-guide="external-debtor.show" class="gap-1.5 h-8 text-xs" :disabled="loading" @click="onSearch">
           <Search class="w-3.5 h-3.5" />
           {{ loading ? 'Memuat...' : 'Tampilkan' }}
         </Button>
@@ -136,7 +136,7 @@ onMounted(load)
 
       <!-- Table -->
       <div class="overflow-x-auto">
-        <table class="data-table">
+        <table data-guide="external-debtor.table" class="data-table">
           <thead>
             <tr>
               <th>Kode Debitur</th>
