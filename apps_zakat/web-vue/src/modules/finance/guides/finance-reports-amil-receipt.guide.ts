@@ -1,16 +1,15 @@
 import type { GuideDef } from '@/shared/guide/types'
 
-/** Laporan — Laporan Penerimaan / Pengeluaran Amil. Draf konten: ditinjau user sebelum merge. */
+/** Laporan — Laporan Penerimaan Amil. Draf konten: ditinjau user sebelum merge. */
 export default {
   id: 'finance-reports-amil-receipt',
   version: 1,
-  routes: ['finance-reports-amil-expense'],
-  title: 'Laporan Penerimaan / Pengeluaran Amil',
+  title: 'Laporan Penerimaan Amil',
   menu_key: 'finance.reports.amil_receipt',
   steps: [
     {
-      title: 'Laporan Penerimaan / Pengeluaran Amil',
-      body: 'Halaman ini menampilkan daftar transaksi dana amil. Di menu Penerimaan Amil isinya transaksi penerimaan; di menu Pengeluaran Amil isinya transaksi beban/pengeluaran. Pilih periode, klik Tampilkan, lalu ekspor bila perlu.',
+      title: 'Laporan Penerimaan Amil',
+      body: 'Halaman ini menampilkan daftar transaksi penerimaan dana amil. Pilih periode, klik Tampilkan, lalu ekspor bila perlu.',
     },
     {
       target: 'report.filters',
@@ -40,7 +39,7 @@ export default {
       target: 'report.result',
       placement: 'top',
       title: 'Hasil laporan',
-      body: 'Satu baris per transaksi: Tanggal, Akun, Keterangan, Channel, No. Transaksi dan Nominal. Di Pengeluaran Amil ada kolom Anggaran tambahan. Gunakan navigasi halaman di atas tabel bila datanya banyak.',
+      body: 'Satu baris per transaksi: Tanggal, Akun, Keterangan, Channel, No. Transaksi dan Nominal. Gunakan navigasi halaman di atas tabel bila datanya banyak.',
     },
   ],
 } satisfies GuideDef
