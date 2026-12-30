@@ -14,7 +14,7 @@ export default {
       target: 'fund-collection-list.filters',
       placement: 'bottom',
       title: 'Atur periode & cari',
-      body: 'Pilih tanggal Dari dan Sampai, atau ketik No. Transaksi, lalu klik Tampilkan. Data tidak dimuat otomatis.',
+      body: 'Data hari ini langsung dimuat saat halaman dibuka. Untuk periode lain, pilih tanggal Dari dan Sampai atau ketik No. Transaksi, lalu klik Tampilkan.',
     },
     {
       target: 'fund-collection-list.pagination',

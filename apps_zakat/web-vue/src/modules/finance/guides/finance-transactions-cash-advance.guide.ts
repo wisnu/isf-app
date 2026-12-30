@@ -14,7 +14,7 @@ export default {
       target: 'cash-advance-list.filters',
       placement: 'bottom',
       title: 'Atur periode & karyawan',
-      body: 'Pilih tanggal Dari dan Sampai. Karyawan bersifat opsional: ketik nama atau nomor karyawan untuk mempersempit daftar. Lalu klik Tampilkan; data tidak dimuat otomatis.',
+      body: 'Data hari ini langsung dimuat saat halaman dibuka. Untuk periode lain, pilih tanggal Dari dan Sampai, lalu klik Tampilkan. Karyawan bersifat opsional: ketik nama atau nomor karyawan untuk mempersempit daftar.',
     },
     {
       target: 'cash-advance-list.pagination',
@@ -26,7 +26,7 @@ export default {
       target: 'cash-advance-list.table',
       placement: 'top',
       title: 'Tabel penyerahan',
-      body: 'Setiap baris menampilkan No. Transaksi, tanggal, karyawan, nominal, dan status. Status Menunggu berarti belum diotorisasi; Disetujui berarti sudah tercatat.',
+      body: 'Setiap baris menampilkan No. Transaksi, tanggal, karyawan, nominal, dan status. Status Menunggu berarti belum diotorisasi; Terotorisasi berarti sudah tercatat.',
     },
     {
       target: 'cash-advance-list.create',

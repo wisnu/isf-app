@@ -27,7 +27,7 @@ export default {
       target: 'fund-distribution.add-item',
       placement: 'bottom',
       title: 'Tambah item',
-      body: 'Tambahkan satu baris per produk penyaluran, lalu isi Produk dan Jumlah. Ashnaf muncul untuk produk zakat. Pintasan keyboard: Alt+N.',
+      body: 'Tambahkan satu baris per produk penyaluran, lalu isi Produk dan Jumlah. Untuk produk zakat, Ashnaf juga wajib diisi. Pintasan keyboard: Alt+N.',
     },
     {
       target: 'fund-distribution.items',

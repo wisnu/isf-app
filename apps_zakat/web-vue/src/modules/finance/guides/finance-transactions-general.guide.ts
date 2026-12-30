@@ -14,7 +14,7 @@ export default {
       target: 'general-transaction-list.filters',
       placement: 'bottom',
       title: 'Atur periode, status & cari',
-      body: 'Pilih tanggal Dari dan Sampai, Status (Semua, Posted, atau Draft / Pending), dan kata kunci No. transaksi atau deskripsi. Klik Tampilkan; data tidak dimuat otomatis.',
+      body: 'Pilih tanggal Dari dan Sampai, Status (Semua, Posted, atau Draft / Pending), dan kata kunci No. transaksi atau deskripsi, lalu klik Tampilkan. Data hari ini langsung dimuat saat halaman dibuka.',
     },
     {
       target: 'general-transaction-list.pagination',

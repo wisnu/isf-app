@@ -14,7 +14,7 @@ export default {
       target: 'receivable-list.filters',
       placement: 'bottom',
       title: 'Atur periode & jenis',
-      body: 'Pilih tanggal Dari dan Sampai, lalu saring menurut Jenis Transaksi (Pinjam atau Bayar) dan Tipe Debitur (Karyawan atau Non-Karyawan). Klik Tampilkan; data tidak dimuat otomatis.',
+      body: 'Pilih tanggal Dari dan Sampai, lalu saring menurut Jenis Transaksi (Pinjam atau Bayar) dan Tipe Debitur (Karyawan atau Non-Karyawan). Klik Tampilkan untuk menerapkan filter. Data hari ini langsung dimuat saat halaman dibuka.',
     },
     {
       target: 'receivable-list.pagination',

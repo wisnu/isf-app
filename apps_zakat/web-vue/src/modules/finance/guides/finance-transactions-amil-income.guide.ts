@@ -14,7 +14,7 @@ export default {
       target: 'amil-income-list.filters',
       placement: 'bottom',
       title: 'Atur periode',
-      body: 'Pilih tanggal Dari dan Sampai, lalu klik Tampilkan. Data tidak dimuat otomatis.',
+      body: 'Data hari ini langsung dimuat saat halaman dibuka. Untuk periode lain, pilih tanggal Dari dan Sampai, lalu klik Tampilkan.',
     },
     {
       target: 'amil-income-list.pagination',

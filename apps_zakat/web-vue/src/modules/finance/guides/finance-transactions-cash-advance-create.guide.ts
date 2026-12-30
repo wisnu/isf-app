@@ -38,7 +38,7 @@ export default {
       target: 'cash-advance.submit',
       placement: 'top',
       title: 'Simpan',
-      body: 'Menyimpan transaksi lalu kembali ke daftar penyerahan uang muka.',
+      body: 'Transaksi dikirim ke Otorisasi, lalu Anda kembali ke daftar penyerahan uang muka. Bila nominal tidak melebihi limit Anda, transaksi langsung efektif; bila melebihi, transaksi menunggu persetujuan supervisor di menu Otorisasi.',
     },
   ],
 } satisfies GuideDef

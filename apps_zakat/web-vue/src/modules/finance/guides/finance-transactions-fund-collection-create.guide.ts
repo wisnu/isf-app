@@ -40,7 +40,7 @@ export default {
       target: 'fund-collection.submit',
       placement: 'top',
       title: 'Simpan & Submit',
-      body: 'Transaksi dikirim ke Otorisasi. Bila total masih di bawah limit Anda, transaksi langsung efektif; bila melebihi, transaksi menunggu persetujuan supervisor di menu Otorisasi.\n\nPerkiraan "langsung efektif" atau "memerlukan otorisasi" tampil di atas tombol ini setelah item ditambahkan.',
+      body: 'Transaksi dikirim ke Otorisasi. Bila total tidak melebihi limit Anda, transaksi langsung efektif; bila melebihi, transaksi menunggu persetujuan supervisor di menu Otorisasi.\n\nPerkiraan "langsung efektif" atau "memerlukan otorisasi" tampil di atas tombol ini setelah item ditambahkan.',
     },
   ],
   hints: {
