@@ -20,7 +20,7 @@ export default {
       target: 'stationery-recap.show',
       placement: 'bottom',
       title: 'Tampilkan',
-      body: 'Memuat rekap sesuai filter. Bila ada catatan periode efektif, banner informasi muncul di atas tabel.',
+      body: 'Memuat rekap sesuai filter. Bila ada catatan periode efektif, keterangannya muncul di atas tabel.',
     },
     {
       target: 'stationery-recap.export',

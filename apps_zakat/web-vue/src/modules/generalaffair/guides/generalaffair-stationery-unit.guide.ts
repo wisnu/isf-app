@@ -32,7 +32,7 @@ export default {
       target: 'stationery-unit.row-actions',
       placement: 'left',
       title: 'Edit dan aktif/nonaktif',
-      body: 'Ikon pensil mengubah data satuan. Ikon daya menonaktifkan satuan yang Aktif atau mengaktifkan kembali yang Non-Aktif.',
+      body: 'Ikon pensil mengubah data satuan. Ikon daya menonaktifkan atau mengaktifkan kembali satuan tanpa konfirmasi. Satuan yang masih dipakai data ATK tidak dapat dinonaktifkan.',
       audience: { actions: ['edit'] },
     },
     {

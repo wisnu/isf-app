@@ -26,13 +26,13 @@ export default {
       target: 'stationery-item.table',
       placement: 'top',
       title: 'Tabel ATK',
-      body: 'Kolom Stok menunjukkan jumlah stok ATK saat ini.',
+      body: 'Kolom Stok menunjukkan jumlah stok saat ini. Stok berubah lewat transaksi ATK dan Stock Opname, bukan dari halaman ini.',
     },
     {
       target: 'stationery-item.row-actions',
       placement: 'left',
       title: 'Edit ATK',
-      body: 'Ikon pensil membuka formulir ubah ATK.',
+      body: 'Ikon pensil membuka formulir ubah Kode ATK, Satuan, dan Nama ATK.',
       audience: { actions: ['edit'] },
     },
     {

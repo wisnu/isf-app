@@ -1,44 +1,33 @@
 import type { GuideDef } from '@/shared/guide/types'
 
-/** Satu komponen (StationeryTxReportPage) dipakai empat laporan transaksi ATK. */
+/** Administrasi & Umum — Lap. Penerimaan ATK. Komponen halaman: StationeryTxReportPage. Draf konten: ditinjau user sebelum merge. */
 export default {
   id: 'generalaffair-report-stationery-receipt',
   version: 1,
-  title: 'Laporan Transaksi ATK',
+  title: 'Lap. Penerimaan ATK',
   menu_key: 'generalaffair.report.stationery-receipt',
-  routes: [
-    'generalaffair-report-stationery-return',
-    'generalaffair-report-stationery-usage',
-    'generalaffair-report-stationery-disposal',
-  ],
   steps: [
     {
-      title: 'Laporan transaksi ATK',
-      body: 'Laporan per baris ATK untuk satu jenis transaksi pada periode tertentu (Penerimaan, Retur, Pemakaian, atau ATK Hilang/Rusak, sesuai menu yang Anda buka). Data tidak dimuat otomatis: atur filter lalu klik Tampilkan.',
+      title: 'Lap. Penerimaan ATK',
+      body: 'Laporan penerimaan ATK pada periode tertentu, satu baris per ATK. Data tidak dimuat otomatis; atur filter lalu klik Tampilkan.',
     },
     {
       target: 'stationery-report.filters',
       placement: 'bottom',
       title: 'Filter laporan',
-      body: 'Tanggal Awal dan Tanggal Akhir wajib diisi. ATK dapat dikosongkan untuk semua ATK. Pengguna akses semua cabang juga dapat memilih Cabang.',
+      body: 'Tanggal Awal dan Tanggal Akhir wajib diisi. ATK boleh dikosongkan untuk semua ATK. Pilihan Cabang hanya tampil bila Anda punya akses semua cabang.',
     },
     {
       target: 'stationery-report.show',
       placement: 'bottom',
       title: 'Tampilkan',
-      body: 'Memuat laporan sesuai filter.',
+      body: 'Memuat laporan sesuai filter. Tabel berisi No. Transaksi, Tanggal, Cabang, No. PO / Invoice, Penerima, Kode dan Nama ATK, Satuan, Qty, Keterangan, dan Diinput.',
     },
     {
       target: 'stationery-report.export',
       placement: 'bottom',
       title: 'Export Excel',
-      body: 'Aktif setelah laporan ditampilkan. Mengunduh hasil laporan ke file Excel.',
-    },
-    {
-      target: 'stationery-report.empty',
-      placement: 'top',
-      title: 'Area laporan',
-      body: 'Sebelum Tampilkan, area ini kosong. Setelahnya berisi tabel laporan berhalaman.',
+      body: 'Mengunduh laporan ke file Excel. Tombol aktif setelah laporan ditampilkan.',
     },
   ],
 } satisfies GuideDef
