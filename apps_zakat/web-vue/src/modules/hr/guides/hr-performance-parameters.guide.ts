@@ -40,7 +40,7 @@ export default {
       target: 'perf-param.actions',
       placement: 'left',
       title: 'Aksi baris',
-      body: 'Ikon daya langsung mengaktifkan atau menonaktifkan parameter. Pensil untuk mengubah, tempat sampah untuk menghapus.',
+      body: 'Ikon daya langsung mengaktifkan atau menonaktifkan parameter. Pensil untuk mengubah, tempat sampah untuk menghapus. Parameter yang masih dipakai tidak bisa dihapus.',
       audience: { actions: ['edit', 'hapus'] },
     },
   ],

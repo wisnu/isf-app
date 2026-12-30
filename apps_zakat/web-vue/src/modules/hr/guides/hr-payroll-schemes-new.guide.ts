@@ -16,7 +16,7 @@ export default {
       target: 'scheme-form.header',
       placement: 'bottom',
       title: 'Data rencana',
-      body: 'Nama Rencana dan Level Jabatan wajib diisi. Status menentukan rencana Aktif atau Nonaktif.',
+      body: 'Nama Rencana dan Level Jabatan wajib diisi. Level Jabatan tidak dapat diganti pada rencana yang sudah ada. Status menentukan rencana Aktif atau Nonaktif.',
     },
     {
       target: 'scheme-form.items',

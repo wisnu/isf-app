@@ -15,7 +15,7 @@ export default {
       target: 'leave-quota.filters',
       placement: 'bottom',
       title: 'Cari dan saring',
-      body: 'Cari menurut NIP atau nama, isi Tahun (YYYY), atau saring Tunjangan Sudah/Belum diambil. Tekan Tampilkan untuk menerapkan.',
+      body: 'Cari menurut NIP atau nama, isi Tahun (YYYY), atau saring tunjangan tahun ini: Sudah diambil atau Belum diambil. Tekan Tampilkan untuk menerapkan.',
     },
     {
       target: 'leave-quota.add',
