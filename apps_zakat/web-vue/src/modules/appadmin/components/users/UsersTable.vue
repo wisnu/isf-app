@@ -27,7 +27,7 @@ const canMapEmployee = computed(() => canForceLogout.value && (auth.user?.roles 
 </script>
 
 <template>
-  <div class="overflow-x-auto">
+  <div class="overflow-x-auto" data-guide="users.table">
     <table v-stack-mobile class="data-table">
       <thead>
         <tr>
@@ -48,7 +48,7 @@ const canMapEmployee = computed(() => canForceLogout.value && (auth.user?.roles 
           <td colspan="7" class="py-8 text-center text-muted">Tidak ada user ditemukan</td>
         </tr>
         <tr
-          v-for="row in rows"
+          v-for="(row, idx) in rows"
           :key="row.user_id"
         >
           <td class="font-mono font-medium">{{ row.user_id }}</td>
@@ -90,7 +90,7 @@ const canMapEmployee = computed(() => canForceLogout.value && (auth.user?.roles 
             </span>
           </td>
           <td>
-            <div class="flex items-center gap-1">
+            <div class="flex items-center gap-1" :data-guide="idx === 0 ? 'users.row-actions' : undefined">
               <button aria-label="Edit"
                 v-if="auth.hasMenu('appadmin.users.edit')"
                 class="rounded border border-border p-1 text-muted hover:border-primary hover:text-primary transition"

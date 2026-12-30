@@ -153,6 +153,7 @@ onMounted(loadData)
       <template #actions>
         <Button
           v-if="auth.hasMenu('appadmin.roles.create')"
+          data-guide="roles.add"
           size="sm"
           @click="openCreate"
         >
@@ -169,7 +170,7 @@ onMounted(loadData)
     <!-- Table container -->
     <div class="rounded border border-border overflow-hidden bg-surface">
       <!-- Toolbar -->
-      <div class="flex flex-wrap items-center gap-2 rounded-t border-b border-border bg-surface px-4 py-3">
+      <div class="flex flex-wrap items-center gap-2 rounded-t border-b border-border bg-surface px-4 py-3" data-guide="roles.filters">
         <div class="relative flex-1 min-w-[180px]">
           <Search class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted" />
           <Input size="sm" class="w-full pl-8"
@@ -188,7 +189,7 @@ onMounted(loadData)
       </div>
 
       <!-- Pagination bar -->
-      <div class="flex items-center justify-between border-b border-border bg-surface px-4 py-2 flex-wrap gap-x-3 gap-y-2">
+      <div class="flex items-center justify-between border-b border-border bg-surface px-4 py-2 flex-wrap gap-x-3 gap-y-2" data-guide="roles.pagination">
         <span class="text-xs text-muted tabular-nums">
           <template v-if="loading">Memuat...</template>
           <template v-else-if="totalRec > 0">
@@ -209,7 +210,7 @@ onMounted(loadData)
       </div>
 
       <!-- Table -->
-      <div class="overflow-x-auto">
+      <div class="overflow-x-auto" data-guide="roles.table">
         <table v-stack-mobile class="data-table">
           <thead>
             <tr>
@@ -229,7 +230,7 @@ onMounted(loadData)
               <td colspan="6" class="py-8 text-center text-muted">Tidak ada role ditemukan</td>
             </tr>
             <tr
-              v-for="row in rows"
+              v-for="(row, idx) in rows"
               :key="row.role_id"
             >
               <td class="font-mono font-medium">{{ row.role_id }}</td>
@@ -249,7 +250,7 @@ onMounted(loadData)
                 </span>
               </td>
               <td>
-                <div class="flex items-center gap-1">
+                <div class="flex items-center gap-1" :data-guide="idx === 0 ? 'roles.row-actions' : undefined">
                   <button aria-label="Edit"
                     v-if="auth.hasMenu('appadmin.roles.edit')"
                     class="rounded border border-border p-1 text-muted hover:border-primary hover:text-primary transition"
