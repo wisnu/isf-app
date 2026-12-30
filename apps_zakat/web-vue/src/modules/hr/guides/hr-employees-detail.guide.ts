@@ -21,13 +21,13 @@ export default {
       target: 'employee-detail.actions',
       placement: 'bottom',
       title: 'Aksi karyawan',
-      body: 'Edit membuka formulir (untuk karyawan aktif), Nonaktifkan/Aktifkan mengubah status keaktifan, Kartu Pelatihan mengunduh Excel, dan Cetak Kartu membuka kartu karyawan.',
+      body: 'Edit membuka formulir (karyawan aktif dan akses penuh saja). Nonaktifkan atau Aktifkan langsung berlaku setelah dikonfirmasi, tanpa Otorisasi. Kartu Pelatihan mengunduh Excel, dan Cetak Kartu membuka kartu karyawan.',
     },
     {
       target: 'employee-detail.tabs',
       placement: 'bottom',
       title: 'Tab riwayat',
-      body: 'Profil, Karier, Grade, Kontrak, Pelatihan, Prestasi, dan Riwayat Aktivasi. Tombol tambah, edit, hapus di tiap tab muncul sesuai hak akses menu terkait.',
+      body: 'Profil, Karier, Grade, Kontrak, Pelatihan, Prestasi, dan Riwayat Aktivasi. Tombol tambah, edit, dan hapus di tiap tab muncul sesuai hak akses menu terkait. Perubahan di tab ini langsung tersimpan.',
     },
   ],
 } satisfies GuideDef

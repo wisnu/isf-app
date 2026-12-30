@@ -15,13 +15,13 @@ export default {
       target: 'employee-card.card',
       placement: 'right',
       title: 'Isi kartu',
-      body: 'Berisi foto, NIP, nama, dan data karyawan lainnya. Periksa sebelum mencetak.',
+      body: 'Berisi foto, NIP, Nama, Bidang Kerja, Jabatan, dan Status. Periksa sebelum mencetak.',
     },
     {
       target: 'employee-card.print',
       placement: 'bottom',
       title: 'Cetak',
-      body: 'Membuka dialog cetak peramban. Tombol dan tautan di halaman ini tidak ikut tercetak.',
+      body: 'Cetak membuka dialog cetak browser. Tautan Kembali ke detail dan tombol ini berada di luar kartu.',
     },
   ],
 } satisfies GuideDef

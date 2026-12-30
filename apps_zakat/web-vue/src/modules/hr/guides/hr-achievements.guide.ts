@@ -33,7 +33,7 @@ export default {
       target: 'achievement.add',
       placement: 'bottom',
       title: 'Tambah Prestasi',
-      body: 'Pilih Karyawan, lalu isi Nama Prestasi, Tanggal, dan Instansi (semua wajib).',
+      body: 'Pilih Karyawan, lalu isi Nama Prestasi, Tanggal, dan Instansi (semua wajib). Simpan langsung menyimpan data, tanpa Otorisasi.',
       audience: { actions: ['tambah'] },
     },
   ],

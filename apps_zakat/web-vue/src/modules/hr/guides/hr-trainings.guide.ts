@@ -33,7 +33,7 @@ export default {
       target: 'training.add',
       placement: 'bottom',
       title: 'Tambah Pelatihan',
-      body: 'Pilih Karyawan, isi Tanggal Mulai/Selesai, Materi, Penyelenggara, dan Lokasi (wajib). No. Sertifikat dan Biaya opsional.',
+      body: 'Pilih Karyawan, isi Tanggal Mulai, Tanggal Selesai, Materi, Penyelenggara, dan Lokasi (wajib). No. Sertifikat dan Biaya opsional. Simpan langsung menyimpan data, tanpa Otorisasi.',
       audience: { actions: ['tambah'] },
     },
   ],
