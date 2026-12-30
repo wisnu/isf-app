@@ -166,7 +166,7 @@ async function openDelete(row: MonitoringVisitRow) {
 
     <!-- Filter Card -->
     <div class="rounded-xl border border-border bg-surface overflow-hidden">
-      <div class="p-4 border-b border-border">
+      <div class="p-4 border-b border-border" data-guide="monitoring.filters">
         <div class="flex flex-col gap-4 sm:flex-row sm:items-end">
           <div class="flex flex-col gap-1">
             <label class="text-sm font-medium text-foreground">Tanggal Awal</label>
@@ -194,6 +194,7 @@ async function openDelete(row: MonitoringVisitRow) {
         <Button
           v-if="canAdd"
           size="sm"
+          data-guide="monitoring.add"
           @click="openAdd"
         >
           <Plus class="w-3.5 h-3.5 mr-1" /> Tambah
@@ -201,7 +202,7 @@ async function openDelete(row: MonitoringVisitRow) {
       </div>
 
       <!-- Pagination (above table) -->
-      <div class="px-4 py-2 border-b border-border flex items-center justify-between flex-wrap gap-x-3 gap-y-2">
+      <div class="px-4 py-2 border-b border-border flex items-center justify-between flex-wrap gap-x-3 gap-y-2" data-guide="monitoring.pagination">
         <span class="text-xs text-muted tabular-nums">
           <template v-if="loading">Memuat...</template>
           <template v-else-if="totalRec > 0">
@@ -221,7 +222,7 @@ async function openDelete(row: MonitoringVisitRow) {
       </div>
 
       <!-- Table -->
-      <div class="overflow-x-auto">
+      <div class="overflow-x-auto" data-guide="monitoring.table">
         <table v-stack-mobile class="data-table">
           <thead>
             <tr>

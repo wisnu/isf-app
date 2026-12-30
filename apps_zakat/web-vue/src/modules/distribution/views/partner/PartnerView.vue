@@ -264,6 +264,7 @@ onMounted(() => { loadData() })
           v-if="auth.hasMenu('distribution.partner.list')"
           size="sm"
           class="gap-1.5 h-8 text-xs"
+          data-guide="partner-list.add"
           @click="openCreate"
         >
           <Plus class="w-3.5 h-3.5" />
@@ -278,7 +279,7 @@ onMounted(() => { loadData() })
 
     <div class="rounded-xl border border-border bg-surface overflow-hidden">
       <!-- Toolbar -->
-      <div class="px-4 py-2.5 border-b border-border flex items-center gap-3">
+      <div class="px-4 py-2.5 border-b border-border flex items-center gap-3" data-guide="partner-list.search">
         <div class="relative flex-1 max-w-xs">
           <Search class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
           <Input size="sm" class="w-full pl-8"
@@ -293,7 +294,7 @@ onMounted(() => { loadData() })
       </div>
 
       <!-- Pagination (atas) -->
-      <div class="px-4 py-2 border-b border-border flex items-center justify-between flex-wrap gap-x-3 gap-y-2">
+      <div class="px-4 py-2 border-b border-border flex items-center justify-between flex-wrap gap-x-3 gap-y-2" data-guide="partner-list.pagination">
         <span class="text-xs text-muted tabular-nums">
           <template v-if="loading">Memuat...</template>
           <template v-else-if="totalRec > 0">
@@ -308,7 +309,7 @@ onMounted(() => { loadData() })
       </div>
 
       <!-- Table -->
-      <div class="overflow-x-auto">
+      <div class="overflow-x-auto" data-guide="partner-list.table">
         <table v-stack-mobile class="data-table">
           <thead>
             <tr>

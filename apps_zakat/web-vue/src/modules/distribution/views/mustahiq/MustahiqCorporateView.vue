@@ -145,7 +145,7 @@ onMounted(loadData)
   <div class="space-y-4">
     <PageHeader title="Mustahiq Lembaga" subtitle="Data penerima manfaat — organisasi / institusi">
       <template #actions>
-        <Button size="sm" class="gap-1.5 h-8 text-xs" @click="goCreate">
+        <Button size="sm" class="gap-1.5 h-8 text-xs" data-guide="mustahiq-corporate-list.add" @click="goCreate">
           <Plus class="w-3.5 h-3.5" /> Tambah
         </Button>
       </template>
@@ -154,7 +154,7 @@ onMounted(loadData)
     <div v-if="errorMsg" class="rounded-lg border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/15 px-4 py-3 text-sm text-red-700 dark:text-red-300">{{ errorMsg }}</div>
 
     <div class="rounded-xl border border-border bg-surface overflow-hidden">
-      <div class="px-4 py-2.5 border-b border-border flex items-center gap-3">
+      <div class="px-4 py-2.5 border-b border-border flex items-center gap-3" data-guide="mustahiq-corporate-list.search">
         <Select size="sm"
           v-model="criteria"
           aria-label="Kriteria pencarian"
@@ -171,7 +171,7 @@ onMounted(loadData)
         </div>
       </div>
 
-      <div class="px-4 py-2 border-b border-border flex items-center justify-between flex-wrap gap-x-3 gap-y-2">
+      <div class="px-4 py-2 border-b border-border flex items-center justify-between flex-wrap gap-x-3 gap-y-2" data-guide="mustahiq-corporate-list.pagination">
         <span class="text-xs text-muted tabular-nums">
           <template v-if="loading">Memuat...</template>
           <template v-else-if="totalRec > 0">{{ (page - 1) * pageSize + 1 }}–{{ Math.min(page * pageSize, totalRec) }} dari {{ totalRec }} mustahiq lembaga</template>
@@ -181,7 +181,7 @@ onMounted(loadData)
           @prev="prevPage" @next="nextPage" @update:page-size="changePageSize" />
       </div>
 
-      <div class="overflow-x-auto">
+      <div class="overflow-x-auto" data-guide="mustahiq-corporate-list.table">
         <table v-stack-mobile class="data-table">
           <thead>
             <tr>

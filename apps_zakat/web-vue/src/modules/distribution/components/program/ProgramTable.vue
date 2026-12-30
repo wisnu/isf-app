@@ -9,7 +9,7 @@ defineEmits<{ edit: [row: ProgramRow]; delete: [row: ProgramRow]; detail: [row: 
 </script>
 
 <template>
-  <div class="overflow-x-auto">
+  <div class="overflow-x-auto" data-guide="program.table">
     <table v-stack-mobile class="data-table">
       <thead>
         <tr>

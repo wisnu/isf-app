@@ -9,6 +9,7 @@ import DateField from '@/shared/components/DateField.vue'
 import Modal from '@/shared/components/Modal.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
 import SearchSelect from '@/shared/components/SearchSelect.vue'
+import HelpHint from '@/shared/components/guide/HelpHint.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
 import Input from '@/shared/components/Input.vue'
 import Select from '@/shared/components/Select.vue'
@@ -351,6 +352,7 @@ onMounted(() => {
         <Button
           size="sm"
           class="gap-1.5 h-8 text-xs"
+          data-guide="proposal-list.add"
           @click="openCreate"
         >
           <Plus class="w-3.5 h-3.5" />
@@ -368,7 +370,7 @@ onMounted(() => {
     <div class="rounded-xl border border-border bg-surface overflow-hidden">
 
       <!-- Toolbar -->
-      <div class="px-4 py-2.5 border-b border-border flex items-center gap-3 flex-wrap">
+      <div class="px-4 py-2.5 border-b border-border flex items-center gap-3 flex-wrap" data-guide="proposal-list.filters">
         <div class="flex items-end gap-2 flex-wrap">
           <div class="flex flex-col gap-1">
             <label class="text-xs font-medium text-muted">Tgl Terima Dari</label>
@@ -402,7 +404,7 @@ onMounted(() => {
       </div>
 
       <!-- Pagination (SELALU di atas tabel) -->
-      <div class="px-4 py-2 border-b border-border flex items-center justify-between flex-wrap gap-x-3 gap-y-2">
+      <div class="px-4 py-2 border-b border-border flex items-center justify-between flex-wrap gap-x-3 gap-y-2" data-guide="proposal-list.pagination">
         <span class="text-xs text-muted tabular-nums">
           <template v-if="loading">Memuat...</template>
           <template v-else-if="totalRec > 0">
@@ -422,7 +424,7 @@ onMounted(() => {
       </div>
 
       <!-- Tabel (TIDAK pakai DataTable PrimeVue dengan paginator) -->
-      <div class="overflow-x-auto">
+      <div class="overflow-x-auto" data-guide="proposal-list.table">
         <table v-stack-mobile class="data-table">
           <thead>
             <tr>
@@ -547,7 +549,7 @@ onMounted(() => {
               <DateField v-model="form.proposal_date" />
             </div>
             <div>
-              <label class="block text-xs font-medium mb-1 text-muted">Tanggal Terima <span class="text-red-500">*</span></label>
+              <label class="block text-xs font-medium mb-1 text-muted">Tanggal Terima <span class="text-red-500">*</span> <HelpHint guide="distribution-proposal-list" hint="received-date" /></label>
               <DateField v-model="form.received_date" />
             </div>
           </div>
