@@ -5,6 +5,7 @@ export default {
   version: 1,
   title: 'Formulir ZIS Account Manager Internal',
   routes: ['fundraising-account-manager-internal-detail', 'fundraising-account-manager-internal-edit'],
+  menu_key: 'fundraising.account-manager.internal',
   steps: [
     {
       title: 'Formulir ZIS Account Manager Internal',

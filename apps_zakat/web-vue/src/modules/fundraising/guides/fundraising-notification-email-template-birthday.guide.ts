@@ -4,6 +4,7 @@ export default {
   id: 'fundraising-notification-email-template-birthday',
   version: 1,
   title: 'Template Email Ulang Tahun',
+  menu_key: 'fundraising.email.template-birthday',
   steps: [
     {
       title: 'Template Email Ulang Tahun',

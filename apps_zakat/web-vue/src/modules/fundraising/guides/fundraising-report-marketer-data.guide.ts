@@ -4,6 +4,7 @@ export default {
   id: 'fundraising-report-marketer-data',
   version: 1,
   title: 'Laporan Data ZIS Account Manager',
+  menu_key: 'fundraising.report.marketer-data',
   steps: [
     {
       title: 'Laporan Data ZIS Account Manager',

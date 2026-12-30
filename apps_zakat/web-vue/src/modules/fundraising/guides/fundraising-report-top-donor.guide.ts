@@ -4,6 +4,7 @@ export default {
   id: 'fundraising-report-top-donor',
   version: 1,
   title: 'Laporan Top Donatur',
+  menu_key: 'fundraising.report.top-donor',
   steps: [
     {
       title: 'Laporan Top Donatur',

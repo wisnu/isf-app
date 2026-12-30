@@ -4,6 +4,7 @@ export default {
   id: 'fundraising-notification-sms-log-deleted',
   version: 1,
   title: 'SMS Log Dihapus',
+  menu_key: 'fundraising.sms.log-deleted',
   steps: [
     {
       title: 'SMS Log Dihapus',

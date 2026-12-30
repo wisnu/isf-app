@@ -4,6 +4,7 @@ export default {
   id: 'fundraising-parameter-field-of-work',
   version: 1,
   title: 'Bidang Pekerjaan Donatur',
+  menu_key: 'fundraising.parameter.field-of-work',
   steps: [
     {
       title: 'Bidang Pekerjaan Donatur',

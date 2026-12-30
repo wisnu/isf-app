@@ -4,6 +4,7 @@ export default {
   id: 'fundraising-account-manager-external',
   version: 1,
   title: 'ZIS Account Manager Eksternal',
+  menu_key: 'fundraising.account-manager.external',
   steps: [
     {
       title: 'Data ZIS Account Manager Eksternal',

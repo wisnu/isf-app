@@ -4,6 +4,7 @@ export default {
   id: 'fundraising-report-marketer-target',
   version: 1,
   title: 'Laporan Target ZIS Account Manager',
+  menu_key: 'fundraising.report.marketer-target',
   steps: [
     {
       title: 'Laporan Target ZIS Account Manager',

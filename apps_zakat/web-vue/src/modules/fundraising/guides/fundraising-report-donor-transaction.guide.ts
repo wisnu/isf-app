@@ -4,6 +4,7 @@ export default {
   id: 'fundraising-report-donor-transaction',
   version: 1,
   title: 'Laporan Transaksi Per Donatur',
+  menu_key: 'fundraising.report.donor-transaction',
   steps: [
     {
       title: 'Laporan Transaksi Per Donatur',

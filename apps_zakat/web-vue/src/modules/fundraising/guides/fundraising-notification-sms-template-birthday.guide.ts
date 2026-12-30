@@ -4,6 +4,7 @@ export default {
   id: 'fundraising-notification-sms-template-birthday',
   version: 1,
   title: 'Template SMS Ulang Tahun',
+  menu_key: 'fundraising.sms.template-birthday',
   steps: [
     {
       title: 'Template SMS Ulang Tahun',

@@ -4,6 +4,7 @@ export default {
   id: 'fundraising-report-export-website-new',
   version: 1,
   title: 'Export Donasi Website (Range Tanggal)',
+  menu_key: 'fundraising.report.export-penghimpunan-website-new',
   steps: [
     {
       title: 'Export Donasi Website',

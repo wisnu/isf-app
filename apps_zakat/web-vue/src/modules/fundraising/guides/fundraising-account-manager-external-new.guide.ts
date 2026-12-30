@@ -5,6 +5,7 @@ export default {
   version: 1,
   title: 'Formulir ZIS Account Manager Eksternal',
   routes: ['fundraising-account-manager-external-detail', 'fundraising-account-manager-external-edit'],
+  menu_key: 'fundraising.account-manager.external',
   steps: [
     {
       title: 'Formulir ZIS Account Manager Eksternal',

@@ -4,6 +4,7 @@ export default {
   id: 'fundraising-report-hc-recap',
   version: 1,
   title: 'Laporan Rekap Data Human Capital',
+  menu_key: 'fundraising.report.hc-recap',
   steps: [
     {
       title: 'Laporan Rekap Data Human Capital',

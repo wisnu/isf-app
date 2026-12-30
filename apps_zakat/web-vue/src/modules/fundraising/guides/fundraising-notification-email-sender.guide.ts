@@ -4,6 +4,7 @@ export default {
   id: 'fundraising-notification-email-sender',
   version: 1,
   title: 'Pengaturan Pengirim Email',
+  menu_key: 'fundraising.email.sender-setting',
   steps: [
     {
       title: 'Pengirim Email',

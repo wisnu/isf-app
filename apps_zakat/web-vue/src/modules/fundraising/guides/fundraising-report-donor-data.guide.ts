@@ -4,6 +4,7 @@ export default {
   id: 'fundraising-report-donor-data',
   version: 1,
   title: 'Laporan Data Donatur',
+  menu_key: 'fundraising.report.donor-data',
   steps: [
     {
       title: 'Laporan Data Donatur',

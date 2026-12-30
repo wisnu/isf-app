@@ -4,6 +4,7 @@ export default {
   id: 'fundraising-notification-email-template-donation',
   version: 1,
   title: 'Template Email Donasi',
+  menu_key: 'fundraising.email.template-donation',
   steps: [
     {
       title: 'Template Email Donasi',

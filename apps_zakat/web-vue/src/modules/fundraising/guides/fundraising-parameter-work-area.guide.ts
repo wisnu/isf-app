@@ -4,6 +4,7 @@ export default {
   id: 'fundraising-parameter-work-area',
   version: 1,
   title: 'Kantor Wilayah Bank Mandiri',
+  menu_key: 'fundraising.parameter.work-area',
   steps: [
     {
       title: 'Kantor Wilayah Bank Mandiri',

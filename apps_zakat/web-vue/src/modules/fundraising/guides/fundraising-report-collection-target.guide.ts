@@ -4,6 +4,7 @@ export default {
   id: 'fundraising-report-collection-target',
   version: 1,
   title: 'Laporan Target Penghimpunan',
+  menu_key: 'fundraising.report.collection-target',
   steps: [
     {
       title: 'Laporan Target Penghimpunan',

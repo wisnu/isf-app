@@ -4,6 +4,7 @@ export default {
   id: 'fundraising-notification-sms-template-donation',
   version: 1,
   title: 'Template SMS Donasi',
+  menu_key: 'fundraising.sms.template-donation',
   steps: [
     {
       title: 'Template SMS Donasi',

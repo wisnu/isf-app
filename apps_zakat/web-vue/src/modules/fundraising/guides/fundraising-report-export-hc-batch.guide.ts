@@ -4,6 +4,7 @@ export default {
   id: 'fundraising-report-export-hc-batch',
   version: 1,
   title: 'Export Donasi HC Batch',
+  menu_key: 'fundraising.report.export-penghimpunan-website-hc-batch',
   steps: [
     {
       title: 'Export Donasi HC Batch',

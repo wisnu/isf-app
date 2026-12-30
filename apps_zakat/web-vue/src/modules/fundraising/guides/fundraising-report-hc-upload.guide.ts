@@ -4,6 +4,7 @@ export default {
   id: 'fundraising-report-hc-upload',
   version: 1,
   title: 'Laporan Upload Data Human Capital',
+  menu_key: 'fundraising.report.hc-upload',
   steps: [
     {
       title: 'Laporan Upload Data Human Capital',
