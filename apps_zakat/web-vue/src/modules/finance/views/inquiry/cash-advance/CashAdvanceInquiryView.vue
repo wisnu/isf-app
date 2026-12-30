@@ -254,7 +254,7 @@ onMounted(async () => {
 
     <!-- Filter -->
     <div class="rounded-xl border border-border bg-surface p-4 flex flex-wrap items-end gap-4">
-      <div class="flex flex-col gap-1 min-w-[16rem] flex-1">
+      <div data-guide="cash-advance-inquiry.account" class="flex flex-col gap-1 min-w-[16rem] flex-1">
         <label class="text-xs font-medium text-muted">Rekening Uang Muka</label>
         <Select
           size="sm"
@@ -266,7 +266,7 @@ onMounted(async () => {
           </option>
         </Select>
       </div>
-      <div class="flex flex-col gap-1">
+      <div data-guide="cash-advance-inquiry.period" class="flex flex-col gap-1">
         <label class="text-xs font-medium text-muted">Tanggal Awal</label>
         <DateField v-model="begin" />
       </div>
@@ -275,13 +275,14 @@ onMounted(async () => {
         <DateField v-model="end" />
       </div>
       <div class="flex gap-2">
-        <Button size="sm" class="gap-1.5 h-9" :disabled="loading" @click="load">
+        <Button size="sm" data-guide="cash-advance-inquiry.show" class="gap-1.5 h-9" :disabled="loading" @click="load">
           <Search class="w-4 h-4" :class="{ 'animate-pulse': loading }" />
           Tampilkan
         </Button>
         <Button
           size="sm"
           variant="outline"
+          data-guide="cash-advance-inquiry.export"
           class="gap-1.5 h-9"
           :disabled="!canExport || exporting"
           @click="exportXlsx"
@@ -305,7 +306,7 @@ onMounted(async () => {
     <!-- Summary + Table -->
     <template v-if="result">
       <!-- Balance summary cards -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div data-guide="cash-advance-inquiry.summary" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div class="rounded-xl border border-border bg-surface p-4">
           <div class="text-xs text-muted mb-1">Saldo Awal</div>
           <div class="text-lg font-semibold tabular-nums">{{ fmt(result.beginning_balance) }}</div>
@@ -330,7 +331,7 @@ onMounted(async () => {
           Rekening: <strong class="text-foreground">{{ result.account_no }}</strong> — {{ result.account_name }}
           <span class="ml-1 text-xs">({{ result.rows.length }} transaksi)</span>
         </span>
-        <span v-if="lpjSummary.total" class="flex flex-wrap items-center gap-2 text-xs">
+        <span v-if="lpjSummary.total" data-guide="cash-advance-inquiry.lpj-summary" class="flex flex-wrap items-center gap-2 text-xs">
           <span class="inline-flex items-center gap-1 rounded-full border border-positive/30 bg-positive/10 px-2 py-0.5 font-medium text-positive">
             <CircleCheck class="w-3.5 h-3.5" /> {{ lpjSummary.settled }} sudah LPJ
           </span>
@@ -349,7 +350,7 @@ onMounted(async () => {
       <div>
         <!-- Toolbar: bentuk tampilan + filter status (mode pasangan) -->
         <div class="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-t-xl border border-b-0 border-border bg-surface px-4 py-2">
-          <div class="inline-flex rounded-lg border border-border p-0.5 text-xs" role="group" aria-label="Bentuk tampilan">
+          <div data-guide="cash-advance-inquiry.view-mode" class="inline-flex rounded-lg border border-border p-0.5 text-xs" role="group" aria-label="Bentuk tampilan">
             <button
               v-for="m in ([['pair', 'UM ↔ LPJ'], ['mutation', 'Mutasi']] as const)"
               :key="m[0]"
@@ -362,7 +363,7 @@ onMounted(async () => {
               {{ m[1] }}
             </button>
           </div>
-          <div v-if="viewMode === 'pair'" class="flex flex-wrap items-center gap-1.5 text-xs" role="group" aria-label="Filter status LPJ">
+          <div v-if="viewMode === 'pair'" data-guide="cash-advance-inquiry.status-filter" class="flex flex-wrap items-center gap-1.5 text-xs" role="group" aria-label="Filter status LPJ">
             <button
               v-for="f in pairFilters"
               :key="f.value"
@@ -391,7 +392,7 @@ onMounted(async () => {
         </div>
 
         <!-- Transaction table -->
-        <div class="rounded-b-xl border border-border bg-surface overflow-hidden">
+        <div data-guide="cash-advance-inquiry.table" class="rounded-b-xl border border-border bg-surface overflow-hidden">
           <AppDataTable v-if="viewMode === 'mutation'" :value="pagedRows" data-key="transaction_item_id">
             <Column field="actual_date" header="Tanggal" :pt="th()">
               <template #body="{ data }">

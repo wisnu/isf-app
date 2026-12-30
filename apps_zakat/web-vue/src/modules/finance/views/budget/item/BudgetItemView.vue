@@ -187,7 +187,7 @@ onMounted(loadItems)
     <div class="rounded-xl border border-border bg-surface overflow-hidden">
       <!-- Toolbar -->
       <div class="px-4 py-2.5 border-b border-border flex items-center justify-between gap-3">
-        <div class="relative flex-1 max-w-xs">
+        <div data-guide="budget-item.search" class="relative flex-1 max-w-xs">
           <Search class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground pointer-events-none" />
           <Input
             size="sm"
@@ -196,7 +196,7 @@ onMounted(loadItems)
             class="pl-8 pr-3"
           />
         </div>
-        <Button size="sm" @click="openCreate">
+        <Button size="sm" data-guide="budget-item.add" @click="openCreate">
           <Plus class="w-3.5 h-3.5 mr-1" /> Tambah
         </Button>
       </div>
@@ -226,7 +226,7 @@ onMounted(loadItems)
 
       <!-- Table -->
       <div class="overflow-x-auto">
-        <table v-stack-mobile class="data-table">
+        <table v-stack-mobile data-guide="budget-item.table" class="data-table">
           <thead>
             <tr>
               <th>Kode Item</th>
