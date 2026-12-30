@@ -21,7 +21,7 @@ export default {
       target: 'asset-form.acquisition',
       placement: 'top',
       title: 'Informasi Perolehan',
-      body: 'Isi Tgl Perolehan / Pembelian dan Nilai Perolehan. Keduanya wajib.',
+      body: 'Isi Tgl Perolehan / Pembelian dan Nilai Perolehan. Keduanya wajib, dan nilainya harus lebih dari 0.',
     },
     {
       target: 'asset-form.insurance',
@@ -39,7 +39,7 @@ export default {
       target: 'asset-form.actions',
       placement: 'top',
       title: 'Simpan atau Ajukan Otorisasi',
-      body: 'Tombol berbunyi Simpan untuk perubahan biasa. Perubahan nilai perolehan atau penghapusan aset berbunyi Ajukan Otorisasi dan masuk antrean otorisasi SPVGA sebelum berlaku.',
+      body: 'Simpan langsung menyimpan aset baru atau perubahan biasa. Bila nilai perolehan diubah atau aset dihapuskan, tombolnya menjadi Ajukan Otorisasi. Pengajuan itu baru berlaku setelah disetujui SPVGA.',
     },
   ],
 } satisfies GuideDef

@@ -14,7 +14,7 @@ export default {
       target: 'asset-type.filters',
       placement: 'bottom',
       title: 'Cari dan saring',
-      body: 'Cari menurut nama atau kode jenis aset, dan saring menurut Grup Aset. Klik Filter untuk menerapkan.',
+      body: 'Cari menurut nama atau kode jenis aset, lalu tekan Enter atau klik Filter. Pilihan Grup Aset langsung diterapkan.',
     },
     {
       target: 'asset-type.pagination',
@@ -32,7 +32,7 @@ export default {
       target: 'asset-type.add',
       placement: 'bottom',
       title: 'Tambah Jenis Aset',
-      body: 'Isi Grup Aset dan Nama wajib. List GL Interface wajib terisi sebelum proses depresiasi dijalankan.',
+      body: 'Grup Aset dan Nama Jenis Aset wajib diisi, dan Masa Manfaat harus lebih dari 0 bulan bila jenisnya disusutkan. List GL Interface wajib terisi sebelum proses depresiasi dijalankan. Data langsung tersimpan.',
       audience: { actions: ['tambah'] },
     },
   ],

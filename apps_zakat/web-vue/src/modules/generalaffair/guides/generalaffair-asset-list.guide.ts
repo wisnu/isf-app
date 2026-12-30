@@ -14,7 +14,7 @@ export default {
       target: 'asset-list.filters',
       placement: 'bottom',
       title: 'Cari dan saring',
-      body: 'Cari berdasarkan nama atau no. register, lalu saring menurut Jenis Asset, Kategori (Aset Tetap / Aset Kelolaan) dan Status (Tersedia / Dihapuskan). Klik Filter atau tekan Enter pada kolom cari untuk menerapkan.',
+      body: 'Cari menurut nama atau no. register, lalu saring menurut Jenis Asset, Kategori, dan Status. Kategori dan Status langsung diterapkan. Untuk kata kunci dan Jenis Asset, klik Filter.',
     },
     {
       target: 'asset-list.pagination',
@@ -38,7 +38,7 @@ export default {
       target: 'asset-list.add',
       placement: 'bottom',
       title: 'Tambah Asset',
-      body: 'Membuka formulir registrasi aset baru.',
+      body: 'Membuka formulir registrasi aset baru. Aset baru langsung tersimpan tanpa otorisasi.',
       audience: { actions: ['tambah'] },
     },
   ],

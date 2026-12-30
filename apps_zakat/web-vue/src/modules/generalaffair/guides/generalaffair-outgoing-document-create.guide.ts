@@ -21,7 +21,7 @@ export default {
       target: 'outgoing-doc-form.actions',
       placement: 'top',
       title: 'Simpan atau Batal',
-      body: 'Simpan Dokumen menyimpan data dan kembali ke daftar. Batal kembali ke daftar tanpa menyimpan.',
+      body: 'Simpan Dokumen (Perbarui Dokumen saat mengubah) langsung menyimpan data tanpa otorisasi dan kembali ke daftar. Batal kembali ke daftar tanpa menyimpan.',
     },
   ],
 } satisfies GuideDef

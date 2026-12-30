@@ -14,7 +14,7 @@ export default {
       target: 'outgoing-doc-report.filters',
       placement: 'bottom',
       title: 'Filter laporan',
-      body: 'Atur Tanggal Dari, Tanggal Sampai, dan Jenis Dokumen (kosongkan untuk semua jenis).',
+      body: 'Tanggal Dari dan Tanggal Sampai wajib diisi. Jenis Dokumen boleh dikosongkan untuk semua jenis.',
     },
     {
       target: 'outgoing-doc-report.show',

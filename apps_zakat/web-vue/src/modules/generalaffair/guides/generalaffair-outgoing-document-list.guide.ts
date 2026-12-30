@@ -8,13 +8,13 @@ export default {
   steps: [
     {
       title: 'Dokumen Keluar',
-      body: 'Daftar dokumen yang dikirim keluar dari organisasi. Dari sini Anda dapat mencari, mengubah, menghapus, dan mencatat dokumen keluar baru.',
+      body: 'Daftar dokumen yang dikirim keluar dari organisasi. Dari sini Anda dapat mencari, mengubah, dan mencatat dokumen keluar baru.',
     },
     {
       target: 'outgoing-doc-list.filters',
       placement: 'bottom',
       title: 'Cari dan saring',
-      body: 'Cari dengan kata kunci, lalu batasi dengan rentang tanggal (Dari / Sampai) dan Jenis dokumen. Tombol Tambah ada di baris yang sama.',
+      body: 'Cari dengan kata kunci, lalu batasi dengan rentang tanggal (Dari / Sampai) dan Jenis dokumen. Daftar langsung menyesuaikan setiap kali saringan diubah.',
     },
     {
       target: 'outgoing-doc-list.pagination',
@@ -32,7 +32,7 @@ export default {
       target: 'outgoing-doc-list.row-actions',
       placement: 'left',
       title: 'Edit dan Hapus',
-      body: 'Ikon pensil membuka formulir ubah, ikon tempat sampah menghapus dokumen setelah konfirmasi.',
+      body: 'Ikon pensil membuka formulir ubah. Ikon tempat sampah meminta konfirmasi sebelum menghapus.',
     },
     {
       target: 'outgoing-doc-list.add',

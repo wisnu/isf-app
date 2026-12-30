@@ -1,5 +1,6 @@
 import type { GuideDef } from '@/shared/guide/types'
 
+/** Administrasi & Umum — Dashboard modul. Draf konten: ditinjau user sebelum merge. */
 export default {
   id: 'generalaffair-dashboard',
   version: 1,
@@ -7,15 +8,17 @@ export default {
   steps: [
     {
       title: 'Halaman awal modul Administrasi & Umum',
-      body: 'Menampilkan ringkasan jumlah data dan akses cepat ke menu yang paling sering Anda pakai. Kartu hanya muncul untuk menu yang Anda punya aksesnya.',
+      body: 'Menampilkan ringkasan jumlah data dan pintasan ke menu favorit Anda. Isinya mengikuti hak akses menu Anda.',
     },
     {
+      target: 'generalaffair-dashboard.kpis',
+      placement: 'bottom',
       title: 'Kartu ringkasan',
-      body: 'Tiap kartu menampilkan jumlah data: Dokumen Masuk, Dokumen Keluar, Aset Tetap, Aset Pending (menunggu otorisasi), dan Item ATK. Klik kartu untuk membuka daftarnya.',
+      body: 'Kartu menampilkan jumlah Dokumen Masuk, Dokumen Keluar, Aset Tetap, Aset Pending (menunggu otorisasi), dan Item ATK. Klik kartu untuk membuka daftarnya.',
     },
     {
-      title: 'Menu Favorit',
-      body: 'Menu yang Anda tandai dengan bintang di sidebar tampil di sini sebagai pintasan. Klik bintang pada pintasan untuk menghapusnya dari favorit.',
+      title: 'Akses Favorit',
+      body: 'Menu yang Anda tandai bintang di sidebar tampil di bagian bawah sebagai pintasan. Klik bintang pada pintasan untuk menghapusnya dari favorit.',
     },
   ],
 } satisfies GuideDef

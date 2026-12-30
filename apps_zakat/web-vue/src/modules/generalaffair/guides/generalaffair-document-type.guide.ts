@@ -14,7 +14,7 @@ export default {
       target: 'document-type.toolbar',
       placement: 'bottom',
       title: 'Cari dan tambah',
-      body: 'Ketik pada kolom Cari untuk menyaring daftar. Tombol Tambah membuka isian Kode dan Nama Jenis Dokumen.',
+      body: 'Ketik pada kolom Cari untuk menyaring daftar. Tombol Tambah membuka isian Kode dan Nama Jenis Dokumen; keduanya wajib diisi dan langsung tersimpan.',
     },
     {
       target: 'document-type.pagination',
@@ -32,7 +32,7 @@ export default {
       target: 'document-type.row-actions',
       placement: 'left',
       title: 'Edit dan Hapus',
-      body: 'Ikon pensil mengubah data, ikon tempat sampah menghapusnya. Tombol hanya tampil bila Anda punya akses menu ini.',
+      body: 'Ikon pensil mengubah data, ikon tempat sampah menghapusnya setelah konfirmasi. Jenis dokumen yang sudah dipakai oleh dokumen tidak dapat dihapus.',
     },
   ],
 } satisfies GuideDef
