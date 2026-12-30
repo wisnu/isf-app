@@ -107,7 +107,7 @@ onMounted(() => void load())
       <button type="button" class="inline-flex items-center gap-1 text-xs text-muted hover:text-foreground" @click="back">
         <ArrowLeft aria-hidden="true" class="w-3.5 h-3.5" /> Kembali
       </button>
-      <div v-if="data" class="ml-auto flex flex-wrap gap-2">
+      <div v-if="data" class="ml-auto flex flex-wrap gap-2" data-guide="appraisal-detail.actions">
         <Button v-if="data.has_legal_file" variant="outline" size="sm" :disabled="busy" @click="downloadLegal">
           <Download aria-hidden="true" class="w-3.5 h-3.5" /> File Legal
         </Button>
@@ -124,7 +124,7 @@ onMounted(() => void load())
     <div v-else-if="errorMsg" role="alert" class="rounded border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/15 px-3 py-2 text-xs text-red-700 dark:text-red-300">{{ errorMsg }}</div>
 
     <div v-else-if="data" id="appraisal-print" class="space-y-4">
-      <div class="rounded-xl border border-border bg-surface p-4">
+      <div class="rounded-xl border border-border bg-surface p-4" data-guide="appraisal-detail.summary">
         <h2 class="text-base font-semibold text-foreground mb-3">Penilaian Kinerja Karyawan</h2>
         <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 text-xs">
           <div class="flex gap-2"><dt class="w-36 text-muted">NIP / Nama</dt><dd class="text-foreground">{{ data.employee_id }} — {{ data.full_name ?? '—' }}</dd></div>
@@ -139,7 +139,7 @@ onMounted(() => void load())
         </dl>
       </div>
 
-      <div class="rounded-xl border border-border bg-surface overflow-hidden">
+      <div class="rounded-xl border border-border bg-surface overflow-hidden" data-guide="appraisal-detail.items">
         <table class="data-table">
           <thead>
             <tr>
@@ -159,7 +159,7 @@ onMounted(() => void load())
         </table>
       </div>
 
-      <div class="rounded-xl border border-border bg-surface p-4 space-y-2">
+      <div class="rounded-xl border border-border bg-surface p-4 space-y-2" data-guide="appraisal-detail.opinion">
         <h3 class="text-sm font-semibold text-foreground">Tanggapan Karyawan</h3>
         <template v-if="data.employee_opinion">
           <OpinionBadge :opinion="data.employee_opinion" />

@@ -70,7 +70,7 @@ onMounted(loadToday)
     <PageHeader title="Absensi Harian" subtitle="Catat jam masuk dan pulang Anda hari ini." />
     <Alert v-if="errorMsg" variant="destructive">{{ errorMsg }}</Alert>
 
-    <div class="rounded-xl border border-border bg-surface overflow-hidden">
+    <div class="rounded-xl border border-border bg-surface overflow-hidden" data-guide="clock.today">
       <div class="px-4 py-2.5 border-b border-border">
         <h2 class="text-sm font-semibold text-foreground">
           Absensi Hari Ini
@@ -104,7 +104,7 @@ onMounted(loadToday)
           </div>
         </dl>
 
-        <div v-if="canAdd" class="px-4 pb-4 space-y-3">
+        <div v-if="canAdd" class="px-4 pb-4 space-y-3" data-guide="clock.actions">
           <div>
             <label for="clock-notes" class="mb-1 block text-xs font-medium text-muted">
               Catatan (opsional)

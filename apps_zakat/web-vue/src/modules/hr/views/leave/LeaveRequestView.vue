@@ -170,7 +170,7 @@ onMounted(loadQuota)
     <Alert v-if="quotaError" variant="destructive">{{ quotaError }}</Alert>
 
     <!-- Panel saldo (diri sendiri) -->
-    <div class="rounded-xl border border-border bg-surface overflow-hidden">
+    <div class="rounded-xl border border-border bg-surface overflow-hidden" data-guide="leave-request.balance">
       <div class="px-4 py-2.5 border-b border-border">
         <h2 class="text-sm font-semibold text-foreground">Saldo Cuti Saya</h2>
       </div>
@@ -201,7 +201,7 @@ onMounted(loadQuota)
     <!-- Form pengajuan dengan tab jenis cuti -->
     <div v-if="canAdd" class="rounded-xl border border-border bg-surface overflow-hidden">
       <div class="px-4 py-2.5 border-b border-border">
-        <div role="tablist" aria-label="Jenis cuti" class="flex gap-1">
+        <div role="tablist" aria-label="Jenis cuti" class="flex gap-1" data-guide="leave-request.types">
           <button
             v-for="t in TABS"
             :key="t"
@@ -216,7 +216,7 @@ onMounted(loadQuota)
         </div>
       </div>
 
-      <form class="p-4 grid grid-cols-1 sm:grid-cols-2 gap-4" @submit.prevent="submit">
+      <form class="p-4 grid grid-cols-1 sm:grid-cols-2 gap-4" data-guide="leave-request.form" @submit.prevent="submit">
         <div>
           <label class="mb-1 block text-xs font-medium text-muted">Tanggal Pengajuan</label>
           <DateField v-model="form.application_date" />
@@ -284,7 +284,7 @@ onMounted(loadQuota)
 
         <div class="sm:col-span-2 flex items-center justify-between gap-3">
           <p class="text-2xs text-muted">Hanya hari kerja (Senin–Jumat) yang dihitung sebagai pemakaian cuti.</p>
-          <Button type="submit" size="sm" :disabled="submitting">
+          <Button type="submit" size="sm" :disabled="submitting" data-guide="leave-request.submit">
             <Send class="w-3.5 h-3.5 mr-1.5" aria-hidden="true" />
             {{ submitting ? 'Mengirim...' : 'Ajukan Cuti' }}
           </Button>

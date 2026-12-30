@@ -50,14 +50,14 @@ onMounted(() => {
   <div class="space-y-4">
     <PageHeader title="Data Karyawan" subtitle="Kelola data induk karyawan.">
       <template #actions>
-        <Button v-if="canAdd" size="sm" @click="router.push({ name: 'hr-employees-new' })">
+        <Button v-if="canAdd" size="sm" data-guide="employee-list.add" @click="router.push({ name: 'hr-employees-new' })">
           <Plus aria-hidden="true" class="w-3.5 h-3.5" />
           Tambah Karyawan
         </Button>
       </template>
     </PageHeader>
     <div class="rounded-xl border border-border bg-surface overflow-hidden">
-      <div class="px-4 py-2.5 border-b border-border flex flex-wrap items-center gap-2">
+      <div data-guide="employee-list.filters" class="px-4 py-2.5 border-b border-border flex flex-wrap items-center gap-2">
         <div class="relative flex-1 min-w-[180px] max-w-xs">
           <Search aria-hidden="true" class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted" />
           <Input v-model="list.search.value" size="sm" class="w-full pl-8" placeholder="Cari NIP atau nama..." />
@@ -83,7 +83,7 @@ onMounted(() => {
         </Select>
       </div>
 
-      <div class="px-4 py-2 border-b border-border flex flex-wrap items-center justify-between gap-2 gap-y-2">
+      <div data-guide="employee-list.pagination" class="px-4 py-2 border-b border-border flex flex-wrap items-center justify-between gap-2 gap-y-2">
         <span class="text-xs text-muted tabular-nums">
           <template v-if="list.loading.value">Memuat...</template>
           <template v-else-if="list.total.value > 0">
@@ -103,7 +103,7 @@ onMounted(() => {
         />
       </div>
 
-      <div class="overflow-x-auto">
+      <div data-guide="employee-list.table" class="overflow-x-auto">
         <table v-stack-mobile class="data-table">
           <thead>
             <tr>

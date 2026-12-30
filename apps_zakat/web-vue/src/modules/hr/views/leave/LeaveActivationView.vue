@@ -134,7 +134,7 @@ onMounted(loadList)
 
     <div class="rounded-xl border border-border bg-surface overflow-hidden">
       <div class="px-4 py-2.5 border-b border-border flex flex-wrap items-center justify-between gap-3">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 flex-1 min-w-0 max-w-xl">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 flex-1 min-w-0 max-w-xl" data-guide="leave-activation.filters">
           <div class="relative">
             <Search class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted" aria-hidden="true" />
             <Input v-model="search" size="sm" class="w-full pl-8" placeholder="Cari NIP atau nama..." aria-label="Cari pengajuan" />
@@ -170,7 +170,7 @@ onMounted(loadList)
       </div>
 
       <div class="overflow-x-auto">
-        <table v-stack-mobile class="data-table">
+        <table v-stack-mobile class="data-table" data-guide="leave-activation.table">
           <thead>
             <tr>
               <th>No.</th>
@@ -180,7 +180,7 @@ onMounted(loadList)
               <th>Jenis</th>
               <th>Periode</th>
               <th class="text-right">Hari</th>
-              <th class="text-right w-28 col-actions">Aksi</th>
+              <th class="text-right w-28 col-actions" data-guide="leave-activation.actions">Aksi</th>
             </tr>
           </thead>
           <tbody>

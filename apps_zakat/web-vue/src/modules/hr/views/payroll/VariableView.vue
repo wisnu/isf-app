@@ -82,7 +82,7 @@ onMounted(() => void list.load())
   <div class="space-y-4">
     <PageHeader title="Variabel Penggajian" subtitle="Variabel yang dipakai dalam perhitungan gaji.">
       <template #actions>
-        <Button v-if="canAdd" size="sm" @click="openCreate">
+        <Button v-if="canAdd" size="sm" data-guide="variable.add" @click="openCreate">
           <Plus aria-hidden="true" class="w-3.5 h-3.5" />
           Tambah Variabel
         </Button>
@@ -90,7 +90,7 @@ onMounted(() => void list.load())
     </PageHeader>
     <div class="rounded-xl border border-border bg-surface overflow-hidden">
       <div class="px-4 py-2.5 border-b border-border flex flex-wrap items-center gap-2">
-        <div class="relative flex-1 min-w-[180px] max-w-xs">
+        <div class="relative flex-1 min-w-[180px] max-w-xs" data-guide="variable.search">
           <Search aria-hidden="true" class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted" />
           <Input v-model="list.search.value" size="sm" class="w-full pl-8" placeholder="Cari kode atau keterangan..." aria-label="Cari variabel" />
         </div>
@@ -117,7 +117,7 @@ onMounted(() => void list.load())
       </div>
 
       <div class="overflow-x-auto">
-        <table class="data-table">
+        <table class="data-table" data-guide="variable.table">
           <thead>
             <tr>
               <th class="w-36">Kode</th>

@@ -71,14 +71,14 @@ onMounted(() => void list.load())
   <div class="space-y-4">
     <PageHeader title="Parameter Kinerja" subtitle="Master parameter penilaian kinerja.">
       <template #actions>
-        <Button v-if="canAdd" size="sm" @click="openAdd">
+        <Button v-if="canAdd" size="sm" data-guide="perf-param.add" @click="openAdd">
           <Plus aria-hidden="true" class="w-3.5 h-3.5" />
           Tambah Parameter
         </Button>
       </template>
     </PageHeader>
     <div class="rounded-xl border border-border bg-surface overflow-hidden">
-      <div class="px-4 py-2.5 border-b border-border flex flex-wrap items-center gap-2">
+      <div data-guide="perf-param.filters" class="px-4 py-2.5 border-b border-border flex flex-wrap items-center gap-2">
         <div class="relative flex-1 min-w-[180px] max-w-xs">
           <Search aria-hidden="true" class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted" />
           <Input v-model="list.search.value" class="w-full pl-8" placeholder="Cari kode atau nama..." />
@@ -90,7 +90,7 @@ onMounted(() => void list.load())
         </Select>
       </div>
 
-      <div class="px-4 py-2 border-b border-border flex flex-wrap items-center justify-between gap-2 gap-y-2">
+      <div data-guide="perf-param.pagination" class="px-4 py-2 border-b border-border flex flex-wrap items-center justify-between gap-2 gap-y-2">
         <span class="text-xs text-muted tabular-nums">
           <template v-if="list.loading.value">Memuat...</template>
           <template v-else-if="list.total.value > 0">
@@ -111,7 +111,7 @@ onMounted(() => void list.load())
       </div>
 
       <div class="overflow-x-auto">
-        <table v-stack-mobile class="data-table">
+        <table data-guide="perf-param.table" v-stack-mobile class="data-table">
           <thead>
             <tr>
               <th class="w-28">Kode</th>
@@ -130,7 +130,7 @@ onMounted(() => void list.load())
             <tr v-else-if="!list.rows.value.length">
               <td colspan="7" class="py-8 text-center text-muted italic">Tidak ada data yang ditemukan.</td>
             </tr>
-            <tr v-for="row in list.rows.value" :key="row.parameter_id">
+            <tr v-for="(row, idx) in list.rows.value" :key="row.parameter_id">
               <td class="font-mono text-secondary">{{ row.parameter_id }}</td>
               <td class="font-medium text-foreground">
                 {{ row.parameter_name }}
@@ -148,7 +148,7 @@ onMounted(() => void list.load())
                 >{{ row.is_active === 'T' ? 'Aktif' : 'Non-Aktif' }}</span>
               </td>
               <td class="text-right">
-                <div class="flex items-center justify-end gap-1">
+                <div class="flex items-center justify-end gap-1" :data-guide="idx === 0 ? 'perf-param.actions' : undefined">
                   <button
                     v-if="canEdit"
                     type="button"

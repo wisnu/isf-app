@@ -50,7 +50,7 @@ onMounted(() => void load())
       >
         <ChevronLeft aria-hidden="true" class="w-3.5 h-3.5" /> Kembali ke detail
       </button>
-      <Button size="sm" :disabled="!profile" @click="print">
+      <Button size="sm" data-guide="employee-card.print" :disabled="!profile" @click="print">
         <Printer aria-hidden="true" class="w-3.5 h-3.5 mr-1" /> Cetak
       </Button>
     </div>
@@ -58,7 +58,7 @@ onMounted(() => void load())
     <div v-if="loading" class="py-12 text-center text-xs text-muted print:hidden">Memuat...</div>
     <div v-else-if="error" role="alert" class="rounded border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/15 px-3 py-2 text-xs text-red-700 dark:text-red-300 print:hidden">{{ error }}</div>
 
-    <div v-else-if="profile" class="mx-auto w-full max-w-md rounded-xl border border-border bg-surface p-6 print:border-black print:bg-surface print:text-black">
+    <div v-else-if="profile" data-guide="employee-card.card" class="mx-auto w-full max-w-md rounded-xl border border-border bg-surface p-6 print:border-black print:bg-surface print:text-black">
       <p class="text-center text-xs font-semibold uppercase tracking-widest text-muted print:text-black">Kartu Karyawan</p>
       <div class="mt-4 flex items-start gap-4">
         <EmployeePhoto :employee-id="profile.employee_id" type="profile" class="h-36 w-28 shrink-0" />
