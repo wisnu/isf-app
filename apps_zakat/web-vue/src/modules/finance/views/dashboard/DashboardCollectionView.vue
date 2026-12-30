@@ -11,7 +11,7 @@ const { updatedAt, busy } = dashboard
 
 <template>
   <div class="space-y-6">
-    <div>
+    <div data-guide="dashboard-collection.header">
       <h1 class="text-xl font-bold tracking-tight">Dashboard Penghimpunan ZIS</h1>
       <p class="text-sm text-muted">Realisasi, target, komposisi dana, donatur, dan antrean kerja penghimpunan</p>
       <DashboardUpdatedLabel :updated-at="updatedAt" :busy="busy" />

@@ -3,5 +3,5 @@ import CashAccountList from '@/modules/finance/components/cash/CashAccountList.v
 </script>
 
 <template>
-  <CashAccountList kind="cash_branch" menu-key="finance.cash" create-route="finance-cash-create" edit-route="finance-cash-edit" />
+  <CashAccountList data-guide="cash.page" kind="cash_branch" menu-key="finance.cash" create-route="finance-cash-create" edit-route="finance-cash-edit" />
 </template>

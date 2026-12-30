@@ -104,7 +104,7 @@ watch(tahun, () => void hcQ.load())
         </p>
         <DashboardUpdatedLabel :updated-at="updatedAt" :busy="busy" />
       </div>
-      <div class="flex flex-wrap items-center gap-4 max-lg:w-full max-lg:min-w-0 max-lg:gap-2">
+      <div data-guide="dashboard.filters" class="flex flex-wrap items-center gap-4 max-lg:w-full max-lg:min-w-0 max-lg:gap-2">
         <DashboardBranchFilter v-model="branch" class="max-lg:order-2 max-lg:w-full" />
         <PeriodFilter v-model:bulan="bulan" v-model:tahun="tahun" class="max-lg:order-1 max-lg:w-full max-lg:[&>select]:min-w-0 max-lg:[&>select]:flex-1 max-lg:[&>select]:px-2" />
       </div>
@@ -124,7 +124,7 @@ watch(tahun, () => void hcQ.load())
     </div>
 
     <!-- KPI row: 4 cards (1 fetch untuk 4 card) -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div data-guide="dashboard.kpi" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       <KpiCard
         label="Penerimaan"
         :icon="ArrowDownToLine"
@@ -186,7 +186,7 @@ watch(tahun, () => void hcQ.load())
     />
 
     <!-- Bottom row: Asnaf donut + Budget progress -->
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+    <div data-guide="dashboard.widgets" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
       <AsnafDonut
         :items="(asnafQ.data.value?.asnaf ?? []).map((a) => ({ label: a.label, value: a.count }))"
         value-format="count"

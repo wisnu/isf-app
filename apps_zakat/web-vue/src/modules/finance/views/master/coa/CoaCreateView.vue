@@ -9,6 +9,7 @@ import {
 import Alert from '@/shared/components/Alert.vue'
 import Input from '@/shared/components/Input.vue'
 import SearchSelect from '@/shared/components/SearchSelect.vue'
+import HelpHint from '@/shared/components/guide/HelpHint.vue'
 import Select from '@/shared/components/Select.vue'
 import { api, ApiError } from '@/shared/api/client'
 import { useToast } from '@/shared/composables/useToast'
@@ -141,7 +142,7 @@ onMounted(() => { void loadLookups() })
         <h2 class="text-xs font-bold uppercase tracking-widest text-white">Tambah Rekening COA</h2>
       </div>
       <div class="space-y-3 p-4">
-        <div class="grid grid-cols-2 gap-3">
+        <div data-guide="coa.type" class="grid grid-cols-2 gap-3">
           <div>
             <label class="mb-1 block text-xs font-medium text-muted">Tipe Rekening <span class="text-red-500">*</span></label>
             <Select v-model="form.account_type">
@@ -152,11 +153,12 @@ onMounted(() => { void loadLookups() })
             <label class="flex cursor-pointer items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted">
               <input v-model="form.is_detail" type="checkbox" class="rounded" />
               Rekening Detail
+              <HelpHint guide="finance-coa-create" hint="detail" />
             </label>
           </div>
         </div>
 
-        <div>
+        <div data-guide="coa.parent">
           <label class="mb-1 block text-xs font-medium text-muted">Rekening Induk <span class="text-red-500">*</span></label>
           <SearchSelect
             v-model="form.parent_account_code"
@@ -166,7 +168,7 @@ onMounted(() => { void loadLookups() })
           />
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
+        <div data-guide="coa.code-name" class="grid grid-cols-2 gap-3">
           <div>
             <label class="mb-1 block text-xs font-medium text-muted">Kode Rekening <span class="text-red-500">*</span></label>
             <Input v-model="form.account_code" placeholder="mis. 510101" :maxlength="COA_CODE_MAX" />
@@ -202,6 +204,7 @@ onMounted(() => { void loadLookups() })
           </button>
           <button
             class="flex-1 rounded bg-emerald-600 px-6 py-2 text-sm font-bold text-white shadow-sm hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+            data-guide="coa.submit"
             :disabled="submitting"
             @click="submit"
           >
