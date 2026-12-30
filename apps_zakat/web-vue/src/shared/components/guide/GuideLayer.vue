@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Compass, X } from 'lucide-vue-next'
-import { computed, watch } from 'vue'
+import { computed, onMounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { useAuthStore } from '@/app/stores/auth.store'
@@ -9,7 +9,7 @@ import Button from '@/shared/components/Button.vue'
 import GuideTour from '@/shared/components/guide/GuideTour.vue'
 import { useBreakpoint } from '@/shared/composables/useBreakpoint'
 import { useToast } from '@/shared/composables/useToast'
-import { SHELL_GUIDE_ID } from '@/shared/guide/registry'
+import { loadGuides, SHELL_GUIDE_ID } from '@/shared/guide/registry'
 import type { GuideDef } from '@/shared/guide/types'
 
 /**
@@ -30,6 +30,8 @@ watch(
   ([tenant, username]) => guide.bind(tenant ?? null, username ?? null),
   { immediate: true },
 )
+
+onMounted(() => { void loadGuides() })
 
 // Tombol Back browser di tengah tur: hentikan tur tanpa mencatat.
 watch(() => route.fullPath, () => guide.abort())

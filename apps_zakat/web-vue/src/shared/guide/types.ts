@@ -36,6 +36,11 @@ export interface GuideDef {
   /** Naikkan bila isi berubah berarti → panduan ditawarkan lagi. */
   version: number
   title: string
+  /**
+   * Route lain yang memakai panduan yang sama (mis. route `...-edit` yang memakai view yang sama
+   * dengan `...-create`). Target langkah yang tidak ada di route tsb otomatis dilewati.
+   */
+  routes?: string[]
   /** Menu halaman; dipakai sebagai default `audience.menu_key` langkah. */
   menu_key?: MenuKey
   steps: GuideStep[]

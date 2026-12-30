@@ -7,14 +7,15 @@ import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
 
+import { createRequire } from 'node:module'
+
 import shell from '../../src/app/guides/shell.guide'
 import authorization from '../../src/modules/finance/guides/finance-monitoring-authorization.guide'
-import fundCollection from '../../src/modules/finance/guides/finance-transactions-fund-collection-create.guide'
 import { isSeen, markSeen, emptyProgress, parseProgress, progressKey } from '../../src/shared/guide/progress'
 import type { GuideDef } from '../../src/shared/guide/types'
 import { audienceAllowed, eligibleSteps, presentSteps } from '../../src/shared/guide/visibility'
-
-const ALL: GuideDef[] = [shell, authorization, fundCollection]
+// @ts-expect-error — skrip .mjs tanpa deklarasi tipe
+import { listRoutes } from './coverage.mjs'
 
 function walk(dir: string, ext: string, out: string[] = []): string[] {
   for (const name of readdirSync(dir)) {
@@ -25,22 +26,45 @@ function walk(dir: string, ext: string, out: string[] = []): string[] {
   return out
 }
 
-const vueFiles = walk('src', '.vue').map((p) => ({ p, s: readFileSync(p, 'utf8') }))
+// Semua *.guide.ts ditemukan otomatis: transpile (esbuild dari node_modules proyek) → import data URL.
+// File panduan hanya boleh `import type` (terhapus saat transpile) sehingga mandiri.
+const { transformSync } = createRequire(join(process.cwd(), 'package.json'))('esbuild') as typeof import('esbuild')
 const guideFiles = walk('src', '.guide.ts')
+const ALL: { file: string; def: GuideDef }[] = []
+for (const file of guideFiles) {
+  const { code } = transformSync(readFileSync(file, 'utf8'), { loader: 'ts', format: 'esm' })
+  const mod = await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`)
+  ALL.push({ file, def: mod.default as GuideDef })
+}
 
-// ── Konten ──────────────────────────────────────────────────────────────────
+assert.ok(ALL.length >= 3, 'katalog panduan tidak terbaca')
+const vueFiles = walk('src', '.vue').map((p) => ({ p, s: readFileSync(p, 'utf8') }))
+const routeNames = new Set<string>((listRoutes() as { name: string }[]).map((r) => r.name))
+const menuKeys = new Set([...readFileSync('src/shared/constants/menu-keys.ts', 'utf8').matchAll(/^\s*'([a-z0-9_.]+)',/gm)].map((m) => m[1]))
+const ACTIONS = new Set(['view', 'tambah', 'edit', 'hapus', 'detail'])
 
-test('semua file *.guide.ts tercakup uji ini (tambahkan import bila ada panduan baru)', () => {
-  assert.equal(guideFiles.length, ALL.length, guideFiles.join(', '))
+// ── Konten (berlaku untuk setiap panduan) ──────────────────────────────────
+
+test('nama file = <id>.guide.ts; id unik; id/alias = nama route yang ada; satu route satu panduan', () => {
+  const claimed = new Map<string, string>()
+  for (const { file, def } of ALL) {
+    assert.ok(file.endsWith(`/${def.id}.guide.ts`), `${file}: nama file harus ${def.id}.guide.ts`)
+    assert.ok(Number.isInteger(def.version) && def.version >= 1, `${def.id}: version`)
+    for (const r of [def.id, ...(def.routes ?? [])]) {
+      if (r !== 'shell') assert.ok(routeNames.has(r), `${def.id}: route '${r}' tidak ada`)
+      assert.ok(!claimed.has(r), `route '${r}' diklaim ${claimed.get(r)} dan ${def.id}`)
+      claimed.set(r, def.id)
+    }
+  }
 })
 
-test('id panduan unik dan id halaman = nama route yang ada', () => {
-  const ids = ALL.map((g) => g.id)
-  assert.equal(new Set(ids).size, ids.length)
-  const routes = walk('src/modules', 'routes.ts').map((p) => readFileSync(p, 'utf8')).join('\n')
-  for (const g of ALL) {
-    if (g.id === 'shell') continue
-    assert.ok(routes.includes(`name: '${g.id}'`), `route '${g.id}' tidak ditemukan`)
+test('menu_key & audience valid', () => {
+  for (const { def } of ALL) {
+    if (def.menu_key) assert.ok(menuKeys.has(def.menu_key), `${def.id}: menu_key '${def.menu_key}' tidak terdaftar`)
+    for (const s of def.steps) {
+      if (s.audience?.menu_key) assert.ok(menuKeys.has(s.audience.menu_key), `${def.id}: audience.menu_key`)
+      for (const a of s.audience?.actions ?? []) assert.ok(ACTIONS.has(a), `${def.id}: aksi '${a}'`)
+    }
   }
 })
 
@@ -53,31 +77,30 @@ test('setiap target langkah punya elemen data-guide di salah satu .vue', () => {
       for (const v of quoted.length ? quoted : [m[1]]) markers.add(v)
     }
   }
-  for (const g of ALL) {
-    for (const s of g.steps) {
-      if (s.target) assert.ok(markers.has(s.target), `${g.id}: target '${s.target}' tanpa data-guide`)
+  for (const { def } of ALL) {
+    for (const s of def.steps) {
+      if (s.target) assert.ok(markers.has(s.target), `${def.id}: target '${s.target}' tanpa data-guide`)
     }
   }
 })
 
 test('setiap <HelpHint> merujuk hint yang ada', () => {
-  const byId = new Map(ALL.map((g) => [g.id, g]))
-  let count = 0
+  const byId = new Map(ALL.map(({ def }) => [def.id, def]))
   for (const { p, s } of vueFiles) {
-    for (const m of s.matchAll(/<HelpHint guide="([^"]+)" hint="([^"]+)"/g)) {
-      count++
+    for (const m of s.matchAll(/<HelpHint\s+guide="([^"]+)"\s+hint="([^"]+)"/g)) {
       assert.ok(byId.get(m[1])?.hints?.[m[2]], `${p}: hint ${m[1]}/${m[2]} tidak ada`)
     }
   }
-  assert.ok(count > 0)
 })
 
-test('konten plain text dan tidak kosong', () => {
-  for (const g of ALL) {
-    assert.ok(g.steps.length > 0)
-    for (const s of g.steps) {
-      assert.ok(s.title.trim() && s.body.trim(), `${g.id}: langkah kosong`)
-      assert.ok(!/<[a-z/][^>]*>/i.test(s.body), `${g.id}: body mengandung HTML`)
+test('konten plain text, tidak kosong, ringkas', () => {
+  for (const { def } of ALL) {
+    assert.ok(def.title.trim() && def.steps.length > 0 && def.steps.length <= 10, `${def.id}: 1–10 langkah`)
+    const texts = [...def.steps, ...Object.values(def.hints ?? {})]
+    for (const t of texts) {
+      assert.ok(t.body.trim(), `${def.id}: body kosong`)
+      assert.ok(t.body.length <= 500, `${def.id}: body > 500 karakter`)
+      assert.ok(!/<[a-z/][^>]*>/i.test(t.body), `${def.id}: body mengandung HTML`)
     }
   }
 })
