@@ -135,6 +135,7 @@ async function confirmDelete() {
         v-if="detail && canDelete"
         variant="destructive"
         size="sm"
+        data-guide="upload-zis-multi-bank-detail.delete"
         @click="showDeleteModal = true"
       >
         <Trash2 class="h-3.5 w-3.5 mr-1" /> Hapus Batch
@@ -146,7 +147,7 @@ async function confirmDelete() {
 
     <template v-else-if="detail">
       <!-- Info Header -->
-      <div class="rounded-lg border border-border bg-surface overflow-hidden">
+      <div class="rounded-lg border border-border bg-surface overflow-hidden" data-guide="upload-zis-multi-bank-detail.info">
         <div class="flex items-center justify-between bg-slate-800 px-4 py-2">
           <h2 class="font-bold text-xs tracking-widest text-white uppercase">
             Batch Upload ZIS Multi Bank #{{ detail.batch_id }}
@@ -194,7 +195,7 @@ async function confirmDelete() {
       </div>
 
       <!-- Tabel Detail Items (Pagination di atas) -->
-      <div class="rounded-xl border border-border bg-surface overflow-hidden">
+      <div class="rounded-xl border border-border bg-surface overflow-hidden" data-guide="upload-zis-multi-bank-detail.items">
         <div class="px-4 py-2 border-b border-border flex items-center justify-between flex-wrap gap-x-3 gap-y-2">
           <span class="text-xs text-muted tabular-nums">
             <template v-if="items.length > 0">
