@@ -38,7 +38,7 @@ function sum(key: string): string {
       <p class="text-sm text-muted">Target dan realisasi penghimpunan per produk per tahun</p>
     </div>
     <Alert variant="warning">Realisasi mengikuti cabang user; target bersifat global.</Alert>
-    <div class="space-y-4 rounded-xl border border-border bg-surface p-4">
+    <div class="space-y-4 rounded-xl border border-border bg-surface p-4" data-guide="collection-target.filters">
       <div class="flex flex-col gap-1">
         <label class="text-xs font-medium text-muted">Tahun</label>
         <input

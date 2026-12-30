@@ -10,8 +10,12 @@ const auth = useAuthStore()
 
 <template>
   <div class="space-y-6">
-    <ModuleDashboard domain="fundraising" :kpis="fundraisingDashboardKpis" />
+    <div data-guide="fundraising-dashboard.kpi">
+      <ModuleDashboard domain="fundraising" :kpis="fundraisingDashboardKpis" />
+    </div>
     <!-- UX saja; BFF tetap menegakkan require_menu('dashboard.collection') -->
-    <CollectionDashboard v-if="auth.hasMenu('dashboard.collection')" />
+    <div v-if="auth.hasMenu('dashboard.collection')" data-guide="fundraising-dashboard.collection">
+      <CollectionDashboard />
+    </div>
   </div>
 </template>

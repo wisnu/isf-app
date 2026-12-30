@@ -141,17 +141,18 @@ async function process() {
 
     <div class="rounded-xl border border-border bg-surface p-4">
       <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
-        <div class="flex flex-col gap-1">
+        <div class="flex flex-col gap-1" data-guide="donor-inactivation.cutoff">
           <label class="text-xs font-medium text-muted">Batas Tanggal Donasi Terakhir</label>
           <DateField v-model="cutoff" :max="today" />
         </div>
         <div class="flex flex-wrap gap-2 sm:col-span-3">
-          <Button :disabled="loading" @click="show">{{ loading ? 'Memuat...' : 'Tampilkan' }}</Button>
-          <Button variant="outline" :disabled="total === 0 || exporting" @click="exportXlsx">
+          <Button data-guide="donor-inactivation.show" :disabled="loading" @click="show">{{ loading ? 'Memuat...' : 'Tampilkan' }}</Button>
+          <Button variant="outline" data-guide="donor-inactivation.export" :disabled="total === 0 || exporting" @click="exportXlsx">
             <Download class="w-4 h-4" /> Ekspor Excel
           </Button>
           <Button
             v-if="perm.canEdit.value"
+            data-guide="donor-inactivation.process"
             variant="destructive"
             :disabled="total === 0 || loading"
             @click="openConfirm"
@@ -171,7 +172,7 @@ async function process() {
       <p class="text-muted-foreground text-sm">Isi batas tanggal lalu klik "Tampilkan" untuk melihat kandidat donatur.</p>
     </div>
 
-    <div v-if="result" class="rounded-xl border border-border bg-surface overflow-hidden">
+    <div v-if="result" class="rounded-xl border border-border bg-surface overflow-hidden" data-guide="donor-inactivation.table">
       <div class="px-4 py-2 border-b border-border flex items-center justify-between flex-wrap gap-x-3 gap-y-2">
         <span class="text-xs text-muted tabular-nums">
           <template v-if="total > 0">Showing {{ from }}–{{ to }} of {{ total }} records</template>

@@ -92,7 +92,7 @@ const rangeLabel = computed(() => {
   <div class="flex flex-col gap-4">
     <PageHeader :title="title" :subtitle="deleted ? 'Arsip log SMS yang dihapus (hanya lihat)' : 'Riwayat pengiriman SMS (hanya lihat)'" />
 
-    <div class="flex flex-wrap gap-3 items-end rounded-lg border border-border bg-surface p-4 shadow-sm">
+    <div class="flex flex-wrap gap-3 items-end rounded-lg border border-border bg-surface p-4 shadow-sm" data-guide="sms-log.filters">
       <div>
         <label class="mb-1 block text-xs font-medium text-muted">Tanggal Awal</label>
         <DateField v-model="filters.date_from" />
@@ -112,13 +112,13 @@ const rangeLabel = computed(() => {
           <option value="5">SMS Balasan</option>
         </Select>
       </div>
-      <Button :disabled="loading" @click="show">
+      <Button data-guide="sms-log.show" :disabled="loading" @click="show">
         <Search class="w-4 h-4 mr-1" /> Tampilkan
       </Button>
     </div>
 
     <div class="rounded-lg border border-border bg-surface shadow-sm overflow-hidden">
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-2">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-2" data-guide="sms-log.pagination">
         <TablePagination :page="page" :total-pages="totalPages" :total="total" :loading="loading" unit="catatan" @prev="prev" @next="next" />
         <span class="text-xs text-muted tabular-nums">{{ rangeLabel }}</span>
       </div>
@@ -132,7 +132,7 @@ const rangeLabel = computed(() => {
       <div v-else-if="!rows.length" class="p-10 text-center text-subtle">
         <p class="text-sm">Tidak ada data pada rentang tanggal ini</p>
       </div>
-      <div v-else class="overflow-x-auto">
+      <div v-else class="overflow-x-auto" data-guide="sms-log.table">
         <table class="data-table">
           <thead>
             <tr>

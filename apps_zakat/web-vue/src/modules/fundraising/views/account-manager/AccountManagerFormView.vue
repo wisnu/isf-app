@@ -279,7 +279,7 @@ onMounted(() => {
         <Button variant="outline" size="sm" class="gap-1.5 h-8 text-xs" @click="goBack">
           <ArrowLeft class="w-3.5 h-3.5" /> Kembali
         </Button>
-        <Button v-if="isView && canEdit" size="sm" class="gap-1.5 h-8 text-xs" @click="goEdit">
+        <Button v-if="isView && canEdit" size="sm" class="gap-1.5 h-8 text-xs" data-guide="account-manager-form.edit" @click="goEdit">
           <Pencil class="w-3.5 h-3.5" /> Ubah
         </Button>
       </template>
@@ -301,7 +301,7 @@ onMounted(() => {
       </div>
 
       <!-- Data utama -->
-      <div class="rounded-xl border border-border bg-surface p-4 space-y-3">
+      <div class="rounded-xl border border-border bg-surface p-4 space-y-3" data-guide="account-manager-form.main">
         <h3 class="text-sm font-semibold text-foreground border-b border-border pb-2">
           Data {{ isExternal ? 'Independen' : 'Karyawan' }}
           <span v-if="accountManagerCode" class="ml-2 font-mono text-xs font-normal text-muted-foreground">{{ accountManagerCode }}</span>
@@ -387,7 +387,7 @@ onMounted(() => {
       </div>
 
       <!-- Target -->
-      <div class="rounded-xl border border-border bg-surface p-4 space-y-3">
+      <div class="rounded-xl border border-border bg-surface p-4 space-y-3" data-guide="account-manager-form.targets">
         <div class="flex items-center justify-between border-b border-border pb-2">
           <h3 class="text-sm font-semibold text-foreground">Target Tahunan</h3>
           <Button v-if="!isView" variant="outline" size="sm" class="gap-1.5 h-8 text-xs" @click="addTarget">
@@ -431,7 +431,7 @@ onMounted(() => {
         </div>
       </div>
 
-      <div v-if="!isView" class="flex justify-end gap-2">
+      <div v-if="!isView" class="flex justify-end gap-2" data-guide="account-manager-form.submit">
         <Button variant="outline" size="sm" @click="goBack">Batal</Button>
         <Button size="sm" :disabled="submitting || !!pendingItem || phoneInvalid" @click="submit">
           {{ submitting ? 'Memproses...' : 'Simpan & Ajukan' }}

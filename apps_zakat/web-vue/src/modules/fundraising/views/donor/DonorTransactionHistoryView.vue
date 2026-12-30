@@ -164,7 +164,7 @@ onMounted(async () => {
   <div class="space-y-4">
     <PageHeader title="Histori Transaksi Donatur" subtitle="Riwayat donasi per donatur pada suatu periode" />
 
-    <div class="rounded-xl border border-border bg-surface p-4 print:hidden">
+    <div class="rounded-xl border border-border bg-surface p-4 print:hidden" data-guide="donor-history.filters">
       <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
         <div class="flex flex-col gap-1 sm:col-span-2">
           <label class="text-xs font-medium text-muted">Donatur</label>
@@ -187,7 +187,7 @@ onMounted(async () => {
           <DateField v-model="filters.end" />
         </div>
       </div>
-      <div class="mt-3 flex flex-wrap items-center gap-2">
+      <div class="mt-3 flex flex-wrap items-center gap-2" data-guide="donor-history.actions">
         <Button :disabled="loading || !filters.donor_id" @click="show">{{ loading ? 'Memuat...' : 'Tampilkan' }}</Button>
         <Button variant="outline" :disabled="!hasData || exporting" @click="exportXlsx">
           <Download class="w-4 h-4" /> Ekspor Excel
@@ -205,14 +205,14 @@ onMounted(async () => {
     </div>
 
     <template v-if="result">
-      <div class="rounded-xl border border-border bg-surface p-4 text-sm grid grid-cols-1 sm:grid-cols-3 gap-2">
+      <div class="rounded-xl border border-border bg-surface p-4 text-sm grid grid-cols-1 sm:grid-cols-3 gap-2" data-guide="donor-history.donor">
         <div><p class="text-2xs text-muted-foreground">Donatur</p><p class="font-semibold">{{ result.donor.donor_name }}</p><p class="text-2xs font-mono text-muted-foreground">{{ result.donor.donor_no }}</p></div>
         <div><p class="text-2xs text-muted-foreground">NPWZ / NPWP</p><p>{{ result.donor.npwz || '—' }} / {{ result.donor.npwp || '—' }}</p></div>
         <div><p class="text-2xs text-muted-foreground">Periode</p><p>{{ dmy(filters.begin) }} s/d {{ dmy(filters.end) }}</p></div>
         <div class="sm:col-span-3"><p class="text-2xs text-muted-foreground">Alamat</p><p>{{ result.donor.address || '—' }}</p></div>
       </div>
 
-      <div class="rounded-xl border border-border bg-surface overflow-hidden">
+      <div class="rounded-xl border border-border bg-surface overflow-hidden" data-guide="donor-history.table">
         <div class="px-4 py-2 border-b border-border flex items-center justify-between print:hidden flex-wrap gap-x-3 gap-y-2">
           <span class="text-xs text-muted tabular-nums">
             <template v-if="total > 0">Showing {{ from }}–{{ to }} of {{ total }} records</template>
@@ -255,7 +255,7 @@ onMounted(async () => {
             </tbody>
           </table>
         </div>
-        <div class="px-4 py-3 border-t border-border text-xs flex flex-wrap justify-end gap-x-8 gap-y-1">
+        <div data-guide="donor-history.summary" class="px-4 py-3 border-t border-border text-xs flex flex-wrap justify-end gap-x-8 gap-y-1">
           <span>Total periode (donasi): <strong class="font-mono">Rp {{ idr.format(result.summary.period_total) }}</strong></span>
           <span>Total seluruh donasi donatur: <strong class="font-mono">Rp {{ idr.format(result.summary.grand_total) }}</strong></span>
         </div>
