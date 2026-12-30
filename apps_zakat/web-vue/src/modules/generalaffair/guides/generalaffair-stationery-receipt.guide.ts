@@ -21,7 +21,7 @@ export default {
       target: 'stationery-tx.table',
       placement: 'top',
       title: 'Tabel transaksi',
-      body: 'Tabel menampilkan No. Transaksi, Tanggal, No. PO / Invoice, Penerima, jumlah Item, dan Total Qty.',
+      body: 'Tabel menampilkan No. Transaksi, Tanggal, No. PO / Invoice, Penerima, Keterangan, jumlah Item, Total Qty, dan Cabang.',
     },
     {
       target: 'stationery-tx.detail',
