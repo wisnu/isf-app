@@ -206,14 +206,14 @@ onMounted(loadAll)
             />
           </div>
 
-          <div>
+          <div data-guide="cash-account-form.name">
             <label class="mb-1 block text-xs font-medium text-muted">
               Nama Rekening <span class="text-red-500">*</span>
             </label>
             <Input v-model="form.account_name" :placeholder="isPetty ? 'mis. Petty Cash Operasional' : 'mis. Rekening Kas Besar Cabang Pusat'" />
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div data-guide="cash-account-form.branch" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="mb-1 block text-xs font-medium text-muted">
                 Cabang <span v-if="!isEdit" class="text-red-500">*</span>
@@ -230,7 +230,7 @@ onMounted(loadAll)
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div data-guide="cash-account-form.gl" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="mb-1 block text-xs font-medium text-muted">
                 GL Interface <span class="text-red-500">*</span>
@@ -245,7 +245,7 @@ onMounted(loadAll)
             </div>
           </div>
 
-          <div v-if="isPetty" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div v-if="isPetty" data-guide="cash-account-form.holder" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="mb-1 block text-xs font-medium text-muted">
                 Pemegang Kas <span class="text-subtle normal-case">(opsional)</span>
@@ -277,7 +277,7 @@ onMounted(loadAll)
             <DateField v-model="form.opening_date" />
           </div>
 
-          <div class="flex gap-2 pt-1">
+          <div data-guide="cash-account-form.submit" class="flex gap-2 pt-1">
             <button
               class="flex-1 border-2 border-border-strong text-secondary font-semibold hover:bg-surface-muted px-4 py-2 rounded text-sm disabled:opacity-50 disabled:cursor-not-allowed"
               :disabled="submitting"

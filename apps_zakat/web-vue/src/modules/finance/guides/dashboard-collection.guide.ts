@@ -14,7 +14,13 @@ export default {
       target: 'dashboard-collection.header',
       placement: 'bottom',
       title: 'Waktu pembaruan',
-      body: 'Di bawah judul tertera kapan data terakhir diperbarui. Filter dan panel-panel di bawahnya mengikuti tampilan yang tersedia di halaman ini.',
+      body: 'Di bawah judul tertera kapan data terakhir diperbarui.',
+    },
+    {
+      target: 'dashboard-collection.panels',
+      placement: 'top',
+      title: 'Filter dan panel',
+      body: 'Pilih bulan, tahun, dan Cabang (bila Anda punya akses semua cabang); Refresh memuat ulang semua panel. Di bawahnya ada realisasi dan Capaian Target Tahunan, Antrean Kerja, Status Upload HC, Tren 12 Bulan, dan Komposisi per Dana. Top 10 Donatur hanya tampil bila Anda punya akses ke laporannya.',
     },
   ],
 } satisfies GuideDef

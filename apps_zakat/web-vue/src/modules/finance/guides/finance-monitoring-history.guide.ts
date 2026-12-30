@@ -8,7 +8,7 @@ export default {
   steps: [
     {
       title: 'Submission yang pernah Anda kirim',
-      body: 'Halaman ini menampilkan daftar submission yang pernah Anda kirim beserta statusnya (mis. Menunggu, Diproses, disetujui, ditolak).',
+      body: 'Halaman ini menampilkan daftar submission yang pernah Anda kirim beserta statusnya.',
     },
     {
       target: 'submission-history.filters',
@@ -38,7 +38,7 @@ export default {
       target: 'submission-history.table',
       placement: 'top',
       title: 'Daftar submission',
-      body: 'Kolom Level menunjukkan tingkat persetujuan saat ini dari jumlah tingkat yang dibutuhkan. Klik baris untuk membuka detail submission.',
+      body: 'Status: Draft, Menunggu, Diproses, Terotorisasi, atau Ditolak. "Perlu cek manual" berarti prosesnya dimulai tetapi tidak tercatat selesai, sehingga perlu pemeriksaan manual. Kolom Level menunjukkan tingkat persetujuan saat ini; klik baris untuk membuka detail.',
     },
   ],
 } satisfies GuideDef

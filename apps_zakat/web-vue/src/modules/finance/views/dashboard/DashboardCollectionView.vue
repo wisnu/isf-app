@@ -16,6 +16,6 @@ const { updatedAt, busy } = dashboard
       <p class="text-sm text-muted">Realisasi, target, komposisi dana, donatur, dan antrean kerja penghimpunan</p>
       <DashboardUpdatedLabel :updated-at="updatedAt" :busy="busy" />
     </div>
-    <CollectionDashboard />
+    <CollectionDashboard data-guide="dashboard-collection.panels" />
   </div>
 </template>
