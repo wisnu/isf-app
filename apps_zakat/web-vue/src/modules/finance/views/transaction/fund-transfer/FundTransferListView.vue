@@ -107,6 +107,7 @@ function authClass(status: string) {
     <PageHeader title="Transfer Antar Rekening" subtitle="Transfer dana antara rekening kas dan bank">
       <template #actions>
         <Button
+          data-guide="fund-transfer-list.create"
           v-if="auth.hasMenu('finance.transactions.fund_transfer' as MenuKey)"
           size="sm"
           class="gap-1.5 h-8 text-xs"
@@ -127,7 +128,7 @@ function authClass(status: string) {
     <div class="rounded-xl border border-border bg-surface overflow-hidden">
 
       <!-- Toolbar -->
-      <div class="px-4 py-3 border-b border-border">
+      <div data-guide="fund-transfer-list.filters" class="px-4 py-3 border-b border-border">
         <div class="flex flex-wrap items-end gap-3">
           <div>
             <label class="mb-1 block text-xs font-medium text-muted">Dari Tanggal</label>
@@ -145,7 +146,7 @@ function authClass(status: string) {
       </div>
 
       <!-- Pagination (selalu di atas tabel) -->
-      <div class="px-4 py-2 border-b border-border flex items-center justify-between flex-wrap gap-x-3 gap-y-2">
+      <div data-guide="fund-transfer-list.pagination" class="px-4 py-2 border-b border-border flex items-center justify-between flex-wrap gap-x-3 gap-y-2">
         <span class="text-xs text-muted-foreground tabular-nums">{{ showCount }}</span>
         <TablePagination
           v-if="hasLoaded && totalPages > 1"
@@ -158,7 +159,7 @@ function authClass(status: string) {
       </div>
 
       <!-- Tabel -->
-      <div class="overflow-x-auto">
+      <div data-guide="fund-transfer-list.table" class="overflow-x-auto">
         <table class="data-table">
           <thead>
             <tr>

@@ -122,6 +122,7 @@ onMounted(load)
     >
       <template #actions>
         <Button
+          data-guide="cash-advance-lpj-list.create"
           v-if="auth.hasMenu('finance.transactions.cash_advance_lpj' as MenuKey)"
           size="sm"
           class="gap-1.5 h-8 text-xs"
@@ -136,7 +137,7 @@ onMounted(load)
     <Alert v-if="errorMsg" variant="destructive" class="mb-3">{{ errorMsg }}</Alert>
 
     <!-- Toolbar -->
-    <div class="flex flex-wrap items-end gap-3 rounded-t border bg-surface px-4 py-3">
+    <div data-guide="cash-advance-lpj-list.filters" class="flex flex-wrap items-end gap-3 rounded-t border bg-surface px-4 py-3">
       <div>
         <label class="mb-1 block text-xs font-medium text-muted">Dari</label>
         <DateField v-model="dateFrom" />
@@ -164,7 +165,7 @@ onMounted(load)
     </div>
 
     <!-- Paginator TOP -->
-    <div class="flex items-center justify-between border-x bg-surface px-4 py-2 flex-wrap gap-x-3 gap-y-2">
+    <div data-guide="cash-advance-lpj-list.pagination" class="flex items-center justify-between border-x bg-surface px-4 py-2 flex-wrap gap-x-3 gap-y-2">
       <span class="text-xs text-muted">
         {{ hasLoaded ? showCount : 'Pilih tanggal dan klik Tampilkan' }}
       </span>
@@ -179,7 +180,7 @@ onMounted(load)
     </div>
 
     <!-- DataTable -->
-    <AppTable class="rounded-b border">
+    <AppTable data-guide="cash-advance-lpj-list.table" class="rounded-b border">
       <template #head>
         <tr>
           <th>No. Transaksi</th>
@@ -220,6 +221,7 @@ onMounted(load)
           <button
             v-if="row.auth_status === 'T'"
             type="button"
+            :data-guide="rows[0] === row ? 'cash-advance-lpj-list.receipt' : undefined"
             aria-label="Cetak Kwitansi"
             title="Cetak Kwitansi"
             class="p-1.5 rounded text-indigo-500 hover:bg-indigo-50 dark:hover:bg-indigo-500/15 transition-colors"

@@ -124,7 +124,7 @@ async function submit() {
   <div class="space-y-4">
     <PageHeader title="Input Transfer Antar Rekening" subtitle="Transfer dana antara rekening kas dan bank" />
 
-    <div class="rounded-xl border border-border bg-surface p-6 space-y-4 max-w-xl">
+    <div data-guide="fund-transfer.form" class="rounded-xl border border-border bg-surface p-6 space-y-4 max-w-xl">
       <Alert v-if="formError" variant="destructive">{{ formError }}</Alert>
 
       <!-- Tanggal -->
@@ -134,7 +134,7 @@ async function submit() {
       </div>
 
       <!-- Rekening Sumber -->
-      <div>
+      <div data-guide="fund-transfer.source">
         <label class="mb-1 block text-xs font-medium text-muted">Rekening Sumber <span class="text-red-500">*</span></label>
         <SearchSelect
           v-model="sourceSelectedValue"
@@ -148,7 +148,7 @@ async function submit() {
       </div>
 
       <!-- Rekening Tujuan -->
-      <div>
+      <div data-guide="fund-transfer.dest">
         <label class="mb-1 block text-xs font-medium text-muted">Rekening Tujuan <span class="text-red-500">*</span></label>
         <SearchSelect
           v-model="destSelectedValue"
@@ -162,7 +162,7 @@ async function submit() {
       </div>
 
       <!-- Nominal -->
-      <div>
+      <div data-guide="fund-transfer.amount">
         <label class="mb-1 block text-xs font-medium text-muted">Nominal (Rp) <span class="text-red-500">*</span></label>
         <input
           v-model.number="formAmount"
@@ -200,7 +200,7 @@ async function submit() {
         <Button variant="ghost" :disabled="saving" @click="router.push({ name: 'finance-transactions-fund-transfer' })">
           Batal
         </Button>
-        <Button :disabled="saving" @click="submit">
+        <Button data-guide="fund-transfer.submit" :disabled="saving" @click="submit">
           <ArrowLeftRight class="mr-1.5 h-4 w-4" />
           {{ saving ? 'Menyimpan...' : 'Simpan Transfer' }}
         </Button>

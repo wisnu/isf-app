@@ -184,7 +184,7 @@ onMounted(load)
   <div class="space-y-4">
     <PageHeader title="Transaksi Umum" subtitle="Daftar transaksi umum beserta status posting jurnalnya.">
       <template #actions>
-        <Button size="sm" @click="router.push({ name: 'finance-transactions-general-create' })">
+        <Button data-guide="general-transaction-list.create" size="sm" @click="router.push({ name: 'finance-transactions-general-create' })">
           <Plus aria-hidden="true" class="w-3.5 h-3.5" />
           Input Transaksi
         </Button>
@@ -195,7 +195,7 @@ onMounted(load)
 
     <div class="space-y-0">
       <!-- Toolbar -->
-      <div class="flex flex-wrap items-end gap-2 rounded-t border border-border bg-surface px-3 py-2.5">
+      <div data-guide="general-transaction-list.filters" class="flex flex-wrap items-end gap-2 rounded-t border border-border bg-surface px-3 py-2.5">
         <div class="flex items-end gap-2">
           <div>
             <label class="mb-1 block text-xs font-medium text-muted">Dari</label>
@@ -234,7 +234,7 @@ onMounted(load)
       </div>
 
       <!-- Count + pagination -->
-      <div class="flex items-center justify-between border-x border-border bg-surface px-3 py-1.5 flex-wrap gap-x-3 gap-y-2">
+      <div data-guide="general-transaction-list.pagination" class="flex items-center justify-between border-x border-border bg-surface px-3 py-1.5 flex-wrap gap-x-3 gap-y-2">
         <span class="text-xs text-muted">
           {{ hasLoaded ? showCount : 'Pilih tanggal dan klik Tampilkan' }}
           <span v-if="subRows.length && statusFilter !== 'posted'" class="ml-2 text-amber-600 dark:text-amber-400">
@@ -249,7 +249,7 @@ onMounted(load)
       </div>
 
       <!-- Table -->
-      <AppTable class="rounded-b border border-border">
+      <AppTable data-guide="general-transaction-list.table" class="rounded-b border border-border">
         <template #head>
           <tr>
             <th>No. Transaksi</th>

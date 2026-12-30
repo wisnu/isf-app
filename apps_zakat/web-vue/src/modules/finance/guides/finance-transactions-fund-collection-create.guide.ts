@@ -3,6 +3,7 @@ import type { GuideDef } from '@/shared/guide/types'
 /** P1 — Input Penghimpunan Dana (inputer / maker). Draf konten: ditinjau user sebelum merge. */
 export default {
   id: 'finance-transactions-fund-collection-create',
+  routes: ['finance-transactions-fund-collection-edit'],
   version: 1,
   title: 'Input Penghimpunan Dana',
   menu_key: 'finance.transactions.fund_collection',
@@ -39,7 +40,7 @@ export default {
       target: 'fund-collection.submit',
       placement: 'top',
       title: 'Simpan & Submit',
-      body: 'Transaksi dikirim ke Otorisasi. Bila total masih di bawah limit Anda, transaksi langsung efektif; bila melebihi, transaksi menunggu persetujuan supervisor di menu Otorisasi.\n\nPerkiraan "langsung efektif" atau "memerlukan otorisasi" tampil di atas tombol ini setelah item ditambahkan.',
+      body: 'Transaksi dikirim ke Otorisasi. Bila total tidak melebihi limit Anda, transaksi langsung efektif; bila melebihi, transaksi menunggu persetujuan supervisor di menu Otorisasi.\n\nPerkiraan "langsung efektif" atau "memerlukan otorisasi" tampil di atas tombol ini setelah item ditambahkan.',
     },
   ],
   hints: {

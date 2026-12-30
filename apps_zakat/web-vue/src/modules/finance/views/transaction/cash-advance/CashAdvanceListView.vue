@@ -129,7 +129,7 @@ onMounted(load)
   <div class="space-y-0">
     <PageHeader title="Penyerahan Uang Muka" subtitle="Daftar transaksi penyerahan uang muka kepada karyawan">
       <template #actions>
-        <Button v-if="auth.hasMenu('finance.transactions.cash_advance' as MenuKey)" size="sm" class="gap-1.5 h-8 text-xs" @click="router.push({ name: 'finance-transactions-cash-advance-create' })">
+        <Button data-guide="cash-advance-list.create" v-if="auth.hasMenu('finance.transactions.cash_advance' as MenuKey)" size="sm" class="gap-1.5 h-8 text-xs" @click="router.push({ name: 'finance-transactions-cash-advance-create' })">
           <Plus class="w-3.5 h-3.5" />
           Input Baru
         </Button>
@@ -139,7 +139,7 @@ onMounted(load)
     <Alert v-if="errorMsg" variant="destructive" class="mb-3">{{ errorMsg }}</Alert>
 
     <!-- Toolbar -->
-    <div class="flex flex-wrap items-end gap-3 rounded-t border bg-surface px-4 py-3">
+    <div data-guide="cash-advance-list.filters" class="flex flex-wrap items-end gap-3 rounded-t border bg-surface px-4 py-3">
       <div>
         <label class="mb-1 block text-xs font-medium text-muted">Dari</label>
         <DateField v-model="dateFrom" />
@@ -167,7 +167,7 @@ onMounted(load)
     </div>
 
     <!-- Paginator TOP -->
-    <div class="flex items-center justify-between border-x bg-surface px-4 py-2 flex-wrap gap-x-3 gap-y-2">
+    <div data-guide="cash-advance-list.pagination" class="flex items-center justify-between border-x bg-surface px-4 py-2 flex-wrap gap-x-3 gap-y-2">
       <span class="text-xs text-muted">
         {{ hasLoaded ? showCount : 'Pilih tanggal dan klik Tampilkan' }}
       </span>
@@ -182,7 +182,7 @@ onMounted(load)
     </div>
 
     <!-- DataTable -->
-    <AppTable class="rounded-b border">
+    <AppTable data-guide="cash-advance-list.table" class="rounded-b border">
       <template #head>
         <tr>
           <th>No. Transaksi</th>

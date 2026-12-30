@@ -122,7 +122,7 @@ onMounted(loadCashAccounts)
     </div>
 
     <!-- Form card -->
-    <div class="rounded-lg border border-border bg-surface overflow-hidden max-w-2xl">
+    <div data-guide="cash-advance.form" class="rounded-lg border border-border bg-surface overflow-hidden max-w-2xl">
       <!-- Card header bar -->
       <div class="flex items-center justify-between bg-slate-800 px-4 py-2">
         <h2 class="font-bold text-xs tracking-widest text-white uppercase">Penyerahan Uang Muka</h2>
@@ -139,7 +139,7 @@ onMounted(loadCashAccounts)
 
         <!-- Karyawan & Rekening Kas -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
+          <div data-guide="cash-advance.employee">
             <label class="mb-1 block text-xs font-medium text-muted">
               Karyawan <span class="text-red-500">*</span>
             </label>
@@ -153,7 +153,7 @@ onMounted(loadCashAccounts)
               @search="searchEmployees"
             />
           </div>
-          <div>
+          <div data-guide="cash-advance.cash-account">
             <label class="mb-1 block text-xs font-medium text-muted">
               Rekening Kas <span class="text-red-500">*</span>
             </label>
@@ -169,7 +169,7 @@ onMounted(loadCashAccounts)
 
         <!-- Nominal & No. Referensi -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
+          <div data-guide="cash-advance.amount">
             <label class="mb-1 block text-xs font-medium text-muted">
               Nominal <span class="text-red-500">*</span>
             </label>
@@ -212,6 +212,7 @@ onMounted(loadCashAccounts)
             Batal
           </button>
           <button
+            data-guide="cash-advance.submit"
             class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-2 rounded text-sm shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
             :disabled="loading"
             @click="submit"
