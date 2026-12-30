@@ -9,7 +9,7 @@ export default {
   steps: [
     {
       title: 'Daftar penilaian kinerja',
-      body: 'Halaman ini mencatat penilaian kinerja (PA) karyawan per tahun. Tombol Buat Penilaian dipakai penilai untuk membuat penilaian baru.',
+      body: 'Halaman ini menampilkan penilaian kinerja (PA) karyawan per tahun. Penilaian dibuat oleh atasan karyawan atau HR.',
     },
     {
       target: 'appraisal-list.filters',
@@ -33,13 +33,13 @@ export default {
       target: 'appraisal-list.opinion',
       placement: 'top',
       title: 'Tanggapan karyawan',
-      body: 'Menunjukkan apakah karyawan yang dinilai sudah menanggapi hasil penilaiannya.',
+      body: 'Menunggu tanggapan berarti karyawan yang dinilai belum menanggapi. Setelah ditanggapi, isinya Setuju, Setuju dengan catatan, atau Tidak setuju.',
     },
     {
       target: 'appraisal-list.add',
       placement: 'left',
-      title: 'Buat penilaian',
-      body: 'Memulai penilaian baru: pilih karyawan, isi periode, lalu beri nilai tiap indikator.',
+      title: 'Buat Penilaian',
+      body: 'Memulai penilaian baru: pilih karyawan, isi periode, lalu beri nilai tiap faktor. Satu karyawan hanya bisa dinilai sekali per tahun.',
       audience: { actions: ['tambah'] },
     },
     {

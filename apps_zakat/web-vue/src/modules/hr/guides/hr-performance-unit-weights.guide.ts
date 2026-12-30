@@ -32,8 +32,8 @@ export default {
     {
       target: 'unit-weight.add',
       placement: 'left',
-      title: 'Tambah bobot',
-      body: 'Pilih bidang kerja dan parameter, lalu isi Bobot (%).',
+      title: 'Tambah Bobot',
+      body: 'Pilih Bidang Kerja dan Parameter, lalu isi Bobot (%) antara 1 sampai 100. Parameter yang diberi bobot adalah kelompok, bukan Indikator, dan total bobot per induk dalam satu bidang kerja maksimal 100%. Simpan langsung menyimpan data, tanpa Otorisasi.',
       audience: { actions: ['tambah'] },
     },
     {

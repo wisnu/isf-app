@@ -33,7 +33,7 @@ export default {
       target: 'appraisal-detail.opinion',
       placement: 'top',
       title: 'Tanggapan karyawan',
-      body: 'Karyawan yang dinilai dapat memilih Setuju, Setuju dengan catatan, atau Tidak setuju. Catatan wajib diisi bila memilih Setuju dengan catatan atau Tidak setuju. Tanggapan hanya dapat dikirim sekali dan tidak dapat diubah.',
+      body: 'Karyawan yang dinilai memilih Setuju, Setuju dengan catatan, atau Tidak setuju, lalu menekan Kirim Tanggapan. Catatan wajib diisi kecuali memilih Setuju. Tanggapan hanya dapat dikirim sekali dan tidak dapat diubah.',
     },
   ],
 } satisfies GuideDef

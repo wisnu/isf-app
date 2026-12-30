@@ -32,15 +32,15 @@ export default {
     {
       target: 'perf-param.add',
       placement: 'left',
-      title: 'Tambah parameter',
-      body: 'Isi Kode, Nama, induk (opsional), Status, dan apakah parameter ini Indikator (level detail).',
+      title: 'Tambah Parameter',
+      body: 'Isi Kode dan Nama (wajib), Induk, Deskripsi, Status, dan Indikator (level detail). Induk harus parameter kelompok, bukan Indikator. Simpan langsung menyimpan data, tanpa Otorisasi.',
       audience: { actions: ['tambah'] },
     },
     {
       target: 'perf-param.actions',
       placement: 'left',
       title: 'Aksi baris',
-      body: 'Ikon daya mengaktifkan atau menonaktifkan parameter, pensil untuk mengubah, dan tempat sampah untuk menghapus.',
+      body: 'Ikon daya langsung mengaktifkan atau menonaktifkan parameter. Pensil untuk mengubah, tempat sampah untuk menghapus.',
       audience: { actions: ['edit', 'hapus'] },
     },
   ],

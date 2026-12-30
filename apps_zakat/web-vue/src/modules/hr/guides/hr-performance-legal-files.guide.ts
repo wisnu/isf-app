@@ -9,7 +9,7 @@ export default {
   steps: [
     {
       title: 'Berkas legal penilaian',
-      body: 'Halaman ini mengelola file PDF legal (yang sudah ditandatangani) untuk tiap penilaian kinerja. Semua pengguna dapat mengunduh bila file tersedia.',
+      body: 'Halaman ini mengelola file PDF legal yang sudah ditandatangani untuk tiap penilaian kinerja.',
     },
     {
       target: 'legal-file.filters',
@@ -33,7 +33,7 @@ export default {
       target: 'legal-file.actions',
       placement: 'left',
       title: 'Unduh dan unggah',
-      body: 'Ikon unduh muncul bila file sudah ada. Ikon unggah (khusus HR) menambah atau mengganti file; format harus .pdf, maksimal 10 MB.',
+      body: 'Ikon unduh muncul bila file sudah ada. Ikon unggah menambah atau mengganti file, muncul bila Anda punya hak edit, dan hanya diterima dari HR. Format harus .pdf, maksimal 10 MB.',
     },
   ],
 } satisfies GuideDef

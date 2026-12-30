@@ -33,7 +33,7 @@ export default {
       target: 'appraisal-list.opinion',
       placement: 'top',
       title: 'Tanggapan karyawan',
-      body: 'Menunjukkan apakah karyawan yang dinilai sudah menanggapi hasil penilaiannya.',
+      body: 'Menunggu tanggapan berarti karyawan yang dinilai belum menanggapi. Setelah ditanggapi, isinya Setuju, Setuju dengan catatan, atau Tidak setuju.',
     },
     {
       target: 'appraisal-list.detail',

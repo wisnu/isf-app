@@ -9,31 +9,31 @@ export default {
   steps: [
     {
       title: 'Membuat penilaian',
-      body: 'Pilih karyawan yang dinilai, isi periode penilaian, lalu beri nilai pada tiap faktor penilaian. Penilaian disimpan lewat tombol Simpan Penilaian.',
+      body: 'Pilih karyawan yang dinilai, isi periode, lalu beri nilai pada tiap faktor penilaian. Hanya atasan karyawan atau HR yang dapat menilai, dan tidak boleh menilai diri sendiri.',
     },
     {
       target: 'appraisal-form.employee',
       placement: 'bottom',
       title: 'Karyawan yang dinilai',
-      body: 'Cari NIP atau nama. Setelah dipilih, ringkasan bidang kerja, jabatan, dan golongan tampil, dan daftar faktor penilaian dimuat sesuai bidang kerjanya.',
+      body: 'Cari NIP atau nama karyawan. Setelah dipilih, tabel Faktor Penilaian sesuai bidang kerjanya muncul di bawah. Bila bidang kerja itu belum punya indikator, penilaian belum bisa disimpan.',
     },
     {
       target: 'appraisal-form.period',
       placement: 'bottom',
       title: 'Periode dan tanggal',
-      body: 'Periode Awal, Periode Akhir, dan Tanggal Penilaian wajib diisi.',
+      body: 'Periode Awal, Periode Akhir, dan Tanggal Penilaian wajib diisi. Periode Awal dan Periode Akhir harus dalam tahun yang sama.',
     },
     {
       target: 'appraisal-form.items',
       placement: 'top',
       title: 'Nilai tiap faktor',
-      body: 'Isi nilai angka 0 sampai 5 untuk setiap faktor, dikelompokkan menurut induknya. Semua faktor wajib diisi. Bila bidang kerja belum punya indikator, daftar ini kosong.',
+      body: 'Isi nilai 0 sampai 5 untuk setiap faktor. Semua faktor wajib diisi.',
     },
     {
       target: 'appraisal-form.submit',
       placement: 'top',
       title: 'Simpan',
-      body: 'Simpan Penilaian menyimpan nilai lalu membuka halaman detail penilaian. Batal kembali ke daftar tanpa menyimpan.',
+      body: 'Isi nilai 0 sampai 5 untuk semua faktor, lalu tekan Simpan Penilaian. Penilaian langsung tersimpan tanpa Otorisasi dan halaman detailnya terbuka. Batal kembali ke daftar tanpa menyimpan.',
     },
   ],
 } satisfies GuideDef
