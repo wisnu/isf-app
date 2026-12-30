@@ -48,6 +48,7 @@ function handleDomainClick(id: DomainId) {
   <nav
     class="dark flex flex-col items-center w-[66px] bg-slate-900 border-r border-white/[0.04] py-3.5 gap-1 overflow-visible z-20"
     aria-label="Modul aplikasi"
+    data-guide="shell.domain-rail"
   >
     <!-- class `dark`: rail selalu gelap — token di dalamnya selalu memakai nilai mode gelap -->
     <!-- App brand mark -->

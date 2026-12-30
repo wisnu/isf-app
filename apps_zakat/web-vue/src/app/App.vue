@@ -20,6 +20,7 @@ import { checkPushOnLogin } from '@/shared/composables/usePushNotifications'
 import { usePushPromptStore } from '@/app/stores/push-prompt.store'
 import { useAnnouncementStore } from '@/app/stores/announcement.store'
 import AnnouncementModal from '@/shared/components/AnnouncementModal.vue'
+import GuideLayer from '@/shared/components/guide/GuideLayer.vue'
 
 const auth = useAuthStore()
 const sidebar = useSidebarStore()
@@ -36,6 +37,11 @@ const pushPrompt = usePushPromptStore()
 const announcements = useAnnouncementStore()
 const passkey = usePasskey()
 const passkeyOffer = ref(false)
+// Alur dialog pasca-login selesai (pengumuman sudah diambil) → tawaran panduan boleh tampil.
+const loginFlowDone = ref(false)
+const guideReady = computed(() =>
+  showShell.value && loginFlowDone.value && !passkeyOffer.value && !pushPrompt.open && !announcements.current,
+)
 
 // Pengumuman baru diambil setelah alur dialog login (passkey → push) selesai. Dibatasi 8 dtk agar
 // service worker yang tak kunjung siap tidak menahan pengumuman selamanya; kalau dialog push
@@ -47,12 +53,14 @@ async function pushStepThenAnnouncements(username: string, isCurrent: () => bool
     new Promise<void>((resolve) => setTimeout(resolve, PUSH_STEP_TIMEOUT_MS)),
   ])
   if (isCurrent()) await announcements.fetchActive()
+  if (isCurrent()) loginFlowDone.value = true
 }
 
 watch(() => auth.user?.username, async (username, _, onCleanup) => {
   let cancelled = false
   onCleanup(() => { cancelled = true })
   passkeyOffer.value = false
+  loginFlowDone.value = false
   pushPrompt.reset()
   announcements.reset()
   if (!username) return
@@ -136,4 +144,6 @@ function finishPasskeyOffer() {
   <PushNotificationsDialog v-if="showShell && !passkeyOffer" />
   <!-- Gate: tidak tampil selama penawaran passkey atau dialog push terbuka. -->
   <AnnouncementModal v-if="showShell && !passkeyOffer && !pushPrompt.open" />
+  <!-- Panduan: tawaran hanya setelah semua dialog di atas selesai; tur dibuka juga dari tombol "?" header. -->
+  <GuideLayer v-if="showShell" :ready="guideReady" />
 </template>

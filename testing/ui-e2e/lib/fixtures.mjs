@@ -15,6 +15,8 @@ export const test = base.extend({
       // Konteks manual: video harus diaktifkan eksplisit (opsi `use.video` tidak berlaku di sini).
       const recordVideo = cfg.video === 'off' ? undefined : { dir: testInfo.outputPath('video') }
       const context = await browser.newContext({ storageState, recordVideo })
+      // Matikan tawaran panduan (kartu pojok kanan bawah) agar tidak menutupi elemen yang diuji.
+      await context.addInitScript(() => localStorage.setItem('isf-guide-offers', '0'))
       const page = await context.newPage()
       const guard = createGuard(page, { ignore: cfg.ignoreConsole })
       const h = { context, page, guard }
