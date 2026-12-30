@@ -254,6 +254,7 @@ loadPeriods()
           variant="outline"
           size="sm"
           :disabled="downloading"
+          data-guide="budget-import.template"
           class="h-7 bg-white/10 border-white/25 text-white hover:bg-white/20 text-xs"
           @click="downloadTemplate"
         >
@@ -264,7 +265,7 @@ loadPeriods()
 
       <div class="p-4 space-y-4">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
+          <div data-guide="budget-import.period">
             <label class="mb-1 block text-xs font-medium text-muted">
               Tahun Anggaran <span class="text-red-500">*</span>
             </label>
@@ -277,7 +278,7 @@ loadPeriods()
             />
           </div>
 
-          <div>
+          <div data-guide="budget-import.file">
             <label class="mb-1 block text-xs font-medium text-muted">
               File Excel (.xlsx / .xls) <span class="text-red-500">*</span>
             </label>
@@ -300,6 +301,7 @@ loadPeriods()
           <Button
             size="sm"
             :disabled="!selectedPeriod || !selectedFile || parsing || phase === 'submitted'"
+            data-guide="budget-import.parse"
             @click="parseFile"
           >
             <FileCheck class="h-4 w-4 mr-1" />
@@ -337,7 +339,7 @@ loadPeriods()
 
     <!-- Preview -->
     <template v-if="phase === 'preview' && preview">
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" data-guide="budget-import.summary">
         <div class="rounded-lg border border-border bg-surface px-4 py-3">
           <div class="text-xs uppercase tracking-wider text-muted">Total Baris</div>
           <div class="mt-1 text-lg font-bold tabular-nums">{{ preview.total_rows }} baris</div>
@@ -380,6 +382,7 @@ loadPeriods()
             v-if="canAdd"
             type="button"
             :disabled="!canSubmit"
+            data-guide="budget-import.save"
             class="inline-flex items-center gap-1.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-1.5 text-xs shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
             @click="submitImport"
           >

@@ -10,5 +10,5 @@ const accountNo = computed(() => (typeof route.params.accountNo === 'string' ? r
 </script>
 
 <template>
-  <CashAccountForm :key="accountNo ?? 'new'" kind="petty_cash" :account-no="accountNo" list-route="/finance/petty-cash" />
+  <CashAccountForm data-guide="petty-cash-form.page" :key="accountNo ?? 'new'" kind="petty_cash" :account-no="accountNo" list-route="/finance/petty-cash" />
 </template>
