@@ -19,6 +19,7 @@ onBeforeUnmount(() => store.stop())
     <template #trigger>
       <button
         type="button"
+        data-guide="shell.exports"
         class="relative h-8 w-8 grid place-items-center rounded-[9px] border border-border bg-surface text-muted
                hover:bg-surface-muted hover:border-border-strong transition-all"
         title="Unduhan"
