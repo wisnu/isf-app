@@ -7,6 +7,7 @@ import { useAuthStore } from '@/app/stores/auth.store'
 import { useSidebarStore } from '@/app/stores/sidebar.store'
 import { usePushPromptStore } from '@/app/stores/push-prompt.store'
 import ExportsMenu from '@/layouts/ExportsMenu.vue'
+import GuideMenu from '@/layouts/GuideMenu.vue'
 import { useBreakpoint } from '@/shared/composables/useBreakpoint'
 import { dmyShort } from '@/shared/utils/date'
 
@@ -156,6 +157,7 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick, tru
       <button :aria-label="menuLabel"
         :aria-expanded="menuExpanded"
         v-if="auth.user"
+        data-guide="shell.menu-toggle"
         type="button"
         class="w-8 h-8 grid place-items-center rounded-[9px] border border-border bg-surface text-muted
                hover:bg-surface-muted hover:border-border-strong transition-all shrink-0"
@@ -184,11 +186,12 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick, tru
     <!-- RIGHT: date + user -->
     <div v-if="auth.user" class="ml-auto flex items-center gap-2 shrink-0">
       <span class="hidden sm:block text-xs text-muted font-semibold tabular-nums">{{ todayLabel }}</span>
+      <GuideMenu />
       <ExportsMenu />
       <div class="hidden sm:block w-px h-5 bg-slate-200" aria-hidden="true" />
 
       <!-- User chip -->
-      <div class="relative" data-user-menu>
+      <div class="relative" data-user-menu data-guide="shell.user-menu">
         <button
           type="button"
           class="flex items-center gap-2 px-2 py-1.5 rounded-[10px] border border-border bg-surface hover:bg-surface-muted transition-all"
