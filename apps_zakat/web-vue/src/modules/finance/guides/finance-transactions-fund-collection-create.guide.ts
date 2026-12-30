@@ -3,6 +3,7 @@ import type { GuideDef } from '@/shared/guide/types'
 /** P1 — Input Penghimpunan Dana (inputer / maker). Draf konten: ditinjau user sebelum merge. */
 export default {
   id: 'finance-transactions-fund-collection-create',
+  routes: ['finance-transactions-fund-collection-edit'],
   version: 1,
   title: 'Input Penghimpunan Dana',
   menu_key: 'finance.transactions.fund_collection',

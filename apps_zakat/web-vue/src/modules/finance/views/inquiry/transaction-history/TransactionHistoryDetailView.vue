@@ -132,7 +132,7 @@ async function doRepost() {
 
     <template v-else-if="detail">
       <!-- Header card -->
-      <div class="mb-4 grid grid-cols-2 gap-3 rounded-lg border border-border bg-surface p-4 text-sm">
+      <div data-guide="transaction-history-detail.header" class="mb-4 grid grid-cols-2 gap-3 rounded-lg border border-border bg-surface p-4 text-sm">
         <div><span class="text-muted">No Transaksi:</span> {{ detail.transaction_no ?? '—' }}</div>
         <div><span class="text-muted">Rekening:</span> {{ detail.channel_name ?? detail.channel_account_no ?? '—' }}</div>
         <div><span class="text-muted">Tgl Aktual:</span> {{ dmy(detail.actual_date) }}</div>
@@ -164,7 +164,7 @@ async function doRepost() {
       </div>
 
       <!-- Action buttons -->
-      <div v-if="hasActions" class="mb-4 flex gap-3 items-center">
+      <div v-if="hasActions" data-guide="transaction-history-detail.actions" class="mb-4 flex gap-3 items-center">
         <Button
           v-if="canRepost"
           variant="outline"
@@ -186,7 +186,7 @@ async function doRepost() {
       </div>
 
       <!-- Journal items table -->
-      <div class="overflow-x-auto rounded-lg border border-border">
+      <div data-guide="transaction-history-detail.journal" class="overflow-x-auto rounded-lg border border-border">
         <div class="px-3 py-2 text-xs font-semibold text-muted bg-surface border-b border-border">
           Jurnal Items {{ detail.journal_items.length === 0 ? '— belum ada jurnal' : '' }}
         </div>

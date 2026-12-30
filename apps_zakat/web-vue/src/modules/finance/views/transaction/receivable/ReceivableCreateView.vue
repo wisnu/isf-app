@@ -335,7 +335,7 @@ async function submit() {
     <Alert v-if="errorMsg" variant="destructive">{{ errorMsg }}</Alert>
 
     <!-- Form card -->
-    <div class="max-w-2xl rounded-lg border border-border bg-surface overflow-hidden">
+    <div data-guide="receivable.form" class="max-w-2xl rounded-lg border border-border bg-surface overflow-hidden">
       <!-- Card header bar -->
       <div class="flex items-center justify-between bg-slate-800 px-4 py-2">
         <h2 class="font-bold text-xs tracking-widest text-white uppercase">
@@ -354,7 +354,7 @@ async function submit() {
       <!-- Card body -->
       <div v-else class="p-4 space-y-3">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
+          <div data-guide="receivable.type">
             <label class="mb-1 block text-xs font-medium text-muted">
               Jenis Transaksi <span class="text-red-500">*</span>
             </label>
@@ -375,7 +375,7 @@ async function submit() {
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
+          <div data-guide="receivable.channel">
             <label class="mb-1 block text-xs font-medium text-muted">
               Channel <span class="text-red-500">*</span>
             </label>
@@ -421,7 +421,7 @@ async function submit() {
           </div>
         </div>
 
-        <div>
+        <div data-guide="receivable.debtor">
           <label class="mb-1 block text-xs font-medium text-muted">
             Nama Debitur <span class="text-red-500">*</span>
           </label>
@@ -505,6 +505,7 @@ async function submit() {
           </button>
           <button
             type="button"
+            data-guide="receivable.submit"
             class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-2 rounded text-sm shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
             :disabled="saving || loadingDetail || isCancelled"
             @click="submit"

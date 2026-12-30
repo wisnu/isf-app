@@ -133,7 +133,7 @@ async function submitForm() {
       <div class="w-full max-lg:contents space-y-3 lg:w-[340px] lg:flex-shrink-0 lg:sticky lg:top-[64px]">
 
         <!-- Header form card -->
-        <div class="rounded-lg border border-border bg-surface overflow-hidden">
+        <div data-guide="general-transaction.header" class="rounded-lg border border-border bg-surface overflow-hidden">
           <!-- Card header bar -->
           <div class="flex items-center justify-between bg-slate-800 px-4 py-2">
             <h2 class="font-bold text-xs tracking-widest text-white uppercase">Header Transaksi</h2>
@@ -167,7 +167,7 @@ async function submitForm() {
         </div>
 
         <!-- Summary card + save -->
-        <div class="rounded-lg border border-border bg-surface overflow-hidden max-lg:order-last">
+        <div data-guide="general-transaction.summary" class="rounded-lg border border-border bg-surface overflow-hidden max-lg:order-last">
           <!-- Card header bar -->
           <div class="flex items-center justify-between bg-slate-700 px-4 py-2">
             <h2 class="font-bold text-xs tracking-widest text-white uppercase">Ringkasan</h2>
@@ -221,6 +221,7 @@ async function submitForm() {
                 Batal
               </button>
               <button
+                data-guide="general-transaction.submit"
                 class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-2 rounded text-sm shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
                 :disabled="saving || !isBalanced || formItems.length < 2"
                 @click="submitForm"
@@ -242,7 +243,7 @@ async function submitForm() {
           </span>
         </div>
         <!-- Toolbar: add buttons -->
-        <div class="flex flex-wrap items-center gap-2 border-b border-border bg-surface-muted px-3 py-2 dark:bg-surface-muted/50">
+        <div data-guide="general-transaction.add-items" class="flex flex-wrap items-center gap-2 border-b border-border bg-surface-muted px-3 py-2 dark:bg-surface-muted/50">
           <Button size="sm" variant="outline" @click="openDrawer('B')">+ Kas / Bank</Button>
           <Button size="sm" variant="outline" @click="openDrawer('D')">+ Penyaluran Dana</Button>
           <Button size="sm" variant="outline" @click="openDrawer('C')">+ Penghimpunan Dana</Button>
@@ -260,7 +261,7 @@ async function submitForm() {
         </div>
 
         <!-- Items table -->
-        <div class="overflow-x-auto">
+        <div data-guide="general-transaction.items" class="overflow-x-auto">
           <table v-stack-mobile class="data-table">
             <thead>
               <tr>

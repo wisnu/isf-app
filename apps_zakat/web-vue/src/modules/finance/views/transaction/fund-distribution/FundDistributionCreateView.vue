@@ -359,7 +359,7 @@ onUnmounted(() => {
       <div class="max-xl:contents flex w-full shrink-0 flex-col gap-3 xl:w-[420px] xl:sticky xl:top-[64px]">
 
         <!-- Informasi Transaksi -->
-        <section class="rounded-lg border border-border bg-surface overflow-hidden">
+        <section data-guide="fund-distribution.info" class="rounded-lg border border-border bg-surface overflow-hidden">
           <div class="flex items-center justify-between bg-slate-800 px-4 py-2">
             <h2 class="font-bold text-xs tracking-widest text-white uppercase">Informasi Transaksi</h2>
             <span class="bg-slate-600 text-white text-xs px-2 py-0.5 rounded">DRAFT</span>
@@ -407,7 +407,7 @@ onUnmounted(() => {
         </section>
 
         <!-- Jenis Pembayaran -->
-        <section class="rounded-lg border border-border bg-surface overflow-hidden">
+        <section data-guide="fund-distribution.payment" class="rounded-lg border border-border bg-surface overflow-hidden">
           <div class="flex items-center justify-between bg-slate-700 px-4 py-2">
             <h2 class="font-bold text-xs tracking-widest text-white uppercase">Jenis Pembayaran</h2>
           </div>
@@ -482,7 +482,7 @@ onUnmounted(() => {
         </section>
 
         <!-- Limit info -->
-        <div v-if="!isEditMode && items.length > 0" class="max-xl:order-last rounded-lg border border-border px-4 py-3 text-sm space-y-1">
+        <div v-if="!isEditMode && items.length > 0" data-guide="fund-distribution.limit" class="max-xl:order-last rounded-lg border border-border px-4 py-3 text-sm space-y-1">
           <div class="flex justify-between font-medium">
             <span class="text-muted">Total transaksi</span>
             <span>{{ fmtRp(totalAmount) }}</span>
@@ -514,6 +514,7 @@ onUnmounted(() => {
             @click="router.push({ name: 'finance-transactions-fund-distribution' })"
           >Batal</button>
           <button
+            data-guide="fund-distribution.submit"
             class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-2 rounded text-sm shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
             :disabled="loading || items.length === 0"
             @click="submit"
@@ -523,7 +524,7 @@ onUnmounted(() => {
 
       <!-- ── RIGHT PANEL: Detail Distribusi (scrollable) ────────────────── -->
       <div class="min-w-0 flex-1">
-        <section class="rounded-lg border border-border bg-surface overflow-hidden">
+        <section data-guide="fund-distribution.items" class="rounded-lg border border-border bg-surface overflow-hidden">
           <!-- Header distribusi -->
           <div class="flex items-center justify-between bg-slate-800 px-4 py-2">
             <h2 class="font-bold text-xs tracking-widest text-white uppercase">Detail Distribusi</h2>
@@ -535,7 +536,7 @@ onUnmounted(() => {
             <p class="text-xs text-muted">Total:
               <span class="font-semibold text-foreground">Rp {{ fmt(totalAmount) }}</span>
             </p>
-            <Button variant="outline" size="sm" @click="addItem">+ Tambah Item</Button>
+            <Button data-guide="fund-distribution.add-item" variant="outline" size="sm" @click="addItem">+ Tambah Item</Button>
           </div>
 
           <!-- Empty state — klikable -->
