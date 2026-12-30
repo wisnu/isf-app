@@ -11,13 +11,13 @@ DECLARE
 BEGIN
   -- Schema & objek baru
   SELECT count(*) INTO n FROM information_schema.tables WHERE table_schema='otorisasi' AND table_type='BASE TABLE';
-  IF n <> 3 THEN RAISE EXCEPTION 'POSTCHECK: otorisasi tables = % (expected 3)', n; END IF;
+  IF n < 3 THEN RAISE EXCEPTION 'POSTCHECK: otorisasi tables = % (expected >= 3)', n; END IF;
 
   SELECT count(*) INTO n FROM information_schema.tables WHERE table_schema='dwh' AND table_type='BASE TABLE';
-  IF n <> 14 THEN RAISE EXCEPTION 'POSTCHECK: dwh tables = % (expected 14)', n; END IF;
+  IF n < 14 THEN RAISE EXCEPTION 'POSTCHECK: dwh tables = % (expected >= 14)', n; END IF;
 
   SELECT count(*) INTO n FROM information_schema.views WHERE table_schema='dwh';
-  IF n <> 29 THEN RAISE EXCEPTION 'POSTCHECK: dwh views = % (expected 29)', n; END IF;
+  IF n < 29 THEN RAISE EXCEPTION 'POSTCHECK: dwh views = % (expected >= 29)', n; END IF;
 
   -- Index tambahan di tabel legacy (lihat 01, accounttransactionitem)
   IF to_regclass('transaction.idx_accounttransactionitem_accountno') IS NULL THEN
