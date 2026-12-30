@@ -331,7 +331,7 @@ async function submitBatch() {
       subtitle="Unggah mutasi rekening bank (Mandiri / BSI) untuk penerimaan ZIS non rutin."
     >
       <template #actions>
-        <Button size="sm" variant="outline" @click="router.push({ name: 'finance-upload-zis-non-routine-list' })">
+        <Button size="sm" variant="outline" data-guide="upload-zis-non-routine.list" @click="router.push({ name: 'finance-upload-zis-non-routine-list' })">
           <List class="mr-1 h-3.5 w-3.5" aria-hidden="true" /> Daftar Upload
         </Button>
       </template>
@@ -362,7 +362,7 @@ async function submitBatch() {
       <!-- ── Langkah 1: bank + file + keterangan ──────────────── -->
       <section class="rounded-xl border border-border bg-surface p-4">
         <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <div class="md:col-span-2">
+          <div class="md:col-span-2" data-guide="upload-zis-non-routine.bank">
             <label class="mb-1 block text-xs font-medium text-muted">
               Rekening Bank <span class="text-destructive">*</span>
             </label>
@@ -399,6 +399,7 @@ async function submitBatch() {
 
         <div class="mt-4 grid gap-4 lg:grid-cols-[1fr_auto]">
           <div
+            data-guide="upload-zis-non-routine.file"
             role="button"
             :tabindex="fileEnabled ? 0 : -1"
             :aria-disabled="!fileEnabled"
@@ -455,14 +456,14 @@ async function submitBatch() {
           </div>
 
           <div class="flex flex-wrap items-end gap-3">
-            <Button :disabled="!canParse" @click="parseFile">
+            <Button data-guide="upload-zis-non-routine.parse" :disabled="!canParse" @click="parseFile">
               <Upload class="mr-1 h-4 w-4" aria-hidden="true" />
               {{ parsing ? 'Membaca…' : phase === 'preview' ? 'Baca Ulang' : 'Proses Baca File' }}
             </Button>
           </div>
         </div>
 
-        <div class="mt-4 flex flex-col gap-1">
+        <div class="mt-4 flex flex-col gap-1" data-guide="upload-zis-non-routine.description">
           <label for="znr-description" class="text-xs font-medium text-muted">
             Keterangan <span class="text-destructive">*</span>
           </label>
@@ -490,6 +491,7 @@ async function submitBatch() {
       <!-- ── Langkah 2: preview ───────────────────────────────── -->
       <template v-if="phase === 'preview'">
         <ZisNonRoutinePreview
+          data-guide="upload-zis-non-routine.preview"
           :rows="rows"
           :filename="parsedFilename"
           :bank-label="bankLabel"
@@ -507,7 +509,7 @@ async function submitBatch() {
           <Button variant="outline" :disabled="submitting" @click="resetUpload">
             <RotateCcw class="mr-1 h-4 w-4" aria-hidden="true" /> Batal
           </Button>
-          <Button v-if="canAdd" :disabled="!canSubmit" @click="confirmOpen = true">
+          <Button v-if="canAdd" data-guide="upload-zis-non-routine.submit" :disabled="!canSubmit" @click="confirmOpen = true">
             <Send class="mr-1 h-4 w-4" aria-hidden="true" /> Proses Transaksi
           </Button>
         </div>

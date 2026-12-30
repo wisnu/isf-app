@@ -58,18 +58,18 @@ onMounted(async () => { await loadBranches() })
       <h1 class="text-xl font-bold tracking-tight">List Transaksi UPZ</h1>
       <p class="text-sm text-muted">Transaksi pada akun titipan/penampungan UPZ (210302 / 110109), per akun.</p>
     </div>
-    <div class="rounded-xl border border-border bg-surface p-4 flex flex-wrap items-end gap-4">
+    <div data-guide="report.filters" class="rounded-xl border border-border bg-surface p-4 flex flex-wrap items-end gap-4">
       <div class="flex flex-col gap-1">
         <label class="text-xs font-medium text-muted">Cabang</label>
-        <Select size="sm" v-model="branch" :disabled="!canPickBranch" class="min-w-[14rem]">
+        <Select data-guide="report.branch" size="sm" v-model="branch" :disabled="!canPickBranch" class="min-w-[14rem]">
           <option v-if="canPickBranch" value="">Konsolidasi (Semua Cabang)</option>
           <option v-for="b in branches" :key="b.code" :value="b.code">{{ b.code }} — {{ b.name }}</option>
         </Select>
       </div>
       <div class="flex flex-col gap-1"><label class="text-xs font-medium text-muted">Tanggal Awal</label><DateField v-model="begin" /></div>
       <div class="flex flex-col gap-1"><label class="text-xs font-medium text-muted">Tanggal Akhir</label><DateField v-model="end" /></div>
-      <Button size="sm" class="gap-1.5 h-9" :disabled="loading" @click="load"><Search class="w-4 h-4" :class="{ 'animate-pulse': loading }" /> Tampilkan</Button>
-      <Button variant="outline" size="sm" class="gap-1.5 h-9" :disabled="exporting || loading || !data || !data.accounts.length" @click="exportXlsx"><Download class="w-4 h-4" :class="{ 'animate-pulse': exporting }" />{{ exporting ? 'Mengekspor…' : 'Export Excel' }}</Button>
+      <Button data-guide="report.show" size="sm" class="gap-1.5 h-9" :disabled="loading" @click="load"><Search class="w-4 h-4" :class="{ 'animate-pulse': loading }" /> Tampilkan</Button>
+      <Button data-guide="report.export" variant="outline" size="sm" class="gap-1.5 h-9" :disabled="exporting || loading || !data || !data.accounts.length" @click="exportXlsx"><Download class="w-4 h-4" :class="{ 'animate-pulse': exporting }" />{{ exporting ? 'Mengekspor…' : 'Export Excel' }}</Button>
     </div>
     <Alert v-if="errorMsg" variant="destructive" class="text-sm">{{ errorMsg }}</Alert>
     <Alert v-if="data && data.capped" variant="default" class="text-xs">Hasil dibatasi 50.000 baris — persempit periode/cabang.</Alert>
@@ -77,12 +77,12 @@ onMounted(async () => { await loadBranches() })
       Atur filter lalu klik "Tampilkan"
     </div>
     <div v-else class="space-y-5">
-      <div v-for="acc in (data?.accounts ?? [])" :key="acc.account_code" class="rounded-xl border border-border bg-surface overflow-hidden">
+      <div v-for="(acc, accIdx) in (data?.accounts ?? [])" :key="acc.account_code" class="rounded-xl border border-border bg-surface overflow-hidden">
         <div class="flex flex-wrap items-center gap-x-6 gap-y-1 px-4 py-2 bg-background/40 border-b border-border">
           <span class="font-semibold text-sm">{{ acc.account_code }} — {{ acc.account_name }}</span>
           <span class="text-xs text-muted ml-auto">Debet: <span class="tabular-nums text-foreground">{{ fmt(acc.total_debit) }}</span> · Kredit: <span class="tabular-nums text-foreground">{{ fmt(acc.total_credit) }}</span></span>
         </div>
-        <AppDataTable :value="acc.rows" :loading="loading && !data">
+        <AppDataTable :data-guide="accIdx === 0 ? 'report.result' : undefined" :value="acc.rows" :loading="loading && !data">
           <Column header="Tanggal">
             <template #body="{ data: r }"><span class="whitespace-nowrap tabular-nums">{{ dmy(r.journal_date) }}</span></template>
           </Column>

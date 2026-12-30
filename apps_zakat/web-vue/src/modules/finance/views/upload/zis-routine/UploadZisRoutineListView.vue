@@ -231,7 +231,7 @@ async function submitDelete() {
     <div class="rounded-xl border border-border bg-surface overflow-hidden">
 
       <!-- Toolbar / Filter -->
-      <div class="px-4 py-3 border-b border-border flex flex-wrap items-end gap-3">
+      <div class="px-4 py-3 border-b border-border flex flex-wrap items-end gap-3" data-guide="upload-zis-routine-list.filters">
         <div class="flex items-end gap-2">
           <div class="flex flex-col gap-1">
             <label class="text-xs font-medium text-muted">Dari</label>
@@ -279,7 +279,7 @@ async function submitDelete() {
 
       <!-- Table -->
       <div class="overflow-x-auto">
-        <table v-stack-mobile class="data-table">
+        <table v-stack-mobile class="data-table" data-guide="upload-zis-routine-list.table">
           <thead>
             <tr>
               <th>Periode</th>
@@ -311,12 +311,12 @@ async function submitDelete() {
               <td class="text-muted-foreground max-w-xs truncate" :title="row.namafile">{{ row.namafile }}</td>
               <td class="text-right">{{ row.grand_count }}</td>
               <td class="text-right font-medium">Rp {{ fmt(row.grand_total) }}</td>
-              <td class="text-center">
+              <td class="text-center" :data-guide="row === rows[0] ? 'upload-zis-routine-list.status' : undefined">
                 <span :class="['inline-block px-2 py-0.5 rounded-full text-2xs font-semibold', statusBadge(row.submission_status).className]">
                   {{ statusBadge(row.submission_status).label }}
                 </span>
               </td>
-              <td class="text-right" @click.stop>
+              <td class="text-right" :data-guide="row === rows[0] ? 'upload-zis-routine-list.actions' : undefined" @click.stop>
                 <div class="flex items-center justify-end gap-1">
                   <button aria-label="Update Tanggal"
                     v-if="canChangeBatch(row)"
