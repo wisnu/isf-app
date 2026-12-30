@@ -27,7 +27,7 @@ export default {
       target: 'leave-review.actions',
       placement: 'left',
       title: 'Detail, Setujui, Tolak',
-      body: 'Ikon mata membuka detail pengajuan. Centang hijau menyetujui, dan tanda silang menolak. Menolak wajib disertai alasan.',
+      body: 'Ikon mata membuka detail, centang hijau menyetujui, dan tanda silang menolak dengan alasan wajib. Pengajuan yang disetujui berlanjut ke Aktivasi Cuti Kerja. Anda tidak bisa memutuskan pengajuan sendiri.',
       audience: { actions: ['detail', 'edit'] },
     },
   ],

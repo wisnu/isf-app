@@ -27,7 +27,8 @@ export default {
     },
     {
       title: '3. Commit',
-      body: 'Setelah pratinjau muncul, tombol Commit menyimpan baris yang valid saja. Baris tidak valid tidak diimpor, dan tanggal yang sudah ada tidak ditimpa. Hasil berhasil/gagal ditampilkan sesudahnya.',
+      body: 'Setelah pratinjau muncul, tombol Commit menyimpan baris yang valid saja, tanpa Otorisasi. Tanggal yang sudah ada tidak ditimpa. Jumlah berhasil dan gagal ditampilkan sesudahnya.',
+      audience: { actions: ['tambah'] },
     },
   ],
 } satisfies GuideDef

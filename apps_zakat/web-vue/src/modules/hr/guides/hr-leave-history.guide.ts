@@ -9,7 +9,7 @@ export default {
   steps: [
     {
       title: 'Riwayat cuti karyawan',
-      body: 'Halaman ini menampilkan riwayat pengajuan dan penggunaan cuti karyawan. Hanya untuk dilihat, tidak ada yang diubah di sini.',
+      body: 'Halaman ini menampilkan pengajuan cuti yang sudah diaktivasi atau ditolak. Hanya untuk dilihat, tidak ada yang diubah di sini.',
     },
     {
       target: 'leave-history.filters',
@@ -27,7 +27,7 @@ export default {
       target: 'leave-history.status',
       placement: 'bottom',
       title: 'Status',
-      body: 'Penanda merah berarti pengajuan ditolak. Penanda hijau berarti pengajuan tidak ditolak; teks di dalamnya menunjukkan status pengajuan tersebut.',
+      body: 'Diaktivasi (hijau): cuti sudah berlaku.\nDitolak (merah): pengajuan tidak disetujui.',
     },
   ],
 } satisfies GuideDef

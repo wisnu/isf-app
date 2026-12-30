@@ -27,7 +27,7 @@ export default {
       target: 'leave-activation.actions',
       placement: 'left',
       title: 'Aktifkan Cuti',
-      body: 'Ikon mata membuka detail. Ikon putar (Aktifkan) membuka konfirmasi. Saat diaktifkan, plafond dipotong dan absensi hari kerja dibuat, dan tindakan ini tidak dapat dibatalkan. Untuk Cuti Tahunan, Tgl Tunjangan Cuti boleh diisi.',
+      body: 'Ikon mata membuka detail, ikon putar (Aktifkan) membuka konfirmasi. Aktivasi memotong plafond (kecuali Cuti Melahirkan dan izin Ibadah Umroh), membuat absensi hari kerja, dan tidak dapat dibatalkan. Peninjau pengajuan tidak bisa mengaktifkannya sendiri.',
       audience: { actions: ['detail', 'edit'] },
     },
   ],

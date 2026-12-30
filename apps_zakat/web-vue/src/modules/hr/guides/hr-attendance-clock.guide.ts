@@ -21,7 +21,7 @@ export default {
       target: 'clock.actions',
       placement: 'top',
       title: 'Absen Masuk dan Absen Pulang',
-      body: 'Tekan Absen Masuk saat tiba, dan Absen Pulang saat selesai bekerja. Catatan boleh diisi bila perlu. Waktu dicatat otomatis oleh server, dan absen masuk hanya bisa sekali per hari.',
+      body: 'Tekan Absen Masuk saat tiba dan Absen Pulang saat selesai; Catatan boleh dikosongkan. Waktu dicatat otomatis oleh server, bukan dari perangkat Anda. Absen masuk hanya sekali per hari.',
       audience: { actions: ['tambah'] },
     },
   ],

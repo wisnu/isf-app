@@ -21,7 +21,7 @@ export default {
       target: 'attendance-recap.show',
       placement: 'bottom',
       title: 'Tampilkan',
-      body: 'Menampilkan rekap Hadir, Cuti, Izin, Sakit, Alpa, Tdk Efektif, Lembur (jam), dan Total Hari per karyawan.',
+      body: 'Menampilkan jumlah Hadir, Cuti, Izin, Sakit, Alpa, Tdk Efektif, Lembur (jam), dan Total Hari per karyawan.',
     },
     {
       target: 'attendance-recap.export',
