@@ -9,7 +9,7 @@ export default {
   steps: [
     {
       title: 'Riwayat slip gaji',
-      body: 'Halaman ini menampilkan slip gaji dan riwayat penggajian karyawan per periode.',
+      body: 'Halaman ini menampilkan slip gaji yang sudah tercatat per periode. Tanpa kewenangan penggajian, Anda hanya melihat slip milik sendiri.',
     },
     {
       target: 'slip-list.filters',
@@ -21,14 +21,13 @@ export default {
       target: 'slip-list.table',
       placement: 'top',
       title: 'Daftar slip',
-      body: 'Setiap baris menunjukkan periode, rencana gaji, Gaji Bersih, dan tanggal diterima. Ikon mata membuka rincian slip.',
-      audience: { actions: ['detail'] },
+      body: 'Setiap baris menunjukkan periode, rencana gaji, Gaji Bersih, dan tanggal diterima. Ikon mata membuka rincian slip bila Anda punya hak detail.',
     },
     {
       target: 'slip-list.add',
       placement: 'left',
       title: 'Buat Slip Gaji',
-      body: 'Membuka formulir untuk membuat slip gaji baru bagi seorang karyawan.',
+      body: 'Membuka formulir slip gaji untuk seorang karyawan. Slip baru muncul di daftar ini setelah disetujui lewat Otorisasi.',
       audience: { actions: ['tambah'] },
     },
   ],

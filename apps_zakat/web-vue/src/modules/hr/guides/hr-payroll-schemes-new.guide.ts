@@ -10,7 +10,7 @@ export default {
   steps: [
     {
       title: 'Menyusun rencana gaji',
-      body: 'Halaman ini dipakai untuk menambah atau mengedit rencana gaji: isi data rencana, lalu daftar komponen gajinya. Perubahan tidak langsung berlaku karena diajukan ke SPVGA.',
+      body: 'Halaman ini dipakai untuk menambah atau mengedit rencana gaji. Isi data rencana, lalu susun daftar komponen gajinya.',
     },
     {
       target: 'scheme-form.header',
@@ -22,19 +22,19 @@ export default {
       target: 'scheme-form.items',
       placement: 'top',
       title: 'Komponen rencana',
-      body: 'Setiap baris adalah satu komponen: Nama, Jenis (Pendapatan/Potongan), Tipe (Tetap, Persen, atau Rumus), Nilai atau Rumus, dan Status. Tipe Rumus menampilkan kolom rumus sebagai ganti nilai.',
+      body: 'Setiap baris adalah satu komponen: Nama, Jenis, Tipe (Tetap, Persen, atau Rumus), Nilai / Rumus, dan Status. Penjelasan penulisan rumus ada di Panduan rumus di bawah tabel.',
     },
     {
       target: 'scheme-form.add-item',
       placement: 'bottom',
       title: 'Tambah Komponen',
-      body: 'Menambah satu baris komponen. Ikon tempat sampah di ujung baris menghapus baris tersebut dari rencana.',
+      body: 'Menambah satu baris komponen. Minimal 1 dan maksimal 60 komponen per rencana. Ikon tempat sampah di ujung baris menghapus baris itu.',
     },
     {
       target: 'scheme-form.submit',
       placement: 'top',
       title: 'Ajukan',
-      body: 'Tekan Ajukan untuk mengirim rencana ke SPVGA. Rencana baru berlaku setelah diotorisasi. Batal kembali ke daftar tanpa menyimpan.',
+      body: 'Tekan Ajukan untuk mengirim rencana. Pengajuan masuk ke Otorisasi dan baru berlaku setelah disetujui SPVGA. Batal kembali ke daftar tanpa menyimpan.',
     },
   ],
 } satisfies GuideDef

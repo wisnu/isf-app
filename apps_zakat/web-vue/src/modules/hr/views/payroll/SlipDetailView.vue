@@ -60,7 +60,7 @@ onMounted(() => void load())
       <Button variant="outline" size="sm" @click="router.push({ name: 'hr-payroll-slips' })">
         <ArrowLeft aria-hidden="true" class="w-3.5 h-3.5" /> Kembali
       </Button>
-      <div class="ml-auto flex gap-2">
+      <div class="ml-auto flex gap-2" data-guide="slip-detail.actions">
         <Button variant="outline" size="sm" :disabled="!slip" @click="printSlip">
           <Printer aria-hidden="true" class="w-3.5 h-3.5" /> Cetak
         </Button>
@@ -78,7 +78,7 @@ onMounted(() => void load())
         <h2 class="text-sm font-bold text-foreground uppercase tracking-wide">Slip Gaji — {{ monthName(slip.month_period) }} {{ slip.year_period }}</h2>
         <p class="text-xs text-muted">Dokumen rahasia — hanya untuk yang bersangkutan.</p>
       </header>
-      <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-1.5">
+      <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-1.5" data-guide="slip-detail.info">
         <div class="grid grid-cols-[9rem_1fr] gap-2"><dt class="text-xs text-muted">NIP</dt><dd class="text-xs font-mono">{{ slip.employee_id }}</dd></div>
         <div class="grid grid-cols-[9rem_1fr] gap-2"><dt class="text-xs text-muted">Nama</dt><dd class="text-xs">{{ slip.employee_name ?? '—' }}</dd></div>
         <div class="grid grid-cols-[9rem_1fr] gap-2"><dt class="text-xs text-muted">Bidang Kerja</dt><dd class="text-xs">{{ slip.work_unit ?? '—' }}</dd></div>
@@ -89,7 +89,7 @@ onMounted(() => void load())
         <div class="grid grid-cols-[9rem_1fr] gap-2"><dt class="text-xs text-muted">Tgl Diterima</dt><dd class="text-xs tabular-nums">{{ dmy(slip.received_date) || '—' }}</dd></div>
         <div v-if="slip.description" class="grid grid-cols-[9rem_1fr] gap-2 sm:col-span-2"><dt class="text-xs text-muted">Keterangan</dt><dd class="text-xs">{{ slip.description }}</dd></div>
       </dl>
-      <SlipBreakdown :income-items="slip.income_items" :deduction-items="slip.deduction_items" :totals="slip.totals" />
+      <SlipBreakdown data-guide="slip-detail.breakdown" :income-items="slip.income_items" :deduction-items="slip.deduction_items" :totals="slip.totals" />
       <footer class="text-2xs text-muted print:hidden">
         Diajukan oleh {{ slip.created_by ?? '—' }} · Diotorisasi oleh {{ slip.approved_by ?? '—' }}
       </footer>
