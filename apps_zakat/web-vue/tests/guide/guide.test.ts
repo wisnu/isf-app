@@ -40,7 +40,7 @@ for (const file of guideFiles) {
 assert.ok(ALL.length >= 3, 'katalog panduan tidak terbaca')
 const vueFiles = walk('src', '.vue').map((p) => ({ p, s: readFileSync(p, 'utf8') }))
 const routeNames = new Set<string>((listRoutes() as { name: string }[]).map((r) => r.name))
-const menuKeys = new Set([...readFileSync('src/shared/constants/menu-keys.ts', 'utf8').matchAll(/^\s*'([a-z0-9_.]+)',/gm)].map((m) => m[1]))
+const menuKeys = new Set([...readFileSync('src/shared/constants/menu-keys.ts', 'utf8').matchAll(/^\s*'([a-z0-9_.-]+)',/gm)].map((m) => m[1]))
 const ACTIONS = new Set(['view', 'tambah', 'edit', 'hapus', 'detail'])
 
 // ── Konten (berlaku untuk setiap panduan) ──────────────────────────────────
