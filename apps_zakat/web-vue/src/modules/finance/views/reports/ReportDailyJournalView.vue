@@ -148,7 +148,7 @@ onMounted(async () => {
     </div>
 
     <!-- Filter bar -->
-    <div class="rounded-xl border border-border bg-surface p-4 flex flex-wrap items-end gap-4">
+    <div class="rounded-xl border border-border bg-surface p-4 flex flex-wrap items-end gap-4" data-guide="daily-journal.filters">
       <div class="flex flex-col gap-1">
         <label class="text-xs font-medium text-muted">Cabang</label>
         <Select
@@ -171,12 +171,12 @@ onMounted(async () => {
         <label class="text-xs font-medium text-muted">Sampai Tanggal</label>
         <DateField v-model="end" />
       </div>
-      <Button size="sm" class="gap-1.5 h-9" :disabled="loading" @click="search">
+      <Button size="sm" class="gap-1.5 h-9" data-guide="daily-journal.show" :disabled="loading" @click="search">
         <Search class="w-4 h-4" :class="{ 'animate-pulse': loading }" />
         Tampilkan
       </Button>
       <Button
-        variant="outline" size="sm" class="gap-1.5 h-9"
+        variant="outline" size="sm" class="gap-1.5 h-9" data-guide="daily-journal.export"
         :disabled="exporting || loading || !data || data.total === 0"
         @click="exportXlsx"
       >
@@ -193,7 +193,7 @@ onMounted(async () => {
     </div>
 
     <!-- Table -->
-    <div class="rounded-xl border border-border bg-surface overflow-hidden">
+    <div class="rounded-xl border border-border bg-surface overflow-hidden" data-guide="daily-journal.result">
       <div v-if="data && data.total > 0" class="px-4 py-2 border-b border-border flex items-center justify-end">
         <TablePagination
           :page="page"
