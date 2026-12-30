@@ -272,7 +272,7 @@ onMounted(() => {
   <div class="space-y-4">
     <PageHeader title="Daftar & Rekap Kehadiran" subtitle="Lihat detail dan rekap kehadiran karyawan per periode.">
       <template #actions>
-        <Button v-if="isHrAdmin" size="sm" @click="openManual">
+        <Button v-if="isHrAdmin" size="sm" data-guide="attendance-list.manual" @click="openManual">
           <Plus class="w-3.5 h-3.5 mr-1" aria-hidden="true" /> Absensi Manual
         </Button>
       </template>
@@ -282,7 +282,7 @@ onMounted(() => {
     <div class="rounded-xl border border-border bg-surface overflow-hidden">
       <!-- Toolbar: filter + aksi HRD -->
       <div class="px-4 py-2.5 border-b border-border space-y-3">
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end" data-guide="attendance-list.filters">
           <div>
             <label class="mb-1 block text-xs font-medium text-muted">Tanggal Awal</label>
             <DateField v-model="dateFrom" />
@@ -311,7 +311,7 @@ onMounted(() => {
             />
           </div>
           <div class="flex items-center gap-2">
-            <Button size="sm" :disabled="loading" @click="applyFilter">
+            <Button size="sm" :disabled="loading" data-guide="attendance-list.apply" @click="applyFilter">
               <Search class="w-3.5 h-3.5 mr-1" aria-hidden="true" />
               Tampilkan
             </Button>
@@ -319,7 +319,7 @@ onMounted(() => {
         </div>
 
         <!-- Tab Detail | Rekap -->
-        <div role="tablist" aria-label="Tampilan kehadiran" class="flex gap-1">
+        <div role="tablist" aria-label="Tampilan kehadiran" class="flex gap-1" data-guide="attendance-list.tabs">
           <button
             role="tab"
             :aria-selected="tab === 'detail'"
@@ -364,7 +364,7 @@ onMounted(() => {
 
       <!-- Tabel Detail -->
       <div v-if="tab === 'detail'" class="overflow-x-auto">
-        <table v-stack-mobile class="data-table">
+        <table v-stack-mobile class="data-table" data-guide="attendance-list.table">
           <thead>
             <tr>
               <th>Tanggal</th>

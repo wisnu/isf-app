@@ -114,14 +114,14 @@ onMounted(() => { loadWorkUnits() })
   <div class="space-y-4">
     <PageHeader title="Rekap Absensi" subtitle="Rekapitulasi kehadiran karyawan per periode.">
       <template #actions>
-        <Button variant="outline" size="sm" :disabled="!hasData || exporting" @click="exportXlsx">
+        <Button variant="outline" size="sm" :disabled="!hasData || exporting" data-guide="attendance-recap.export" @click="exportXlsx">
           <Download class="w-3.5 h-3.5 mr-1.5" aria-hidden="true" />
           {{ exporting ? 'Mengekspor...' : 'Export Excel' }}
         </Button>
       </template>
     </PageHeader>
     <!-- Filter -->
-    <div class="rounded-xl border border-border bg-surface p-4 space-y-3">
+    <div class="rounded-xl border border-border bg-surface p-4 space-y-3" data-guide="attendance-recap.filters">
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <div>
           <label class="mb-1 block text-xs font-medium text-muted">Tanggal Awal</label>
@@ -147,7 +147,7 @@ onMounted(() => { loadWorkUnits() })
       </div>
 
       <div class="flex flex-wrap items-center gap-2 pt-1">
-        <Button size="sm" :disabled="loading" @click="applyFilter">
+        <Button size="sm" :disabled="loading" data-guide="attendance-recap.show" @click="applyFilter">
           <Search class="w-3.5 h-3.5 mr-1.5" aria-hidden="true" />
           {{ loading ? 'Memuat...' : 'Tampilkan' }}
         </Button>

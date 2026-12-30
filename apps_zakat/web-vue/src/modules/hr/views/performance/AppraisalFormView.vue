@@ -108,7 +108,7 @@ async function save() {
     <div class="rounded-xl border border-border bg-surface p-4 space-y-4">
       <div v-if="error" role="alert" class="rounded border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/15 px-3 py-2 text-xs text-red-700 dark:text-red-300">{{ error }}</div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4" data-guide="appraisal-form.employee">
         <div class="flex flex-col gap-1">
           <span class="text-xs font-semibold text-muted uppercase tracking-wide">Karyawan yang Dinilai <span class="text-red-500">*</span></span>
           <SearchSelect
@@ -126,7 +126,7 @@ async function save() {
         </div>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4" data-guide="appraisal-form.period">
         <div class="flex flex-col gap-1">
           <span class="text-xs font-semibold text-muted uppercase tracking-wide">Periode Awal <span class="text-red-500">*</span></span>
           <DateField v-model="initialPeriod" />
@@ -150,7 +150,7 @@ async function save() {
     <div v-if="loadingItems" class="text-xs text-muted">Memuat indikator...</div>
     <div v-else-if="employeeId && !items.length && !error" class="text-xs text-muted italic">Unit kerja karyawan belum memiliki indikator kinerja.</div>
 
-    <div v-if="items.length" class="rounded-xl border border-border bg-surface overflow-hidden">
+    <div v-if="items.length" class="rounded-xl border border-border bg-surface overflow-hidden" data-guide="appraisal-form.items">
       <table class="data-table">
         <thead>
           <tr>
@@ -172,7 +172,7 @@ async function save() {
       </table>
     </div>
 
-    <div class="flex justify-end gap-2">
+    <div class="flex justify-end gap-2" data-guide="appraisal-form.submit">
       <Button variant="outline" :disabled="saving" @click="router.push({ name: 'hr-performance-appraisals' })">Batal</Button>
       <Button variant="success" :disabled="saving || !items.length" @click="save">{{ saving ? 'Menyimpan...' : 'Simpan Penilaian' }}</Button>
     </div>

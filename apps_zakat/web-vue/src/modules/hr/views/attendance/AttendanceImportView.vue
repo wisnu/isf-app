@@ -123,7 +123,7 @@ function resetAll() {
     <Alert v-if="errorMsg" variant="destructive">{{ errorMsg }}</Alert>
 
     <!-- Langkah 1: pilih file -->
-    <div class="rounded-xl border border-border bg-surface overflow-hidden">
+    <div class="rounded-xl border border-border bg-surface overflow-hidden" data-guide="attendance-import.upload">
       <div class="px-4 py-2.5 border-b border-border">
         <h2 class="text-sm font-semibold text-foreground">1. Unggah File Excel</h2>
         <p class="text-2xs text-muted mt-0.5">Format .xls atau .xlsx sesuai template absensi per karyawan.</p>
@@ -144,7 +144,7 @@ function resetAll() {
           <FileSpreadsheet class="w-3.5 h-3.5" aria-hidden="true" />
           <span class="truncate max-w-xs">{{ selectedFile.name }}</span>
         </div>
-        <Button size="sm" :disabled="!canAdd || !selectedFile || previewing || committing" @click="runPreview">
+        <Button size="sm" :disabled="!canAdd || !selectedFile || previewing || committing" data-guide="attendance-import.preview" @click="runPreview">
           <Eye class="w-3.5 h-3.5 mr-1.5" aria-hidden="true" />
           {{ previewing ? 'Memproses...' : 'Preview' }}
         </Button>

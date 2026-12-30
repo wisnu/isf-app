@@ -120,7 +120,7 @@ onMounted(() => void load())
     <div v-else-if="loadError && !profile" role="alert" class="rounded border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/15 px-3 py-2 text-xs text-red-700 dark:text-red-300">{{ loadError }}</div>
 
     <template v-else-if="profile">
-      <div class="rounded-xl border border-border bg-surface p-4 flex flex-wrap items-center gap-4">
+      <div data-guide="employee-detail.header" class="rounded-xl border border-border bg-surface p-4 flex flex-wrap items-center gap-4">
         <EmployeePhoto :employee-id="profile.employee_id" type="profile" class="h-24 w-20" />
         <div class="min-w-0 flex-1">
           <div class="flex items-center gap-2">
@@ -130,7 +130,7 @@ onMounted(() => void load())
           <p class="text-xs text-muted"><span class="font-mono">{{ profile.employee_id }}</span> · {{ profile.position_name ?? '—' }} · {{ profile.work_unit_name ?? '—' }}</p>
           <p v-if="profile.access_level === 'limited'" class="mt-1 text-2xs text-muted italic">Akses terbatas: data pribadi sensitif tidak ditampilkan.</p>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
+        <div data-guide="employee-detail.actions" class="flex flex-wrap items-center gap-2">
           <Button v-if="canEditProfile" size="sm" @click="router.push({ name: 'hr-employees-edit', params: { id: profile.employee_id } })">
             <Pencil aria-hidden="true" class="w-3.5 h-3.5 mr-1" /> Edit
           </Button>
@@ -149,7 +149,7 @@ onMounted(() => void load())
         </div>
       </div>
 
-      <div role="tablist" class="flex flex-wrap gap-1 border-b border-border">
+      <div role="tablist" data-guide="employee-detail.tabs" class="flex flex-wrap gap-1 border-b border-border">
         <button v-for="t in TABS" :key="t.id" type="button" role="tab" :aria-selected="tab === t.id"
           :class="tab === t.id ? 'border-indigo-500 text-foreground' : 'border-transparent text-muted hover:text-foreground'"
           class="px-3 py-1.5 text-xs font-medium border-b-2 -mb-px transition-colors" @click="tab = t.id">{{ t.label }}</button>

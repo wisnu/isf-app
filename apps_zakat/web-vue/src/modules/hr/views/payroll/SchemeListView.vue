@@ -51,14 +51,14 @@ onMounted(() => void list.load())
   <div class="space-y-4">
     <PageHeader title="Rencana Gaji & Tunjangan" subtitle="Rencana gaji dan tunjangan karyawan.">
       <template #actions>
-        <Button v-if="canAdd" size="sm" @click="router.push({ name: 'hr-payroll-schemes-new' })">
+        <Button v-if="canAdd" size="sm" data-guide="scheme-list.add" @click="router.push({ name: 'hr-payroll-schemes-new' })">
           <Plus aria-hidden="true" class="w-3.5 h-3.5" />
           Tambah Rencana
         </Button>
       </template>
     </PageHeader>
     <div class="rounded-xl border border-border bg-surface overflow-hidden">
-      <div class="px-4 py-2.5 border-b border-border flex flex-wrap items-center gap-2">
+      <div class="px-4 py-2.5 border-b border-border flex flex-wrap items-center gap-2" data-guide="scheme-list.filters">
         <div class="relative flex-1 min-w-[180px] max-w-xs">
           <Search aria-hidden="true" class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted" />
           <Input v-model="list.search.value" size="sm" class="w-full pl-8" placeholder="Cari nama rencana..." aria-label="Cari rencana gaji" />
@@ -91,14 +91,14 @@ onMounted(() => void list.load())
       </div>
 
       <div class="overflow-x-auto">
-        <table v-stack-mobile class="data-table">
+        <table v-stack-mobile class="data-table" data-guide="scheme-list.table">
           <thead>
             <tr>
               <th>Nama Rencana</th>
               <th>Level Jabatan</th>
               <th class="text-right w-24">Komponen</th>
               <th class="w-24">Status</th>
-              <th class="text-right w-32 col-actions">Aksi</th>
+              <th class="text-right w-32 col-actions" data-guide="scheme-list.actions">Aksi</th>
             </tr>
           </thead>
           <tbody>

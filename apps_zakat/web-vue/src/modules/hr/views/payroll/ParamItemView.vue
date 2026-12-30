@@ -9,6 +9,7 @@ import PageHeader from '@/shared/components/PageHeader.vue'
 import Modal from '@/shared/components/Modal.vue'
 import SearchSelect from '@/shared/components/SearchSelect.vue'
 import Select from '@/shared/components/Select.vue'
+import HelpHint from '@/shared/components/guide/HelpHint.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
 import { usePermission } from '@/shared/composables/usePermission'
 import { useToast } from '@/shared/composables/useToast'
@@ -159,14 +160,14 @@ onMounted(() => {
   <div class="space-y-4">
     <PageHeader title="Komponen Gaji & Tunjangan" subtitle="Master komponen gaji dan tunjangan beserta nilai default.">
       <template #actions>
-        <Button v-if="canAdd" size="sm" @click="openCreate">
+        <Button v-if="canAdd" size="sm" data-guide="param-item.add" @click="openCreate">
           <Plus aria-hidden="true" class="w-3.5 h-3.5" />
           Tambah Komponen
         </Button>
       </template>
     </PageHeader>
     <div class="rounded-xl border border-border bg-surface overflow-hidden">
-      <div class="px-4 py-2.5 border-b border-border flex flex-wrap items-center gap-2">
+      <div class="px-4 py-2.5 border-b border-border flex flex-wrap items-center gap-2" data-guide="param-item.filters">
         <div class="relative flex-1 min-w-[180px] max-w-xs">
           <Search aria-hidden="true" class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted" />
           <Input v-model="list.search.value" size="sm" class="w-full pl-8" placeholder="Cari nama komponen..." aria-label="Cari komponen gaji" />
@@ -208,7 +209,7 @@ onMounted(() => {
       </div>
 
       <div class="overflow-x-auto">
-        <table v-stack-mobile class="data-table">
+        <table v-stack-mobile class="data-table" data-guide="param-item.table">
           <thead>
             <tr>
               <th>Komponen</th>
@@ -218,7 +219,7 @@ onMounted(() => {
               <th class="text-right w-32">Nilai Default</th>
               <th class="w-24">Periode</th>
               <th class="w-24">Status</th>
-              <th class="text-right w-32 col-actions">Aksi</th>
+              <th class="text-right w-32 col-actions" data-guide="param-item.actions">Aksi</th>
             </tr>
           </thead>
           <tbody>
@@ -311,7 +312,7 @@ onMounted(() => {
             </Select>
           </div>
           <div class="flex flex-col gap-1">
-            <label for="pi-type" class="text-xs font-medium text-muted">Tipe Nilai</label>
+            <label for="pi-type" class="text-xs font-medium text-muted">Tipe Nilai <HelpHint guide="hr-payroll-parameters" hint="item-type" /></label>
             <Select id="pi-type" v-model="form.item_type">
               <option value="F">Tetap</option>
               <option value="P">Persen</option>

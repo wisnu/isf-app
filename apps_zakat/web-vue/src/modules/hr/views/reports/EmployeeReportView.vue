@@ -120,13 +120,13 @@ onMounted(() => void lookups.loadWorkUnits()) // hanya lookup filter; data lapor
   <div class="space-y-4">
     <PageHeader title="Laporan Daftar Karyawan" subtitle="Daftar karyawan berdasarkan filter bidang kerja, status, dan cabang.">
       <template #actions>
-        <Button variant="outline" size="sm" :disabled="!hasData || exporting" @click="exportXlsx">
+        <Button variant="outline" size="sm" data-guide="employee-report.export" :disabled="!hasData || exporting" @click="exportXlsx">
           <Download aria-hidden="true" class="w-3.5 h-3.5 mr-1" />
           {{ exporting ? 'Mengekspor...' : 'Export Excel' }}
         </Button>
       </template>
     </PageHeader>
-    <div class="rounded-xl border border-border bg-surface p-4">
+    <div data-guide="employee-report.filters" class="rounded-xl border border-border bg-surface p-4">
       <div class="flex flex-wrap items-end gap-4">
         <div class="flex flex-col gap-1 w-56">
           <span class="text-xs font-semibold text-muted uppercase tracking-wide">Bidang Kerja</span>
@@ -157,7 +157,7 @@ onMounted(() => void lookups.loadWorkUnits()) // hanya lookup filter; data lapor
             <option v-for="b in auth.user?.branches ?? []" :key="b" :value="b">{{ b }}</option>
           </Select>
         </div>
-        <Button :disabled="loading" @click="show">{{ loading ? 'Memuat...' : 'Tampilkan' }}</Button>
+        <Button data-guide="employee-report.show" :disabled="loading" @click="show">{{ loading ? 'Memuat...' : 'Tampilkan' }}</Button>
       </div>
     </div>
 

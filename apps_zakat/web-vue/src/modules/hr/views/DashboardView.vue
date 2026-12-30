@@ -5,5 +5,7 @@ import { hrDashboardKpis } from '../dashboard'
 </script>
 
 <template>
-  <ModuleDashboard domain="hr" :kpis="hrDashboardKpis" />
+  <div data-guide="hr-dashboard.kpis">
+    <ModuleDashboard domain="hr" :kpis="hrDashboardKpis" />
+  </div>
 </template>
