@@ -7,12 +7,12 @@ export default {
   steps: [
     {
       title: 'Ringkasan kerja penyaluran',
-      body: 'Kartu di bagian atas menunjukkan jumlah data tiap menu yang boleh Anda buka; klik kartunya untuk masuk ke menu itu. Di bawahnya ada Posisi Penyaluran per Memo.',
+      body: 'Kartu di bagian atas menunjukkan jumlah data tiap menu yang boleh Anda buka; klik kartunya untuk masuk ke menu itu. Di bawahnya ada Posisi Penyaluran per Memo bila Anda punya akses ke menu memo.',
     },
     {
       target: 'dist-dashboard.pipeline-filters',
-      title: 'Pilih periode dan jenis',
-      body: 'Atur periode dan jenis program di sini; papan langsung menyesuaikan. Awalnya papan memuat 1 tahun terakhir. Klik Muat ulang untuk mengambil data terbaru.',
+      title: 'Pilih periode dan jenis memo',
+      body: 'Atur periode dan jenis memo di sini; papan langsung menyesuaikan. Awalnya papan memuat 1 tahun terakhir. Klik Muat ulang untuk mengambil data terbaru.',
     },
     {
       target: 'dist-dashboard.pipeline-summary',
@@ -23,7 +23,7 @@ export default {
       target: 'dist-dashboard.pipeline-board',
       placement: 'top',
       title: 'Baca papan dari kiri ke kanan',
-      body: 'Memo berarti belum ada realisasi, dan Realisasi Sebagian berarti nilainya belum penuh. Menunggu LPJ berisi realisasi piutang yang belum ada LPJ-nya. Klik kartu untuk melihat rinciannya.',
+      body: 'Memo berarti belum ada realisasi, dan Realisasi Sebagian berarti nilainya belum penuh. Menunggu LPJ berisi memo yang realisasi piutangnya belum ada LPJ-nya. Klik kartu untuk melihat rinciannya.',
     },
   ],
 } satisfies GuideDef

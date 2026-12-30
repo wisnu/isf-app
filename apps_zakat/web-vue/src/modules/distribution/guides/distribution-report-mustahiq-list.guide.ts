@@ -34,8 +34,8 @@ export default {
     },
     {
       target: 'dist-report.export',
-      title: 'Unduh Excel',
-      body: 'Tombol ini aktif setelah laporan ditampilkan. File Excel memakai saringan yang sedang terisi, jadi klik Tampilkan lagi bila saringan baru saja diubah.',
+      title: 'Export Excel',
+      body: 'Tombol ini aktif bila laporan yang tampil ada isinya. File Excel memakai saringan yang sedang terisi, jadi klik Tampilkan lagi bila saringan baru saja diubah.',
     },
   ],
 } satisfies GuideDef

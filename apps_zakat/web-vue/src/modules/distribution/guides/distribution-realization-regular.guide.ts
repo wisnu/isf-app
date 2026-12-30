@@ -29,7 +29,7 @@ export default {
     {
       target: 'realization.add',
       title: 'Tambah realisasi: data utama',
-      body: 'Isi Tanggal Realisasi, Status Piutang, Deskripsi, dan Lokasi. Bila Status Piutang diisi Ya, Karyawan PJ Piutang juga wajib dipilih.',
+      body: 'Isi Tanggal Realisasi, Status Piutang, Deskripsi, dan Lokasi. Bila Status Piutang diisi Ya, Karyawan PJ Piutang juga wajib diisi.',
       audience: { actions: ['tambah'] },
     },
     {
