@@ -9,6 +9,7 @@ import DateField from '@/shared/components/DateField.vue'
 import Modal from '@/shared/components/Modal.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
 import SearchSelect from '@/shared/components/SearchSelect.vue'
+import HelpHint from '@/shared/components/guide/HelpHint.vue'
 import TablePagination from '@/shared/components/TablePagination.vue'
 import Input from '@/shared/components/Input.vue'
 import Select from '@/shared/components/Select.vue'
@@ -548,7 +549,7 @@ onMounted(() => {
               <DateField v-model="form.proposal_date" />
             </div>
             <div>
-              <label class="block text-xs font-medium mb-1 text-muted">Tanggal Terima <span class="text-red-500">*</span></label>
+              <label class="block text-xs font-medium mb-1 text-muted">Tanggal Terima <span class="text-red-500">*</span> <HelpHint guide="distribution-proposal-list" hint="received-date" /></label>
               <DateField v-model="form.received_date" />
             </div>
           </div>
