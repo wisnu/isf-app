@@ -310,3 +310,32 @@ Commit tag usulan: `[IN-APP-GUIDE]`. Tidak ada migrasi DB, perubahan BFF, atau s
   - Tanpa error JS di console (selain 401 cek sesi sebelum login yang memang normal).
 - Belum: wakaf, dark mode diperiksa visual, pembaca layar.
 
+## Tahap perluasan: panduan untuk setiap halaman (2026-12-30)
+
+Permintaan user: "buatkan panduan untuk tiap halaman" — 248 route bernama ber-komponen (di luar `login`/`no-tenant`).
+Cek cakupan: `npm run guide:coverage [-- <prefix-route>]`.
+
+### Perubahan mesin sebelum perluasan
+- `GuideDef.routes?: string[]` — satu panduan untuk beberapa route yang memakai view sama (mis. `...-create` + `...-edit`).
+- Katalog dimuat **lazy** (`shared/guide/catalog.ts` diimpor dinamis oleh `registry.ts`, dipicu GuideLayer) → konten ±250 panduan tidak masuk bundle awal.
+- `tests/guide/guide.test.ts` menemukan semua `*.guide.ts` otomatis dan memeriksa: nama file = id, id/alias = route yang ada,
+  satu route satu panduan, `menu_key` terdaftar, target ↔ `data-guide`, `<HelpHint>` ↔ hints, plain text, 1–10 langkah, body ≤ 500 karakter.
+
+### Aturan menulis konten (wajib untuk setiap worker)
+1. **Satu file per halaman**: `src/modules/<modul>/guides/<nama-route>.guide.ts` (`src/app/guides/` untuk route di `src/router/index.ts`),
+   `export default { ... } satisfies GuideDef`, hanya `import type`. Route create/edit/detail yang memakai view yang sama → satu file + `routes: [...]`.
+2. **Akurat dari kode**: baca view + komponen anaknya + label di template. Jangan menebak aturan bisnis; bila tidak yakin, jelaskan
+   apa yang terlihat di layar saja. Pakai istilah persis seperti label tombol/kolom.
+3. **Bahasa Indonesia, plain text, ringkas**: 3–7 langkah; langkah 1 tanpa `target` = tujuan halaman (1–2 kalimat). Body ≤ 3 kalimat.
+4. **Target**: tambahkan `data-guide="<prefix>.<nama>"` (English kebab, prefix = nama halaman singkat, mis. `donor-list.search`)
+   pada elemen yang **selalu tampil** (toolbar, filter, tombol Tambah/Tampilkan/Ekspor, header tabel, section form). Untuk baris
+   tabel dinamis: `:data-guide="idx === 0 ? '...' : undefined"`. Komponen bersama di `shared/components/` **tidak** diubah —
+   pasang atribut di pembungkus/elemen milik view.
+5. **Pola halaman**: list (cari/filter → paginasi di atas → aksi baris → Tambah), form (section wajib → isian khusus → Simpan/Submit
+   + apa yang terjadi setelahnya, mis. masuk Otorisasi), laporan (filter → Tampilkan; data tidak dimuat otomatis → Ekspor),
+   dashboard (arti tiap kartu/widget utama + filter periode/cabang).
+6. **Role**: langkah untuk tombol yang di-`v-if` per hak akses diberi `audience: { actions: [...] }` sesuai `usePermission`/`menuActions`
+   yang dipakai view tersebut. `menu_key` = `meta.menu_key` route.
+7. **HelpHint ⓘ** hanya untuk isian yang benar-benar membingungkan (maks. ±3 per form), `<HelpHint guide="<id>" hint="<key>" />` di dalam label.
+8. Jangan mengubah logika, style, atau perilaku halaman selain menambah atribut `data-guide` dan `<HelpHint>`.
+
