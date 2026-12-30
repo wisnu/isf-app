@@ -67,7 +67,7 @@ onMounted(async () => {
           <Button variant="outline" size="sm" class="gap-1.5 h-8 text-xs" @click="router.back()">
             <ArrowLeft class="w-3.5 h-3.5" /> Kembali
           </Button>
-          <Button size="sm" class="gap-1.5 h-8 text-xs" @click="goEdit">
+          <Button size="sm" class="gap-1.5 h-8 text-xs" data-guide="mustahiq-detail.edit" @click="goEdit">
             <Pencil class="w-3.5 h-3.5" /> Ubah
           </Button>
         </div>
@@ -84,7 +84,7 @@ onMounted(async () => {
 
     <template v-else-if="detail">
       <!-- Info Lembaga -->
-      <div class="rounded-xl border border-border bg-surface overflow-hidden">
+      <div class="rounded-xl border border-border bg-surface overflow-hidden" data-guide="mustahiq-detail.main">
         <div class="px-5 py-3 border-b border-border bg-muted/30">
           <h3 class="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Info Lembaga</h3>
         </div>
@@ -134,7 +134,7 @@ onMounted(async () => {
       </div>
 
       <!-- Kontak Person -->
-      <div class="rounded-xl border border-border bg-surface overflow-hidden">
+      <div class="rounded-xl border border-border bg-surface overflow-hidden" data-guide="mustahiq-detail.contact">
         <div class="px-5 py-3 border-b border-border bg-muted/30">
           <h3 class="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Kontak Person</h3>
         </div>
@@ -158,7 +158,7 @@ onMounted(async () => {
       </div>
 
       <!-- Rekening Bank -->
-      <div class="rounded-xl border border-border bg-surface overflow-hidden">
+      <div class="rounded-xl border border-border bg-surface overflow-hidden" data-guide="mustahiq-detail.bank">
         <div class="px-5 py-3 border-b border-border bg-muted/30">
           <h3 class="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Rekening Bank</h3>
         </div>

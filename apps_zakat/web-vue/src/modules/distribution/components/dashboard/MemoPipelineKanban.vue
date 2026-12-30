@@ -65,7 +65,7 @@ onMounted(() => void load())
   <section class="space-y-3 min-w-0" aria-label="Posisi penyaluran per memo">
     <div class="flex flex-wrap items-center justify-between gap-2">
       <h2 class="text-sm font-semibold text-foreground">Posisi Penyaluran per Memo</h2>
-      <div class="flex flex-wrap items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2" data-guide="dist-dashboard.pipeline-filters">
         <Select v-model="period" class="w-44" aria-label="Periode memo">
           <option v-for="p in PERIOD_OPTIONS" :key="p.value" :value="p.value">{{ p.label }}</option>
         </Select>
@@ -86,7 +86,7 @@ onMounted(() => void load())
       <Button size="sm" variant="outline" @click="load">Coba lagi</Button>
     </Alert>
 
-    <MemoPipelineSummary :summary="data?.summary" :loading="loading" :aged-only="agedOnly"
+    <MemoPipelineSummary data-guide="dist-dashboard.pipeline-summary" :summary="data?.summary" :loading="loading" :aged-only="agedOnly"
       :over-realized-only="overRealizedOnly" @toggle="toggleFilter" />
     <p v-if="period === 'all'" class="text-2xs text-muted">Kolom Selesai menampilkan memo 1 tahun terakhir.</p>
 
@@ -96,7 +96,7 @@ onMounted(() => void load())
         <div v-for="k in 3" :key="k" class="h-20 rounded-lg bg-border" />
       </div>
     </div>
-    <div v-else-if="columns.length"
+    <div v-else-if="columns.length" data-guide="dist-dashboard.pipeline-board"
       class="flex gap-3 overflow-x-auto max-lg:w-full max-lg:max-w-full pb-1 lg:grid lg:grid-cols-[repeat(3,minmax(0,1fr))_minmax(0,0.75fr)] lg:overflow-visible transition-opacity"
       :class="loading ? 'opacity-60' : ''" :aria-busy="loading">
       <section v-for="col in columns" :key="col.stage" :aria-label="col.label"

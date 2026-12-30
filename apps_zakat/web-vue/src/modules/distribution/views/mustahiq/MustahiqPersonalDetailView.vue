@@ -99,6 +99,7 @@ onMounted(load)
           v-if="detail"
           size="sm"
           class="gap-1.5 h-8 text-xs"
+          data-guide="mustahiq-detail.edit"
           @click="router.push({ name: 'distribution-mustahiq-personal-edit', params: { id: route.params.id } })"
         >
           <Pencil class="w-3.5 h-3.5" /> Ubah
@@ -119,7 +120,7 @@ onMounted(load)
 
       <template v-else-if="detail">
         <!-- Data Identitas -->
-        <div class="rounded-xl border border-border bg-surface overflow-hidden">
+        <div class="rounded-xl border border-border bg-surface overflow-hidden" data-guide="mustahiq-detail.main">
           <div class="px-5 py-3 border-b border-border bg-muted/30">
             <h3 class="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Data Identitas</h3>
           </div>
@@ -193,7 +194,7 @@ onMounted(load)
         </div>
 
         <!-- Alamat & Kontak -->
-        <div class="rounded-xl border border-border bg-surface overflow-hidden">
+        <div class="rounded-xl border border-border bg-surface overflow-hidden" data-guide="mustahiq-detail.address">
           <div class="px-5 py-3 border-b border-border bg-muted/30">
             <h3 class="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Alamat & Kontak</h3>
           </div>
@@ -226,7 +227,7 @@ onMounted(load)
         </div>
 
         <!-- Rekening Bank -->
-        <div class="rounded-xl border border-border bg-surface overflow-hidden">
+        <div class="rounded-xl border border-border bg-surface overflow-hidden" data-guide="mustahiq-detail.bank">
           <div class="px-5 py-3 border-b border-border bg-muted/30">
             <h3 class="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Rekening Bank</h3>
           </div>
