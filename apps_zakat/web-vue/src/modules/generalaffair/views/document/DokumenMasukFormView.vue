@@ -103,6 +103,7 @@ async function loadDetail() {
 }
 
 async function save() {
+  if (saving.value) return
   // Validate required fields
   if (!formData.value.id_jenis_dokumen) {
     toast.add({ severity: 'warn', summary: 'Validasi', detail: 'Jenis dokumen wajib dipilih', life: 3000 })
@@ -146,7 +147,8 @@ async function save() {
       await api.post('/api/generalaffair/document/incoming', payload)
       toast.add({ severity: 'success', summary: 'Berhasil', detail: 'Dokumen berhasil dibuat', life: 3000 })
     }
-    router.push({ name: 'generalaffair-incoming-document-list' })
+    // Tetap terkunci sampai halaman berganti; gagal navigasi bukan gagal simpan.
+    await router.push({ name: 'generalaffair-incoming-document-list' }).catch(() => {})
   } catch (e) {
     toast.add({ severity: 'error', summary: 'Error', detail: e instanceof ApiError ? e.message : 'Gagal menyimpan', life: 3000 })
   } finally {

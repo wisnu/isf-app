@@ -81,6 +81,7 @@ function onMustahiqChange(mustahiqId: number | null) {
 }
 
 async function saveVisit() {
+  if (saving.value || !visible.value) return
   const errors = validateForm()
   if (errors.length > 0) {
     toast.add({

@@ -78,6 +78,7 @@ async function onSelectRealization(r: RealizationLookup) {
 }
 
 async function saveForm() {
+  if (saving.value || !visible.value) return
   const errors = validateForm()
   if (errors.length > 0) {
     toast.add({ severity: 'error', summary: 'Validasi Gagal', detail: errors.join('; '), life: 6000 })

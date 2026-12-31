@@ -19,6 +19,7 @@ const toast = useToast()
 const loading = shallowRef(false)
 
 async function deleteVisit(visitId: number) {
+  if (loading.value) return
   loading.value = true
   try {
     await api.delete(`${API_PREFIX}/${visitId}`)

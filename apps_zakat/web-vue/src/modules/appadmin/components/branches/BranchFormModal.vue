@@ -79,6 +79,7 @@ async function loadParentBranches() {
 onMounted(loadParentBranches)
 
 async function submitForm() {
+  if (formLoading.value) return
   if (!formData.branch_code || !formData.branch_name || !formData.branch_type) {
     toast.add({
       severity: 'warning',

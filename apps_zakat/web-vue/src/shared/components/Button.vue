@@ -34,9 +34,11 @@ const props = withDefaults(
     size?: ButtonVariants['size']
     type?: 'button' | 'submit' | 'reset'
     disabled?: boolean
+    /** Proses berjalan: tombol terkunci sampai selesai. */
+    loading?: boolean
     class?: string
   }>(),
-  { type: 'button', disabled: false },
+  { type: 'button', disabled: false, loading: false },
 )
 
 defineEmits<{ click: [MouseEvent] }>()
@@ -45,7 +47,8 @@ defineEmits<{ click: [MouseEvent] }>()
 <template>
   <button
     :type="type"
-    :disabled="disabled"
+    :disabled="disabled || loading"
+    :aria-busy="loading || undefined"
     :class="cn(buttonVariants({ variant: props.variant, size: props.size }), props.class)"
     @click="$emit('click', $event)"
   >
