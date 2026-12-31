@@ -151,6 +151,7 @@ const totalMatch = computed(() => Math.abs(totalTransactions.value - totalDetail
 const saving = shallowRef(false)
 
 async function save() {
+  if (saving.value) return
   if (!selectedDonor.value) { toast.error('Donatur belum dipilih'); return }
   if (!periodBegin.value || !periodEnd.value) { toast.error('Periode belum diisi'); return }
   if (!transactions.value.length) { toast.error('Belum ada transaksi yang dimuat'); return }
@@ -174,9 +175,9 @@ async function save() {
         zakah_object: t.zakah_object,
       })),
     }
-    const result = await api.post<{ data: { bsz_id: number; bsz_number: string } }>('/api/fundraising/bsz', body)
-    toast.success(`BSZ ${result.data.bsz_number} berhasil dibuat`)
-    router.push({ name: 'fundraising-bsz-print', params: { id: result.data.bsz_id } })
+    const result = await api.post<{ bsz_id: number; bsz_number: string }>('/api/fundraising/bsz', body)
+    toast.success(`BSZ ${result.bsz_number} berhasil dibuat`)
+    router.push({ name: 'fundraising-bsz-print', params: { id: result.bsz_id } })
   } catch (e) {
     toast.error(e instanceof ApiError ? e.message : 'Gagal menyimpan BSZ')
   } finally {
@@ -291,8 +292,7 @@ async function save() {
               variant="default"
               class="w-full"
               data-guide="bsz-form.save"
-              :loading="saving"
-              :disabled="!totalMatch || !transactions.length"
+              :disabled="saving || !totalMatch || !transactions.length"
               @click="save"
             >
               <Save class="w-4 h-4 mr-1" /> Simpan BSZ
