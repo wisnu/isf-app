@@ -95,6 +95,7 @@ const CASES: Case[] = [
   { name: 'ZIS Rutin: hapus batch', file: 'modules/finance/views/upload/zis-routine/UploadZisRoutineListView.vue', fn: 'submitDelete', flag: 'deleteLoading', fill: (c) => { c.deleteBatch.value = { batch_id: 1 } } },
   { name: 'Monitoring Kunjungan: hapus', file: `${DIST}/monitoring/MonitoringVisitDeleteDialog.vue`, fn: 'deleteVisit', flag: 'loading', arg: 1 },
   { name: 'Pengembalian Realisasi: hapus', file: `${DIST}/realization-return/RealizationReturnDeleteModal.vue`, fn: 'confirmDelete', flag: 'loading', props: { data: { return_id: 1 } } },
+  { name: 'Revisi Anggaran: simpan revisi', file: 'modules/finance/views/budget/revise/BudgetReviseListView.vue', fn: 'submitRevision', flag: 'saving', fill: (c) => { c.rows.value = [{ budget_id: 1, amount: 1 }]; c.changedItems.value.add(1) } },
   { name: 'BSZ: hapus', file: 'modules/fundraising/views/bsz/BszListPage.vue', fn: 'confirmDelete', flag: 'deleteLoading', fill: (c) => { c.deleteTarget.value = { bsz_id: 1 } } },
 ]
 
