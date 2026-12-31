@@ -142,6 +142,7 @@ from app.shared.config import Settings, settings as default_settings
 from app.shared.csrf import CSRF_HEADER, CSRFMiddleware
 from app.shared.errors import install_error_handling
 from app.shared.request_id import RequestIDMiddleware
+from app.shared.request_log import install_request_log
 from app.shared.response import REQUEST_ID_HEADER, ok
 
 logger = logging.getLogger(__name__)
@@ -246,6 +247,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_headers=["Content-Type", CSRF_HEADER, REQUEST_ID_HEADER],
         expose_headers=["Content-Disposition"],
     )
+    install_request_log(app, "bff-api")  # lapisan terluar
 
     @app.get("/health")
     def health() -> dict:

@@ -119,6 +119,7 @@ from app.shared.errors import install_error_handling, safe_error, setup_logging
 from app.shared.actor import MissingIdentityError
 from app.shared.config import settings
 from app.shared.internal_auth import install_internal_auth
+from app.shared.request_log import install_request_log
 from app.shared.response import err, ok
 
 setup_logging()
@@ -168,6 +169,7 @@ def docs_kwargs(app_env: str) -> dict:
 app = FastAPI(title="isf-app api-python", version="0.2.0", lifespan=lifespan, **docs_kwargs(settings.app_env))
 install_internal_auth(app, settings.app_env, settings.internal_api_token)
 install_error_handling(app)  # S8: request_id + 422 VALIDATION_ERROR + 500 generik
+install_request_log(app, "api-python")  # lapisan terluar
 
 
 @app.exception_handler(HTTPException)
