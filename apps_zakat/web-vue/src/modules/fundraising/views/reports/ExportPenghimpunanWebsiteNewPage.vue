@@ -53,7 +53,7 @@ async function exportXlsx() {
     <Alert v-if="errorMsg" variant="destructive" class="text-sm">{{ errorMsg }}</Alert>
 
     <!-- Filter card -->
-    <div class="rounded-xl border border-border bg-surface p-4 space-y-4">
+    <div class="rounded-xl border border-border bg-surface p-4 space-y-4" data-guide="export-website.filters">
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div class="flex flex-col gap-1">
           <label class="text-xs font-medium text-muted">Periode Tanggal</label>
@@ -67,6 +67,7 @@ async function exportXlsx() {
 
       <div class="flex items-center gap-3">
         <Button
+          data-guide="export-website.download"
           :loading="exporting"
           :disabled="exporting || !dateFrom || !dateTo"
           @click="exportXlsx"

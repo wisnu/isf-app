@@ -208,7 +208,7 @@ onMounted(async () => {
           <Button variant="outline" size="sm" class="gap-1.5 h-8 text-xs" @click="router.back()">
             <ArrowLeft class="w-3.5 h-3.5" /> Kembali
           </Button>
-          <Button size="sm" class="h-8 text-xs" :disabled="submitting || pageLoading" @click="save">
+          <Button size="sm" class="h-8 text-xs" data-guide="mustahiq-form.save" :disabled="submitting || pageLoading" @click="save">
             {{ submitting ? 'Menyimpan...' : 'Simpan' }}
           </Button>
         </div>
@@ -223,7 +223,7 @@ onMounted(async () => {
       </div>
 
       <!-- Data Identitas -->
-      <div class="rounded-xl border border-border bg-surface p-6 space-y-4">
+      <div class="rounded-xl border border-border bg-surface p-6 space-y-4" data-guide="mustahiq-form.identity">
         <h3 class="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Data Identitas</h3>
         <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
         <div class="md:col-span-2 xl:col-span-3">
@@ -294,7 +294,7 @@ onMounted(async () => {
       </div>
 
       <!-- Alamat & Kontak -->
-      <div class="rounded-xl border border-border bg-surface p-6 space-y-4">
+      <div class="rounded-xl border border-border bg-surface p-6 space-y-4" data-guide="mustahiq-form.address">
         <h3 class="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Alamat &amp; Kontak</h3>
         <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           <div class="md:col-span-2 xl:col-span-3">
@@ -333,7 +333,7 @@ onMounted(async () => {
       </div>
 
       <!-- Rekening Bank -->
-      <div class="rounded-xl border border-border bg-surface p-6 space-y-3">
+      <div class="rounded-xl border border-border bg-surface p-6 space-y-3" data-guide="mustahiq-form.bank">
         <div class="flex items-center justify-between">
           <h3 class="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Rekening Bank</h3>
           <button type="button" class="text-xs text-primary hover:underline flex items-center gap-1" @click="addBank">

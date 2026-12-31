@@ -204,7 +204,7 @@ onMounted(load)
   <div class="space-y-4">
     <PageHeader title="Riwayat Submission" subtitle="Daftar submission yang pernah Anda kirim">
       <template #actions>
-        <Button variant="outline" size="sm" class="gap-1.5 h-8 text-xs" :disabled="loading" @click="load()">
+        <Button variant="outline" size="sm" data-guide="submission-history.refresh" class="gap-1.5 h-8 text-xs" :disabled="loading" @click="load()">
           <RefreshCw class="w-3.5 h-3.5" :class="{ 'animate-spin': loading }" />
           Refresh
         </Button>
@@ -212,7 +212,7 @@ onMounted(load)
     </PageHeader>
 
     <!-- Filter bar -->
-    <div class="flex flex-wrap items-end gap-3 rounded-t border bg-surface px-4 py-3 max-sm:grid max-sm:grid-cols-2">
+    <div data-guide="submission-history.filters" class="flex flex-wrap items-end gap-3 rounded-t border bg-surface px-4 py-3 max-sm:grid max-sm:grid-cols-2">
       <div>
         <label class="mb-1 block text-xs font-medium text-muted">Dari Tanggal</label>
         <DateField v-model="filterDateFrom" />
@@ -245,6 +245,7 @@ onMounted(load)
       </div>
       <button
         type="button"
+        data-guide="submission-history.show"
         class="h-9 rounded-lg bg-primary px-4 max-sm:col-span-2 max-sm:h-11 text-sm font-medium text-white hover:bg-primary/90 transition-colors disabled:opacity-50"
         :disabled="loading"
         @click="applyFilter"
@@ -254,7 +255,7 @@ onMounted(load)
     </div>
 
     <!-- Count bar -->
-    <div class="flex items-center justify-between border-x bg-surface px-4 py-2 flex-wrap gap-x-3 gap-y-2">
+    <div data-guide="submission-history.count" class="flex items-center justify-between border-x bg-surface px-4 py-2 flex-wrap gap-x-3 gap-y-2">
       <span class="text-xs text-muted">
         <template v-if="loading">Memuat...</template>
         <template v-else-if="hasLoaded && total > 0">
@@ -278,7 +279,7 @@ onMounted(load)
     </div>
 
     <!-- Table (desktop) -->
-    <div v-if="isDesktop" class="overflow-x-auto rounded-b border">
+    <div v-if="isDesktop" data-guide="submission-history.table" class="overflow-x-auto rounded-b border">
       <table class="data-table">
         <thead>
           <tr>

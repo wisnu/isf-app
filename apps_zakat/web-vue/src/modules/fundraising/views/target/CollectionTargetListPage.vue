@@ -77,7 +77,7 @@ onMounted(() => { void loadData() })
 
     <div class="rounded-xl border border-border bg-surface overflow-hidden">
       <!-- Pagination (di atas tabel) -->
-      <div class="px-4 py-2 border-b border-border flex items-center justify-between flex-wrap gap-x-3 gap-y-2">
+      <div class="px-4 py-2 border-b border-border flex items-center justify-between flex-wrap gap-x-3 gap-y-2" data-guide="collection-target-list.pagination">
         <span class="text-xs text-muted tabular-nums">
           <template v-if="loading">Memuat...</template>
           <template v-else-if="totalRec > 0">
@@ -92,7 +92,7 @@ onMounted(() => { void loadData() })
       </div>
 
       <div class="overflow-x-auto">
-        <table v-stack-mobile class="data-table">
+        <table v-stack-mobile class="data-table" data-guide="collection-target-list.table">
           <thead>
             <tr>
               <th class="w-32">Tahun Target</th>
@@ -107,11 +107,11 @@ onMounted(() => { void loadData() })
             <tr v-else-if="pageRows.length === 0">
               <td colspan="3" class="py-8 text-center text-muted-foreground italic">Belum ada periode target penghimpunan.</td>
             </tr>
-            <tr v-for="row in pageRows" :key="row.period_id">
+            <tr v-for="(row, idx) in pageRows" :key="row.period_id">
               <td class="font-medium tabular-nums">{{ row.period_code ?? row.period_year ?? '—' }}</td>
               <td class="text-right tabular-nums">{{ formatIdr(row.total_target) }}</td>
               <td>
-                <div class="flex items-center justify-end gap-0.5">
+                <div class="flex items-center justify-end gap-0.5" :data-guide="idx === 0 ? 'collection-target-list.actions' : undefined">
                   <button aria-label="Lihat detail" title="Lihat detail" class="p-1.5 rounded hover:bg-muted text-muted-foreground hover:text-primary transition-colors" @click="openDetail(row, false)">
                     <Eye aria-hidden="true" class="w-3.5 h-3.5" />
                   </button>

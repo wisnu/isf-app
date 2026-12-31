@@ -157,7 +157,7 @@ onMounted(() => { void loadData() })
   <div class="space-y-4">
     <PageHeader title="Daftar Alat Tulis Kantor" subtitle="Kelola master data alat tulis kantor (ATK).">
       <template #actions>
-        <Button v-if="canAdd" size="sm" @click="openCreate">
+        <Button v-if="canAdd" size="sm" data-guide="stationery-item.add" @click="openCreate">
           <Plus aria-hidden="true" class="w-3.5 h-3.5 mr-1" /> Tambah ATK
         </Button>
       </template>
@@ -170,7 +170,7 @@ onMounted(() => { void loadData() })
     </div>
 
     <div class="rounded-xl border border-border bg-surface overflow-hidden">
-      <div class="px-4 py-2.5 border-b border-border flex flex-wrap items-center justify-between gap-3">
+      <div class="px-4 py-2.5 border-b border-border flex flex-wrap items-center justify-between gap-3" data-guide="stationery-item.filters">
         <div class="flex items-center gap-3">
           <div class="relative w-56">
             <Search aria-hidden="true" class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted" />
@@ -182,7 +182,7 @@ onMounted(() => { void loadData() })
         </div>
       </div>
 
-      <div class="px-4 py-2 border-b border-border flex flex-wrap items-center justify-between gap-2 gap-y-2">
+      <div class="px-4 py-2 border-b border-border flex flex-wrap items-center justify-between gap-2 gap-y-2" data-guide="stationery-item.pagination">
         <span class="text-xs text-muted tabular-nums">
           <template v-if="loading">Memuat...</template>
           <template v-else-if="totalRec > 0">
@@ -202,7 +202,7 @@ onMounted(() => { void loadData() })
         />
       </div>
 
-      <div class="overflow-x-auto">
+      <div class="overflow-x-auto" data-guide="stationery-item.table">
         <table v-stack-mobile class="data-table">
           <thead>
             <tr>
@@ -223,13 +223,13 @@ onMounted(() => { void loadData() })
                 Tidak ada data yang ditemukan.
               </td>
             </tr>
-            <tr v-for="row in rows" :key="row.inv_id">
+            <tr v-for="(row, idx) in rows" :key="row.inv_id">
               <td class="font-mono text-secondary">{{ row.inv_code }}</td>
               <td class="font-medium text-foreground">{{ row.inv_name }}</td>
               <td class="text-secondary">{{ row.unit_name || row.unit_code || '—' }}</td>
               <td class="text-right tabular-nums">{{ row.stock_qty }}</td>
               <td class="font-mono text-secondary">{{ row.branch_code || 'Semua' }}</td>
-              <td v-if="canEdit" class="text-right">
+              <td v-if="canEdit" class="text-right" :data-guide="idx === 0 ? 'stationery-item.row-actions' : undefined">
                 <button
                   type="button"
                   aria-label="Edit"

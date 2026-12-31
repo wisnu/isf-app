@@ -312,7 +312,7 @@ loadAll()
           Atur matriks izin List, CRUD, dan fungsi khusus untuk setiap peran.
         </p>
       </div>
-      <div class="flex flex-wrap items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2" data-guide="role-menu.actions">
         <Button variant="outline" size="sm" :disabled="exporting" @click="exportExcel">
           <Download class="w-3.5 h-3.5 mr-1.5" />Export Excel
         </Button>
@@ -337,7 +337,7 @@ loadAll()
     </Alert>
 
     <!-- Filters -->
-    <div class="flex flex-wrap items-end gap-4">
+    <div class="flex flex-wrap items-end gap-4" data-guide="role-menu.filters">
       <div class="flex-1 min-w-40 max-w-sm">
         <label class="block text-xs font-medium text-secondary dark:text-muted mb-1">
           Domain / Modul Aplikasi
@@ -369,7 +369,7 @@ loadAll()
     <div v-if="loading" class="text-sm text-subtle italic text-center py-8">Memuat data...</div>
 
     <!-- Matrix table -->
-    <div v-else-if="allRoles.length && allMenus.length" class="overflow-x-auto border border-border rounded-lg">
+    <div v-else-if="allRoles.length && allMenus.length" data-guide="role-menu.matrix" class="overflow-x-auto border border-border rounded-lg">
       <table class="data-table border-collapse">
         <thead>
           <tr class="bg-gray-800 dark:bg-surface text-white">

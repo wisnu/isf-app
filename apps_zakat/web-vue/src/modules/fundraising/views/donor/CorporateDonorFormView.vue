@@ -233,7 +233,7 @@ onMounted(() => { loadLookups(); loadData() })
       </div>
 
       <!-- Profil Perusahaan -->
-      <div class="rounded-xl border border-border bg-surface p-4 space-y-3">
+      <div class="rounded-xl border border-border bg-surface p-4 space-y-3" data-guide="donor-corporate-form.profile">
         <h3 class="text-sm font-semibold text-foreground border-b border-border pb-2">Profil Perusahaan</h3>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div class="md:col-span-2">
@@ -285,7 +285,7 @@ onMounted(() => { loadLookups(); loadData() })
       </div>
 
       <!-- Alamat -->
-      <div class="rounded-xl border border-border bg-surface p-4 space-y-3">
+      <div class="rounded-xl border border-border bg-surface p-4 space-y-3" data-guide="donor-corporate-form.address">
         <h3 class="text-sm font-semibold text-foreground border-b border-border pb-2">Alamat Perusahaan</h3>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div>
@@ -328,7 +328,7 @@ onMounted(() => { loadLookups(); loadData() })
       </div>
 
       <!-- Contact Person -->
-      <div class="rounded-xl border border-border bg-surface p-4 space-y-3">
+      <div class="rounded-xl border border-border bg-surface p-4 space-y-3" data-guide="donor-corporate-form.contact">
         <h3 class="text-sm font-semibold text-foreground border-b border-border pb-2">Contact Person</h3>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div class="md:col-span-2">
@@ -351,7 +351,7 @@ onMounted(() => { loadLookups(); loadData() })
       </div>
 
       <!-- Rekening Bank -->
-      <div class="rounded-xl border border-border bg-surface p-4 space-y-3">
+      <div class="rounded-xl border border-border bg-surface p-4 space-y-3" data-guide="donor-corporate-form.bank">
         <div class="flex items-center justify-between border-b border-border pb-2">
           <h3 class="text-sm font-semibold text-foreground">Rekening Bank</h3>
           <Button variant="outline" size="sm" class="gap-1 h-7 text-xs" @click="addBankAccount">
@@ -373,7 +373,7 @@ onMounted(() => { loadLookups(); loadData() })
       </div>
 
       <!-- Komitmen Donasi -->
-      <div class="rounded-xl border border-border bg-surface p-4 space-y-3">
+      <div class="rounded-xl border border-border bg-surface p-4 space-y-3" data-guide="donor-corporate-form.commitment">
         <div class="flex items-center justify-between border-b border-border pb-2">
           <h3 class="text-sm font-semibold text-foreground">Komitmen Donasi</h3>
           <Button variant="outline" size="sm" class="gap-1 h-7 text-xs" @click="addCommitment">
@@ -393,7 +393,7 @@ onMounted(() => { loadLookups(); loadData() })
       </div>
 
       <!-- Actions -->
-      <div class="flex justify-end gap-2 pt-2">
+      <div class="flex justify-end gap-2 pt-2" data-guide="donor-corporate-form.submit">
         <Button variant="outline" size="sm" @click="router.back()">Batal</Button>
         <Button size="sm" :disabled="submitting" @click="submit">
           {{ submitting ? 'Mengajukan...' : (isEdit ? 'Simpan & Ajukan Perubahan' : 'Simpan & Ajukan') }}

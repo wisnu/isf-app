@@ -158,7 +158,7 @@ async function confirmDelete() {
 
     <div class="rounded-xl border border-border bg-surface overflow-hidden">
       <!-- Toolbar Filter -->
-      <div class="px-4 py-3 border-b border-border flex flex-wrap items-end gap-3">
+      <div class="px-4 py-3 border-b border-border flex flex-wrap items-end gap-3" data-guide="upload-zis-non-routine-list.filters">
         <div class="flex flex-col gap-1">
           <label class="text-xs font-medium text-muted">Dari</label>
           <DateField v-model="begin" />
@@ -204,7 +204,7 @@ async function confirmDelete() {
 
       <!-- Tabel Daftar Batch -->
       <div class="overflow-x-auto">
-        <table v-stack-mobile class="data-table">
+        <table v-stack-mobile class="data-table" data-guide="upload-zis-non-routine-list.table">
           <thead>
             <tr>
               <th>ID</th>
@@ -254,7 +254,7 @@ async function confirmDelete() {
               <td class="text-right tabular-nums font-medium">
                 Rp {{ fmt(row.total_amount) }}
               </td>
-              <td>
+              <td :data-guide="row === rows[0] ? 'upload-zis-non-routine-list.status' : undefined">
                 <span
                   class="inline-flex items-center px-1.5 py-px rounded text-2xs font-semibold"
                   :class="statusClass(row.auth_status)"
@@ -262,7 +262,7 @@ async function confirmDelete() {
                   {{ statusLabel(row.auth_status) }}
                 </span>
               </td>
-              <td class="text-right">
+              <td class="text-right" :data-guide="row === rows[0] ? 'upload-zis-non-routine-list.actions' : undefined">
                 <div class="inline-flex items-center gap-1">
                   <button aria-label="Lihat Detail"
                     type="button"

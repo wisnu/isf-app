@@ -262,7 +262,7 @@ onMounted(loadList)
   <div class="space-y-4">
     <PageHeader title="Plafond & Tutup Tahun" subtitle="Kelola plafond cuti karyawan dan proses tutup tahun.">
       <template #actions>
-        <Button v-if="canAdd" size="sm" @click="openCreate">
+        <Button v-if="canAdd" size="sm" data-guide="leave-quota.add" @click="openCreate">
           <Plus class="w-3.5 h-3.5 mr-1" aria-hidden="true" /> Tambah Plafond
         </Button>
       </template>
@@ -273,7 +273,7 @@ onMounted(loadList)
       <!-- Toolbar -->
       <div class="px-4 py-2.5 border-b border-border space-y-3">
         <div class="flex flex-wrap items-end justify-between gap-3">
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 flex-1 min-w-0">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 flex-1 min-w-0" data-guide="leave-quota.filters">
             <div class="relative">
               <Search class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted" aria-hidden="true" />
               <Input v-model="search" size="sm" class="w-full pl-8" placeholder="Cari NIP atau nama..." aria-label="Cari plafond cuti" />
@@ -285,7 +285,7 @@ onMounted(loadList)
               <option value="F">Belum diambil</option>
             </Select>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2" data-guide="leave-quota.actions">
             <Button size="sm" :disabled="loading" @click="applyFilter">Tampilkan</Button>
             <Button v-if="canEdit" variant="outline" size="sm" :disabled="busy" @click="syncMissing">
               <RefreshCw class="w-3.5 h-3.5 mr-1" aria-hidden="true" /> Sinkron Karyawan Baru
@@ -322,7 +322,7 @@ onMounted(loadList)
       </div>
 
       <div class="overflow-x-auto">
-        <table v-stack-mobile class="data-table">
+        <table v-stack-mobile class="data-table" data-guide="leave-quota.table">
           <thead>
             <tr>
               <th>NIP</th>

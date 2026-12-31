@@ -46,6 +46,7 @@ const items: Record<'home' | 'auth' | 'menu' | 'profile', ItemDef> = {
 <template>
   <nav
     aria-label="Navigasi bawah"
+    data-guide="shell.bottom-nav"
     class="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)]"
   >
     <ul class="flex items-stretch h-14 px-2">

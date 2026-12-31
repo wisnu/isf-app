@@ -32,4 +32,10 @@ export const appadminRoutes: RouteRecordRaw[] = [
     component: () => import('./views/roles/RolesView.vue'),
     meta: { title: 'List Role', menu_key: 'appadmin.roles', domain: 'appadmin' },
   },
+  {
+    path: '/appadmin/announcements',
+    name: 'appadmin-announcements',
+    component: () => import('./views/announcements/AnnouncementsView.vue'),
+    meta: { title: 'Pengumuman', menu_key: 'appadmin.announcement', domain: 'appadmin' },
+  },
 ]

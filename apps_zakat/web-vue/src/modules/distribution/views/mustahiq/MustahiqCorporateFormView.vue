@@ -179,7 +179,7 @@ onMounted(async () => {
           <Button variant="outline" size="sm" class="gap-1.5 h-8 text-xs" @click="router.back()">
             <ArrowLeft class="w-3.5 h-3.5" /> Kembali
           </Button>
-          <Button size="sm" class="h-8 text-xs" :disabled="submitting || dataLoading" @click="submit">
+          <Button size="sm" class="h-8 text-xs" data-guide="mustahiq-form.save" :disabled="submitting || dataLoading" @click="submit">
             {{ submitting ? 'Menyimpan...' : 'Simpan' }}
           </Button>
         </div>
@@ -196,7 +196,7 @@ onMounted(async () => {
       <div class="space-y-4">
 
         <!-- Data Lembaga -->
-        <div class="rounded-xl border border-border bg-surface">
+        <div class="rounded-xl border border-border bg-surface" data-guide="mustahiq-form.institution">
           <div class="px-5 py-3 border-b border-border">
             <h3 class="text-sm font-semibold">Data Lembaga</h3>
           </div>
@@ -242,7 +242,7 @@ onMounted(async () => {
         </div>
 
         <!-- Kontak Person -->
-        <div class="rounded-xl border border-border bg-surface">
+        <div class="rounded-xl border border-border bg-surface" data-guide="mustahiq-form.contact">
           <div class="px-5 py-3 border-b border-border">
             <h3 class="text-sm font-semibold">Kontak Person</h3>
           </div>
@@ -263,7 +263,7 @@ onMounted(async () => {
         </div>
 
         <!-- Rekening Bank -->
-        <div class="rounded-xl border border-border bg-surface">
+        <div class="rounded-xl border border-border bg-surface" data-guide="mustahiq-form.bank">
           <div class="px-5 py-3 border-b border-border flex items-center justify-between">
             <h3 class="text-sm font-semibold">Rekening Bank</h3>
             <button type="button" class="text-xs text-primary hover:underline flex items-center gap-1" @click="addBankRow">

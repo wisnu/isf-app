@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { ShieldCheck } from 'lucide-vue-next'
 import { computed, reactive, shallowRef } from 'vue'
 
 import Button from '@/shared/components/Button.vue'
@@ -10,6 +9,7 @@ import Select from '@/shared/components/Select.vue'
 import { api, ApiError } from '@/shared/api/client'
 import { useToast } from '@/shared/composables/useToast'
 
+import RoleMatrix from './RoleMatrix.vue'
 import type { BranchOption, RoleOption, UserDetail } from './types'
 
 const props = defineProps<{
@@ -32,8 +32,9 @@ const form = reactive({
   primary_branch: props.detail?.primary_branch ?? '',
   branch_access: props.detail?.branch_access ?? 'single',
   selected_roles: props.detail ? props.detail.roles.map(r => r.role_id) : ([] as string[]),
-  selected_branches: props.detail ? [...props.detail.allowed_branches] : ([] as string[]),
 })
+/** Role saat modal dibuka (mode koreksi) — untuk penanda tambah/cabut. */
+const initialRoles = props.detail ? props.detail.roles.map(r => r.role_id) : undefined
 const formErrors = reactive<Record<string, string>>({})
 
 const branchOptions = computed(() =>
@@ -58,13 +59,13 @@ async function saveUser() {
   saving.value = true
   try {
     if (isEdit) {
-      await api.put(`/api/appadmin/users/${form.user_id}`, {
-        display_name: form.display_name,
+      // Satu request atomik: data user + role tersimpan bersama atau tidak sama sekali.
+      await api.put(`/api/appadmin/users/${encodeURIComponent(form.user_id)}/profile`, {
+        display_name: form.display_name.trim(),
         primary_branch: form.primary_branch,
         branch_access: form.branch_access,
+        roles: form.selected_roles,
       })
-      await api.put(`/api/appadmin/users/${form.user_id}/roles`, { roles: form.selected_roles })
-      await api.put(`/api/appadmin/users/${form.user_id}/branches`, { branches: Array.from(new Set([form.primary_branch, ...form.selected_branches])) })
       toast.success('Data user berhasil diperbarui')
     } else {
       await api.post('/api/appadmin/users', {
@@ -74,7 +75,6 @@ async function saveUser() {
         primary_branch: form.primary_branch,
         branch_access: form.branch_access,
         roles: form.selected_roles,
-        branches: Array.from(new Set([form.primary_branch, ...form.selected_branches])),
       })
       toast.success('User berhasil dibuat')
     }
@@ -86,11 +86,6 @@ async function saveUser() {
   }
 }
 
-function toggleRole(roleId: string) {
-  const idx = form.selected_roles.indexOf(roleId)
-  if (idx === -1) form.selected_roles.push(roleId)
-  else form.selected_roles.splice(idx, 1)
-}
 </script>
 
 <template>
@@ -175,28 +170,11 @@ function toggleRole(roleId: string) {
       </div>
 
       <!-- Role Selection -->
-      <div>
-        <label class="mb-1.5 block text-xs font-medium text-muted">
-          <ShieldCheck class="inline w-3.5 h-3.5 mr-1" />
-          Role Pengguna
-        </label>
-        <div class="flex flex-wrap gap-2 rounded border border-border p-3">
-          <label
-            v-for="role in allRoles"
-            :key="role.role_id"
-            class="flex items-center gap-1.5 cursor-pointer"
-          >
-            <input
-              type="checkbox"
-              :checked="form.selected_roles.includes(role.role_id)"
-              class="rounded border-border"
-              @change="toggleRole(role.role_id)"
-            />
-            <span class="text-xs">{{ role.role_id }} — {{ role.role_name }}</span>
-          </label>
-          <span v-if="allRoles.length === 0" class="text-xs text-muted">Tidak ada role tersedia</span>
-        </div>
-      </div>
+      <RoleMatrix
+        v-model="form.selected_roles"
+        :roles="allRoles"
+        :initial="initialRoles"
+      />
     </div>
 
     <template #footer>

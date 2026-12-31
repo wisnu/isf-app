@@ -90,7 +90,7 @@ async function load() {
   <div class="space-y-4">
     <PageHeader title="Otorisasi Upload" subtitle="Daftar batch upload penghimpunan yang menunggu atau sudah diotorisasi." />
 
-    <div class="mb-4 flex flex-wrap items-end gap-3">
+    <div class="mb-4 flex flex-wrap items-end gap-3" data-guide="upload-collection-list.filters">
       <div class="flex flex-col gap-1">
         <label class="text-xs text-muted">Dari</label>
         <DateField v-model="begin" />
@@ -109,7 +109,7 @@ async function load() {
           <option value="A">Approved</option>
         </Select>
       </div>
-      <Button :disabled="loading" @click="load">
+      <Button data-guide="upload-collection-list.show" :disabled="loading" @click="load">
         {{ loading ? 'Memuat...' : 'Tampilkan' }}
       </Button>
     </div>
@@ -117,7 +117,7 @@ async function load() {
     <Alert v-if="errorMsg" variant="destructive" :message="errorMsg" class="mb-3" />
 
     <div v-if="hasLoaded" class="overflow-hidden rounded-lg border border-border">
-      <table v-if="batches.length" class="data-table">
+      <table v-if="batches.length" class="data-table" data-guide="upload-collection-list.table">
         <thead>
           <tr>
             <th>Batch</th>
@@ -148,6 +148,7 @@ async function load() {
                   'inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-2xs font-medium uppercase',
                   statusChip(b.authstatus),
                 ]"
+                :data-guide="b === batches[0] ? 'upload-collection-list.status' : undefined"
               >
                 <span
                   v-if="b.authstatus === 'Q'"

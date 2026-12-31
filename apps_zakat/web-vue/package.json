@@ -6,9 +6,13 @@
   "scripts": {
     "dev": "vite",
     "build": "vue-tsc -b && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:guide": "esbuild tests/guide/guide.test.ts --bundle --platform=node --format=esm --packages=external --outfile=/tmp/isf-guide.test.mjs --log-level=warning && node --test /tmp/isf-guide.test.mjs",
+    "guide:coverage": "node tests/guide/coverage.mjs",
+    "test:bsz": "esbuild tests/bsz/bsz.test.ts --bundle --platform=node --format=esm --packages=external --outfile=/tmp/isf-bsz.test.mjs --log-level=warning && node --test /tmp/isf-bsz.test.mjs"
   },
   "dependencies": {
+    "@floating-ui/vue": "^1.1.11",
     "chart.js": "^4.4.0",
     "class-variance-authority": "^0.7.0",
     "clsx": "^2.1.0",

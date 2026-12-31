@@ -3,7 +3,7 @@
 // → api-python wakaf modules/appadmin/{user,role,branch}. Perbedaan dengan zakat:
 // - tanpa "Limit Transaksi": wakaf belum punya otorisasi (maker-checker), limit tidak dipakai.
 // - dropdown cabang = semua cabang aktif (/branches), bukan hanya cabang induk.
-import { KeyRound, LogOut, Pencil, Plus, Search, ShieldCheck, UserCheck, UserX } from 'lucide-vue-next'
+import { KeyRound, LogOut, Pencil, Plus, Search, UserCheck, UserX } from 'lucide-vue-next'
 import { onMounted, reactive, ref, shallowRef, watch } from 'vue'
 
 import Button from '@/shared/components/Button.vue'
@@ -16,6 +16,8 @@ import { usePermission } from '@/shared/composables/usePermission'
 import { useToast } from '@/shared/composables/useToast'
 import type { MenuKey } from '@/shared/constants/menu-keys'
 import { useAuthStore } from '@/app/stores/auth.store'
+
+import RoleMatrix from '../../components/users/RoleMatrix.vue'
 
 interface RoleOption { role_id: string; role_name: string }
 interface BranchOption { branch_code: string; branch_name: string }
@@ -68,7 +70,6 @@ const form = reactive({
   primary_branch: '',
   branch_access: 'single',
   selected_roles: [] as string[],
-  selected_branches: [] as string[],
 })
 const formErrors = reactive<Record<string, string>>({})
 
@@ -138,9 +139,13 @@ async function loadRolesAndBranches() {
   if (branchRes.status === 'fulfilled') allBranches.value = branchRes.value.rows
 }
 
+/** Role saat modal koreksi dibuka — untuk penanda tambah/cabut di RoleMatrix. */
+const initialRoles = shallowRef<string[] | undefined>(undefined)
+
 function openCreate() {
   isEdit.value = false
-  Object.assign(form, { user_id: '', display_name: '', password: '', confirm_password: '', primary_branch: '', branch_access: 'single', selected_roles: [], selected_branches: [] })
+  initialRoles.value = undefined
+  Object.assign(form, { user_id: '', display_name: '', password: '', confirm_password: '', primary_branch: '', branch_access: 'single', selected_roles: [] })
   Object.keys(formErrors).forEach(k => delete formErrors[k])
   showModal.value = true
 }
@@ -154,6 +159,7 @@ async function openEdit(row: UserListItem) {
     return
   }
   isEdit.value = true
+  initialRoles.value = detail.roles.map(r => r.role_id)
   Object.assign(form, {
     user_id: detail.user_id,
     display_name: detail.display_name,
@@ -162,7 +168,6 @@ async function openEdit(row: UserListItem) {
     primary_branch: detail.primary_branch ?? '',
     branch_access: detail.branch_access,
     selected_roles: detail.roles.map(r => r.role_id),
-    selected_branches: detail.allowed_branches,
   })
   Object.keys(formErrors).forEach(k => delete formErrors[k])
   showModal.value = true
@@ -186,13 +191,13 @@ async function saveUser() {
   saving.value = true
   try {
     if (isEdit.value) {
-      await api.put(`/api/appadmin/users/${form.user_id}`, {
-        display_name: form.display_name,
+      // Satu request atomik: data user + role tersimpan bersama atau tidak sama sekali.
+      await api.put(`/api/appadmin/users/${encodeURIComponent(form.user_id)}/profile`, {
+        display_name: form.display_name.trim(),
         primary_branch: form.primary_branch,
         branch_access: form.branch_access,
+        roles: form.selected_roles,
       })
-      await api.put(`/api/appadmin/users/${form.user_id}/roles`, { roles: form.selected_roles })
-      await api.put(`/api/appadmin/users/${form.user_id}/branches`, { branches: Array.from(new Set([form.primary_branch, ...form.selected_branches])) })
       toast.success('Data user berhasil diperbarui')
     } else {
       await api.post('/api/appadmin/users', {
@@ -202,7 +207,6 @@ async function saveUser() {
         primary_branch: form.primary_branch,
         branch_access: form.branch_access,
         roles: form.selected_roles,
-        branches: Array.from(new Set([form.primary_branch, ...form.selected_branches])),
       })
       toast.success('User berhasil dibuat')
     }
@@ -284,19 +288,6 @@ async function confirmForceLogout() {
     forcingLogout.value = false
   }
 }
-
-function toggleRole(roleId: string) {
-  const idx = form.selected_roles.indexOf(roleId)
-  if (idx === -1) form.selected_roles.push(roleId)
-  else form.selected_roles.splice(idx, 1)
-}
-
-function toggleBranch(code: string) {
-  const idx = form.selected_branches.indexOf(code)
-  if (idx === -1) form.selected_branches.push(code)
-  else form.selected_branches.splice(idx, 1)
-}
-
 
 onMounted(async () => {
   await Promise.all([loadData(), loadRolesAndBranches()])
@@ -566,29 +557,11 @@ onMounted(async () => {
           </div>
         </div>
 
-        <!-- Role Selection -->
-        <div>
-          <label class="mb-1.5 block text-xs font-medium text-muted">
-            <ShieldCheck class="inline w-3.5 h-3.5 mr-1" />
-            Role Pengguna
-          </label>
-          <div class="flex flex-wrap gap-2 rounded border border-border p-3">
-            <label
-              v-for="role in allRoles"
-              :key="role.role_id"
-              class="flex items-center gap-1.5 cursor-pointer"
-            >
-              <input
-                type="checkbox"
-                :checked="form.selected_roles.includes(role.role_id)"
-                class="rounded border-border"
-                @change="toggleRole(role.role_id)"
-              />
-              <span class="text-xs">{{ role.role_id }} — {{ role.role_name }}</span>
-            </label>
-            <span v-if="allRoles.length === 0" class="text-xs text-muted">Tidak ada role tersedia</span>
-          </div>
-        </div>
+        <RoleMatrix
+          v-model="form.selected_roles"
+          :roles="allRoles"
+          :initial="initialRoles"
+        />
       </div>
 
       <template #footer>

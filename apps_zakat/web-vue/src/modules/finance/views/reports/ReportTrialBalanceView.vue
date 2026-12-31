@@ -112,7 +112,7 @@ onMounted(async () => {
       <p class="text-sm text-muted">Neraca saldo per akun detail: saldo awal, movement debet/kredit, saldo akhir.</p>
     </div>
 
-    <div class="rounded-xl border border-border bg-surface p-4 flex flex-wrap items-end gap-4">
+    <div class="rounded-xl border border-border bg-surface p-4 flex flex-wrap items-end gap-4" data-guide="trial-balance.filters">
       <div class="flex flex-col gap-1">
         <label class="text-xs font-medium text-muted">Cabang</label>
         <Select size="sm" v-model="branch" :disabled="!canPickBranch" class="min-w-[16rem]">
@@ -128,10 +128,10 @@ onMounted(async () => {
         <label class="text-xs font-medium text-muted">Tanggal Akhir</label>
         <DateField v-model="end" />
       </div>
-      <Button size="sm" class="gap-1.5 h-9" :disabled="loading" @click="search">
+      <Button size="sm" class="gap-1.5 h-9" data-guide="trial-balance.show" :disabled="loading" @click="search">
         <Search class="w-4 h-4" :class="{ 'animate-pulse': loading }" /> Tampilkan
       </Button>
-      <Button variant="outline" size="sm" class="gap-1.5 h-9" :disabled="exporting || loading || !data || !data.groups.length" @click="exportXlsx">
+      <Button variant="outline" size="sm" class="gap-1.5 h-9" data-guide="trial-balance.export" :disabled="exporting || loading || !data || !data.groups.length" @click="exportXlsx">
         <Download class="w-4 h-4" :class="{ 'animate-pulse': exporting }" />
         {{ exporting ? 'Mengekspor…' : 'Export Excel' }}
       </Button>
@@ -142,12 +142,12 @@ onMounted(async () => {
       Periode mencakup tanggal ≥ hari ini — movement memakai jurnal harian (dailybalance belum dihitung untuk tanggal tsb).
     </Alert>
 
-    <div v-if="!data && !loading" class="p-10 text-center text-sm text-muted italic">
+    <div v-if="!data && !loading" data-guide="trial-balance.result" class="p-10 text-center text-sm text-muted italic">
       Atur filter lalu klik "Tampilkan"
     </div>
     <div v-else-if="data && data.groups.length === 0" class="rounded-xl border border-border bg-surface p-10 text-center text-sm text-muted italic">Tidak ada data untuk filter ini.</div>
 
-    <div v-else-if="data" class="rounded-xl border border-border bg-surface overflow-x-auto">
+    <div data-guide="trial-balance.result" v-else-if="data" class="rounded-xl border border-border bg-surface overflow-x-auto">
       <table class="data-table data-table-compact">
         <thead>
           <tr>

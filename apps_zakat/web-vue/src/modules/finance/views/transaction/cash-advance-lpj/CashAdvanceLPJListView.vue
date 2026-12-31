@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Plus, Search } from 'lucide-vue-next'
+import { Plus, Printer, Search } from 'lucide-vue-next'
 import { computed, onMounted, ref, shallowRef } from 'vue'
 import { useRouter } from 'vue-router'
 
@@ -122,6 +122,7 @@ onMounted(load)
     >
       <template #actions>
         <Button
+          data-guide="cash-advance-lpj-list.create"
           v-if="auth.hasMenu('finance.transactions.cash_advance_lpj' as MenuKey)"
           size="sm"
           class="gap-1.5 h-8 text-xs"
@@ -136,7 +137,7 @@ onMounted(load)
     <Alert v-if="errorMsg" variant="destructive" class="mb-3">{{ errorMsg }}</Alert>
 
     <!-- Toolbar -->
-    <div class="flex flex-wrap items-end gap-3 rounded-t border bg-surface px-4 py-3">
+    <div data-guide="cash-advance-lpj-list.filters" class="flex flex-wrap items-end gap-3 rounded-t border bg-surface px-4 py-3">
       <div>
         <label class="mb-1 block text-xs font-medium text-muted">Dari</label>
         <DateField v-model="dateFrom" />
@@ -164,7 +165,7 @@ onMounted(load)
     </div>
 
     <!-- Paginator TOP -->
-    <div class="flex items-center justify-between border-x bg-surface px-4 py-2 flex-wrap gap-x-3 gap-y-2">
+    <div data-guide="cash-advance-lpj-list.pagination" class="flex items-center justify-between border-x bg-surface px-4 py-2 flex-wrap gap-x-3 gap-y-2">
       <span class="text-xs text-muted">
         {{ hasLoaded ? showCount : 'Pilih tanggal dan klik Tampilkan' }}
       </span>
@@ -179,7 +180,7 @@ onMounted(load)
     </div>
 
     <!-- DataTable -->
-    <AppTable class="rounded-b border">
+    <AppTable data-guide="cash-advance-lpj-list.table" class="rounded-b border">
       <template #head>
         <tr>
           <th>No. Transaksi</th>
@@ -188,18 +189,19 @@ onMounted(load)
           <th class="text-right">Nominal</th>
           <th class="text-center">Status</th>
           <th>Input Oleh</th>
+          <th class="text-right w-16">Aksi</th>
         </tr>
       </template>
       <tr v-if="!hasLoaded">
-        <td colspan="6" class="py-8 text-center text-subtle">
+        <td colspan="7" class="py-8 text-center text-subtle">
           Pilih tanggal dan klik Tampilkan untuk melihat data.
         </td>
       </tr>
       <tr v-else-if="loading">
-        <td colspan="6" class="py-8 text-center text-subtle">Memuat...</td>
+        <td colspan="7" class="py-8 text-center text-subtle">Memuat...</td>
       </tr>
       <tr v-else-if="!rows.length">
-        <td colspan="6" class="py-8 text-center text-subtle">
+        <td colspan="7" class="py-8 text-center text-subtle">
           Tidak ada transaksi pengembalian dalam periode ini.
         </td>
       </tr>
@@ -215,6 +217,19 @@ onMounted(load)
           <StatusBadge :status="row.auth_status === 'T' ? 'AUTHORIZED' : 'PENDING'" />
         </td>
         <td>{{ row.inputer }}</td>
+        <td class="text-right">
+          <button
+            v-if="row.auth_status === 'T'"
+            type="button"
+            :data-guide="rows[0] === row ? 'cash-advance-lpj-list.receipt' : undefined"
+            aria-label="Cetak Kwitansi"
+            title="Cetak Kwitansi"
+            class="p-1.5 rounded text-indigo-500 hover:bg-indigo-50 dark:hover:bg-indigo-500/15 transition-colors"
+            @click="router.push({ name: 'finance-transactions-cash-advance-lpj-receipt', params: { id: row.transaction_id } })"
+          >
+            <Printer class="w-3.5 h-3.5" aria-hidden="true" />
+          </button>
+        </td>
       </tr>
     </AppTable>
 

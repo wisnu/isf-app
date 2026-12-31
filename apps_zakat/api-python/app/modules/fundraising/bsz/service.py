@@ -333,6 +333,16 @@ async def create_bsz(body: CreateBszBody) -> BszDetail:
     async with get_pool().acquire() as conn:
         async with conn.transaction():
             bsz_id = await _next_id_gen(conn, 'BSZ', 'fund.bsz', 'bszid')
+            # Setelah baris id_gen 'BSZ' terkunci (FOR UPDATE), jadi permintaan bersamaan antre di sini.
+            used_in = await conn.fetchval("""
+                SELECT COALESCE(b.bsznumber, bt.bszid::text)
+                FROM fund.bsztransaction bt
+                LEFT JOIN fund.bsz b ON b.bszid = bt.bszid
+                WHERE bt.transactionitemid = ANY($1::int[])
+                LIMIT 1
+            """, [t.transaction_item_id for t in body.transactions])
+            if used_in:
+                raise ValueError(f'Transaksi sudah masuk BSZ {used_in}. Periksa Daftar BSZ sebelum menyimpan lagi.')
             bsz_number = await _next_bsz_number(conn, now.year, now.month)
 
             period_begin_dt = datetime.date.fromisoformat(body.period_begin)

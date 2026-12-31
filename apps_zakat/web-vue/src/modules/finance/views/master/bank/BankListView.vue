@@ -340,7 +340,7 @@ onUnmounted(() => { if (searchTimer) clearTimeout(searchTimer) })
   <div class="space-y-4">
     <PageHeader title="Rekening Bank" subtitle="Daftar rekening bank milik LAZ">
       <template #actions>
-        <Button size="sm" class="gap-1.5 h-8 text-xs" @click="router.push({ name: 'finance-bank-create' })">
+        <Button size="sm" class="gap-1.5 h-8 text-xs" data-guide="bank-list.add" @click="router.push({ name: 'finance-bank-create' })">
           <Plus class="w-3.5 h-3.5" />
           Tambah Rekening
         </Button>
@@ -348,7 +348,7 @@ onUnmounted(() => { if (searchTimer) clearTimeout(searchTimer) })
     </PageHeader>
 
     <!-- Stats cards -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" data-guide="bank-list.stats">
       <Card>
         <CardContent class="p-4">
           <p class="text-xs uppercase tracking-wide text-muted">Total Saldo IDR</p>
@@ -374,7 +374,7 @@ onUnmounted(() => { if (searchTimer) clearTimeout(searchTimer) })
     <!-- 3-part table layout -->
     <div class="rounded-xl border border-border bg-surface overflow-hidden">
       <!-- Toolbar -->
-      <div class="px-4 py-2.5 border-b border-border flex items-center gap-3">
+      <div class="px-4 py-2.5 border-b border-border flex items-center gap-3" data-guide="bank-list.toolbar">
         <div class="relative">
           <Search class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted pointer-events-none" />
           <Input
@@ -387,7 +387,7 @@ onUnmounted(() => { if (searchTimer) clearTimeout(searchTimer) })
       </div>
 
       <!-- Pagination (top) -->
-      <div class="px-4 py-2 border-b border-border flex items-center justify-between flex-wrap gap-x-3 gap-y-2">
+      <div class="px-4 py-2 border-b border-border flex items-center justify-between flex-wrap gap-x-3 gap-y-2" data-guide="bank-list.pagination">
         <span class="text-xs text-muted tabular-nums">
           <template v-if="loading">Memuat...</template>
           <template v-else-if="totalRecords > 0">
@@ -422,7 +422,7 @@ onUnmounted(() => { if (searchTimer) clearTimeout(searchTimer) })
               <th>Valuta</th>
               <th class="text-right">Saldo</th>
               <th class="text-center">Status</th>
-              <th class="col-actions">Aksi</th>
+              <th class="col-actions" data-guide="bank-list.actions">Aksi</th>
             </tr>
           </thead>
           <tbody>

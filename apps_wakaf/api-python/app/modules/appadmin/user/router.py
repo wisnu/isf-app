@@ -9,6 +9,7 @@ from app.modules.appadmin.user.schema import (
     UserCreateRequest,
     UserLimitsUpdateRequest,
     UserPasswordRequest,
+    UserProfileUpdateRequest,
     UserRolesRequest,
     UserStatusRequest,
     UserUpdateRequest,
@@ -99,6 +100,22 @@ async def reset_password(user_id: str, payload: UserPasswordRequest):
     except service.UserNotFoundError:
         return _not_found(user_id)
     return ok({"reset": True})
+
+
+@router.put("/{user_id}/profile")
+async def update_profile(user_id: str, payload: UserProfileUpdateRequest):
+    payload.updated_by = require_actor(payload.updated_by, "updated_by")
+    if not payload.display_name.strip() or not payload.primary_branch.strip():
+        return _invalid(ValueError("Nama dan cabang utama wajib diisi"))
+    if await service.get_user(user_id.upper()) is None:
+        return _not_found(user_id)
+    try:
+        result = await service.update_user_profile(user_id.upper(), payload)
+    except service.UserNotFoundError:
+        return _not_found(user_id)
+    except ValueError as e:
+        return _invalid(e)
+    return ok(result.model_dump())
 
 
 @router.put("/{user_id}/roles")

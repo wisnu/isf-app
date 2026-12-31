@@ -342,7 +342,7 @@ onMounted(() => {
     </div>
 
     <!-- Filter Panel -->
-    <div class="rounded-xl border border-border bg-surface p-4 space-y-4">
+    <div class="rounded-xl border border-border bg-surface p-4 space-y-4" data-guide="donation-confirm.filters">
       <!-- Row 1: Date Range + Branch -->
       <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
         <div class="flex flex-col gap-1">
@@ -447,7 +447,7 @@ onMounted(() => {
           </Select>
         </div>
         <div colspan="2" class="col-span-2">
-          <Button :loading="loading" @click="loadData" class="w-full">
+          <Button data-guide="donation-confirm.show" :loading="loading" @click="loadData" class="w-full">
             Tampilkan
           </Button>
         </div>
@@ -464,7 +464,7 @@ onMounted(() => {
     <!-- Table (after load) -->
     <div v-else class="rounded-xl border border-border bg-surface overflow-hidden">
       <!-- Pagination Top -->
-      <div class="px-4 py-2 border-b border-border flex items-center justify-between flex-wrap gap-x-3 gap-y-2">
+      <div class="px-4 py-2 border-b border-border flex items-center justify-between flex-wrap gap-x-3 gap-y-2" data-guide="donation-confirm.pagination">
         <span class="text-xs text-muted tabular-nums">
           <template v-if="loading">Memuat...</template>
           <template v-else-if="totalRec > 0">
@@ -485,7 +485,7 @@ onMounted(() => {
       </div>
 
       <!-- Table Content -->
-      <div class="overflow-x-auto">
+      <div class="overflow-x-auto" data-guide="donation-confirm.table">
         <table class="data-table">
           <thead>
             <tr>
@@ -495,7 +495,7 @@ onMounted(() => {
               <th>Kas/Bank</th>
               <th>Produk</th>
               <th class="text-right">Nominal</th>
-              <th class="text-center">Otorisasi</th>
+              <th class="text-center" data-guide="donation-confirm.status">Otorisasi</th>
               <th class="text-center">Posting</th>
               <th class="text-right w-40 col-actions">Aksi</th>
             </tr>
@@ -511,7 +511,7 @@ onMounted(() => {
                 Tidak ada transaksi donasi.
               </td>
             </tr>
-            <tr v-for="row in rows" :key="row.transaction_id">
+            <tr v-for="(row, idx) in rows" :key="row.transaction_id">
               <td class="font-mono text-muted-foreground">{{ row.transaction_no }}</td>
               <td>{{ dmy(row.actual_date) }}</td>
               <td>
@@ -544,7 +544,7 @@ onMounted(() => {
                 </span>
               </td>
               <td class="text-right">
-                <div class="flex items-center justify-end gap-0.5">
+                <div class="flex items-center justify-end gap-0.5" :data-guide="idx === 0 ? 'donation-confirm.actions' : undefined">
                   <button aria-label="Detail"
                     v-if="perm.canDetail.value"
                     class="p-1 rounded hover:bg-muted transition-colors"

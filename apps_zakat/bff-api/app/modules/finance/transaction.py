@@ -3,7 +3,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import JSONResponse
 from app.services.auth import require_menu
-from app.services.session_ctx import branch_scope, resolve_branch, session_json
+from app.services.session_ctx import branch_scope, resolve_branch, session_json, session_user_id
 from app.services.proxy import get_api_python
 from app.shared.config import settings
 import httpx
@@ -652,18 +652,69 @@ def _session(request: Request) -> dict:
     return {'user_id': user_id, 'branch': branch}
 
 
+_LPJ_BASE = '/api/transaction/cash-advance-settlement'
+# Field identitas/cabang yang selalu berasal dari sesi — dibuang dari body & items[].
+_LPJ_STRIP = ('branch_code', 'user_id', 'inputer', 'inputer_id', 'created_by', 'updated_by', 'authorizer_id')
+
+
+async def _lpj_get(path: str, params: dict) -> JSONResponse:
+    downstream = await get_api_python(f'{_LPJ_BASE}{path}', params=params)
+    return JSONResponse(status_code=downstream.status_code, content=downstream.json())
+
+
+# LPJ tidak lintas cabang: semua lookup dikunci ke resolve_branch (single → primary; all → diminta/primary).
 @cash_advance_settlement_router.get('/lookup/open-cash-advance')
 async def lookup_open_cash_advance(
     request: Request,
     _: str = Depends(require_menu(_MENU)),
-    employee_id: str = Query(...),
+    employee_id: str = Query(..., min_length=1, max_length=50),
+    branch_code: str | None = Query(default=None, max_length=10),
 ):
-    s = _session(request)
-    params: dict = {'employee_id': employee_id}
-    if s['branch']:
-        params['branch_code'] = s['branch']
-    downstream = await get_api_python('/api/transaction/cash-advance-settlement/lookup/open-cash-advance', params=params)
-    return JSONResponse(status_code=downstream.status_code, content=downstream.json())
+    branch = resolve_branch(request, branch_code)
+    return await _lpj_get('/lookup/open-cash-advance', {'employee_id': employee_id, 'branch_code': branch})
+
+
+@cash_advance_settlement_router.get('/lookup/cash-account')
+async def lookup_lpj_cash_account(
+    request: Request,
+    _: str = Depends(require_menu(_MENU)),
+    search: str = Query(default='', max_length=100),
+    branch_code: str | None = Query(default=None, max_length=10),
+):
+    branch = resolve_branch(request, branch_code)
+    return await _lpj_get('/lookup/cash-account', {'branch_code': branch, 'search': search})
+
+
+@cash_advance_settlement_router.get('/lookup/fund-product-account')
+async def lookup_lpj_fund_product_account(
+    request: Request,
+    _: str = Depends(require_menu(_MENU)),
+    cash_account_no: str = Query(..., min_length=1, max_length=50),
+    branch_code: str | None = Query(default=None, max_length=10),
+):
+    branch = resolve_branch(request, branch_code)
+    return await _lpj_get('/lookup/fund-product-account', {'cash_account_no': cash_account_no, 'branch_code': branch})
+
+
+@cash_advance_settlement_router.get('/lookup/dist-product')
+async def lookup_lpj_dist_product(
+    request: Request,
+    _: str = Depends(require_menu(_MENU)),
+    search: str = Query(default='', max_length=100),
+    branch_code: str | None = Query(default=None, max_length=10),
+):
+    branch = resolve_branch(request, branch_code)
+    return await _lpj_get('/lookup/dist-product', {'branch_code': branch, 'search': search})
+
+
+@cash_advance_settlement_router.get('/lookup/gl-account')
+async def lookup_lpj_gl_account(
+    request: Request,
+    _: str = Depends(require_menu(_MENU)),
+    search: str = Query(default='', max_length=100),
+):
+    session_user_id(request)  # GL = master global (tanpa cabang); tetap wajib login
+    return await _lpj_get('/lookup/gl-account', {'search': search})
 
 
 @cash_advance_settlement_router.get('/')
@@ -697,13 +748,42 @@ async def create_pengembalian(
     request: Request,
     _: str = Depends(require_menu(_MENU)),
 ):
-    s = _session(request)
-    body = await session_json(request)
-    params = {'user_id': s['user_id'], 'branch_code': resolve_branch(request, body.get('branch_code'))}
-    url = f"{settings.api_python_base_url}/api/transaction/cash-advance-settlement"
+    # Identitas & cabang dari sesi (query), bukan body; status 409 (hold guard)/422 diteruskan apa adanya.
+    body = await session_json(request, identity=('inputer_id',), force_branch=True)
+    params = {'user_id': session_user_id(request), 'branch_code': body.get('branch_code')}
+    for key in _LPJ_STRIP:
+        body.pop(key, None)
+    body.pop('inputer_id', None)
+    items = body.get('items')
+    if isinstance(items, list):
+        for it in items:
+            if isinstance(it, dict):
+                for key in _LPJ_STRIP + ('inputer_id',):
+                    it.pop(key, None)
+    url = f"{settings.api_python_base_url}{_LPJ_BASE}"
     async with internal_client(timeout=30.0) as client:
         resp = await client.post(url, json=body, params=params)
     return JSONResponse(status_code=resp.status_code, content=resp.json())
+
+
+# Fase B — detail & kwitansi. Didaftarkan SETELAH /lookup/* agar tidak tertangkap path param.
+@cash_advance_settlement_router.get('/{transaction_id}/receipt')
+async def receipt_pengembalian(
+    transaction_id: int,
+    request: Request,
+    _: str = Depends(require_menu(_MENU)),
+):
+    params = {**branch_scope(request), 'printed_by': session_user_id(request)}
+    return await _lpj_get(f'/{transaction_id}/receipt', params)
+
+
+@cash_advance_settlement_router.get('/{transaction_id}')
+async def detail_pengembalian(
+    transaction_id: int,
+    request: Request,
+    _: str = Depends(require_menu(_MENU)),
+):
+    return await _lpj_get(f'/{transaction_id}', branch_scope(request))
 
 inter_account_transfer_router = APIRouter(prefix='/api/finance/transaction/inter-account-transfer', tags=['inter-account-transfer'])
 

@@ -121,7 +121,7 @@ onMounted(load)
   <div class="space-y-4">
     <PageHeader title="Pengeluaran Amil" subtitle="Daftar transaksi pengeluaran dana amil.">
       <template #actions>
-        <Button size="sm" @click="router.push({ name: 'finance-transactions-amil-expense-create' })">
+        <Button data-guide="amil-expense-list.create" size="sm" @click="router.push({ name: 'finance-transactions-amil-expense-create' })">
           <Plus aria-hidden="true" class="w-3.5 h-3.5" />
           Tambah Pengeluaran Amil
         </Button>
@@ -132,7 +132,7 @@ onMounted(load)
 
     <div class="space-y-0">
       <!-- Toolbar -->
-      <div class="flex flex-wrap items-end gap-2 rounded-t border border-border bg-surface px-3 py-2.5">
+      <div data-guide="amil-expense-list.filters" class="flex flex-wrap items-end gap-2 rounded-t border border-border bg-surface px-3 py-2.5">
         <div class="flex items-end gap-2">
           <div>
             <label class="mb-1 block text-xs font-medium text-muted">Dari</label>
@@ -150,7 +150,7 @@ onMounted(load)
       </div>
 
       <!-- Count + pagination -->
-      <div class="flex items-center justify-between border-x border-border bg-surface px-3 py-1.5 flex-wrap gap-x-3 gap-y-2">
+      <div data-guide="amil-expense-list.pagination" class="flex items-center justify-between border-x border-border bg-surface px-3 py-1.5 flex-wrap gap-x-3 gap-y-2">
         <span class="text-xs text-muted">
           {{ showCount }}
         </span>
@@ -165,7 +165,7 @@ onMounted(load)
       </div>
 
       <!-- Table -->
-      <AppTable class="rounded-b border border-border">
+      <AppTable data-guide="amil-expense-list.table" class="rounded-b border border-border">
         <template #head>
           <tr>
             <th>No. Transaksi</th>

@@ -150,13 +150,13 @@ function onDeleted() {
   <div class="space-y-4">
     <PageHeader title="Pengembalian Realisasi Program" subtitle="Kelola pengembalian dana dari realisasi program penyaluran.">
       <template #actions>
-        <Button v-if="canAdd" :icon="Plus" size="sm" @click="openCreate">Tambah</Button>
+        <Button v-if="canAdd" :icon="Plus" size="sm" data-guide="return.add" @click="openCreate">Tambah</Button>
       </template>
     </PageHeader>
 
     <!-- ── Toolbar ── -->
     <div class="rounded-xl border border-border bg-surface overflow-hidden">
-      <div class="flex flex-wrap items-end gap-3 border-b border-border px-4 py-3">
+      <div class="flex flex-wrap items-end gap-3 border-b border-border px-4 py-3" data-guide="return.filters">
         <div class="flex flex-wrap items-end gap-2 flex-1">
           <div class="flex flex-col gap-1">
             <span class="text-xs text-muted">Tanggal Dari</span>
@@ -173,7 +173,7 @@ function onDeleted() {
       </div>
 
       <!-- ── Pagination ── -->
-      <div class="border-b border-border px-4 py-2 flex items-center justify-between flex-wrap gap-x-3 gap-y-2">
+      <div class="border-b border-border px-4 py-2 flex items-center justify-between flex-wrap gap-x-3 gap-y-2" data-guide="return.pagination">
         <span class="text-xs text-muted tabular-nums">
           <template v-if="loading">Memuat...</template>
           <template v-else-if="totalRec > 0">
@@ -193,7 +193,7 @@ function onDeleted() {
       </div>
 
       <!-- ── Table ── -->
-      <div class="overflow-x-auto">
+      <div class="overflow-x-auto" data-guide="return.table">
         <div v-if="errorMsg" class="p-4 text-sm text-red-600 dark:text-red-400">{{ errorMsg }}</div>
         <div v-else-if="loading" class="p-8 text-center text-sm text-subtle">Memuat...</div>
         <div v-else-if="rows.length === 0" class="p-8 text-center text-sm text-subtle">

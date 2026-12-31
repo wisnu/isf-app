@@ -5,5 +5,5 @@ import { appadminDashboardKpis } from '../dashboard'
 </script>
 
 <template>
-  <ModuleDashboard domain="appadmin" :kpis="appadminDashboardKpis" />
+  <ModuleDashboard data-guide="appadmin-dashboard.kpis" domain="appadmin" :kpis="appadminDashboardKpis" />
 </template>

@@ -107,7 +107,7 @@ async function execute() {
 
 <template>
   <div class="space-y-4">
-    <Card>
+    <Card data-guide="security.passkey">
       <CardHeader class="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
         <CardTitle class="flex items-center gap-2"><Fingerprint class="w-5 h-5" /> Passkey</CardTitle>
         <Button :disabled="!supported || !config.enabled || loadingPasskeys || busy || registering" @click="registering = true">
@@ -133,10 +133,10 @@ async function execute() {
       </CardContent>
     </Card>
 
-    <Card>
+    <Card data-guide="security.devices">
       <CardHeader class="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
         <CardTitle class="flex items-center gap-2"><MonitorSmartphone class="w-5 h-5" /> Perangkat yang login</CardTitle>
-        <Button variant="outline" class="h-auto whitespace-normal" :disabled="loadingSessions || busy || !sessions.some(item => !item.current)" @click="action = { kind: 'others' }">
+        <Button variant="outline" class="h-auto whitespace-normal" data-guide="security.revoke-others" :disabled="loadingSessions || busy || !sessions.some(item => !item.current)" @click="action = { kind: 'others' }">
           Keluarkan semua perangkat lain
         </Button>
       </CardHeader>

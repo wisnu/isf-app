@@ -379,7 +379,7 @@ onMounted(() => {
       <div class="w-full max-lg:contents space-y-3 lg:w-[380px] lg:flex-shrink-0 lg:sticky lg:top-[64px]">
 
         <!-- Header form card -->
-        <div class="rounded-lg border border-border bg-surface overflow-hidden">
+        <div data-guide="amil-expense.header" class="rounded-lg border border-border bg-surface overflow-hidden">
           <!-- Card header bar -->
           <div class="flex items-center justify-between bg-slate-800 px-4 py-2">
             <h2 class="font-bold text-xs tracking-widest text-white uppercase">Header Pengeluaran Amil</h2>
@@ -401,7 +401,7 @@ onMounted(() => {
             </div>
 
             <!-- Payment Type Tabs -->
-            <div>
+            <div data-guide="amil-expense.payment">
               <label class="mb-1 block text-xs font-medium text-muted">Jenis Pembayaran</label>
               <div class="flex gap-1 mb-3">
                 <button
@@ -531,7 +531,7 @@ onMounted(() => {
         </div>
 
         <!-- Summary card -->
-        <div class="rounded-lg border border-border bg-surface overflow-hidden max-lg:order-last">
+        <div data-guide="amil-expense.summary" class="rounded-lg border border-border bg-surface overflow-hidden max-lg:order-last">
           <!-- Card header bar -->
           <div class="flex items-center justify-between bg-slate-700 px-4 py-2">
             <h2 class="font-bold text-xs tracking-widest text-white uppercase">Ringkasan</h2>
@@ -553,6 +553,7 @@ onMounted(() => {
                 Batal
               </button>
               <button
+                data-guide="amil-expense.submit"
                 class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-2 rounded text-sm shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
                 :disabled="saving || formItems.length === 0"
                 @click="submitForm"
@@ -576,14 +577,14 @@ onMounted(() => {
 
         <!-- Toolbar: add button -->
         <div class="border-b border-border bg-surface-muted px-3 py-2 dark:bg-surface-muted/50">
-          <Button size="sm" variant="outline" @click="addItem">
+          <Button data-guide="amil-expense.add-item" size="sm" variant="outline" @click="addItem">
             <Plus class="h-3.5 w-3.5" />
             Tambah Baris
           </Button>
         </div>
 
         <!-- Items table -->
-        <div class="overflow-x-auto">
+        <div data-guide="amil-expense.items" class="overflow-x-auto">
           <table v-stack-mobile class="data-table">
             <thead>
               <tr>

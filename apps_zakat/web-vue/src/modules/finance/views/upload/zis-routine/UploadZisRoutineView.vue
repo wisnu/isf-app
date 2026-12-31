@@ -157,7 +157,7 @@ async function submitForAuthorization() {
       subtitle="Upload transaksi penghimpunan dana rutin (potongan ZIS pegawai / Human Capital) dari file Excel."
     >
       <template #actions>
-        <Button size="sm" variant="outline" @click="router.push({ name: 'finance-upload-zis-routine-list' })">
+        <Button size="sm" variant="outline" data-guide="upload-zis-routine.list" @click="router.push({ name: 'finance-upload-zis-routine-list' })">
           <List class="mr-1 h-3.5 w-3.5" aria-hidden="true" /> Daftar Upload
         </Button>
       </template>
@@ -187,6 +187,7 @@ async function submitForAuthorization() {
       <section class="rounded-xl border border-border bg-surface p-4">
         <div class="grid gap-4 lg:grid-cols-[1fr_auto]">
           <div
+            data-guide="upload-zis-routine.file"
             role="button"
             tabindex="0"
             :class="[
@@ -238,9 +239,9 @@ async function submitForAuthorization() {
           <div class="flex flex-wrap items-end gap-3">
             <div class="flex flex-col gap-1">
               <label class="text-xs font-medium text-muted">Tanggal Transaksi</label>
-              <DateField v-model="transactionDate" />
+              <DateField v-model="transactionDate" data-guide="upload-zis-routine.date" />
             </div>
-            <Button :disabled="!selectedFile || !transactionDate || loading" @click="parseFile">
+            <Button data-guide="upload-zis-routine.parse" :disabled="!selectedFile || !transactionDate || loading" @click="parseFile">
               <Upload class="mr-1 h-4 w-4" aria-hidden="true" />
               {{ loading && phase === 'idle' ? 'Membaca…' : phase === 'preview' ? 'Baca Ulang' : 'Proses Baca File' }}
             </Button>
@@ -267,6 +268,7 @@ async function submitForAuthorization() {
         />
 
         <HcZisPreview
+          data-guide="upload-zis-routine.preview"
           :items="items"
           :batch-period-desc="parseResult.batch_period_desc"
           :transaction-date="transactionDate"
@@ -281,7 +283,7 @@ async function submitForAuthorization() {
           <Button variant="outline" :disabled="loading" @click="resetUpload">
             <RotateCcw class="mr-1 h-4 w-4" aria-hidden="true" /> Batal
           </Button>
-          <Button :disabled="!canSubmit" @click="confirmOpen = true">
+          <Button data-guide="upload-zis-routine.submit" :disabled="!canSubmit" @click="confirmOpen = true">
             <Send class="mr-1 h-4 w-4" aria-hidden="true" /> Simpan &amp; Kirim ke Otorisasi
           </Button>
         </div>

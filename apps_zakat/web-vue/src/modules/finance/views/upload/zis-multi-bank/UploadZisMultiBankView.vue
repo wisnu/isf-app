@@ -181,11 +181,11 @@ async function submitBatch() {
       subtitle="Upload transaksi penerimaan ZIS dari mutasi beberapa rekening bank (file Excel)."
     >
       <template #actions>
-        <Button size="sm" variant="outline" :disabled="downloading" @click="downloadTemplate">
+        <Button size="sm" variant="outline" data-guide="upload-zis-multi-bank.template" :disabled="downloading" @click="downloadTemplate">
           <Download class="mr-1 h-3.5 w-3.5" aria-hidden="true" />
           {{ downloading ? 'Mengunduh…' : 'Template' }}
         </Button>
-        <Button size="sm" variant="outline" @click="router.push({ name: 'finance-upload-zis-multi-bank-list' })">
+        <Button size="sm" variant="outline" data-guide="upload-zis-multi-bank.list" @click="router.push({ name: 'finance-upload-zis-multi-bank-list' })">
           <List class="mr-1 h-3.5 w-3.5" aria-hidden="true" /> Daftar Upload
         </Button>
       </template>
@@ -217,6 +217,7 @@ async function submitBatch() {
       <section class="rounded-xl border border-border bg-surface p-4">
         <div class="grid gap-4 lg:grid-cols-[1fr_auto]">
           <div
+            data-guide="upload-zis-multi-bank.file"
             role="button"
             tabindex="0"
             :class="[
@@ -266,14 +267,14 @@ async function submitBatch() {
           </div>
 
           <div class="flex flex-wrap items-end gap-3">
-            <Button :disabled="!selectedFile || parsing" @click="parseFile">
+            <Button data-guide="upload-zis-multi-bank.parse" :disabled="!selectedFile || parsing" @click="parseFile">
               <Upload class="mr-1 h-4 w-4" aria-hidden="true" />
               {{ parsing ? 'Membaca…' : phase === 'preview' ? 'Baca Ulang' : 'Proses Baca File' }}
             </Button>
           </div>
         </div>
 
-        <div class="mt-4 flex flex-col gap-1">
+        <div class="mt-4 flex flex-col gap-1" data-guide="upload-zis-multi-bank.description">
           <label for="zmb-description" class="text-xs font-medium text-muted">
             Keterangan Batch <span class="text-destructive">*</span>
           </label>
@@ -299,7 +300,7 @@ async function submitBatch() {
 
       <!-- ── Langkah 2: preview ───────────────────────────────── -->
       <template v-if="phase === 'preview' && parseResult">
-        <ZisMultiBankPreview :rows="rows" :filename="parseResult.filename" />
+        <ZisMultiBankPreview data-guide="upload-zis-multi-bank.preview" :rows="rows" :filename="parseResult.filename" />
 
         <!-- Aksi -->
         <div class="sticky bottom-0 z-10 -mx-1 flex flex-wrap items-center justify-end gap-3 border-t border-border bg-background/95 px-1 py-3 backdrop-blur">
@@ -312,7 +313,7 @@ async function submitBatch() {
           <Button variant="outline" :disabled="submitting" @click="resetUpload">
             <RotateCcw class="mr-1 h-4 w-4" aria-hidden="true" /> Batal
           </Button>
-          <Button :disabled="!canSubmit" @click="confirmOpen = true">
+          <Button data-guide="upload-zis-multi-bank.submit" :disabled="!canSubmit" @click="confirmOpen = true">
             <Send class="mr-1 h-4 w-4" aria-hidden="true" /> Simpan &amp; Kirim ke Otorisasi
           </Button>
         </div>

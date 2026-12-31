@@ -226,3 +226,61 @@ async def test_role_menu_own_role_allowed_for_admin(downstream, monkeypatch):
     payload = admin_mod.RoleMenuPermissionUpdateIn(role_id="ADM", permissions=[])
     resp = await admin_mod.put_role_menu_permission(payload, req, user_id="ACTOR")
     assert resp.status_code == 200
+
+
+# ── PUT /users/{id}/profile — data + role dalam satu request ─────────────────
+
+def _profile(roles):
+    return admin_mod.UserProfileIn(display_name="Ani", primary_branch="001", branch_access="single", roles=roles)
+
+
+async def test_profile_self_change_blocked(downstream):
+    req, _ = _request(["ADM"], user_id="BUDI")
+    resp = await admin_mod.update_user_profile("BUDI", _profile(["KEU"]), req, user_id="BUDI")
+    assert resp.status_code == 403 and _code(resp) == "FORBIDDEN_SELF_CHANGE"
+    assert downstream["writes"] == []
+
+
+async def test_profile_non_admin_cannot_grant_adm_nothing_written(downstream):
+    downstream["roles"] = ["KEU"]
+    req, _ = _request(["SPVADM"])
+    resp = await admin_mod.update_user_profile("ANI", _profile(["KEU", "adm"]), req, user_id="ACTOR")
+    assert resp.status_code == 403 and _code(resp) == "FORBIDDEN_ADMIN_ROLE"
+    assert downstream["writes"] == []  # data user pun tidak ikut tersimpan
+
+
+async def test_profile_non_admin_cannot_touch_admin_target(downstream):
+    downstream["roles"] = ["ADM"]
+    req, _ = _request(["SPVADM"])
+    resp = await admin_mod.update_user_profile("BOSS", _profile(["ADM"]), req, user_id="ACTOR")
+    assert resp.status_code == 403 and _code(resp) == "FORBIDDEN_ADMIN_TARGET"
+    assert downstream["writes"] == []
+
+
+async def test_profile_lookup_failure_fails_closed(downstream):
+    downstream["detail_status"] = 500
+    req, _ = _request(["SPVADM"])
+    resp = await admin_mod.update_user_profile("ANI", _profile(["KEU"]), req, user_id="ACTOR")
+    assert resp.status_code == 502
+    assert downstream["writes"] == []
+
+
+async def test_profile_single_write_and_single_audit(downstream):
+    downstream["roles"] = ["KEU"]
+    req, audit = _request(["SPVADM"])
+    resp = await admin_mod.update_user_profile("ani", _profile(["acc", "KEU", " "]), req, user_id="ACTOR")
+    assert resp.status_code == 200
+    assert downstream["writes"] == [(
+        "PUT", "/api/appadmin/users/ANI/profile",
+        {"display_name": "Ani", "primary_branch": "001", "branch_access": "single",
+         "roles": ["ACC", "KEU"], "updated_by": "ACTOR"},
+    )]
+    assert [e for e, _ in audit.events] == ["user_profile_updated"]
+    assert audit.events[0][1]["payload"]["roles"] == ["ACC", "KEU"]
+
+
+def test_profile_rejects_bad_branch_access_and_branch_code():
+    with pytest.raises(Exception):
+        admin_mod.UserProfileIn(display_name="A", primary_branch="001", branch_access="x", roles=[])
+    with pytest.raises(Exception):
+        admin_mod.UserProfileIn(display_name="A", primary_branch="0'1", roles=[])

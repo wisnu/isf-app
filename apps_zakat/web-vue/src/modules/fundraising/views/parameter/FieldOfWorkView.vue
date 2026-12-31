@@ -159,7 +159,7 @@ onMounted(() => { void loadData() })
   <div class="space-y-4">
     <PageHeader title="Bidang Pekerjaan Donatur" subtitle="Parameter bidang pekerjaan donatur individu">
       <template #actions>
-        <Button v-if="canAdd" size="sm" class="gap-1.5 h-8 text-xs" @click="openCreate">
+        <Button v-if="canAdd" size="sm" class="gap-1.5 h-8 text-xs" data-guide="field-of-work.add" @click="openCreate">
           <Plus class="w-3.5 h-3.5" />
           Tambah
         </Button>
@@ -172,7 +172,7 @@ onMounted(() => { void loadData() })
 
     <div class="rounded-xl border border-border bg-surface overflow-hidden">
       <!-- Toolbar -->
-      <div class="px-4 py-2.5 border-b border-border flex items-center gap-3">
+      <div class="px-4 py-2.5 border-b border-border flex items-center gap-3" data-guide="field-of-work.search">
         <div class="relative flex-1 max-w-xs">
           <Search class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
           <Input v-model="searchInput" size="sm" class="w-full pl-8" type="text" placeholder="Cari nama..." />
@@ -183,7 +183,7 @@ onMounted(() => { void loadData() })
       </div>
 
       <!-- Pagination (di atas tabel) -->
-      <div class="px-4 py-2 border-b border-border flex items-center justify-between flex-wrap gap-x-3 gap-y-2">
+      <div class="px-4 py-2 border-b border-border flex items-center justify-between flex-wrap gap-x-3 gap-y-2" data-guide="field-of-work.pagination">
         <span class="text-xs text-muted tabular-nums">
           <template v-if="loading">Memuat...</template>
           <template v-else-if="totalRec > 0">
@@ -198,7 +198,7 @@ onMounted(() => { void loadData() })
       </div>
 
       <div class="overflow-x-auto">
-        <table v-stack-mobile class="data-table">
+        <table v-stack-mobile class="data-table" data-guide="field-of-work.table">
           <thead>
             <tr>
               <th>Nama Bidang Pekerjaan</th>
@@ -213,11 +213,11 @@ onMounted(() => { void loadData() })
             <tr v-else-if="rows.length === 0">
               <td colspan="3" class="py-8 text-center text-muted-foreground italic">Belum ada data bidang pekerjaan.</td>
             </tr>
-            <tr v-for="row in rows" :key="row.field_of_work_id">
+            <tr v-for="(row, idx) in rows" :key="row.field_of_work_id">
               <td class="font-medium">{{ row.name || '—' }}</td>
               <td class="font-mono">{{ row.npwz_code || '—' }}</td>
               <td v-if="canEdit || canDelete">
-                <div class="flex items-center justify-end gap-0.5">
+                <div class="flex items-center justify-end gap-0.5" :data-guide="idx === 0 ? 'field-of-work.actions' : undefined">
                   <button v-if="canEdit" aria-label="Ubah" title="Ubah" class="p-1.5 rounded hover:bg-muted text-muted-foreground hover:text-blue-600 dark:hover:text-blue-400 transition-colors" @click="openEdit(row)">
                     <Pencil aria-hidden="true" class="w-3.5 h-3.5" />
                   </button>

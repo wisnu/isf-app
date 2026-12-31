@@ -153,7 +153,7 @@ onMounted(() => loadAccounts())
 
     <!-- Filter -->
     <div class="rounded-xl border border-border bg-surface p-4 flex flex-wrap items-end gap-4">
-      <div class="flex flex-col gap-1 min-w-[20rem] flex-1">
+      <div data-guide="receivable-inquiry.account" class="flex flex-col gap-1 min-w-[20rem] flex-1">
         <label class="text-xs font-medium text-muted">Rekening Piutang</label>
         <Select
           size="sm"
@@ -172,7 +172,7 @@ onMounted(() => loadAccounts())
           </optgroup>
         </Select>
       </div>
-      <div class="flex flex-col gap-1">
+      <div data-guide="receivable-inquiry.period" class="flex flex-col gap-1">
         <label class="text-xs font-medium text-muted">Tanggal Awal</label>
         <DateField v-model="begin" />
       </div>
@@ -181,13 +181,14 @@ onMounted(() => loadAccounts())
         <DateField v-model="end" />
       </div>
       <div class="flex gap-2">
-        <Button size="sm" class="gap-1.5 h-9" :disabled="loading" @click="load">
+        <Button size="sm" data-guide="receivable-inquiry.show" class="gap-1.5 h-9" :disabled="loading" @click="load">
           <Search class="w-4 h-4" :class="{ 'animate-pulse': loading }" />
           Tampilkan
         </Button>
         <Button
           size="sm"
           variant="outline"
+          data-guide="receivable-inquiry.export"
           class="gap-1.5 h-9"
           :disabled="!canExport || exporting"
           @click="exportXlsx"
@@ -228,7 +229,7 @@ onMounted(() => loadAccounts())
       </div>
 
       <!-- Balance summary cards -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div data-guide="receivable-inquiry.summary" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div class="rounded-xl border border-border bg-surface p-4">
           <div class="text-xs text-muted mb-1">Saldo Awal</div>
           <div class="text-lg font-semibold tabular-nums">{{ fmt(result.beginning_balance) }}</div>
@@ -261,7 +262,7 @@ onMounted(() => loadAccounts())
       </div>
 
       <!-- Transaction table -->
-      <div class="rounded-b-xl border border-border overflow-hidden">
+      <div data-guide="receivable-inquiry.table" class="rounded-b-xl border border-border overflow-hidden">
         <DataTable
           :value="pagedRows"
           size="small"

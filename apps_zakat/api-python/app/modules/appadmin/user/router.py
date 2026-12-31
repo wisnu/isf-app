@@ -10,6 +10,7 @@ from app.modules.appadmin.user.schema import (
     UserEmployeeRequest,
     UserLimitsUpdateRequest,
     UserPasswordRequest,
+    UserProfileUpdateRequest,
     UserRolesRequest,
     UserStatusRequest,
     UserUpdateRequest,
@@ -78,6 +79,23 @@ async def update_user(user_id: str, payload: UserUpdateRequest):
     if existing is None:
         return JSONResponse(status_code=404, content=err("NOT_FOUND", f"User '{user_id}' tidak ditemukan"))
     result = await service.update_user(user_id.upper(), payload)
+    return ok(result.model_dump())
+
+
+@router.put("/{user_id}/profile")
+async def update_profile(user_id: str, payload: UserProfileUpdateRequest):
+    payload.updated_by = require_actor(payload.updated_by, "updated_by")
+    if payload.branch_access not in ("single", "all"):
+        return JSONResponse(status_code=422, content=err("VALIDATION_ERROR", "Tipe akses cabang tidak valid"))
+    if not payload.display_name.strip() or not payload.primary_branch.strip():
+        return JSONResponse(status_code=422, content=err("VALIDATION_ERROR", "Nama dan cabang utama wajib diisi"))
+    existing = await service.get_user(user_id.upper())
+    if existing is None:
+        return JSONResponse(status_code=404, content=err("NOT_FOUND", f"User '{user_id}' tidak ditemukan"))
+    try:
+        result = await service.update_user_profile(user_id.upper(), payload)
+    except ValueError as e:
+        return JSONResponse(status_code=400, content=err("VALIDATION_ERROR", safe_error(e)))
     return ok(result.model_dump())
 
 

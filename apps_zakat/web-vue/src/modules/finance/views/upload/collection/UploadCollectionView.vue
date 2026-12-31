@@ -131,6 +131,7 @@ async function submitUntukOtorisasi() {
     <div v-if="phase === 'idle' || phase === 'preview'" class="space-y-4">
       <div class="flex flex-wrap items-center gap-3">
         <input
+          data-guide="upload-collection.file"
           type="file"
           accept=".xls,.xlsx"
           class="block cursor-pointer text-sm text-muted file:mr-3 file:cursor-pointer file:rounded file:border-0 file:bg-primary file:px-3 file:py-1.5 file:text-xs file:text-primary-foreground"
@@ -142,10 +143,10 @@ async function submitUntukOtorisasi() {
             }
           "
         />
-        <Button size="sm" variant="outline" @click="downloadTemplate">
+        <Button size="sm" variant="outline" data-guide="upload-collection.template" @click="downloadTemplate">
           <Download class="mr-1 h-3.5 w-3.5" /> Template
         </Button>
-        <Button size="sm" :disabled="!selectedFile || loading" @click="parseFile">
+        <Button size="sm" data-guide="upload-collection.parse" :disabled="!selectedFile || loading" @click="parseFile">
           {{ loading ? 'Membaca...' : 'Parse File' }}
         </Button>
       </div>
@@ -154,6 +155,7 @@ async function submitUntukOtorisasi() {
 
       <template v-if="phase === 'preview' && rows.length">
         <div
+          data-guide="upload-collection.summary"
           class="flex items-center gap-6 rounded-lg border border-border bg-surface px-4 py-2 text-sm text-muted"
         >
           <span>{{ validRows.length }} baris akan disimpan</span>
@@ -257,7 +259,7 @@ async function submitUntukOtorisasi() {
         </div>
 
         <div class="flex justify-end">
-          <Button :disabled="!canSave || loading" @click="submitUntukOtorisasi">
+          <Button data-guide="upload-collection.submit" :disabled="!canSave || loading" @click="submitUntukOtorisasi">
             {{ loading ? 'Mengirim...' : 'Submit untuk Otorisasi' }}
           </Button>
         </div>

@@ -22,6 +22,7 @@ from app.modules.appadmin.user.schema import (
     UserLimitsUpdateRequest,
     UserListItem,
     UserPasswordRequest,
+    UserProfileUpdateRequest,
     UserRolesRequest,
     UserStatusRequest,
     UserUpdateRequest,
@@ -206,8 +207,9 @@ async def create_user(payload: UserCreateRequest) -> UserDetail:
         async with conn.transaction():
             auth_id = await _ensure_auth_user(conn, user_id, payload.display_name)
             await conn.execute(
-                "INSERT INTO isf_auth.user_credentials (user_id, password_hash) "
-                "VALUES ($1, $2) ON CONFLICT (user_id) DO UPDATE SET password_hash = EXCLUDED.password_hash",
+                "INSERT INTO isf_auth.user_credentials (user_id, password_hash, password_changed_at) "
+                "VALUES ($1, $2, NOW()) ON CONFLICT (user_id) DO UPDATE SET "
+                "password_hash = EXCLUDED.password_hash, password_changed_at = NOW()",
                 auth_id, payload.password_hash,
             )
 
@@ -224,6 +226,59 @@ async def update_user(user_id: str, payload: UserUpdateRequest) -> UserDetail:
         payload.display_name, payload.primary_branch, branch_access_code,
         payload.updated_by, datetime.now(), user_id,
     )
+    async with get_isf_auth_pool().acquire() as conn:
+        await conn.execute(
+            "UPDATE isf_auth.users SET display_name=$1 WHERE username=$2",
+            payload.display_name, user_id.strip().upper(),
+        )
+    result = await get_user(user_id)
+    assert result is not None
+    return result
+
+
+async def _check_known(conn, *, roles: list[str], branch: str) -> None:
+    """Tolak id_peran / kode_cabang yang tidak ada (ValueError → 400 di router)."""
+    if roles:
+        known = await conn.fetch(
+            "SELECT id_peran FROM enterprise.peran WHERE id_peran = ANY(CAST($1 AS text[]))", roles
+        )
+        missing = sorted(set(roles) - {r["id_peran"] for r in known})
+        if missing:
+            raise ValueError(f"Role tidak dikenal: {', '.join(missing)}")
+    if not await conn.fetchval("SELECT 1 FROM enterprise.cabang WHERE kode_cabang = $1", branch):
+        raise ValueError(f"Cabang tidak dikenal: {branch}")
+
+
+async def update_user_profile(user_id: str, payload: UserProfileUpdateRequest) -> UserDetail:
+    """Data user + role dalam satu transaksi DB bisnis: gagal di mana pun → tidak ada yang tersimpan.
+
+    `listcabangdiizinkan` tidak dihapus (data legacy tetap); cabang utama hanya ditambahkan
+    bila belum ada, sama seperti saat user dibuat. `isf_auth.users.display_name` ada di DB lain,
+    jadi disinkronkan setelah commit (kosmetik — nama sumber kebenaran tetap di enterprise.userapp).
+    """
+    branch_access_code = "S" if payload.branch_access == "all" else "T"
+    roles = sorted({r.strip().upper() for r in payload.roles if r and r.strip()})
+    async with get_pool().acquire() as conn:
+        async with conn.transaction():
+            await _check_known(conn, roles=roles, branch=payload.primary_branch)
+            await conn.execute(
+                "UPDATE enterprise.userapp SET nama_user=$1, kode_cabang=$2, tipe_akses_cabang=$3, "
+                "user_perbarui=$4, tanggal_perbarui=$5 WHERE id_user=$6",
+                payload.display_name, payload.primary_branch, branch_access_code,
+                payload.updated_by, datetime.now(), user_id,
+            )
+            await conn.execute("DELETE FROM enterprise.listperanuser WHERE id_user=$1", user_id)
+            if roles:
+                await conn.executemany(
+                    "INSERT INTO enterprise.listperanuser (id_peran, id_user, level_peranuser) "
+                    "VALUES ($1, $2, 1) ON CONFLICT DO NOTHING",
+                    [(role_id, user_id) for role_id in roles],
+                )
+            await conn.execute(
+                "INSERT INTO enterprise.listcabangdiizinkan (id_user, kode_cabang) "
+                "VALUES ($1, $2) ON CONFLICT DO NOTHING",
+                user_id, payload.primary_branch,
+            )
     async with get_isf_auth_pool().acquire() as conn:
         await conn.execute(
             "UPDATE isf_auth.users SET display_name=$1 WHERE username=$2",
@@ -258,9 +313,9 @@ async def reset_user_password(user_id: str, payload: UserPasswordRequest) -> Non
             # User legacy tanpa baris isf_auth dibuatkan; user seed ber-id `usr_…` dipakai id-nya.
             auth_id = await _ensure_auth_user(conn, username, username)
             await conn.execute(
-                "INSERT INTO isf_auth.user_credentials (user_id, password_hash) "
-                "VALUES ($1, $2) ON CONFLICT (user_id) DO UPDATE SET "
-                "password_hash=EXCLUDED.password_hash, updated_at=NOW()",
+                "INSERT INTO isf_auth.user_credentials (user_id, password_hash, password_changed_at) "
+                "VALUES ($1, $2, NOW()) ON CONFLICT (user_id) DO UPDATE SET "
+                "password_hash=EXCLUDED.password_hash, password_changed_at=NOW(), updated_at=NOW()",
                 auth_id, payload.password_hash,
             )
 

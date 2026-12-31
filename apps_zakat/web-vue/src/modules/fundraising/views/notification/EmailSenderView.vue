@@ -36,7 +36,7 @@ onMounted(load)
 
     <Alert v-if="errorMsg" variant="destructive" :message="errorMsg" />
 
-    <div v-else class="rounded-lg border border-border bg-surface p-4 shadow-sm max-w-xl">
+    <div v-else class="rounded-lg border border-border bg-surface p-4 shadow-sm max-w-xl" data-guide="email-sender.address">
       <p v-if="loading" class="text-sm text-muted">Memuat...</p>
       <template v-else-if="sender">
         <p class="mb-1 text-xs font-semibold text-muted uppercase tracking-wide">Alamat Email Pengirim</p>

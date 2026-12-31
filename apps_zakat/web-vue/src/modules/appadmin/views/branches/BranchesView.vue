@@ -121,7 +121,7 @@ function onStatusSaved() { statusAction.value = null; loadData() }
     <div class="rounded-xl border border-border bg-surface overflow-hidden">
 
       <!-- Toolbar -->
-      <div class="px-4 py-2.5 border-b border-border flex items-center justify-between gap-3 flex-wrap">
+      <div class="px-4 py-2.5 border-b border-border flex items-center justify-between gap-3 flex-wrap" data-guide="branches.filters">
         <div class="flex items-center gap-3 flex-1 min-w-0">
           <div class="relative flex-1 max-w-xs">
             <Search class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
@@ -140,6 +140,7 @@ function onStatusSaved() { statusAction.value = null; loadData() }
         </div>
         <Button
           v-if="auth.menus.includes('appadmin.branch.create' as MenuKey)"
+          data-guide="branches.add"
           size="sm"
           @click="openAdd"
         >
@@ -148,7 +149,7 @@ function onStatusSaved() { statusAction.value = null; loadData() }
       </div>
 
       <!-- Pagination (SELALU di atas tabel) -->
-      <div class="px-4 py-2 border-b border-border flex items-center justify-between flex-wrap gap-x-3 gap-y-2">
+      <div class="px-4 py-2 border-b border-border flex items-center justify-between flex-wrap gap-x-3 gap-y-2" data-guide="branches.pagination">
         <span class="text-xs text-muted tabular-nums">
           <template v-if="loading">Memuat...</template>
           <template v-else-if="totalRec > 0">
@@ -168,7 +169,7 @@ function onStatusSaved() { statusAction.value = null; loadData() }
       </div>
 
       <!-- Tabel -->
-      <div class="overflow-x-auto">
+      <div class="overflow-x-auto" data-guide="branches.table">
         <table v-stack-mobile class="data-table">
           <thead>
             <tr>
@@ -190,7 +191,7 @@ function onStatusSaved() { statusAction.value = null; loadData() }
               </td>
             </tr>
             <tr
-              v-for="row in rows"
+              v-for="(row, idx) in rows"
               :key="row.branch_code"
             >
               <td class="font-mono">{{ row.branch_code }}</td>
@@ -217,7 +218,7 @@ function onStatusSaved() { statusAction.value = null; loadData() }
                 </span>
               </td>
               <td class="text-right">
-                <div class="flex items-center justify-end gap-1">
+                <div class="flex items-center justify-end gap-1" :data-guide="idx === 0 ? 'branches.row-actions' : undefined">
                   <button aria-label="Edit"
                     v-if="auth.menus.includes('appadmin.branch.edit' as MenuKey)"
                     class="p-1 rounded hover:bg-muted transition-colors"

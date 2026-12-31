@@ -97,7 +97,7 @@ onMounted(async () => {
       <p class="text-sm text-muted">Penerimaan, penyaluran, surplus/defisit &amp; saldo per jenis dana (Zakat, Infaq, Non-Halal, Amil).</p>
     </div>
 
-    <div class="rounded-xl border border-border bg-surface p-4 flex flex-wrap items-end gap-4">
+    <div class="rounded-xl border border-border bg-surface p-4 flex flex-wrap items-end gap-4" data-guide="fund-changes.filters">
       <div class="flex flex-col gap-1">
         <label class="text-xs font-medium text-muted">Cabang</label>
         <Select size="sm" v-model="branch" :disabled="!canPickBranch" class="min-w-[16rem]">
@@ -113,10 +113,10 @@ onMounted(async () => {
         <label class="text-xs font-medium text-muted">Tanggal Akhir</label>
         <DateField v-model="end" />
       </div>
-      <Button size="sm" class="gap-1.5 h-9" :disabled="loading" @click="load">
+      <Button size="sm" class="gap-1.5 h-9" data-guide="fund-changes.show" :disabled="loading" @click="load">
         <Search class="w-4 h-4" :class="{ 'animate-pulse': loading }" /> Tampilkan
       </Button>
-      <Button variant="outline" size="sm" class="gap-1.5 h-9" :disabled="exporting || loading || !data" @click="exportXlsx">
+      <Button variant="outline" size="sm" class="gap-1.5 h-9" data-guide="fund-changes.export" :disabled="exporting || loading || !data" @click="exportXlsx">
         <Download class="w-4 h-4" :class="{ 'animate-pulse': exporting }" />
         {{ exporting ? 'Mengekspor…' : 'Export Excel' }}
       </Button>
@@ -124,11 +124,11 @@ onMounted(async () => {
 
     <Alert v-if="errorMsg" variant="destructive" class="text-sm">{{ errorMsg }}</Alert>
 
-    <div v-if="!data && !loading" class="p-10 text-center text-sm text-muted italic">
+    <div v-if="!data && !loading" data-guide="fund-changes.result" class="p-10 text-center text-sm text-muted italic">
       Atur filter lalu klik "Tampilkan"
     </div>
 
-    <div v-else-if="data" class="grid gap-4 md:grid-cols-2">
+    <div data-guide="fund-changes.result" v-else-if="data" class="grid gap-4 md:grid-cols-2">
       <div v-for="f in data.funds" :key="f.fund" class="rounded-xl border border-border bg-surface overflow-hidden">
         <div class="px-4 py-2 bg-background/40 border-b border-border font-semibold text-sm">{{ f.fund }}</div>
         <table class="w-full text-sm">

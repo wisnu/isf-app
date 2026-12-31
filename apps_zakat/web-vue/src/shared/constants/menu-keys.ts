@@ -73,6 +73,7 @@ export const MENU_KEYS = [
   'appadmin.branch.create',
   'appadmin.branch.edit',
   'appadmin.branch.detail',
+  'appadmin.announcement',
   'finance.parameter.budget_owner',
   'finance.parameter.budget_owner.create',
   'finance.parameter.budget_owner.edit',

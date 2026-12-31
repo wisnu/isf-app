@@ -197,7 +197,7 @@ onMounted(load)
   <div class="space-y-0">
     <PageHeader title="Penyaluran Dana" subtitle="Daftar transaksi pengeluaran ZIS">
       <template #actions>
-        <Button size="sm" class="gap-1.5 h-8 text-xs" @click="router.push({ name: 'finance-transactions-fund-distribution-create' })">
+        <Button data-guide="fund-distribution-list.create" size="sm" class="gap-1.5 h-8 text-xs" @click="router.push({ name: 'finance-transactions-fund-distribution-create' })">
           <ArrowDownCircle class="w-3.5 h-3.5" />
           Input Penyaluran
         </Button>
@@ -207,7 +207,7 @@ onMounted(load)
     <Alert v-if="errorMsg" variant="destructive" class="mb-3">{{ errorMsg }}</Alert>
 
     <!-- Toolbar -->
-    <div class="flex flex-wrap items-end gap-3 rounded-t border bg-surface px-4 py-3">
+    <div data-guide="fund-distribution-list.filters" class="flex flex-wrap items-end gap-3 rounded-t border bg-surface px-4 py-3">
       <div class="flex items-end gap-2">
         <div>
           <label class="mb-1 block text-xs font-medium text-muted">Dari</label>
@@ -235,7 +235,7 @@ onMounted(load)
     </div>
 
     <!-- Paginator TOP -->
-    <div class="flex items-center justify-between border-x bg-surface px-4 py-2 flex-wrap gap-x-3 gap-y-2">
+    <div data-guide="fund-distribution-list.pagination" class="flex items-center justify-between border-x bg-surface px-4 py-2 flex-wrap gap-x-3 gap-y-2">
       <span class="text-xs text-muted">
         {{ hasLoaded ? showCount : 'Pilih tanggal dan klik Tampilkan' }}
         <span v-if="subRows.length" class="ml-2 text-yellow-600 dark:text-yellow-400">(+ {{ subRows.length }} draft/pending)</span>
@@ -253,7 +253,7 @@ onMounted(load)
     </div>
 
     <!-- DataTable -->
-    <div class="overflow-x-auto rounded-b border">
+    <div data-guide="fund-distribution-list.table" class="overflow-x-auto rounded-b border">
       <table v-stack-mobile class="data-table">
         <thead>
           <tr>

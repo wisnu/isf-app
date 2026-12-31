@@ -12,6 +12,8 @@ const props = defineProps<{
   maxWidth?: string
   title?: string
   size?: 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl'
+  /** false → tombol tutup (X) disembunyikan; modal hanya bisa ditutup lewat aksi di dalamnya. Default true. */
+  closable?: boolean
 }>()
 
 const emit = defineEmits<{ close: [] }>()
@@ -60,7 +62,7 @@ const titleId = useId()
             <h2 v-if="title" class="text-base font-semibold text-foreground">{{ title }}</h2>
           </slot>
         </div>
-        <button aria-label="Tutup"
+        <button v-if="closable !== false" aria-label="Tutup"
           type="button"
           class="ml-4 text-muted-foreground transition-colors hover:text-foreground"
           @click="close"

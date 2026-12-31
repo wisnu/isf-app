@@ -79,7 +79,7 @@ onMounted(() => void list.load())
     <PageHeader title="File Legal PA" subtitle="Berkas legal penilaian kinerja (PDF) per karyawan." />
     <input ref="fileInput" type="file" accept=".pdf" class="hidden" @change="onFile" />
     <div class="rounded-xl border border-border bg-surface overflow-hidden">
-      <div class="px-4 py-2.5 border-b border-border flex flex-wrap items-center gap-2">
+      <div data-guide="legal-file.filters" class="px-4 py-2.5 border-b border-border flex flex-wrap items-center gap-2">
         <div class="relative flex-1 min-w-[180px] max-w-xs">
           <Search aria-hidden="true" class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted" />
           <Input v-model="list.search.value" class="w-full pl-8" placeholder="Cari NIP atau nama..." />
@@ -87,7 +87,7 @@ onMounted(() => void list.load())
         <Input v-model="year" class="w-28" maxlength="4" placeholder="Tahun" aria-label="Filter tahun" />
       </div>
 
-      <div class="px-4 py-2 border-b border-border flex flex-wrap items-center justify-between gap-2 gap-y-2">
+      <div data-guide="legal-file.pagination" class="px-4 py-2 border-b border-border flex flex-wrap items-center justify-between gap-2 gap-y-2">
         <span class="text-xs text-muted tabular-nums">
           <template v-if="list.loading.value">Memuat...</template>
           <template v-else-if="list.total.value > 0">
@@ -108,7 +108,7 @@ onMounted(() => void list.load())
       </div>
 
       <div class="overflow-x-auto">
-        <table v-stack-mobile class="data-table">
+        <table data-guide="legal-file.table" v-stack-mobile class="data-table">
           <thead>
             <tr>
               <th class="w-28">NIP</th>
@@ -126,14 +126,14 @@ onMounted(() => void list.load())
             <tr v-else-if="!list.rows.value.length">
               <td colspan="6" class="py-8 text-center text-muted italic">Tidak ada data yang ditemukan.</td>
             </tr>
-            <tr v-for="row in list.rows.value" :key="row.appraisal_id">
+            <tr v-for="(row, idx) in list.rows.value" :key="row.appraisal_id">
               <td class="font-mono text-secondary">{{ row.employee_id }}</td>
               <td class="font-medium text-foreground">{{ row.full_name ?? '—' }}</td>
               <td class="tabular-nums">{{ row.year_period }}</td>
               <td class="tabular-nums">{{ dmy(row.appraisal_date) }}</td>
               <td>{{ row.has_legal_file ? 'Tersedia' : 'Belum ada' }}</td>
               <td class="text-right">
-                <div class="flex items-center justify-end gap-1">
+                <div class="flex items-center justify-end gap-1" :data-guide="idx === 0 ? 'legal-file.actions' : undefined">
                   <button
                     v-if="row.has_legal_file"
                     type="button"

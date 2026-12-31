@@ -150,7 +150,7 @@ onMounted(async () => {
     </div>
 
     <!-- Filter bar -->
-    <div class="rounded-xl border border-border bg-surface p-4 flex flex-wrap items-end gap-4">
+    <div class="rounded-xl border border-border bg-surface p-4 flex flex-wrap items-end gap-4" data-guide="general-transaction.filters">
       <div class="flex flex-col gap-1">
         <label class="text-xs font-medium text-muted">Cabang</label>
         <Select
@@ -171,12 +171,12 @@ onMounted(async () => {
         <label class="text-xs font-medium text-muted">Sampai Tanggal</label>
         <DateField v-model="end" />
       </div>
-      <Button size="sm" class="gap-1.5 h-9" :disabled="loading" @click="search">
+      <Button size="sm" class="gap-1.5 h-9" data-guide="general-transaction.show" :disabled="loading" @click="search">
         <Search class="w-4 h-4" :class="{ 'animate-pulse': loading }" />
         Tampilkan
       </Button>
       <Button
-        variant="outline" size="sm" class="gap-1.5 h-9"
+        variant="outline" size="sm" class="gap-1.5 h-9" data-guide="general-transaction.export"
         :disabled="exporting || loading || !data || data.total === 0"
         @click="exportXlsx"
       >
@@ -193,10 +193,10 @@ onMounted(async () => {
     </div>
 
     <!-- Grouped list -->
-    <div v-if="!data && !loading" class="p-10 text-center text-sm text-muted italic">
+    <div v-if="!data && !loading" data-guide="general-transaction.result" class="p-10 text-center text-sm text-muted italic">
       Atur filter lalu klik "Tampilkan"
     </div>
-    <div v-else class="space-y-3">
+    <div data-guide="general-transaction.result" v-else class="space-y-3">
       <div v-if="data && data.total > 0" class="px-1 py-2 border-b border-border flex items-center justify-end">
         <TablePagination
           :page="page"

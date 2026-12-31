@@ -34,6 +34,7 @@ from app.modules.appadmin.user.schema import (
     UserLimitsUpdateRequest,
     UserListItem,
     UserPasswordRequest,
+    UserProfileUpdateRequest,
     UserRolesRequest,
     UserStatusRequest,
     UserUpdateRequest,
@@ -296,6 +297,42 @@ async def update_user(user_id: str, payload: UserUpdateRequest) -> UserDetail:
                 TERMINAL, user_id,
             )
             # Cabang utama selalu termasuk cabang yang diizinkan (sama dengan create).
+            await conn.execute(
+                "INSERT INTO enterprise.listcabangdiizinkan (id_user, kode_cabang) "
+                "VALUES ($1, $2) ON CONFLICT DO NOTHING",
+                user_id, primary_branch,
+            )
+            async with get_isf_auth_pool().acquire() as aconn:
+                await aconn.execute(
+                    "UPDATE isf_auth.users SET display_name = $1 WHERE username = $2",
+                    payload.display_name, user_id,
+                )
+    return await _require_user(user_id)
+
+
+async def update_user_profile(user_id: str, payload: UserProfileUpdateRequest) -> UserDetail:
+    """Data user + role dalam satu transaksi (isf_auth bersarang, seperti `update_user`):
+    gagal di mana pun → tidak ada yang tersimpan. `listcabangdiizinkan` tidak dihapus;
+    cabang utama hanya ditambahkan bila belum ada."""
+    primary_branch = payload.primary_branch.strip()
+    roles = sorted({r.strip().upper() for r in payload.roles if r and r.strip()})
+    async with get_pool().acquire() as conn:
+        async with conn.transaction():
+            await _check_known(conn, roles=roles, branches=[primary_branch])
+            await conn.execute(
+                "UPDATE enterprise.userapp SET nama_user = $1, kode_cabang = $2, tipe_akses_cabang = $3, "
+                "user_perbarui = $4, tanggal_perbarui = $5, terminal_perbarui = $6 WHERE id_user = $7",
+                payload.display_name, primary_branch,
+                _branch_access_code(payload.branch_access), payload.updated_by, datetime.now(),
+                TERMINAL, user_id,
+            )
+            await conn.execute("DELETE FROM enterprise.listperanuser WHERE id_user = $1", user_id)
+            if roles:
+                await conn.executemany(
+                    "INSERT INTO enterprise.listperanuser (id_peran, id_user, level_peranuser) "
+                    "VALUES ($1, $2, 1) ON CONFLICT DO NOTHING",
+                    [(role_id, user_id) for role_id in roles],
+                )
             await conn.execute(
                 "INSERT INTO enterprise.listcabangdiizinkan (id_user, kode_cabang) "
                 "VALUES ($1, $2) ON CONFLICT DO NOTHING",

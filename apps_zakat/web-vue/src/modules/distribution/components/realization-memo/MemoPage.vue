@@ -45,7 +45,7 @@ onMounted(() => load())
   <div class="space-y-4">
     <PageHeader :title="pageTitle" subtitle="Kelola memo penyaluran program.">
       <template #actions>
-        <Button v-if="canAdd" size="sm" @click="formModal?.openCreate()">
+        <Button v-if="canAdd" size="sm" data-guide="memo.add" @click="formModal?.openCreate()">
           <Plus aria-hidden="true" class="w-3.5 h-3.5" />
           Tambah Memo
         </Button>
@@ -61,7 +61,7 @@ onMounted(() => load())
     <div class="space-y-0">
 
       <!-- Toolbar -->
-      <div class="flex flex-wrap items-end gap-3 rounded-t border bg-surface px-4 py-3">
+      <div class="flex flex-wrap items-end gap-3 rounded-t border bg-surface px-4 py-3" data-guide="memo.filters">
         <div class="flex items-end gap-2">
           <div>
             <label class="mb-1 block text-xs font-medium text-muted">Dari</label>
@@ -87,7 +87,7 @@ onMounted(() => load())
       </div>
 
       <!-- Count + Pagination -->
-      <div class="flex items-center justify-between border-x bg-surface px-4 py-2 flex-wrap gap-x-3 gap-y-2">
+      <div class="flex items-center justify-between border-x bg-surface px-4 py-2 flex-wrap gap-x-3 gap-y-2" data-guide="memo.pagination">
         <span class="text-xs text-muted">
           <template v-if="loading">Memuat...</template>
           <template v-else-if="errorMsg">Gagal memuat data</template>

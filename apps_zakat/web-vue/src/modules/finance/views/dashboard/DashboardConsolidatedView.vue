@@ -98,7 +98,7 @@ watch([bulan, tahun], loadAll)
         </p>
         <DashboardUpdatedLabel :updated-at="updatedAt" :busy="busy" />
       </div>
-      <PeriodFilter v-model:bulan="bulan" v-model:tahun="tahun" class="max-lg:w-full max-lg:[&>select]:min-w-0 max-lg:[&>select]:flex-1 max-lg:[&>select]:px-2" />
+      <PeriodFilter data-guide="dashboard-consolidated.filters" v-model:bulan="bulan" v-model:tahun="tahun" class="max-lg:w-full max-lg:[&>select]:min-w-0 max-lg:[&>select]:flex-1 max-lg:[&>select]:px-2" />
     </div>
 
     <div
@@ -113,7 +113,7 @@ watch([bulan, tahun], loadAll)
     </div>
 
     <!-- KPI row -->
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div data-guide="dashboard-consolidated.kpi" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
       <KpiCard
         label="Penerimaan"
         :icon="ArrowDownToLine"
@@ -175,7 +175,7 @@ watch([bulan, tahun], loadAll)
     />
 
     <!-- Asnaf + Budget -->
-    <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+    <div data-guide="dashboard-consolidated.widgets" class="grid grid-cols-1 gap-4 lg:grid-cols-2">
       <AsnafDonut
         :items="(asnafQ.data.value?.asnaf ?? []).map((a) => ({ label: a.label, value: a.count }))"
         value-format="count"

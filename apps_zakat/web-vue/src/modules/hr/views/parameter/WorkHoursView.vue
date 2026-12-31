@@ -76,7 +76,7 @@ onMounted(() => void load())
   <div class="max-w-md space-y-4">
     <PageHeader title="Jam Kerja" subtitle="Jam kerja standar untuk modul kehadiran." />
     <div v-if="errorMsg" class="rounded border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/15 px-3 py-2 text-xs text-red-700 dark:text-red-300">{{ errorMsg }}</div>
-    <div class="rounded-xl border border-border bg-surface p-5 space-y-4">
+    <div data-guide="work-hours.form" class="rounded-xl border border-border bg-surface p-5 space-y-4">
       <p class="text-xs text-muted">Jam kerja standar dipakai modul kehadiran. Isi dengan format 24 jam (HH:MM).</p>
       <div class="flex flex-col gap-1">
         <label for="wh-start" class="text-xs font-medium text-muted">Jam Masuk <span class="text-red-500">*</span></label>
@@ -86,7 +86,7 @@ onMounted(() => void load())
         <label for="wh-end" class="text-xs font-medium text-muted">Jam Pulang <span class="text-red-500">*</span></label>
         <Input id="wh-end" v-model="endTime" type="time" :disabled="loading || !canEdit" />
       </div>
-      <div v-if="canEdit" class="flex justify-end">
+      <div v-if="canEdit" data-guide="work-hours.save" class="flex justify-end">
         <Button size="sm" :disabled="saving || loading" @click="save">
           <Save aria-hidden="true" class="w-3.5 h-3.5" />
           {{ saving ? 'Menyimpan...' : 'Simpan' }}

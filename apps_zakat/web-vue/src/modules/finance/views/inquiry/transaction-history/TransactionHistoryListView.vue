@@ -239,11 +239,12 @@ async function confirmDelete() {
   <div class="space-y-4">
     <PageHeader title="Histori Transaksi" subtitle="Telusuri histori transaksi keuangan berdasarkan periode dan filter.">
       <template #actions>
-        <Button size="sm" class="gap-1.5 h-8 text-xs" :disabled="loading" @click="search">
+        <Button data-guide="transaction-history.search" size="sm" class="gap-1.5 h-8 text-xs" :disabled="loading" @click="search">
           <Search class="w-3.5 h-3.5" />
           {{ loading ? 'Memuat...' : 'Tampilkan' }}
         </Button>
         <Button
+          data-guide="transaction-history.export"
           v-if="hasLoaded && rows.length"
           variant="outline"
           size="sm"
@@ -261,7 +262,7 @@ async function confirmDelete() {
 
     <CrudLayout>
       <template #filter>
-        <FilterPanel :has-filters="hasFilters" @reset="resetFilters">
+        <FilterPanel data-guide="transaction-history.filters" :has-filters="hasFilters" @reset="resetFilters">
           <FilterGroup label="Periode">
             <div class="flex flex-col gap-2">
               <div class="flex flex-col gap-0.5">
@@ -341,6 +342,7 @@ async function confirmDelete() {
 
       <template #data>
         <DataPanel
+          data-guide="transaction-history.table"
           title="Daftar Transaksi"
           :row-count="rows.length"
           :total="hasLoaded ? total : undefined"
@@ -410,6 +412,7 @@ async function confirmDelete() {
                   <td class="text-center" @click.stop>
                     <Button
                       v-if="canDelete(row)"
+                      :data-guide="rows.find(canDelete) === row ? 'transaction-history.delete' : undefined"
                       size="sm"
                       variant="outline"
                       class="border-red-200 dark:border-red-500/30 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/15 px-1.5 py-0.5 text-2xs"

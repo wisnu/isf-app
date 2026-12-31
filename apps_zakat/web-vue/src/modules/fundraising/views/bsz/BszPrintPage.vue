@@ -57,9 +57,9 @@ const totalZakat = ref(0)
 async function loadBsz() {
   loading.value = true
   try {
-    const res = await api.get<{ data: BszDetail }>(`/api/fundraising/bsz/${route.params.id}`)
-    bsz.value = res.data
-    totalZakat.value = res.data.items.reduce((s, i) => s + i.zakah_value, 0)
+    const res = await api.get<BszDetail>(`/api/fundraising/bsz/${route.params.id}`)
+    bsz.value = res
+    totalZakat.value = res.items.reduce((s, i) => s + i.zakah_value, 0)
   } catch (e) {
     errorMsg.value = e instanceof ApiError ? e.message : 'Gagal memuat data BSZ'
   } finally {
@@ -81,7 +81,7 @@ onMounted(loadBsz)
       <Button variant="outline" @click="router.push({ name: 'fundraising-bsz-list' })">
         <ArrowLeft class="w-4 h-4 mr-1" /> Kembali ke Daftar
       </Button>
-      <Button v-if="bsz" variant="default" @click="print">
+      <Button v-if="bsz" variant="default" data-guide="bsz-print.print" @click="print">
         <Printer class="w-4 h-4 mr-1" /> Cetak BSZ
       </Button>
     </div>
@@ -91,7 +91,7 @@ onMounted(loadBsz)
     <div v-else-if="errorMsg" class="p-4 text-sm text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-500/15 rounded-lg print:hidden">{{ errorMsg }}</div>
 
     <!-- Print document -->
-    <div v-else-if="bsz" class="bg-surface rounded-lg border border-border shadow-sm p-8 print:border-0 print:shadow-none print:p-0 max-w-3xl mx-auto">
+    <div v-else-if="bsz" data-guide="bsz-print.document" class="bg-surface rounded-lg border border-border shadow-sm p-8 print:border-0 print:shadow-none print:p-0 max-w-3xl mx-auto">
 
       <!-- Header -->
       <div class="text-center mb-6">

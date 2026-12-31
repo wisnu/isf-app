@@ -122,6 +122,8 @@ function rowTotal(row: SubmissionRow & { _parsed?: Record<string, any> }): strin
     const t = Number(getBefore(p)?.total_amount)
     return t > 0 ? fmt(t) : '—'
   }
+  // LPJ uang muka: nilai transaksi = nominal uang muka (server, = transaction.amount), bukan Σ item / kas.
+  if (row.entity_type === 'uang_muka_pengembalian' && Number(p.ref_amount) > 0) return fmt(Number(p.ref_amount))
   const items: any[] = Array.isArray(p.items) ? p.items : []
   // Jurnal transaksi umum: nilai transaksi = total sisi debit (debit + kredit akan terhitung ganda).
   const journal = row.entity_type === 'transaksi_umum'
@@ -237,6 +239,13 @@ function summaryFor(row: SubmissionRow & { _parsed?: Record<string, any> }): Sum
       items.push(
         p.action ? { label: 'Aksi', value: String(p.action).toUpperCase(), isAction: true } : null,
         (p.account_name ?? p.name ?? p.code) ? { label: 'Nama', value: p.account_name ?? p.name ?? p.code } : null,
+      )
+      break
+    case 'uang_muka_pengembalian':
+      items.push(
+        (p.employee_name_db ?? p.employee_name) ? { label: 'Karyawan', value: p.employee_name_db ?? p.employee_name } : null,
+        p.ref_transaction_no ? { label: 'UM', value: p.ref_transaction_no } : null,
+        Array.isArray(p.items) && p.items.length ? { label: 'Detail', value: `${p.items.length} item` } : null,
       )
       break
     // [COA-KAS]
@@ -552,7 +561,7 @@ function onRejected() { void closeDetail(); load() }
   <div class="space-y-0">
     <PageHeader title="Otorisasi" subtitle="Daftar submission menunggu persetujuan atau sedang diproses">
       <template #actions>
-        <Button variant="outline" size="sm" class="gap-1.5 h-8 text-xs" :disabled="loading" @click="load()">
+        <Button variant="outline" size="sm" class="gap-1.5 h-8 text-xs" data-guide="authorization.refresh" :disabled="loading" @click="load()">
           <RefreshCw class="w-3.5 h-3.5" :class="{ 'animate-spin': loading }" />
           Refresh
         </Button>
@@ -560,7 +569,7 @@ function onRejected() { void closeDetail(); load() }
     </PageHeader>
 
     <!-- Toolbar: filter + bulk actions -->
-    <div class="grid grid-cols-2 items-end gap-3 rounded-t border bg-surface px-4 py-3 lg:flex lg:flex-wrap">
+    <div class="grid grid-cols-2 items-end gap-3 rounded-t border bg-surface px-4 py-3 lg:flex lg:flex-wrap" data-guide="authorization.filters">
       <!-- Tanggal dari -->
       <div class="max-lg:min-w-0">
         <label class="mb-1 block text-xs font-medium text-muted">Dari Tanggal</label>
@@ -637,7 +646,7 @@ function onRejected() { void closeDetail(); load() }
       <table class="data-table">
         <thead>
           <tr>
-            <th class="w-10">
+            <th class="w-10" data-guide="authorization.select">
               <input
                 type="checkbox"
                 :checked="allSelected"
@@ -652,7 +661,7 @@ function onRejected() { void closeDetail(); load() }
             <th>Disubmit</th>
             <th>Ringkasan</th>
             <th class="text-right">Total</th>
-            <th class="text-center">Status / Level</th>
+            <th class="text-center" data-guide="authorization.status">Status / Level</th>
             <th class="col-actions">Aksi</th>
           </tr>
         </thead>
@@ -666,7 +675,7 @@ function onRejected() { void closeDetail(); load() }
             </td>
           </tr>
           <tr
-            v-for="row in parsedRows"
+            v-for="(row, idx) in parsedRows"
             :key="row.id"
             class="cursor-pointer"
             title="Klik dua kali untuk melihat detail"
@@ -746,6 +755,7 @@ function onRejected() { void closeDetail(); load() }
             <td>
               <button
                 class="text-xs font-medium text-primary hover:underline"
+                :data-guide="idx === 0 ? 'authorization.detail' : undefined"
                 @click="openDetail(row.id)"
               >Lihat Detail</button>
             </td>
@@ -757,7 +767,7 @@ function onRejected() { void closeDetail(); load() }
     <!-- Mobile cards -->
     <div v-else class="space-y-2 rounded-b border bg-surface p-2"
       :class="{ 'pb-28': selectedRows.length && !showBulkRejectInput, 'pb-44': selectedRows.length && showBulkRejectInput }">
-      <label class="flex min-h-[44px] items-center gap-2 px-3 text-sm font-medium">
+      <label class="flex min-h-[44px] items-center gap-2 px-3 text-sm font-medium" data-guide="authorization.select">
         <input type="checkbox" :checked="allSelected" :indeterminate="someSelected"
           :disabled="!selectableRows.length" class="size-5 rounded border-border-strong disabled:opacity-40"
           @change="toggleAll" />
@@ -768,7 +778,7 @@ function onRejected() { void closeDetail(); load() }
         Tidak ada submission menunggu atau diproses.
       </p>
       <ul aria-label="Daftar submission" class="space-y-2">
-        <li v-for="row in parsedRows" :key="row.id" class="relative rounded-lg border bg-surface">
+        <li v-for="(row, idx) in parsedRows" :key="row.id" class="relative rounded-lg border bg-surface">
           <label class="absolute left-1 top-1 z-10 flex size-11 items-center justify-center">
             <input type="checkbox" :aria-label="`Pilih submission #${row.id}`"
               :title="notSelectableReason(row)"
@@ -777,11 +787,13 @@ function onRejected() { void closeDetail(); load() }
               @change="toggleRow(row.id)" />
           </label>
           <button type="button" :aria-label="`Lihat Detail submission #${row.id}`"
+            :data-guide="idx === 0 ? 'authorization.detail' : undefined"
             class="block w-full min-w-0 space-y-2 rounded-lg p-3 text-left focus-visible:outline-2 focus-visible:outline-primary"
             @click="openDetail(row.id)">
             <span class="flex min-h-7 items-center justify-between gap-2 pl-9">
               <span class="min-w-0 break-words text-sm font-semibold">{{ row.entity_label }}</span>
-              <StatusBadge class="shrink-0" :status="row.status" :manual-check="needsManualCheck(row)" />
+              <StatusBadge class="shrink-0" :status="row.status" :manual-check="needsManualCheck(row)"
+                :data-guide="idx === 0 ? 'authorization.status' : undefined" />
             </span>
             <span
               v-if="row.status === 'PENDING' && row.dispatch_error"

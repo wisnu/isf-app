@@ -247,13 +247,14 @@ onMounted(loadOverview)
           v-if="canCreateYear && nextYear"
           size="sm"
           :disabled="hasPendingYear"
+          data-guide="accounting-period.create-year"
           :title="hasPendingYear ? 'Masih ada pengajuan tahun yang menunggu otorisasi' : undefined"
           @click="showCreateYear = true"
         >
           <Plus aria-hidden="true" class="w-3.5 h-3.5" />
           Buat Tahun {{ nextYear.year }}
         </Button>
-        <Button size="sm" variant="outline" :disabled="loadingYears" @click="loadOverview">
+        <Button size="sm" variant="outline" :disabled="loadingYears" data-guide="accounting-period.refresh" @click="loadOverview">
           <RefreshCw aria-hidden="true" class="w-3.5 h-3.5" :class="loadingYears ? 'animate-spin' : ''" />
           Refresh
         </Button>
@@ -261,7 +262,7 @@ onMounted(loadOverview)
     </PageHeader>
 
     <!-- Periode aktif -->
-    <div class="rounded-xl border border-border bg-surface px-4 py-3 flex flex-wrap items-center gap-x-6 gap-y-2">
+    <div class="rounded-xl border border-border bg-surface px-4 py-3 flex flex-wrap items-center gap-x-6 gap-y-2" data-guide="accounting-period.active">
       <div class="flex items-center gap-3">
         <span class="w-9 h-9 rounded-xl grid place-items-center shrink-0 bg-primary/10 text-primary">
           <CalendarCheck2 class="w-4.5 h-4.5" aria-hidden="true" />
@@ -302,7 +303,7 @@ onMounted(loadOverview)
 
     <div class="grid grid-cols-1 xl:grid-cols-[18rem_minmax(0,1fr)] gap-4 items-start">
       <!-- Tahun -->
-      <section class="rounded-xl border border-border bg-surface overflow-hidden" aria-label="Tahun akuntansi">
+      <section class="rounded-xl border border-border bg-surface overflow-hidden" aria-label="Tahun akuntansi" data-guide="accounting-period.years">
         <div class="px-4 py-2 border-b border-border text-xs text-muted tabular-nums">
           <template v-if="loadingYears">Memuat…</template>
           <template v-else>{{ years.length }} tahun akuntansi</template>
@@ -351,7 +352,7 @@ onMounted(loadOverview)
 
       <div class="space-y-4 min-w-0">
         <!-- Bulan -->
-        <section class="rounded-xl border border-border bg-surface overflow-hidden" aria-label="Periode bulan">
+        <section class="rounded-xl border border-border bg-surface overflow-hidden" aria-label="Periode bulan" data-guide="accounting-period.months">
           <div class="px-4 py-2 border-b border-border text-xs text-muted">
             <template v-if="loadingMonths">Memuat…</template>
             <template v-else-if="selectedYear">Periode bulan tahun <span class="font-semibold text-foreground">{{ selectedYear }}</span></template>
@@ -406,7 +407,7 @@ onMounted(loadOverview)
         </section>
 
         <!-- Hari (kalender) -->
-        <section v-if="selectedMonth !== null" class="rounded-xl border border-border bg-surface" aria-label="Hari akuntansi">
+        <section v-if="selectedMonth !== null" class="rounded-xl border border-border bg-surface" aria-label="Hari akuntansi" data-guide="accounting-period.days">
           <div class="px-4 py-2 border-b border-border flex flex-wrap items-center justify-between gap-2">
             <span class="text-xs text-muted">
               Hari akuntansi <span class="font-semibold text-foreground">{{ selectedMonthRow?.description }}</span>

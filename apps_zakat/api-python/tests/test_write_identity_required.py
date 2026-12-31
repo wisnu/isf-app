@@ -46,6 +46,9 @@ _WRITE_CASES = [
     ("put", "/api/appadmin/users/U1", {"display_name": "U", "primary_branch": "001"}, "updated_by"),
     ("patch", "/api/appadmin/users/U1/status", {"status": "active"}, "updated_by"),
     ("put", "/api/appadmin/users/U1/roles", {"roles": []}, "updated_by"),
+    ("put", "/api/appadmin/users/U1/profile", {
+        "display_name": "U", "primary_branch": "001", "roles": [],
+    }, "updated_by"),
     ("put", "/api/appadmin/users/U1/branches", {"branches": []}, "updated_by"),
     ("put", "/api/appadmin/users/U1/limits", {"limits": []}, "updated_by"),
     ("post", "/api/appadmin/branches", {

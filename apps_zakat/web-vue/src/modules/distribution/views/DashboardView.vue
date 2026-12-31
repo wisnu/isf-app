@@ -13,8 +13,9 @@ const showPipeline = computed(() => auth.hasMenu(MEMO_REGULAR_KEY) || auth.hasMe
 </script>
 
 <template>
-  <div class="space-y-6">
-    <ModuleDashboard domain="distribution" :kpis="distributionDashboardKpis" />
-    <MemoPipelineKanban v-if="showPipeline" />
+  <div class="space-y-6" :data-guide="showPipeline ? undefined : 'dist-dashboard.kpis'">
+    <ModuleDashboard domain="distribution" :kpis="distributionDashboardKpis">
+      <MemoPipelineKanban v-if="showPipeline" />
+    </ModuleDashboard>
   </div>
 </template>

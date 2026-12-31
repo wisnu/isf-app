@@ -19,11 +19,11 @@ onMounted(() => void store.refresh(false))
           Export laporan besar yang diproses di belakang layar. File tersimpan {{ store.config.retention_hours }} jam.
         </p>
       </div>
-      <Button variant="outline" size="sm" class="gap-1.5" :disabled="store.loading" @click="store.refresh(false)">
+      <Button variant="outline" size="sm" class="gap-1.5" data-guide="exports.refresh" :disabled="store.loading" @click="store.refresh(false)">
         <RefreshCw class="w-4 h-4" :class="{ 'animate-spin': store.loading }" aria-hidden="true" /> Segarkan
       </Button>
     </div>
-    <div class="rounded-xl border border-border bg-surface overflow-hidden">
+    <div class="rounded-xl border border-border bg-surface overflow-hidden" data-guide="exports.list">
       <ExportJobList />
     </div>
   </div>

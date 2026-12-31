@@ -151,6 +151,7 @@ const totalMatch = computed(() => Math.abs(totalTransactions.value - totalDetail
 const saving = shallowRef(false)
 
 async function save() {
+  if (saving.value) return
   if (!selectedDonor.value) { toast.error('Donatur belum dipilih'); return }
   if (!periodBegin.value || !periodEnd.value) { toast.error('Periode belum diisi'); return }
   if (!transactions.value.length) { toast.error('Belum ada transaksi yang dimuat'); return }
@@ -174,9 +175,9 @@ async function save() {
         zakah_object: t.zakah_object,
       })),
     }
-    const result = await api.post<{ data: { bsz_id: number; bsz_number: string } }>('/api/fundraising/bsz', body)
-    toast.success(`BSZ ${result.data.bsz_number} berhasil dibuat`)
-    router.push({ name: 'fundraising-bsz-print', params: { id: result.data.bsz_id } })
+    const result = await api.post<{ bsz_id: number; bsz_number: string }>('/api/fundraising/bsz', body)
+    toast.success(`BSZ ${result.bsz_number} berhasil dibuat`)
+    router.push({ name: 'fundraising-bsz-print', params: { id: result.bsz_id } })
   } catch (e) {
     toast.error(e instanceof ApiError ? e.message : 'Gagal menyimpan BSZ')
   } finally {
@@ -199,7 +200,7 @@ async function save() {
       <!-- Left: Form input -->
       <div class="lg:col-span-1 space-y-4">
         <!-- Card: Donor -->
-        <div class="rounded-lg border border-border bg-surface shadow-sm">
+        <div class="rounded-lg border border-border bg-surface shadow-sm" data-guide="bsz-form.donor">
           <div class="border-b border-border px-4 py-3">
             <h3 class="text-sm font-semibold text-foreground">Data Muzakki</h3>
           </div>
@@ -240,7 +241,7 @@ async function save() {
         </div>
 
         <!-- Card: Periode -->
-        <div class="rounded-lg border border-border bg-surface shadow-sm">
+        <div class="rounded-lg border border-border bg-surface shadow-sm" data-guide="bsz-form.period">
           <div class="border-b border-border px-4 py-3">
             <h3 class="text-sm font-semibold text-foreground">Periode Setoran</h3>
           </div>
@@ -267,7 +268,7 @@ async function save() {
         </div>
 
         <!-- Summary card -->
-        <div v-if="transactions.length" class="rounded-lg border bg-surface shadow-sm"
+        <div v-if="transactions.length" data-guide="bsz-form.summary" class="rounded-lg border bg-surface shadow-sm"
           :class="totalMatch ? 'border-emerald-200 dark:border-emerald-500/30' : 'border-amber-200 dark:border-amber-500/30'">
           <div class="border-b px-4 py-3" :class="totalMatch ? 'border-emerald-100 dark:border-emerald-500/30' : 'border-amber-100 dark:border-amber-500/30'">
             <h3 class="text-sm font-semibold text-foreground">Ringkasan</h3>
@@ -290,8 +291,8 @@ async function save() {
             <Button
               variant="default"
               class="w-full"
-              :loading="saving"
-              :disabled="!totalMatch || !transactions.length"
+              data-guide="bsz-form.save"
+              :disabled="saving || !totalMatch || !transactions.length"
               @click="save"
             >
               <Save class="w-4 h-4 mr-1" /> Simpan BSZ
@@ -303,7 +304,7 @@ async function save() {
       <!-- Right: Transactions + Detail -->
       <div class="lg:col-span-2 space-y-4">
         <!-- Transactions table -->
-        <div class="rounded-lg border border-border bg-surface shadow-sm overflow-hidden">
+        <div class="rounded-lg border border-border bg-surface shadow-sm overflow-hidden" data-guide="bsz-form.transactions">
           <div class="border-b border-border px-4 py-3 flex items-center justify-between">
             <h3 class="text-sm font-semibold text-foreground">
               Daftar Transaksi
@@ -358,7 +359,7 @@ async function save() {
         </div>
 
         <!-- Detail items (7 zakat objects) -->
-        <div v-if="detailItems.length" class="rounded-lg border border-border bg-surface shadow-sm overflow-hidden">
+        <div v-if="detailItems.length" data-guide="bsz-form.details" class="rounded-lg border border-border bg-surface shadow-sm overflow-hidden">
           <div class="border-b border-border px-4 py-3">
             <h3 class="text-sm font-semibold text-foreground">Rincian Objek Zakat</h3>
           </div>

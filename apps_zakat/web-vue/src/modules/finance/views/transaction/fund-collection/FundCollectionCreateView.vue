@@ -7,6 +7,7 @@ import Alert from '@/shared/components/Alert.vue'
 import AmountInput from '@/shared/components/AmountInput.vue'
 import Button from '@/shared/components/Button.vue'
 import DateField from '@/shared/components/DateField.vue'
+import HelpHint from '@/shared/components/guide/HelpHint.vue'
 import Input from '@/shared/components/Input.vue'
 import SearchSelect from '@/shared/components/SearchSelect.vue'
 import { api } from '@/shared/api/client'
@@ -376,7 +377,7 @@ onUnmounted(() => {
       <div class="max-xl:contents flex w-full shrink-0 flex-col gap-3 xl:w-[420px] xl:sticky xl:top-[64px]">
 
         <!-- Informasi Transaksi -->
-        <section class="rounded-lg border border-border bg-surface overflow-hidden">
+        <section class="rounded-lg border border-border bg-surface overflow-hidden" data-guide="fund-collection.info">
           <div class="flex items-center justify-between bg-slate-800 px-4 py-2">
             <h2 class="font-bold text-xs tracking-widest text-white uppercase">Informasi Transaksi</h2>
             <span class="bg-slate-600 text-white text-xs px-2 py-0.5 rounded">DRAFT</span>
@@ -386,6 +387,7 @@ onUnmounted(() => {
               <div>
                 <label class="mb-1 block text-xs font-medium text-muted">
                   Tanggal <span class="text-red-500">*</span>
+                  <HelpHint guide="finance-transactions-fund-collection-create" hint="date" />
                 </label>
                 <DateField v-model="actualDate" />
               </div>
@@ -408,7 +410,7 @@ onUnmounted(() => {
                 />
               </div>
               <div class="col-span-2">
-                <label class="mb-1 block text-xs font-medium text-muted">Disetor Oleh</label>
+                <label class="mb-1 block text-xs font-medium text-muted">Disetor Oleh <HelpHint guide="finance-transactions-fund-collection-create" hint="paid-by" /></label>
                 <Input
                   v-model="paidTo"
                 />
@@ -418,14 +420,14 @@ onUnmounted(() => {
         </section>
 
         <!-- Info Donatur -->
-        <section class="rounded-lg border border-border bg-surface overflow-hidden">
+        <section class="rounded-lg border border-border bg-surface overflow-hidden" data-guide="fund-collection.donor">
           <div class="flex items-center justify-between bg-slate-700 px-4 py-2">
             <h2 class="font-bold text-xs tracking-widest text-white uppercase">Info Donatur</h2>
             <span class="text-xs text-subtle normal-case lowercase">opsional</span>
           </div>
           <div class="p-4 space-y-3">
             <div>
-              <label class="mb-1 block text-xs font-medium text-muted">Cari Donatur</label>
+              <label class="mb-1 block text-xs font-medium text-muted">Cari Donatur <HelpHint guide="finance-transactions-fund-collection-create" hint="donor" /></label>
               <SearchSelect
                 v-model="donorSelectedValue"
                 :options="donorSearchOptions"
@@ -455,7 +457,7 @@ onUnmounted(() => {
         </section>
 
         <!-- Jenis Pembayaran -->
-        <section class="rounded-lg border border-border bg-surface overflow-hidden">
+        <section class="rounded-lg border border-border bg-surface overflow-hidden" data-guide="fund-collection.payment">
           <div class="flex items-center justify-between bg-slate-700 px-4 py-2">
             <h2 class="font-bold text-xs tracking-widest text-white uppercase">Jenis Pembayaran</h2>
           </div>
@@ -505,7 +507,7 @@ onUnmounted(() => {
 
             <!-- Cabang Produk -->
             <div>
-              <label class="mb-1 block text-xs font-medium text-muted">Cabang Produk</label>
+              <label class="mb-1 block text-xs font-medium text-muted">Cabang Produk <HelpHint guide="finance-transactions-fund-collection-create" hint="product-branch" /></label>
               <Input
                 v-model="productBranchCode"
               />
@@ -539,7 +541,7 @@ onUnmounted(() => {
         </div>
 
         <!-- Action buttons (kiri bawah) -->
-        <div class="max-xl:order-last max-xl:sticky max-xl:bottom-0 max-xl:z-10 max-xl:-mx-1 max-xl:border-t max-xl:border-border max-xl:bg-background max-xl:px-1 max-xl:py-2 flex gap-2">
+        <div data-guide="fund-collection.submit" class="max-xl:order-last max-xl:sticky max-xl:bottom-0 max-xl:z-10 max-xl:-mx-1 max-xl:border-t max-xl:border-border max-xl:bg-background max-xl:px-1 max-xl:py-2 flex gap-2">
           <button
             class="flex-1 border-2 border-border-strong text-secondary font-semibold hover:bg-surface-muted px-4 py-2 rounded text-sm"
             :disabled="loading"
@@ -567,7 +569,7 @@ onUnmounted(() => {
             <p class="text-xs text-muted">Total:
               <span class="font-semibold text-foreground">Rp {{ fmt(totalAmount) }}</span>
             </p>
-            <Button variant="outline" size="sm" @click="addItem">+ Tambah Item</Button>
+            <Button variant="outline" size="sm" data-guide="fund-collection.add-item" @click="addItem">+ Tambah Item</Button>
           </div>
 
           <!-- Empty state — klikable -->

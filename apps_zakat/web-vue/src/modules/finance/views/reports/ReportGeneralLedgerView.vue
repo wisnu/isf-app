@@ -367,7 +367,7 @@ onMounted(async () => {
     </div>
 
     <!-- Filter bar -->
-    <div class="rounded-xl border border-border bg-surface p-4 flex flex-wrap items-end gap-4">
+    <div class="rounded-xl border border-border bg-surface p-4 flex flex-wrap items-end gap-4" data-guide="general-ledger.filters">
       <div class="flex flex-col gap-1">
         <label class="text-xs font-medium text-muted">Cabang</label>
         <Select
@@ -385,7 +385,7 @@ onMounted(async () => {
       <div class="flex flex-col gap-1">
         <label class="text-xs font-medium text-muted">Akun</label>
         <div class="min-w-[20rem]">
-          <SearchSelect v-model="account" :options="accountOptions" all-label="Semua akun" placeholder="Cari no. / nama akun…" />
+          <SearchSelect v-model="account" data-guide="general-ledger.account" :options="accountOptions" all-label="Semua akun" placeholder="Cari no. / nama akun…" />
         </div>
       </div>
       <div class="flex flex-col gap-1">
@@ -397,16 +397,16 @@ onMounted(async () => {
         <DateField v-model="end" />
       </div>
       <label class="flex items-center gap-2 h-9 text-xs text-foreground">
-        <input v-model="hideIdle" type="checkbox" class="accent-primary" />
+        <input v-model="hideIdle" data-guide="general-ledger.hide-idle" type="checkbox" class="accent-primary" />
         Sembunyikan akun tanpa mutasi
       </label>
-      <Button size="sm" class="gap-1.5 h-9" :disabled="summaryLoading || detailLoading" @click="show">
+      <Button size="sm" class="gap-1.5 h-9" data-guide="general-ledger.show" :disabled="summaryLoading || detailLoading" @click="show">
         <Search class="w-4 h-4" :class="{ 'animate-pulse': summaryLoading || detailLoading }" aria-hidden="true" /> Tampilkan
       </Button>
 
       <DropdownMenu>
         <template #trigger>
-          <Button variant="outline" size="sm" class="gap-1.5 h-9" :disabled="exporting || preparing">
+          <Button variant="outline" size="sm" class="gap-1.5 h-9" data-guide="general-ledger.export" :disabled="exporting || preparing">
             <Loader2 v-if="exporting || preparing" class="w-4 h-4 animate-spin" aria-hidden="true" />
             <Download v-else class="w-4 h-4" aria-hidden="true" />
             {{ exporting ? 'Mengekspor…' : preparing ? 'Menyiapkan…' : 'Export' }}
@@ -426,6 +426,7 @@ onMounted(async () => {
 
     <div
       v-if="!applied"
+      data-guide="general-ledger.result"
       class="rounded-xl border border-border bg-surface p-10 text-center text-sm text-muted italic"
     >
       Atur filter lalu klik "Tampilkan". Export dapat dipakai langsung tanpa menampilkan laporan.

@@ -47,14 +47,14 @@ onMounted(() => void list.load())
   <div class="space-y-4">
     <PageHeader title="Slip & Riwayat Penggajian" subtitle="Slip gaji dan riwayat penggajian karyawan.">
       <template #actions>
-        <Button v-if="canAdd" size="sm" @click="router.push({ name: 'hr-payroll-slips-new' })">
+        <Button v-if="canAdd" size="sm" data-guide="slip-list.add" @click="router.push({ name: 'hr-payroll-slips-new' })">
           <Plus aria-hidden="true" class="w-3.5 h-3.5" />
           Buat Slip Gaji
         </Button>
       </template>
     </PageHeader>
     <div class="rounded-xl border border-border bg-surface overflow-hidden">
-      <div class="px-4 py-2.5 border-b border-border flex flex-wrap items-center gap-2">
+      <div class="px-4 py-2.5 border-b border-border flex flex-wrap items-center gap-2" data-guide="slip-list.filters">
         <div class="relative flex-1 min-w-[180px] max-w-xs">
           <Search aria-hidden="true" class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted" />
           <Input v-model="list.search.value" size="sm" class="w-full pl-8" placeholder="Cari NIP atau nama..." aria-label="Cari slip gaji" />
@@ -91,7 +91,7 @@ onMounted(() => void list.load())
       </div>
 
       <div class="overflow-x-auto">
-        <table v-stack-mobile class="data-table">
+        <table v-stack-mobile class="data-table" data-guide="slip-list.table">
           <thead>
             <tr>
               <th class="w-28">NIP</th>

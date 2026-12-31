@@ -186,7 +186,7 @@ const isActiveItem = (to: string) => route.path === to
     </div>
 
     <!-- Search -->
-    <div class="px-2.5 py-2 border-b border-border shrink-0">
+    <div class="px-2.5 py-2 border-b border-border shrink-0" data-guide="shell.menu-search">
       <div class="relative">
         <Search class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-subtle pointer-events-none" />
         <input
@@ -201,7 +201,7 @@ const isActiveItem = (to: string) => route.path === to
     </div>
 
     <!-- Tabs -->
-    <div class="flex gap-1.5 px-2.5 py-2 border-b border-border shrink-0">
+    <div class="flex gap-1.5 px-2.5 py-2 border-b border-border shrink-0" data-guide="shell.favorites">
       <button
         type="button"
         :class="cn(

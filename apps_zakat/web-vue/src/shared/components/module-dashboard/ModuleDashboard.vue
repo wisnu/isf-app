@@ -83,6 +83,9 @@ const greeting = computed(() => {
       </div>
     </section>
 
+    <!-- Konten khusus modul (mis. kanban) — tampil sebelum Akses Favorit -->
+    <slot />
+
     <!-- Akses favorit -->
     <section v-if="hasAnyMenu" aria-labelledby="favorite-heading" class="space-y-3">
       <h2 id="favorite-heading" class="flex items-center gap-2 text-sm font-semibold">

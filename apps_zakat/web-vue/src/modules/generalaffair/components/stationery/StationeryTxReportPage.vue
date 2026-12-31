@@ -145,7 +145,7 @@ onMounted(async () => {
 <template>
   <div class="space-y-4">
     <PageHeader :title="TITLE[kind]" :subtitle="`Laporan ${LABEL[kind]} pada periode tertentu.`" />
-    <div class="rounded-xl border border-border bg-surface p-4 space-y-3">
+    <div class="rounded-xl border border-border bg-surface p-4 space-y-3" data-guide="stationery-report.filters">
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <div>
           <label class="mb-1 block text-xs font-medium text-muted">Tanggal Awal *</label>
@@ -165,18 +165,18 @@ onMounted(async () => {
         </div>
       </div>
       <div class="flex flex-wrap items-center gap-2 pt-1">
-        <Button size="sm" :disabled="loading" @click="show()">
+        <Button size="sm" :disabled="loading" data-guide="stationery-report.show" @click="show()">
           <Search aria-hidden="true" class="w-3.5 h-3.5 mr-1.5" />
           {{ loading ? 'Memuat...' : 'Tampilkan' }}
         </Button>
-        <Button variant="outline" size="sm" :disabled="!hasData || exporting" @click="exportXlsx">
+        <Button variant="outline" size="sm" :disabled="!hasData || exporting" data-guide="stationery-report.export" @click="exportXlsx">
           <Download aria-hidden="true" class="w-3.5 h-3.5 mr-1.5" />
           {{ exporting ? 'Mengekspor...' : 'Export Excel' }}
         </Button>
       </div>
     </div>
 
-    <div v-if="!hasData" class="rounded-xl border border-border bg-surface flex items-center justify-center h-48 text-xs text-muted">
+    <div v-if="!hasData" class="rounded-xl border border-border bg-surface flex items-center justify-center h-48 text-xs text-muted" data-guide="stationery-report.empty">
       Pilih periode dan klik "Tampilkan" untuk melihat laporan {{ LABEL[kind] }}.
     </div>
 

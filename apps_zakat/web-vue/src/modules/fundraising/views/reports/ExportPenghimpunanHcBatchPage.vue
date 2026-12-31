@@ -69,7 +69,7 @@ onMounted(loadBatches)
     <Alert v-if="errorMsg" variant="destructive" class="text-sm">{{ errorMsg }}</Alert>
 
     <!-- Filter card -->
-    <div class="rounded-xl border border-border bg-surface p-4 space-y-4">
+    <div class="rounded-xl border border-border bg-surface p-4 space-y-4" data-guide="export-hc-batch.filters">
       <div class="flex flex-col gap-1">
         <label class="text-xs font-medium text-muted">Periode Upload</label>
         <div class="min-w-full sm:min-w-[24rem]">
@@ -84,6 +84,7 @@ onMounted(loadBatches)
 
       <div class="flex items-center gap-3">
         <Button
+          data-guide="export-hc-batch.download"
           :loading="exporting"
           :disabled="exporting || loading || selectedBatchId === null"
           @click="exportXlsx"

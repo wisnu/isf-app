@@ -1,10 +1,10 @@
-// Rekam baris DB yang di-INSERT/UPDATE selama satu run QA → SATU file Excel per run.
+// Rekam baris DB yang di-INSERT/UPDATE selama satu run QA → SATU file Markdown per run.
 //
 // Cara kerja (read-only ke DB, tanpa trigger/tabel bantu):
 //  1. Awal run   : catat xid berikutnya (pg_snapshot_xmax) + statistik pg_stat_user_tables per DB.
 //  2. Tiap skenario: catat xid awal & akhir (marks) → baris dengan xmin di jendela itu = milik skenario tsb.
 //  3. Akhir run  : tabel yang statistiknya berubah = kandidat; baca baris kandidat dengan xmin >= xid awal run,
-//                  kelompokkan per skenario, tulis report/db-changes/db-changes-<waktu>.xlsx.
+//                  kelompokkan per skenario, tulis report/db-changes/<waktu>_<skenario>.md.
 // Keterbatasan: nilai SEBELUM update tidak tersedia (yang tampil versi baris terakhir); DELETE hanya
 // berupa jumlah (statistik); aktivitas user/proses lain di DB dev pada jendela yang sama ikut tercatat.
 //
@@ -123,7 +123,10 @@ async function changedRows(c, table, startXid, endXid, startedAt) {
   const created = cols.find((x) => CREATED_COLS.includes(x.n.toLowerCase()) && /^(date|timestamp)/.test(x.t))
   const op = !created ? `'INSERT/UPDATE'`
     : `CASE WHEN t.${qi(created.n)} IS NULL THEN 'INSERT/UPDATE'
-            WHEN t.${qi(created.n)} >= ${created.t === 'date' ? 'CAST($3 AS timestamptz)::date' : 'CAST($3 AS timestamptz)'}
+            WHEN t.${qi(created.n)} >= ${created.t === 'date' ? 'CAST($3 AS timestamptz)::date'
+              : created.t.includes('without') // nilai naive bisa ditulis app dalam UTC atau jam lokal: ambil yang lebih awal
+                ? `LEAST(CAST($3 AS timestamptz) AT TIME ZONE 'UTC', CAST($3 AS timestamptz) AT TIME ZONE current_setting('TimeZone'))`
+                : 'CAST($3 AS timestamptz)'}
             THEN 'INSERT' ELSE 'UPDATE' END`
   const s32 = startXid % 4294967296n
   const span = endXid - startXid
@@ -141,7 +144,7 @@ async function changedRows(c, table, startXid, endXid, startedAt) {
   }
 }
 
-/** Dipanggil run.mjs setelah Playwright selesai. Mengembalikan path file xlsx (atau null). */
+/** Dipanggil run.mjs setelah Playwright selesai. Mengembalikan path file .md (atau null). */
 export async function finishRun(cfg) {
   if (!fs.existsSync(stateFile(cfg))) return null
   const state = JSON.parse(fs.readFileSync(stateFile(cfg), 'utf8'))
@@ -167,6 +170,9 @@ export async function finishRun(cfg) {
           try {
             Object.assign(entry, await changedRows(c, table, BigInt(d.startXid), endXid, state.startedAt))
           } catch (e) { entry.error = e.message }
+          // Statistik tabel memastikan operasi bila hanya satu jenis yang terjadi selama run.
+          const sure = delta.upd === 0 && delta.ins > 0 ? 'INSERT' : delta.ins === 0 && delta.upd > 0 ? 'UPDATE' : null
+          if (sure) for (const r of entry.rows) if (r.__op === 'INSERT/UPDATE') r.__op = sure
           entry.truncated = entry.rows.length > MAX_ROWS_PER_TABLE
           entry.rows = entry.rows.slice(0, MAX_ROWS_PER_TABLE)
           tables.push(entry)
@@ -180,63 +186,99 @@ export async function finishRun(cfg) {
   const owner = (db, xid) => scenarios.find((s) => s.xids[db]?.start <= xid && xid < (s.xids[db]?.end ?? -1n))?.id ?? OUTSIDE
   for (const t of tables) for (const r of t.rows) r.__scenario = owner(t.db, r.__xid)
 
-  const file = path.join(dir(cfg), `db-changes-${finishedAt.slice(0, 19).replace(/[-:]/g, '').replace('T', '-')}.xlsx`)
-  await writeWorkbook(file, { cfg, state, finishedAt, scenarios, tables })
+  const file = path.join(dir(cfg), fileName(scenarios, finishedAt, cfg.timezoneId || 'Asia/Jakarta'))
+  writeMarkdown(file, { cfg, state, finishedAt, scenarios, tables })
   fs.rmSync(stateFile(cfg), { force: true })
   fs.rmSync(marksFile(cfg), { force: true })
   return file
 }
 
 const mask = (table, col, v) => (v != null && (MASK.test(col) || MASK.test(`${table}.${col}`)) ? '***' : v)
-const cell = (v) => (v == null ? null : String(v).length > 32000 ? `${String(v).slice(0, 32000)}…(dipotong)` : v)
+const MAX_CELL = 120 // nilai lebih panjang dipotong di tabel; versi lengkap di blok "Nilai lengkap"
+const esc = (v) => String(v).replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/\r?\n/g, ' ')
+const mdTable = (head, rows) => [`| ${head.map(esc).join(' | ')} |`, `|${head.map(() => '---').join('|')}|`,
+  ...rows.map((r) => `| ${r.map((v) => (v == null || v === '' ? '' : esc(v))).join(' | ')} |`)].join('\n')
 
-async function writeWorkbook(file, { cfg, state, finishedAt, scenarios, tables }) {
-  const { default: ExcelJS } = await import('exceljs')
-  const wb = new ExcelJS.Workbook()
-  const bold = { bold: true }
-  const head = (ws, row) => { const r = ws.addRow(row); r.font = bold; r.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE5E7EB' } } }
+/** Waktu lokal (zona config) → 'YYYY-MM-DD HH:mm:ss'. */
+const local = (iso, tz) => (iso ? new Date(iso).toLocaleString('sv-SE', { timeZone: tz }) : '')
 
-  const sum = wb.addWorksheet('Ringkasan')
-  sum.addRow(['Perubahan data DB selama run QA']).font = { bold: true, size: 14 }
-  sum.addRow(['Target', cfg.baseUrl])
-  sum.addRow(['Mulai', state.startedAt])
-  sum.addRow(['Selesai', finishedAt])
-  sum.addRow(['Database', state.dbs.map((d) => `${d.label}=${d.database}`).join(', ')])
-  sum.addRow(['Catatan', 'Baris = versi terakhir setelah run (nilai sebelum UPDATE tidak tersedia). Operasi INSERT/UPDATE ditebak dari kolom waktu buat; "INSERT/UPDATE" = tidak bisa dibedakan. DELETE hanya berupa jumlah. Aktivitas lain di DB dev pada jam yang sama ikut tercatat. Kolom rahasia ditampilkan ***.'])
-  sum.addRow([])
-  head(sum, ['Skenario', 'Judul', 'Status', 'Mulai', 'Selesai', 'Tabel berubah', 'Baris'])
-  const stat = (id) => {
-    const per = tables.map((t) => [t, t.rows.filter((r) => r.__scenario === id).length]).filter(([, n]) => n)
-    return [per.map(([t, n]) => `${t.table} (${n})`).join(', ') || '-', per.reduce((a, [, n]) => a + n, 0)]
+/** Nama file: <YYYYMMDD-HHMMSS>_<id>[+<id>…|+N-lainnya].md (waktu di depan → urut kronologis). */
+function fileName(scenarios, finishedAt, tz) {
+  const ids = scenarios.map((s) => s.id)
+  const part = !ids.length ? 'tanpa-skenario' : ids.length <= 3 ? ids.join('+') : `${ids[0]}+${ids.length - 1}-lainnya`
+  const ts = local(finishedAt, tz).replace(/[-:]/g, '').replace(' ', '-')
+  return `${ts}_${part.replace(/[^a-z0-9+_-]/gi, '-').slice(0, 150)}.md`
+}
+
+function writeMarkdown(file, { cfg, state, finishedAt, scenarios, tables }) {
+  const tz = cfg.timezoneId || 'Asia/Jakarta'
+  const out = []
+  const long = [] // nilai panjang: [no, label, nilai]
+  const value = (table, col, v, label) => {
+    v = mask(table, col, v)
+    if (v == null || String(v).length <= MAX_CELL) return v
+    long.push([long.length + 1, label, v])
+    return `${String(v).slice(0, MAX_CELL)}… [${long.length}]`
   }
-  for (const s of [...scenarios, { id: OUTSIDE, title: '', status: '' }]) {
-    const [list, n] = stat(s.id)
-    if (s.id === OUTSIDE && !n) continue
-    sum.addRow([s.id, s.title, s.status, s.startedAt, s.endedAt, list, n])
-  }
-  sum.addRow([])
-  head(sum, ['DB', 'Tabel', 'Sheet', 'INSERT (stat)', 'UPDATE (stat)', 'DELETE (stat)', 'Baris ditemukan', 'Keterangan'])
 
-  const used = new Set(['Ringkasan'])
-  for (const [i, t] of tables.entries()) {
-    let name = t.table.replace(/[\\/?*[\]:]/g, '_').slice(0, 28)
-    if (used.has(name)) name = `${name.slice(0, 24)}~${i}`
-    used.add(name)
-    const note = t.error ? `gagal dibaca: ${t.error}` : t.truncated ? `dipotong ${MAX_ROWS_PER_TABLE} baris` : t.rows.length ? '' : 'hanya DELETE / baris sudah berubah lagi'
-    const r = sum.addRow([`${t.db} (${t.database})`, t.table, t.rows.length ? name : '-', t.ins, t.upd, t.del, t.rows.length, note])
-    if (t.rows.length) r.getCell(3).value = { text: name, hyperlink: `#'${name}'!A1` }
-    if (!t.rows.length) continue
-    const ws = wb.addWorksheet(name)
-    head(ws, ['skenario', 'operasi', 'xmin', ...t.columns])
-    const order = (r) => scenarios.findIndex((s) => s.id === r.__scenario)
-    for (const row of [...t.rows].sort((a, b) => order(a) - order(b) || (a.__xid < b.__xid ? -1 : 1))) {
-      ws.addRow([row.__scenario, row.__op, row.__xmin, ...t.columns.map((c) => cell(mask(t.table, c, row[c])))])
+  out.push(`# Perubahan data DB — ${scenarios.map((s) => s.id).join(', ') || 'tanpa skenario'}`, '')
+  out.push(mdTable(['', ''], [
+    ['Target', cfg.baseUrl],
+    ['Waktu', `${local(state.startedAt, tz)} s/d ${local(finishedAt, tz)} (${tz})`],
+    ['Database', state.dbs.map((d) => `${d.label} = \`${d.database}\``).join(', ')],
+  ]), '')
+  out.push('> Baris = versi terakhir setelah run (nilai sebelum UPDATE tidak tersedia). `operasi` dari statistik tabel (bila hanya INSERT atau hanya UPDATE) atau ditebak dari kolom waktu buat; ' +
+    '`INSERT/UPDATE` = tidak bisa dibedakan. DELETE hanya berupa jumlah di tabel statistik. Aktivitas lain di DB dev pada jam yang ' +
+    'sama ikut tercatat. Kolom yang kosong di semua baris disembunyikan; kolom rahasia ditampilkan `***`.', '')
+
+  const groups = [...scenarios, { id: OUTSIDE, title: '', status: '' }]
+  const rowsOf = (id) => tables.map((t) => ({ t, rows: t.rows.filter((r) => r.__scenario === id) })).filter((x) => x.rows.length)
+
+  out.push('## Ringkasan', '')
+  out.push(mdTable(['Skenario', 'Status', 'Mulai', 'Selesai', 'Tabel berubah (baris)'], groups.map((s) => {
+    const per = rowsOf(s.id)
+    if (s.id === OUTSIDE && !per.length) return null
+    return [s.id, s.status, local(s.startedAt, tz).slice(11), local(s.endedAt, tz).slice(11),
+      per.map(({ t, rows }) => `${t.table} (${rows.length})`).join(', ') || '-']
+  }).filter(Boolean)), '')
+
+  for (const s of groups) {
+    const per = rowsOf(s.id)
+    if (!per.length && s.id === OUTSIDE) continue
+    out.push(`## ${s.id === OUTSIDE ? s.id : `Skenario \`${s.id}\``}`, '')
+    if (s.title) out.push(`${s.title} — **${s.status}**`, '')
+    if (!per.length) { out.push('_Tidak ada baris yang ditulis._', ''); continue }
+    for (const { t, rows } of per) {
+      const cols = t.columns.filter((c) => rows.some((r) => r[c] != null && r[c] !== ''))
+      const sorted = [...rows].sort((a, b) => (a.__xid < b.__xid ? -1 : a.__xid > b.__xid ? 1 : 0))
+      out.push(`### \`${t.table}\` — ${rows.length} baris (${t.db}: \`${t.database}\`)`, '')
+      if (sorted.length <= 5) {
+        // sedikit baris → transpose: satu baris per kolom, mudah dibaca walau tabelnya lebar
+        out.push(mdTable(['kolom', ...sorted.map((_, i) => `baris ${i + 1}`)], [
+          ['operasi', ...sorted.map((r) => r.__op)],
+          ...cols.map((c) => [c, ...sorted.map((r, i) => value(t.table, c, r[c], `${t.table} baris ${i + 1} · ${c}`))]),
+        ]))
+      } else {
+        out.push(mdTable(['operasi', ...cols], sorted.map((r, i) =>
+          [r.__op, ...cols.map((c) => value(t.table, c, r[c], `${t.table} baris ${i + 1} · ${c}`))])))
+      }
+      out.push('')
     }
-    ws.views = [{ state: 'frozen', xSplit: 2, ySplit: 1 }]
-    ws.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: t.columns.length + 3 } }
-    ws.columns.forEach((col) => { col.width = Math.min(40, Math.max(10, ...col.values.filter(Boolean).map((v) => String(v).length + 2))) })
   }
-  sum.getColumn(1).width = 34; sum.getColumn(2).width = 40; sum.getColumn(6).width = 60
-  for (const c of [3, 4, 5, 7, 8]) sum.getColumn(c).width = 18
-  await wb.xlsx.writeFile(file)
+
+  out.push('## Statistik tabel (seluruh run)', '')
+  out.push(mdTable(['DB', 'Tabel', 'INSERT', 'UPDATE', 'DELETE', 'Baris ditemukan', 'Keterangan'], tables.map((t) => [
+    t.database, t.table, t.ins, t.upd, t.del, t.rows.length,
+    t.error ? `gagal dibaca: ${t.error}` : t.truncated ? `dipotong ${MAX_ROWS_PER_TABLE} baris` : t.rows.length ? '' : 'hanya DELETE / baris sudah berubah lagi',
+  ])), '')
+
+  if (long.length) {
+    out.push('## Nilai lengkap', '')
+    for (const [no, label, v] of long) {
+      let text = String(v)
+      try { text = JSON.stringify(JSON.parse(text), null, 2) } catch { /* bukan JSON */ }
+      out.push(`<details><summary>[${no}] ${label}</summary>`, '', '```', text, '```', '', '</details>', '')
+    }
+  }
+  fs.writeFileSync(file, out.join('\n'))
 }
