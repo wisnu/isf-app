@@ -57,9 +57,9 @@ const totalZakat = ref(0)
 async function loadBsz() {
   loading.value = true
   try {
-    const res = await api.get<{ data: BszDetail }>(`/api/fundraising/bsz/${route.params.id}`)
-    bsz.value = res.data
-    totalZakat.value = res.data.items.reduce((s, i) => s + i.zakah_value, 0)
+    const res = await api.get<BszDetail>(`/api/fundraising/bsz/${route.params.id}`)
+    bsz.value = res
+    totalZakat.value = res.items.reduce((s, i) => s + i.zakah_value, 0)
   } catch (e) {
     errorMsg.value = e instanceof ApiError ? e.message : 'Gagal memuat data BSZ'
   } finally {
