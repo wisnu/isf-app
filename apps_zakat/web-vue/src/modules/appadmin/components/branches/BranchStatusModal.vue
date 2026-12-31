@@ -16,6 +16,7 @@ const formLoading = shallowRef(false)
 const isDeactivate = computed(() => props.action === 'deactivate')
 
 async function confirm() {
+  if (formLoading.value) return
   formLoading.value = true
   try {
     await api.patch(`/api/appadmin/branches/${props.target.branch_code}/${props.action}`, {})

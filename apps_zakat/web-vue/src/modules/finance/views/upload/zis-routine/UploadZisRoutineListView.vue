@@ -171,7 +171,7 @@ function openUpdateDate(batch: Batch) {
 }
 
 async function submitUpdateDate() {
-  if (!updateDateBatch.value || !newDate.value) return
+  if (updateLoading.value || !updateDateBatch.value || !newDate.value) return
   updateLoading.value = true
   try {
     const res = await api.put<SubmitResult>(
@@ -199,7 +199,7 @@ function openDelete(batch: Batch) {
 }
 
 async function submitDelete() {
-  if (!deleteBatch.value) return
+  if (deleteLoading.value || !deleteBatch.value) return
   deleteLoading.value = true
   try {
     const res = await api.delete<SubmitResult>(`/api/finance/upload/hc-zis/batches/${deleteBatch.value.batch_id}`)

@@ -7,7 +7,8 @@ import { useToast } from '@/shared/composables/useToast'
 
 // Pemilih cabang untuk form transaksi user all-access (`branch_access === 'all'`).
 // Parent yang menentukan tampil/tidak (v-if); single-branch dikunci di BFF (`resolve_branch`).
-// `endpoint` = lookup cabang milik modul (respons `{ data: [{ branch_code, branch_name }] }`),
+// `endpoint` = lookup cabang milik modul (respons `{ data: [{ branch_code, branch_name }] }`
+// atau langsung daftarnya, mis. SDM),
 // agar tidak bergantung pada menu modul lain.
 interface BranchItem { branch_code: string; branch_name: string | null }
 
@@ -28,8 +29,8 @@ const options = computed(() =>
 async function loadBranches() {
   loading.value = true
   try {
-    const res = await api.get<{ data: BranchItem[] }>(props.endpoint)
-    branches.value = res?.data ?? []
+    const res = await api.get<BranchItem[] | { data: BranchItem[] }>(props.endpoint)
+    branches.value = (Array.isArray(res) ? res : res?.data) ?? []
   } catch {
     toast.error('Gagal memuat daftar cabang')
   } finally {

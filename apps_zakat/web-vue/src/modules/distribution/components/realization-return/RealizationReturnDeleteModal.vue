@@ -20,7 +20,7 @@ const toast = useToast()
 const loading = shallowRef(false)
 
 async function confirmDelete() {
-  if (!props.data) return
+  if (!props.data || loading.value) return
   loading.value = true
   try {
     await api.delete(`${API_PREFIX}/${props.data.return_id}`)

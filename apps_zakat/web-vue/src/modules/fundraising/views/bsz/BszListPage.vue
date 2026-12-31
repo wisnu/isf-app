@@ -126,7 +126,7 @@ function openDelete(row: BszRow) {
 }
 
 async function confirmDelete() {
-  if (!deleteTarget.value) return
+  if (deleteLoading.value || !deleteTarget.value) return
   deleteLoading.value = true
   try {
     await api.delete(`/api/fundraising/bsz/${deleteTarget.value.bsz_id}`)
