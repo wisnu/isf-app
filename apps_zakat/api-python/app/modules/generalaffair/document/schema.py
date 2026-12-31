@@ -51,6 +51,7 @@ class IncomingDocumentDetail(BaseModel):
     perihal: Optional[str] = None
     tanggal_dokumen: Optional[str] = None
     tanggal_terima: Optional[str] = None
+    id_jenis_dokumen: Optional[int] = None
     nama_jenis_dokumen: Optional[str] = None
     ditujukan_ke: Optional[str] = None
     nomor_eksternal: Optional[str] = None
@@ -111,6 +112,7 @@ class OutgoingDocumentDetail(BaseModel):
     tanggal_kirim: Optional[str] = None
     work_unit_id: Optional[str] = None
     work_unit_desc: Optional[str] = None
+    id_jenis_dokumen: Optional[int] = None
     nama_jenis_dokumen: Optional[str] = None
     status_kirim: Optional[str] = None
     konseptor: Optional[str] = None

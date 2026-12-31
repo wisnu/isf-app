@@ -244,6 +244,7 @@ function onAmountChange(budgetId: number) {
 }
 
 async function submitRevision() {
+  if (saving.value) return
   if (changedItems.value.size === 0) {
     toast.error('Tidak ada perubahan yang disimpan')
     return
@@ -253,7 +254,7 @@ async function submitRevision() {
     .filter((r) => changedItems.value.has(r.budget_id))
     .map((r) => ({ budget_id: r.budget_id, amount: r.amount }))
 
-  loading.value = true
+  saving.value = true
   try {
     await api.post('/api/finance/budget/revise', { items })
     toast.success('Revisi anggaran berhasil disimpan')
@@ -262,7 +263,7 @@ async function submitRevision() {
   } catch (e) {
     toast.error(e instanceof ApiError ? e.message : 'Gagal menyimpan revisi')
   } finally {
-    loading.value = false
+    saving.value = false
   }
 }
 
@@ -459,8 +460,8 @@ onMounted(loadOwners)
 
       <!-- Tombol simpan revisi (di bawah tabel jika ada perubahan) -->
       <div v-if="changedItems.size > 0" class="flex justify-end gap-2">
-        <Button variant="outline" @click="changedItems.clear()">Batalkan Perubahan</Button>
-        <Button @click="submitRevision">Simpan Revisi ({{ changedItems.size }} item)</Button>
+        <Button variant="outline" :disabled="saving" @click="changedItems.clear()">Batalkan Perubahan</Button>
+        <Button :loading="saving" @click="submitRevision">Simpan Revisi ({{ changedItems.size }} item)</Button>
       </div>
     </template>
 
