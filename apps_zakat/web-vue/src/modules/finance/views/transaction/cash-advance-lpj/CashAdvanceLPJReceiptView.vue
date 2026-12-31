@@ -73,7 +73,7 @@ onMounted(load)
       <Button variant="outline" @click="router.push({ name: 'finance-transactions-cash-advance-lpj' })">
         <ArrowLeft class="w-4 h-4 mr-1" aria-hidden="true" /> Kembali
       </Button>
-      <Button v-if="receipt" @click="printPage">
+      <Button v-if="receipt" data-guide="cash-advance-lpj-receipt.print" @click="printPage">
         <Printer class="w-4 h-4 mr-1" aria-hidden="true" /> Cetak Kwitansi
       </Button>
     </div>
@@ -81,7 +81,7 @@ onMounted(load)
     <div v-if="loading" class="p-8 text-center text-sm text-muted print:hidden">Memuat data...</div>
     <div v-else-if="errorMsg" class="p-4 text-sm text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-500/15 rounded-lg print:hidden">{{ errorMsg }}</div>
 
-    <div v-else-if="receipt" class="bg-surface rounded-lg border border-border shadow-sm p-8 print:border-0 print:shadow-none print:p-0 max-w-3xl mx-auto text-sm">
+    <div v-else-if="receipt" data-guide="cash-advance-lpj-receipt.receipt" class="bg-surface rounded-lg border border-border shadow-sm p-8 print:border-0 print:shadow-none print:p-0 max-w-3xl mx-auto text-sm">
       <div class="text-center mb-6">
         <p v-if="receipt.organization_name" class="text-sm font-semibold uppercase tracking-wide">{{ receipt.organization_name }}</p>
         <h1 class="text-xl font-bold uppercase tracking-widest">KWITANSI PENGEMBALIAN UANG MUKA</h1>

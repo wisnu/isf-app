@@ -212,6 +212,7 @@ onMounted(load)
     <PageHeader title="Piutang (Pinjam/Bayar)" subtitle="Kelola transaksi pinjam dan bayar piutang kepada karyawan dan pihak eksternal">
       <template #actions>
         <Button
+          data-guide="receivable-list.create"
           v-if="auth.hasMenu('finance.transactions.receivable')"
           size="sm"
           class="gap-1.5 h-8 text-xs"
@@ -228,7 +229,7 @@ onMounted(load)
     <!-- Card: Toolbar + Pagination + Table -->
     <div class="rounded-xl border border-border bg-surface overflow-hidden">
       <!-- Toolbar -->
-      <div class="px-4 py-3 border-b border-border flex flex-wrap items-end gap-3">
+      <div data-guide="receivable-list.filters" class="px-4 py-3 border-b border-border flex flex-wrap items-end gap-3">
         <div>
           <label class="mb-1 block text-xs font-medium text-muted">Dari</label>
           <DateField v-model="dateFrom" />
@@ -264,7 +265,7 @@ onMounted(load)
       </div>
 
       <!-- Paginator TOP -->
-      <div class="px-4 py-2 border-b border-border flex flex-wrap items-center justify-between gap-3 gap-y-2">
+      <div data-guide="receivable-list.pagination" class="px-4 py-2 border-b border-border flex flex-wrap items-center justify-between gap-3 gap-y-2">
         <span class="text-xs text-muted tabular-nums">
           <template v-if="loading">Memuat...</template>
           <template v-else>{{ showCount }}</template>
@@ -285,7 +286,7 @@ onMounted(load)
       </div>
 
       <!-- DataTable -->
-      <div class="overflow-x-auto">
+      <div data-guide="receivable-list.table" class="overflow-x-auto">
         <table v-stack-mobile class="data-table">
           <thead>
             <tr>
@@ -388,6 +389,7 @@ onMounted(load)
                 <div class="flex items-center justify-end gap-1.5">
                   <button
                     v-if="row.status !== 'CANCELLED' && auth.hasMenu('finance.transactions.receivable')"
+                    :data-guide="txRows[0] === row ? 'receivable-list.edit' : undefined"
                     type="button"
                     class="inline-flex items-center gap-1 rounded px-2 py-1 text-xs font-medium text-indigo-600 hover:bg-indigo-50 dark:text-indigo-400 dark:hover:bg-indigo-900/30 transition-colors"
                     title="Edit transaksi piutang"

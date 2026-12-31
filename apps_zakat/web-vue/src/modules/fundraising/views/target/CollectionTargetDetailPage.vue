@@ -122,7 +122,7 @@ onMounted(() => { void loadData() })
       Perubahan tidak langsung berlaku: pengajuan diperiksa dan disetujui supervisor terlebih dahulu.
     </p>
 
-    <div class="rounded-xl border border-border bg-surface overflow-hidden">
+    <div class="rounded-xl border border-border bg-surface overflow-hidden" data-guide="collection-target-detail.table">
       <div class="overflow-x-auto">
         <table class="data-table">
           <thead>
@@ -151,7 +151,7 @@ onMounted(() => { void loadData() })
               </td>
             </tr>
           </tbody>
-          <tfoot v-if="detail" class="border-t border-border bg-surface-muted/50 font-semibold">
+          <tfoot v-if="detail" data-guide="collection-target-detail.total" class="border-t border-border bg-surface-muted/50 font-semibold">
             <tr>
               <td class="text-right uppercase tracking-wide text-subtle">Total Target</td>
               <td class="text-right tabular-nums">{{ formatIdr(liveTotal) }}</td>
@@ -160,7 +160,7 @@ onMounted(() => { void loadData() })
         </table>
       </div>
 
-      <div v-if="editMode && detail" class="px-4 py-3 border-t border-border flex justify-end gap-2">
+      <div v-if="editMode && detail" class="px-4 py-3 border-t border-border flex justify-end gap-2" data-guide="collection-target-detail.submit">
         <Button variant="outline" size="sm" :disabled="submitting" @click="back">Batal</Button>
         <Button size="sm" :disabled="submitting || loading" @click="submit">
           {{ submitting ? 'Mengajukan...' : 'Ajukan' }}

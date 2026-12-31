@@ -159,7 +159,7 @@ onMounted(loadOwners)
       <!-- Card body -->
       <div class="p-4 space-y-3">
         <!-- Pemilik & Periode -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" data-guide="budget-revise-create.owner-period">
           <div>
             <label class="mb-1 block text-xs font-medium text-muted">
               Pemilik Anggaran <span class="text-red-500">*</span>
@@ -186,7 +186,7 @@ onMounted(loadOwners)
         </div>
 
         <!-- Kode Budget -->
-        <div>
+        <div data-guide="budget-revise-create.code">
           <label class="mb-1 block text-xs font-medium text-muted">
             Kode Budget <span class="text-red-500">*</span>
           </label>
@@ -219,7 +219,7 @@ onMounted(loadOwners)
         </div>
 
         <!-- Nilai Anggaran -->
-        <div>
+        <div data-guide="budget-revise-create.amount">
           <label class="mb-1 block text-xs font-medium text-muted">
             Nilai Anggaran <span class="text-red-500">*</span>
           </label>
@@ -243,6 +243,7 @@ onMounted(loadOwners)
           <button
             class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-2 rounded text-sm shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
             :disabled="saving"
+            data-guide="budget-revise-create.submit"
             @click="submit"
           >
             {{ saving ? 'Mengajukan...' : 'Ajukan Anggaran' }}

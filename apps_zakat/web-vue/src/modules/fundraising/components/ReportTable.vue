@@ -25,7 +25,7 @@ function cell(row: Record<string, unknown>, col: ReportColumn): string {
 </script>
 
 <template>
-  <div>
+  <div data-guide="report.table">
     <!-- Pagination di atas tabel -->
     <div class="flex items-center justify-between rounded-t-xl border border-border bg-surface px-4 py-2 flex-wrap gap-x-3 gap-y-2">
       <span class="text-xs text-muted tabular-nums">

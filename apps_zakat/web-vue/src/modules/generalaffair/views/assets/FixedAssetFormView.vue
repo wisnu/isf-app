@@ -227,7 +227,7 @@ onMounted(async () => {
 
     <template v-else>
       <!-- Card 1: Data Aset -->
-      <div class="rounded-lg border border-border bg-surface overflow-hidden">
+      <div class="rounded-lg border border-border bg-surface overflow-hidden" data-guide="asset-form.data">
         <div class="flex items-center justify-between bg-surface-muted border-b border-border px-4 py-2">
           <h2 class="font-bold text-xs tracking-widest text-foreground uppercase">Data Aset</h2>
           <span v-if="selectedType" class="text-2xs text-muted">
@@ -328,7 +328,7 @@ onMounted(async () => {
 
       <!-- Card 2: Informasi Perolehan & Asuransi -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
-        <div class="rounded-lg border border-border bg-surface overflow-hidden">
+        <div class="rounded-lg border border-border bg-surface overflow-hidden" data-guide="asset-form.acquisition">
           <div class="bg-surface-muted border-b border-border px-4 py-2">
             <h2 class="font-bold text-xs tracking-widest text-foreground uppercase">Informasi Perolehan</h2>
           </div>
@@ -348,7 +348,7 @@ onMounted(async () => {
           </div>
         </div>
 
-        <div class="rounded-lg border border-border bg-surface overflow-hidden">
+        <div class="rounded-lg border border-border bg-surface overflow-hidden" data-guide="asset-form.insurance">
           <div class="bg-surface-muted border-b border-border px-4 py-2">
             <h2 class="font-bold text-xs tracking-widest text-foreground uppercase">Asuransi & Kendaraan</h2>
           </div>
@@ -380,7 +380,7 @@ onMounted(async () => {
       </div>
 
       <!-- Card 3: Status / Penghapusan (hanya mode Edit) -->
-      <div v-if="isEdit" class="rounded-lg border border-border bg-surface overflow-hidden">
+      <div v-if="isEdit" class="rounded-lg border border-border bg-surface overflow-hidden" data-guide="asset-form.status">
         <div class="bg-surface-muted border-b border-border px-4 py-2">
           <h2 class="font-bold text-xs tracking-widest text-foreground uppercase">Status Aset</h2>
         </div>
@@ -432,7 +432,7 @@ onMounted(async () => {
       </div>
 
       <!-- Actions -->
-      <div class="flex gap-2 pt-1">
+      <div class="flex gap-2 pt-1" data-guide="asset-form.actions">
         <button
           type="button"
           class="flex-1 rounded border-2 border-border-strong px-4 py-2 text-sm font-semibold text-secondary hover:bg-surface-muted"

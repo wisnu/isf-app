@@ -113,7 +113,7 @@ const grandTotal = computed(() => formatNumber(Number(report.summary.value?.tota
       <h1 class="text-xl font-bold tracking-tight">Laporan Upload Data Human Capital</h1>
       <p class="text-sm text-muted">Hasil upload donasi karyawan per batch: donasi, donatur baru, resign, dan belum SI</p>
     </div>
-    <div class="space-y-4 rounded-xl border border-border bg-surface p-4">
+    <div class="space-y-4 rounded-xl border border-border bg-surface p-4" data-guide="hc-upload.filters">
       <div class="flex flex-col gap-1">
         <label class="text-xs font-medium text-muted">Batch Upload</label>
         <div class="min-w-full sm:min-w-[24rem]">
@@ -130,7 +130,7 @@ const grandTotal = computed(() => formatNumber(Number(report.summary.value?.tota
 
     <div v-if="!report.hasLoaded.value" class="rounded-xl border border-border bg-surface/30 p-10 text-center text-sm italic text-muted">Pilih filter lalu klik Tampilkan</div>
     <template v-else>
-      <div class="flex gap-1 border-b border-border">
+      <div class="flex gap-1 border-b border-border" data-guide="hc-upload.tabs">
         <button
           v-for="t in tabs"
           :key="t.key"

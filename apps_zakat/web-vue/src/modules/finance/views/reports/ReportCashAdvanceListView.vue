@@ -82,24 +82,24 @@ onMounted(async () => { await loadBranches() })
       <h1 class="text-xl font-bold tracking-tight">List Transaksi Uang Muka Kegiatan</h1>
       <p class="text-sm text-muted">Daftar pencairan uang muka karyawan + status LPJ.</p>
     </div>
-    <div class="rounded-xl border border-border bg-surface p-4 flex flex-wrap items-end gap-4">
+    <div data-guide="report.filters" class="rounded-xl border border-border bg-surface p-4 flex flex-wrap items-end gap-4">
       <div class="flex flex-col gap-1">
         <label class="text-xs font-medium text-muted">Cabang</label>
-        <Select size="sm" v-model="branch" :disabled="!canPickBranch" class="min-w-[14rem]">
+        <Select data-guide="report.branch" size="sm" v-model="branch" :disabled="!canPickBranch" class="min-w-[14rem]">
           <option v-if="canPickBranch" value="">Konsolidasi (Semua Cabang)</option>
           <option v-for="b in branches" :key="b.code" :value="b.code">{{ b.code }} — {{ b.name }}</option>
         </Select>
       </div>
       <div class="flex flex-col gap-1">
         <label class="text-xs font-medium text-muted">Status LPJ</label>
-        <Select size="sm" v-model="lpj">
+        <Select data-guide="report.lpj-status" size="sm" v-model="lpj">
           <option v-for="o in lpjOptions" :key="o.v" :value="o.v">{{ o.label }}</option>
         </Select>
       </div>
       <div class="flex flex-col gap-1"><label class="text-xs font-medium text-muted">Tanggal Awal</label><DateField v-model="begin" /></div>
       <div class="flex flex-col gap-1"><label class="text-xs font-medium text-muted">Tanggal Akhir</label><DateField v-model="end" /></div>
-      <Button size="sm" class="gap-1.5 h-9" :disabled="loading" @click="goPage(1)"><Search class="w-4 h-4" :class="{ 'animate-pulse': loading }" /> Tampilkan</Button>
-      <Button variant="outline" size="sm" class="gap-1.5 h-9" :disabled="exporting || loading || !data || !data.total" @click="exportXlsx"><Download class="w-4 h-4" :class="{ 'animate-pulse': exporting }" />{{ exporting ? 'Mengekspor…' : 'Export Excel' }}</Button>
+      <Button data-guide="report.show" size="sm" class="gap-1.5 h-9" :disabled="loading" @click="goPage(1)"><Search class="w-4 h-4" :class="{ 'animate-pulse': loading }" /> Tampilkan</Button>
+      <Button data-guide="report.export" variant="outline" size="sm" class="gap-1.5 h-9" :disabled="exporting || loading || !data || !data.total" @click="exportXlsx"><Download class="w-4 h-4" :class="{ 'animate-pulse': exporting }" />{{ exporting ? 'Mengekspor…' : 'Export Excel' }}</Button>
     </div>
     <Alert v-if="errorMsg" variant="destructive" class="text-sm">{{ errorMsg }}</Alert>
     <div v-if="!data && !loading" class="p-10 text-center text-sm text-muted italic">
@@ -119,7 +119,7 @@ onMounted(async () => { await loadBranches() })
             @next="goPage(page + 1)"
           />
         </div>
-        <AppDataTable :value="data?.rows ?? []" :loading="loading">
+        <AppDataTable data-guide="report.result" :value="data?.rows ?? []" :loading="loading">
           <Column header="Tanggal">
             <template #body="{ data: r }"><span class="whitespace-nowrap tabular-nums">{{ dmy(r.actualdate) }}</span></template>
           </Column>

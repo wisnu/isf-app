@@ -168,6 +168,7 @@ onMounted(loadYears)
         <Button
           v-if="canAdd"
           size="sm"
+          data-guide="asset-depreciation.process"
           class="bg-emerald-600 hover:bg-emerald-700 text-white"
           :disabled="!hasPreview || !canProcess || !previewRows.length || submitting"
           @click="confirmOpen = true"
@@ -178,7 +179,7 @@ onMounted(loadYears)
       </template>
     </PageHeader>
     <!-- Tabs -->
-    <div class="flex gap-1 border-b border-border">
+    <div class="flex gap-1 border-b border-border" data-guide="asset-depreciation.tabs">
       <button
         type="button"
         class="px-4 py-2 text-xs font-semibold border-b-2 transition-colors"
@@ -199,7 +200,7 @@ onMounted(loadYears)
 
     <!-- Tab 1: Kalkulasi & Proses -->
     <div v-if="activeTab === 'calc'" class="space-y-3">
-      <div class="rounded-xl border border-border bg-surface p-4 flex flex-wrap items-end gap-3">
+      <div class="rounded-xl border border-border bg-surface p-4 flex flex-wrap items-end gap-3" data-guide="asset-depreciation.filters">
         <div>
           <label class="mb-1 block text-xs font-medium text-muted">Tahun Proses</label>
           <Select v-model.number="selectedYear" class="w-36">
@@ -226,13 +227,13 @@ onMounted(loadYears)
 
       <Alert v-for="(msg, i) in issues" :key="i" variant="destructive">{{ msg }}</Alert>
 
-      <div v-if="!hasPreview" class="rounded-xl border border-border bg-surface flex items-center justify-center h-48 text-xs text-muted">
+      <div v-if="!hasPreview" class="rounded-xl border border-border bg-surface flex items-center justify-center h-48 text-xs text-muted" data-guide="asset-depreciation.empty">
         Pilih tahun proses dan klik "Tampilkan Kalkulasi" untuk melihat jadwal depresiasi jatuh tempo.
       </div>
 
       <template v-else>
         <!-- Summary cards -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" data-guide="asset-depreciation.summary">
           <div class="rounded-lg border border-border bg-surface p-3">
             <p class="text-2xs text-muted uppercase">Total Aset</p>
             <p class="mt-1 text-lg font-bold text-foreground tabular-nums">{{ summary.total_assets }}</p>

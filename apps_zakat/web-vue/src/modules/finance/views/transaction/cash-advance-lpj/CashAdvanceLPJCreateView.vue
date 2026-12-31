@@ -272,7 +272,7 @@ onMounted(() => {
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
       <!-- Ref. Transaksi Penyerahan -->
-      <section class="rounded-xl border border-border bg-surface overflow-hidden">
+      <section data-guide="cash-advance-lpj.reference" class="rounded-xl border border-border bg-surface overflow-hidden">
         <h2 class="border-b border-border px-4 py-2 text-2xs font-semibold uppercase tracking-widest text-muted">
           Ref. Transaksi Penyerahan
         </h2>
@@ -316,7 +316,7 @@ onMounted(() => {
       </section>
 
       <!-- Transaksi Pengembalian -->
-      <section class="rounded-xl border border-border bg-surface overflow-hidden">
+      <section data-guide="cash-advance-lpj.return" class="rounded-xl border border-border bg-surface overflow-hidden">
         <h2 class="border-b border-border px-4 py-2 text-2xs font-semibold uppercase tracking-widest text-muted">
           Transaksi Pengembalian
         </h2>
@@ -384,14 +384,14 @@ onMounted(() => {
     </div>
 
     <!-- Detail Transaksi Penyaluran / Amil -->
-    <section class="rounded-xl border border-border bg-surface overflow-hidden">
+    <section data-guide="cash-advance-lpj.items" class="rounded-xl border border-border bg-surface overflow-hidden">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-2.5">
         <h2 class="text-2xs font-semibold uppercase tracking-widest text-muted">Detail Transaksi Penyaluran / Amil</h2>
         <div class="flex items-center gap-2">
-          <Button size="sm" variant="outline" :disabled="!canAddD" @click="openAddItem('D')">
+          <Button data-guide="cash-advance-lpj.add-distribution" size="sm" variant="outline" :disabled="!canAddD" @click="openAddItem('D')">
             <Plus class="w-3.5 h-3.5 mr-1" aria-hidden="true" /> Tambah Penyaluran
           </Button>
-          <Button size="sm" variant="outline" :disabled="!canAddG" @click="openAddItem('G')">
+          <Button data-guide="cash-advance-lpj.add-amil" size="sm" variant="outline" :disabled="!canAddG" @click="openAddItem('G')">
             <Plus class="w-3.5 h-3.5 mr-1" aria-hidden="true" /> Tambah Amil
           </Button>
         </div>
@@ -474,7 +474,7 @@ onMounted(() => {
 
     <div class="flex justify-end gap-2">
       <Button variant="outline" :disabled="loading" @click="router.push({ name: 'finance-transactions-cash-advance-lpj' })">Batal</Button>
-      <Button :disabled="loading || blockers.length > 0" @click="submit">
+      <Button data-guide="cash-advance-lpj.submit" :disabled="loading || blockers.length > 0" @click="submit">
         {{ loading ? 'Mengirim...' : 'Kirim Pengajuan' }}
       </Button>
     </div>

@@ -266,14 +266,14 @@ onMounted(async () => {
   <div class="space-y-4">
     <PageHeader title="Jenis Asset" subtitle="Kelola jenis dan grup aset beserta masa manfaatnya.">
       <template #actions>
-        <Button v-if="canAdd" size="sm" @click="openCreate">
+        <Button v-if="canAdd" size="sm" data-guide="asset-type.add" @click="openCreate">
           <Plus class="w-3.5 h-3.5 mr-1" aria-hidden="true" /> Tambah Jenis Aset
         </Button>
       </template>
     </PageHeader>
     <div class="rounded-xl border border-border bg-surface overflow-hidden">
       <!-- Toolbar -->
-      <div class="px-4 py-2.5 border-b border-border flex flex-wrap items-center justify-between gap-3">
+      <div class="px-4 py-2.5 border-b border-border flex flex-wrap items-center justify-between gap-3" data-guide="asset-type.filters">
         <div class="flex flex-wrap items-center gap-2 flex-1">
           <div class="relative flex-1 min-w-[200px] max-w-xs">
             <Search class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted" aria-hidden="true" />
@@ -296,7 +296,7 @@ onMounted(async () => {
       </div>
 
       <!-- Pagination ON TOP -->
-      <div class="px-4 py-2 border-b border-border flex flex-wrap items-center justify-between gap-2 gap-y-2">
+      <div class="px-4 py-2 border-b border-border flex flex-wrap items-center justify-between gap-2 gap-y-2" data-guide="asset-type.pagination">
         <span class="text-xs text-muted tabular-nums">
           <template v-if="loading">Memuat...</template>
           <template v-else-if="total > 0">
@@ -317,7 +317,7 @@ onMounted(async () => {
       </div>
 
       <!-- Table -->
-      <div class="overflow-x-auto">
+      <div class="overflow-x-auto" data-guide="asset-type.table">
         <table v-stack-mobile class="data-table">
           <thead>
             <tr>

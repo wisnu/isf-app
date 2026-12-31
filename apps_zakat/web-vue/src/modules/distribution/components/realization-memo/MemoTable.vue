@@ -21,7 +21,7 @@ defineEmits<{
 </script>
 
 <template>
-  <div class="overflow-x-auto rounded-b border border-surface-200">
+  <div class="overflow-x-auto rounded-b border border-surface-200" data-guide="memo.table">
     <table v-stack-mobile class="data-table">
       <thead>
         <tr>

@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import { reactive, ref, shallowRef } from 'vue'
 
 import Alert from '@/shared/components/Alert.vue'
+import HelpHint from '@/shared/components/guide/HelpHint.vue'
 import DateField from '@/shared/components/DateField.vue'
 import Input from '@/shared/components/Input.vue'
 import SearchSelect from '@/shared/components/SearchSelect.vue'
@@ -149,7 +150,7 @@ loadLookups()
 
     <Alert v-if="formError" variant="destructive">{{ formError }}</Alert>
 
-    <div class="rounded-lg border border-border bg-surface overflow-hidden max-w-2xl">
+    <div class="rounded-lg border border-border bg-surface overflow-hidden max-w-2xl" data-guide="bank-create.form">
       <!-- Card header bar -->
       <div class="flex items-center justify-between bg-slate-800 px-4 py-2">
         <h2 class="font-bold text-xs tracking-widest text-white uppercase">Tambah Rekening Bank</h2>
@@ -214,7 +215,7 @@ loadLookups()
             </div>
             <div>
               <label class="mb-1 block text-xs font-medium text-muted">
-                GL Interface <span class="text-red-500">*</span>
+                GL Interface <span class="text-red-500">*</span> <HelpHint guide="finance-bank-create" hint="gl-interface" />
               </label>
               <SearchSelect v-model="form.account_interface" :options="lookupGlAccounts" placeholder="Cari akun GL..." />
             </div>
@@ -229,6 +230,7 @@ loadLookups()
             <div class="flex items-center gap-2 pb-1.5">
               <input id="is-amil" v-model="form.is_amil_account" type="checkbox" class="rounded" />
               <label for="is-amil" class="text-sm cursor-pointer select-none text-secondary">Rekening Amil?</label>
+              <HelpHint guide="finance-bank-create" hint="amil" />
             </div>
           </div>
 
@@ -272,6 +274,7 @@ loadLookups()
               Batal
             </button>
             <button
+              data-guide="bank-create.submit"
               class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-2 rounded text-sm shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
               :disabled="submitting"
               @click="submit"

@@ -86,7 +86,7 @@ onMounted(async () => {
       <p class="text-sm text-muted">Saldo kumulatif akhir tiap bulan per rekening (sumber: dwh.v_cash_summary_src)</p>
     </div>
 
-    <div class="rounded-xl border border-border bg-surface p-4 flex flex-wrap items-end gap-4">
+    <div class="rounded-xl border border-border bg-surface p-4 flex flex-wrap items-end gap-4" data-guide="monthly-balance.filters">
       <div class="flex flex-col gap-1">
         <label class="text-xs font-medium text-muted">Cabang</label>
         <Select size="sm" v-model="branch" :disabled="!canPickBranch" class="min-w-[14rem]">
@@ -99,10 +99,10 @@ onMounted(async () => {
           <option v-for="y in yearOptions" :key="y" :value="y">{{ y }}</option>
         </Select>
       </div>
-      <Button size="sm" class="gap-1.5 h-9" :disabled="loading || !branch" @click="load">
+      <Button size="sm" class="gap-1.5 h-9" data-guide="monthly-balance.show" :disabled="loading || !branch" @click="load">
         <Search class="w-4 h-4" :class="{ 'animate-pulse': loading }" /> Tampilkan
       </Button>
-      <Button variant="outline" size="sm" class="gap-1.5 h-9" :disabled="exporting || loading || !data || !data.groups.length" @click="exportXlsx">
+      <Button variant="outline" size="sm" class="gap-1.5 h-9" data-guide="monthly-balance.export" :disabled="exporting || loading || !data || !data.groups.length" @click="exportXlsx">
         <Download class="w-4 h-4" :class="{ 'animate-pulse': exporting }" />
         {{ exporting ? 'Mengekspor…' : 'Export Excel' }}
       </Button>
@@ -110,13 +110,13 @@ onMounted(async () => {
 
     <Alert v-if="errorMsg" variant="destructive" class="text-sm">{{ errorMsg }}</Alert>
 
-    <div v-if="!data && !loading" class="p-10 text-center text-sm text-muted italic">
+    <div v-if="!data && !loading" data-guide="monthly-balance.result" class="p-10 text-center text-sm text-muted italic">
       Atur filter lalu klik "Tampilkan"
     </div>
 
     <div v-else-if="data && data.groups.length === 0" class="rounded-xl border border-border bg-surface p-10 text-center text-sm text-muted italic">Tidak ada data kas untuk filter ini.</div>
 
-    <div v-else-if="data" class="rounded-xl border border-border bg-surface overflow-x-auto">
+    <div data-guide="monthly-balance.result" v-else-if="data" class="rounded-xl border border-border bg-surface overflow-x-auto">
       <table class="data-table data-table-compact">
         <thead>
           <tr>

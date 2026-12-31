@@ -90,21 +90,21 @@ onMounted(loadPeriods)
   <div class="space-y-4">
     <PageHeader title="Periode Anggaran" subtitle="Daftar tahun anggaran dan bulan-bulannya">
       <template #actions>
-        <Button size="sm" @click="openAdd">
+        <Button size="sm" data-guide="budget-period.add" @click="openAdd">
           <Plus aria-hidden="true" class="w-3.5 h-3.5" /> Tambah Tahun
         </Button>
       </template>
     </PageHeader>
 
     <div class="rounded-xl border border-border bg-surface overflow-hidden">
-      <div class="px-4 py-2 border-b border-border text-xs text-muted tabular-nums">
+      <div data-guide="budget-period.count" class="px-4 py-2 border-b border-border text-xs text-muted tabular-nums">
         <template v-if="loading">Memuat…</template>
         <template v-else>{{ periods.length }} tahun anggaran · {{ periods.filter((p) => p.is_open === 'T').length }} terbuka</template>
       </div>
 
       <!-- Table -->
       <div class="overflow-x-auto">
-        <table class="data-table">
+        <table data-guide="budget-period.table" class="data-table">
           <thead>
             <tr>
               <th class="text-center w-24">Tahun</th>

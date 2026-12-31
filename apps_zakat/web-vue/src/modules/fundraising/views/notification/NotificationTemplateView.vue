@@ -95,7 +95,7 @@ onMounted(load)
 
     <Alert v-if="errorMsg" variant="destructive" :message="errorMsg" />
 
-    <div v-else class="rounded-lg border border-border bg-surface p-4 shadow-sm flex flex-col gap-4 max-w-3xl">
+    <div v-else class="rounded-lg border border-border bg-surface p-4 shadow-sm flex flex-col gap-4 max-w-3xl" data-guide="template.editor">
       <div v-if="loading" class="text-sm text-muted">Memuat template...</div>
       <template v-else-if="info">
         <p v-if="!info.template" class="text-sm text-amber-600 dark:text-amber-400">
@@ -124,7 +124,7 @@ onMounted(load)
           </p>
         </div>
 
-        <div v-if="info.placeholders.length" class="flex flex-wrap items-center gap-2 text-xs text-muted">
+        <div v-if="info.placeholders.length" data-guide="template.placeholders" class="flex flex-wrap items-center gap-2 text-xs text-muted">
           <span>Penanda yang dikenali:</span>
           <button
             v-for="p in info.placeholders"
@@ -145,7 +145,7 @@ onMounted(load)
           <p class="text-xs text-muted">
             <template v-if="updatedLabel">Terakhir diubah {{ updatedLabel }}</template>
           </p>
-          <Button v-if="perm.canEdit.value" :disabled="!canSave" @click="save">
+          <Button v-if="perm.canEdit.value" data-guide="template.save" :disabled="!canSave" @click="save">
             <Save class="w-4 h-4 mr-1" /> Simpan
           </Button>
           <p v-else class="text-xs text-muted">Anda hanya memiliki akses lihat.</p>

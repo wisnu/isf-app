@@ -149,7 +149,7 @@ onMounted(() => void loadEmployees())
     <div v-if="formError" role="alert" class="rounded border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/15 px-3 py-2 text-xs text-red-700 dark:text-red-300">{{ formError }}</div>
     <p class="text-xs text-muted">Nilai slip dihitung oleh server. Setelah diajukan, slip baru tercatat setelah diotorisasi SPVGA dan tidak dapat diubah.</p>
 
-    <div class="rounded-xl border border-border bg-surface p-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <div class="rounded-xl border border-border bg-surface p-4 grid grid-cols-1 sm:grid-cols-2 gap-4" data-guide="slip-form.data">
       <div class="flex flex-col gap-1">
         <span class="text-xs font-semibold text-muted uppercase tracking-wide">Karyawan <span class="text-red-500">*</span></span>
         <SearchSelect v-model="employeeId" :options="employeeOptions" placeholder="Pilih karyawan" />
@@ -173,7 +173,7 @@ onMounted(() => void loadEmployees())
         <Input id="sl-desc" v-model="description" maxlength="200" />
       </div>
       <div class="sm:col-span-2 flex justify-end">
-        <Button size="sm" variant="outline" :disabled="previewing" @click="calculate">
+        <Button size="sm" variant="outline" :disabled="previewing" data-guide="slip-form.calculate" @click="calculate">
           <Calculator aria-hidden="true" class="w-3.5 h-3.5" />
           {{ previewing ? 'Menghitung...' : 'Hitung Slip' }}
         </Button>
@@ -184,7 +184,7 @@ onMounted(() => void loadEmployees())
       Pilih karyawan, rencana & periode lalu klik "Hitung Slip" untuk melihat rincian
     </div>
     <template v-else>
-      <SlipBreakdown :income-items="preview.income_items" :deduction-items="preview.deduction_items" :totals="preview.totals" />
+      <SlipBreakdown data-guide="slip-form.breakdown" :income-items="preview.income_items" :deduction-items="preview.deduction_items" :totals="preview.totals" />
       <div class="flex justify-end gap-2">
         <Button variant="outline" size="sm" :disabled="submit.saving.value" @click="router.push({ name: 'hr-payroll-slips' })">Batal</Button>
         <Button size="sm" :disabled="submit.saving.value" @click="save">{{ submit.saving.value ? 'Mengajukan...' : 'Ajukan Slip' }}</Button>

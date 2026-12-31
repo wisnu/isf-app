@@ -120,7 +120,7 @@ function onPageChange(event: { page: number; rows: number }) {
     </div>
 
     <!-- Filter Card -->
-    <div class="rounded-xl border border-border bg-surface p-4 flex flex-wrap items-end gap-4">
+    <div class="rounded-xl border border-border bg-surface p-4 flex flex-wrap items-end gap-4" data-guide="dist-report.filters">
       <div class="flex flex-col gap-1">
         <label class="text-xs font-medium text-muted">Periode Dari</label>
         <DateField v-model="dateFrom" />
@@ -129,11 +129,11 @@ function onPageChange(event: { page: number; rows: number }) {
         <label class="text-xs font-medium text-muted">Periode S/D</label>
         <DateField v-model="dateTo" />
       </div>
-      <Button size="sm" class="gap-1.5 h-9" :disabled="loading" @click="fetchData">
+      <Button size="sm" class="gap-1.5 h-9" data-guide="dist-report.show" :disabled="loading" @click="fetchData">
         <FileText class="w-4 h-4" :class="{ 'animate-pulse': loading }" />
         {{ loading ? 'Memuat...' : 'Tampilkan' }}
       </Button>
-      <Button variant="outline" size="sm" class="gap-1.5 h-9" :disabled="exporting || loading || !hasData" @click="exportExcel">
+      <Button variant="outline" size="sm" class="gap-1.5 h-9" data-guide="dist-report.export" :disabled="exporting || loading || !hasData" @click="exportExcel">
         <Download class="w-4 h-4" :class="{ 'animate-pulse': exporting }" />
         {{ exporting ? 'Mengekspor…' : 'Export Excel' }}
       </Button>
@@ -143,7 +143,7 @@ function onPageChange(event: { page: number; rows: number }) {
     <Alert v-if="errorMsg" variant="destructive" class="text-sm">{{ errorMsg }}</Alert>
 
     <!-- Empty State -->
-    <div v-if="!hasData && !loading" class="flex flex-col items-center justify-center py-16 text-subtle">
+    <div v-if="!hasData && !loading" class="flex flex-col items-center justify-center py-16 text-subtle" data-guide="dist-report.empty">
       <FileText class="w-12 h-12 mb-3 opacity-40" />
       <p class="text-sm">Isi filter dan klik <strong>Tampilkan</strong> untuk melihat data</p>
     </div>
@@ -170,7 +170,7 @@ function onPageChange(event: { page: number; rows: number }) {
       </div>
 
       <!-- Table -->
-      <div class="rounded-xl border border-border bg-surface overflow-hidden">
+      <div class="rounded-xl border border-border bg-surface overflow-hidden" data-guide="dist-report.table">
         <div class="overflow-x-auto">
           <table class="data-table data-table-compact">
             <thead>

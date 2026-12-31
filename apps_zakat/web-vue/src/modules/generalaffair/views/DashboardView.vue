@@ -5,5 +5,5 @@ import { generalaffairDashboardKpis } from '../dashboard'
 </script>
 
 <template>
-  <ModuleDashboard domain="generalaffair" :kpis="generalaffairDashboardKpis" />
+  <ModuleDashboard data-guide="generalaffair-dashboard.kpis" domain="generalaffair" :kpis="generalaffairDashboardKpis" />
 </template>

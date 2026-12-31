@@ -176,7 +176,7 @@ onMounted(() => {
       <div v-if="formError" role="alert" class="rounded border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/15 px-3 py-2 text-xs text-red-700 dark:text-red-300">{{ formError }}</div>
       <p class="text-xs text-muted">Perubahan diajukan ke SPVGA dan baru berlaku setelah diotorisasi.</p>
 
-      <div class="rounded-xl border border-border bg-surface p-4 grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div class="rounded-xl border border-border bg-surface p-4 grid grid-cols-1 sm:grid-cols-3 gap-4" data-guide="scheme-form.header">
         <div class="flex flex-col gap-1">
           <label for="sc-name" class="text-xs font-medium text-muted">Nama Rencana <span class="text-red-500">*</span></label>
           <Input id="sc-name" v-model="schemeName" maxlength="50" />
@@ -194,10 +194,10 @@ onMounted(() => {
         </div>
       </div>
 
-      <div class="rounded-xl border border-border bg-surface overflow-hidden">
+      <div class="rounded-xl border border-border bg-surface overflow-hidden" data-guide="scheme-form.items">
         <div class="px-4 py-2.5 border-b border-border flex items-center justify-between">
           <h3 class="text-xs font-semibold text-muted uppercase tracking-wide">Komponen ({{ items.length }}/{{ MAX_ITEMS }})</h3>
-          <Button size="sm" variant="outline" @click="addItem"><Plus aria-hidden="true" class="w-3.5 h-3.5" /> Tambah Komponen</Button>
+          <Button size="sm" variant="outline" data-guide="scheme-form.add-item" @click="addItem"><Plus aria-hidden="true" class="w-3.5 h-3.5" /> Tambah Komponen</Button>
         </div>
         <div class="overflow-x-auto">
           <table class="data-table">
@@ -260,7 +260,7 @@ onMounted(() => {
 
       <FormulaGuide />
 
-      <div class="flex justify-end gap-2">
+      <div class="flex justify-end gap-2" data-guide="scheme-form.submit">
         <Button variant="outline" size="sm" :disabled="submit.saving.value" @click="router.push({ name: 'hr-payroll-schemes' })">Batal</Button>
         <Button size="sm" :disabled="submit.saving.value" @click="save">{{ submit.saving.value ? 'Mengajukan...' : 'Ajukan' }}</Button>
       </div>

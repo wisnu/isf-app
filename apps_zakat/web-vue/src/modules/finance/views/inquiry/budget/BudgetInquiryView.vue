@@ -208,7 +208,7 @@ const columns: { key: SortKey; label: string; align: 'left' | 'right' }[] = [
   <div class="space-y-4">
     <PageHeader title="Inquiry Anggaran" subtitle="Penyerapan anggaran per pemilik anggaran dalam satu tahun">
       <template #actions>
-        <div class="flex items-center gap-2">
+        <div data-guide="budget-inquiry.year" class="flex items-center gap-2">
           <label for="budget-year" class="text-xs font-medium text-muted">Tahun</label>
           <Select
             id="budget-year"
@@ -222,7 +222,7 @@ const columns: { key: SortKey; label: string; align: 'left' | 'right' }[] = [
             <option v-for="p in periods" :key="p.period_id" :value="p.period_id">{{ p.period_value }}</option>
           </Select>
         </div>
-        <Button size="sm" variant="outline" :disabled="exporting || !hasData || rows.length === 0 || loading" @click="exportXlsx">
+        <Button size="sm" variant="outline" data-guide="budget-inquiry.export" :disabled="exporting || !hasData || rows.length === 0 || loading" @click="exportXlsx">
           <Loader2 v-if="exporting" aria-hidden="true" class="w-3.5 h-3.5 animate-spin" />
           <Download v-else aria-hidden="true" class="w-3.5 h-3.5" />
           Export Excel
@@ -232,6 +232,7 @@ const columns: { key: SortKey; label: string; align: 'left' | 'right' }[] = [
 
     <!-- Kartu ringkasan -->
     <BudgetSummaryCards
+      data-guide="budget-inquiry.summary"
       v-if="loading && !hasData || hasData && rows.length"
       :budget="summary.total_budget"
       :realization="summary.total_realization"
@@ -250,9 +251,9 @@ const columns: { key: SortKey; label: string; align: 'left' | 'right' }[] = [
     </Card>
 
     <!-- Tabel per pemilik anggaran -->
-    <div v-else-if="hasData" class="rounded-xl border border-border bg-surface overflow-hidden">
+    <div v-else-if="hasData" data-guide="budget-inquiry.table" class="rounded-xl border border-border bg-surface overflow-hidden">
       <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-border">
-        <div class="relative w-full max-w-xs">
+        <div data-guide="budget-inquiry.search" class="relative w-full max-w-xs">
           <Search aria-hidden="true" class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted" />
           <Input v-model="search" size="sm" class="w-full pl-8 pr-8" placeholder="Cari pemilik anggaran…" aria-label="Cari pemilik anggaran" />
           <button

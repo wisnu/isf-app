@@ -183,7 +183,7 @@ onMounted(loadData)
   <div class="space-y-4">
     <PageHeader title="Pengumuman" subtitle="Pesan yang tampil sekali kepada user setelah login">
       <template #actions>
-        <Button v-if="canCreate" size="sm" @click="openCreate">
+        <Button v-if="canCreate" size="sm" data-guide="announcements.add" @click="openCreate">
           <Plus aria-hidden="true" class="h-3.5 w-3.5" />
           Tambah Pengumuman
         </Button>
@@ -199,7 +199,7 @@ onMounted(loadData)
 
     <div class="overflow-hidden rounded border border-border bg-surface">
       <!-- Toolbar -->
-      <div class="flex flex-wrap items-center gap-2 rounded-t border-b border-border bg-surface px-4 py-3">
+      <div class="flex flex-wrap items-center gap-2 rounded-t border-b border-border bg-surface px-4 py-3" data-guide="announcements.filters">
         <div class="relative min-w-[180px] flex-1">
           <Search aria-hidden="true" class="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted" />
           <Input v-model="keyword" size="sm" class="w-full pl-8" placeholder="Cari judul / isi..." />
@@ -240,7 +240,7 @@ onMounted(loadData)
         />
       </div>
 
-      <div class="overflow-x-auto">
+      <div class="overflow-x-auto" data-guide="announcements.table">
         <table v-stack-mobile class="data-table">
           <thead>
             <tr>
@@ -260,7 +260,7 @@ onMounted(loadData)
             <tr v-else-if="rows.length === 0">
               <td colspan="7" class="py-8 text-center text-muted">Belum ada pengumuman</td>
             </tr>
-            <tr v-for="row in rows" :key="row.id">
+            <tr v-for="(row, idx) in rows" :key="row.id">
               <td class="cell-text font-medium">{{ row.title }}</td>
               <td>
                 <span :class="LEVEL_CLASS[row.level]" class="inline-flex items-center rounded-full px-2 py-0.5 text-2xs font-medium">
@@ -285,7 +285,7 @@ onMounted(loadData)
               </td>
               <td class="text-center tabular-nums">{{ row.read_count }}</td>
               <td>
-                <div class="flex items-center gap-1">
+                <div class="flex items-center gap-1" :data-guide="idx === 0 ? 'announcements.row-actions' : undefined">
                   <button
                     v-if="canEdit"
                     aria-label="Ubah"

@@ -113,6 +113,7 @@ onMounted(loadData)
           v-if="auth.hasMenu('finance.parameter.budget_owner.create')"
           size="sm"
           class="gap-1.5 h-8 text-xs"
+          data-guide="budget-owner.add"
           @click="openCreate"
         >
           <Plus class="w-3.5 h-3.5" />
@@ -133,7 +134,7 @@ onMounted(loadData)
     <div class="rounded-xl border border-border bg-surface overflow-hidden">
 
       <!-- Toolbar -->
-      <div class="px-4 py-2.5 border-b border-border flex items-center gap-3">
+      <div class="px-4 py-2.5 border-b border-border flex items-center gap-3" data-guide="budget-owner.toolbar">
         <div class="relative flex-1 max-w-xs">
           <Search class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
           <Input
@@ -179,11 +180,11 @@ onMounted(loadData)
           <thead>
             <tr>
               <th>Kode</th>
-              <th>Nama Pemilik</th>
-              <th class="text-center">Level</th>
-              <th class="text-center">Tipe</th>
+              <th data-guide="budget-owner.name">Nama Pemilik</th>
+              <th class="text-center" data-guide="budget-owner.level">Level</th>
+              <th class="text-center" data-guide="budget-owner.type">Tipe</th>
               <th class="text-center">Status</th>
-              <th class="text-right w-20 col-actions">Aksi</th>
+              <th class="text-right w-20 col-actions" data-guide="budget-owner.actions">Aksi</th>
             </tr>
           </thead>
           <tbody>

@@ -96,10 +96,10 @@ onMounted(async () => { await loadBranches() })
       <p class="text-sm text-muted">Saldo awal, movement debet/kredit &amp; saldo akhir per akun.</p>
     </div>
 
-    <div class="rounded-xl border border-border bg-surface p-4 flex flex-wrap items-end gap-4">
+    <div data-guide="report.filters" class="rounded-xl border border-border bg-surface p-4 flex flex-wrap items-end gap-4">
       <div class="flex flex-col gap-1">
         <label class="text-xs font-medium text-muted">Cabang</label>
-        <Select size="sm" v-model="branch" :disabled="!canPickBranch" class="min-w-[14rem]">
+        <Select data-guide="report.branch" size="sm" v-model="branch" :disabled="!canPickBranch" class="min-w-[14rem]">
           <option v-if="canPickBranch" value="">Konsolidasi (Semua Cabang)</option>
           <option v-for="b in branches" :key="b.code" :value="b.code">{{ b.code }} — {{ b.name }}</option>
         </Select>
@@ -112,10 +112,10 @@ onMounted(async () => { await loadBranches() })
         <label class="text-xs font-medium text-muted">Tanggal Akhir</label>
         <DateField v-model="end" />
       </div>
-      <Button size="sm" class="gap-1.5 h-9" :disabled="loading" @click="load">
+      <Button data-guide="report.show" size="sm" class="gap-1.5 h-9" :disabled="loading" @click="load">
         <Search class="w-4 h-4" :class="{ 'animate-pulse': loading }" /> Tampilkan
       </Button>
-      <Button variant="outline" size="sm" class="gap-1.5 h-9" :disabled="exporting || loading || !data || !data.rows.length" @click="exportXlsx">
+      <Button data-guide="report.export" variant="outline" size="sm" class="gap-1.5 h-9" :disabled="exporting || loading || !data || !data.rows.length" @click="exportXlsx">
         <Download class="w-4 h-4" :class="{ 'animate-pulse': exporting }" />
         {{ exporting ? 'Mengekspor…' : 'Export Excel' }}
       </Button>
@@ -126,7 +126,7 @@ onMounted(async () => { await loadBranches() })
     <div v-if="!data && !loading" class="p-10 text-center text-sm text-muted italic">
       Atur filter lalu klik "Tampilkan"
     </div>
-    <AppDataTable v-else :value="tableRows" :loading="loading"
+    <AppDataTable v-else data-guide="report.result" :value="tableRows" :loading="loading"
       :row-class="(r: ARRow) => r._isTotal ? 'border-t-2 border-primary/40 bg-primary/5 font-bold' : ''">
       <Column :pt="{ headerCell: { class: 'text-left px-3 py-1 font-semibold whitespace-nowrap' } }">
         <template #header>No. Akun</template>

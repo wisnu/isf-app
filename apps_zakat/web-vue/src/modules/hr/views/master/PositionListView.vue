@@ -169,14 +169,14 @@ onMounted(() => void list.load())
   <div class="space-y-4">
     <PageHeader title="Level Jabatan" subtitle="Master level jabatan karyawan.">
       <template #actions>
-        <Button v-if="canAdd" size="sm" @click="openCreate">
+        <Button v-if="canAdd" size="sm" data-guide="position.add" @click="openCreate">
           <Plus aria-hidden="true" class="w-3.5 h-3.5" />
           Tambah Jabatan
         </Button>
       </template>
     </PageHeader>
     <div class="rounded-xl border border-border bg-surface overflow-hidden">
-      <div class="px-4 py-2.5 border-b border-border flex flex-wrap items-center gap-2">
+      <div data-guide="position.filters" class="px-4 py-2.5 border-b border-border flex flex-wrap items-center gap-2">
         <div class="relative flex-1 min-w-[180px] max-w-xs">
           <Search aria-hidden="true" class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted" />
           <Input v-model="list.search.value" size="sm" class="w-full pl-8" placeholder="Cari kode atau nama jabatan..." />
@@ -188,7 +188,7 @@ onMounted(() => void list.load())
         </Select>
       </div>
 
-      <div class="px-4 py-2 border-b border-border flex flex-wrap items-center justify-between gap-2 gap-y-2">
+      <div data-guide="position.pagination" class="px-4 py-2 border-b border-border flex flex-wrap items-center justify-between gap-2 gap-y-2">
         <span class="text-xs text-muted tabular-nums">
           <template v-if="list.loading.value">Memuat...</template>
           <template v-else-if="list.total.value > 0">
@@ -208,7 +208,7 @@ onMounted(() => void list.load())
         />
       </div>
 
-      <div class="overflow-x-auto">
+      <div data-guide="position.table" class="overflow-x-auto">
         <table v-stack-mobile class="data-table">
           <thead>
             <tr>

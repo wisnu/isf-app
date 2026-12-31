@@ -219,7 +219,7 @@ onMounted(() => {
   <div class="space-y-4">
     <PageHeader title="Perwakilan BPZIS & Kanwil" subtitle="Kelola data wilayah perwakilan BPZIS dan Kanwil.">
       <template #actions>
-        <Button v-if="showAdd" size="sm" @click="openCreate">
+        <Button v-if="showAdd" size="sm" data-guide="region.add" @click="openCreate">
           <Plus aria-hidden="true" class="w-3.5 h-3.5" />
           Tambah Wilayah
         </Button>
@@ -234,7 +234,7 @@ onMounted(() => {
 
     <div class="rounded-xl border border-border bg-surface overflow-hidden">
       <!-- Toolbar -->
-      <div class="px-4 py-2.5 border-b border-border flex items-center justify-between gap-3">
+      <div class="px-4 py-2.5 border-b border-border flex items-center justify-between gap-3" data-guide="region.search">
         <div class="relative flex-1 max-w-xs">
           <Search aria-hidden="true" class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted" />
           <Input
@@ -247,7 +247,7 @@ onMounted(() => {
       </div>
 
       <!-- Pagination (SELALU di atas tabel) -->
-      <div class="px-4 py-2 border-b border-border flex flex-wrap items-center justify-between gap-2 gap-y-2">
+      <div class="px-4 py-2 border-b border-border flex flex-wrap items-center justify-between gap-2 gap-y-2" data-guide="region.pagination">
         <span class="text-xs text-muted tabular-nums">
           <template v-if="loading">Memuat...</template>
           <template v-else-if="totalRec > 0">
@@ -268,7 +268,7 @@ onMounted(() => {
       </div>
 
       <!-- Table -->
-      <div class="overflow-x-auto">
+      <div class="overflow-x-auto" data-guide="region.table">
         <table v-stack-mobile class="data-table">
           <thead>
             <tr>
@@ -287,7 +287,7 @@ onMounted(() => {
                 Tidak ada data yang ditemukan.
               </td>
             </tr>
-            <tr v-for="row in rows" :key="row.region_area_id">
+            <tr v-for="(row, idx) in rows" :key="row.region_area_id">
               <td class="font-mono text-secondary">{{ row.region_area_code }}</td>
               <td class="font-medium text-foreground">{{ row.region_area_name }}</td>
               <td class="text-center">
@@ -301,7 +301,7 @@ onMounted(() => {
                 </button>
               </td>
               <td class="text-right">
-                <div class="flex items-center justify-end gap-1">
+                <div class="flex items-center justify-end gap-1" :data-guide="idx === 0 ? 'region.row-actions' : undefined">
                   <button
                     type="button"
                     aria-label="Kelola perwakilan"

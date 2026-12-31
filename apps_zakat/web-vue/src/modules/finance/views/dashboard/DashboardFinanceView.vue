@@ -129,7 +129,7 @@ watch(tahun, () => void hcQ.load())
         </p>
         <DashboardUpdatedLabel :updated-at="updatedAt" :busy="busy" />
       </div>
-      <div class="flex flex-wrap items-center gap-4 max-lg:w-full max-lg:min-w-0 max-lg:gap-2">
+      <div data-guide="dashboard-finance.filters" class="flex flex-wrap items-center gap-4 max-lg:w-full max-lg:min-w-0 max-lg:gap-2">
         <DashboardBranchFilter v-model="branch" class="max-lg:order-2 max-lg:w-full" />
         <PeriodFilter v-model:bulan="bulan" v-model:tahun="tahun" class="max-lg:order-1 max-lg:w-full max-lg:[&>select]:min-w-0 max-lg:[&>select]:flex-1 max-lg:[&>select]:px-2" />
       </div>
@@ -149,7 +149,7 @@ watch(tahun, () => void hcQ.load())
     </div>
 
     <!-- Row 1: 4 KPI cards. Loading/error per group (1 fetch untuk 4 card) -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div data-guide="dashboard-finance.kpi" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       <KpiCard
         label="Penerimaan"
         :icon="ArrowDownToLine"
@@ -211,7 +211,7 @@ watch(tahun, () => void hcQ.load())
     />
 
     <!-- Row 4: Budget + Rekening -->
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+    <div data-guide="dashboard-finance.widgets" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
       <BudgetProgress
         :items="budgetQ.data.value?.budget ?? []"
         :loading="budgetQ.loading.value"

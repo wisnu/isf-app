@@ -115,6 +115,7 @@ onMounted(loadData)
     <div>
       <button
         type="button"
+        data-guide="budget-owner.back"
         class="mb-1 inline-flex items-center gap-1 text-xs text-muted hover:text-primary"
         @click="router.push({ name: 'finance-budget-inquiry' })"
       >
@@ -127,6 +128,7 @@ onMounted(loadData)
     </div>
 
     <BudgetSummaryCards
+      data-guide="budget-owner.summary"
       :budget="summary.total_budget"
       :realization="summary.total_realization"
       :over-count="summary.over_count"
@@ -136,7 +138,7 @@ onMounted(loadData)
 
     <div class="rounded-xl border border-border bg-surface overflow-hidden">
       <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-border">
-        <div class="relative w-full max-w-xs">
+        <div data-guide="budget-owner.search" class="relative w-full max-w-xs">
           <Search aria-hidden="true" class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted" />
           <Input v-model="search" size="sm" class="w-full pl-8 pr-8" placeholder="Cari kode / kegiatan / kebutuhan…" aria-label="Cari item anggaran" />
           <button
@@ -155,7 +157,7 @@ onMounted(loadData)
       </div>
 
       <div class="overflow-x-auto">
-        <table class="data-table">
+        <table data-guide="budget-owner.table" class="data-table">
           <thead>
             <tr>
               <th class="text-center w-10">No</th>

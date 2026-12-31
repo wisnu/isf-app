@@ -262,14 +262,14 @@ onMounted(() => {
           Reload
         </Button>
         <Button
-          variant="outline" size="sm" class="gap-1.5 h-8 text-xs"
+          variant="outline" size="sm" data-guide="coa.export" class="gap-1.5 h-8 text-xs"
           :disabled="exporting || loading || !allRows.length"
           @click="exportXlsx"
         >
           <Download class="w-3.5 h-3.5" :class="{ 'animate-pulse': exporting }" />
           {{ exporting ? 'Mengekspor…' : 'Export Excel' }}
         </Button>
-        <Button v-if="canAction('tambah')" size="sm" class="gap-1.5 h-8 text-xs" @click="router.push({ name: 'finance-coa-create' })">
+        <Button v-if="canAction('tambah')" data-guide="coa.add" size="sm" class="gap-1.5 h-8 text-xs" @click="router.push({ name: 'finance-coa-create' })">
           <Plus class="w-3.5 h-3.5" />
           Tambah Rekening
         </Button>
@@ -312,7 +312,7 @@ onMounted(() => {
     <div class="rounded-xl border border-border bg-surface overflow-hidden">
 
       <!-- Toolbar: filter + search -->
-      <div class="px-4 py-2.5 border-b border-border flex flex-wrap items-center gap-3">
+      <div data-guide="coa.filters" class="px-4 py-2.5 border-b border-border flex flex-wrap items-center gap-3">
         <!-- Clear filter -->
         <div class="flex items-center gap-2 shrink-0">
           <Button
@@ -370,7 +370,7 @@ onMounted(() => {
       </div>
 
       <!-- Pagination -->
-      <div class="px-4 py-2 border-b border-border flex items-center justify-between flex-wrap gap-x-3 gap-y-2">
+      <div data-guide="coa.pagination" class="px-4 py-2 border-b border-border flex items-center justify-between flex-wrap gap-x-3 gap-y-2">
         <span class="text-xs text-muted tabular-nums">
           <template v-if="allRows.length">
             {{ (currentPage - 1) * pageSize + 1 }}–{{ Math.min(currentPage * pageSize, filteredRows.length) }}
@@ -392,7 +392,7 @@ onMounted(() => {
 
       <!-- Native table -->
       <div class="overflow-x-auto">
-        <table v-stack-mobile class="data-table">
+        <table v-stack-mobile data-guide="coa.table" class="data-table">
           <thead>
             <tr>
               <th class="w-28">Kode</th>

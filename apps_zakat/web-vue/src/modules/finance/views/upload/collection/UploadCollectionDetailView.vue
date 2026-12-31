@@ -96,6 +96,7 @@ async function confirmApprove() {
 
     <template v-else-if="detail">
       <div
+        data-guide="upload-collection-detail.info"
         class="mb-4 grid grid-cols-2 gap-3 rounded-lg border border-border bg-surface p-4 text-sm"
       >
         <div><span class="text-muted">Filename:</span> {{ detail.filename }}</div>
@@ -126,7 +127,7 @@ async function confirmApprove() {
       </div>
 
       <div v-if="canApprove" class="mb-4 flex items-center gap-3">
-        <Button @click="showConfirm = true">Otorisasi Batch</Button>
+        <Button data-guide="upload-collection-detail.approve" @click="showConfirm = true">Otorisasi Batch</Button>
         <span class="text-xs text-muted"
           >Tindakan ini tidak bisa dibatalkan — semua transaksi akan terbentuk.</span
         >
@@ -153,7 +154,7 @@ async function confirmApprove() {
         </div>
       </div>
 
-      <div class="overflow-x-auto rounded-lg border border-border">
+      <div class="overflow-x-auto rounded-lg border border-border" data-guide="upload-collection-detail.items">
         <table class="data-table">
           <thead>
             <tr>

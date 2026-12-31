@@ -28,8 +28,19 @@ const anchored = computed(() => isDesktop.value && targetEl.value !== null)
 const { floatingStyles } = useFloating(targetEl, cardEl, {
   placement: computed(() => guide.step?.placement ?? 'bottom'),
   strategy: 'fixed',
-  middleware: [offset(12), flip({ padding: 8 }), shift({ padding: 8 })],
+  // `crossAxis`: elemen yang lebih tinggi dari layar (tabel laporan) tidak menyisakan ruang di
+  // atas/bawahnya; kartu digeser masuk layar (menimpa elemen) daripada keluar dan tidak terlihat.
+  middleware: [offset(12), flip({ padding: 8 }), shift({ padding: 8, crossAxis: true })],
   whileElementsMounted: autoUpdate,
+})
+
+// HP: kartu di bawah menutupi elemen yang tidak bisa digulir ke tengah (mis. tombol di dasar form)
+// → pindahkan kartu ke atas.
+const sheetOnTop = computed(() => {
+  const r = rect.value
+  const card = cardEl.value
+  if (isDesktop.value || !r || !card) return false
+  return r.top > window.innerHeight / 3 && r.bottom > window.innerHeight - card.offsetHeight - 72
 })
 
 // Sorotan mengikuti elemen saat scroll/resize/layout berubah.
@@ -122,7 +133,7 @@ function trapFocus(e: KeyboardEvent) {
           anchored
             ? 'w-80 max-w-[calc(100vw-1rem)]'
             : guide.step.target && !isDesktop
-              ? 'fixed inset-x-2 bottom-[calc(4rem+env(safe-area-inset-bottom))]'
+              ? ['fixed inset-x-2', sheetOnTop ? 'top-[calc(0.5rem+env(safe-area-inset-top))]' : 'bottom-[calc(4rem+env(safe-area-inset-bottom))]']
               : 'fixed left-1/2 top-1/2 w-[22rem] max-w-[calc(100vw-1rem)] -translate-x-1/2 -translate-y-1/2',
         ]"
       >

@@ -205,7 +205,7 @@ onMounted(() => {
     </div>
 
     <!-- Form -->
-    <div v-else class="rounded-xl border border-border bg-surface p-6 space-y-4">
+    <div v-else class="rounded-xl border border-border bg-surface p-6 space-y-4" data-guide="outgoing-doc-form.main">
       <!-- Row 1: Jenis Dokumen & Unit Kerja -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div class="flex flex-col gap-1">
@@ -313,7 +313,7 @@ onMounted(() => {
       </div>
 
       <!-- Action buttons -->
-      <div class="flex items-center justify-between pt-4 border-t border-border">
+      <div class="flex items-center justify-between pt-4 border-t border-border" data-guide="outgoing-doc-form.actions">
         <Button
           variant="outline"
           @click="() => router.push({ name: 'generalaffair-outgoing-document-list' })"

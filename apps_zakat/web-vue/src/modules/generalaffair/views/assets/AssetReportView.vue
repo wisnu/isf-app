@@ -149,7 +149,7 @@ onMounted(loadAssetTypes)
   <div class="space-y-4">
     <PageHeader title="Laporan Daftar Aset" subtitle="Laporan daftar aset tetap dan aset kelolaan berdasarkan filter." />
     <!-- Filter card -->
-    <div class="rounded-xl border border-border bg-surface p-4 space-y-3">
+    <div class="rounded-xl border border-border bg-surface p-4 space-y-3" data-guide="asset-report.filters">
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
         <div>
           <label class="mb-1 block text-xs font-medium text-muted">Jenis Asset</label>
@@ -200,11 +200,11 @@ onMounted(loadAssetTypes)
       </div>
 
       <div class="flex flex-wrap items-center gap-2 pt-1">
-        <Button size="sm" :disabled="loading" @click="page = 1; tampilkan()">
+        <Button size="sm" :disabled="loading" data-guide="asset-report.show" @click="page = 1; tampilkan()">
           <Search class="w-3.5 h-3.5 mr-1.5" aria-hidden="true" />
           {{ loading ? 'Memuat...' : 'Tampilkan' }}
         </Button>
-        <Button variant="outline" size="sm" :disabled="!hasData || exporting" @click="exportXlsx">
+        <Button variant="outline" size="sm" :disabled="!hasData || exporting" data-guide="asset-report.export" @click="exportXlsx">
           <Download class="w-3.5 h-3.5 mr-1.5" aria-hidden="true" />
           {{ exporting ? 'Mengekspor...' : 'Export Excel' }}
         </Button>
@@ -212,13 +212,13 @@ onMounted(loadAssetTypes)
     </div>
 
     <!-- Empty state before user clicks Tampilkan -->
-    <div v-if="!hasData" class="rounded-xl border border-border bg-surface flex items-center justify-center h-48 text-xs text-muted">
+    <div v-if="!hasData" class="rounded-xl border border-border bg-surface flex items-center justify-center h-48 text-xs text-muted" data-guide="asset-report.empty">
       Pilih filter dan klik "Tampilkan" untuk melihat laporan daftar aset.
     </div>
 
     <template v-else>
       <!-- Summary -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3" data-guide="asset-report.summary">
         <div class="rounded-lg border border-border bg-surface p-3">
           <p class="text-2xs text-muted uppercase">Total Aset</p>
           <p class="mt-1 text-base font-bold text-foreground tabular-nums">{{ summary.total_assets }}</p>

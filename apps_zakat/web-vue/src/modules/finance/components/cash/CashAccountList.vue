@@ -140,14 +140,14 @@ onMounted(load)
       :subtitle="isPetty ? 'Daftar rekening petty cash milik LAZ' : 'Daftar rekening kas besar per cabang dan valuta'"
     >
       <template #actions>
-        <Button v-if="canAdd" size="sm" class="gap-1.5 h-8 text-xs" @click="router.push({ name: createRoute })">
+        <Button v-if="canAdd" data-guide="cash-account-list.add" size="sm" class="gap-1.5 h-8 text-xs" @click="router.push({ name: createRoute })">
           <Plus class="w-3.5 h-3.5" />
           Tambah Rekening
         </Button>
       </template>
     </PageHeader>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+    <div data-guide="cash-account-list.summary" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
       <Card>
         <CardContent class="p-4">
           <p class="text-xs uppercase tracking-wide text-muted">Jumlah Rekening</p>
@@ -171,13 +171,13 @@ onMounted(load)
 
     <div class="rounded-xl border border-border bg-surface overflow-hidden">
       <div class="px-4 py-2.5 border-b border-border flex items-center gap-3">
-        <div class="relative">
+        <div data-guide="cash-account-list.search" class="relative">
           <Search class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted pointer-events-none" />
           <Input size="sm" v-model="searchInput" placeholder="Cari no., nama, kode kas..." class="pl-8 pr-3 w-64" />
         </div>
       </div>
 
-      <div class="px-4 py-2 border-b border-border flex items-center justify-between flex-wrap gap-x-3 gap-y-2">
+      <div data-guide="cash-account-list.pagination" class="px-4 py-2 border-b border-border flex items-center justify-between flex-wrap gap-x-3 gap-y-2">
         <span class="text-xs text-muted tabular-nums">
           <template v-if="loading">Memuat...</template>
           <template v-else-if="totalRecords > 0">
@@ -199,7 +199,7 @@ onMounted(load)
         />
       </div>
 
-      <div class="overflow-x-auto">
+      <div data-guide="cash-account-list.table" class="overflow-x-auto">
         <table v-stack-mobile class="data-table">
           <thead>
             <tr>

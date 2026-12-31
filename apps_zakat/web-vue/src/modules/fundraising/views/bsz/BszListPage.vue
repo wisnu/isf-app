@@ -147,7 +147,7 @@ onMounted(loadData)
   <div class="flex flex-col gap-4">
     <PageHeader title="Cetak Bukti Setor Zakat" subtitle="Daftar Bukti Setor Zakat (BSZ) per donatur">
       <template #actions>
-        <Button v-if="perm.canAdd" variant="default" @click="goCreate">
+        <Button v-if="perm.canAdd" variant="default" data-guide="bsz-list.add" @click="goCreate">
           <Plus class="w-4 h-4 mr-1" />
           Buat BSZ Baru
         </Button>
@@ -155,7 +155,7 @@ onMounted(loadData)
     </PageHeader>
 
     <!-- Filter Bar -->
-    <div class="flex flex-wrap gap-3 items-end rounded-lg border border-border bg-surface p-4 shadow-sm">
+    <div class="flex flex-wrap gap-3 items-end rounded-lg border border-border bg-surface p-4 shadow-sm" data-guide="bsz-list.filters">
       <!-- Donor search -->
       <div class="flex-1 min-w-0 basis-60">
         <label class="mb-1 block text-xs font-medium text-muted">Cari Donatur</label>
@@ -208,7 +208,7 @@ onMounted(loadData)
     <!-- Table container -->
     <div class="rounded-lg border border-border bg-surface shadow-sm overflow-hidden">
       <!-- Pagination top -->
-      <div class="border-b border-border px-4 py-2">
+      <div class="border-b border-border px-4 py-2" data-guide="bsz-list.pagination">
         <TablePagination
           :page="page"
           :total-pages="totalPages"
@@ -233,7 +233,7 @@ onMounted(loadData)
 
       <!-- Table -->
       <div v-else class="overflow-x-auto">
-        <table v-stack-mobile class="data-table">
+        <table v-stack-mobile class="data-table" data-guide="bsz-list.table">
           <thead>
             <tr>
               <th>No. BSZ</th>
@@ -245,7 +245,7 @@ onMounted(loadData)
             </tr>
           </thead>
           <tbody>
-            <tr v-for="row in rows" :key="row.bsz_id">
+            <tr v-for="(row, idx) in rows" :key="row.bsz_id">
               <td class="font-mono font-medium text-indigo-700 dark:text-indigo-300">
                 {{ row.bsz_number }}
               </td>
@@ -259,7 +259,7 @@ onMounted(loadData)
               </td>
               <td class="text-right font-semibold tabular-nums">{{ fmtRp(row.total) }}</td>
               <td>
-                <div class="flex items-center justify-center gap-2">
+                <div class="flex items-center justify-center gap-2" :data-guide="idx === 0 ? 'bsz-list.actions' : undefined">
                   <button aria-label="Cetak BSZ"
                     class="rounded p-1.5 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-500/15"
                     title="Cetak BSZ"

@@ -274,7 +274,7 @@ onMounted(loadOwners)
     <PageHeader title="Revisi Anggaran" subtitle="Ubah dan revisi data anggaran yang sudah ada" />
 
     <!-- Filter card -->
-    <Card>
+    <Card data-guide="budget-revise.filter">
       <CardContent class="p-5">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
           <div>
@@ -307,6 +307,7 @@ onMounted(loadOwners)
             variant="outline"
             size="sm"
             :disabled="!selectedOwner || !selectedPeriod"
+            data-guide="budget-revise.load"
             @click="loadBudgets"
           >
             Muat Data
@@ -346,7 +347,7 @@ onMounted(loadOwners)
         <div class="px-4 py-2.5 border-b border-border flex items-center justify-between gap-3">
           <div></div>
           <div class="flex items-center gap-2">
-            <Button size="sm" @click="router.push({ name: 'finance-budget-revise-create' })">
+            <Button size="sm" data-guide="budget-revise.add" @click="router.push({ name: 'finance-budget-revise-create' })">
               <Plus class="w-3.5 h-3.5 mr-1" /> Tambah
             </Button>
           </div>
@@ -384,9 +385,9 @@ onMounted(loadOwners)
                 <th>Kelompok Kegiatan</th>
                 <th>Rincian Kebutuhan</th>
                 <th class="text-right">Anggaran</th>
-                <th class="text-right">Realisasi</th>
+                <th class="text-right" data-guide="budget-revise.realization">Realisasi</th>
                 <th class="text-right">Sisa</th>
-                <th class="text-right w-20 col-actions">Aksi</th>
+                <th class="text-right w-20 col-actions" data-guide="budget-revise.actions">Aksi</th>
               </tr>
             </thead>
             <tbody>

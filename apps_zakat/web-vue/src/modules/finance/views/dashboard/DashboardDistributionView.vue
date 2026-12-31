@@ -71,14 +71,14 @@ watch([bulan, tahun, branch], loadAll)
         </p>
         <DashboardUpdatedLabel :updated-at="updatedAt" :busy="busy" />
       </div>
-      <div class="flex flex-wrap items-center gap-4 max-lg:w-full max-lg:min-w-0 max-lg:gap-2">
+      <div data-guide="dashboard-distribution.filters" class="flex flex-wrap items-center gap-4 max-lg:w-full max-lg:min-w-0 max-lg:gap-2">
         <DashboardBranchFilter v-model="branch" class="max-lg:order-2 max-lg:w-full" />
         <PeriodFilter v-model:bulan="bulan" v-model:tahun="tahun" class="max-lg:order-1 max-lg:w-full max-lg:[&>select]:min-w-0 max-lg:[&>select]:flex-1 max-lg:[&>select]:px-2" />
       </div>
     </div>
 
     <!-- Row 1: 3 KPI cards -->
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <div data-guide="dashboard-distribution.kpi" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
       <KpiCard
         label="Total Penyaluran"
         :icon="ArrowUpFromLine"
@@ -112,7 +112,7 @@ watch([bulan, tahun, branch], loadAll)
     </div>
 
     <!-- Row 2: Budget progress + Memo list side by side -->
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+    <div data-guide="dashboard-distribution.widgets" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
       <BudgetProgress
         :items="budgetQ.data.value?.budget ?? []"
         :loading="budgetQ.loading.value"

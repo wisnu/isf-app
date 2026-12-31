@@ -43,7 +43,7 @@ function getLpjBadgeText(status: string | null) {
 </script>
 
 <template>
-  <div class="overflow-x-auto rounded-b border border-surface-200">
+  <div class="overflow-x-auto rounded-b border border-surface-200" data-guide="realization.table">
     <table v-stack-mobile class="data-table">
       <thead>
         <tr>
